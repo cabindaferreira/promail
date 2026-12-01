@@ -86,7 +86,12 @@ fn every_interface_string_is_translated() {
 #[test]
 fn tags_templates_and_dates() {
     assert_eq!(lang_from_tag("pt_BR.UTF-8").map(Lang::code), Some("pt-br"));
-    assert_eq!(lang_from_tag("pt-PT"), None);
+    assert_eq!(lang_from_tag("pt-PT").map(Lang::code), Some("pt-pt"));
+    assert_eq!(lang_from_tag("pt_PT.UTF-8").map(Lang::code), Some("pt-pt"));
+    assert_eq!(lang_from_tag("pt-AO").map(Lang::code), Some("pt-pt"), "Angola writes as Portugal does");
+    assert_eq!(lang_from_tag("pt_MZ.UTF-8").map(Lang::code), Some("pt-pt"));
+    assert_eq!(lang_from_tag("pt-BR").map(Lang::code), Some("pt-br"));
+    assert_eq!(lang_from_tag("pt"), None, "no region: Brazil's or Portugal's isn't guessed");
     assert_eq!(lang_from_tag("zh-Hans-CN").map(Lang::code), Some("zh-hans"));
     assert_eq!(lang_from_tag("zh_TW").map(Lang::code), Some("zh-hant"));
     assert_eq!(lang_from_tag("zh-Hant-HK").map(Lang::code), Some("zh-hant"));
@@ -127,6 +132,10 @@ fn tags_templates_and_dates() {
     set_current(Lang::from_code("ro").unwrap_or(Lang::EN));
     assert_eq!(number(25_000), "25.000", "Romanian groups thousands with dots");
     assert_eq!(date("Sat 14 Nov"), "sâm 14 nov");
+    set_current(Lang::from_code("pt-pt").unwrap_or(Lang::EN));
+    assert_eq!(number(25_000), "25\u{a0}000", "Portugal groups thousands with a space");
+    assert_eq!(t("Save"), "Guardar");
+    assert_eq!(t("File"), "Ficheiro");
     set_current(Lang::EN);
     assert_eq!(date("Wed 21:51"), "Wed 21:51");
 }
@@ -241,6 +250,7 @@ fn the_language_list_reads_in_order() {
         "Nederlands",
         "Polski",
         "Português (Brasil)",
+        "Português (Portugal)",
         "Română",
         "Slovenčina",
         "Türkçe",

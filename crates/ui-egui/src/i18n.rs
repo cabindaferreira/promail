@@ -37,7 +37,7 @@ pub struct LangInfo {
     catalog: OnceLock<Catalog>,
 }
 
-pub static LANGUAGES: [LangInfo; 19] = [
+pub static LANGUAGES: [LangInfo; 20] = [
     LangInfo { code: "en", name: "English", source: "", cjk: false, rtl: false, catalog: OnceLock::new() },
     LangInfo { code: "es", name: "Español", source: include_str!("i18n/es.tsv"), cjk: false, rtl: false, catalog: OnceLock::new() },
     LangInfo { code: "fr", name: "Français", source: include_str!("i18n/fr.tsv"), cjk: false, rtl: false, catalog: OnceLock::new() },
@@ -45,6 +45,14 @@ pub static LANGUAGES: [LangInfo; 19] = [
     LangInfo { code: "hu", name: "Magyar", source: include_str!("i18n/hu.tsv"), cjk: false, rtl: false, catalog: OnceLock::new() },
     LangInfo { code: "nl", name: "Nederlands", source: include_str!("i18n/nl.tsv"), cjk: false, rtl: false, catalog: OnceLock::new() },
     LangInfo { code: "pt-br", name: "Português (Brasil)", source: include_str!("i18n/pt-br.tsv"), cjk: false, rtl: false, catalog: OnceLock::new() },
+    LangInfo {
+        code: "pt-pt",
+        name: "Português (Portugal)",
+        source: include_str!("i18n/pt-pt.tsv"),
+        cjk: false,
+        rtl: false,
+        catalog: OnceLock::new(),
+    },
     LangInfo { code: "it", name: "Italiano", source: include_str!("i18n/it.tsv"), cjk: false, rtl: false, catalog: OnceLock::new() },
     LangInfo { code: "tr", name: "Türkçe", source: include_str!("i18n/tr.tsv"), cjk: false, rtl: false, catalog: OnceLock::new() },
     LangInfo { code: "sk", name: "Slovenčina", source: include_str!("i18n/sk.tsv"), cjk: false, rtl: false, catalog: OnceLock::new() },
@@ -294,7 +302,13 @@ pub fn lang_from_tag(tag: &str) -> Option<Lang> {
         return Lang::from_code("he");
     }
     if primary == "pt" {
-        return parts.contains(&"br").then(|| Lang::from_code("pt-br")).flatten();
+        // Brazil writes its own; every other region (Portugal, Angola, Mozambique, Cape Verde…)
+        // writes as Portugal does. Without a region it's not known which, so neither is guessed.
+        return match parts.get(1) {
+            Some(&"br") => Lang::from_code("pt-br"),
+            Some(_) => Lang::from_code("pt-pt"),
+            None => None,
+        };
     }
     Lang::from_code(primary)
 }
@@ -341,7 +355,7 @@ pub fn number(n: u64) -> String {
     let sep = match current().code() {
         "de" | "es" | "it" | "nl" | "pt-br" | "ro" | "tr" => ".",
         "fr" => "\u{202f}",
-        "hu" | "pl" | "ru" | "sk" => "\u{a0}",
+        "hu" | "pl" | "pt-pt" | "ru" | "sk" => "\u{a0}",
         _ => ",",
     };
     let digits = n.to_string();
