@@ -1,0 +1,51 @@
+# Promail (Procenter's build of MailCraft): builds Promail.msi for Windows x64.
+# Put in the fork as .github/workflows/promail-windows.yml, with the folder promail/ (rebrand.py and
+# icon/) at the root of the fork. Run it by hand: Actions > "Promail Windows" > Run workflow.
+# The MSI is unsigned: Windows shows "Editor desconhecido" the first time.
+name: Promail Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebrand as Promail
+        shell: bash
+        run: |
+          python -m pip install --quiet pillow
+          python promail/rebrand.py
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: promail-windows-x64
+      - name: Install WiX 5
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build and package
+        shell: pwsh
+        run: ./packaging/windows/package.ps1 -Arch x64
+      - name: Name it Promail
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem dist/release/*.msi | Select-Object -First 1
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item $msi.FullName out/Promail.msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Promail-windows-x64
+          path: out/Promail.msi
+          if-no-files-found: error
