@@ -1,8 +1,10 @@
-# Promail — versão Procenter do MailCraft
+# Promail — cliente de email da Procenter
 
 Promail é o MailCraft (https://github.com/ZIDAN44/mailcraft, licença MIT OR Apache-2.0) com:
 - interface em português europeu (pt-PT);
-- nome "Promail" e o P vermelho da Procenter (só o que o utilizador vê; os nomes internos ficam);
+- identidade própria: nome Promail, promail.exe, pastas %APPDATA%\Promail e Documentos\Promail,
+  perfil em %ProgramData%\Promail, cores vermelhas e o P da Procenter (rebrand.py + rebrand_identity.py);
+- importação guiada do Outlook (ficheiros .pst encontrados no PC) e nome preenchido a partir do email;
 - perfil da organização: servidores das 4 empresas, assinatura por empresa (bloqueada),
   aviso legal acrescentado ao enviar, actualizações automáticas desligadas (senão o MailCraft
   oficial substituiria o Promail).
@@ -15,9 +17,11 @@ Os créditos ao MailCraft ficam em Ficheiro > Acerca de, como a licença exige.
 - `github/promail-windows.yml` — compilação no GitHub (máquina Windows gratuita) que gera `Promail.msi`.
 - `instalar/` — o que vai para cada PC: `Promail.msi` (do GitHub), `policies.json`, `promail-logo.png`, `instalar-promail.ps1`.
 
-## Actualizar para uma versão nova do MailCraft
-No fork: sincronizar com o original (Sync fork), voltar a correr a acção "Promail Windows",
-testar num PC e instalar o novo `Promail.msi` com o mesmo script.
+## Trazer correções do MailCraft
+O Promail é um repositório próprio (já não é um fork). Para trazer correções do MailCraft:
+`git remote add mailcraft https://github.com/ZIDAN44/mailcraft && git fetch mailcraft && git merge mailcraft/main`,
+resolver conflitos, e correr a acção "Promail Windows" com a versão nova (ex.: promail-1.0.1).
+As versões publicadas chegam sozinhas aos PCs (tarefa "Promail - atualizar").
 
 ## PCs com problemas de imagem
 Se a janela não abrir, ficar preta ou com riscos (placa gráfica antiga, Ambiente de Trabalho
