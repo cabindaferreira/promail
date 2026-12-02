@@ -1,0 +1,67 @@
+# Promail: installs a published release on a clean Windows exactly as a person would
+# (kit zip + instalar-promail.ps1), opens it from the Start menu shortcut, and reports whether the
+# window opened: processes, window title, screenshot, mailcraft.log, the MSI log.
+name: Promail teste de instalacao
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão publicada a testar (ex.: promail-1.0.0)"
+        required: true
+      pacote:
+        description: "Zip a instalar"
+        default: "Promail-Procenter.zip"
+
+permissions:
+  contents: read
+
+jobs:
+  teste:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download and install
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao }}
+          PACOTE: ${{ inputs.pacote }}
+        run: |
+          gh release download $env:VERSAO --repo $env:GITHUB_REPOSITORY --pattern $env:PACOTE --dir dl
+          if (-not (Test-Path "dl/$env:PACOTE")) { gh release download $env:VERSAO --repo $env:GITHUB_REPOSITORY --pattern 'Promail-instalacao.zip' --dir dl; $env:PACOTE = 'Promail-instalacao.zip' }
+          Expand-Archive "dl/$env:PACOTE" kit
+          Get-ChildItem kit | Format-Table Name, Length
+          powershell -NoProfile -ExecutionPolicy Bypass -File kit/instalar-promail.ps1
+          Write-Output "exit: $LASTEXITCODE"
+      - name: Open from the Start menu
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter *.lnk | Where-Object Name -match 'Promail|MailCraft' | ForEach-Object {
+            $s = (New-Object -ComObject WScript.Shell).CreateShortcut($_.FullName); Write-Output "$($_.FullName) -> $($s.TargetPath) $($s.Arguments)" }
+          Get-ChildItem "$env:ProgramFiles\Promail", "$env:ProgramFiles\MailCraft" -ErrorAction SilentlyContinue | Format-Table FullName, Length
+          $lnk = Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter *.lnk | Where-Object Name -match 'Promail' | Select-Object -First 1
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk.FullName).TargetPath
+          $p = Start-Process -FilePath $target -PassThru
+          Start-Sleep 25
+          $p.Refresh()
+          Write-Output "started pid $($p.Id); exited: $($p.HasExited) code: $(if ($p.HasExited) { $p.ExitCode })"
+          Get-Process | Where-Object { $_.ProcessName -match 'promail|mailcraft|WerFault' } | Format-Table Id, ProcessName, MainWindowTitle, MainWindowHandle
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+          $bmp.Save("out/ecra.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          foreach ($d in "$env:APPDATA\Promail", "$env:APPDATA\MailCraft") {
+            Get-ChildItem $d -ErrorAction SilentlyContinue | Format-Table Name, Length
+            if (Test-Path "$d\mailcraft.log") { Write-Output "== $d\mailcraft.log"; Get-Content "$d\mailcraft.log" -Tail 80; Copy-Item "$d\mailcraft.log" out/ }
+          }
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
+            Where-Object { $_.Message -match 'promail|mailcraft' } | Select-Object -First 5 | Format-List TimeCreated, ProviderName, Message
+          Copy-Item "$env:TEMP\promail-install.log" out/ -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: promail-teste
+          path: out/*
