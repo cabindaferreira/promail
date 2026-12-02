@@ -56,11 +56,12 @@ var
 begin
   if CurStep <> ssPostInstall then Exit;
   Log := ExpandConstant('{%TEMP}\promail-setup.log');
-  Cmd := '/c powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' +
+  // PSModulePath vazio: o Windows PowerShell usa só os seus módulos (não os do PowerShell 7).
+  Cmd := '/c set PSModulePath=& powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' +
     ExpandConstant('{tmp}\promail-kit\instalar-promail.ps1') + '" > "' + Log + '" 2>&1';
   WizardForm.StatusLabel.Caption := 'A instalar o Promail…';
   if not Exec(ExpandConstant('{cmd}'), Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
-    MsgBox('A instalação do Promail falhou (código ' + IntToStr(Code) + ').' + #13#10 +
+    SuppressibleMsgBox('A instalação do Promail falhou (código ' + IntToStr(Code) + ').' + #13#10 +
       'Os detalhes estão em ' + Log + #13#10 + 'e em ' + ExpandConstant('{%TEMP}\promail-install.log') + '.',
-      mbError, MB_OK);
+      mbError, MB_OK, IDOK);
 end;

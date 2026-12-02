@@ -76,7 +76,8 @@ function Protect-AdminOnly([string]$dir) {
         $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($admins, 'FullControl', $inh, 'None', 'Allow')))
         $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($system, 'FullControl', $inh, 'None', 'Allow')))
         $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($users, 'ReadAndExecute', $inh, 'None', 'Allow')))
-        Set-Acl -Path $item -AclObject $acl
+        # .NET directamente (Set-Acl falha quando o módulo de segurança não carrega, ex.: lançado a partir do PowerShell 7).
+        (Get-Item -LiteralPath $item).SetAccessControl($acl)
     }
 }
 # 2. Perfil da empresa (só no pacote de uma empresa), em C:\ProgramData\Promail. O da pasta antiga
