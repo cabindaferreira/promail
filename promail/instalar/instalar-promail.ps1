@@ -1,16 +1,21 @@
-﻿# Promail — instalação num PC da Procenter (Windows 10/11).
+﻿# Promail — instalação num PC Windows 10/11.
 # Executar como ADMINISTRADOR, na pasta onde estão:
-#   Promail.msi, policies.json, promail-logo.png, atualizar-promail.ps1, instalar-promail.ps1
+#   Promail.msi, atualizar-promail.ps1, instalar-promail.ps1
+#   (+ policies.json, promail-logo.png e pacote.txt, só no pacote de uma empresa)
 #
 #   Clique direito em "Iniciar" > "Terminal (Admin)" e depois:
 #   powershell -ExecutionPolicy Bypass -File .\instalar-promail.ps1
 #
 # O que faz:
 #   1. Instala (ou actualiza) o Promail para todos os utilizadores do PC, sem perguntas.
-#   2. Copia o perfil da Procenter (servidores, assinaturas, aviso legal, logótipo) para
+#   2. SÓ se a pasta trouxer policies.json (pacote de uma empresa, ex.: Promail-Procenter.zip):
+#      copia o perfil da empresa (servidores, assinaturas, aviso legal, logótipo) para
 #      C:\ProgramData\Promail\ — só os administradores o podem alterar; o Promail recusa-o se
-#      outra pessoa o puder mudar.
-#   3. Põe a atualização automática (tarefa agendada "Promail - atualizar", ver atualizar-promail.ps1).
+#      outra pessoa o puder mudar. Sem policies.json (Promail-instalacao.zip) o Promail fica livre:
+#      qualquer conta (Gmail, Outlook.com, qualquer empresa), sem nada bloqueado, e um perfil que
+#      o PC já tenha não é tocado.
+#   3. Põe a atualização automática (tarefa agendada "Promail - atualizar", ver atualizar-promail.ps1),
+#      que instala sempre o mesmo pacote (o de uma empresa continua a ser o dessa empresa).
 #
 # Modo gráfico de segurança (só para PCs onde a janela não abre, fica preta/com riscos, ou em
 # Ambiente de Trabalho Remoto): desenha a janela pelo processador em vez da placa gráfica.
@@ -44,7 +49,10 @@ if ($ModoGrafico) {
     exit 0
 }
 
-foreach ($f in 'Promail.msi', 'policies.json', 'promail-logo.png', 'atualizar-promail.ps1') {
+$empresa = Test-Path (Join-Path $here 'policies.json')
+$precisa = @('Promail.msi', 'atualizar-promail.ps1')
+if ($empresa) { $precisa += 'promail-logo.png' }
+foreach ($f in $precisa) {
     if (-not (Test-Path (Join-Path $here $f))) { Write-Host "Falta o ficheiro $f nesta pasta." -ForegroundColor Red; exit 1 }
 }
 
@@ -53,16 +61,6 @@ Write-Host 'A instalar o Promail…'
 $log = Join-Path $env:TEMP 'promail-install.log'
 $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/i', "`"$(Join-Path $here 'Promail.msi')`"", '/qn', '/norestart', 'ALLUSERS=1', '/l*v', "`"$log`"")
 if ($p.ExitCode -notin 0, 3010) { Write-Host "A instalação falhou (código $($p.ExitCode)). Registo: $log" -ForegroundColor Red; exit $p.ExitCode }
-
-# 2. Perfil da organização, em C:\ProgramData\Promail. O da pasta antiga (MailCraft, das versões
-#    0.44) é apagado, para não ficar um perfil desatualizado.
-$old = Join-Path $env:ProgramData 'MailCraft'
-foreach ($f in 'policies.json', 'promail-logo.png') { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $old $f) }
-if ((Test-Path $old) -and -not (Get-ChildItem $old -Force)) { Remove-Item -Force $old }
-$dir = Join-Path $env:ProgramData 'Promail'
-New-Item -ItemType Directory -Force -Path $dir | Out-Null
-Copy-Item -Force (Join-Path $here 'policies.json') (Join-Path $dir 'policies.json')
-Copy-Item -Force (Join-Path $here 'promail-logo.png') (Join-Path $dir 'promail-logo.png')
 
 # Dono: Administradores; ninguém além de Administradores e SYSTEM pode alterar.
 function Protect-AdminOnly([string]$dir) {
@@ -81,7 +79,21 @@ function Protect-AdminOnly([string]$dir) {
         Set-Acl -Path $item -AclObject $acl
     }
 }
-Protect-AdminOnly $dir
+# 2. Perfil da empresa (só no pacote de uma empresa), em C:\ProgramData\Promail. O da pasta antiga
+#    (MailCraft, das versões 0.44) é apagado, para não ficar um perfil desatualizado.
+$dir = Join-Path $env:ProgramData 'Promail'
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+if ($empresa) {
+    $old = Join-Path $env:ProgramData 'MailCraft'
+    foreach ($f in 'policies.json', 'promail-logo.png') { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $old $f) }
+    if ((Test-Path $old) -and -not (Get-ChildItem $old -Force)) { Remove-Item -Force $old }
+    Copy-Item -Force (Join-Path $here 'policies.json') (Join-Path $dir 'policies.json')
+    Copy-Item -Force (Join-Path $here 'promail-logo.png') (Join-Path $dir 'promail-logo.png')
+}
+# pacote.txt: o pacote que a atualização automática descarrega (o da empresa, ou o livre).
+# Um PC com pacote de empresa só muda para o livre se o livre for instalado à mão.
+$pacote = if (Test-Path (Join-Path $here 'pacote.txt')) { (Get-Content (Join-Path $here 'pacote.txt') -Raw).Trim() } else { 'Promail-instalacao.zip' }
+Set-Content -Path (Join-Path $dir 'pacote.txt') -Value $pacote -Encoding ASCII
 
 # 3. Atualização automática: tarefa agendada (SYSTEM) que instala versões novas do GitHub com o
 #    Promail fechado — ao ligar o PC e às 07:30, 13:00 e 19:30.
@@ -102,5 +114,7 @@ Register-ScheduledTask -TaskName 'Promail - atualizar' -Action $action -Trigger 
 
 Write-Host ''
 Write-Host 'Promail instalado.' -ForegroundColor Green
-Write-Host 'Abra o Promail no menu Iniciar e adicione a sua conta: só precisa do email e da palavra-passe.'
-Write-Host 'Depois, em Ficheiro > Informações, preencha o seu nome, cargo, departamento e telefone (aparecem na assinatura).'
+Write-Host 'Abra o Promail no menu Iniciar e adicione a sua conta (Gmail, Outlook.com ou o email da sua empresa): normalmente basta o email e a palavra-passe.'
+if ($empresa) {
+    Write-Host 'Depois, em Ficheiro > Informações, preencha o seu nome, cargo, departamento e telefone (aparecem na assinatura).'
+}

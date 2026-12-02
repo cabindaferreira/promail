@@ -1,23 +1,46 @@
+<p align="center"><img src="promail/icon/promail-256.png" width="96" alt="Promail"></p>
+
 <h1 align="center">Promail</h1>
 
-<p align="center"><b>O cliente de email da Procenter para Windows: email, calendário, contactos e tarefas, em português.</b></p>
+<p align="center"><b>Cliente de email para Windows, em português: email, calendário, contactos e tarefas num só programa.</b><br>
+Gratuito e de código aberto. Funciona com qualquer conta: Gmail, Outlook.com, ou o email da sua empresa (IMAP/SMTP).</p>
 
-Promail é usado nas empresas do grupo (Procenter, Braleza, Ango Procurement e Tercasa). Vem já
-configurado para os servidores de cada empresa: basta o endereço de email e a palavra-passe.
+<p align="center"><a href="https://github.com/cabindaferreira/promail/releases"><b>⬇ Descarregar o Promail</b></a></p>
+
+<!-- CAPTURAS -->
 
 ## O que tem
-- Interface em português (pt-PT/Angola), com as cores e o logótipo da Procenter.
-- Contas IMAP/SMTP configuradas automaticamente pelo perfil da empresa; o nome é preenchido a partir do endereço.
-- Assinatura de cada empresa, aviso legal e modelos de mensagem.
-- **Importação do Outlook**: encontra sozinho os ficheiros `.pst` do PC e importa todo o histórico com um clique.
-- Calendário e contactos (CalDAV/CardDAV), pesquisa rápida e leitura sem internet.
-- Atualização automática a partir das versões publicadas aqui.
+- **Interface em português** (Portugal/Angola), clara e rápida, com modo escuro.
+- **Qualquer conta de email:** basta o endereço e a palavra-passe; os servidores são descobertos sozinhos.
+  Várias contas na mesma janela.
+- **Importa o Outlook:** encontra os ficheiros `.pst` do computador e traz todo o histórico com um clique.
+- **Calendário, contactos e tarefas** (CalDAV/CardDAV), pesquisa instantânea em todas as caixas,
+  leitura sem internet, rascunhos guardados sozinhos e modelos de mensagem.
+- **Regras no servidor** (filtros, resposta automática de férias) quando o servidor as suporta.
+- **Atualização automática** a partir das versões publicadas aqui.
+- **Para empresas (opcional):** um perfil (`policies.json`) pode pré-configurar servidores, assinatura
+  com o nome e cargo de cada pessoa, aviso legal e modelos, e bloquear o que não deve mudar.
 
 ## Instalar
-Descarregue `Promail-instalacao.zip` da [última versão](https://github.com/cabindaferreira/promail/releases/latest),
-extraia e corra, como administrador, `instalar-promail.ps1` (ver `promail/LEIA-ME.md`).
+1. Descarregue **`Promail-instalacao.zip`** da [última versão](https://github.com/cabindaferreira/promail/releases) e extraia-o.
+2. Abra o PowerShell como Administrador na pasta e corra:
+   `powershell -ExecutionPolicy Bypass -File .\instalar-promail.ps1`
+3. Abra o Promail no menu Iniciar e adicione a sua conta.
 
-## Origem e licença
-O Promail é baseado no [MailCraft](https://github.com/ZIDAN44/mailcraft) de Zinadin Zidan e contribuidores,
-distribuído sob MIT OR Apache-2.0 (ver `LICENSE-MIT` e `LICENSE-APACHE`). O README original está em
-[README.MailCraft.md](README.MailCraft.md).
+Também pode instalar só o `Promail.msi` (sem atualização automática).
+Se a janela ficar preta ou com riscos (placa gráfica antiga, Ambiente de Trabalho Remoto), corra o
+instalador com `-ModoGrafico seguro`.
+
+### Perfil de empresa
+Uma empresa pode distribuir o Promail já configurado: junte ao kit um `policies.json`, um logótipo e
+um `pacote.txt` com o nome do seu zip. Exemplo completo: [`promail/procenter/`](promail/procenter)
+(o `Promail-Procenter.zip` de cada versão, usado nos PCs do grupo Procenter).
+
+## Compilar
+O programa é compilado no GitHub Actions (Windows): **Actions › Promail Windows › Run workflow**,
+com o número da versão (ex.: `promail-1.0.1`) para publicar. Ver [`promail/LEIA-ME.md`](promail/LEIA-ME.md).
+
+## Licença e créditos
+Promail é distribuído sob **MIT OR Apache-2.0** (ver `LICENSE-MIT` e `LICENSE-APACHE`).
+O código de base vem do projeto de código aberto MailCraft, de Zinadin Zidan e contribuidores;
+os seus avisos de licença mantêm-se, como a licença exige ([documentação original](README.MailCraft.md)).

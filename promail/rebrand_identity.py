@@ -48,3 +48,14 @@ def _exe(s: str) -> str:
 
 edit("packaging/windows/mailcraft.wxs", _exe)
 edit("apps/mailcraft/build.rs", lit('.set("OriginalFilename", "mailcraft.exe")', '.set("OriginalFilename", "promail.exe")'))
+
+# File › About › Check for updates: Promail's own releases (tags promail-1.0.0), never MailCraft's.
+edit("crates/net/src/updates.rs", chain(
+    lit('pub const REPO: &str = "ZIDAN44/mailcraft";', 'pub const REPO: &str = "cabindaferreira/promail";'),
+    lit("    let t = tag.trim().strip_prefix('v').unwrap_or(tag.trim());",
+        "    let t = tag.trim().strip_prefix(\"promail-\").unwrap_or(tag.trim());\n    let t = t.strip_prefix('v').unwrap_or(t);"),
+    lit("let pre = tag.trim().trim_start_matches('v').contains('-');",
+        "let pre = tag.trim().trim_start_matches(\"promail-\").trim_start_matches('v').contains('-');"),
+    # its tests' sample releases live on Promail's pages too
+    lambda s: s.replace("https://github.com/ZIDAN44/mailcraft/releases", "https://github.com/cabindaferreira/promail/releases"),
+))

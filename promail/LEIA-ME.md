@@ -1,21 +1,25 @@
-# Promail — cliente de email da Procenter
+# Promail — notas de manutenção
 
 Promail é o MailCraft (https://github.com/ZIDAN44/mailcraft, licença MIT OR Apache-2.0) com:
 - interface em português europeu (pt-PT);
 - identidade própria: nome Promail, promail.exe, pastas %APPDATA%\Promail e Documentos\Promail,
   perfil em %ProgramData%\Promail, cores vermelhas e o P da Procenter (rebrand.py + rebrand_identity.py);
 - importação guiada do Outlook (ficheiros .pst encontrados no PC) e nome preenchido a partir do email;
-- perfil da organização: servidores das 4 empresas, assinatura por empresa (bloqueada),
-  aviso legal acrescentado ao enviar, actualizações automáticas desligadas (senão o MailCraft
-  oficial substituiria o Promail).
+- dois pacotes por versão: `Promail-instalacao.zip` (livre: qualquer conta, nada bloqueado) e
+  `Promail-Procenter.zip` (+ perfil do grupo em `procenter/`: servidores das 4 empresas, assinatura
+  por empresa bloqueada, aviso legal, modelos);
+- "Verificar atualizações" (Ficheiro > Acerca de) consulta as versões do Promail, nunca as do MailCraft.
 
 Os créditos ao MailCraft ficam em Ficheiro > Acerca de, como a licença exige.
 
 ## Pastas
 - `rebrand.py` — aplica o nome Promail e o ícone a uma cópia do código do MailCraft (pode correr-se várias vezes).
 - `icon/` — ícone (P vermelho) em .ico e PNG.
-- `github/promail-windows.yml` — compilação no GitHub (máquina Windows gratuita) que gera `Promail.msi`.
-- `instalar/` — o que vai para cada PC: `Promail.msi` (do GitHub), `policies.json`, `promail-logo.png`, `instalar-promail.ps1`.
+- `.github/workflows/promail-windows.yml` — compilação no GitHub (Windows) que gera o `Promail.msi` e os dois zips;
+  `promail-capturas.yml` tira as capturas de ecrã do README.
+- `instalar/` — o que vai para todos os PCs: `instalar-promail.ps1`, `atualizar-promail.ps1` (+ `Promail.msi` do GitHub).
+- `procenter/` — só no pacote Procenter: `policies.json`, `promail-logo.png`, `pacote.txt` (diz à atualização automática que zip usar).
+- `NOTAS-VERSAO.md` — texto de cada versão publicada.
 
 ## Trazer correções do MailCraft
 O Promail é um repositório próprio (já não é um fork). Para trazer correções do MailCraft:

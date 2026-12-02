@@ -3,15 +3,18 @@
 #
 # 1. Pergunta ao GitHub qual é a última versão publicada do Promail (as pré-versões são ignoradas).
 # 2. Se for MAIS RECENTE que a instalada (versao.txt) e o Promail estiver FECHADO, descarrega o
-#    Promail-instalacao.zip, confere o SHA-256 que o GitHub dá, e corre o instalar-promail.ps1 dele
-#    (programa + perfil da organização).
+#    pacote deste PC (pacote.txt: Promail-instalacao.zip, ou o de uma empresa), confere o SHA-256 que o GitHub dá, e corre o instalar-promail.ps1 dele
+#    (programa + perfil da empresa, se for o pacote de uma empresa).
 # 3. Com o Promail aberto não faz nada: tenta outra vez na próxima execução da tarefa.
 # Registo: C:\ProgramData\Promail\atualizacao.log
 
 $ErrorActionPreference = 'Stop'
 $Repo  = 'cabindaferreira/promail'
-$Asset = 'Promail-instalacao.zip'
 $Home_ = Join-Path $env:ProgramData 'Promail'
+# O pacote deste PC (pacote.txt, escrito pelo instalar-promail.ps1): o livre, ou o de uma empresa.
+$PacF  = Join-Path $Home_ 'pacote.txt'
+$Asset = if (Test-Path $PacF) { (Get-Content $PacF -Raw).Trim() } else { 'Promail-instalacao.zip' }
+if ($Asset -notmatch '^Promail-[A-Za-z0-9-]+\.zip$') { $Asset = 'Promail-instalacao.zip' }
 $VerF  = Join-Path $Home_ 'versao.txt'
 $Log   = Join-Path $Home_ 'atualizacao.log'
 

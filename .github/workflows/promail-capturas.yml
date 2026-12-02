@@ -1,0 +1,96 @@
+# Promail: screenshots for the README (docs/images/promail/), taken from the real program on a
+# Windows machine with the sample mailbox, in Portuguese. Run it by hand: Actions > "Promail capturas".
+name: Promail capturas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capturas:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebrand as Promail
+        shell: bash
+        run: |
+          python -m pip install --quiet pillow
+          python promail/rebrand.py
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: promail-windows-x64
+          save-if: false
+      - name: Build
+        shell: pwsh
+        run: cargo build --release --locked -p mailcraft --target x86_64-pc-windows-msvc
+      - name: Portuguese, as a free install would be set to (nothing locked)
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:ProgramData 'Promail'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Set-Content -Path (Join-Path $dir 'policies.json') -Encoding UTF8 -Value '{"language": "pt-pt"}'
+          icacls $dir /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' /T | Out-Null
+          icacls $dir /setowner '*S-1-5-32-544' /T | Out-Null
+      - name: Screenshots
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path target/x86_64-pc-windows-msvc/release/mailcraft.exe).Path
+          $env:WGPU_FORCE_FALLBACK_ADAPTER = '1'
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type @'
+          using System; using System.Runtime.InteropServices;
+          public static class W {
+            [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Rt, B; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+            [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool p);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+          }
+          '@
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          Write-Output "Screen: $($b.Width)x$($b.Height)"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $scenes = [ordered]@{
+            'leitura'       = @('--light', '--cmd', 'list.open={"key":"sample:1:1:INBOX"}')
+            'responder'     = @('--light', '--cmd', 'list.open={"key":"sample:1:1:INBOX"}', '--cmd', 'mail.reply')
+            'modo-escuro'   = @('--dark', '--cmd', 'list.open={"key":"sample:1:1:INBOX"}')
+            'adicionar-conta' = @('--light', '--cmd', 'ui.addAccount')
+            'ficheiro'      = @('--light', '--cmd', 'ui.file')
+          }
+          foreach ($name in $scenes.Keys) {
+            $data = Join-Path $env:RUNNER_TEMP "promail-$name"
+            $args_ = @('--sample', '--data', $data) + $scenes[$name]
+            $p = Start-Process -FilePath $exe -ArgumentList ($args_ | ForEach-Object { if ($_ -match '[\s"{]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -PassThru
+            $h = [IntPtr]::Zero
+            for ($i = 0; $i -lt 60 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $p.Refresh(); $h = $p.MainWindowHandle }
+            if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::${name}: no window"; Stop-Process $p -Force -ErrorAction SilentlyContinue; continue }
+            [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
+            [W]::SetForegroundWindow($h) | Out-Null
+            Start-Sleep 10
+            $r = New-Object W+R; [W]::GetWindowRect($h, [ref]$r) | Out-Null
+            $x = [Math]::Max(0, $r.L); $y = [Math]::Max(0, $r.T)
+            $w = [Math]::Min($b.Width, $r.Rt) - $x; $hh = [Math]::Min($b.Height, $r.B) - $y
+            $bmp = New-Object System.Drawing.Bitmap $w, $hh
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($x, $y, 0, 0, $bmp.Size)
+            $bmp.Save((Join-Path shots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            Stop-Process $p -Force -ErrorAction SilentlyContinue
+            Start-Sleep 2
+            Write-Output "$name.png: ${w}x${hh}"
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: promail-capturas
+          path: shots/*.png
+          if-no-files-found: error
