@@ -1,6 +1,6 @@
 ﻿# Promail — instalação num PC da Procenter (Windows 10/11).
 # Executar como ADMINISTRADOR, na pasta onde estão:
-#   Promail.msi, policies.json, promail-logo.png, instalar-promail.ps1
+#   Promail.msi, policies.json, promail-logo.png, atualizar-promail.ps1, instalar-promail.ps1
 #
 #   Clique direito em "Iniciar" > "Terminal (Admin)" e depois:
 #   powershell -ExecutionPolicy Bypass -File .\instalar-promail.ps1
@@ -10,6 +10,7 @@
 #   2. Copia o perfil da Procenter (servidores, assinaturas, aviso legal, logótipo) para
 #      C:\ProgramData\MailCraft\ — só os administradores o podem alterar; o Promail recusa-o se
 #      outra pessoa o puder mudar.
+#   3. Põe a atualização automática (tarefa agendada "Promail - atualizar", ver atualizar-promail.ps1).
 #
 # Modo gráfico de segurança (só para PCs onde a janela não abre, fica preta/com riscos, ou em
 # Ambiente de Trabalho Remoto): desenha a janela pelo processador em vez da placa gráfica.
@@ -43,7 +44,7 @@ if ($ModoGrafico) {
     exit 0
 }
 
-foreach ($f in 'Promail.msi', 'policies.json', 'promail-logo.png') {
+foreach ($f in 'Promail.msi', 'policies.json', 'promail-logo.png', 'atualizar-promail.ps1') {
     if (-not (Test-Path (Join-Path $here $f))) { Write-Host "Falta o ficheiro $f nesta pasta." -ForegroundColor Red; exit 1 }
 }
 
@@ -60,20 +61,40 @@ Copy-Item -Force (Join-Path $here 'policies.json') (Join-Path $dir 'policies.jso
 Copy-Item -Force (Join-Path $here 'promail-logo.png') (Join-Path $dir 'promail-logo.png')
 
 # Dono: Administradores; ninguém além de Administradores e SYSTEM pode alterar.
-$admins = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')
-$system = New-Object Security.Principal.SecurityIdentifier('S-1-5-18')
-$users  = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-545')
-foreach ($item in @($dir) + (Get-ChildItem $dir | ForEach-Object FullName)) {
-    $isDir = (Get-Item $item).PSIsContainer
-    $acl = if ($isDir) { New-Object Security.AccessControl.DirectorySecurity } else { New-Object Security.AccessControl.FileSecurity }
-    $acl.SetAccessRuleProtection($true, $false)
-    $acl.SetOwner($admins)
-    $inh = if ($isDir) { 'ContainerInherit,ObjectInherit' } else { 'None' }
-    $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($admins, 'FullControl', $inh, 'None', 'Allow')))
-    $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($system, 'FullControl', $inh, 'None', 'Allow')))
-    $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($users, 'ReadAndExecute', $inh, 'None', 'Allow')))
-    Set-Acl -Path $item -AclObject $acl
+function Protect-AdminOnly([string]$dir) {
+    $admins = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')
+    $system = New-Object Security.Principal.SecurityIdentifier('S-1-5-18')
+    $users  = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-545')
+    foreach ($item in @($dir) + (Get-ChildItem $dir | ForEach-Object FullName)) {
+        $isDir = (Get-Item $item).PSIsContainer
+        $acl = if ($isDir) { New-Object Security.AccessControl.DirectorySecurity } else { New-Object Security.AccessControl.FileSecurity }
+        $acl.SetAccessRuleProtection($true, $false)
+        $acl.SetOwner($admins)
+        $inh = if ($isDir) { 'ContainerInherit,ObjectInherit' } else { 'None' }
+        $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($admins, 'FullControl', $inh, 'None', 'Allow')))
+        $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($system, 'FullControl', $inh, 'None', 'Allow')))
+        $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($users, 'ReadAndExecute', $inh, 'None', 'Allow')))
+        Set-Acl -Path $item -AclObject $acl
+    }
 }
+Protect-AdminOnly $dir
+
+# 3. Atualização automática: tarefa agendada (SYSTEM) que instala versões novas do GitHub com o
+#    Promail fechado — ao ligar o PC e às 07:30, 13:00 e 19:30.
+$upd = Join-Path $env:ProgramData 'Promail'
+New-Item -ItemType Directory -Force -Path $upd | Out-Null
+Copy-Item -Force (Join-Path $here 'atualizar-promail.ps1') (Join-Path $upd 'atualizar-promail.ps1')
+if (Test-Path (Join-Path $here 'versao.txt')) {
+    Copy-Item -Force (Join-Path $here 'versao.txt') (Join-Path $upd 'versao.txt')
+}
+Protect-AdminOnly $upd
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $upd 'atualizar-promail.ps1') + '"')
+$boot = New-ScheduledTaskTrigger -AtStartup
+$boot.Delay = 'PT2M'
+$triggers = @($boot) + @('07:30', '13:00', '19:30' | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ })
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+$principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+Register-ScheduledTask -TaskName 'Promail - atualizar' -Action $action -Trigger $triggers -Settings $settings -Principal $principal -Description 'Instala as versões novas do Promail (GitHub cabindaferreira/promail) com o Promail fechado.' -Force | Out-Null
 
 Write-Host ''
 Write-Host 'Promail instalado.' -ForegroundColor Green

@@ -30,15 +30,21 @@
     "servers": {
       "procenter.co.ao": {
         "imap": "mail.procenter.co.ao:993:tls",
-        "smtp": "mail.procenter.co.ao:465:tls"
+        "smtp": "mail.procenter.co.ao:465:tls",
+        "caldav": "https://mail.procenter.co.ao:2080/",
+        "carddav": "https://mail.procenter.co.ao:2080/"
       },
       "braleza.com": {
         "imap": "mail.braleza.com:993:tls",
-        "smtp": "mail.braleza.com:465:tls"
+        "smtp": "mail.braleza.com:465:tls",
+        "caldav": "https://mail.braleza.com:2080/",
+        "carddav": "https://mail.braleza.com:2080/"
       },
       "angoprocurement.com": {
         "imap": "mail.angoprocurement.com:993:tls",
-        "smtp": "mail.angoprocurement.com:465:tls"
+        "smtp": "mail.angoprocurement.com:465:tls",
+        "caldav": "https://mail.angoprocurement.com:2080/",
+        "carddav": "https://mail.angoprocurement.com:2080/"
       },
       "tercasa.ao": {
         "imap": "webhosting2044.is.cc:993:tls",
@@ -82,7 +88,19 @@
       "disclaimer": {
         "html": "<p style=\"margin:10px 0 0;font-family:Tahoma,Arial,sans-serif;font-size:7.5pt;color:#808080;line-height:1.35\"><b><u>AVISO</u>.</b> Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa BRALEZA não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.<br><i><b><u>WARNING</u>.</b> If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said BRALEZA accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail.</i></p>",
         "text": "AVISO. Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa BRALEZA não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.\nWARNING. If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said BRALEZA accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail."
-      }
+      },
+      "templates": [
+        {
+          "title": "Pedido de cotação de viagem recebido",
+          "text": "Bom dia,\n\nRecebemos o seu pedido de cotação. Para lhe enviarmos a melhor proposta, indique por favor: destino, datas de ida e volta, número de passageiros e se pretende hotel e/ou rent a car.",
+          "html": "<p>Bom dia,</p><p>Recebemos o seu pedido de cotação. Para lhe enviarmos a melhor proposta, indique por favor: destino, datas de ida e volta, número de passageiros e se pretende hotel e/ou rent a car.</p>"
+        },
+        {
+          "title": "Confirmação de reserva",
+          "text": "Bom dia,\n\nA sua reserva está confirmada. Seguem em anexo os documentos da viagem. Desejamos-lhe uma excelente viagem!",
+          "html": "<p>Bom dia,</p><p>A sua reserva está confirmada. Seguem em anexo os documentos da viagem. Desejamos-lhe uma excelente viagem!</p>"
+        }
+      ]
     },
     {
       "domains": [
@@ -100,7 +118,19 @@
       "disclaimer": {
         "html": "<p style=\"margin:10px 0 0;font-family:Tahoma,Arial,sans-serif;font-size:7.5pt;color:#808080;line-height:1.35\"><b><u>AVISO</u>.</b> Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa ANGOPROCUREMENT não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.<br><i><b><u>WARNING</u>.</b> If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said ANGOPROCUREMENT accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail.</i></p>",
         "text": "AVISO. Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa ANGOPROCUREMENT não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.\nWARNING. If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said ANGOPROCUREMENT accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail."
-      }
+      },
+      "templates": [
+        {
+          "title": "Pedido de cotação recebido",
+          "text": "Bom dia,\n\nRecebemos o seu pedido de cotação. Estamos a consultar os nossos fornecedores e enviaremos a proposta logo que possível.",
+          "html": "<p>Bom dia,</p><p>Recebemos o seu pedido de cotação. Estamos a consultar os nossos fornecedores e enviaremos a proposta logo que possível.</p>"
+        },
+        {
+          "title": "Pedido de cotação a fornecedor",
+          "text": "Bom dia,\n\nSolicitamos a vossa melhor cotação para os artigos abaixo, com indicação de preço unitário, prazo de entrega e validade da proposta:\n\n…",
+          "html": "<p>Bom dia,</p><p>Solicitamos a vossa melhor cotação para os artigos abaixo, com indicação de preço unitário, prazo de entrega e validade da proposta:</p><p>…</p>"
+        }
+      ]
     },
     {
       "domains": [
@@ -119,6 +149,48 @@
         "html": "<p style=\"margin:10px 0 0;font-family:Tahoma,Arial,sans-serif;font-size:7.5pt;color:#808080;line-height:1.35\"><b><u>AVISO</u>.</b> Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa TERCASA não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.<br><i><b><u>WARNING</u>.</b> If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said TERCASA accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail.</i></p>",
         "text": "AVISO. Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa TERCASA não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.\nWARNING. If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said TERCASA accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail."
       }
+    }
+  ],
+  "templates": [
+    {
+      "title": "Pedido recebido",
+      "text": "Bom dia,\n\nConfirmamos a receção do seu pedido. Estamos a analisá-lo e voltaremos ao seu contacto com a maior brevidade possível.",
+      "html": "<p>Bom dia,</p><p>Confirmamos a receção do seu pedido. Estamos a analisá-lo e voltaremos ao seu contacto com a maior brevidade possível.</p>"
+    },
+    {
+      "title": "Envio de proforma",
+      "text": "Bom dia,\n\nConforme solicitado, segue em anexo a fatura proforma. Ficamos ao dispor para qualquer esclarecimento.",
+      "html": "<p>Bom dia,</p><p>Conforme solicitado, segue em anexo a fatura proforma. Ficamos ao dispor para qualquer esclarecimento.</p>"
+    },
+    {
+      "title": "Envio de fatura",
+      "text": "Bom dia,\n\nSegue em anexo a fatura referente ao serviço prestado. Agradecemos a confirmação da receção e a indicação da data prevista de pagamento.",
+      "html": "<p>Bom dia,</p><p>Segue em anexo a fatura referente ao serviço prestado. Agradecemos a confirmação da receção e a indicação da data prevista de pagamento.</p>"
+    },
+    {
+      "title": "Pedido de informação",
+      "text": "Bom dia,\n\nPara darmos seguimento ao seu pedido, agradecemos que nos envie as seguintes informações:\n\n…",
+      "html": "<p>Bom dia,</p><p>Para darmos seguimento ao seu pedido, agradecemos que nos envie as seguintes informações:</p><p>…</p>"
+    },
+    {
+      "title": "Comprovativo de pagamento recebido",
+      "text": "Bom dia,\n\nConfirmamos a receção do comprovativo de pagamento. Muito obrigado.",
+      "html": "<p>Bom dia,</p><p>Confirmamos a receção do comprovativo de pagamento. Muito obrigado.</p>"
+    },
+    {
+      "title": "Agradecimento",
+      "text": "Bom dia,\n\nAgradecemos o seu contacto e a confiança depositada nos nossos serviços.",
+      "html": "<p>Bom dia,</p><p>Agradecemos o seu contacto e a confiança depositada nos nossos serviços.</p>"
+    },
+    {
+      "title": "Proposta de reunião",
+      "text": "Bom dia,\n\nGostaríamos de agendar uma reunião para conversarmos sobre este assunto. Que dia e hora lhe são mais convenientes?",
+      "html": "<p>Bom dia,</p><p>Gostaríamos de agendar uma reunião para conversarmos sobre este assunto. Que dia e hora lhe são mais convenientes?</p>"
+    },
+    {
+      "title": "Seguimento",
+      "text": "Bom dia,\n\nVenho por este meio dar seguimento ao email anterior. Agradecemos uma resposta quando lhe for possível.",
+      "html": "<p>Bom dia,</p><p>Venho por este meio dar seguimento ao email anterior. Agradecemos uma resposta quando lhe for possível.</p>"
     }
   ]
 }

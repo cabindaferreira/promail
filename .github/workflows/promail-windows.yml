@@ -1,14 +1,28 @@
 # Promail (Procenter's build of MailCraft): builds Promail.msi for Windows x64.
 # Put in the fork as .github/workflows/promail-windows.yml, with the folder promail/ (rebrand.py and
 # icon/) at the root of the fork. Run it by hand: Actions > "Promail Windows" > Run workflow.
-# The MSI is unsigned: Windows shows "Editor desconhecido" the first time.
+# Signed when the repository has the secrets WINDOWS_CERTIFICATE (base64 .pfx) +
+# WINDOWS_CERTIFICATE_PASSWORD, or Azure Trusted Signing's AZURE_* (see packaging/windows/sign.ps1);
+# otherwise unsigned (Windows shows "Editor desconhecido").
+# With "versao" given (e.g. promail-0.44.0-2) it also publishes a GitHub release with
+# Promail-instalacao.zip — as a PRE-release unless "publicar" is ticked: the PCs' automatic update
+# (atualizar-promail.ps1) only takes the latest full release.
 name: Promail Windows
 
 on:
   workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão a publicar (ex.: promail-0.44.0-2); vazio = só compilar"
+        required: false
+        default: ""
+      publicar:
+        description: "Publicar como versão final (os PCs atualizam-se sozinhos)"
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows:
@@ -35,8 +49,20 @@ jobs:
       - name: Install WiX 5
         shell: pwsh
         run: dotnet tool install --global wix --version 5.0.2
+      - name: Signing names Promail
+        shell: bash
+        run: sed -i "s|'/d', 'MailCraft', '/du', 'https://github.com/ZIDAN44/mailcraft'|'/d', 'Promail', '/du', 'https://www.procenter.co.ao'|" packaging/windows/sign.ps1
       - name: Build and package
         shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
         run: ./packaging/windows/package.ps1 -Arch x64
       - name: Name it Promail
         shell: pwsh
@@ -44,8 +70,45 @@ jobs:
           $msi = Get-ChildItem dist/release/*.msi | Select-Object -First 1
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item $msi.FullName out/Promail.msi
+      - name: Check the installation scripts
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($f in Get-ChildItem promail/instalar/*.ps1) {
+            $t = $null; $e = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$t, [ref]$e) | Out-Null
+            foreach ($x in $e) { Write-Output "::error file=$($f.Name),line=$($x.Extent.StartLineNumber)::$($x.Message)"; $bad++ }
+          }
+          Get-Content promail/instalar/policies.json -Raw | ConvertFrom-Json | Out-Null
+          if ($bad) { exit 1 }
+      - name: Installation kit
+        shell: pwsh
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          New-Item -ItemType Directory -Force kit | Out-Null
+          Copy-Item out/Promail.msi kit/
+          Copy-Item promail/instalar/* kit/
+          $v = if ($env:VERSAO) { $env:VERSAO } else { 'promail-0.0.0-teste' }
+          Set-Content -Path kit/versao.txt -Value $v -Encoding ASCII
+          Compress-Archive -Path kit/* -DestinationPath out/Promail-instalacao.zip
       - uses: actions/upload-artifact@v4
         with:
           name: Promail-windows-x64
-          path: out/Promail.msi
+          path: |
+            out/Promail.msi
+            out/Promail-instalacao.zip
           if-no-files-found: error
+      - name: Publish release
+        if: ${{ inputs.versao != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao }}
+          PUBLICAR: ${{ inputs.publicar }}
+        run: |
+          pre=--prerelease; latest=--latest=false
+          if [ "$PUBLICAR" = "true" ]; then pre=; latest=--latest; fi
+          gh release create "$VERSAO" out/Promail-instalacao.zip out/Promail.msi \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Promail $VERSAO" $pre $latest \
+            --notes "Instalação: descarregue Promail-instalacao.zip, extraia e corra instalar-promail.ps1 como Administrador."

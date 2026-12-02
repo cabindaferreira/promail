@@ -26,3 +26,28 @@ Remoto), ligue o modo gráfico de segurança nesse PC (como Administrador):
     powershell -ExecutionPolicy Bypass -File .\instalar-promail.ps1 -ModoGrafico seguro
 
 Desenha pelo processador (gasta mais CPU); `-ModoGrafico normal` desfaz. Só para os PCs com problema.
+
+## Atualização automática
+O `instalar-promail.ps1` cria a tarefa agendada **Promail - atualizar** (corre como SYSTEM ao ligar
+o PC e às 07:30, 13:00 e 19:30). Ela vê a última versão final em
+https://github.com/cabindaferreira/promail/releases e, se for mais recente e o Promail estiver
+fechado, instala-a (programa + `policies.json`). Registo: `C:\ProgramData\Promail\atualizacao.log`.
+
+Publicar uma versão: Actions › **Promail Windows** › Run workflow, com `versao` (ex.:
+`promail-0.44.0-2`). Sai como pré-versão (os PCs ignoram-na): teste num PC e, quando estiver bem,
+edite a versão no GitHub e tire "Set as a pre-release" / marque "Set as the latest release".
+Mudar só o `policies.json` (modelos, servidores, assinaturas) também se distribui assim.
+
+Segurança: quem controlar a conta GitHub cabindaferreira pode instalar programas em todos os PCs.
+Mantenha a verificação em dois passos (2FA) ligada nessa conta.
+
+## Assinatura digital
+Quando houver certificado de assinatura de código, ponha-o nos *Secrets* do repositório
+(Settings › Secrets and variables › Actions): `WINDOWS_CERTIFICATE` (o .pfx em base64) e
+`WINDOWS_CERTIFICATE_PASSWORD`, ou os `AZURE_*` do Azure Trusted Signing. A compilação seguinte
+sai assinada, sem mais mudanças.
+
+## Modelos de resposta e contactos/calendário
+`policies.json` › `templates` (todas as empresas) e `profiles[].templates` (por empresa) aparecem em
+**Os meus modelos** ao escrever. Calendário e contactos de cada conta: `https://mail.<domínio>:2080/`
+(cPanel). Os rascunhos guardam-se sozinhos de 3 em 3 minutos.
