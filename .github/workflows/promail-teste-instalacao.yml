@@ -10,7 +10,7 @@ on:
         description: "Versão publicada a testar (ex.: promail-1.0.0)"
         required: true
       pacote:
-        description: "Zip a instalar"
+        description: "Ficheiro a instalar (zip ou Setup.exe)"
         default: "Promail-Procenter.zip"
 
 permissions:
@@ -30,10 +30,17 @@ jobs:
         run: |
           gh release download $env:VERSAO --repo $env:GITHUB_REPOSITORY --pattern $env:PACOTE --dir dl
           if (-not (Test-Path "dl/$env:PACOTE")) { gh release download $env:VERSAO --repo $env:GITHUB_REPOSITORY --pattern 'Promail-instalacao.zip' --dir dl; $env:PACOTE = 'Promail-instalacao.zip' }
-          Expand-Archive "dl/$env:PACOTE" kit
-          Get-ChildItem kit | Format-Table Name, Length
-          powershell -NoProfile -ExecutionPolicy Bypass -File kit/instalar-promail.ps1
-          Write-Output "exit: $LASTEXITCODE"
+          if ($env:PACOTE -like '*.exe') {
+            $p = Start-Process "dl/$env:PACOTE" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$PWD\setup.log" -Wait -PassThru
+            Write-Output "exit: $($p.ExitCode)"
+            Get-Content setup.log -Tail 30
+            Get-Content "$env:TEMP\promail-setup.log" -ErrorAction SilentlyContinue
+          } else {
+            Expand-Archive "dl/$env:PACOTE" kit
+            Get-ChildItem kit | Format-Table Name, Length
+            powershell -NoProfile -ExecutionPolicy Bypass -File kit/instalar-promail.ps1
+            Write-Output "exit: $LASTEXITCODE"
+          }
       - name: Open from the Start menu
         shell: pwsh
         run: |
