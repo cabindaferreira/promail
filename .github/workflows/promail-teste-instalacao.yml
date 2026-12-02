@@ -31,8 +31,13 @@ jobs:
           gh release download $env:VERSAO --repo $env:GITHUB_REPOSITORY --pattern $env:PACOTE --dir dl
           if (-not (Test-Path "dl/$env:PACOTE")) { gh release download $env:VERSAO --repo $env:GITHUB_REPOSITORY --pattern 'Promail-instalacao.zip' --dir dl; $env:PACOTE = 'Promail-instalacao.zip' }
           if ($env:PACOTE -like '*.exe') {
-            $p = Start-Process "dl/$env:PACOTE" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$PWD\setup.log" -Wait -PassThru
-            Write-Output "exit: $($p.ExitCode)"
+            $p = Start-Process "dl/$env:PACOTE" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$PWD\setup.log" -PassThru
+            for ($i = 0; $i -lt 60 -and -not $p.HasExited; $i++) { Start-Sleep 5 }
+            if (-not $p.HasExited) {
+              Write-Output "::error::setup still running after 5 min"
+              Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'setup|promail|powershell|cmd|msiexec' } | Format-Table ProcessId, ParentProcessId, Name, CommandLine -Wrap
+            }
+            Write-Output "exit: $(if ($p.HasExited) { $p.ExitCode } else { 'still running' })"
             Get-Content setup.log -Tail 30
             Get-Content "$env:TEMP\promail-setup.log" -ErrorAction SilentlyContinue
           } else {
