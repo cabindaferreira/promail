@@ -444,6 +444,13 @@ fn open(s: &Session, t: &Tokens, ui: &mut Ui, b: &mut Backstage, acts: &mut Vec<
     backup::backup(s, t, ui, acts);
     // Not in the browser: it reads no file by its path, and keeps no data files to open or write.
     if !s.jmap_only {
+        // Promail: the Outlook files found on this computer, to import with one click.
+        let open_files: Vec<String> = s.accounts.iter().filter(|a| a.is_data_file()).map(|a| a.config.email.clone()).collect();
+        if !crate::promail::found(ui.ctx()).is_empty() {
+            card(ui, t, "Importar do Outlook deste computador", Some("O histórico de email do Outlook, guardado em ficheiros .pst neste PC."), |ui| {
+                crate::promail::outlook_list(ui, t, &open_files, acts);
+            });
+        }
         card(
             ui,
             t,

@@ -21,14 +21,19 @@ impl MailApp {
 
     pub(super) fn open_data_file(&mut self) {
         if let Some(path) = self.services.pick_data_file() {
-            let path = path.to_string_lossy().trim().to_string();
-            match self.session.run("account.inspectDataFile", &json!({"path": path, "again": true})) {
-                Ok(_) => {
-                    self.ui.backstage = None;
-                    self.ui.dialog = Some(Dialog::OpenDataFile { path });
-                }
-                Err(e) => self.session.notice(e.to_string(), true),
+            self.open_data_file_at(path.to_string_lossy().trim().to_string());
+        }
+    }
+
+    /// The data file at `path` looked at, and shown before it's imported (picked, or found on
+    /// this computer by Promail).
+    pub(super) fn open_data_file_at(&mut self, path: String) {
+        match self.session.run("account.inspectDataFile", &json!({"path": path, "again": true})) {
+            Ok(_) => {
+                self.ui.backstage = None;
+                self.ui.dialog = Some(Dialog::OpenDataFile { path });
             }
+            Err(e) => self.session.notice(e.to_string(), true),
         }
     }
 

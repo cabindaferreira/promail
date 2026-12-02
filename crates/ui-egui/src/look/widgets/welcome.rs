@@ -33,8 +33,12 @@ pub fn welcome(ui: &mut Ui, t: &Tokens, jmap_only: bool, acts: &mut Vec<Action>)
                     if ui.button(tl!("Restore from a backup…")).clicked() {
                         acts.push(Action::PickBackup);
                     }
-                } else if ui.button(tl!("Open an Outlook data file…")).clicked() {
-                    acts.push(Action::OpenDataFile);
+                } else {
+                    if ui.button(tl!("Open an Outlook data file…")).clicked() {
+                        acts.push(Action::OpenDataFile);
+                    }
+                    // Promail: the Outlook files on this PC, one click each.
+                    crate::promail::outlook_list(ui, t, &[], acts);
                 }
             });
         });

@@ -28,6 +28,7 @@ pub mod i18n;
 mod keytips;
 mod look;
 mod panes;
+pub mod promail;
 mod reading;
 mod rich_edit;
 /// Every dialog, for screenshots: in the tests, and in the app with `--features screens` alone.

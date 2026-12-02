@@ -163,6 +163,8 @@ pub enum Action {
     DragOut(Vec<usize>),
     /// Choose an Outlook data file and look at it before it's imported.
     OpenDataFile,
+    /// Promail: look at the data file at this path (found on this computer) before it's imported.
+    OpenDataFileAt(String),
     /// Save a new, empty data file where the user picks (#360): a mailbox of its own.
     NewDataFile,
     /// Choose a picture for the contact being edited (issue #307).
@@ -377,6 +379,7 @@ impl MailApp {
             Action::PickAccountDataFile => self.pick_account_data_file(),
             Action::OpenMailFile => self.open_mail_file(),
             Action::OpenDataFile => self.open_data_file(),
+            Action::OpenDataFileAt(path) => self.open_data_file_at(path),
             Action::NewDataFile => self.new_data_file(),
             Action::ContactPicture => self.contact_picture(),
             Action::ImportDataFile { path, again, changes, take_over } => self.import_data_file(path, again, changes, take_over),

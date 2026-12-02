@@ -101,7 +101,12 @@ fn basics(ui: &mut Ui, f: &mut AccountForm, s: &Session, acts: &mut Vec<Action>)
     let h = crate::sizes::CONTROL_H;
     {
         field_label(ui, "Email address");
+        let before = f.email.clone();
         let r = ui.add_sized([w, h], crate::widgets::line_edit(&mut f.email).hint_text(tl!("you@example.com")));
+        // Promail: the name follows the address (eduardo.romeu@ → Eduardo Romeu) until it's typed.
+        if r.changed() && (f.name.trim().is_empty() || f.name == crate::promail::name_from_email(&before)) {
+            f.name = crate::promail::name_from_email(&f.email);
+        }
         if r.changed() && !f.servers_edited {
             f.guess();
             f.found_for = None;

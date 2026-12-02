@@ -8,7 +8,7 @@
 # O que faz:
 #   1. Instala (ou actualiza) o Promail para todos os utilizadores do PC, sem perguntas.
 #   2. Copia o perfil da Procenter (servidores, assinaturas, aviso legal, logótipo) para
-#      C:\ProgramData\MailCraft\ — só os administradores o podem alterar; o Promail recusa-o se
+#      C:\ProgramData\Promail\ — só os administradores o podem alterar; o Promail recusa-o se
 #      outra pessoa o puder mudar.
 #   3. Põe a atualização automática (tarefa agendada "Promail - atualizar", ver atualizar-promail.ps1).
 #
@@ -54,8 +54,12 @@ $log = Join-Path $env:TEMP 'promail-install.log'
 $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList @('/i', "`"$(Join-Path $here 'Promail.msi')`"", '/qn', '/norestart', 'ALLUSERS=1', '/l*v', "`"$log`"")
 if ($p.ExitCode -notin 0, 3010) { Write-Host "A instalação falhou (código $($p.ExitCode)). Registo: $log" -ForegroundColor Red; exit $p.ExitCode }
 
-# 2. Perfil da organização (o caminho interno continua a ser o do MailCraft)
-$dir = Join-Path $env:ProgramData 'MailCraft'
+# 2. Perfil da organização, em C:\ProgramData\Promail. O da pasta antiga (MailCraft, das versões
+#    0.44) é apagado, para não ficar um perfil desatualizado.
+$old = Join-Path $env:ProgramData 'MailCraft'
+foreach ($f in 'policies.json', 'promail-logo.png') { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $old $f) }
+if ((Test-Path $old) -and -not (Get-ChildItem $old -Force)) { Remove-Item -Force $old }
+$dir = Join-Path $env:ProgramData 'Promail'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 Copy-Item -Force (Join-Path $here 'policies.json') (Join-Path $dir 'policies.json')
 Copy-Item -Force (Join-Path $here 'promail-logo.png') (Join-Path $dir 'promail-logo.png')

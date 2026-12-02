@@ -132,6 +132,8 @@ def wxs(s: str) -> str:
 edit("packaging/windows/mailcraft.wxs", wxs)
 edit("packaging/windows/setup-ui.wxs", wxs)
 
+exec((HERE / "rebrand_identity.py").read_text(encoding="utf-8"))
+
 print("Promail: rebranded", len(changed), "files")
 for c in changed:
     print("  ", c)

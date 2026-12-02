@@ -1,6 +1,6 @@
 {
   "organisation": "Procenter",
-  "logo": "C:\\ProgramData\\MailCraft\\promail-logo.png",
+  "logo": "C:\\ProgramData\\Promail\\promail-logo.png",
   "contact": "Departamento de TI da Procenter — +244 941 001 111",
   "language": "pt-pt",
   "theme": {
@@ -47,8 +47,8 @@
         "carddav": "https://mail.angoprocurement.com:2080/"
       },
       "tercasa.ao": {
-        "imap": "webhosting2044.is.cc:993:tls",
-        "smtp": "webhosting2044.is.cc:587:starttls"
+        "imap": "mail.tercasa.ao:993:tls",
+        "smtp": "mail.tercasa.ao:465:tls"
       }
     }
   },
