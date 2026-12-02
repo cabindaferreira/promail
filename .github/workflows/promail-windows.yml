@@ -88,13 +88,27 @@ jobs:
           VERSAO: ${{ inputs.versao }}
         run: |
           $v = if ($env:VERSAO) { $env:VERSAO } else { 'promail-0.0.0-teste' }
-          New-Item -ItemType Directory -Force kit | Out-Null
-          Copy-Item out/Promail.msi kit/
-          Copy-Item promail/instalar/* kit/
-          Set-Content -Path kit/versao.txt -Value $v -Encoding ASCII
-          Compress-Archive -Path kit/* -DestinationPath out/Promail-instalacao.zip
-          Copy-Item promail/procenter/* kit/
-          Compress-Archive -Path kit/* -DestinationPath out/Promail-Procenter.zip
+          New-Item -ItemType Directory -Force kit-livre, kit-procenter | Out-Null
+          Copy-Item out/Promail.msi, promail/instalar/* kit-livre/
+          Set-Content -Path kit-livre/versao.txt -Value $v -Encoding ASCII
+          Copy-Item kit-livre/* kit-procenter/
+          Copy-Item promail/procenter/* kit-procenter/
+          Compress-Archive -Path kit-livre/* -DestinationPath out/Promail-instalacao.zip
+          Compress-Archive -Path kit-procenter/* -DestinationPath out/Promail-Procenter.zip
+      - name: Setup .exe (double-click installers)
+        shell: pwsh
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          choco install innosetup -y --no-progress | Out-Null
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $num = if ($env:VERSAO -match '(\d+\.\d+\.\d+)') { $Matches[1] } else { '0.0.0' }
+          foreach ($k in @(@{ kit = 'kit-livre'; out = 'Promail-Setup' }, @{ kit = 'kit-procenter'; out = 'Promail-Procenter-Setup' })) {
+            & $iscc /Q "/DKit=$((Resolve-Path $k.kit).Path)" "/DOut=$($k.out)" "/DVersao=$num" promail/setup/promail-setup.iss
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Move-Item "promail/setup/$($k.out).exe" out/
+          }
+          ./packaging/windows/sign.ps1 -Files (Get-ChildItem out/*.exe | ForEach-Object FullName) -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         with:
           name: Promail-windows-x64
@@ -102,6 +116,7 @@ jobs:
             out/Promail.msi
             out/Promail-instalacao.zip
             out/Promail-Procenter.zip
+            out/*.exe
           if-no-files-found: error
       - name: Publish release
         if: ${{ inputs.versao != '' }}
@@ -113,6 +128,6 @@ jobs:
         run: |
           pre=--prerelease; latest=--latest=false
           if [ "$PUBLICAR" = "true" ]; then pre=; latest=--latest; fi
-          gh release create "$VERSAO" out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi \
+          gh release create "$VERSAO" out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Promail $VERSAO" $pre $latest \
             --notes-file promail/NOTAS-VERSAO.md

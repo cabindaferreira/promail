@@ -35,19 +35,20 @@ Gratuito e de código aberto. Funciona com qualquer conta: Gmail, Outlook.com, o
   com o nome e cargo de cada pessoa, aviso legal e modelos, e bloquear o que não deve mudar.
 
 ## Instalar
-1. Descarregue **`Promail-instalacao.zip`** da [última versão](https://github.com/cabindaferreira/promail/releases) e extraia-o.
-2. Abra o PowerShell como Administrador na pasta e corra:
-   `powershell -ExecutionPolicy Bypass -File .\instalar-promail.ps1`
-3. Abra o Promail no menu Iniciar e adicione a sua conta.
+1. Descarregue **[`Promail-Setup.exe`](https://github.com/cabindaferreira/promail/releases)** da última versão.
+2. Dê duplo clique e siga o instalador. Se o Windows mostrar "O Windows protegeu o computador",
+   clique em **Mais informações › Executar mesmo assim** (o instalador ainda não é assinado).
+3. Abra o Promail e adicione a sua conta.
 
-Também pode instalar só o `Promail.msi` (sem atualização automática).
-Se a janela ficar preta ou com riscos (placa gráfica antiga, Ambiente de Trabalho Remoto), corra o
-instalador com `-ModoGrafico seguro`.
+O Promail atualiza-se sozinho. Também há o `Promail.msi` (só o programa) e o
+`Promail-instalacao.zip` (instalação por script, para administradores de rede).
+Se a janela ficar preta ou com riscos (placa gráfica antiga, Ambiente de Trabalho Remoto), corra
+`instalar-promail.ps1 -ModoGrafico seguro` do zip, como Administrador.
 
 ### Perfil de empresa
 Uma empresa pode distribuir o Promail já configurado: junte ao kit um `policies.json`, um logótipo e
-um `pacote.txt` com o nome do seu zip. Exemplo completo: [`promail/procenter/`](promail/procenter)
-(o `Promail-Procenter.zip` de cada versão, usado nos PCs do grupo Procenter).
+um `pacote.txt` com o nome do seu zip; a acção de compilação gera também o seu `Setup.exe`. Exemplo completo: [`promail/procenter/`](promail/procenter)
+(o `Promail-Procenter-Setup.exe` de cada versão, usado nos PCs do grupo Procenter).
 
 ## Compilar
 O programa é compilado no GitHub Actions (Windows): **Actions › Promail Windows › Run workflow**,
