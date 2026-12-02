@@ -50,7 +50,7 @@ try {
     }
 
     $a = $rel.assets | Where-Object { $_.name -eq $Asset } | Select-Object -First 1
-    if (-not $a) { Log "A versão $tag não tem $Asset: nada feito."; exit 0 }
+    if (-not $a) { Log "A versão $tag não tem ${Asset}: nada feito."; exit 0 }
     $want = ([string]$a.digest) -replace '^sha256:', ''
     if ($want -notmatch '^[0-9a-fA-F]{64}$') { Log "A versão $tag não tem SHA-256 no GitHub: nada feito."; exit 0 }
 
