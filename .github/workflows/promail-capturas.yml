@@ -40,8 +40,21 @@ jobs:
           $dir = Join-Path $env:ProgramData 'Promail'
           New-Item -ItemType Directory -Force $dir | Out-Null
           Set-Content -Path (Join-Path $dir 'policies.json') -Encoding UTF8 -Value '{"language": "pt-pt"}'
-          icacls $dir /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' /T | Out-Null
-          icacls $dir /setowner '*S-1-5-32-544' /T | Out-Null
+          # As instalar-promail.ps1 does: owner Administrators, only Administrators/SYSTEM may change it.
+          $admins = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')
+          $system = New-Object Security.Principal.SecurityIdentifier('S-1-5-18')
+          $users  = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-545')
+          foreach ($item in @($dir) + (Get-ChildItem $dir | ForEach-Object FullName)) {
+            $isDir = (Get-Item $item).PSIsContainer
+            $acl = if ($isDir) { New-Object Security.AccessControl.DirectorySecurity } else { New-Object Security.AccessControl.FileSecurity }
+            $acl.SetAccessRuleProtection($true, $false)
+            $acl.SetOwner($admins)
+            $inh = if ($isDir) { 'ContainerInherit,ObjectInherit' } else { 'None' }
+            $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($admins, 'FullControl', $inh, 'None', 'Allow')))
+            $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($system, 'FullControl', $inh, 'None', 'Allow')))
+            $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($users, 'ReadAndExecute', $inh, 'None', 'Allow')))
+            Set-Acl -Path $item -AclObject $acl
+          }
       - name: Screenshots
         shell: pwsh
         run: |
