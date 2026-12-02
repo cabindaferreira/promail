@@ -1,4 +1,4 @@
-# Promail — instalação num PC da Procenter (Windows 10/11).
+﻿# Promail — instalação num PC da Procenter (Windows 10/11).
 # Executar como ADMINISTRADOR, na pasta onde estão:
 #   Promail.msi, policies.json, promail-logo.png, instalar-promail.ps1
 #
@@ -10,6 +10,18 @@
 #   2. Copia o perfil da Procenter (servidores, assinaturas, aviso legal, logótipo) para
 #      C:\ProgramData\MailCraft\ — só os administradores o podem alterar; o Promail recusa-o se
 #      outra pessoa o puder mudar.
+#
+# Modo gráfico de segurança (só para PCs onde a janela não abre, fica preta/com riscos, ou em
+# Ambiente de Trabalho Remoto): desenha a janela pelo processador em vez da placa gráfica.
+# Gasta bastante mais processador, por isso NÃO usar nos PCs que funcionam bem.
+#   powershell -ExecutionPolicy Bypass -File .\instalar-promail.ps1 -ModoGrafico seguro
+#   powershell -ExecutionPolicy Bypass -File .\instalar-promail.ps1 -ModoGrafico normal   (desfaz)
+# Com -ModoGrafico, o script só muda o modo (não reinstala).
+
+param(
+    [ValidateSet('seguro', 'normal')]
+    [string]$ModoGrafico
+)
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -17,6 +29,19 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
     [Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $admin) { Write-Host 'Execute este script como Administrador.' -ForegroundColor Red; exit 1 }
+
+if ($ModoGrafico) {
+    # WGPU_FORCE_FALLBACK_ADAPTER=1: o Promail desenha com o renderizador de software do Windows (WARP).
+    if ($ModoGrafico -eq 'seguro') {
+        [Environment]::SetEnvironmentVariable('WGPU_FORCE_FALLBACK_ADAPTER', '1', 'Machine')
+        Write-Host 'Modo gráfico de segurança LIGADO para todos os utilizadores deste PC.' -ForegroundColor Green
+    } else {
+        [Environment]::SetEnvironmentVariable('WGPU_FORCE_FALLBACK_ADAPTER', $null, 'Machine')
+        Write-Host 'Modo gráfico normal (placa gráfica) reposto.' -ForegroundColor Green
+    }
+    Write-Host 'Feche o Promail (também no ícone junto ao relógio), termine a sessão do Windows e volte a entrar.'
+    exit 0
+}
 
 foreach ($f in 'Promail.msi', 'policies.json', 'promail-logo.png') {
     if (-not (Test-Path (Join-Path $here $f))) { Write-Host "Falta o ficheiro $f nesta pasta." -ForegroundColor Red; exit 1 }
