@@ -1,18 +1,10 @@
 # Promail as its own program: run by rebrand.py (exec), with its edit/lit/chain helpers.
 # ── 5. Own identity ─────────────────────────────────────────────────────────────────────────
-# Folders: new installs use Promail's own; a PC that already ran MailCraft/Promail 0.44 keeps its
-# folders (nothing is moved, so no mail can be lost).
+# Folders: Promail always uses its own (%APPDATA%\Promail, Documents\Promail) and starts clean,
+# even on a PC that ran MailCraft. MailCraft's folders are never read, moved or deleted.
 edit("crates/store/src/location.rs", chain(
     lit('return var("APPDATA").map(|d| d.join("MailCraft"));',
-        'return var("APPDATA").map(|d| if !d.join("Promail").exists() && d.join("MailCraft").is_dir() { d.join("MailCraft") } else { d.join("Promail") });'),
-    lit("    if let Some(docs) = dirs::document_dir() {\n        return docs.join(FILES_FOLDER);\n    }",
-        "    if let Some(docs) = dirs::document_dir() {\n"
-        "        // Promail: a PC that already has MailCraft's folder keeps using it.\n"
-        "        if !docs.join(FILES_FOLDER).exists() && docs.join(\"MailCraft Files\").is_dir() {\n"
-        "            return docs.join(\"MailCraft Files\");\n"
-        "        }\n"
-        "        return docs.join(FILES_FOLDER);\n"
-        "    }"),
+        'return var("APPDATA").map(|d| d.join("Promail"));'),
     lit('pub const FILES_FOLDER: &str = "MailCraft Files";', 'pub const FILES_FOLDER: &str = "Promail";'),
     lit('pub const PORTABLE_DATA: &str = "MailCraftData";', 'pub const PORTABLE_DATA: &str = "PromailData";'),
 ))
