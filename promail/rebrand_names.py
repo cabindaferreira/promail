@@ -76,5 +76,7 @@ edit("packaging/windows/mailcraft.wxs", lambda s: s if 'Id="PromailLicences"' in
     lambda m: m.group(1)
     + '      <Component Id="PromailLicences">\n'
     + '        <File Id="LicenceMit" Source="$(var.BinDir)\\LICENSE-MIT" Name="LICENSE-MIT.txt" KeyPath="yes" />\n'
-    + '        <File Id="LicenceApache" Source="$(var.BinDir)\\LICENSE-APACHE" Name="LICENSE-APACHE.txt" />\n'
+    + '      </Component>\n'
+    + '      <Component Id="PromailLicenceApache">\n'
+    + '        <File Id="LicenceApache" Source="$(var.BinDir)\\LICENSE-APACHE" Name="LICENSE-APACHE.txt" KeyPath="yes" />\n'
     + '      </Component>\n', s, count=1))
