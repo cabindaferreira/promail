@@ -1,42 +1,42 @@
-# MailCraft in an organisation
+# Promail in an organisation
 
-An IT department can give everyone the same MailCraft: its look, the settings it wants, the
+An IT department can give everyone the same Promail: its look, the settings it wants, the
 servers of its mail domains, a signature and a notice under every message, templates to put into
 messages, and its policies.
 Each setting is a **default** (people may change it) or **locked** (they can't). This is the
-**organisation profile**, read as MailCraft starts. Without one, MailCraft is as it always is.
+**organisation profile**, read as Promail starts. Without one, Promail is as it always is.
 
 People see what it sets in **File › Info** (where it came from, what it locks, its rules, and
 what of it couldn't be taken), locked settings greyed out with **Set by your organisation**, and
-the organisation's name and logo in **File › About**, beside MailCraft's own. Through
+the organisation's name and logo in **File › About**, beside Promail's own. Through
 `mailcraft-cli` or an AI agent, a locked setting's command still says what it is; a change is
 refused.
 
-## Where MailCraft reads it
+## Where Promail reads it
 
 In this order, a later one over an earlier one:
 
-1. `policies.json` beside a portable copy (the folder `MailCraftData` is in): defaults only, since
+1. `policies.json` beside a portable copy (the folder `PromailData` is in): defaults only, since
    the person carrying it can change it.
 2. `policies.json` only an administrator can write:
 
    | System | Place | Taken when |
    |---|---|---|
-   | Windows | `%ProgramData%\MailCraft\policies.json` | Administrators, SYSTEM or TrustedInstaller own it and its folder, and no one else may change, replace or delete it. Every user may make files in `%ProgramData%`, so one they made is refused. |
-   | macOS | `/Library/Application Support/MailCraft/policies.json` | root owns it and its folder, and neither is writable by anyone else (`sudo chown root:wheel`, mode 644). |
+   | Windows | `%ProgramData%\Promail\policies.json` | Administrators, SYSTEM or TrustedInstaller own it and its folder, and no one else may change, replace or delete it. Every user may make files in `%ProgramData%`, so one they made is refused. |
+   | macOS | `/Library/Application Support/Promail/policies.json` | root owns it and its folder, and neither is writable by anyone else (`sudo chown root:wheel`, mode 644). |
    | Linux, the BSDs | `/etc/mailcraft/policies.json` (FreeBSD: `/usr/local/etc/mailcraft/` too) | As on macOS. |
 
    A **Flatpak** sees the computer's `/etc` only once its administrator allows it, once:
-   `flatpak override --system --filesystem=host-etc:ro io.github.zidan44.MailCraft`. Inside
+   `flatpak override --system --filesystem=host-etc:ro io.github.zidan44.Promail`. Inside
    it, root and every other user show as one, so keep `/etc/mailcraft` root's alone.
    On Windows, the file's owner is read through PowerShell: where PowerShell is held to its
    constrained language (AppLocker, WDAC), the file can't be checked and is refused, so use
    Group Policy there.
-3. **Windows:** Group Policy and Intune, `Software\Policies\MailCraft`, the user's then the
-   computer's. `packaging/windows/policy/` has MailCraft's ADMX template and its English
-   strings: copy `MailCraft.admx` into `PolicyDefinitions` and `en-US\MailCraft.adml` into its
+3. **Windows:** Group Policy and Intune, `Software\Policies\Promail`, the user's then the
+   computer's. `packaging/windows/policy/` has Promail's ADMX template and its English
+   strings: copy `Promail.admx` into `PolicyDefinitions` and `en-US\Promail.adml` into its
    `en-US` (or the domain's Central Store). **macOS:** a configuration profile for
-   `io.github.zidan44.MailCraft`, installed by an MDM (`packaging/macos/MailCraft.mobileconfig`
+   `io.github.zidan44.Promail`, installed by an MDM (`packaging/macos/Promail.mobileconfig`
    is a sample), the user's then the computer's.
 
 A policy in the user's own `Software\Policies` (HKCU) holds against everyone who can't change
@@ -50,7 +50,7 @@ reason to refuse the rest.
 ```json
 {
   "organisation": "Contoso",
-  "logo": "C:\\ProgramData\\MailCraft\\contoso.png",
+  "logo": "C:\\ProgramData\\Promail\\contoso.png",
   "contact": "IT help desk, extension 4000",
   "theme": {"value": "system", "locked": false},
   "language": "de",
@@ -104,9 +104,9 @@ reason to refuse the rest.
 | `theme` | `light`, `dark` or `system`. |
 | `language` | The interface language's code (`de`, `pt-br`…), or `auto`. |
 | `updates` | `on` (as the copy was installed), `stable` (releases only) or `off`. Locked off, File › About doesn't check either. |
-| `settings` | Any of MailCraft's settings, by its key in `ui.json`'s `prefs` (`accent`, `plainTopBar`, `compact`, `readingPane`, `autoPictures`, `answeredInvites`, `undoSendSecs`, `agents`, `agentsRun`…): its value, a default, or `{"value": …, "locked": true}`. What a person keeps for themselves (folders open, panes folded, searches lately) isn't set. |
+| `settings` | Any of Promail's settings, by its key in `ui.json`'s `prefs` (`accent`, `plainTopBar`, `compact`, `readingPane`, `autoPictures`, `answeredInvites`, `undoSendSecs`, `agents`, `agentsRun`…): its value, a default, or `{"value": …, "locked": true}`. What a person keeps for themselves (folders open, panes folded, searches lately) isn't set. |
 | `requireEncryption` | `true`: no connection without encryption (IMAP, POP, SMTP, Exchange, JMAP, calendars and contacts). An account that has one is held back and says why; none can be set up or changed to one. |
-| `certificateExceptions` | `false`: no certificate trusted by hand (by its fingerprint, or from a file), and those trusted so before aren't used. An organisation's own authority goes into the computer's trust store, which MailCraft uses. |
+| `certificateExceptions` | `false`: no certificate trusted by hand (by its fingerprint, or from a file), and those trusted so before aren't used. An organisation's own authority goes into the computer's trust store, which Promail uses. |
 | `accounts.servers` | Each mail domain's servers: `imap`, `pop`, `smtp` (`host:port:tls|starttls|none`, or `{"host", "port", "security"}`; port and security may be left out: security then follows the port, STARTTLS on 587, 143 and 110, TLS on any other), `caldav`, `carddav`, `ews`, `jmap` (https addresses), `graph` (`true`: Exchange Online through Microsoft Graph). An address of the domain and a password are then all an account needs. Server rules (ManageSieve) are on the mail server itself, as always. |
 | `accounts.onlyOrganisationDomains` | `true`: accounts of the organisation's domains only (`accounts.domains`, the profiles' `domains`, and those `servers` names). |
 | `accounts.autoconfig` | An autoconfig file asked before anything else, for any address. |
@@ -146,7 +146,7 @@ A macOS configuration profile may also carry the profile's own keys (`settings`,
 
 ## What it can't do
 
-- Locks hold in MailCraft on this computer. Someone with an administrator's rights, a portable
+- Locks hold in Promail on this computer. Someone with an administrator's rights, a portable
   copy, or another mail program isn't bound by them; what must hold everywhere (a disclaimer, no
   mail leaving unencrypted) belongs on the mail server too.
 - A signature in the message being written can be edited there, as any text; the disclaimer,

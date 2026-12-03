@@ -3,13 +3,13 @@
 ## Reporting a vulnerability
 
 Please report security problems privately through GitHub:
-**[Report a vulnerability](https://github.com/ZIDAN44/mailcraft/security/advisories/new)**
+**[Report a vulnerability](https://github.com/cabindaferreira/promail/security/advisories/new)**
 (Security tab › Advisories › Report a vulnerability).
 
 Don't open a public issue or pull request for a vulnerability until a fix is released.
 
 Useful to include:
-- the MailCraft version (File › About) and the platform (Windows, macOS, Linux, FreeBSD, web);
+- the Promail version (File › About) and the platform (Windows, macOS, Linux, FreeBSD, web);
 - what an attacker can do, and what they need (a message sent to you, a mail server you connect
   to, a data file you open, a local account…);
 - steps or a sample message or file that reproduce it.
@@ -30,7 +30,7 @@ file (`.pst`, `.ost`, `.msg`, `.eml`, `.ics`, `.vcf`), a link or a command:
   links in data files);
 - run code, or show a message, signature or encryption as something it isn't;
 - leak mail, passwords, keys or what's being written;
-- crash MailCraft or lose what you were writing.
+- crash Promail or lose what you were writing.
 
-Crashes from hostile input count, because MailCraft treats every panic as a bug (see
+Crashes from hostile input count, because Promail treats every panic as a bug (see
 [Never crash](CLAUDE.md)).

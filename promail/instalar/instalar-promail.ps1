@@ -80,14 +80,10 @@ function Protect-AdminOnly([string]$dir) {
         (Get-Item -LiteralPath $item).SetAccessControl($acl)
     }
 }
-# 2. Perfil da empresa (só no pacote de uma empresa), em C:\ProgramData\Promail. O da pasta antiga
-#    (MailCraft, das versões 0.44) é apagado, para não ficar um perfil desatualizado.
+# 2. Perfil da empresa (só no pacote de uma empresa), em C:\ProgramData\Promail.
 $dir = Join-Path $env:ProgramData 'Promail'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 if ($empresa) {
-    $old = Join-Path $env:ProgramData 'MailCraft'
-    foreach ($f in 'policies.json', 'promail-logo.png') { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $old $f) }
-    if ((Test-Path $old) -and -not (Get-ChildItem $old -Force)) { Remove-Item -Force $old }
     Copy-Item -Force (Join-Path $here 'policies.json') (Join-Path $dir 'policies.json')
     Copy-Item -Force (Join-Path $here 'promail-logo.png') (Join-Path $dir 'promail-logo.png')
 }

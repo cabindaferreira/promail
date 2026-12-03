@@ -1,6 +1,6 @@
-# How MailCraft syncs
+# How Promail syncs
 
-MailCraft shows only what is in its local cache, so it works offline. One worker thread per
+Promail shows only what is in its local cache, so it works offline. One worker thread per
 account (`crates/net/src/worker.rs`) keeps that cache in step with the server.
 
 ## The local cache
@@ -13,7 +13,7 @@ The local cache lives on disk and is managed by the `store` crate (`crates/store
     (UIDs) are no longer valid.
   - `uid_next`, the folder's UIDNEXT: the UID the next new message will get.
   - `highest_modseq`, the server's change counter. It comes from CONDSTORE (RFC 7162), which lets
-    MailCraft ask only for flags that changed. It is 0 on servers without CONDSTORE.
+    Promail ask only for flags that changed. It is 0 on servers without CONDSTORE.
 - Each message's source is saved as `<validity>/<uid>.eml`.
 - A message is identified by its account, folder, UIDVALIDITY and UID (`MessageKey`). A key is
   never reused for another message.
@@ -22,18 +22,18 @@ The local cache lives on disk and is managed by the `store` crate (`crates/store
 
 `crates/net/src/sync.rs` syncs one folder in these steps:
 
-1. **Open the folder** with `SELECT … (CONDSTORE)`. When the folder is already cached, MailCraft
+1. **Open the folder** with `SELECT … (CONDSTORE)`. When the folder is already cached, Promail
    uses `(QRESYNC …)` instead. QRESYNC (RFC 7162) makes the server report deleted messages and
    changed flags itself.
-2. **Check UIDVALIDITY.** If it changed, MailCraft drops the folder's cache and its pending
+2. **Check UIDVALIDITY.** If it changed, Promail drops the folder's cache and its pending
    changes (RFC 4549).
-3. **Update flags.** With CONDSTORE, MailCraft fetches only flags `CHANGEDSINCE <modseq>`, and
-   skips this step when nothing changed. Without it, MailCraft fetches every flag.
+3. **Update flags.** With CONDSTORE, Promail fetches only flags `CHANGEDSINCE <modseq>`, and
+   skips this step when nothing changed. Without it, Promail fetches every flag.
 4. **Remove deleted mail.** A `UID SEARCH` over the cached range finds which UIDs remain. Cached
    messages that are missing are removed.
 5. **Fetch new mail.** `UID SEARCH UID <UIDNEXT>:*` finds new messages, and their headers arrive
    in chunks. A first sync takes the newest 1,000 by default.
-6. **Save** the folder atomically: MailCraft writes a temporary file, then renames it.
+6. **Save** the folder atomically: Promail writes a temporary file, then renames it.
 7. **Download the newest 40 messages** of up to 2 MB each. Other messages download when opened.
 8. **Count unread mail** with `UID SEARCH UNSEEN`.
 
@@ -60,14 +60,14 @@ Each account's worker repeats these stages:
   2 minutes. Every 15 minutes it runs a full sync.
 - **Handle failures.**
   - A lost connection is retried after a growing pause, from 5 seconds up to 5 minutes.
-  - If the server refuses the password, MailCraft asks the user for it (`NeedsPassword`).
-  - If the server refuses a command, MailCraft reports it and syncs the folder again.
+  - If the server refuses the password, Promail asks the user for it (`NeedsPassword`).
+  - If the server refuses a command, Promail reports it and syncs the folder again.
 - **Compact the data file.** While `worker/data_files/compact.rs` compacts the account's data file, the
   account's sync pauses.
 
 ## Offline changes
 
-MailCraft follows RFC 4549, which describes how a client works while disconnected.
+Promail follows RFC 4549, which describes how a client works while disconnected.
 
 - Flags, moves, deletes and folder changes show in the local cache at once. `worker/edits.rs`
   also queues them, in order, in `<account>/ops.json`.
@@ -86,14 +86,14 @@ MailCraft follows RFC 4549, which describes how a client works while disconnecte
 
 Mail that can't go right away waits in the **Outbox** (`<account>/outbox/`) and goes later.
 
-- MailCraft builds each message with `mail-builder`. The message has no Bcc header.
+- Promail builds each message with `mail-builder`. The message has no Bcc header.
 - It sends over SMTP on port 465 (TLS from the start) or 587 (STARTTLS).
-- It files a copy in **Sent Items** with `APPEND (\Seen)`. Gmail files its own copy, so MailCraft
+- It files a copy in **Sent Items** with `APPEND (\Seen)`. Gmail files its own copy, so Promail
   doesn't.
 - A reply sets `In-Reply-To` and `References`. The original message gets the `\Answered` or
   `$Forwarded` flag.
-- A message waits in the Outbox when MailCraft is offline, the server times out or SMTP answers
-  with a temporary error (4xx). MailCraft retries it after connecting, after each sync and on
+- A message waits in the Outbox when Promail is offline, the server times out or SMTP answers
+  with a temporary error (4xx). Promail retries it after connecting, after each sync and on
   **Send now**.
 - If SMTP refuses a message for good (5xx), it stays in the Outbox with the error. Edit or delete
   it to clear it.
@@ -105,7 +105,7 @@ messages with strings get stable numbers in their place, used as UIDs under UIDV
 
 - **JMAP** (`crates/jmap`) bundles calls into a few HTTPS requests: `Email/query`, `Email/get`,
   `Email/set` and `EmailSubmission/set`. The server pushes changes over an event stream; without
-  one, MailCraft checks every 2 minutes. The client is async over an `Http` trait, so the
+  one, Promail checks every 2 minutes. The client is async over an `Http` trait, so the
   browser uses it too.
 - **Microsoft Graph** (`crates/net/src/exchange/graph.rs`) serves Exchange Online accounts
   without IMAP.
@@ -124,7 +124,7 @@ messages with strings get stable numbers in their place, used as UIDs under UIDV
     looks count from the last, whatever else is done meanwhile, and go on between the folders
     of a long full sync. A subscription that lapsed is made again.
   - A moved message shows as a new one.
-- **POP** (`crates/net/src/protocols/pop.rs`) gives an Inbox plus local folders. MailCraft
+- **POP** (`crates/net/src/protocols/pop.rs`) gives an Inbox plus local folders. Promail
   downloads each message whose `UIDL` it hasn't seen. With `popDelete` set, it then deletes them
   from the server.
 
@@ -132,7 +132,7 @@ messages with strings get stable numbers in their place, used as UIDs under UIDV
 
 `crates/net/src/protocols/dav.rs` syncs calendars over CalDAV and contacts over CardDAV.
 
-- MailCraft finds the servers as RFC 6764 describes, or uses the ones set by hand in
+- Promail finds the servers as RFC 6764 describes, or uses the ones set by hand in
   `account.dav`.
 - A sync sends local changes first, each guarded by its etag so it never overwrites a newer
   server copy. It then reads each collection whose `getctag` changed.
@@ -150,13 +150,13 @@ working.
 `crates/net/src/data_files/pst.rs` opens a `.pst` file (Outlook data file) as an account with no
 server.
 
-- It reads the file with MailCraft's own `pst` crate and rebuilds each item as a standard message.
+- It reads the file with Promail's own `pst` crate and rebuilds each item as a standard message.
 - It treats the file as hostile input. Bad items are skipped and counted, and sizes are capped.
 - It refuses `.ost` files.
 
 ## In the browser
 
 In the web build (`apps/mailcraft-web`), the local cache lives in memory and is copied to
-IndexedDB. Jobs run over JMAP through `fetch`. New mail comes by push, and MailCraft checks every
+IndexedDB. Jobs run over JMAP through `fetch`. New mail comes by push, and Promail checks every
 2 minutes when the push stream is closed. Passwords stay in the browser tab only. See
 [hosting the web build](../packaging/web/README.md).

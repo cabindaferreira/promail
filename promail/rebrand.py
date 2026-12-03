@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
-Promail: Procenter's build of MailCraft (https://github.com/ZIDAN44/mailcraft, MIT OR Apache-2.0).
+Promail: build script (MIT OR Apache-2.0, see LICENSE-MIT / LICENSE-APACHE).
 
-Run from the root of a MailCraft checkout:  python3 /path/to/promail/rebrand.py
-It changes only what people SEE (window title, installer, Start menu, notifications, the
-Portuguese interface, the icon). Internal names stay MailCraft's (data folders, the policy file
-%ProgramData%\\MailCraft\\policies.json, keychain entries, registry ProgIDs), so updates from upstream
-apply cleanly and the organisation profile works as documented. The licences and the credit to
-MailCraft stay (About shows "baseado no MailCraft"). Idempotent: running it twice changes nothing more.
+Run from the root of the source:  python3 /path/to/promail/rebrand.py
+Promail is its own program: its name everywhere a person sees it (interface in every language,
+messages, files it writes, headers of the mail it sends, installer, registry, notifications),
+its own folders, policy place, icon and update feed (cabindaferreira/promail). The licence files
+stay and are installed with it, as the licence requires. Idempotent: running it twice changes nothing more.
 """
 import re
 import shutil
@@ -53,6 +52,12 @@ def chain(*fns):
             s = fn(s)
         return s
     return f
+
+
+# Already done (the last pass turns the ISP lookups off): nothing more to change.
+if "thunderbird: false" in (ROOT / "crates/engine/src/policy.rs").read_text(encoding="utf-8"):
+    print("Promail: already rebranded")
+    sys.exit(0)
 
 
 # ── 1. Window, tray, notifications, Windows file properties ─────────────────────────────────
@@ -133,6 +138,7 @@ edit("packaging/windows/mailcraft.wxs", wxs)
 edit("packaging/windows/setup-ui.wxs", wxs)
 
 exec((HERE / "rebrand_identity.py").read_text(encoding="utf-8"))
+exec((HERE / "rebrand_names.py").read_text(encoding="utf-8"))
 
 print("Promail: rebranded", len(changed), "files")
 for c in changed:

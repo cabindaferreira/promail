@@ -54,7 +54,5 @@ um `pacote.txt` com o nome do seu zip; a acção de compilação gera também o 
 O programa é compilado no GitHub Actions (Windows): **Actions › Promail Windows › Run workflow**,
 com o número da versão (ex.: `promail-1.0.1`) para publicar. Ver [`promail/LEIA-ME.md`](promail/LEIA-ME.md).
 
-## Licença e créditos
+## Licença
 Promail é distribuído sob **MIT OR Apache-2.0** (ver `LICENSE-MIT` e `LICENSE-APACHE`).
-O código de base vem do projeto de código aberto MailCraft, de Zinadin Zidan e contribuidores;
-os seus avisos de licença mantêm-se, como a licença exige ([documentação original](README.MailCraft.md)).

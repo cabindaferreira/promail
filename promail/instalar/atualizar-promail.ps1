@@ -47,7 +47,7 @@ try {
     $have = if (Test-Path $VerF) { (Get-Content $VerF -Raw).Trim() } else { '' }
     if (-not (Test-Newer $tag $have)) { exit 0 }
 
-    if (Get-Process -Name 'promail', 'mailcraft' -ErrorAction SilentlyContinue) {
+    if (Get-Process -Name 'promail' -ErrorAction SilentlyContinue) {
         Log "Versão nova $tag (instalada: $have), mas o Promail está aberto: fica para a próxima."
         exit 0
     }

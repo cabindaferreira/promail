@@ -1,11 +1,11 @@
 # Microsoft and Google sign-in
 
-A build of MailCraft offers **Sign in with Microsoft** and **Sign in with Google** only when it
-carries a registered app. This page is for whoever builds or ships MailCraft, for users adding a
+A build of Promail offers **Sign in with Microsoft** and **Sign in with Google** only when it
+carries a registered app. This page is for whoever builds or ships Promail, for users adding a
 Gmail or Google Workspace account, for users whose Outlook.com account won't connect, and for
-organisations whose work or school accounts need MailCraft approved.
+organisations whose work or school accounts need Promail approved.
 
-Microsoft and Google ask mail apps to sign in through the browser. MailCraft does this the way
+Microsoft and Google ask mail apps to sign in through the browser. Promail does this the way
 RFC 8252 describes for native apps, with PKCE (RFC 7636): a one-time code that stops another
 program from taking over the sign-in.
 
@@ -17,7 +17,7 @@ program from taking over the sign-in.
 | `MAILCRAFT_GOOGLE_CLIENT_ID` | The client ID of a Google "Desktop app" client |
 | `MAILCRAFT_GOOGLE_CLIENT_SECRET` | That client's secret, which isn't secret for installed apps |
 
-- MailCraft reads these variables when it starts. If they are set when you build it, the build
+- Promail reads these variables when it starts. If they are set when you build it, the build
   keeps them.
 - `release.yml` passes the repository secrets with these names to the build.
 - `release-artcraft.yml` (the ArtCraft suite's shared release, unused) would need a step added
@@ -44,7 +44,7 @@ program from taking over the sign-in.
      `User.ReadBasic.All` and `People.Read`.
 
    Each also asks for `offline_access`, so the sign-in lasts. A sign-in in the browser also
-   asks for `openid` and `email`, so MailCraft can tell which account signed in.
+   asks for `openid` and `email`, so Promail can tell which account signed in.
 4. Put the client ID in `MAILCRAFT_MICROSOFT_CLIENT_ID`.
 
 Two kinds of account need more:
@@ -53,7 +53,7 @@ Two kinds of account need more:
   verified publisher. Their people see **Need admin approval** instead of the permissions. The
   app registered above has no verified publisher until its owner verifies one through
   Microsoft's partner programme. Until then, see
-  [Your organisation needs to approve MailCraft](#your-organisation-needs-to-approve-mailcraft).
+  [Your organisation needs to approve Promail](#your-organisation-needs-to-approve-mailcraft).
 - **Personal accounts on another provider's address** (for example Gmail) have a hidden
   `outlook_…@outlook.com` mailbox, and SMTP refuses it with `535 5.7.3`. Make an Outlook.com
   address the account's **primary alias** at account.live.com, then add the account with that
@@ -61,9 +61,9 @@ Two kinds of account need more:
 
 ### An organisation's own app
 
-An organisation can register MailCraft in its own directory and give that app to its people
+An organisation can register Promail in its own directory and give that app to its people
 through its [profile](organisations.md) (`accounts.microsoft`). Its accounts then sign in through
-that app, whichever build of MailCraft they use. Once an administrator has granted its
+that app, whichever build of Promail they use. Once an administrator has granted its
 permissions for everyone, no one is asked to approve it:
 
 1. Register the app as above, but choose accounts in this organizational directory only.
@@ -74,18 +74,18 @@ permissions for everyone, no one is asked to approve it:
 
 ## Gmail and Google Workspace
 
-The MailCraft released from this repository has no **Sign in with Google**: its builds carry no
+The Promail released from this repository has no **Sign in with Google**: its builds carry no
 Google client, so they never open Google's sign-in page. A Gmail or Google Workspace account is
 added with an app password.
 
 ### Add the account with an app password
 
 1. In your Google account, turn on **2-Step Verification** (myaccount.google.com › Security).
-2. Open [App passwords](https://myaccount.google.com/apppasswords), name one "MailCraft" and
+2. Open [App passwords](https://myaccount.google.com/apppasswords), name one "Promail" and
    create it. Google shows its 16 letters once.
-3. In MailCraft, add the account with your address and that app password, not your usual one.
+3. In Promail, add the account with your address and that app password, not your usual one.
 
-MailCraft fills in Gmail's servers for a `gmail.com` address. For an address on your own domain,
+Promail fills in Gmail's servers for a `gmail.com` address. For an address on your own domain,
 open **Server settings**: `imap.gmail.com`, 993, SSL/TLS, and `smtp.gmail.com`, 465, SSL/TLS, with
 your full address as the user name.
 
@@ -95,7 +95,7 @@ administrator can also have IMAP turned off for the organisation.
 
 ### Why the released builds have no Google sign-in
 
-MailCraft asks Google for full access to Gmail (`https://mail.google.com/`), which IMAP and SMTP
+Promail asks Google for full access to Gmail (`https://mail.google.com/`), which IMAP and SMTP
 need, and for Google Calendar (`https://www.googleapis.com/auth/calendar`) and Google Contacts
 (`https://www.googleapis.com/auth/carddav`), which CalDAV and CardDAV need. Google treats Gmail's
 as a restricted scope and the other two as sensitive ones:
@@ -103,11 +103,11 @@ as a restricted scope and the other two as sensitive ones:
 - An app Google hasn't verified shows a warning before sign-in and is limited to 100 users over
   the life of its Google project. After that, Google blocks new sign-ins.
 - Verification for the restricted scope includes a security assessment by an outside lab,
-  repeated every year. MailCraft hasn't been through it.
+  repeated every year. Promail hasn't been through it.
 
 ### Sign in with Google through a client of your own
 
-A build, or a running MailCraft, that is given a Google client offers **Sign in with Google**.
+A build, or a running Promail, that is given a Google client offers **Sign in with Google**.
 This suits a Google Workspace organisation: a client its administrator creates as **Internal**
 has no warning and no user limit, and works for that organisation's accounts only.
 
@@ -115,18 +115,18 @@ has no warning and no user limit, and works for that organisation's accounts onl
    **Internal**.
 2. Under **Clients**, create an OAuth client of the type **Desktop app**.
 3. Set `MAILCRAFT_GOOGLE_CLIENT_ID` and `MAILCRAFT_GOOGLE_CLIENT_SECRET` to its ID and secret
-   before MailCraft starts.
+   before Promail starts.
 4. To sync calendars and contacts, enable the **CalDAV API** (`caldav.googleapis.com`) and
    **CardDAV API** (`carddav.googleapis.com`) for the project. Without them Google answers HTTP
-   403 `accessNotConfigured`, and MailCraft shows Google's own message.
+   403 `accessNotConfigured`, and Promail shows Google's own message.
 
 Accounts signed in with Google sync their calendars and contacts over CalDAV and CardDAV with the
-OAuth token, which goes to Google's servers alone. An account signed in before MailCraft asked for
+OAuth token, which goes to Google's servers alone. An account signed in before Promail asked for
 these permissions, or that granted only some of them, is told so, and signing in again grants
 them; its calendars and contacts are then looked for at once.
 
 A client that is **External** and not verified works too, with Google's warning (choose
-**Advanced**, then **Go to MailCraft**) and its limit of 100 users.
+**Advanced**, then **Go to Promail**) and its limit of 100 users.
 
 ## Fix an Outlook.com account that won't connect
 
@@ -147,13 +147,13 @@ IMAP is turned off for the account, or the browser signed in as a different acco
 Or choose **Use Microsoft Graph** instead. It needs no IMAP, and it adds your calendar and
 contacts.
 
-## Your organisation needs to approve MailCraft
+## Your organisation needs to approve Promail
 
 A work or school account may show **Need admin approval** at Microsoft's sign-in: the
-organisation lets people approve only apps it trusts. MailCraft can't get past this. Ask your IT
+organisation lets people approve only apps it trusts. Promail can't get past this. Ask your IT
 department for one of these:
 
-- **Approve MailCraft for everyone.** An administrator chooses **Have an admin account? Sign in
+- **Approve Promail for everyone.** An administrator chooses **Have an admin account? Sign in
   with that account** on that page, and approves for the whole organisation. That approves what
   this sign-in asked for. Searching the directory has a sign-in of its own, the first time
   someone chooses **Allow searching the directory…**, and is approved the same way, once.
