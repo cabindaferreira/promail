@@ -13,7 +13,7 @@ _CRATES = "net|store|engine|model|mime|ui|ui-egui|keys|print|web|xtask|i18n|test
 _LOWER = re.compile(r"(?<![A-Za-z0-9_])mailcraft(?!_|::|-(?:" + _CRATES + r")\b)")
 _UPPER = re.compile(r"(?<![A-Za-z0-9_])MAILCRAFT(?=[-:])")
 # starts_with("mailcraft"): log targets, the crates' module paths (mailcraft_net::…).
-_SKIP_LINE = ("starts_with(\"mailcraft", "include_bytes!", "include_str!", "CARGO_BIN_EXE_", "#[path", "CARGO_MANIFEST_DIR", "env!(\"CARGO_PKG_NAME")
+_SKIP_LINE = ("assets/", "packaging/", "fuzz/", "starts_with(\"mailcraft", "include_bytes!", "include_str!", "CARGO_BIN_EXE_", "#[path", "CARGO_MANIFEST_DIR", "env!(\"CARGO_PKG_NAME")
 
 
 def _names(s: str, lower: bool = True) -> str:
