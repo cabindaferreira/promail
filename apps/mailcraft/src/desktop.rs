@@ -8,6 +8,7 @@ pub(crate) mod agents;
 pub(crate) mod boot;
 pub(crate) mod fonts;
 mod lanes;
+mod outlook;
 pub(crate) mod launch;
 pub(crate) mod notified;
 pub(crate) mod organisation;
@@ -108,6 +109,10 @@ fn words(english: &str) -> String {
 }
 
 impl Services for Desktop {
+    fn outlook(&self) -> mailcraft_engine::model::outlook::Found {
+        outlook::found()
+    }
+
     fn own_title_bar(&self) -> bool {
         self.own_title_bar
     }

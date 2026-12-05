@@ -18,6 +18,8 @@ use rustls_cng::store::{CertStore, CertStoreType};
 use crate::{Error, Found, KeyRef, hex};
 
 mod cng;
+mod dpapi;
+pub use dpapi::unprotect;
 
 /// The most certificates looked at in the store.
 const CERTS_MAX: usize = 512;

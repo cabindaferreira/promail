@@ -182,6 +182,11 @@ pub trait Services: Sendable {
     fn zone(&self) -> Option<String> {
         None
     }
+    /// Promail: the classic Outlook's accounts on this computer, to import (Windows; nothing
+    /// elsewhere). Read from the registry each time: callers keep it.
+    fn outlook(&self) -> mailcraft_engine::model::outlook::Found {
+        mailcraft_engine::model::outlook::Found::default()
+    }
     /// Files to attach (an empty list when cancelled).
     fn pick_files(&mut self) -> Vec<PathBuf>;
     /// Where to save a file (`None` when cancelled).

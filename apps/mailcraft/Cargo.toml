@@ -71,6 +71,8 @@ open = "5"
 notify-rust = { version = "4", default-features = false, features = ["z"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
+# Promail: opening Outlook's saved passwords for this Windows user, importing its accounts.
+mailcraft-keys = { workspace = true }
 # Notifications under MailCraft's name: its app id's name and icon, per user (`platform/toast.rs`).
 # The version ipconfig (the network crate's DNS settings) uses, so it's built once.
 windows-registry = "0.100"

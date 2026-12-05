@@ -859,6 +859,7 @@ mod organisation;
 mod organize;
 mod pictures;
 mod promail_look;
+mod promail_welcome;
 mod reading;
 mod selecting;
 mod soak;

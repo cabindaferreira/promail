@@ -4283,6 +4283,7 @@ dependencies = [
  "ksni",
  "log",
  "mailcraft-engine",
+ "mailcraft-keys",
  "mailcraft-net",
  "mailcraft-ui-egui",
  "muda",

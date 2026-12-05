@@ -498,7 +498,13 @@ impl MailApp {
             self.ui.backstage_typing = ui.ctx().text_edit_focused();
         } else if self.session.accounts.is_empty() {
             egui::CentralPanel::default().frame(egui::Frame::new().fill(t.bg)).show(ui, |ui| {
-                widgets::welcome(ui, &t, self.session.jmap_only, acts);
+                // Promail's own (its modern layout, not in the browser): Outlook's accounts first.
+                if self.session.jmap_only || self.session.prefs.classic_layout {
+                    widgets::welcome(ui, &t, self.session.jmap_only, acts);
+                } else {
+                    let found = crate::promail_import::outlook(ui.ctx(), || self.services.outlook());
+                    crate::promail_import::welcome(ui, &t, &found, acts);
+                }
             });
         } else {
             let module = self.session.module;
