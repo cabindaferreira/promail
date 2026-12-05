@@ -203,6 +203,10 @@ pub struct Prefs {
     /// The top bar in plain pane colours instead of the accent colour (issue #8, as Office's
     /// white theme).
     pub plain_top_bar: bool,
+    /// Promail: the classic layout (the modules under the folders, the full ribbon, lines between
+    /// the panes) instead of the modern one (a rail of modules, a short toolbar, the list and
+    /// the message on cards, the person beside the message).
+    pub classic_layout: bool,
     /// In the dark theme, messages are still shown on a light background, with the colours they
     /// were written in (issue #109, as Outlook can keep them).
     pub light_messages: bool,
@@ -529,7 +533,8 @@ impl Default for Prefs {
             ribbon_hidden: false,
             open_send_receive: false,
             accent: String::new(),
-            plain_top_bar: false,
+            plain_top_bar: true,
+            classic_layout: false,
             light_messages: false,
             system_title_bar: false,
             date_style: mailcraft_model::dates::DateStyle::default(),

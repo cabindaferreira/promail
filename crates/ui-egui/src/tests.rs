@@ -157,7 +157,11 @@ pub(crate) fn app(name: &str) -> (MailApp, std::path::PathBuf) {
     let dir = scratch(name);
     let store = scratch_store(Store::open(&dir).unwrap());
     sample::seed_if_empty(&store, NOW).unwrap();
-    let s = Session::open(Some(store), Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), Clock::new(NOW, 0));
+    // The layout these tests were written for: Promail's modern one has tests of its own
+    // (`tests/promail_look.rs`).
+    s.prefs.classic_layout = true;
+    s.prefs.plain_top_bar = false;
     (MailApp::new(s, Box::new(NullBackend), Box::new(NullServices(NOW))), dir)
 }
 
@@ -854,6 +858,7 @@ mod calendar;
 mod organisation;
 mod organize;
 mod pictures;
+mod promail_look;
 mod reading;
 mod selecting;
 mod soak;

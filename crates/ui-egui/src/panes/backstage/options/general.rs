@@ -40,6 +40,14 @@ pub(super) fn general(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Act
             cmd: "view.plainTopBar",
         };
         switch_row(s, ui, &t, false, plain, acts);
+        // Promail's own words (Portuguese, see `promail.rs`).
+        let classic = Switch {
+            label: "Aspeto clássico",
+            about: Some("Módulos por baixo das pastas, a fita completa e linhas entre os painéis, em vez do aspeto moderno"),
+            on: s.prefs.classic_layout,
+            cmd: "view.classicLayout",
+        };
+        switch_row(s, ui, &t, false, classic, acts);
         let ribbon = Switch {
             label: tl!("Hide the ribbon"),
             about: Some(tl!("Its tabs stay on the top bar: click one for its buttons, twice to keep them")),

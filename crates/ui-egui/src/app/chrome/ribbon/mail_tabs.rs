@@ -356,3 +356,118 @@ pub(super) fn ribbon_view(ui: &mut Ui, s: &Session, t: Tokens, dark: Option<bool
     }
     widgets::group(ui, &t, "Appearance", true);
 }
+
+/// Home, simplified (the ribbon as a toolbar, the classic ribbon off): new mail, responding,
+/// deleting and moving, read and flag, with the rest of Home's commands under "⋯".
+pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Action>) {
+    if widgets::accent_button(ui, Icon::NewMail, "New mail", &t, enabled(s, "mail.new")).on_hover_text(tl!("New mail (Ctrl+N)")).clicked() {
+        acts.push(Action::Run("mail.new", json!({})));
+    }
+    let r = widgets::split_arrow(ui, "New items", &t);
+    egui::Popup::menu(&r).show(|ui| {
+        if ui.button(tl!("Email message")).clicked() {
+            acts.push(Action::Run("mail.new", json!({})));
+            ui.close();
+        }
+        if ui.button(tl!("Event")).clicked() {
+            acts.push(Action::Dialog(Dialog::new_event(s, None)));
+            ui.close();
+        }
+        if ui.button(tl!("Contact")).clicked() {
+            acts.push(Action::Dialog(Dialog::new_contact()));
+            ui.close();
+        }
+    });
+    widgets::group(ui, &t, "New", false);
+    for (id, icon, label, tip) in [
+        ("mail.reply", Icon::Reply, "Reply", "Reply (Ctrl+R)"),
+        ("mail.replyAll", Icon::ReplyAll, "Reply all", "Reply all (Ctrl+Shift+R)"),
+        ("mail.forward", Icon::Forward, "Forward", "Forward (Ctrl+F)"),
+    ] {
+        if widgets::tool_button(ui, icon, label, &t, enabled(s, id)).on_hover_text(tl!(tip)).clicked() {
+            acts.push(Action::Run(id, json!({})));
+        }
+    }
+    widgets::group(ui, &t, "Respond", false);
+    if widgets::tool_button(ui, Icon::Delete, "Delete", &t, enabled(s, "mail.delete")).on_hover_text(tl!("Delete (Del)")).clicked() {
+        acts.push(Action::Run("mail.delete", json!({})));
+    }
+    if widgets::tool_button(ui, Icon::Archive, "Archive", &t, enabled(s, "mail.archive")).on_hover_text(tl!("Archive (Backspace)")).clicked() {
+        acts.push(Action::Run("mail.archive", json!({})));
+    }
+    if widgets::tool_button(ui, Icon::Move, "Move to", &t, enabled(s, "mail.move")).on_hover_text(tl!("Move to a folder (Ctrl+Shift+V)")).clicked() {
+        acts.push(Action::Dialog(Dialog::move_to()));
+    }
+    widgets::group(ui, &t, "Delete", false);
+    let first = s.first_selected();
+    let first_unread = first.is_some_and(|m| !m.flags.seen);
+    let (ricon, rtip) = if first_unread { (Icon::Read, "Mark read") } else { (Icon::Unread, "Mark unread") };
+    if widgets::icon_action(ui, ricon, rtip, &t).clicked() && enabled(s, "mail.toggleRead") {
+        acts.push(Action::Run("mail.toggleRead", json!({})));
+    }
+    if widgets::icon_action(ui, Icon::Flag, "Flag", &t).clicked() && enabled(s, "mail.flag") {
+        acts.push(Action::Run("mail.flag", json!({})));
+    }
+    // Promail: the person beside the message, shown or closed.
+    crate::promail_contact::toolbar_toggle(ui, &t);
+    let r = widgets::icon_more(ui, "More actions", &t);
+    egui::Popup::menu(&r).show(|ui| {
+        let sel = !s.selection.is_empty();
+        let in_junk = s.view_role() == Some(mailcraft_engine::model::FolderRole::Junk);
+        let (jid, jl) = if in_junk { ("mail.notJunk", "Not junk") } else { ("mail.junk", "Report junk") };
+        if ui.add_enabled(enabled(s, jid), egui::Button::new(tl!(jl))).clicked() {
+            acts.push(Action::Run(jid, json!({})));
+            ui.close();
+        }
+        ui.menu_button(tl!("Junk options"), |ui| junk_menu(ui, s, acts));
+        ui.separator();
+        ui.menu_button(tl!("Follow up"), |ui| organize::follow_up_menu(ui, s, &t, acts));
+        ui.add_enabled_ui(sel, |ui| {
+            ui.menu_button(tl!("Categorize"), |ui| organize::categorize_menu(ui, s, &t, acts));
+            ui.menu_button(tl!("Snooze"), |ui| organize::snooze_menu(ui, s, &t, acts));
+        });
+        let pinned = first.is_some_and(|m| m.flags.pinned());
+        if ui.add_enabled(sel, egui::Button::new(tl!(if pinned { "Unpin" } else { "Pin" }))).clicked() {
+            acts.push(Action::Run("mail.pin", json!({"on": !pinned})));
+            ui.close();
+        }
+        ui.separator();
+        ui.menu_button(tl!("Quick steps"), |ui| quick_steps_menu(ui, s, acts));
+        ui.menu_button(tl!("Rules"), |ui| {
+            let sender = s.first_selected().map(|m| m.from.email.clone()).filter(|e| !e.is_empty());
+            if ui.add_enabled(sender.is_some(), egui::Button::new(tl!("Create rule…"))).clicked() {
+                let account = s.first_selected().map(|m| m.key.account.as_str());
+                acts.push(Action::Dialog(Dialog::rule_from(sender.as_deref().unwrap_or_default(), account)));
+            }
+            if ui.button(tl!("Manage rules")).clicked() {
+                acts.push(Action::Dialog(Dialog::Rules));
+            }
+        });
+        ui.separator();
+        let ignoring = sel && s.selected_iter().all(|m| s.is_ignored(m));
+        let label = if ignoring { "Stop ignoring the conversation" } else { "Ignore the conversation" };
+        if ui.add_enabled(enabled(s, "mail.ignore"), egui::Button::new(tl!(label))).clicked() {
+            acts.push(Action::Run("mail.ignore", json!({})));
+            ui.close();
+        }
+        if ui.add_enabled(enabled(s, "mail.cleanUp"), egui::Button::new(tl!("Clean up conversation"))).clicked() {
+            acts.push(Action::Run("mail.cleanUp", json!({})));
+            ui.close();
+        }
+        if ui.add_enabled(enabled(s, "mail.markAllRead"), egui::Button::new(tl!("Mark all shown as read"))).clicked() {
+            acts.push(Action::Run("mail.markAllRead", json!({})));
+            ui.close();
+        }
+    });
+    widgets::group(ui, &t, "Tags", false);
+    let r = widgets::menu_tool_button(ui, Icon::Funnel, "Filter", &t, true);
+    egui::Popup::menu(&r).show(|ui| {
+        for f in mailcraft_engine::ListFilter::EVERY {
+            if ui.selectable_label(s.filter == f, tl!(f.label())).clicked() {
+                acts.push(Action::Run("list.filter", json!({"value": f.code()})));
+                ui.close();
+            }
+        }
+    });
+    widgets::group(ui, &t, "Find", true);
+}

@@ -387,6 +387,7 @@ impl MailApp {
             let height = if self.ui.bar_two_rows { TOP_BAR_H + super::bars::BAR_ROW_H + 6.0 } else { TOP_BAR_H };
             let bar = egui::Panel::top("topbar")
                 .exact_size(height)
+                .show_separator_line(self.session.prefs.classic_layout || t.bar != t.chrome)
                 .frame(egui::Frame::new().fill(t.bar).inner_margin(Margin::symmetric(TOP_BAR_MARGIN.0, TOP_BAR_MARGIN.1)))
                 .show(ui, |ui| {
                     self.top_bar(ui, acts);
@@ -400,6 +401,7 @@ impl MailApp {
             }
             if self.ribbon_shown() {
                 egui::Panel::top("ribbon")
+                    .show_separator_line(self.session.prefs.classic_layout)
                     .frame(
                         // No frame of its own: the panel's line under it is its one edge (with
                         // the frame's, it had four within 47 points).
@@ -497,6 +499,21 @@ impl MailApp {
             });
         } else {
             let module = self.session.module;
+            // Promail's modern layout (`Prefs::classic_layout` off): the modules in a rail at the
+            // window's start, the list and the message on cards over the window's grey, no lines
+            // between the panes, the person beside the message.
+            let modern = !self.session.prefs.classic_layout;
+            if modern {
+                ui.painter().rect_filled(ui.max_rect(), 0.0, t.bg);
+            }
+            let radius = egui::CornerRadius::same(crate::sizes::SURFACE_RADIUS + 2);
+            let card = |left: i8, right: i8| {
+                if modern {
+                    egui::Frame::new().fill(t.surface).corner_radius(radius).outer_margin(Margin { left, right, top: 2, bottom: 8 })
+                } else {
+                    egui::Frame::new().fill(t.surface)
+                }
+            };
             // Right-to-left languages mirror the window: folders on the right, then the list,
             // the reading pane on the left.
             let rtl = i18n::current().rtl();
@@ -504,10 +521,19 @@ impl MailApp {
             // Minimized: a narrow strip with the way back and the modules, as Outlook's. Between
             // the two, the pane slides (or changes at once, with animations off).
             // Notes: the strip alone (its pane held only a count).
+            // Promail: the modules in a rail of icons along the window's start, always there.
+            if modern {
+                start("rail").resizable(false).exact_size(56.0).show_separator_line(false).frame(egui::Frame::new().fill(t.bg).inner_margin(Margin::symmetric(8, 10))).show(ui, |ui| {
+                    ui.vertical_centered(|ui| {
+                        ui.spacing_mut().item_spacing.y = 6.0;
+                        module_switch_vertical(ui, &t, module, acts);
+                    });
+                });
+            }
             let notes = module == Module::Notes;
             let mut expanded = !self.session.prefs.folder_pane_minimized && !notes;
             let strip =
-                start("nav-min").resizable(false).exact_size(52.0).frame(egui::Frame::new().fill(t.chrome).inner_margin(Margin::symmetric(4, 8)));
+                start("nav-min").resizable(false).show_separator_line(!modern).exact_size(52.0).frame(egui::Frame::new().fill(t.chrome).inner_margin(Margin::symmetric(4, 8)));
             // In a small window the folders and the list give way, so what's read or written
             // keeps a width it can be read in (it was a strip a word wide).
             let mail_beside = module == Module::Mail && self.session.prefs.reading_pane == ReadingPane::Right;
@@ -515,6 +541,7 @@ impl MailApp {
             // At the size it was last dragged to (issue #171), else as it starts for everyone.
             let full = start("nav")
                 .resizable(true)
+                .show_separator_line(!modern)
                 .default_size(self.ui.pane_sizes.folders.unwrap_or(if module == Module::Mail { 230.0 } else { 260.0 }))
                 .size_range(170.0..=most_nav)
                 // The folders close to the edge, as their rows are; the other modules' side panes
@@ -527,14 +554,18 @@ impl MailApp {
                         if !notes && widgets::tiny_icon_button(ui, chevron, "Show the folder pane", &t).clicked() {
                             acts.push(Action::Run("view.folderPane", json!({"minimized": false})));
                         }
-                        ui.add_space(10.0);
-                        module_switch_vertical(ui, &t, module, acts);
+                        if !modern {
+                            ui.add_space(10.0);
+                            module_switch_vertical(ui, &t, module, acts);
+                        }
                     });
                     return;
                 }
-                egui::Panel::bottom("modules").frame(egui::Frame::new().inner_margin(Margin::symmetric(0, 4))).show(ui, |ui| {
-                    module_switch(ui, &t, module, acts);
-                });
+                if !modern {
+                    egui::Panel::bottom("modules").frame(egui::Frame::new().inner_margin(Margin::symmetric(0, 4))).show(ui, |ui| {
+                        module_switch(ui, &t, module, acts);
+                    });
+                }
                 // Minimize, as Outlook's ‹ at the top of its folder pane: in Mail at the end of
                 // the folders' first row (issue #188: a row of its own left a strip above them),
                 // elsewhere above the pane, at its end (its left in Arabic and Hebrew, as Mail's).
@@ -568,10 +599,16 @@ impl MailApp {
                 // Beside the mail, at the window's end, while what's read keeps its room.
                 let least = if pane == ReadingPane::Right { LIST_LEAST + READING_LEAST } else { LIST_LEAST };
                 todo_bar::panel(&mut self.session, &mut self.ui, ui, least, acts);
+                // Promail: who the open message is with, beside it (as eM Client's sidebar).
+                if pane == ReadingPane::Right {
+                    crate::promail_contact::panel(&self.session, &t, ui, least, acts);
+                }
             }
             // No line of its own round it: the panels' lines between the panes are one each (with
             // it, each was two, 2 points beside 1).
-            let list_frame = egui::Frame::new().fill(t.surface);
+            let list_frame = if rtl { card(3, 8) } else { card(0, 3) };
+            let last_card = if rtl { card(0, 3) } else { card(3, 8) };
+            let whole_card = if rtl { card(8, 8) } else { card(0, 8) };
             // Calendar, People, Tasks and Notes: their pane fills the rest.
             let other: Option<fn(&Session, &mut UiState, &mut Ui, &mut Vec<Action>)> = match module {
                 Module::Calendar => Some(calendar::show),
@@ -582,7 +619,7 @@ impl MailApp {
             };
             match (other, pane) {
                 (Some(show), _) => {
-                    let main = egui::CentralPanel::default().frame(egui::Frame::new().fill(t.surface)).show(ui, |ui| {
+                    let main = egui::CentralPanel::default().frame(whole_card).show(ui, |ui| {
                         show(&self.session, &mut self.ui, ui, acts);
                     });
                     self.ui.panes.push((Pane::Reading, main.response.rect));
@@ -594,12 +631,13 @@ impl MailApp {
                             .resizable(true)
                             .default_size(self.ui.pane_sizes.list.unwrap_or(390.0))
                             .size_range(LIST_LEAST..=most)
+                            .show_separator_line(!modern)
                             .frame(list_frame)
                             .show(ui, |ui| {
                                 list::show(&self.session, &mut self.ui, ui, acts);
                             });
                         self.ui.pane_sizes.list = PaneSizes::kept(list.response.rect.width()).or(self.ui.pane_sizes.list);
-                        let reading = egui::CentralPanel::default().frame(egui::Frame::new().fill(t.surface)).show(ui, |ui| {
+                        let reading = egui::CentralPanel::default().frame(last_card).show(ui, |ui| {
                             reading::show(&mut self.session, &mut self.ui, ui, acts);
                         });
                         self.ui.panes.extend([(Pane::List, list.response.rect), (Pane::Reading, reading.response.rect)]);
@@ -613,19 +651,20 @@ impl MailApp {
                             .resizable(true)
                             .default_size(self.ui.pane_sizes.list_above.unwrap_or(300.0))
                             .size_range(140.0..=most)
-                            .frame(list_frame)
+                            .show_separator_line(!modern)
+                            .frame(whole_card)
                             .show(ui, |ui| {
                                 list::show(&self.session, &mut self.ui, ui, acts);
                             });
                         self.ui.pane_sizes.list_above = PaneSizes::kept(above.response.rect.height()).or(self.ui.pane_sizes.list_above);
-                        let reading = egui::CentralPanel::default().frame(egui::Frame::new().fill(t.surface)).show(ui, |ui| {
+                        let reading = egui::CentralPanel::default().frame(whole_card).show(ui, |ui| {
                             reading::show(&mut self.session, &mut self.ui, ui, acts);
                         });
                         self.ui.panes.extend([(Pane::List, above.response.rect), (Pane::Reading, reading.response.rect)]);
                     }
                     ReadingPane::Off => {
                         let writing = self.session.compose.is_some();
-                        let main = egui::CentralPanel::default().frame(list_frame).show(ui, |ui| {
+                        let main = egui::CentralPanel::default().frame(whole_card).show(ui, |ui| {
                             if writing {
                                 reading::show(&mut self.session, &mut self.ui, ui, acts);
                             } else {

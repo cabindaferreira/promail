@@ -135,6 +135,7 @@ impl MailApp {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 widgets::start_group(ui);
                 match ust.tab {
+                    RibbonTab::Home if !s.prefs.classic_ribbon && !s.prefs.classic_layout => mail_tabs::ribbon_home_simple(ui, s, t, acts),
                     RibbonTab::Home => mail_tabs::ribbon_home(ui, s, t, acts),
                     RibbonTab::SendReceive => mail_tabs::ribbon_send_receive(ui, s, t, ust.has_files, &mut ust.send_receive.open, acts),
                     RibbonTab::Search => mail_tabs::ribbon_search(ui, s, ust, t, acts),

@@ -5,7 +5,7 @@ use std::sync::Arc;
 use egui::{Color32, CornerRadius, FontData, FontDefinitions, FontFamily, Stroke, Visuals};
 
 /// MailCraft's app colour: a deep teal, distinct from the other Craft apps.
-pub const APP_COLOR: Color32 = Color32::from_rgb(0x0E, 0x7C, 0x86);
+pub const APP_COLOR: Color32 = Color32::from_rgb(0xC8, 0x10, 0x1E);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tokens {
@@ -58,18 +58,20 @@ impl Tokens {
     pub fn light() -> Tokens {
         Tokens {
             dark: false,
-            bg: Color32::from_rgb(0xF3, 0xF4, 0xF6),
+            // Promail: the window, folder pane, toolbar and top bar one soft grey, the list and
+            // the message on white cards over it.
+            bg: Color32::from_rgb(0xF2, 0xF4, 0xF7),
             surface: Color32::WHITE,
-            chrome: Color32::from_rgb(0xF7, 0xF8, 0xFA),
-            border: Color32::from_rgb(0xD5, 0xD9, 0xDF),
+            chrome: Color32::from_rgb(0xF2, 0xF4, 0xF7),
+            border: Color32::from_rgb(0xCF, 0xD4, 0xDB),
             text: Color32::from_rgb(0x1F, 0x23, 0x28),
             dim: Color32::from_rgb(0x5B, 0x63, 0x6E),
             faint: Color32::from_rgb(0x84, 0x8B, 0x95),
             accent: APP_COLOR,
             on_accent: Color32::WHITE,
-            accent_soft: Color32::from_rgb(0xD2, 0xEB, 0xEE),
+            accent_soft: Color32::from_rgb(0xFB, 0xDA, 0xDC),
             hover: Color32::from_rgb(0xE8, 0xEB, 0xEE),
-            hover_row: Color32::from_rgb(0xE8, 0xF5, 0xF6),
+            hover_row: Color32::from_rgb(0xFD, 0xEE, 0xEF),
             danger: Color32::from_rgb(0xC4, 0x2B, 0x1C),
             flag: Color32::from_rgb(0xC5, 0x3B, 0x2F),
             ok: Color32::from_rgb(0x1E, 0x8E, 0x3E),
@@ -84,24 +86,24 @@ impl Tokens {
             dark: true,
             // Panes, chrome and the lines between them told apart (issue #8): the panes a step
             // lighter than the folder pane and ribbon, the borders plain to see.
-            bg: Color32::from_rgb(0x12, 0x13, 0x16),
+            bg: Color32::from_rgb(0x17, 0x18, 0x1B),
             surface: Color32::from_rgb(0x25, 0x28, 0x2C),
-            chrome: Color32::from_rgb(0x19, 0x1A, 0x1D),
+            chrome: Color32::from_rgb(0x17, 0x18, 0x1B),
             border: Color32::from_rgb(0x4A, 0x4F, 0x57),
             text: Color32::from_rgb(0xE8, 0xEA, 0xED),
             dim: Color32::from_rgb(0xA9, 0xAF, 0xB7),
             faint: Color32::from_rgb(0x7C, 0x83, 0x8C),
-            accent: Color32::from_rgb(0x3F, 0xB8, 0xC4),
-            on_accent: Color32::from_rgb(0x0B, 0x1E, 0x21),
-            accent_soft: Color32::from_rgb(0x1D, 0x3B, 0x40),
+            accent: Color32::from_rgb(0xF2, 0x6B, 0x74),
+            on_accent: Color32::from_rgb(0x21, 0x07, 0x09),
+            accent_soft: Color32::from_rgb(0x4A, 0x1C, 0x20),
             hover: Color32::from_rgb(0x36, 0x3A, 0x41),
-            hover_row: Color32::from_rgb(0x27, 0x33, 0x36),
+            hover_row: Color32::from_rgb(0x36, 0x27, 0x29),
             danger: Color32::from_rgb(0xF0, 0x6A, 0x5C),
             flag: Color32::from_rgb(0xF0, 0x6A, 0x5C),
             ok: Color32::from_rgb(0x5C, 0xC9, 0x7B),
             warn: Color32::from_rgb(0xE8, 0xA8, 0x3C),
             // The light accent with white on it read 2.3:1 (issue #8): a deep teal instead.
-            bar: Color32::from_rgb(0x0B, 0x5F, 0x67),
+            bar: Color32::from_rgb(0x9E, 0x0C, 0x18),
             on_bar: Color32::WHITE,
         }
     }
@@ -351,7 +353,7 @@ pub(crate) const BAR_ROOM: f32 = 6.0;
 /// ribbon, and a tester read it as faint and shaky (issue #45). A disabled command's icon stays
 /// faint, as an icon needs less.
 pub fn quiet_text(t: &Tokens) -> Color32 {
-    if t.dark { Color32::from_rgb(0x8F, 0x96, 0x9F) } else { Color32::from_rgb(0x6B, 0x72, 0x7C) }
+    if t.dark { Color32::from_rgb(0x8F, 0x96, 0x9F) } else { Color32::from_rgb(0x66, 0x6D, 0x77) }
 }
 
 /// WCAG relative luminance of an sRGB colour.
