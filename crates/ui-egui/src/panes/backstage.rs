@@ -162,7 +162,7 @@ pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) 
                 }
             }
             rail_divider(ui, &t);
-            for (page, icon, label) in [(Page::Options, Icon::Gear, "Options"), (Page::About, Icon::Unread, "About")] {
+            for (page, icon, label) in [(Page::Options, Icon::Gear, "Options"), (Page::About, Icon::Info, "About")] {
                 if rail_item(ui, &t, icon, label, b.page == page).clicked() {
                     b.page = page;
                 }
@@ -206,7 +206,7 @@ pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) 
                         {
                             st.org_logo_tex = Some(ui.ctx().load_texture("organisation-logo", img.clone(), egui::TextureOptions::LINEAR));
                         }
-                        about(s, &t, (&st.update, st.org_logo_tex.as_ref()), ui, acts)
+                        about(s, &t, (&st.update, &st.update_said, st.org_logo_tex.as_ref()), ui, acts)
                     }
                 }
             });
@@ -596,128 +596,99 @@ fn open(s: &Session, t: &Tokens, ui: &mut Ui, b: &mut Backstage, acts: &mut Vec<
     });
 }
 
-/// Check for updates, and what it found: a newer release to download (its installer for this
-/// system, else its page) and what's new in it. Nothing installs by itself.
-fn updates(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
-    use mailcraft_engine::UpdateCheck;
-    if s.jmap_only {
-        return;
-    }
-    ui.horizontal_wrapped(|ui| {
-        let checking = s.update == UpdateCheck::Checking;
-        if ui.add_enabled(!checking, egui::Button::new(tl!("Check for updates"))).clicked() {
-            acts.push(Action::Run("app.checkUpdates", json!({})));
-        }
-        match &s.update {
-            UpdateCheck::NotAsked => {}
-            UpdateCheck::Checking => {
-                ui.spinner();
-                ui.label(RichText::new(tl!("Checking…")).color(t.dim));
-            }
-            UpdateCheck::UpToDate(_) => {
-                ui.label(RichText::new(tl!("You have the newest version.")).color(t.dim));
-            }
-            UpdateCheck::Available(r) => {
-                let name = r.tag.trim_start_matches('v').to_string();
-                ui.label(RichText::new(tf!("MailCraft {version} is available.", version = name)).color(t.text).strong());
-                let target = if r.download.is_empty() { r.page.clone() } else { r.download.clone() };
-                if widgets::accent_button(ui, Icon::Download, "Download", t, true).on_hover_text(&target).clicked() {
-                    acts.push(Action::OpenUrl(target));
-                }
-                if ui.link(tl!("What's new")).on_hover_text(&r.page).clicked() {
-                    acts.push(Action::OpenUrl(r.page.clone()));
-                }
-            }
-            UpdateCheck::Failed(e) => {
-                ui.label(RichText::new(tf!("Couldn't check for updates: {error}", error = e)).color(t.danger));
-            }
-        }
+/// File › About (Promail): who and what at the top, Updates against the top right; under them,
+/// Information and the versions' history side by side, all in sight without scrolling the page
+/// (the history scrolls in its own card).
+fn about(
+    s: &Session,
+    t: &Tokens,
+    (update, said, logo): (&UpdateState, &crate::UpdateCheckSaid, Option<&egui::TextureHandle>),
+    ui: &mut Ui,
+    acts: &mut Vec<Action>,
+) {
+    let wide = ui.available_width();
+    let side = 300.0_f32.min(wide * 0.42);
+    ui.horizontal_top(|ui| {
+        ui.allocate_ui_with_layout(vec2(wide - side - 16.0, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+            ui.label(RichText::new("Acerca do Promail").font(theme::semibold(crate::sizes::TITLE)).color(t.text));
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                let (r, _) = ui.allocate_exact_size(vec2(56.0, 56.0), Sense::hover());
+                crate::promail_logo::paint(ui.ctx(), ui.painter(), r, t.accent);
+                ui.add_space(10.0);
+                ui.vertical(|ui| {
+                    ui.label(
+                        RichText::new(format!("Promail {}", env!("CARGO_PKG_VERSION"))).font(theme::semibold(crate::sizes::SUBTITLE)).color(t.text),
+                    );
+                    ui.label(RichText::new("Gratuito e de código aberto · MIT OR Apache-2.0").color(t.dim));
+                    crate::promail_about::developer(t, ui, acts);
+                });
+            });
+        });
+        ui.add_space(16.0);
+        ui.allocate_ui_with_layout(vec2(side, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+            crate::promail_about::updates(t, (update, said, &s.update), ui, acts);
+        });
+    });
+    ui.add_space(16.0);
+    // What's left of the window, for the two cards (each scrolls in itself when it's too little).
+    let high = (ui.clip_rect().bottom() - ui.cursor().top() - 56.0).max(240.0);
+    ui.columns(2, |c| {
+        crate::promail_about::frame(t, &mut c[0], |ui| {
+            crate::promail_about::title(t, ui, "Informações");
+            egui::ScrollArea::vertical().id_salt("promail-about-info").max_height(high).auto_shrink([false, true]).show(ui, |ui| {
+                about_information(s, t, logo, ui, acts);
+            });
+        });
+        crate::promail_about::frame(t, &mut c[1], |ui| {
+            crate::promail_about::title(t, ui, "Histórico de versões");
+            egui::ScrollArea::vertical().id_salt("promail-about-history").max_height(high).auto_shrink([false, true]).show(ui, |ui| {
+                crate::promail_about::history(t, ui);
+            });
+        });
     });
 }
 
-fn about(s: &Session, t: &Tokens, (update, logo): (&UpdateState, Option<&egui::TextureHandle>), ui: &mut Ui, acts: &mut Vec<Action>) {
-    heading(ui, t, "About MailCraft");
-    ui.horizontal(|ui| {
-        let (r, _) = ui.allocate_exact_size(vec2(56.0, 56.0), Sense::hover());
-        // Promail's logo.
-        crate::promail_logo::paint(ui.ctx(), ui.painter(), r, t.accent);
-        ui.add_space(10.0);
-        ui.vertical(|ui| {
-            ui.label(
-                RichText::new(tf!("MailCraft {version}", version = env!("CARGO_PKG_VERSION")))
-                    .font(theme::semibold(crate::sizes::SUBTITLE))
-                    .color(t.text),
-            );
-            ui.label(RichText::new(tl!("Free and open source · MIT OR Apache-2.0")).color(t.dim));
-        });
-    });
-    // The organisation that set MailCraft up here (issue #245), beside MailCraft's own name.
+/// About's Information: the organisation that set Promail up here (issue #245), how Promail
+/// works, its source, and the licences of what's built in.
+fn about_information(s: &Session, t: &Tokens, logo: Option<&egui::TextureHandle>, ui: &mut Ui, acts: &mut Vec<Action>) {
     if let Some(name) = &s.org.organisation {
-        ui.add_space(10.0);
         ui.horizontal(|ui| {
             if let Some(tex) = logo {
-                ui.add(egui::Image::new(tex).max_height(48.0).max_width(160.0).alt_text(name.as_str()));
-                ui.add_space(10.0);
+                ui.add(egui::Image::new(tex).max_height(40.0).max_width(120.0).alt_text(name.as_str()));
+                ui.add_space(8.0);
             }
             ui.vertical(|ui| {
-                ui.label(RichText::new(tf!("Set up for {organisation}", organisation = name)).color(t.text));
+                ui.label(RichText::new(format!("Configurado para {name}")).color(t.text).strong());
                 if let Some(c) = &s.org.contact {
-                    ui.label(RichText::new(c.as_str()).color(t.dim));
+                    ui.add(egui::Label::new(RichText::new(c.as_str()).color(t.dim)).wrap());
                 }
             });
         });
+        ui.add_space(8.0);
     }
-    // Promail: who made it, and what each version brought.
-    ui.add_space(14.0);
-    crate::promail_about::show(t, ui, acts);
-    ui.add_space(14.0);
-    // In cards with rows, as the other File pages are (a layout of its own, it had).
-    card(ui, t, tl!("Updates"), None, |ui| updates(s, t, ui, acts));
-    // A test build that updates itself: its next version on the way, or downloaded.
-    match update {
-        UpdateState::Ready { version, .. } => {
-            ui.add_space(6.0);
-            ui.horizontal_wrapped(|ui| {
-                ui.label(
-                    RichText::new(tf!("MailCraft {version} is downloaded. It installs when you close MailCraft.", version = version)).color(t.text),
-                );
-                if widgets::accent_button(ui, Icon::Sync, "Restart to update", t, true).clicked() {
-                    acts.push(Action::RestartToUpdate);
-                }
-            });
-        }
-        UpdateState::Downloading { version, done, total } => {
-            ui.add_space(6.0);
-            let percent = if *total > 0 { (done.saturating_mul(100) / total).min(100) } else { 0 };
-            ui.label(RichText::new(tf!("Downloading MailCraft {version}… {percent}%", version = version, percent = percent)).color(t.dim));
-        }
-        UpdateState::None => {}
-    }
-    ui.add_space(14.0);
-    card(ui, t, tl!("How MailCraft works"), None, |ui| {
-        for (i, line) in [
-            "Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.",
-            "MailCraft talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.",
-            "Built in the open from the email standards: no code, icons or assets from other mail apps.",
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            // Whole, wrapped, a line between them as between rows.
-            if i > 0 {
-                let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
-                ui.painter().rect_filled(r, 0.0, t.border.gamma_multiply(0.6));
-            }
-            ui.add_space(ROW_PAD);
-            ui.add(egui::Label::new(RichText::new(tl!(line)).color(t.text)).wrap());
-            ui.add_space(ROW_PAD);
-        }
-        setting_row(ui, t, false, name(t, tl!("Source code and issues")), None, |ui| {
-            if ui.button(tl!("Open on GitHub")).clicked() {
-                acts.push(Action::OpenUrl("https://github.com/ZIDAN44/mailcraft".into()));
-            }
+    for line in [
+        "O correio fica guardado neste computador, para o procurar depressa mesmo sem internet. As palavras-passe ficam no cofre de credenciais do Windows.",
+        "O Promail só fala com os seus servidores de correio, sempre por ligações cifradas. As imagens da internet só abrem quando pede.",
+    ] {
+        ui.horizontal_top(|ui| {
+            ui.label(RichText::new("•").color(t.dim));
+            ui.add(egui::Label::new(RichText::new(line).color(t.text)).wrap());
         });
+        ui.add_space(4.0);
+    }
+    ui.add_space(6.0);
+    if ui.button("Código no GitHub").on_hover_text("https://github.com/cabindaferreira/promail").clicked() {
+        acts.push(Action::OpenUrl("https://github.com/cabindaferreira/promail".into()));
+    }
+    ui.add_space(6.0);
+    egui::CollapsingHeader::new(RichText::new("Licenças de terceiros").color(t.dim)).id_salt("promail-licences").show(ui, |ui| {
+        about_licences(t, ui);
     });
+}
+
+/// The licences of the fonts and dictionaries built in.
+fn about_licences(t: &Tokens, ui: &mut Ui) {
     // Fonts built in from craft-fonts travel with their licences.
     if !crate::craft_fonts::CRAFT_FONTS.is_empty() {
         ui.add_space(12.0);

@@ -134,6 +134,44 @@ pub(super) fn sh_quote(p: impl AsRef<std::ffi::OsStr>) -> String {
 /// How long the helper waits for MailCraft to end before it gives the update up, in seconds.
 const WAIT_SECS: u32 = 120;
 
+/// The name of the task Promail's kit registers (`instalar-promail.ps1`).
+const PROMAIL_TASK: &str = "Promail - atualizar";
+
+/// Promail installed with its kit: once `pid` has ended, the kit's task (SYSTEM, so nobody is
+/// asked for an administrator) installs the kit's zip just downloaded (`atualizar-promail.ps1`
+/// takes it from here when its SHA-256 is GitHub's, else downloads it itself); the helper waits
+/// for it, then (when restarting) opens `exe`. A task this user may not start (a kit older than
+/// 1.3.3): the zip's installer runs as administrator instead, Windows asking.
+pub(super) fn task_helper(zip: &Path, exe: &Path, pid: u32, restart: bool, log: &Path) -> Result<(), String> {
+    windows_helper(pid, &task_step(zip), exe, restart, log)
+}
+
+/// [`task_helper`]'s PowerShell step.
+pub(super) fn task_step(zip: &Path) -> String {
+    let zip = ps_quote(&zip.display().to_string());
+    format!(
+        r#"$ran = $false;
+try {{
+    $svc = New-Object -ComObject 'Schedule.Service'; $svc.Connect(); $t = $svc.GetFolder('\').GetTask({task});
+    $null = $t.Run($null); $ran = $true; Write-Output 'Task started';
+    Start-Sleep -Seconds 5; $until = (Get-Date).AddMinutes(20);
+    while ((Get-Date) -lt $until -and $t.State -eq 4) {{ Start-Sleep -Seconds 2 }};
+    Write-Output ('Task ended: ' + $t.LastTaskResult);
+    if ($t.LastTaskResult -eq 0) {{ Remove-Item -LiteralPath {zip} -ErrorAction SilentlyContinue }}
+}} catch {{ Write-Output ('Task not started: ' + $_) }};
+if (-not $ran) {{
+    $d = Join-Path $env:TEMP ('promail-' + [guid]::NewGuid().ToString('N'));
+    Expand-Archive -LiteralPath {zip} -DestinationPath $d -Force;
+    $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe';
+    $p = Start-Process -FilePath $ps -Verb RunAs -Wait -PassThru -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + (Join-Path $d 'instalar-promail.ps1') + '"');
+    if ($p.ExitCode -eq 0) {{ Remove-Item -LiteralPath {zip} -ErrorAction SilentlyContinue }};
+    Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue
+}}"#,
+        task = ps_quote(PROMAIL_TASK),
+    )
+    .replace('\n', " ")
+}
+
 /// A hidden PowerShell that waits for `pid`, runs `step`, and (when restarting) starts `exe`,
 /// writing a transcript to `log`.
 fn windows_helper(pid: u32, step: &str, exe: &Path, restart: bool, log: &Path) -> Result<(), String> {

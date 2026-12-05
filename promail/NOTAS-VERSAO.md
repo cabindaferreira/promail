@@ -1,3 +1,11 @@
+## Novidades da 1.3.3
+
+- **Atualizações dentro do Promail**: em Ficheiro › Acerca, "Procurar atualizações" descarrega a versão nova no próprio programa, com a barra de progresso, e "Reiniciar e atualizar" instala-a e volta a abrir o Promail. Já não abre o navegador.
+- Nos PCs instalados com o kit (por exemplo o da Procenter), a instalação é feita pela tarefa do Promail e não pede senha de administrador.
+- **Barra de cima nova**: a pesquisa passa para a esquerda, a seguir ao ☰, e Ficheiro, Início, Enviar / Receber e Ver passam para a direita. O ícone das definições dá lugar ao ✨ Assistente Promail; as Opções ficam no menu ☰.
+- **Acerca reorganizado**: tudo à vista sem rolar a página. Atualizações no canto superior direito; Informações e Histórico de versões lado a lado.
+- Corrigido: a IA (Gemini) dava "unexpected model name format". O nome do modelo passa a ser corrigido antes de ser enviado e, se o Google o recusar, o Promail escolhe sozinho um modelo disponível para a sua chave.
+
 ## Novidades da 1.3.2
 
 - **Assistente Promail num botão flutuante** no canto inferior direito, que abre a conversa por cima. Só aparece quando a IA está configurada.

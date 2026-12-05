@@ -58,7 +58,7 @@ use std::time::Duration;
 use mailcraft_engine::model::job::Release;
 use mailcraft_engine::newer_release;
 use mailcraft_net::updates::{self, Listing, Progress};
-use mailcraft_ui_egui::{InstallAsks, UpdateOutcome, UpdateState};
+use mailcraft_ui_egui::{InstallAsks, UpdateCheckSaid, UpdateOutcome, UpdateState};
 
 mod detect;
 #[cfg(test)]
@@ -275,6 +275,10 @@ struct Shared {
     /// What the settings say of updating (issue #207, an organisation's #245): [`CHOICE_ON`] and
     /// the rest. Read at each check, and as MailCraft closes.
     choice: std::sync::atomic::AtomicU8,
+    /// Promail: a check asked for in File › About (wakes the thread; checked even when updating
+    /// is off), and what it found.
+    asked: AtomicBool,
+    said: Mutex<UpdateCheckSaid>,
 }
 
 /// Updating as the copy was installed, releases only, never; and not known yet (the settings
@@ -306,6 +310,36 @@ pub struct Updater {
     /// The public keys a release's checksums must be signed with ([`updates::signed::KEYS`];
     /// a test's own).
     keys: &'static [&'static str],
+    /// Promail installed with its kit (`instalar-promail.ps1`): the kit's zip this PC takes
+    /// (`pacote.txt`), downloaded here and installed by the kit's own task, which runs as SYSTEM
+    /// and so asks nobody for an administrator ([`promail_task`]).
+    task: Option<String>,
+}
+
+/// Where Promail's kit keeps its updater (`C:\ProgramData\Promail`).
+fn promail_home() -> Option<PathBuf> {
+    std::env::var_os("ProgramData").map(|d| PathBuf::from(d).join("Promail"))
+}
+
+/// The kit's zip this PC takes, when Promail was installed with the kit (its task's script is
+/// there): `Promail-Procenter.zip`, `Promail-instalacao.zip`.
+fn promail_task() -> Option<String> {
+    let home = promail_home()?;
+    if !home.join("atualizar-promail.ps1").is_file() {
+        return None;
+    }
+    let named = std::fs::read_to_string(home.join("pacote.txt")).unwrap_or_default();
+    Some(kit_zip(&named))
+}
+
+/// `pacote.txt`'s zip, if it names one as the kit does; else the free kit's.
+fn kit_zip(named: &str) -> String {
+    let n = named.trim();
+    let ok = n.starts_with("Promail-")
+        && n.ends_with(".zip")
+        && n.len() < 80
+        && n.trim_end_matches(".zip")["Promail-".len().min(n.len())..].chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    if ok { n.to_string() } else { "Promail-instalacao.zip".to_string() }
 }
 
 impl Updater {
@@ -322,6 +356,9 @@ impl Updater {
         let first = std::env::var("MAILCRAFT_UPDATE_FIRST_CHECK").ok().and_then(|v| v.trim().parse::<u64>().ok()).map(Duration::from_secs);
         let mut updater = Updater::new(kind, data, updates::Feed::current(), current_version(), stable());
         updater.build_sha.clone_from(&build_sha);
+        if matches!(updater.kind, Kind::Msi(_)) {
+            updater.task = promail_task();
+        }
         let said = outcome(&updater.data, &updater.version, &updater.build(), now());
         *updater.outcome.lock().unwrap_or_else(PoisonError::into_inner) = said;
         updater.launch(build_sha, first)
@@ -336,7 +373,7 @@ impl Updater {
     /// when `stable`), its downloads in `data`, its releases from `feed`; not started.
     fn new(kind: Kind, data: PathBuf, feed: updates::Feed, version: String, stable: bool) -> Updater {
         let shared = Shared { choice: CHOICE_UNKNOWN.into(), ..Shared::default() };
-        Updater { kind, data, feed, version, stable, build_sha: None, shared: Arc::new(shared), outcome: Arc::default(), keys: updates::signed::KEYS }
+        Updater { kind, data, feed, version, stable, build_sha: None, shared: Arc::new(shared), outcome: Arc::default(), keys: updates::signed::KEYS, task: None }
     }
 
     /// Start its thread: the first check after `first` (by default a minute, or ten seconds when
@@ -382,8 +419,11 @@ impl Updater {
                 let (done, total) = self.shared.progress.get();
                 UpdateState::Downloading { version: version(&tag), done, total }
             }
-            // The MSI installs for everyone: Windows asks for an administrator.
-            Status::Ready { tag, .. } => UpdateState::Ready { version: version(&tag), asks: self.kind.asks() },
+            // The MSI installs for everyone: Windows asks for an administrator. The kit's task
+            // asks nobody.
+            Status::Ready { tag, .. } => {
+                UpdateState::Ready { version: version(&tag), asks: if self.task.is_some() { InstallAsks::Nothing } else { self.kind.asks() } }
+            }
         }
     }
 
@@ -402,6 +442,30 @@ impl Updater {
     /// asked again).
     pub fn keep_for_later(&self) {
         self.shared.later.store(true, Ordering::SeqCst);
+    }
+
+    /// Look for a newer version now (File › About): the thread wakes and checks, even when
+    /// updating is off; a newer one downloads, as the regular checks' do.
+    pub fn check_now(&self) {
+        *self.shared.said.lock().unwrap_or_else(PoisonError::into_inner) = UpdateCheckSaid::Checking;
+        self.shared.asked.store(true, Ordering::SeqCst);
+        let _held = self.shared.asleep.lock().unwrap_or_else(PoisonError::into_inner);
+        self.shared.wake.notify_all();
+    }
+
+    /// What the last check asked for found.
+    pub fn said(&self) -> UpdateCheckSaid {
+        self.shared.said.lock().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    fn say(&self, said: UpdateCheckSaid) {
+        *self.shared.said.lock().unwrap_or_else(PoisonError::into_inner) = said;
+        self.wake_window();
+    }
+
+    /// The end of the release file this copy is updated with: the kit's zip, or the kind's.
+    fn suffix(&self) -> String {
+        self.task.clone().unwrap_or_else(|| self.kind.suffix())
     }
 
     /// What the settings say of updating (issue #207), for the next check: as installed,
@@ -426,8 +490,9 @@ impl Updater {
     pub fn closing(&self) {
         self.shared.stop.store(true, Ordering::SeqCst);
         self.shared.wake.notify_all();
-        // Downloaded before updating was turned off (here, or by an organisation): it stays put.
-        if !self.updating() {
+        // Downloaded before updating was turned off (here, or by an organisation): it stays put,
+        // unless Restart now was chosen (a version asked for in File › About).
+        if !self.updating() && !self.shared.restart.load(Ordering::SeqCst) {
             return;
         }
         if self.shared.later.load(Ordering::SeqCst) {
@@ -448,7 +513,20 @@ impl Updater {
         let mut etag: Option<String> = None;
         let mut failed = 0u32;
         loop {
-            match self.check(build_sha, &mut etag) {
+            let asked = self.shared.asked.swap(false, Ordering::SeqCst);
+            if asked {
+                // Asked for: the whole list, not "unchanged".
+                etag = None;
+            }
+            let checked = self.check(build_sha, &mut etag, asked);
+            if asked {
+                self.say(match (&checked, self.status()) {
+                    (Err(e), _) => UpdateCheckSaid::Failed(e.clone()),
+                    (Ok(()), Status::Waiting) => UpdateCheckSaid::UpToDate,
+                    (Ok(()), _) => UpdateCheckSaid::Idle,
+                });
+            }
+            match checked {
                 Ok(()) => failed = 0,
                 Err(e) => {
                     log::info!("updates: {e}");
@@ -473,6 +551,9 @@ impl Updater {
             if self.shared.stop.load(Ordering::SeqCst) {
                 return false;
             }
+            if self.shared.asked.load(Ordering::SeqCst) {
+                return true;
+            }
             let now = std::time::Instant::now();
             if now >= deadline {
                 return true;
@@ -485,14 +566,14 @@ impl Updater {
     }
 
     /// One look at the releases, and the download of a newer one.
-    fn check(&self, build_sha: Option<&str>, etag: &mut Option<String>) -> Result<(), String> {
+    fn check(&self, build_sha: Option<&str>, etag: &mut Option<String>, asked: bool) -> Result<(), String> {
         // Turned off in the settings (or by the organisation), or the settings not read yet:
-        // nothing asked.
-        if !self.updating() {
+        // nothing asked, unless asked for in File › About.
+        if !self.updating() && !asked {
             return Ok(());
         }
         let choice = self.shared.choice.load(Ordering::Acquire);
-        let releases = match updates::releases_since(&self.feed, Some(&self.kind.suffix()), etag.as_deref()).map_err(|e| e.to_string())? {
+        let releases = match updates::releases_since(&self.feed, Some(&self.suffix()), etag.as_deref()).map_err(|e| e.to_string())? {
             Listing::Unchanged => return Ok(()),
             Listing::Changed(list, tag) => {
                 *etag = tag;
@@ -501,7 +582,7 @@ impl Updater {
         };
         let Some(release) = newer_release(&self.version, build_sha, &releases, self.stable || choice == CHOICE_STABLE) else { return Ok(()) };
         if release.download.is_empty() {
-            return Err(format!("{} has no {} to update with", release.tag, self.kind.suffix().trim_start_matches('-')));
+            return Err(format!("{} has no {} to update with", release.tag, self.suffix().trim_start_matches('-')));
         }
         if just_installed(&self.data, &release.tag, now(), &self.build()) {
             return Ok(());
@@ -580,7 +661,10 @@ impl Updater {
             log::warn!("updates: couldn't note the update: {e}");
         }
         let log = self.data.join(DOWNLOADS).join("install.log");
-        let result = install::helper(&self.kind, &file, pid, restart, &log);
+        let result = match (&self.task, &self.kind) {
+            (Some(_), Kind::Msi(exe)) => install::task_helper(&file, exe, pid, restart, &log),
+            _ => install::helper(&self.kind, &file, pid, restart, &log),
+        };
         if result.is_err() {
             self.shared.started.store(false, Ordering::SeqCst);
         }

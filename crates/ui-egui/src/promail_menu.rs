@@ -103,6 +103,30 @@ pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     });
 }
 
+/// ✨ at the top bar's end: the Promail Assistant (the AI's settings, while it isn't set up).
+pub fn assistant_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
+    let on = s.prefs.ai.enabled && s.prefs.ai_key;
+    let tip = if on { "Assistente Promail (Ctrl+Shift+I)" } else { "Assistente Promail: configurar a IA" };
+    let r = icon_button(ui, tip, t.on_bar, crate::widgets::bar_wash(t), |p, r, ink| {
+        // Two four-pointed sparkles, a big one and a small one.
+        // A star isn't convex: two thin diamonds, upright and across.
+        let star = |c: egui::Pos2, big: f32, thin: f32| {
+            for (a, b) in [(vec2(0.0, big), vec2(thin, 0.0)), (vec2(big, 0.0), vec2(0.0, thin))] {
+                p.add(egui::Shape::convex_polygon(vec![c - a, c + b, c + a, c - b], ink, egui::Stroke::NONE));
+            }
+        };
+        star(r.center() + vec2(-2.0, 1.5), 8.0, 1.8);
+        star(r.center() + vec2(6.5, -6.0), 3.6, 0.9);
+    });
+    if r.clicked() {
+        if on {
+            crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Assistant);
+        } else {
+            open_ai_settings(ui.ctx(), acts);
+        }
+    }
+}
+
 /// The AI's items: asking, the mail merge and its settings (the first two set up first, when
 /// the AI is off).
 fn ai_items(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {

@@ -35,12 +35,13 @@ pub fn request(ask: &AiAsk, key: &str) -> Result<Request, String> {
     if key.is_empty() || key.contains(['\r', '\n']) {
         return Err("Falta a chave da API: indique-a em Ficheiro › Opções › Inteligência artificial.".into());
     }
-    let model = ask.settings.model();
+    let model = model_name(ask.settings.provider, ask.settings.model());
+    let model = model.as_str();
     if model.is_empty() {
         return Err("Indique o modelo a usar.".into());
     }
     // Gemini's goes in the address.
-    if ask.settings.provider == AiProvider::Gemini && model.contains(['/', '?', '#', ' ', '%']) {
+    if ask.settings.provider == AiProvider::Gemini && model.contains(['/', '?', '#', ' ', '%', ':']) {
         return Err(format!("O modelo `{model}` não é válido."));
     }
     let base = base(ask)?;
@@ -338,11 +339,75 @@ pub fn suggested_model(resp: &Response, asked: &str) -> Option<String> {
     (plausible && !name.eq_ignore_ascii_case(asked.trim_start_matches("models/"))).then_some(name)
 }
 
-/// Sends `ask`; a model the provider has retired is asked again once, as the model it names.
+/// The model's name as the provider takes it: as typed, without spaces around it, Google's
+/// `models/` before it, or a `:` and what follows (Gemini's goes in the address, where Google
+/// refused "unexpected model name format"); Gemini's in lowercase, spaces made dashes.
+pub fn model_name(provider: AiProvider, typed: &str) -> String {
+    let m = typed.trim();
+    let m = m.strip_prefix("models/").unwrap_or(m);
+    if provider != AiProvider::Gemini {
+        return m.to_string();
+    }
+    let m = m.split(':').next().unwrap_or("").trim();
+    m.split_whitespace().collect::<Vec<_>>().join("-").to_ascii_lowercase()
+}
+
+/// Whether Google refused the model itself (its name, or a model it doesn't have for this key).
+fn model_refused(resp: &Response) -> bool {
+    if !matches!(resp.status, 400 | 404 | 410) {
+        return false;
+    }
+    let b = String::from_utf8_lossy(&resp.body).to_ascii_lowercase();
+    b.contains("model name format") || (b.contains("model") && (b.contains("not found") || b.contains("no longer available") || b.contains("not supported")))
+}
+
+/// The best of the models Google lists for this key: a Gemini one that writes text
+/// (`generateContent`), the lite "flash" first, then "flash", then any; never a preview, an
+/// experiment, or one that speaks, draws or embeds.
+pub fn pick_gemini_model(listing: &Value) -> Option<String> {
+    let names: Vec<String> = listing["models"]
+        .as_array()?
+        .iter()
+        .filter(|m| m["supportedGenerationMethods"].as_array().is_some_and(|a| a.iter().any(|x| x == "generateContent")))
+        .filter_map(|m| m["name"].as_str())
+        .map(|n| n.trim_start_matches("models/").to_string())
+        .filter(|n| n.starts_with("gemini-"))
+        .filter(|n| !["preview", "exp", "tts", "image", "live", "embedding", "audio", "thinking", "vision"].iter().any(|w| n.contains(w)))
+        .collect();
+    let best = |want: &dyn Fn(&str) -> bool| -> Option<String> {
+        // The newest first: by the version's numbers in the name.
+        let mut c: Vec<&String> = names.iter().filter(|n| want(n)).collect();
+        c.sort_by_key(|n| std::cmp::Reverse(numbers(n)));
+        c.first().map(|n| (*n).clone())
+    };
+    best(&|n| n.contains("flash-lite")).or_else(|| best(&|n| n.contains("flash"))).or_else(|| best(&|_| true))
+}
+
+fn numbers(s: &str) -> Vec<u32> {
+    s.split(|c: char| !c.is_ascii_digit()).filter(|p| !p.is_empty()).filter_map(|p| p.parse().ok()).collect()
+}
+
+/// The models Google has for `key`, at `ask`'s address.
+fn gemini_models(ask: &AiAsk, key: &str) -> Option<String> {
+    let url = format!("{}/models?pageSize=1000", base(ask).ok()?);
+    let resp = send(&Request::get(&url, ANSWER_MAX).header("x-goog-api-key", key.trim())).ok()?;
+    if resp.status != 200 {
+        return None;
+    }
+    pick_gemini_model(&serde_json::from_slice(&resp.body).ok()?)
+}
+
+/// Sends `ask`; a model the provider has retired is asked again once, as the model it names; a
+/// Gemini model Google refuses, as the best one Google lists for this key.
 fn send_ask(ask: &AiAsk, key: &str) -> Result<Response, String> {
     let contact = |e| format!("Não foi possível contactar o serviço de IA: {e}");
     let resp = send(&request(ask, key)?).map_err(contact)?;
-    let Some(model) = suggested_model(&resp, ask.settings.model()) else { return Ok(resp) };
+    let asked = model_name(ask.settings.provider, ask.settings.model());
+    let other = suggested_model(&resp, &asked).or_else(|| {
+        (ask.settings.provider == AiProvider::Gemini && model_refused(&resp)).then(|| gemini_models(ask, key)).flatten().filter(|m| *m != asked)
+    });
+    let Some(model) = other else { return Ok(resp) };
+    log::info!("ai: the model {asked} was refused; asking {model}");
     let mut again = ask.clone();
     again.settings.model = model;
     send(&request(&again, key)?).map_err(contact)
@@ -538,6 +603,32 @@ mod tests {
         assert_eq!(got.text, "A mover.");
         assert_eq!(got.calls[0].id, "toolu_1");
         assert_eq!(got.calls[0].args["folder"], "Arquivo");
+    }
+
+    #[test]
+    fn gemini_model_names_are_tidied() {
+        assert_eq!(model_name(AiProvider::Gemini, " models/Gemini-3.5-Flash-Lite "), "gemini-3.5-flash-lite");
+        assert_eq!(model_name(AiProvider::Gemini, "gemini 3.5 flash"), "gemini-3.5-flash");
+        assert_eq!(model_name(AiProvider::Gemini, "gemini-3.5-flash:generateContent"), "gemini-3.5-flash");
+        assert_eq!(model_name(AiProvider::OpenAi, " gpt-4o-mini "), "gpt-4o-mini");
+        let mut a = ask(AiProvider::Gemini);
+        a.settings.model = "models/Gemini-3.5-Flash".into();
+        let r = request(&a, "k").unwrap();
+        assert_eq!(r.url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent");
+        let refused = |b: &str| model_refused(&Response { status: 404, headers: Vec::new(), body: b.as_bytes().to_vec() });
+        assert!(refused(r#"{"error":{"code":404,"message":"GenerateContentRequest.model: unexpected model name format"}}"#));
+        assert!(refused(r#"{"error":{"message":"models/x is not found for API version v1beta"}}"#));
+        assert!(!refused(r#"{"error":{"message":"API key not valid"}}"#));
+        let listing = json!({"models": [
+            {"name": "models/gemini-3.0-flash", "supportedGenerationMethods": ["generateContent"]},
+            {"name": "models/gemini-3.5-flash-lite-preview", "supportedGenerationMethods": ["generateContent"]},
+            {"name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": ["generateContent"]},
+            {"name": "models/gemini-3.1-flash-lite", "supportedGenerationMethods": ["generateContent"]},
+            {"name": "models/text-embedding-9", "supportedGenerationMethods": ["embedContent"]}
+        ]});
+        assert_eq!(pick_gemini_model(&listing).as_deref(), Some("gemini-3.5-flash-lite"));
+        assert_eq!(pick_gemini_model(&json!({"models": [{"name": "models/gemini-3.0-pro", "supportedGenerationMethods": ["generateContent"]}]})).as_deref(), Some("gemini-3.0-pro"));
+        assert_eq!(pick_gemini_model(&json!({})), None);
     }
 
     #[test]

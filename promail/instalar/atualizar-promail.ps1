@@ -61,8 +61,23 @@ try {
     New-Item -ItemType Directory -Path $work | Out-Null
     try {
         $zip = Join-Path $work $Asset
-        Invoke-WebRequest -Uri $a.browser_download_url -OutFile $zip -UseBasicParsing -TimeoutSec 900 -Headers @{ 'User-Agent' = 'Promail-atualizador' }
-        $got = (Get-FileHash -Algorithm SHA256 $zip).Hash
+        # Já descarregado pelo próprio Promail (Ficheiro > Acerca, "Reiniciar e atualizar"), na pasta
+        # de um utilizador: copiado primeiro para esta pasta só do SYSTEM e só usado se o SHA-256
+        # for o que o GitHub dá; senão descarrega-se aqui.
+        $got = ''
+        foreach ($c in @(Get-ChildItem -Path (Join-Path $env:SystemDrive 'Users\*\AppData\Roaming\Promail\updates') -Filter $Asset -File -ErrorAction SilentlyContinue)) {
+            try {
+                Copy-Item -LiteralPath $c.FullName -Destination $zip -Force
+                $got = (Get-FileHash -Algorithm SHA256 $zip).Hash
+                if ($got -eq $want.ToUpper()) { Log "A usar o $Asset de $tag já descarregado pelo Promail ($($c.FullName))."; break }
+            } catch { }
+            $got = ''
+            Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
+        }
+        if (-not $got) {
+            Invoke-WebRequest -Uri $a.browser_download_url -OutFile $zip -UseBasicParsing -TimeoutSec 900 -Headers @{ 'User-Agent' = 'Promail-atualizador' }
+            $got = (Get-FileHash -Algorithm SHA256 $zip).Hash
+        }
         if ($got -ne $want.ToUpper()) { Log "SHA-256 errado no $Asset de $tag ($got): apagado, nada instalado."; exit 1 }
 
         $dir = Join-Path $work 'kit'

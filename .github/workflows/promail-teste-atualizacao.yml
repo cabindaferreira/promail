@@ -1,0 +1,76 @@
+# Promail: the in-app update through the kit's task, on a clean Windows. Installs a published
+# kit, makes the PC look one version behind (versao.txt), puts the kit's zip where Promail
+# downloads it for a STANDARD user, and has that user start the task "Promail - atualizar" as
+# Promail's "Reiniciar e atualizar" does (no administrator). Passes when the task ran as that
+# user asked, took the zip already downloaded, and installed.
+name: Promail teste de atualizacao
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão publicada a testar (ex.: promail-1.3.3)"
+        required: true
+      pacote:
+        description: "Kit"
+        default: "Promail-Procenter.zip"
+
+permissions:
+  contents: read
+
+jobs:
+  teste:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install the kit, one version behind
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao }}
+          PACOTE: ${{ inputs.pacote }}
+        run: |
+          gh release download $env:VERSAO --repo $env:GITHUB_REPOSITORY --pattern $env:PACOTE --dir dl
+          Expand-Archive "dl/$env:PACOTE" kit
+          powershell -NoProfile -ExecutionPolicy Bypass -File kit/instalar-promail.ps1
+          if ($LASTEXITCODE -ne 0) { throw "install failed: $LASTEXITCODE" }
+          Set-Content "$env:ProgramData\Promail\versao.txt" 'promail-0.0.1' -Encoding ASCII
+          $svc = New-Object -ComObject 'Schedule.Service'; $svc.Connect()
+          Write-Output ("task SD: " + $svc.GetFolder('\').GetTask('Promail - atualizar').GetSecurityDescriptor(4))
+      - name: A standard user starts the task
+        shell: pwsh
+        env:
+          PACOTE: ${{ inputs.pacote }}
+        run: |
+          $pw = 'Pm!' + [guid]::NewGuid().ToString('N').Substring(0, 12) + 'aA1'
+          net user promailteste $pw /add | Out-Null
+          $cred = New-Object System.Management.Automation.PSCredential('promailteste', (ConvertTo-SecureString $pw -AsPlainText -Force))
+          # The profile exists once the user has run something.
+          Start-Process cmd.exe -ArgumentList '/c', 'exit' -Credential $cred -LoadUserProfile -Wait -WorkingDirectory C:\
+          $upd = 'C:\Users\promailteste\AppData\Roaming\Promail\updates'
+          New-Item -ItemType Directory -Force $upd | Out-Null
+          Copy-Item "dl/$env:PACOTE" (Join-Path $upd $env:PACOTE)
+          # What Promail's helper runs (apps/mailcraft/src/self_update/install.rs, task_step), as that user.
+          $script = @'
+          $ran = $false
+          try {
+              $svc = New-Object -ComObject 'Schedule.Service'; $svc.Connect(); $t = $svc.GetFolder('\').GetTask('Promail - atualizar')
+              $null = $t.Run($null); $ran = $true; 'Task started'
+              Start-Sleep -Seconds 5; $until = (Get-Date).AddMinutes(20)
+              while ((Get-Date) -lt $until -and $t.State -eq 4) { Start-Sleep -Seconds 2 }
+              'Task ended: ' + $t.LastTaskResult
+          } catch { 'Task not started: ' + $_ }
+          "ran=$ran"
+          '@
+          Set-Content C:\Users\Public\corre.ps1 $script -Encoding UTF8
+          Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', '& C:\Users\Public\corre.ps1 *> C:\Users\Public\resultado.txt' -Credential $cred -LoadUserProfile -Wait -WorkingDirectory C:\
+          $r = Get-Content C:\Users\Public\resultado.txt -Raw
+          Write-Output "== as promailteste:"; Write-Output $r
+          Write-Output "== atualizacao.log:"; Get-Content "$env:ProgramData\Promail\atualizacao.log" -ErrorAction SilentlyContinue
+          Write-Output ("versao.txt: " + (Get-Content "$env:ProgramData\Promail\versao.txt" -Raw))
+          if ($r -notmatch 'ran=True') { throw 'the standard user could not start the task' }
+          if ($r -notmatch 'Task ended: 0') { throw 'the task did not end well' }
+          $log = Get-Content "$env:ProgramData\Promail\atualizacao.log" -Raw
+          if ($log -notmatch 'já descarregado pelo Promail') { throw 'the task did not take the zip Promail downloaded' }
+          if ((Get-Content "$env:ProgramData\Promail\versao.txt" -Raw).Trim() -eq 'promail-0.0.1') { throw 'nothing installed' }
+          Write-Output 'OK'

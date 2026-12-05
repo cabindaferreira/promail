@@ -330,13 +330,13 @@ fn updates_turned_off_ask_nothing() {
     let dir = scratch("choice");
     let feed = mailcraft_net::updates::Feed::local("http://127.0.0.1:9/").unwrap();
     let u = Updater::new(Kind::Msi(PathBuf::from(r"C:\Program Files\MailCraft\mailcraft.exe")), dir.clone(), feed, "0.24.0".into(), false);
-    assert_eq!(u.check(None, &mut None), Ok(()), "the settings not read yet");
+    assert_eq!(u.check(None, &mut None, false), Ok(()), "the settings not read yet");
     u.follow_choice(mailcraft_engine::policy::Updates::On);
-    assert!(u.check(None, &mut None).is_err(), "on: the feed is asked");
+    assert!(u.check(None, &mut None, false).is_err(), "on: the feed is asked");
     u.follow_choice(mailcraft_engine::policy::Updates::Off);
-    assert_eq!(u.check(None, &mut None), Ok(()));
+    assert_eq!(u.check(None, &mut None, false), Ok(()));
     u.follow_choice(mailcraft_engine::policy::Updates::Stable);
-    assert!(u.check(None, &mut None).is_err());
+    assert!(u.check(None, &mut None, false).is_err());
     u.follow_choice(mailcraft_engine::policy::Updates::Off);
     u.set_status(Status::Ready { tag: "v0.25.0".into(), file: dir.join("x.msi") });
     u.closing();

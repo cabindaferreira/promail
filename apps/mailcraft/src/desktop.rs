@@ -190,6 +190,15 @@ impl Services for Desktop {
             u.keep_for_later();
         }
     }
+    fn check_update_now(&mut self) -> bool {
+        self.updater.as_ref().is_some_and(|u| {
+            u.check_now();
+            true
+        })
+    }
+    fn update_check_said(&mut self) -> mailcraft_ui_egui::UpdateCheckSaid {
+        self.updater.as_ref().map(self_update::Updater::said).unwrap_or_default()
+    }
     fn data_folder(&self) -> Option<(PathBuf, bool)> {
         self.data.clone().map(|d| (d, self.base.is_some()))
     }

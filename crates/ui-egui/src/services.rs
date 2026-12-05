@@ -62,6 +62,17 @@ pub enum UpdateState {
     Ready { version: String, asks: InstallAsks },
 }
 
+/// What a check for updates asked from File › About found (Promail): nothing asked yet, being
+/// asked, nothing newer, or it failed. A newer version shows as [`UpdateState`] instead.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum UpdateCheckSaid {
+    #[default]
+    Idle,
+    Checking,
+    UpToDate,
+    Failed(String),
+}
+
 /// How the install the updater started as MailCraft last closed ended, said at the next start
 /// (`apps/mailcraft/src/self_update.rs`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -219,6 +230,15 @@ pub trait Services: Sendable {
     }
     /// Leave the waiting version for later: not installed as MailCraft closes this time.
     fn keep_update_for_later(&mut self) {}
+    /// Look for a newer version now, and download it inside the app (Promail's File › About).
+    /// False when this build doesn't update itself (the release's page is offered instead).
+    fn check_update_now(&mut self) -> bool {
+        false
+    }
+    /// What the last [`Services::check_update_now`] found.
+    fn update_check_said(&mut self) -> UpdateCheckSaid {
+        UpdateCheckSaid::Idle
+    }
     /// Show a desktop notification (new mail). The default does nothing.
     fn notify(&mut self, _title: &str, _body: &str) {}
     /// [`Services::notify`] for new mail: clicked, MailCraft comes forward and shows `opens`

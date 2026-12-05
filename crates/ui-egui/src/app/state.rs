@@ -65,6 +65,8 @@ pub struct UiState {
     pub(crate) close_checked: Option<f64>,
     /// Where the updater is, from [`Services::update_state`].
     pub update: UpdateState,
+    /// What a check asked for in File › About found, from [`Services::update_check_said`].
+    pub update_said: crate::UpdateCheckSaid,
     /// The ready version whose bar was put away (Later), and the one the system was told of.
     pub(crate) update_later: Option<String>,
     pub(crate) update_told: Option<String>,

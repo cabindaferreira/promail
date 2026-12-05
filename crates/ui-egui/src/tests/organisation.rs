@@ -84,9 +84,9 @@ fn file_info_says_what_the_profile_sets_and_takes_the_details() {
     let c = &a.session.account("sample").unwrap().config;
     assert_eq!(c.details.get("title").map(String::as_str), Some("Producer"));
     assert!(c.signature_named("Contoso").is_some_and(|g| g.text.contains("Producer")), "{:?}", c.signatures);
-    // About names the organisation beside MailCraft.
+    // About names the organisation beside Promail.
     let texts = page(&ctx, &mut a, crate::backstage::Page::About);
-    assert!(texts.iter().any(|t| t == "Set up for Contoso") && texts.iter().any(|t| t.starts_with("MailCraft ")), "{texts:?}");
+    assert!(texts.iter().any(|t| t == "Configurado para Contoso") && texts.iter().any(|t| t.starts_with("Promail ")), "{texts:?}");
 }
 
 /// A domain's profile that locks the theme and language holds them as soon as an account of the

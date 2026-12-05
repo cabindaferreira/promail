@@ -26,6 +26,10 @@ impl MailApp {
                 self.services.notify(&title, tl!("Restart MailCraft to install it now, or it installs when you close MailCraft."));
             }
         }
+        self.ui.update_said = self.services.update_check_said();
+        if self.ui.update_said == crate::UpdateCheckSaid::Checking {
+            ctx.request_repaint_after(std::time::Duration::from_millis(500));
+        }
         if state != UpdateState::None || self.ui.update != UpdateState::None {
             ctx.request_repaint_after(if matches!(state, UpdateState::Downloading { .. }) { std::time::Duration::from_secs(1) } else { LOOK_EVERY });
         }

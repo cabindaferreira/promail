@@ -45,11 +45,43 @@ impl MailApp {
                 let t = self.ui.tokens;
                 super::caption::mark(ui, &t);
             }
-            // Promail's modern layout: ☰ before the tabs, as eM Client's menu.
+            // Promail's modern layout: ☰ first (Options and the rest are behind it), the search
+            // box after it, the tabs against the end, by the controls.
             if !self.session.prefs.classic_layout {
                 let t = self.ui.tokens;
                 crate::promail_menu::hamburger(ui, &self.session, &t, acts);
                 ui.add_space(4.0);
+                controls.push(ui.min_rect());
+                ui.spacing_mut().item_spacing.x = 4.0;
+                let used = ui.min_rect().width();
+                let activity = if self.activity_shown_now(ui) { 34.0 } else { 0.0 };
+                // The tabs' width, as last drawn.
+                let tabs_id = egui::Id::unique("promail-tabs-width");
+                let tabs_w = ui.ctx().data(|d| d.get_temp::<f32>(tabs_id)).unwrap_or(330.0);
+                let free = full.width() - used - tabs_w - BAR_END - activity;
+                let fits = free - 24.0 >= MIN_SEARCH_BOX;
+                if self.ui.bar_two_rows == fits {
+                    self.ui.bar_two_rows = !fits;
+                    ui.ctx().request_repaint();
+                }
+                if fits {
+                    boxed = (free - 24.0).min(MAX_SEARCH_BOX);
+                    ui.add_space(8.0);
+                    controls.push(self.top_search(ui, boxed - 16.0, acts));
+                }
+                // The tabs pushed against the controls at the end.
+                let now = ui.min_rect().width();
+                ui.add_space((full.width() - now - tabs_w - BAR_END - activity - 8.0).max(8.0));
+                let before = ui.cursor().left();
+                let tabs = ui.horizontal(|ui| self.ribbon_tabs(ui, acts)).response.rect;
+                let drawn = tabs.right() - before;
+                if (drawn - tabs_w).abs() > 0.5 {
+                    ui.ctx().data_mut(|d| d.insert_temp(tabs_id, drawn));
+                    ui.ctx().request_repaint();
+                }
+                controls.push(tabs);
+                controls.push(self.bar_end(ui, acts));
+                return;
             }
             self.ribbon_tabs(ui, acts);
             controls.push(ui.min_rect());
@@ -141,8 +173,13 @@ impl MailApp {
         let can_sync = self.session.registry().get("mail.sync").is_some_and(|c| (c.enabled)(&self.session).is_none());
         let can_undo = !self.session.undo.is_empty();
         ui.with_layout(bidi::row_from_end(Align::Center), |ui| {
-            if widgets::bar_icon_button(ui, Icon::Gear, "Accounts and settings", &t).clicked() {
-                acts.push(Action::Backstage(backstage::Page::Info));
+            if self.session.prefs.classic_layout {
+                if widgets::bar_icon_button(ui, Icon::Gear, "Accounts and settings", &t).clicked() {
+                    acts.push(Action::Backstage(backstage::Page::Info));
+                }
+            } else {
+                // Promail: the Assistant where the settings were (they're behind ☰).
+                crate::promail_menu::assistant_button(ui, &self.session, &t, acts);
             }
             // Quick access, as Outlook's title bar: Send / Receive all folders, and Undo the
             // last move, delete, flag or category (Ctrl+Z).

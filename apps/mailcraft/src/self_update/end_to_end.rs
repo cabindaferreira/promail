@@ -228,7 +228,7 @@ fn an_update_is_taken_only_with_its_checksums_signed() {
         } else {
             // One check, run here to its end (not launched: its thread would check beside it):
             // refused, nothing downloaded, nothing offered.
-            let refused = u.check(None, &mut None).expect_err(case);
+            let refused = u.check(None, &mut None, false).expect_err(case);
             assert!(refused.contains("isn't installed"), "{case}: {refused}");
             assert!(!asked.lock().unwrap().iter().any(|p| p.ends_with(&name)), "{case}: downloaded: {:?}", asked.lock().unwrap());
             assert!(!matches!(u.status(), Status::Ready { .. }), "{case}: offered");

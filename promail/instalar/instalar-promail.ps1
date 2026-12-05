@@ -108,6 +108,14 @@ $triggers = @($boot) + @('07:30', '13:00', '19:30' | ForEach-Object { New-Schedu
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName 'Promail - atualizar' -Action $action -Trigger $triggers -Settings $settings -Principal $principal -Description 'Instala as versões novas do Promail (GitHub cabindaferreira/promail) com o Promail fechado.' -Force | Out-Null
+# Quem usa o PC pode INICIAR a tarefa (é o que o botão "Reiniciar e atualizar" do Promail faz),
+# sem a poder alterar: instala como SYSTEM, sem pedir senha de administrador.
+try {
+    $svc = New-Object -ComObject 'Schedule.Service'; $svc.Connect()
+    $svc.GetFolder('\').GetTask('Promail - atualizar').SetSecurityDescriptor('D:(A;;FA;;;SY)(A;;FA;;;BA)(A;;GRGX;;;AU)', 0)
+} catch {
+    Write-Warning ('Não foi possível deixar os utilizadores iniciar a atualização: ' + $_.Exception.Message)
+}
 
 Write-Host ''
 Write-Host 'Promail instalado.' -ForegroundColor Green

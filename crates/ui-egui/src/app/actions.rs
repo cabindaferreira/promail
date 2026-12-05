@@ -20,6 +20,9 @@ pub enum Action {
     CloseAnyway,
     /// Close, install the downloaded version, and open it.
     RestartToUpdate,
+    /// Look for a newer version now, downloaded inside the app (Promail's File › About); a
+    /// build that doesn't update itself asks for the release's page.
+    CheckUpdatesNow,
     /// Closing, with the update asked about: installed as MailCraft closes (true), or kept for
     /// later (false).
     UpdateOnClose(bool),
@@ -317,6 +320,13 @@ impl MailApp {
             // Closing.
             Action::CloseAnyway => self.close_anyway(),
             Action::RestartToUpdate => self.restart_to_update(),
+            Action::CheckUpdatesNow => {
+                if self.services.check_update_now() {
+                    self.ui.update_said = crate::UpdateCheckSaid::Checking;
+                } else {
+                    self.act_run("app.checkUpdates", serde_json::json!({}));
+                }
+            }
             Action::CompactOnClose(account) => self.compact_on_close(account),
             Action::UpdateOnClose(install) => self.update_on_close(install),
             // Commands, and what the window does itself.
