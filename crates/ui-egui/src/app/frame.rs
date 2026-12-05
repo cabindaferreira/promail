@@ -506,8 +506,10 @@ impl MailApp {
             // window's start, the list and the message on cards over the window's grey, no lines
             // between the panes, the person beside the message.
             let modern = !self.session.prefs.classic_layout;
+            // Only under the panes: the whole window's rect painted over the top bar and the
+            // toolbar drawn before them.
             if modern {
-                ui.painter().rect_filled(ui.max_rect(), 0.0, t.bg);
+                ui.painter().rect_filled(ui.available_rect_before_wrap(), 0.0, t.bg);
             }
             let radius = egui::CornerRadius::same(crate::sizes::SURFACE_RADIUS + 2);
             let card = |left: i8, right: i8| {
