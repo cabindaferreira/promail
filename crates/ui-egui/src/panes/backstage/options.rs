@@ -10,6 +10,7 @@ mod calendar;
 mod general;
 mod inbox;
 mod mail;
+mod promail_ia;
 mod safety;
 pub(super) use agents::log as agents_log;
 
@@ -63,7 +64,10 @@ fn cards(section: Section) -> &'static [Card] {
             |s, st, ui, acts| safety::senders(s, &st.tokens, ui, acts),
             |s, st, ui, acts| safety::privacy(s, &st.tokens, ui, acts),
         ],
-        Section::Agents => &[|s, st, ui, acts| agents::agents(s, &st.tokens, ui, acts)],
+        // Promail's own AI first, then agents that use it through the MCP server.
+        Section::Agents => {
+            &[|s, st, ui, acts| promail_ia::card_ai(s, &st.tokens, ui, acts), |s, st, ui, acts| agents::agents(s, &st.tokens, ui, acts)]
+        }
     }
 }
 

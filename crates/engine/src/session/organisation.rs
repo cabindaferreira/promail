@@ -21,8 +21,10 @@ pub const BY_ORGANISATION: &str = "Set by your organisation";
 
 /// The settings an organisation may set: every one MailCraft has but the person's own state
 /// (what's open, folded, ordered or searched lately, and what names their accounts' folders).
-pub const ORG_SETTINGS: [&str; 99] = [
+pub const ORG_SETTINGS: [&str; 100] = [
     "updates",
+    // Promail: the built-in AI (`{"enabled": false}` turns it off for everyone).
+    "ai",
     "readingPane",
     "conversations",
     "markReadOnOpen",

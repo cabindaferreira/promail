@@ -39,6 +39,13 @@ impl Pool {
             Job::Index { account, folders } => self.indexer.ask(&self.store, &self.sink, account, folders),
             Job::StopIndex { account } => self.indexer.stop(&account),
             Job::CheckUpdates => self.check_updates(),
+            Job::Ai { id, ask } => self.ask_ai(id, *ask),
+            Job::AiKey { key } if key.0.trim().is_empty() => self.creds.delete_secret(&ai_account(), AI_SECRET),
+            Job::AiKey { key } => {
+                if let Err(e) = self.creds.set_secret(&ai_account(), AI_SECRET, key.0.trim()) {
+                    self.sink.not_kept("", "a chave da IA", &e);
+                }
+            }
             Job::SignIn { account } => self.sign_in(account),
             Job::AllowDirectory { account } => self.allow_directory(account),
             Job::Discover { email, rules } => self.discover(email, rules),

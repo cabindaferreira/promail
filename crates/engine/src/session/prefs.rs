@@ -330,6 +330,12 @@ pub struct Prefs {
     /// The accounts kept from agents, by id: what agents read leaves them out.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub agents_hidden: Vec<String>,
+    /// Promail: the built-in AI's settings (File › Options › Inteligência artificial); its key
+    /// is in the keychain, never here.
+    pub ai: mailcraft_model::ai::AiSettings,
+    /// Promail: a key for the AI is kept in the keychain.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub ai_key: bool,
     /// The defaults an organisation's profile gave, as given (issue #245), by setting: each is
     /// put in once, and again only when the organisation gives another, so a default the person
     /// changed stays as they left it.
@@ -576,6 +582,8 @@ impl Default for Prefs {
             agents_always: Vec::new(),
             agents_always_all: false,
             agents_hidden: Vec::new(),
+            ai: mailcraft_model::ai::AiSettings::default(),
+            ai_key: false,
             org_applied: BTreeMap::new(),
             answered_invites: AnsweredInvites::Delete,
             answered_folders: BTreeMap::new(),

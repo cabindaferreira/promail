@@ -383,6 +383,14 @@ mod routing;
 
 /// The keychain entry of an account's calendar and contacts server's own password.
 pub(crate) const DAV_SECRET: &str = "dav";
+
+/// Promail: the keychain entry the AI provider's key is kept under (`promail-ai|ai`): an
+/// account of its own, never a mail account's.
+pub(crate) const AI_SECRET: &str = "ai";
+
+pub(crate) fn ai_account() -> AccountConfig {
+    AccountConfig { id: "promail-ai".into(), ..Default::default() }
+}
 /// Where an Exchange Online account's directory sign-in (its refresh token) is kept (issue #9).
 pub(crate) const DIRECTORY_SECRET: &str = "directory";
 

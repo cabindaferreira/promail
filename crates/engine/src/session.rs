@@ -30,6 +30,8 @@ pub use organisation::{BY_ORGANISATION, DETAILS, ORG_SETTINGS, camel};
 mod organize;
 mod photos;
 mod prefs;
+mod promail_ai;
+pub use promail_ai::{AiFound, merge_fields, merge_people};
 mod searching;
 mod security;
 mod send_receive;
@@ -317,6 +319,8 @@ pub struct Session {
     /// Messages closed while they were being sent, kept until word of the send comes: one that
     /// isn't sent after all opens again, where it was lost (in neither Drafts nor the Outbox).
     pub(crate) sent_away: Vec<Compose>,
+    /// Promail: the AI's answers not yet taken by the window ([`Session::take_ai_answers`]).
+    pub(crate) ai_answers: Vec<(u64, Result<String, String>)>,
     /// Messages closed or made way for with their drafts still on the way to a server (#53):
     /// held here, out of sight, until the server or this computer has kept the draft
     /// ([`Event::DraftSaved`]), and given back to be written if neither could.

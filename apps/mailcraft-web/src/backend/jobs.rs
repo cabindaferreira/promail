@@ -143,6 +143,11 @@ pub(super) async fn job(sh: &Rcs, id: &str, j: Job) {
             },
         ),
         Job::Pgp { work, .. } => pgp(sh, id, work),
+        // Promail's AI is the desktop's: the browser keeps no key to ask with.
+        Job::Ai { id: asked, .. } => {
+            emit(sh, Event::AiAnswer { id: asked, answer: Err("A inteligência artificial só está disponível no Promail para computador.".into()) })
+        }
+        Job::AiKey { .. } => {}
         Job::FindHeldKeys { .. } => emit(sh, Event::HeldKeys { keys: Vec::new(), error: Some(BROWSER_SMIME.into()) }),
         Job::UseHeldKey { .. } => emit(
             sh,

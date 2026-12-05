@@ -149,6 +149,7 @@ impl Session {
                     r.error = Some(error);
                 }
             }
+            Event::AiAnswer { id, answer } => self.ai_answered(id, answer),
             Event::Sent { id, .. } => {
                 if let Some(c) = self.compose_by_id(id) {
                     self.finish_sent(&c, true, "Message sent".into());

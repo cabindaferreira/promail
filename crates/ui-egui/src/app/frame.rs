@@ -267,6 +267,9 @@ impl MailApp {
             self.message_windows(&ctx, &mut acts);
             self.source_windows(&ctx, &mut acts);
             self.compose_windows(&ctx, &mut acts);
+            // Promail's AI: its windows, and what the window's parts asked of it.
+            let t = self.ui.tokens;
+            crate::promail_ia::frame(&mut self.session, &t, &ctx, &mut acts);
         }
         self.end_frame(ui, acts);
     }

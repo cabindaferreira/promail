@@ -196,6 +196,11 @@ pub enum Job {
     /// Ask where MailCraft is published for its recent releases (File › About › Check for
     /// updates); answered by [`Event::Releases`].
     CheckUpdates,
+    /// Promail: ask the AI provider the user set up (`ask.settings`), with the key the keychain
+    /// keeps for it; answered by [`Event::AiAnswer`] under `id`.
+    Ai { id: u64, ask: Box<crate::ai::AiAsk> },
+    /// Promail: keep the AI provider's key in the keychain (an empty one: forget it).
+    AiKey { key: Secret },
     /// Ask the account's server which addresses its mail is sent from (issue #81: a JMAP
     /// server keeps them, as identities). Answered by [`Event::IdentitiesFound`].
     FindIdentities { account: String },
@@ -418,6 +423,8 @@ impl Job {
             | Job::WorkOffline { .. }
             | Job::SetSync { .. }
             | Job::CheckUpdates
+            | Job::Ai { .. }
+            | Job::AiKey { .. }
             | Job::StopSearch
             | Job::CheckRevocation { .. }
             | Job::FindHeldKeys { .. } => "",
