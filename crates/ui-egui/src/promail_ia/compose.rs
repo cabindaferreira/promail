@@ -179,7 +179,10 @@ pub(crate) fn compose_button(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<u
     if !lock(&b).enabled {
         return;
     }
-    let (rect, resp) = ui.allocate_exact_size(vec2(52.0, 30.0), Sense::click());
+    // An id of its own: an id made from its place in the row was another button's (More's) when
+    // the row changed, and that one's menu opened as this one's.
+    let (rect, _) = ui.allocate_exact_size(vec2(52.0, 30.0), Sense::hover());
+    let resp = ui.interact(rect, ui.make_persistent_id(("promail-ai-button", c.id)), Sense::click());
     let resp = resp.on_hover_text("Inteligência artificial: escrever, melhorar, traduzir, responder");
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), "IA"));
     let inner = rect.shrink2(vec2(0.0, 1.0));
@@ -199,50 +202,48 @@ pub(crate) fn compose_button(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<u
         crate::theme::semibold(crate::sizes::BODY),
         t.text,
     );
+    egui::Popup::menu(&resp).show(|ui| compose_menu(ui, t, c, sel));
+}
+
+/// What the AI does for a message: the IA button's menu, and (in a narrow ribbon) the IA part of
+/// More. A choice opens the strip under the ribbon.
+pub(crate) fn compose_menu(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<usize>) {
+    let b = bus(ui.ctx());
+    if !lock(&b).enabled {
+        return;
+    }
     let mut chosen: Option<(Kind, String)> = None;
-    egui::Popup::menu(&resp).show(|ui| {
-        if ui.button(Kind::Write.title()).clicked() {
-            chosen = Some((Kind::Write, String::new()));
+    if ui.button(Kind::Write.title()).clicked() {
+        chosen = Some((Kind::Write, String::new()));
+    }
+    if c.mode.is_some() && ui.button(Kind::Reply.title()).clicked() {
+        chosen = Some((Kind::Reply, String::new()));
+    }
+    ui.separator();
+    let what = if sel.is_empty() { "(todo o texto)" } else { "(a seleção)" };
+    ui.label(RichText::new(what).small().color(t.dim));
+    for k in [Kind::Improve, Kind::Formal, Kind::Shorter, Kind::Spelling] {
+        if ui.button(k.title()).clicked() {
+            chosen = Some((k, String::new()));
         }
-        if c.mode.is_some() && ui.button(Kind::Reply.title()).clicked() {
-            chosen = Some((Kind::Reply, String::new()));
-        }
-        ui.separator();
-        let what = if sel.is_empty() { "(todo o texto)" } else { "(a seleção)" };
-        ui.label(RichText::new(what).small().color(t.dim));
-        for k in [Kind::Improve, Kind::Formal, Kind::Shorter, Kind::Spelling] {
-            if ui.button(k.title()).clicked() {
-                chosen = Some((k, String::new()));
+    }
+    ui.menu_button("Traduzir para", |ui| {
+        for l in LANGUAGES {
+            if ui.button(l).clicked() {
+                chosen = Some((Kind::Translate, l.to_string()));
             }
-        }
-        ui.menu_button("Traduzir para", |ui| {
-            for l in LANGUAGES {
-                if ui.button(l).clicked() {
-                    chosen = Some((Kind::Translate, l.to_string()));
-                }
-            }
-        });
-        if chosen.is_some() {
-            ui.close();
         }
     });
-    if let Some((kind, language)) = chosen {
-        let mut bus = lock(&b);
-        let a = bus.composes.entry(c.id).or_default();
-        *a = ComposeAi { open: true, kind, language, ..Default::default() };
-        // What it works on: the selection, or the user's own words; what it writes goes there.
-        let range = if !sel.is_empty() {
-            sel.clone()
-        } else if kind.rewrites() {
-            0..own_end(c)
-        } else {
-            sel.clone()
-        };
-        a.range = range;
-        // Asked at once when there's nothing more to say.
-        if !kind.needs_words() && kind != Kind::Reply {
-            ask(&mut bus, c);
-        }
+    let Some((kind, language)) = chosen else { return };
+    ui.close();
+    let mut bus = lock(&b);
+    let a = bus.composes.entry(c.id).or_default();
+    *a = ComposeAi { open: true, kind, language, ..Default::default() };
+    // What it works on: the selection, or the user's own words; what it writes goes there.
+    a.range = if sel.is_empty() && kind.rewrites() { 0..own_end(c) } else { sel.clone() };
+    // Asked at once when there's nothing more to say.
+    if !kind.needs_words() && kind != Kind::Reply {
+        ask(&mut bus, c);
     }
 }
 

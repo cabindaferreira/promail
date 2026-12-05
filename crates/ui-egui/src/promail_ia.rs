@@ -29,7 +29,7 @@ mod ask;
 mod compose;
 mod merge;
 
-pub(crate) use compose::{ComposeAi, compose_button, compose_strip};
+pub(crate) use compose::{ComposeAi, compose_button, compose_menu, compose_strip};
 
 /// The windows of their own the AI has in the main window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -48,6 +48,11 @@ pub fn open(ctx: &egui::Context, w: Window) {
         Window::Ask => b.ask.open = true,
         Window::Merge => b.merge.open = true,
     }
+}
+
+/// Whether the AI is on (as the main window last saw the settings).
+pub(crate) fn enabled(ctx: &egui::Context) -> bool {
+    lock(&bus(ctx)).enabled
 }
 
 /// What the parts of the window asked, and the answers come back, between frames.
