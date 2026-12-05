@@ -98,11 +98,13 @@ def tsv(s: str) -> str:
     return "\n".join(out)
 edit("crates/ui-egui/src/i18n/pt-pt.tsv", tsv)
 
-# ── 3. Icon: Procenter's red P ───────────────────────────────────────────────────────────────
+# ── 3. Icon: Promail's red P (speech bubble) ───────────────────────────────────────────────────────────────
 icon = HERE / "icon"
 app_icon = ROOT / "assets/app-icon"
 shutil.copyfile(icon / "promail.ico", app_icon / "mailcraft.ico")
 shutil.copyfile(icon / "promail-1024.png", app_icon / "mailcraft-1024.png")
+for svg in (app_icon / "hicolor/scalable/apps").glob("*.svg"):
+    shutil.copyfile(icon / "promail-logo.svg", svg)
 try:
     from PIL import Image
     big = Image.open(icon / "promail-1024.png").convert("RGBA")

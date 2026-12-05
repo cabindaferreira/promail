@@ -64,8 +64,7 @@ pub fn welcome(ui: &mut Ui, t: &Tokens, found: &Found, acts: &mut Vec<Action>) {
 
 fn header(ui: &mut Ui, t: &Tokens, title: &str, sub: &str) {
     let (r, _) = ui.allocate_exact_size(vec2(72.0, 72.0), Sense::hover());
-    ui.painter().rect_filled(r, 18.0, t.accent);
-    icons::paint(ui.painter(), icons::centered(r, 42.0), Icon::Unread, t.on_accent);
+    crate::promail_logo::paint(ui.ctx(), ui.painter(), r, t.accent);
     ui.add_space(14.0);
     ui.label(RichText::new(title).font(theme::semibold(crate::sizes::TITLE)).color(t.text));
     ui.add_space(4.0);

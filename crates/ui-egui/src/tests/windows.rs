@@ -807,7 +807,7 @@ fn the_title_bar_keeps_off_a_dialog_in_it_and_its_buttons_off_the_mark() {
     assert!(!cmds.iter().any(|c| matches!(c, egui::ViewportCommand::StartDrag | egui::ViewportCommand::Maximized(_))), "{cmds:?}");
     a.ui.dialog = None;
 
-    // Right to left, the File page: its mark (a 20-point tile) at the bar's start, clear of the
+    // Right to left, the File page: its mark (the logo, about 20 points) at the bar's start, clear of the
     // window's buttons at its end.
     a.ui.language = "he".into();
     a.run("ui.file", json!({}));
@@ -819,8 +819,13 @@ fn the_title_bar_keeps_off_a_dialog_in_it_and_its_buttons_off_the_mark() {
             .shapes
             .iter()
             .filter_map(|c| match &c.shape {
-                egui::Shape::Rect(r) if (r.rect.width() - 20.0).abs() < 0.5 && (r.rect.height() - 20.0).abs() < 0.5 && r.rect.top() < 40.0 => {
-                    Some(r.rect)
+                // Promail's logo: a picture (a textured mesh) about 20 points tall.
+                egui::Shape::Mesh(m) if m.texture_id != egui::TextureId::default() && {
+                    let b = m.calc_bounds();
+                    b.top() < 40.0 && (18.0..=24.0).contains(&b.height())
+                } =>
+                {
+                    Some(m.calc_bounds())
                 }
                 _ => None,
             })
