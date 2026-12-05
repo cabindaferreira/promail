@@ -101,9 +101,11 @@ jobs:
             $g.CopyFromScreen($x, $y, 0, 0, $bmp.Size)
             $bmp.Save((Join-Path shots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
             $g.Dispose(); $bmp.Dispose()
+            Write-Output "${name}: window '$((Get-Process -Id $p.Id -ErrorAction SilentlyContinue).MainWindowTitle)', processes: $((Get-Process | Where-Object { $_.ProcessName -match 'mailcraft|promail' } | ForEach-Object { "$($_.Id):$($_.MainWindowTitle)" }) -join ', ')"
             Stop-Process $p -Force -ErrorAction SilentlyContinue
             Start-Sleep 2
             Write-Output "$name.png: ${w}x${hh}"
+            Get-ChildItem $data -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "--- $($_.FullName)"; Get-Content $_.FullName -Tail 40 }
           }
       - uses: actions/upload-artifact@v4
         with:
