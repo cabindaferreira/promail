@@ -1,3 +1,16 @@
+## Novidades da 1.3.0
+
+- **Novo logótipo** do Promail (o P vermelho em balão de conversa): no ícone do programa, na barra da janela e no ecrã de boas-vindas.
+- **Menu ☰** no início da barra superior, como no eM Client: novo e-mail, evento e contacto, contas, ficheiros de dados, IA, Opções, aspeto, Acerca e Sair.
+- **Botão ✨ IA** sempre visível na barra de ferramentas.
+- **Assistente Promail** (Ctrl+Shift+I ou ✨ IA › Assistente): uma conversa com a IA que trabalha no seu correio.
+  - Pesquisa em todas as caixas ligadas, lê mensagens e extrai dados (telefones, valores, datas, listas; em CSV se pedir).
+  - Escreve respostas, reencaminhamentos e mensagens novas (abertas para rever, nunca enviadas sozinhas) e faz envios em massa.
+  - Organiza: move, arquiva, apaga, marca, sinaliza, categoriza, cria regras; gere a agenda, os contactos, as tarefas e as assinaturas.
+  - Pede **Aprovar / Recusar** antes de tudo o que sai do computador ou não se desfaz; o que se desfaz mostra **Anular**.
+  - **Nunca** altera as opções ou definições do programa (bloqueado no código).
+- **DeepSeek** como fornecedor de IA, ao lado de OpenAI, Claude e Gemini.
+
 ## Novidades da 1.2.0
 
 - **Importar do Microsoft Outlook** no primeiro arranque: o Promail encontra o Outlook instalado e oferece trazer as contas (servidores, portas e palavras-passe guardadas) e os ficheiros de dados (.pst) com um clique; ou adicionar uma conta nova.
