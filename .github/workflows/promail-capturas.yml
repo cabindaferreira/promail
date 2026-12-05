@@ -79,10 +79,13 @@ jobs:
             'modo-escuro'   = @('--dark', '--cmd', 'list.open={"key":"sample:1:1:INBOX"}')
             'adicionar-conta' = @('--light', '--cmd', 'ui.addAccount')
             'ficheiro'      = @('--light', '--cmd', 'ui.file')
+            'boas-vindas'   = @('--light')
           }
           foreach ($name in $scenes.Keys) {
             $data = Join-Path $env:RUNNER_TEMP "promail-$name"
-            $args_ = @('--sample', '--data', $data) + $scenes[$name]
+            # The welcome screen: a new data folder with no account in it.
+            $sample = if ($name -eq 'boas-vindas') { @() } else { @('--sample') }
+            $args_ = $sample + @('--data', $data) + $scenes[$name]
             $p = Start-Process -FilePath $exe -ArgumentList ($args_ | ForEach-Object { if ($_ -match '[\s"{]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -PassThru
             $h = [IntPtr]::Zero
             for ($i = 0; $i -lt 60 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $p.Refresh(); $h = $p.MainWindowHandle }

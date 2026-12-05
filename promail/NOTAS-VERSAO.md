@@ -1,3 +1,12 @@
+## Novidades da 1.2.0
+
+- **Importar do Microsoft Outlook** no primeiro arranque: o Promail encontra o Outlook instalado e oferece trazer as contas (servidores, portas e palavras-passe guardadas) e os ficheiros de dados (.pst) com um clique; ou adicionar uma conta nova.
+- **Atualização dentro do programa**: quando sai uma versão nova, o Promail descarrega-a sozinho do GitHub e mostra **Reiniciar agora**. Não é preciso reinstalar.
+- **Inteligência artificial** (Ficheiro › Opções › Agentes de IA): cole a chave da OpenAI, Anthropic Claude, Google Gemini ou de um serviço compatível.
+  - Na janela de escrever, o botão **IA** escreve, melhora, encurta, corrige, traduz e sugere respostas.
+  - **Perguntar à IA** (Ctrl+Shift+I, ou no menu ⋯) responde com base nas suas mensagens de todas as caixas.
+  - **Envio em massa** manda uma mensagem a cada pessoa com campos {nome}/{email}, opcionalmente personalizada pela IA.
+
 ## Novidades da 1.1.1
 
 - Corrigido: na 1.1.0 a barra de topo (pesquisa, separadores, botões da janela) e a barra de ferramentas não apareciam.
