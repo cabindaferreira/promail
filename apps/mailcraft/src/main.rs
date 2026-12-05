@@ -418,6 +418,15 @@ fn main() -> eframe::Result {
     };
     log::error!("the window couldn't open: {failed}");
     log::logger().flush();
+    // Promail: on Windows a window that couldn't open with the graphics card is tried once more
+    // with Windows' software renderer (WARP), before anything is said: a driver that fails is
+    // the usual reason, and people can't be asked to set a variable.
+    #[cfg(windows)]
+    if warp_retry::wanted(&failed) && warp_retry::start_again() {
+        log::warn!("starting again with Windows' software renderer");
+        log::logger().flush();
+        std::process::exit(0);
+    }
     say(&format!("the window couldn't open: {failed}"));
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
@@ -426,6 +435,38 @@ fn main() -> eframe::Result {
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
     std::process::exit(1)
+}
+
+/// Promail: the window started again with Windows' software renderer when it couldn't open.
+#[cfg(any(windows, test))]
+mod warp_retry {
+    const VAR: &str = "WGPU_FORCE_FALLBACK_ADAPTER";
+
+    /// Whether a start that failed for `why` is worth trying again with WARP: not when WARP was
+    /// asked for already (by the variable, or by the start before), nor when DirectX 12 found
+    /// nothing at all, WARP included.
+    pub fn wanted(why: &str) -> bool {
+        std::env::var_os(VAR).is_none() && !why.contains(super::window::graphics::NONE_FOUND)
+    }
+
+    /// This program started again with what it was started with, drawing with WARP.
+    #[cfg(windows)]
+    pub fn start_again() -> bool {
+        let Ok(exe) = std::env::current_exe() else { return false };
+        std::process::Command::new(exe).args(std::env::args_os().skip(1)).env(VAR, "1").spawn().is_ok()
+    }
+
+    #[cfg(test)]
+    mod tests {
+        #[test]
+        fn warp_is_tried_once_and_not_when_there_is_none() {
+            if std::env::var_os(super::VAR).is_some() {
+                return;
+            }
+            assert!(super::wanted("WGPU error: the device was lost"));
+            assert!(!super::wanted(&format!("Adapter selection failed: {}", crate::window::graphics::NONE_FOUND)));
+        }
+    }
 }
 
 /// Diagnostics to `mailcraft.log` in the data folder, panics logged; then what this start should

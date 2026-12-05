@@ -103,6 +103,7 @@ jobs:
           Copy-Item promail/procenter/* kit-procenter/
           Compress-Archive -Path kit-livre/* -DestinationPath out/Promail-instalacao.zip
           Compress-Archive -Path kit-procenter/* -DestinationPath out/Promail-Procenter.zip
+          Copy-Item promail/instalar/diagnostico-promail.ps1 out/
       - name: Setup .exe (double-click installers)
         shell: pwsh
         env:
@@ -125,6 +126,7 @@ jobs:
             out/Promail-instalacao.zip
             out/Promail-Procenter.zip
             out/*.exe
+            out/diagnostico-promail.ps1
           if-no-files-found: error
       - name: Publish release
         if: ${{ inputs.versao != '' }}
@@ -136,6 +138,6 @@ jobs:
         run: |
           pre=--prerelease; latest=--latest=false
           if [ "$PUBLICAR" = "true" ]; then pre=; latest=--latest; fi
-          gh release create "$VERSAO" out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi \
+          gh release create "$VERSAO" out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi out/diagnostico-promail.ps1 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Promail $VERSAO" $pre $latest \
             --notes-file promail/NOTAS-VERSAO.md
