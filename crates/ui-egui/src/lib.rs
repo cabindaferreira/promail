@@ -33,6 +33,7 @@ pub mod promail_contact;
 pub mod promail_import;
 pub mod promail_menu;
 pub mod promail_logo;
+pub mod promail_about;
 pub mod promail_ia;
 mod reading;
 mod rich_edit;

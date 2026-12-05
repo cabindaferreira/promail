@@ -79,6 +79,7 @@ jobs:
             'modo-escuro'   = @('--dark', '--cmd', 'list.open={"key":"sample:1:1:INBOX"}')
             'adicionar-conta' = @('--light', '--cmd', 'ui.addAccount')
             'ficheiro'      = @('--light', '--cmd', 'ui.file')
+            'acerca'        = @('--light', '--cmd', 'ui.about')
             'boas-vindas'   = @('--light')
           }
           foreach ($name in $scenes.Keys) {

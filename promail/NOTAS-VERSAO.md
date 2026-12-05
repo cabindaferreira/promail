@@ -1,3 +1,9 @@
+## Novidades da 1.3.2
+
+- **Assistente Promail num botão flutuante** no canto inferior direito, que abre a conversa por cima. Só aparece quando a IA está configurada.
+- **Módulos em baixo**, como no eM Client: E-mail, Calendário, Contactos (antes "Pessoas"), Tarefas e Notas, na parte de baixo do painel das pastas.
+- **Acerca**: o desenvolvedor e o histórico de todas as versões.
+
 ## Novidades da 1.3.1
 
 - Corrigido: a IA dava "o modelo não existe (404)". O Google retirou o gemini-2.5-flash; o Gemini usa agora o gemini-3.5-flash-lite.
@@ -38,6 +44,31 @@
 - O Windows mostra agora a versão do Promail (1.1.0).
 - Se a placa gráfica não conseguir abrir a janela, o Promail reinicia-se sozinho em modo gráfico seguro.
 - Novo `diagnostico-promail.ps1` para quando o Promail não abre.
+
+## Novidades da 1.0.5
+
+- Instalador mais robusto (um componente por ficheiro de licença); primeira versão oficial do Promail.
+
+## Novidades da 1.0.4
+
+- O Promail usa sempre as suas próprias pastas e começa limpo.
+
+## Novidades da 1.0.3
+
+- Instalador: proteção da pasta do perfil mais fiável; o Setup.exe corre com o PowerShell do Windows.
+
+## Novidades da 1.0.2
+
+- **Promail-Setup.exe** e **Promail-Procenter-Setup.exe**: instaladores de duplo clique.
+
+## Novidades da 1.0.1
+
+- O Promail passa a ser um programa livre para qualquer pessoa (qualquer conta, nada bloqueado), com o kit Procenter à parte.
+- Atualização automática conforme o kit instalado; Acerca procura as versões do Promail.
+
+## Novidades da 1.0.0
+
+- Primeira versão do Promail: cliente de e-mail para Windows em português, com correio, calendário, contactos, tarefas e notas, e o kit Procenter (servidores, assinaturas e aviso legal já configurados).
 
 ## Descarregar
 

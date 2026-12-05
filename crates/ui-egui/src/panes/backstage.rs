@@ -639,8 +639,8 @@ fn about(s: &Session, t: &Tokens, (update, logo): (&UpdateState, Option<&egui::T
     heading(ui, t, "About MailCraft");
     ui.horizontal(|ui| {
         let (r, _) = ui.allocate_exact_size(vec2(56.0, 56.0), Sense::hover());
-        ui.painter().rect_filled(r, 12.0, t.accent);
-        icons::paint(ui.painter(), icons::centered(r, 34.0), Icon::Unread, egui::Color32::WHITE);
+        // Promail's logo.
+        crate::promail_logo::paint(ui.ctx(), ui.painter(), r, t.accent);
         ui.add_space(10.0);
         ui.vertical(|ui| {
             ui.label(
@@ -667,6 +667,9 @@ fn about(s: &Session, t: &Tokens, (update, logo): (&UpdateState, Option<&egui::T
             });
         });
     }
+    // Promail: who made it, and what each version brought.
+    ui.add_space(14.0);
+    crate::promail_about::show(t, ui, acts);
     ui.add_space(14.0);
     // In cards with rows, as the other File pages are (a layout of its own, it had).
     card(ui, t, tl!("Updates"), None, |ui| updates(s, t, ui, acts));
