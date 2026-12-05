@@ -8,7 +8,7 @@ use super::*;
 pub(super) fn commands() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("ai.settings", "Inteligência artificial", "File › Options › Inteligência artificial", ai_settings)
-            .params(r#"{"enabled"?: bool, "provider"?: "openAi" | "anthropic" | "gemini" | "compatible", "model"?: string, "baseUrl"?: string}"#)
+            .params(r#"{"enabled"?: bool, "provider"?: "openAi" | "anthropic" | "gemini" | "deepSeek" | "compatible", "model"?: string, "baseUrl"?: string}"#)
             .setting("ai"),
     ]
 }
@@ -18,7 +18,7 @@ fn ai_settings(s: &mut Session, v: &Value) -> CmdResult {
         None => None,
         Some(code) => Some(
             serde_json::from_value::<AiProvider>(json!(code))
-                .map_err(|_| CmdError::Params(format!("`{code}` isn't openAi, anthropic, gemini or compatible")))?,
+                .map_err(|_| CmdError::Params(format!("`{code}` isn't openAi, anthropic, gemini, deepSeek or compatible")))?,
         ),
     };
     let base_url = p::str(v, "baseUrl").map(str::trim);

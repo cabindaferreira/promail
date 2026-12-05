@@ -41,7 +41,7 @@ fn settings_change_and_an_organisation_can_turn_it_off() {
     assert!(s.run("ai.settings", &json!({"baseUrl": "file:///etc/passwd"})).is_err());
     // Another provider: the last one's model and address go.
     s.run("ai.settings", &json!({"provider": "gemini"})).unwrap();
-    assert_eq!((s.prefs.ai.model(), s.prefs.ai.base_url.as_str()), ("gemini-2.5-flash", ""));
+    assert_eq!((s.prefs.ai.model(), s.prefs.ai.base_url.as_str()), ("gemini-3.5-flash-lite", ""));
 
     s.set_organisation(Organisation::from_sources(vec![(
         "test".into(),

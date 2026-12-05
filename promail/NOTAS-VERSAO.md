@@ -1,3 +1,9 @@
+## Novidades da 1.3.1
+
+- Corrigido: a IA dava "o modelo não existe (404)". O Google retirou o gemini-2.5-flash; o Gemini usa agora o gemini-3.5-flash-lite.
+- Corrigido: ao trocar de serviço de IA (por exemplo de Gemini para DeepSeek), o modelo do serviço anterior podia ficar e ser pedido ao novo. Agora cada serviço usa sempre um modelo seu.
+- Quando um serviço retira um modelo e indica o substituto, o Promail passa a usá-lo sozinho.
+
 ## Novidades da 1.3.0
 
 - **Novo logótipo** do Promail (o P vermelho em balão de conversa): no ícone do programa, na barra da janela e no ecrã de boas-vindas.

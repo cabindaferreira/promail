@@ -320,19 +320,43 @@ fn capital(s: &str) -> String {
     c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
 }
 
+/// The model a provider names in its refusal of a retired one ("… is no longer available …
+/// use models/gemini-3.5-flash-lite …"), when it names one other than the one asked for.
+pub fn suggested_model(resp: &Response, asked: &str) -> Option<String> {
+    if !matches!(resp.status, 400 | 404 | 410) {
+        return None;
+    }
+    let body = String::from_utf8_lossy(&resp.body);
+    let lower = body.to_ascii_lowercase();
+    let at = lower.find(" use models/").map(|i| i + " use models/".len()).or_else(|| {
+        lower.find("no longer available").and_then(|_| lower.find(" use ").map(|i| i + " use ".len()))
+    })?;
+    let name: String =
+        body[at..].trim_start_matches("models/").chars().take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | '_')).collect();
+    let name = name.trim_end_matches('.').to_string();
+    let plausible = name.len() >= 3 && name.chars().any(|c| c.is_ascii_digit()) && name.contains('-');
+    (plausible && !name.eq_ignore_ascii_case(asked.trim_start_matches("models/"))).then_some(name)
+}
+
+/// Sends `ask`; a model the provider has retired is asked again once, as the model it names.
+fn send_ask(ask: &AiAsk, key: &str) -> Result<Response, String> {
+    let contact = |e| format!("Não foi possível contactar o serviço de IA: {e}");
+    let resp = send(&request(ask, key)?).map_err(contact)?;
+    let Some(model) = suggested_model(&resp, ask.settings.model()) else { return Ok(resp) };
+    let mut again = ask.clone();
+    again.settings.model = model;
+    send(&request(&again, key)?).map_err(contact)
+}
+
 /// Ask `ask` with `key`, waiting for the answer (on a thread of the caller's).
 pub fn complete(ask: &AiAsk, key: &str) -> Result<String, String> {
-    let req = request(ask, key)?;
-    let resp = send(&req).map_err(|e| format!("Não foi possível contactar o serviço de IA: {e}"))?;
-    answer(ask.settings.provider, &resp)
+    answer(ask.settings.provider, &send_ask(ask, key)?)
 }
 
 /// Ask `ask` (tools and all) with `key`, waiting for the model's turn (on a thread of the
 /// caller's).
 pub fn converse(ask: &AiAsk, key: &str) -> Result<AiReply, String> {
-    let req = request(ask, key)?;
-    let resp = send(&req).map_err(|e| format!("Não foi possível contactar o serviço de IA: {e}"))?;
-    reply(ask.settings.provider, &resp)
+    reply(ask.settings.provider, &send_ask(ask, key)?)
 }
 
 #[cfg(test)]
@@ -406,7 +430,7 @@ mod tests {
     #[test]
     fn gemini_request_and_answer() {
         let r = request(&ask(AiProvider::Gemini), "AIza").unwrap();
-        assert_eq!(r.url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent");
+        assert_eq!(r.url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
         assert_eq!(header(&r, "x-goog-api-key"), Some("AIza"));
         let b = body(&r);
         assert_eq!(b["systemInstruction"]["parts"][0]["text"], "És um assistente.");
@@ -538,5 +562,18 @@ mod tests {
         assert_eq!(got.calls[0].signature, "s2");
         assert_ne!(got.calls[0].id, got.calls[1].id);
         assert!(reply(AiProvider::Gemini, &ok(json!({"candidates": [{"finishReason": "MALFORMED_FUNCTION_CALL"}]}))).is_err());
+    }
+
+    /// Found in use: Google retired gemini-2.5-flash for new keys and named its successor in
+    /// the 404; the successor is asked instead.
+    #[test]
+    fn a_retired_model_is_asked_again_as_the_one_named() {
+        let r = |status: u16, body: &str| Response { status, headers: Vec::new(), body: body.as_bytes().to_vec() };
+        let google = r#"{"error":{"code":404,"message":"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements."}}"#;
+        assert_eq!(super::suggested_model(&r(404, google), "gemini-2.5-flash").as_deref(), Some("gemini-3.5-flash-lite"));
+        assert_eq!(super::suggested_model(&r(404, google), "gemini-3.5-flash-lite"), None, "not the one asked for again");
+        assert_eq!(super::suggested_model(&r(401, google), "x"), None);
+        assert_eq!(super::suggested_model(&r(404, r#"{"error":{"message":"Not found"}}"#), "x"), None);
+        assert_eq!(super::suggested_model(&r(404, "please use the new API"), "x"), None);
     }
 }

@@ -34,12 +34,29 @@ impl AiProvider {
         }
     }
 
+    /// Whose a model is, by its name (`gemini-…`, `claude-…`, `gpt-…`, `deepseek-…`), when it
+    /// says.
+    pub fn of_model(model: &str) -> Option<AiProvider> {
+        let m = model.trim().trim_start_matches("models/").to_ascii_lowercase();
+        if m.starts_with("gemini") || m.starts_with("gemma") {
+            Some(AiProvider::Gemini)
+        } else if m.starts_with("claude") {
+            Some(AiProvider::Anthropic)
+        } else if m.starts_with("gpt-") || m.starts_with("chatgpt") || ["o1", "o3", "o4"].iter().any(|o| m == *o || m.starts_with(&format!("{o}-"))) {
+            Some(AiProvider::OpenAi)
+        } else if m.starts_with("deepseek") {
+            Some(AiProvider::DeepSeek)
+        } else {
+            None
+        }
+    }
+
     /// The model used when none is given.
     pub fn default_model(self) -> &'static str {
         match self {
             AiProvider::OpenAi => "gpt-4o-mini",
             AiProvider::Anthropic => "claude-sonnet-5-5",
-            AiProvider::Gemini => "gemini-2.5-flash",
+            AiProvider::Gemini => "gemini-3.5-flash-lite",
             AiProvider::DeepSeek => "deepseek-chat",
             AiProvider::Compatible => "",
         }
@@ -79,10 +96,13 @@ impl Default for AiSettings {
 }
 
 impl AiSettings {
-    /// The model asked for.
+    /// The model asked for: the provider's own when none is given, or when the one given is
+    /// plainly another provider's (a Gemini model kept after switching to DeepSeek was asked of
+    /// DeepSeek, which answered 404).
     pub fn model(&self) -> &str {
         let m = self.model.trim();
-        if m.is_empty() { self.provider.default_model() } else { m }
+        let theirs = AiProvider::of_model(m).is_some_and(|p| p != self.provider && self.provider != AiProvider::Compatible);
+        if m.is_empty() || theirs { self.provider.default_model() } else { m }
     }
 }
 
@@ -177,5 +197,24 @@ pub struct AiAsk {
 impl AiAsk {
     pub fn new(settings: AiSettings, system: impl Into<String>, question: impl Into<String>) -> AiAsk {
         AiAsk { settings, system: system.into(), turns: vec![AiTurn::user(question)], max_tokens: 2048, tools: Vec::new() }
+    }
+}
+
+#[cfg(test)]
+mod promail_model_tests {
+    use super::*;
+
+    /// Found in use: a Gemini model kept after switching to DeepSeek went to DeepSeek (404).
+    #[test]
+    fn another_providers_model_is_not_asked() {
+        let at = |provider, model: &str| AiSettings { provider, model: model.into(), ..AiSettings::default() };
+        assert_eq!(at(AiProvider::DeepSeek, "gemini-2.5-flash").model(), "deepseek-chat");
+        assert_eq!(at(AiProvider::OpenAi, "claude-sonnet-5-5").model(), AiProvider::OpenAi.default_model());
+        assert_eq!(at(AiProvider::Gemini, "gpt-4o-mini").model(), AiProvider::Gemini.default_model());
+        assert_eq!(at(AiProvider::DeepSeek, "deepseek-reasoner").model(), "deepseek-reasoner");
+        assert_eq!(at(AiProvider::Gemini, "gemini-3.8-flash").model(), "gemini-3.8-flash");
+        assert_eq!(at(AiProvider::Compatible, "deepseek/deepseek-chat").model(), "deepseek/deepseek-chat");
+        assert_eq!(at(AiProvider::Compatible, "gpt-4o").model(), "gpt-4o", "a compatible service may serve anyone's");
+        assert_eq!(at(AiProvider::Anthropic, "").model(), AiProvider::Anthropic.default_model());
     }
 }

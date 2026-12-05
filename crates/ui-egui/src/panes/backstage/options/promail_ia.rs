@@ -11,6 +11,8 @@ use crate::promail_ia::{self as ia, lock};
 /// What's typed in the card's boxes before it's kept: the model, the address, the key.
 #[derive(Clone, Default)]
 struct Typed {
+    /// The provider the boxes were filled for: another one empties them.
+    provider: Option<AiProvider>,
     model: Option<String>,
     base_url: Option<String>,
     key: String,
@@ -42,8 +44,6 @@ pub(super) fn card_ai(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Actio
                     if ui.selectable_label(p == ai.provider, p.label()).clicked() && p != ai.provider {
                         let code = serde_json::to_value(p).unwrap_or_default();
                         acts.push(Action::Run("ai.settings", json!({"provider": code})));
-                        typed.model = None;
-                        typed.base_url = None;
                     }
                 }
             });
@@ -57,6 +57,13 @@ pub(super) fn card_ai(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Actio
                     acts.push(Action::Run("ai.settings", json!({"baseUrl": text.trim()})));
                 }
             });
+        }
+        // Switched (here or elsewhere): the boxes show this provider's, not the last one's (its
+        // model, filled in the same frame as the switch, was kept for the new provider).
+        if typed.provider != Some(ai.provider) {
+            typed.provider = Some(ai.provider);
+            typed.model = None;
+            typed.base_url = None;
         }
         let hint = ai.provider.default_model();
         let about = if hint.is_empty() { "O nome do modelo no serviço".to_string() } else { format!("Vazio: {hint}") };
