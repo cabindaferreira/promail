@@ -208,7 +208,7 @@ pub(crate) const RIBBON_H_CLASSIC: f32 = widgets::CLASSIC_BUTTON_H + widgets::CL
 const MODULES: [(Module, Icon, &str, &str); 5] = [
     (Module::Mail, Icon::Unread, "Mail", "mail"),
     (Module::Calendar, Icon::Calendar, "Calendar", "calendar"),
-    (Module::People, Icon::People, "People", "people"),
+    (Module::People, Icon::People, "Contacts", "people"),
     (Module::Tasks, Icon::Task, "Tasks", "tasks"),
     (Module::Notes, Icon::Note, "Notes", "notes"),
 ];

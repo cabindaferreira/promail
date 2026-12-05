@@ -1,5 +1,6 @@
-//! UI tests: Promail's modern layout (`Prefs::classic_layout` off): the modules in a rail, the
-//! short Home toolbar, and the person beside the open message.
+//! UI tests: Promail's modern layout (`Prefs::classic_layout` off): the modules at the side
+//! pane's bottom, the short Home toolbar, the person beside the open message, and the assistant's
+//! button at the bottom right once the AI is set up.
 
 use super::*;
 
@@ -23,26 +24,26 @@ fn find<'a>(nodes: &'a [Named], name: &str) -> Option<&'a Named> {
     nodes.iter().find(|n| n.name() == Some(name))
 }
 
-/// The modules stand one above another at the window's start, left of the folders; Home is a
-/// short toolbar, the rest of its commands under "More actions".
+/// The modules stand side by side at the bottom of the folder pane (as eM Client's), under the
+/// folders; Home is a short toolbar, the rest of its commands under "More actions".
 #[test]
-fn the_modules_are_a_rail_and_home_is_short() {
+fn the_modules_are_at_the_bottom_and_home_is_short() {
     let mut a = modern("promail-rail");
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
     let nodes = names(&ctx, &mut a);
-    let mail = find(&nodes, "Mail").and_then(|n| n.rect).expect("Mail in the rail");
-    let calendar = find(&nodes, "Calendar").and_then(|n| n.rect).expect("Calendar in the rail");
-    assert!(calendar.top() > mail.bottom() - 1.0 && (calendar.left() - mail.left()).abs() < 1.0, "{mail:?} {calendar:?}");
-    assert!(mail.right() <= 56.0, "at the window's start: {mail:?}");
+    let mail = find(&nodes, "Mail").and_then(|n| n.rect).expect("Mail among the modules");
+    let calendar = find(&nodes, "Calendar").and_then(|n| n.rect).expect("Calendar among the modules");
+    assert!(find(&nodes, "Contacts").is_some(), "People are called Contacts");
+    assert!((calendar.top() - mail.top()).abs() < 1.0 && calendar.left() > mail.right() - 1.0, "side by side: {mail:?} {calendar:?}");
+    assert!(mail.bottom() > SIZE.y - 80.0, "at the bottom: {mail:?}");
     let inbox = nodes.iter().filter(|n| n.name().is_some_and(|x| x.starts_with("Inbox"))).filter_map(|n| n.rect).next().unwrap();
-    assert!(inbox.left() >= mail.right(), "the folders after the rail");
+    assert!(inbox.bottom() <= mail.top() && mail.left() < 60.0, "under the folders, at the window's start: {inbox:?} {mail:?}");
     for shown in ["New mail", "Reply", "Reply all", "Forward", "Delete", "Archive", "Move to", "More actions", "Filter"] {
         assert!(find(&nodes, shown).is_some(), "{shown} on the toolbar");
     }
-    for promail in ["Menu", "Inteligência artificial"] {
-        assert!(find(&nodes, promail).is_some(), "{promail} in sight");
-    }
+    assert!(find(&nodes, "Menu").is_some(), "☰ in sight");
+    assert!(find(&nodes, "Assistente Promail").is_none(), "no assistant's button before the AI is set up");
     for gone in ["Quick steps", "Rules", "Categorize", "Snooze"] {
         assert!(find(&nodes, gone).is_none(), "{gone} only under More actions");
     }
@@ -78,4 +79,27 @@ fn the_person_is_beside_the_open_message() {
     assert!(find(&nodes, "Escrever-lhe").is_none(), "closed");
     click_named(&ctx, &mut a, "Mostrar o painel do contacto");
     assert!(find(&names(&ctx, &mut a), "Escrever-lhe").is_some(), "open again");
+}
+
+/// Once the AI is on and has a key, a round button at the window's bottom right opens the
+/// assistant's chat above it, and closes it again.
+#[test]
+fn the_assistant_is_a_chat_at_the_bottom_right() {
+    let mut a = modern("promail-assistant-button");
+    a.session.prefs.ai.enabled = true;
+    a.session.prefs.ai_key = true;
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let nodes = names(&ctx, &mut a);
+    let b = find(&nodes, "Assistente Promail").and_then(|n| n.rect).expect("the assistant's button");
+    assert!(b.right() > SIZE.x - 30.0 && b.bottom() > SIZE.y - 30.0, "at the bottom right: {b:?}");
+    let click = |down| egui::Event::PointerButton { pos: b.center(), button: egui::PointerButton::Primary, pressed: down, modifiers: egui::Modifiers::NONE };
+    sized_frame(&ctx, &mut a, SIZE, vec![egui::Event::PointerMoved(b.center()), click(true), click(false)]);
+    assert!(crate::promail_ia::assistant_open(&ctx), "open after a click");
+    let nodes = names(&ctx, &mut a);
+    let send = nodes.iter().filter(|n| n.name() == Some("Enviar")).filter_map(|n| n.rect).next().expect("the chat's Enviar");
+    assert!(send.bottom() < b.top() && send.right() <= SIZE.x, "the chat above the button: {send:?} {b:?}");
+    a.session.prefs.ai_key = false;
+    let nodes = names(&ctx, &mut a);
+    assert!(find(&nodes, "Assistente Promail").is_none() && !crate::promail_ia::assistant_open(&ctx), "gone without a key");
 }

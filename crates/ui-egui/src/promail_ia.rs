@@ -55,6 +55,12 @@ pub fn open(ctx: &egui::Context, w: Window) {
     }
 }
 
+/// Whether the assistant's chat is open.
+#[cfg(test)]
+pub(crate) fn assistant_open(ctx: &egui::Context) -> bool {
+    lock(&bus(ctx)).assistant.open
+}
+
 /// Whether the AI is on (as the main window last saw the settings).
 pub(crate) fn enabled(ctx: &egui::Context) -> bool {
     lock(&bus(ctx)).enabled
@@ -151,6 +157,15 @@ pub(crate) fn frame(s: &mut Session, t: &Tokens, ctx: &egui::Context, acts: &mut
         merge.open = false;
         assistant.open = false;
     }
+    // The assistant is a chat at the window's bottom right, behind a round button there; the
+    // button only once the AI is set up (on, and a key given).
+    let ready = s.ai_unavailable().is_none();
+    if !ready {
+        assistant.open = false;
+    }
+    if ready && launcher(ctx, t, assistant.open, assistant.busy()) {
+        assistant.open = !assistant.open;
+    }
     assistant::window(s, t, ctx, assistant, acts);
     ask::window(s, t, ctx, ask, acts);
     merge::window(s, t, ctx, merge);
@@ -159,6 +174,44 @@ pub(crate) fn frame(s: &mut Session, t: &Tokens, ctx: &egui::Context, acts: &mut
         ctx.request_repaint_after(std::time::Duration::from_millis(200));
     }
 }
+
+/// The round button at the window's bottom right that opens (and closes) the assistant's chat:
+/// whether it was clicked.
+fn launcher(ctx: &egui::Context, t: &Tokens, open: bool, busy: bool) -> bool {
+    let size = 54.0;
+    egui::Area::new(egui::Id::unique("promail-ai-launcher"))
+        .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-LAUNCHER_MARGIN, -LAUNCHER_MARGIN))
+        .order(egui::Order::Foreground)
+        .show(ctx, |ui| {
+            let (r, resp) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::click());
+            let tip = if open { "Fechar o Assistente Promail" } else { "Assistente Promail: peça à IA o que quiser fazer no seu correio" };
+            crate::widgets::named(ui, &resp, "Assistente Promail", true, Some(open));
+            let p = ui.painter();
+            p.circle_filled(r.center() + egui::vec2(0.0, 2.0), size / 2.0, egui::Color32::from_black_alpha(40));
+            let fill = if resp.hovered() { t.accent.gamma_multiply(0.88) } else { t.accent };
+            p.circle_filled(r.center(), size / 2.0, fill);
+            if open {
+                crate::icons::paint(p, crate::icons::centered(r, 20.0), crate::icons::Icon::Close, t.on_accent);
+            } else {
+                crate::promail_logo::paint(ui.ctx(), p, egui::Rect::from_center_size(r.center(), egui::vec2(24.0, 28.0)), t.on_accent);
+                // A spark at its corner: the AI.
+                let spark = r.right_top() + egui::vec2(-12.0, 12.0);
+                p.circle_filled(spark, 9.0, t.surface);
+                crate::icons::paint(p, egui::Rect::from_center_size(spark, egui::vec2(12.0, 12.0)), crate::icons::Icon::Star, t.accent);
+            }
+            if busy {
+                p.circle_stroke(r.center(), size / 2.0 + 3.0, egui::Stroke::new(2.0, t.accent_soft));
+            }
+            if resp.hovered() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+            resp.on_hover_text(tip).clicked()
+        })
+        .inner
+}
+
+/// How far the assistant's button sits from the window's bottom right corner.
+pub(crate) const LAUNCHER_MARGIN: f32 = 20.0;
 
 /// A button of the AI's own, its words as written (not looked up).
 pub(crate) fn button(ui: &mut Ui, t: &Tokens, label: &str, main: bool, enabled: bool) -> egui::Response {

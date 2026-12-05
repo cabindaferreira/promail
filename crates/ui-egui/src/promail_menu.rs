@@ -6,7 +6,6 @@ use mailcraft_engine::Session;
 use serde_json::json;
 
 use crate::backstage::Page;
-use crate::icons::{self, Icon};
 use crate::theme::Tokens;
 use crate::{Action, Dialog};
 
@@ -140,25 +139,4 @@ fn ai_items(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
     if !on {
         ui.label(egui::RichText::new("Ligue a IA nas definições para a usar.").weak());
     }
-}
-
-/// The toolbar's AI button, ✨ IA with its menu.
-pub fn ai_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
-    let label = "IA";
-    let font = crate::theme::regular(crate::sizes::BODY);
-    let galley = ui.painter().layout_no_wrap(label.to_string(), font, t.text);
-    let (r, resp) = ui.allocate_exact_size(vec2(galley.size().x + 44.0, 30.0), Sense::click());
-    crate::widgets::named(ui, &resp, "Inteligência artificial", true, None);
-    if resp.hovered() {
-        ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), t.hover);
-    }
-    let star = egui::Rect::from_center_size(egui::pos2(r.left() + 14.0, r.center().y), vec2(16.0, 16.0));
-    icons::paint(ui.painter(), star, Icon::Star, t.accent);
-    ui.painter().galley(egui::pos2(r.left() + 26.0, r.center().y - galley.size().y / 2.0), galley, t.text);
-    icons::paint(ui.painter(), egui::Rect::from_center_size(egui::pos2(r.right() - 9.0, r.center().y), vec2(8.0, 8.0)), Icon::ChevronDown, t.dim);
-    let resp = resp.on_hover_text("Inteligência artificial: o assistente, perguntar às suas mensagens, envio em massa, definições");
-    egui::Popup::menu(&resp).show(|ui| {
-        ui.set_min_width(220.0);
-        ai_items(ui, s, acts);
-    });
 }

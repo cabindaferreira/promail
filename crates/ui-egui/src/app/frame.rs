@@ -508,8 +508,8 @@ impl MailApp {
             });
         } else {
             let module = self.session.module;
-            // Promail's modern layout (`Prefs::classic_layout` off): the modules in a rail at the
-            // window's start, the list and the message on cards over the window's grey, no lines
+            // Promail's modern layout (`Prefs::classic_layout` off): the modules at the side pane's
+            // bottom, the list and the message on cards over the window's grey, no lines
             // between the panes, the person beside the message.
             let modern = !self.session.prefs.classic_layout;
             // Only under the panes: the whole window's rect painted over the top bar and the
@@ -532,15 +532,6 @@ impl MailApp {
             // Minimized: a narrow strip with the way back and the modules, as Outlook's. Between
             // the two, the pane slides (or changes at once, with animations off).
             // Notes: the strip alone (its pane held only a count).
-            // Promail: the modules in a rail of icons along the window's start, always there.
-            if modern {
-                start("rail").resizable(false).exact_size(56.0).show_separator_line(false).frame(egui::Frame::new().fill(t.bg).inner_margin(Margin::symmetric(8, 10))).show(ui, |ui| {
-                    ui.vertical_centered(|ui| {
-                        ui.spacing_mut().item_spacing.y = 6.0;
-                        module_switch_vertical(ui, &t, module, acts);
-                    });
-                });
-            }
             let notes = module == Module::Notes;
             let mut expanded = !self.session.prefs.folder_pane_minimized && !notes;
             let strip =
@@ -565,18 +556,15 @@ impl MailApp {
                         if !notes && widgets::tiny_icon_button(ui, chevron, "Show the folder pane", &t).clicked() {
                             acts.push(Action::Run("view.folderPane", json!({"minimized": false})));
                         }
-                        if !modern {
-                            ui.add_space(10.0);
-                            module_switch_vertical(ui, &t, module, acts);
-                        }
+                        ui.add_space(10.0);
+                        module_switch_vertical(ui, &t, module, acts);
                     });
                     return;
                 }
-                if !modern {
-                    egui::Panel::bottom("modules").frame(egui::Frame::new().inner_margin(Margin::symmetric(0, 4))).show(ui, |ui| {
-                        module_switch(ui, &t, module, acts);
-                    });
-                }
+                // Mail, Calendar, Contacts, Tasks and Notes at the pane's bottom, as eM Client's.
+                egui::Panel::bottom("modules").show_separator_line(!modern).frame(egui::Frame::new().inner_margin(Margin::symmetric(0, 4))).show(ui, |ui| {
+                    module_switch(ui, &t, module, acts);
+                });
                 // Minimize, as Outlook's ‹ at the top of its folder pane: in Mail at the end of
                 // the folders' first row (issue #188: a row of its own left a strip above them),
                 // elsewhere above the pane, at its end (its left in Arabic and Hebrew, as Mail's).

@@ -389,8 +389,6 @@ pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut
         }
     }
     widgets::group(ui, &t, "Respond", false);
-    // Promail's AI, always in sight.
-    crate::promail_menu::ai_button(ui, s, &t, acts);
     if widgets::tool_button(ui, Icon::Delete, "Delete", &t, enabled(s, "mail.delete")).on_hover_text(tl!("Delete (Del)")).clicked() {
         acts.push(Action::Run("mail.delete", json!({})));
     }

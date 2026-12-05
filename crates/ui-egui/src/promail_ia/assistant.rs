@@ -70,13 +70,18 @@ pub(super) fn window(s: &mut Session, t: &Tokens, ctx: &egui::Context, a: &mut A
     }
     let mut open = true;
     let mut todo: Vec<Do> = Vec::new();
+    // A chat floating over the window's bottom right, above its button.
+    let screen = ctx.content_rect();
+    let above = super::LAUNCHER_MARGIN * 2.0 + 54.0;
+    let height = (screen.height() - above - 70.0).clamp(300.0, 620.0);
+    let width = (screen.width() - 2.0 * super::LAUNCHER_MARGIN).clamp(300.0, 420.0);
     egui::Window::new(RichText::new("Assistente Promail").strong())
         .id(egui::Id::unique("promail-ai-assistant"))
         .open(&mut open)
         .collapsible(false)
-        .resizable(true)
-        .default_width(560.0)
-        .default_height(600.0)
+        .resizable(false)
+        .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-super::LAUNCHER_MARGIN, -above))
+        .fixed_size(egui::vec2(width, height))
         .frame(super::window_frame(t))
         .show(ctx, |ui| body(s, t, ui, a, &mut todo));
     a.open = open;
