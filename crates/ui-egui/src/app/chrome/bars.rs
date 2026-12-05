@@ -45,6 +45,12 @@ impl MailApp {
                 let t = self.ui.tokens;
                 super::caption::mark(ui, &t);
             }
+            // Promail's modern layout: ☰ before the tabs, as eM Client's menu.
+            if !self.session.prefs.classic_layout {
+                let t = self.ui.tokens;
+                crate::promail_menu::hamburger(ui, &self.session, &t, acts);
+                ui.add_space(4.0);
+            }
             self.ribbon_tabs(ui, acts);
             controls.push(ui.min_rect());
             ui.spacing_mut().item_spacing.x = 4.0;

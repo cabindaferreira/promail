@@ -40,6 +40,9 @@ fn the_modules_are_a_rail_and_home_is_short() {
     for shown in ["New mail", "Reply", "Reply all", "Forward", "Delete", "Archive", "Move to", "More actions", "Filter"] {
         assert!(find(&nodes, shown).is_some(), "{shown} on the toolbar");
     }
+    for promail in ["Menu", "Inteligência artificial"] {
+        assert!(find(&nodes, promail).is_some(), "{promail} in sight");
+    }
     for gone in ["Quick steps", "Rules", "Categorize", "Snooze"] {
         assert!(find(&nodes, gone).is_none(), "{gone} only under More actions");
     }

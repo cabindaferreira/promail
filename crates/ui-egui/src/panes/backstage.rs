@@ -120,6 +120,11 @@ pub(crate) const RAIL_LABELS: [&str; 9] = ["Back", "Info", "Open & Export", "Sav
 pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
     let Some(mut b) = st.backstage.take() else { return };
+    // Promail: opened from the AI's menu, Options shows the AI's settings.
+    if crate::promail_menu::take_ai_settings(ui.ctx()) {
+        b.page = Page::Options;
+        b.section = options::Section::Agents;
+    }
     let mut close = false;
     let rail = rail_width(ui, &t);
     // Where the interface's lines start, as the folder pane is: the right in Arabic and Hebrew

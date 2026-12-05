@@ -389,6 +389,8 @@ pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut
         }
     }
     widgets::group(ui, &t, "Respond", false);
+    // Promail's AI, always in sight.
+    crate::promail_menu::ai_button(ui, s, &t, acts);
     if widgets::tool_button(ui, Icon::Delete, "Delete", &t, enabled(s, "mail.delete")).on_hover_text(tl!("Delete (Del)")).clicked() {
         acts.push(Action::Run("mail.delete", json!({})));
     }
@@ -415,16 +417,6 @@ pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut
         let sel = !s.selection.is_empty();
         let in_junk = s.view_role() == Some(mailcraft_engine::model::FolderRole::Junk);
         let (jid, jl) = if in_junk { ("mail.notJunk", "Not junk") } else { ("mail.junk", "Report junk") };
-        // Promail's AI (its own words, Portuguese).
-        if ui.add_enabled(s.prefs.ai.enabled, egui::Button::new("✨ Perguntar à IA (Ctrl+Shift+I)")).clicked() {
-            crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Ask);
-            ui.close();
-        }
-        if ui.add_enabled(s.prefs.ai.enabled, egui::Button::new("✉ Envio em massa…")).clicked() {
-            crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Merge);
-            ui.close();
-        }
-        ui.separator();
         if ui.add_enabled(enabled(s, jid), egui::Button::new(tl!(jl))).clicked() {
             acts.push(Action::Run(jid, json!({})));
             ui.close();
