@@ -54,6 +54,8 @@ def chain(*fns):
     return f
 
 
+exec((HERE / "rebrand_version.py").read_text(encoding="utf-8"))
+
 # Already done (the last pass turns the ISP lookups off): nothing more to change.
 if "thunderbird: false" in (ROOT / "crates/engine/src/policy.rs").read_text(encoding="utf-8"):
     print("Promail: already rebranded")

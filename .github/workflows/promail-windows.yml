@@ -38,7 +38,15 @@ jobs:
           python-version: "3.12"
       - name: Rebrand as Promail
         shell: bash
+        env:
+          VERSAO: ${{ inputs.versao }}
         run: |
+          # The release's number must be the program's own (promail/VERSAO): About, the
+          # installer and the update check all read it.
+          num=$(cat promail/VERSAO | tr -d '[:space:]')
+          if [ -n "$VERSAO" ] && [ "${VERSAO#promail-}" != "$num" ]; then
+            echo "::error::versao $VERSAO differs from promail/VERSAO ($num)"; exit 1
+          fi
           python -m pip install --quiet pillow
           python promail/rebrand.py
       - uses: dtolnay/rust-toolchain@stable
