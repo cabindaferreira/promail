@@ -1,3 +1,7 @@
+## Novidades da 1.1.1
+
+- Corrigido: na 1.1.0 a barra de topo (pesquisa, separadores, botões da janela) e a barra de ferramentas não apareciam.
+
 ## Novidades da 1.1.0
 
 - **Novo aspeto moderno**: módulos (Correio, Calendário, Contactos, Tarefas, Notas) numa barra de ícones à esquerda, barra de ferramentas simples (o resto das ações em **⋯**), lista e mensagem em cartões arredondados sobre fundo claro.
