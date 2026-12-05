@@ -1,3 +1,12 @@
+## Novidades da 1.1.0
+
+- **Novo aspeto moderno**: módulos (Correio, Calendário, Contactos, Tarefas, Notas) numa barra de ícones à esquerda, barra de ferramentas simples (o resto das ações em **⋯**), lista e mensagem em cartões arredondados sobre fundo claro.
+- **Painel do contacto** ao lado da mensagem aberta: foto/iniciais, dados do livro de endereços, mensagens recentes e com anexos, botões para escrever, ver tudo com essa pessoa ou adicioná-la aos contactos (botão 👤 na barra para mostrar/fechar).
+- Preferir o aspeto antigo: **Ficheiro › Opções › Aspeto clássico**.
+- O Windows mostra agora a versão do Promail (1.1.0).
+- Se a placa gráfica não conseguir abrir a janela, o Promail reinicia-se sozinho em modo gráfico seguro.
+- Novo `diagnostico-promail.ps1` para quando o Promail não abre.
+
 ## Descarregar
 
 | Ficheiro | Para quem |
