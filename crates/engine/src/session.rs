@@ -31,7 +31,12 @@ mod organize;
 mod photos;
 mod prefs;
 mod promail_ai;
+mod promail_assistant;
 pub use promail_ai::{AiFound, merge_fields, merge_people};
+pub use promail_assistant::{
+    ASSISTANT_COMMANDS, ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,
+    assistant_denied,
+};
 mod searching;
 mod security;
 mod send_receive;
@@ -321,6 +326,8 @@ pub struct Session {
     pub(crate) sent_away: Vec<Compose>,
     /// Promail: the AI's answers not yet taken by the window ([`Session::take_ai_answers`]).
     pub(crate) ai_answers: Vec<(u64, Result<String, String>)>,
+    /// Promail: the assistant's model's replies not yet taken ([`Assistant::poll`]).
+    pub(crate) ai_replies: Vec<(u64, Result<mailcraft_model::ai::AiReply, String>)>,
     /// Messages closed or made way for with their drafts still on the way to a server (#53):
     /// held here, out of sight, until the server or this computer has kept the draft
     /// ([`Event::DraftSaved`]), and given back to be written if neither could.

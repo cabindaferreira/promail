@@ -58,7 +58,10 @@ pub use session::{
     server_rules::{OUTLOOK_LIST, ServerRulesState},
     signature_parts,
 };
-pub use session::{AiFound, merge_fields, merge_people};
+pub use session::{
+    ASSISTANT_COMMANDS, ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, AiFound, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,
+    assistant_denied, merge_fields, merge_people,
+};
 
 /// What `--version` prints for the program `name` (`mailcraft`, `mailcraft-cli`): its version,
 /// plus the commit and date of release builds (packaging/common.sh).

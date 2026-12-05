@@ -34,6 +34,7 @@ impl Session {
             composes: Vec::new(),
             sent_away: Vec::new(),
             ai_answers: Vec::new(),
+            ai_replies: Vec::new(),
             saving: Vec::new(),
             quiet_saves: HashSet::new(),
             templates: Arc::default(),

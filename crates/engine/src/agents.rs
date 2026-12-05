@@ -211,7 +211,7 @@ impl Session {
 
     /// An account kept from agents that `v` names: its id, or a key of one of its messages,
     /// folders or items (`work:…`), anywhere in it.
-    fn agent_hidden_in(&self, v: &Value, depth: usize) -> Option<String> {
+    pub(crate) fn agent_hidden_in(&self, v: &Value, depth: usize) -> Option<String> {
         if depth > 32 {
             return self.prefs.agents_hidden.first().cloned();
         }

@@ -252,6 +252,7 @@ mod organisation;
 mod organize;
 mod photos;
 mod promail_ai;
+mod promail_assistant;
 mod safety;
 mod smime;
 mod view;

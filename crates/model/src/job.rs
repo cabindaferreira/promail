@@ -201,6 +201,9 @@ pub enum Job {
     Ai { id: u64, ask: Box<crate::ai::AiAsk> },
     /// Promail: keep the AI provider's key in the keychain (an empty one: forget it).
     AiKey { key: Secret },
+    /// Promail's assistant: a turn of its conversation, tools and all; answered by
+    /// [`Event::AiReply`] under `id`.
+    AiChat { id: u64, ask: Box<crate::ai::AiAsk> },
     /// Ask the account's server which addresses its mail is sent from (issue #81: a JMAP
     /// server keeps them, as identities). Answered by [`Event::IdentitiesFound`].
     FindIdentities { account: String },
@@ -425,6 +428,7 @@ impl Job {
             | Job::CheckUpdates
             | Job::Ai { .. }
             | Job::AiKey { .. }
+            | Job::AiChat { .. }
             | Job::StopSearch
             | Job::CheckRevocation { .. }
             | Job::FindHeldKeys { .. } => "",

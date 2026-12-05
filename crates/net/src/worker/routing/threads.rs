@@ -286,6 +286,21 @@ impl Pool {
         }
     }
 
+    /// Promail's assistant: the model's turn for `ask`, on a thread of its own.
+    pub(super) fn chat_ai(&self, id: u64, ask: mailcraft_model::ai::AiAsk) {
+        let (sink, creds) = (self.sink.clone(), self.creds.clone());
+        let spawned = spawn("mail-ai", move || {
+            let reply = match creds.get_secret(&super::ai_account(), super::AI_SECRET) {
+                Some(key) => crate::ai::converse(&ask, &key),
+                None => Err("Falta a chave da API: indique-a em Ficheiro › Opções › Inteligência artificial.".into()),
+            };
+            sink.emit(Event::AiReply { id, reply });
+        });
+        if let Err(e) = spawned {
+            self.sink.emit(Event::AiReply { id, reply: Err(e.to_string()) });
+        }
+    }
+
     /// The releases MailCraft could update to, read on a thread of its own.
     pub(super) fn check_updates(&self) {
         let sink = self.sink.clone();
