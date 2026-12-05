@@ -251,6 +251,7 @@ mod opening;
 mod organisation;
 mod organize;
 mod photos;
+mod promail_ai;
 mod safety;
 mod smime;
 mod view;

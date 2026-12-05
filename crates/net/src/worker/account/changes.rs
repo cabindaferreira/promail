@@ -196,6 +196,8 @@ impl Worker {
             | Job::UseHeldKey { .. }
             | Job::Pgp { .. }
             | Job::CheckUpdates
+            | Job::Ai { .. }
+            | Job::AiKey { .. }
             | Job::StopSearch => {}
             Job::Start { .. }
             | Job::SmtpPassword { .. }

@@ -270,6 +270,22 @@ impl Pool {
         }
     }
 
+    /// Promail: `ask` put to the AI provider on a thread of its own, with the key the keychain
+    /// keeps; the answer comes back as [`Event::AiAnswer`].
+    pub(super) fn ask_ai(&self, id: u64, ask: mailcraft_model::ai::AiAsk) {
+        let (sink, creds) = (self.sink.clone(), self.creds.clone());
+        let spawned = spawn("mail-ai", move || {
+            let answer = match creds.get_secret(&super::ai_account(), super::AI_SECRET) {
+                Some(key) => crate::ai::complete(&ask, &key),
+                None => Err("Falta a chave da API: indique-a em Ficheiro › Opções › Inteligência artificial.".into()),
+            };
+            sink.emit(Event::AiAnswer { id, answer });
+        });
+        if let Err(e) = spawned {
+            self.sink.emit(Event::AiAnswer { id, answer: Err(e.to_string()) });
+        }
+    }
+
     /// The releases MailCraft could update to, read on a thread of its own.
     pub(super) fn check_updates(&self) {
         let sink = self.sink.clone();

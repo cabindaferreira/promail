@@ -39,6 +39,11 @@ pub enum Event {
         account: String,
         id: u64,
     },
+    /// Promail: the AI provider's answer to [`crate::job::Job::Ai`] `id`, or why there is none.
+    AiAnswer {
+        id: u64,
+        answer: Result<String, String>,
+    },
     /// A message went out, but no copy of it could be kept in Sent Items: why (said as a
     /// notice). An event of its own, so what waits for the copy knows it won't come.
     SentCopyNotKept {

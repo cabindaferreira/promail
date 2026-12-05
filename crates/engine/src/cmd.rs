@@ -97,6 +97,7 @@ fn set_module(s: &mut Session, module: crate::Module) -> CmdResult {
 mod accounts;
 mod compose;
 pub use compose::insert_picture_at;
+mod ai;
 mod data_files;
 mod files;
 pub(crate) use files::message_preview;
@@ -132,6 +133,7 @@ pub fn registry() -> Registry {
     all.extend(data_files::commands());
     all.extend(signatures::commands());
     all.extend(templates::commands());
+    all.extend(ai::commands());
     Registry::new(all)
 }
 

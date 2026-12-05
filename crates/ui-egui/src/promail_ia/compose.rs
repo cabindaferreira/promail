@@ -1,0 +1,354 @@
+//! The IA button of a message being written, and its strip under the ribbon: write from a
+//! request, improve, make formal or shorter, correct, translate the selection (or the text above
+//! the signature), or suggest a reply to the message answered. What it writes is shown in the
+//! strip, to put in the message (in place of what it was made from) or leave.
+
+use std::ops::Range;
+
+use egui::{RichText, Sense, Ui, vec2};
+use mailcraft_engine::Compose;
+use mailcraft_engine::mime::rich::PICTURE;
+
+use super::{WRITER, bus, lock};
+use crate::icons::{self, Icon};
+use crate::theme::Tokens;
+
+/// What the AI is asked to do with the message.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Kind {
+    #[default]
+    Write,
+    Reply,
+    Improve,
+    Formal,
+    Shorter,
+    Spelling,
+    Translate,
+}
+
+impl Kind {
+    fn title(self) -> &'static str {
+        match self {
+            Kind::Write => "Escrever com IA",
+            Kind::Reply => "Sugerir resposta",
+            Kind::Improve => "Melhorar o texto",
+            Kind::Formal => "Tornar mais formal",
+            Kind::Shorter => "Tornar mais curto",
+            Kind::Spelling => "Corrigir ortografia",
+            Kind::Translate => "Traduzir",
+        }
+    }
+
+    /// It works on text already written (and replaces it).
+    fn rewrites(self) -> bool {
+        !matches!(self, Kind::Write | Kind::Reply)
+    }
+
+    /// The user says something before it's asked.
+    fn needs_words(self) -> bool {
+        matches!(self, Kind::Write)
+    }
+}
+
+/// The languages offered to translate to.
+pub(crate) const LANGUAGES: [&str; 6] = ["inglês", "português", "francês", "espanhol", "alemão", "italiano"];
+
+/// The strip of one message being written.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct ComposeAi {
+    pub open: bool,
+    pub kind: Kind,
+    /// What the user asks (Escrever), or adds (Sugerir resposta).
+    pub prompt: String,
+    pub language: String,
+    pub busy: bool,
+    pub said: Option<Result<String, String>>,
+    /// What the answer takes the place of (characters of the text), and the text as it was
+    /// asked: written in since, the answer goes at the cursor instead.
+    pub range: Range<usize>,
+    pub body_then: String,
+}
+
+impl ComposeAi {
+    pub(crate) fn answered(&mut self, a: Result<String, String>) {
+        self.busy = false;
+        self.said = Some(a.map(|t| clean(&t)));
+    }
+}
+
+/// An answer as text for the message: no markdown emphasis or headings, no "Assunto:" line.
+pub(crate) fn clean(s: &str) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    for (i, line) in s.trim().lines().enumerate() {
+        let l = line.trim_start();
+        if i == 0 && (l.to_lowercase().starts_with("assunto:") || l.to_lowercase().starts_with("subject:")) {
+            continue;
+        }
+        let l = l.trim_start_matches('#').trim_start();
+        let indent = &line[..line.len() - line.trim_start().len()];
+        let mut out = format!("{indent}{l}").replace("**", "").replace("__", "");
+        if let Some(rest) = out.strip_prefix("* ") {
+            out = format!("• {rest}");
+        }
+        lines.push(out);
+    }
+    while lines.first().is_some_and(|l| l.trim().is_empty()) {
+        lines.remove(0);
+    }
+    lines.join("\n").trim_end().to_string()
+}
+
+/// Where the user's own words of the message end (characters): before the signature, or the
+/// original quoted under a reply.
+pub(crate) fn own_end(c: &Compose) -> usize {
+    let chars = |b: usize| c.body.get(..b).map_or(0, |s| s.chars().count());
+    let mut end = c.signature_at().unwrap_or(c.body.len());
+    let mut at = 0;
+    for line in c.body.split_inclusive('\n') {
+        if at >= end {
+            break;
+        }
+        let l = line.trim_start();
+        if at > 0 && (l.starts_with('>') || l.starts_with("-----") || l.starts_with("________________")) {
+            end = end.min(at);
+            break;
+        }
+        at += line.len();
+    }
+    // The signature's `-- ` line and blank lines above it stay.
+    let own = c.body.get(..end).unwrap_or("");
+    chars(own.trim_end().len())
+}
+
+fn text_of(c: &Compose, r: &Range<usize>) -> String {
+    c.body.chars().skip(r.start).take(r.end.saturating_sub(r.start)).filter(|ch| *ch != PICTURE).collect()
+}
+
+/// The message answered, as text (what the model writes a reply to).
+fn original(c: &Compose) -> String {
+    if let Some(q) = &c.quote {
+        return super::cut(&q.parsed.text, 8000);
+    }
+    let own = own_end(c);
+    let rest: String = c.body.chars().skip(own).collect();
+    super::cut(&rest, 8000)
+}
+
+/// The question for `kind`, from what the strip holds; `None` with nothing to work on.
+fn question(c: &Compose, a: &ComposeAi, text: &str) -> Option<String> {
+    let subject = if c.subject.trim().is_empty() { String::new() } else { format!("Assunto do e-mail: {}\n\n", c.subject.trim()) };
+    let q = match a.kind {
+        Kind::Write => {
+            let wish = a.prompt.trim();
+            if wish.is_empty() {
+                return None;
+            }
+            let context = if text.trim().is_empty() { String::new() } else { format!("\n\nTexto já escrito na mensagem (para contexto):\n{text}") };
+            let answered = if c.mode.is_some() { format!("\n\nMensagem a que se responde:\n{}", original(c)) } else { String::new() };
+            format!("{subject}Escreve o corpo de um e-mail conforme este pedido: {wish}{context}{answered}")
+        }
+        Kind::Reply => {
+            let orig = original(c);
+            if orig.trim().is_empty() {
+                return None;
+            }
+            let wish = if a.prompt.trim().is_empty() { String::new() } else { format!("Indicações para a resposta: {}\n\n", a.prompt.trim()) };
+            format!("{subject}{wish}Escreve uma resposta adequada ao e-mail seguinte (só o corpo da resposta):\n\n{orig}")
+        }
+        _ if text.trim().is_empty() => return None,
+        Kind::Improve => {
+            format!("Melhora o texto seguinte (clareza, fluidez, gramática), mantendo o sentido, a língua e a estrutura de parágrafos:\n\n{text}")
+        }
+        Kind::Formal => format!("Reescreve o texto seguinte num registo mais formal e profissional, mantendo o sentido e a língua:\n\n{text}"),
+        Kind::Shorter => format!("Reescreve o texto seguinte de forma mais curta e direta, mantendo o essencial e a língua:\n\n{text}"),
+        Kind::Spelling => format!(
+            "Corrige apenas os erros de ortografia, gramática e pontuação do texto seguinte, sem mudar mais nada (nem o estilo nem a língua):\n\n{text}"
+        ),
+        Kind::Translate => {
+            let to = if a.language.is_empty() { "inglês" } else { a.language.as_str() };
+            format!("Traduz o texto seguinte para {to}, mantendo o tom e os parágrafos:\n\n{text}")
+        }
+    };
+    Some(q)
+}
+
+/// The IA button of the message's ribbon: a menu of what the AI does, each opening the strip.
+/// Not there while the AI is off.
+pub(crate) fn compose_button(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<usize>) {
+    let b = bus(ui.ctx());
+    if !lock(&b).enabled {
+        return;
+    }
+    let (rect, resp) = ui.allocate_exact_size(vec2(52.0, 30.0), Sense::click());
+    let resp = resp.on_hover_text("Inteligência artificial: escrever, melhorar, traduzir, responder");
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), "IA"));
+    let inner = rect.shrink2(vec2(0.0, 1.0));
+    if resp.hovered() {
+        ui.painter().rect_filled(inner, 4.0, t.hover);
+    }
+    icons::paint(
+        ui.painter(),
+        icons::centered(egui::Rect::from_min_size(inner.min + vec2(2.0, 0.0), vec2(22.0, inner.height())), 16.0),
+        Icon::Star,
+        t.accent,
+    );
+    ui.painter().text(
+        egui::pos2(inner.min.x + 26.0, inner.center().y),
+        egui::Align2::LEFT_CENTER,
+        "IA",
+        crate::theme::semibold(crate::sizes::BODY),
+        t.text,
+    );
+    let mut chosen: Option<(Kind, String)> = None;
+    egui::Popup::menu(&resp).show(|ui| {
+        if ui.button(Kind::Write.title()).clicked() {
+            chosen = Some((Kind::Write, String::new()));
+        }
+        if c.mode.is_some() && ui.button(Kind::Reply.title()).clicked() {
+            chosen = Some((Kind::Reply, String::new()));
+        }
+        ui.separator();
+        let what = if sel.is_empty() { "(todo o texto)" } else { "(a seleção)" };
+        ui.label(RichText::new(what).small().color(t.dim));
+        for k in [Kind::Improve, Kind::Formal, Kind::Shorter, Kind::Spelling] {
+            if ui.button(k.title()).clicked() {
+                chosen = Some((k, String::new()));
+            }
+        }
+        ui.menu_button("Traduzir para", |ui| {
+            for l in LANGUAGES {
+                if ui.button(l).clicked() {
+                    chosen = Some((Kind::Translate, l.to_string()));
+                }
+            }
+        });
+        if chosen.is_some() {
+            ui.close();
+        }
+    });
+    if let Some((kind, language)) = chosen {
+        let mut bus = lock(&b);
+        let a = bus.composes.entry(c.id).or_default();
+        *a = ComposeAi { open: true, kind, language, ..Default::default() };
+        // What it works on: the selection, or the user's own words; what it writes goes there.
+        let range = if !sel.is_empty() {
+            sel.clone()
+        } else if kind.rewrites() {
+            0..own_end(c)
+        } else {
+            sel.clone()
+        };
+        a.range = range;
+        // Asked at once when there's nothing more to say.
+        if !kind.needs_words() && kind != Kind::Reply {
+            ask(&mut bus, c);
+        }
+    }
+}
+
+/// Send the strip's question of message `c` to the session (through the bus).
+fn ask(bus: &mut super::Bus, c: &Compose) {
+    let Some(a) = bus.composes.get_mut(&c.id) else { return };
+    let text = text_of(c, &a.range);
+    match question(c, a, &text) {
+        Some(q) => {
+            a.busy = true;
+            a.said = None;
+            a.body_then = c.body.clone();
+            bus.compose_asks.push((c.id, WRITER.to_string(), q));
+        }
+        None => {
+            a.said = Some(Err(if a.kind.needs_words() {
+                "Escreva primeiro o que quer que a IA escreva.".into()
+            } else {
+                "Não há texto para trabalhar: escreva ou selecione algum.".into()
+            }))
+        }
+    }
+}
+
+/// The strip under the ribbon while the AI works for message `c`: what it was asked, what it
+/// wrote, and the buttons to put it in or leave. What to put in, and where (characters of the
+/// text, the cursor's when the text changed since), when the user puts it in.
+pub(crate) fn compose_strip(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<usize>) -> Option<(Range<usize>, String)> {
+    let b = bus(ui.ctx());
+    let mut bus = lock(&b);
+    if !bus.enabled || !bus.composes.get(&c.id).is_some_and(|a| a.open) {
+        return None;
+    }
+    let mut put: Option<(Range<usize>, String)> = None;
+    let mut asked = false;
+    let mut close = false;
+    if let Some(a) = bus.composes.get_mut(&c.id) {
+        ui.add_space(4.0);
+        egui::Frame::new()
+            .fill(t.surface)
+            .stroke(egui::Stroke::new(1.0, t.accent_soft))
+            .corner_radius(crate::sizes::SURFACE_RADIUS)
+            .inner_margin(egui::Margin::same(10))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.horizontal(|ui| {
+                    let title = if a.kind == Kind::Translate { format!("Traduzir para {}", a.language) } else { a.kind.title().to_string() };
+                    ui.label(RichText::new(title).strong().color(t.accent));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.small_button("✕").on_hover_text("Fechar").clicked() {
+                            close = true;
+                        }
+                    });
+                });
+                if matches!(a.kind, Kind::Write | Kind::Reply) {
+                    let hint = if a.kind == Kind::Write {
+                        "O que quer escrever? Ex.: pedir uma reunião na sexta para rever o orçamento"
+                    } else {
+                        "Opcional: o que deve dizer a resposta (aceitar, recusar, pedir mais dados…)"
+                    };
+                    let r = ui.add(crate::widgets::text_area(&mut a.prompt).hint_text(hint).desired_rows(2).desired_width(f32::INFINITY));
+                    let enter = r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) && i.modifiers.command);
+                    ui.horizontal(|ui| {
+                        if (super::button(ui, t, "Gerar", true, !a.busy).clicked() || enter) && !a.busy {
+                            asked = true;
+                        }
+                        super::note(ui, t, "Ctrl+Enter para gerar");
+                    });
+                }
+                if a.busy {
+                    super::working(ui, t, "A IA está a escrever…");
+                }
+                match &a.said {
+                    Some(Ok(text)) => {
+                        ui.add_space(4.0);
+                        egui::ScrollArea::vertical().max_height(220.0).id_salt(("promail-ai-said", c.id)).show(ui, |ui| {
+                            ui.add(egui::Label::new(RichText::new(text.as_str()).color(t.text)).wrap().selectable(true));
+                        });
+                        ui.add_space(4.0);
+                        ui.horizontal(|ui| {
+                            let replaces = a.kind.rewrites() || !a.range.is_empty();
+                            let label = if replaces { "Substituir o texto" } else { "Inserir na mensagem" };
+                            if super::button(ui, t, label, true, true).clicked() {
+                                let n = c.body.chars().count();
+                                let range = if c.body == a.body_then && a.range.end <= n { a.range.clone() } else { sel.clone() };
+                                put = Some((range, text.clone()));
+                            }
+                            if super::button(ui, t, "Gerar de novo", false, !a.busy).clicked() {
+                                asked = true;
+                            }
+                            if super::button(ui, t, "Copiar", false, true).clicked() {
+                                ui.ctx().copy_text(text.clone());
+                            }
+                        });
+                        super::note(ui, t, "Reveja sempre o texto antes de enviar.");
+                    }
+                    Some(Err(e)) => super::error(ui, t, e),
+                    None => {}
+                }
+            });
+    }
+    if asked {
+        ask(&mut bus, c);
+    }
+    if close || put.is_some() {
+        bus.composes.remove(&c.id);
+    }
+    put
+}
