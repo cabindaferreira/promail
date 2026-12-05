@@ -117,8 +117,8 @@ fn a_question_is_answered_from_what_the_searches_find() {
     frame(&ctx, &mut a, vec![]);
     let t = a.ui.tokens;
     let mut out = Vec::new();
-    frame(&ctx, &mut a, vec![crate::tests::key(egui::Key::I, egui::Modifiers::COMMAND | egui::Modifiers::SHIFT)]);
-    assert!(lock(&bus(&ctx)).ask.open, "Ctrl+Shift+I opens it");
+    open(&ctx, Window::Ask);
+    frame(&ctx, &mut a, vec![]);
     lock(&bus(&ctx)).ask.question = "Quando é a revisão do storyboard?".into();
     a.session.take_jobs();
     crate::tests::click_named(&ctx, &mut a, "Perguntar");
@@ -139,4 +139,58 @@ fn a_question_is_answered_from_what_the_searches_find() {
     assert!(texts.iter().any(|t| t.starts_with("[1] ") && t.contains("Storyboard")), "{texts:?}");
     // Nothing on screen changed meanwhile: no search in the box.
     assert!(a.session.search.is_none());
+}
+
+#[test]
+fn the_models_message_references_are_numbered() {
+    let k = "sample:7:12:INBOX";
+    let key = mailcraft_engine::model::MessageKey::from_id(k).expect("a key");
+    let (shown, keys) = super::assistant::refs(&format!("Ver [[{k}]] e [[ {k} ]], não [[isto]]."));
+    assert_eq!(shown, "Ver [1] e [1], não [[isto]].");
+    assert_eq!(keys, vec![key]);
+    assert_eq!(super::assistant::refs("sem [[ fim").0, "sem [[ fim");
+}
+
+#[test]
+fn the_assistant_opens_with_ctrl_shift_i_and_asks_before_deleting_for_good() {
+    use mailcraft_engine::model::ai::{AiCall, AiReply};
+    let (mut a, _dir) = app("promail-ai-assistant");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    a.session.prefs.ai_key = true;
+    frame(&ctx, &mut a, vec![]);
+    frame(&ctx, &mut a, vec![crate::tests::key(egui::Key::I, egui::Modifiers::COMMAND | egui::Modifiers::SHIFT)]);
+    assert!(lock(&bus(&ctx)).assistant.open, "Ctrl+Shift+I opens it");
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "Assistente Promail"), "{texts:?}");
+
+    let m = a.session.folder_state("sample", "INBOX").messages.iter().find(|m| !m.flags.deleted).cloned().expect("a message");
+    let key = m.key.to_id();
+    lock(&bus(&ctx)).assistant.input = "Apaga a primeira para sempre".into();
+    a.session.take_jobs();
+    crate::tests::click_named(&ctx, &mut a, "Enviar");
+    // Asked in the frame the click is in (the job handed out at its end): its number.
+    let waiting = |ctx: &egui::Context| lock(&bus(ctx)).assistant.chat.waiting;
+    let id = waiting(&ctx).expect("the model asked");
+    let delete = AiCall {
+        id: "c1".into(),
+        name: "act_on_messages".into(),
+        args: json!({"keys": [key], "action": "delete", "permanent": true}),
+        signature: String::new(),
+    };
+    a.session.apply(Event::AiReply { id, reply: Ok(AiReply { text: String::new(), calls: vec![delete] }) });
+    frame(&ctx, &mut a, vec![]);
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "Precisa da sua aprovação"), "{texts:?}");
+    assert!(crate::tests::has(&texts, "Apagar para sempre 1 mensagem (não se pode anular)"), "{texts:?}");
+    crate::tests::click_named(&ctx, &mut a, "Recusar");
+    frame(&ctx, &mut a, vec![]);
+    assert!(a.session.folder_state("sample", "INBOX").messages.iter().any(|x| x.key == m.key && !x.flags.deleted), "not deleted");
+    let id = waiting(&ctx).expect("the model told it was refused");
+    a.session.apply(Event::AiReply { id, reply: Ok(AiReply { text: format!("Não apaguei [[{key}]]."), calls: Vec::new() }) });
+    frame(&ctx, &mut a, vec![]);
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "Recusado."), "{texts:?}");
+    assert!(crate::tests::has(&texts, "Não apaguei [1]."), "{texts:?}");
+    assert!(texts.iter().any(|t| t.starts_with("↗ [1] ")), "{texts:?}");
 }

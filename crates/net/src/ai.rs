@@ -4,7 +4,7 @@
 //!
 //! The answers are untrusted text: their size is capped, and only their text is taken.
 
-use mailcraft_model::ai::{AiAsk, AiProvider, AiRole};
+use mailcraft_model::ai::{AiAsk, AiCall, AiProvider, AiReply, AiRole, AiTool, AiTurn};
 use serde_json::{Value, json};
 
 use crate::http::{Request, Response, send};
@@ -21,6 +21,7 @@ fn base(ask: &AiAsk) -> Result<String, String> {
         (AiProvider::OpenAi, true) => "https://api.openai.com/v1".into(),
         (AiProvider::Anthropic, true) => "https://api.anthropic.com/v1".into(),
         (AiProvider::Gemini, true) => "https://generativelanguage.googleapis.com/v1beta".into(),
+        (AiProvider::DeepSeek, true) => "https://api.deepseek.com".into(),
     };
     if !(url.starts_with("https://") || url.starts_with("http://")) || url.contains(['\r', '\n', ' ']) {
         return Err(format!("O endereço `{url}` não é válido."));
@@ -43,33 +44,39 @@ pub fn request(ask: &AiAsk, key: &str) -> Result<Request, String> {
         return Err(format!("O modelo `{model}` não é válido."));
     }
     let base = base(ask)?;
-    let role = |r: AiRole, assistant: &'static str| if r == AiRole::User { "user" } else { assistant };
     let req = match ask.settings.provider {
-        AiProvider::OpenAi | AiProvider::Compatible => {
-            let mut messages = Vec::new();
-            if !ask.system.is_empty() {
-                messages.push(json!({"role": "system", "content": ask.system}));
+        AiProvider::OpenAi | AiProvider::Compatible | AiProvider::DeepSeek => {
+            let mut body = json!({"model": model, "messages": openai_messages(ask)});
+            if !ask.tools.is_empty() {
+                body["tools"] = ask
+                    .tools
+                    .iter()
+                    .map(|t| json!({"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}}))
+                    .collect();
             }
-            messages.extend(ask.turns.iter().map(|t| json!({"role": role(t.role, "assistant"), "content": t.text})));
-            let body = json!({"model": model, "messages": messages});
             Request::post(&format!("{base}/chat/completions"), "application/json", body.to_string().into_bytes(), ANSWER_MAX)
                 .header("Authorization", &format!("Bearer {key}"))
         }
         AiProvider::Anthropic => {
-            let messages: Vec<Value> = ask.turns.iter().map(|t| json!({"role": role(t.role, "assistant"), "content": t.text})).collect();
-            let mut body = json!({"model": model, "max_tokens": ask.max_tokens.max(1), "messages": messages});
+            let mut body = json!({"model": model, "max_tokens": ask.max_tokens.max(1), "messages": anthropic_messages(ask)});
             if !ask.system.is_empty() {
                 body["system"] = json!(ask.system);
+            }
+            if !ask.tools.is_empty() {
+                body["tools"] =
+                    ask.tools.iter().map(|t| json!({"name": t.name, "description": t.description, "input_schema": t.parameters})).collect();
             }
             Request::post(&format!("{base}/messages"), "application/json", body.to_string().into_bytes(), ANSWER_MAX)
                 .header("x-api-key", key)
                 .header("anthropic-version", "2023-06-01")
         }
         AiProvider::Gemini => {
-            let contents: Vec<Value> = ask.turns.iter().map(|t| json!({"role": role(t.role, "model"), "parts": [{"text": t.text}]})).collect();
-            let mut body = json!({"contents": contents, "generationConfig": {"maxOutputTokens": ask.max_tokens.max(1)}});
+            let mut body = json!({"contents": gemini_contents(ask), "generationConfig": {"maxOutputTokens": ask.max_tokens.max(1)}});
             if !ask.system.is_empty() {
                 body["systemInstruction"] = json!({"parts": [{"text": ask.system}]});
+            }
+            if !ask.tools.is_empty() {
+                body["tools"] = json!([{"functionDeclarations": ask.tools.iter().map(gemini_tool).collect::<Vec<_>>()}]);
             }
             Request::post(&format!("{base}/models/{model}:generateContent"), "application/json", body.to_string().into_bytes(), ANSWER_MAX)
                 .header("x-goog-api-key", key)
@@ -78,8 +85,157 @@ pub fn request(ask: &AiAsk, key: &str) -> Result<Request, String> {
     Ok(req)
 }
 
+/// The conversation as OpenAI's chat completions take it (DeepSeek's and the compatible ones'
+/// too): the system's words first; the model's calls as `tool_calls`, each result its own `tool`
+/// message.
+fn openai_messages(ask: &AiAsk) -> Vec<Value> {
+    let mut messages = Vec::new();
+    if !ask.system.is_empty() {
+        messages.push(json!({"role": "system", "content": ask.system}));
+    }
+    for t in &ask.turns {
+        match t.role {
+            AiRole::Assistant if !t.calls.is_empty() => {
+                let calls: Vec<Value> = t
+                    .calls
+                    .iter()
+                    .map(|c| json!({"id": c.id, "type": "function", "function": {"name": c.name, "arguments": c.args.to_string()}}))
+                    .collect();
+                let content = if t.text.is_empty() { Value::Null } else { json!(t.text) };
+                messages.push(json!({"role": "assistant", "content": content, "tool_calls": calls}));
+            }
+            AiRole::Assistant => messages.push(json!({"role": "assistant", "content": t.text})),
+            AiRole::User => {
+                for r in &t.results {
+                    messages.push(json!({"role": "tool", "tool_call_id": r.id, "content": r.content}));
+                }
+                if !t.text.is_empty() || t.results.is_empty() {
+                    messages.push(json!({"role": "user", "content": t.text}));
+                }
+            }
+        }
+    }
+    messages
+}
+
+/// Turns of one role in a row made one, as Anthropic's and Gemini's want them.
+fn joined(turns: &[AiTurn], part: impl Fn(&AiTurn) -> Vec<Value>) -> Vec<(AiRole, Vec<Value>)> {
+    let mut out: Vec<(AiRole, Vec<Value>)> = Vec::new();
+    for t in turns {
+        let parts = part(t);
+        if parts.is_empty() {
+            continue;
+        }
+        match out.last_mut() {
+            Some((role, p)) if *role == t.role => p.extend(parts),
+            _ => out.push((t.role, parts)),
+        }
+    }
+    out
+}
+
+/// The conversation as Anthropic's messages take it: `tool_use` blocks in the model's turns,
+/// `tool_result` ones in the user's.
+fn anthropic_messages(ask: &AiAsk) -> Vec<Value> {
+    let parts = |t: &AiTurn| {
+        let mut p: Vec<Value> =
+            t.results.iter().map(|r| json!({"type": "tool_result", "tool_use_id": r.id, "content": r.content, "is_error": r.error})).collect();
+        if !t.text.is_empty() {
+            p.push(json!({"type": "text", "text": t.text}));
+        }
+        p.extend(t.calls.iter().map(|c| json!({"type": "tool_use", "id": c.id, "name": c.name, "input": object(&c.args)})));
+        p
+    };
+    joined(&ask.turns, parts)
+        .into_iter()
+        .map(|(role, content)| json!({"role": if role == AiRole::User { "user" } else { "assistant" }, "content": content}))
+        .collect()
+}
+
+/// The conversation as Gemini's contents take it: `functionCall` parts in the model's turns (its
+/// signature given back), `functionResponse` ones in the user's.
+fn gemini_contents(ask: &AiAsk) -> Vec<Value> {
+    let parts = |t: &AiTurn| {
+        let mut p: Vec<Value> = t
+            .results
+            .iter()
+            .map(|r| {
+                let content = serde_json::from_str::<Value>(&r.content).unwrap_or_else(|_| json!(r.content));
+                let response = if r.error { json!({"error": content}) } else { json!({"result": content}) };
+                json!({"functionResponse": {"name": r.name, "response": response}})
+            })
+            .collect();
+        if !t.text.is_empty() {
+            p.push(json!({"text": t.text}));
+        }
+        for c in &t.calls {
+            let mut part = json!({"functionCall": {"name": c.name, "args": object(&c.args)}});
+            if !c.signature.is_empty() {
+                part["thoughtSignature"] = json!(c.signature);
+            }
+            p.push(part);
+        }
+        p
+    };
+    joined(&ask.turns, parts)
+        .into_iter()
+        .map(|(role, parts)| json!({"role": if role == AiRole::User { "user" } else { "model" }, "parts": parts}))
+        .collect()
+}
+
+/// Arguments as an object (what a model said that wasn't one: none).
+fn object(v: &Value) -> Value {
+    if v.is_object() { v.clone() } else { json!({}) }
+}
+
+/// A tool as Gemini declares it: its schema in the part of JSON Schema it takes (no
+/// `additionalProperties`, `$schema`, `default`…), and none at all when it takes nothing (an
+/// object without properties is refused).
+fn gemini_tool(t: &AiTool) -> Value {
+    let mut d = json!({"name": t.name, "description": t.description});
+    let has_props = t.parameters.get("properties").and_then(Value::as_object).is_some_and(|p| !p.is_empty());
+    if has_props {
+        d["parameters"] = gemini_schema(&t.parameters, 0);
+    }
+    d
+}
+
+fn gemini_schema(v: &Value, depth: usize) -> Value {
+    const KEPT: [&str; 9] = ["type", "description", "properties", "required", "items", "enum", "format", "nullable", "anyOf"];
+    match v {
+        Value::Object(o) if depth < 16 => {
+            let mut out = serde_json::Map::new();
+            for (k, x) in o {
+                if !KEPT.contains(&k.as_str()) {
+                    continue;
+                }
+                let x = match k.as_str() {
+                    "properties" => Value::Object(
+                        x.as_object().map(|p| p.iter().map(|(n, s)| (n.clone(), gemini_schema(s, depth + 1))).collect()).unwrap_or_default(),
+                    ),
+                    "items" => gemini_schema(x, depth + 1),
+                    "anyOf" => Value::Array(x.as_array().map(|a| a.iter().map(|s| gemini_schema(s, depth + 1)).collect()).unwrap_or_default()),
+                    _ => x.clone(),
+                };
+                out.insert(k.clone(), x);
+            }
+            Value::Object(out)
+        }
+        _ => json!({"type": "string"}),
+    }
+}
+
 /// The answer's text, or why there is none (the provider's own words when it says).
 pub fn answer(provider: AiProvider, resp: &Response) -> Result<String, String> {
+    let r = reply(provider, resp)?;
+    if r.text.is_empty() { Err(NO_TEXT.into()) } else { Ok(r.text) }
+}
+
+const NO_TEXT: &str = "O serviço não devolveu texto (a resposta pode ter sido bloqueada pelos filtros dele).";
+
+/// The model's turn: its words and the tools it calls, or why there is none (the provider's own
+/// words when it says).
+pub fn reply(provider: AiProvider, resp: &Response) -> Result<AiReply, String> {
     let v: Value = serde_json::from_slice(&resp.body).unwrap_or(Value::Null);
     if !resp.ok() {
         let said = v
@@ -90,6 +246,7 @@ pub fn answer(provider: AiProvider, resp: &Response) -> Result<String, String> {
             .map(|m| m.chars().take(400).collect::<String>());
         let what = match resp.status {
             401 | 403 => "a chave da API foi recusada",
+            402 => "sem saldo na conta do serviço",
             404 => "o modelo ou o endereço não existe",
             429 => "limite de pedidos ou de crédito atingido",
             500..=599 => "o serviço está com problemas",
@@ -100,27 +257,62 @@ pub fn answer(provider: AiProvider, resp: &Response) -> Result<String, String> {
             None => format!("{} ({}).", capital(what), resp.status),
         });
     }
-    let text = match provider {
-        AiProvider::OpenAi | AiProvider::Compatible => v.pointer("/choices/0/message/content").and_then(Value::as_str).map(str::to_string),
-        AiProvider::Anthropic => v.get("content").and_then(Value::as_array).map(|parts| {
-            parts
-                .iter()
-                .filter(|p| p.get("type").and_then(Value::as_str) == Some("text"))
-                .filter_map(|p| p.get("text").and_then(Value::as_str))
-                .collect()
-        }),
-        AiProvider::Gemini => v.pointer("/candidates/0/content/parts").and_then(Value::as_array).map(|parts| {
-            parts
-                .iter()
-                .filter(|p| p.get("thought").and_then(Value::as_bool) != Some(true))
-                .filter_map(|p| p.get("text").and_then(Value::as_str))
-                .collect()
-        }),
-    };
-    match text.map(|t: String| t.trim().to_string()) {
-        Some(t) if !t.is_empty() => Ok(t),
-        _ => Err("O serviço não devolveu texto (a resposta pode ter sido bloqueada pelos filtros dele).".into()),
+    let str_of = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
+    let mut r = AiReply::default();
+    match provider {
+        AiProvider::OpenAi | AiProvider::Compatible | AiProvider::DeepSeek => {
+            let m = v.pointer("/choices/0/message").unwrap_or(&Value::Null);
+            r.text = str_of(m, "content");
+            for (i, c) in m.get("tool_calls").and_then(Value::as_array).into_iter().flatten().enumerate() {
+                let f = c.get("function").unwrap_or(&Value::Null);
+                let raw = str_of(f, "arguments");
+                let args = if raw.trim().is_empty() { json!({}) } else { serde_json::from_str(&raw).unwrap_or(Value::String(raw)) };
+                let id = Some(str_of(c, "id")).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("call_{i}"));
+                r.calls.push(AiCall { id, name: str_of(f, "name"), args, signature: String::new() });
+            }
+        }
+        AiProvider::Anthropic => {
+            for p in v.get("content").and_then(Value::as_array).into_iter().flatten() {
+                match p.get("type").and_then(Value::as_str) {
+                    Some("text") => r.text.push_str(p.get("text").and_then(Value::as_str).unwrap_or_default()),
+                    Some("tool_use") => r.calls.push(AiCall {
+                        id: str_of(p, "id"),
+                        name: str_of(p, "name"),
+                        args: p.get("input").cloned().unwrap_or_else(|| json!({})),
+                        signature: String::new(),
+                    }),
+                    _ => {}
+                }
+            }
+        }
+        AiProvider::Gemini => {
+            if v.pointer("/candidates/0/finishReason").and_then(Value::as_str) == Some("MALFORMED_FUNCTION_CALL") {
+                return Err("O modelo pediu uma ação mal formada; tente de novo ou reformule o pedido.".into());
+            }
+            for (i, p) in v.pointer("/candidates/0/content/parts").and_then(Value::as_array).into_iter().flatten().enumerate() {
+                if p.get("thought").and_then(Value::as_bool) == Some(true) {
+                    continue;
+                }
+                if let Some(f) = p.get("functionCall") {
+                    let id = Some(str_of(f, "id")).filter(|s| !s.is_empty()).unwrap_or_else(|| format!("gemini_{i}"));
+                    r.calls.push(AiCall {
+                        id,
+                        name: str_of(f, "name"),
+                        args: f.get("args").cloned().unwrap_or_else(|| json!({})),
+                        signature: str_of(p, "thoughtSignature"),
+                    });
+                } else if let Some(t) = p.get("text").and_then(Value::as_str) {
+                    r.text.push_str(t);
+                }
+            }
+        }
     }
+    r.text = r.text.trim().to_string();
+    r.calls.retain(|c| !c.name.is_empty());
+    if r.text.is_empty() && r.calls.is_empty() {
+        return Err(NO_TEXT.into());
+    }
+    Ok(r)
 }
 
 fn capital(s: &str) -> String {
@@ -135,15 +327,23 @@ pub fn complete(ask: &AiAsk, key: &str) -> Result<String, String> {
     answer(ask.settings.provider, &resp)
 }
 
+/// Ask `ask` (tools and all) with `key`, waiting for the model's turn (on a thread of the
+/// caller's).
+pub fn converse(ask: &AiAsk, key: &str) -> Result<AiReply, String> {
+    let req = request(ask, key)?;
+    let resp = send(&req).map_err(|e| format!("Não foi possível contactar o serviço de IA: {e}"))?;
+    reply(ask.settings.provider, &resp)
+}
+
 #[cfg(test)]
 mod tests {
-    use mailcraft_model::ai::{AiSettings, AiTurn};
+    use mailcraft_model::ai::{AiResult, AiSettings};
 
     use super::*;
 
     fn ask(provider: AiProvider) -> AiAsk {
         let mut a = AiAsk::new(AiSettings { provider, ..Default::default() }, "És um assistente.", "Olá");
-        a.turns.push(AiTurn { role: AiRole::Assistant, text: "Olá!".into() });
+        a.turns.push(AiTurn::assistant("Olá!"));
         a.turns.push(AiTurn::user("Escreve um e-mail"));
         a
     }
@@ -229,5 +429,114 @@ mod tests {
         assert!(answer(AiProvider::Anthropic, &r).unwrap_err().contains("429"));
         assert!(answer(AiProvider::Gemini, &ok(json!({"candidates": []}))).is_err());
         assert!(answer(AiProvider::OpenAi, &ok(json!({"choices": [{"message": {"content": "  "}}]}))).is_err());
+    }
+
+    /// A conversation with a tool: asked, the model calls it, it gives back.
+    fn with_tools(provider: AiProvider) -> AiAsk {
+        let mut a = AiAsk::new(AiSettings { provider, ..Default::default() }, "Assistente.", "Procura a fatura");
+        a.tools = vec![
+            AiTool {
+                name: "search_mail".into(),
+                description: "Pesquisa".into(),
+                parameters: json!({"type": "object", "properties": {"query": {"type": "string", "default": "x"}}, "required": ["query"], "additionalProperties": false}),
+            },
+            AiTool { name: "list_accounts".into(), description: "Contas".into(), parameters: json!({"type": "object", "properties": {}}) },
+        ];
+        let mut t = AiTurn::assistant("Vou procurar.");
+        t.calls.push(AiCall { id: "c1".into(), name: "search_mail".into(), args: json!({"query": "fatura"}), signature: "sig".into() });
+        a.turns.push(t);
+        a.turns.push(AiTurn::results(vec![AiResult { id: "c1".into(), name: "search_mail".into(), content: r#"{"total":2}"#.into(), error: false }]));
+        a
+    }
+
+    #[test]
+    fn deepseek_is_openai_at_its_own_address() {
+        let a = AiAsk::new(AiSettings { provider: AiProvider::DeepSeek, ..Default::default() }, "", "Olá");
+        let r = request(&a, "sk-ds").unwrap();
+        assert_eq!(r.url, "https://api.deepseek.com/chat/completions");
+        assert_eq!(header(&r, "Authorization"), Some("Bearer sk-ds"));
+        assert_eq!(body(&r)["model"], "deepseek-chat");
+        assert_eq!(AiProvider::DeepSeek.key_page(), "https://platform.deepseek.com/api_keys");
+        let r = request(&with_tools(AiProvider::DeepSeek), "k").unwrap();
+        let b = body(&r);
+        assert_eq!(b["tools"][0]["function"]["name"], "search_mail");
+        assert_eq!(b["messages"][2]["tool_calls"][0]["function"]["arguments"], r#"{"query":"fatura"}"#);
+        assert_eq!(b["messages"][3], json!({"role": "tool", "tool_call_id": "c1", "content": r#"{"total":2}"#}));
+        let got = reply(
+            AiProvider::DeepSeek,
+            &ok(json!({"choices": [{"message": {"content": "", "tool_calls": [{"id": "call_9", "type": "function", "function": {"name": "read_message", "arguments": "{\"key\":\"a|INBOX|1\"}"}}]}}]})),
+        )
+        .unwrap();
+        assert_eq!(
+            got.calls,
+            vec![AiCall { id: "call_9".into(), name: "read_message".into(), args: json!({"key": "a|INBOX|1"}), signature: String::new() }]
+        );
+        assert!(got.text.is_empty());
+    }
+
+    #[test]
+    fn openai_tools_are_given_and_called() {
+        let b = body(&request(&with_tools(AiProvider::OpenAi), "k").unwrap());
+        assert_eq!(
+            b["tools"][1],
+            json!({"type": "function", "function": {"name": "list_accounts", "description": "Contas", "parameters": {"type": "object", "properties": {}}}})
+        );
+        assert_eq!(b["messages"][2]["role"], "assistant");
+        assert_eq!(b["messages"][2]["content"], "Vou procurar.");
+        assert_eq!(b["messages"].as_array().unwrap().len(), 4);
+        let got = reply(
+            AiProvider::OpenAi,
+            &ok(json!({"choices": [{"message": {"content": null, "tool_calls": [
+                {"id": "a", "type": "function", "function": {"name": "list_accounts", "arguments": ""}},
+                {"id": "b", "type": "function", "function": {"name": "search_mail", "arguments": "not json"}}
+            ]}}]})),
+        )
+        .unwrap();
+        assert_eq!(got.calls[0].args, json!({}));
+        assert_eq!(got.calls[1].args, json!("not json"));
+    }
+
+    #[test]
+    fn anthropic_tools_are_given_and_called() {
+        let b = body(&request(&with_tools(AiProvider::Anthropic), "k").unwrap());
+        assert_eq!(b["tools"][0]["input_schema"]["required"], json!(["query"]));
+        let m = b["messages"].as_array().unwrap();
+        assert_eq!(m.len(), 3);
+        assert_eq!(m[1]["content"][0], json!({"type": "text", "text": "Vou procurar."}));
+        assert_eq!(m[1]["content"][1], json!({"type": "tool_use", "id": "c1", "name": "search_mail", "input": {"query": "fatura"}}));
+        assert_eq!(m[2]["role"], "user");
+        assert_eq!(m[2]["content"][0], json!({"type": "tool_result", "tool_use_id": "c1", "content": r#"{"total":2}"#, "is_error": false}));
+        let got = reply(
+            AiProvider::Anthropic,
+            &ok(json!({"content": [{"type": "text", "text": "A mover."}, {"type": "tool_use", "id": "toolu_1", "name": "move_messages", "input": {"keys": ["x"], "folder": "Arquivo"}}], "stop_reason": "tool_use"})),
+        )
+        .unwrap();
+        assert_eq!(got.text, "A mover.");
+        assert_eq!(got.calls[0].id, "toolu_1");
+        assert_eq!(got.calls[0].args["folder"], "Arquivo");
+    }
+
+    #[test]
+    fn gemini_tools_are_given_and_called() {
+        let b = body(&request(&with_tools(AiProvider::Gemini), "k").unwrap());
+        let decl = &b["tools"][0]["functionDeclarations"];
+        assert_eq!(decl[0]["parameters"], json!({"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}));
+        assert!(decl[1].get("parameters").is_none(), "{decl}");
+        let c = b["contents"].as_array().unwrap();
+        assert_eq!(c[1]["role"], "model");
+        assert_eq!(c[1]["parts"][1], json!({"functionCall": {"name": "search_mail", "args": {"query": "fatura"}}, "thoughtSignature": "sig"}));
+        assert_eq!(c[2]["parts"][0], json!({"functionResponse": {"name": "search_mail", "response": {"result": {"total": 2}}}}));
+        let got = reply(
+            AiProvider::Gemini,
+            &ok(json!({"candidates": [{"content": {"role": "model", "parts": [
+                {"functionCall": {"name": "list_events", "args": {"from": "2026-12-05"}}, "thoughtSignature": "s2"},
+                {"functionCall": {"name": "list_accounts", "args": {}}}
+            ]}}]})),
+        )
+        .unwrap();
+        assert_eq!(got.calls.len(), 2);
+        assert_eq!(got.calls[0].signature, "s2");
+        assert_ne!(got.calls[0].id, got.calls[1].id);
+        assert!(reply(AiProvider::Gemini, &ok(json!({"candidates": [{"finishReason": "MALFORMED_FUNCTION_CALL"}]}))).is_err());
     }
 }

@@ -107,8 +107,11 @@ pub(super) fn card_ai(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Actio
                 None => {}
             }
         });
-        setting(ui, t, false, "Ferramentas", Some("Também com Ctrl+Shift+I (perguntar) e o botão IA ao escrever"), |ui| {
+        setting(ui, t, false, "Ferramentas", Some("Também com Ctrl+Shift+I (assistente), o botão ✨ IA e o botão IA ao escrever"), |ui| {
             ui.horizontal(|ui| {
+                if ia::button(ui, t, "Assistente…", false, true).clicked() {
+                    ia::open(ui.ctx(), ia::Window::Assistant);
+                }
                 if ia::button(ui, t, "Perguntar à IA…", false, true).clicked() {
                     ia::open(ui.ctx(), ia::Window::Ask);
                 }

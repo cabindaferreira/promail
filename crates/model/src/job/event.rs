@@ -44,6 +44,12 @@ pub enum Event {
         id: u64,
         answer: Result<String, String>,
     },
+    /// Promail: the model's turn for [`crate::job::Job::AiChat`] `id` (its words and the tools it
+    /// calls), or why there is none.
+    AiReply {
+        id: u64,
+        reply: Result<crate::ai::AiReply, String>,
+    },
     /// A message went out, but no copy of it could be kept in Sent Items: why (said as a
     /// notice). An event of its own, so what waits for the copy knows it won't come.
     SentCopyNotKept {

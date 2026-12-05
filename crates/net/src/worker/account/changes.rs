@@ -198,6 +198,7 @@ impl Worker {
             | Job::CheckUpdates
             | Job::Ai { .. }
             | Job::AiKey { .. }
+            | Job::AiChat { .. }
             | Job::StopSearch => {}
             Job::Start { .. }
             | Job::SmtpPassword { .. }

@@ -1,5 +1,6 @@
 //! Promail's built-in AI in the window: its settings (File › Options › AI agents, the card
-//! "Inteligência artificial"), the IA button of a message being written, "Perguntar à IA" (a
+//! "Inteligência artificial"), the IA button of a message being written, the "Assistente Promail"
+//! (a chat in which the model acts on the mail, [`assistant`]), "Perguntar à IA" (a
 //! question about the mail, answered from what a search of every mailbox finds) and "Envio em
 //! massa" (one message for each person of a list, filled in, personalised by the AI if asked).
 //!
@@ -26,6 +27,7 @@ use crate::Action;
 use crate::theme::Tokens;
 
 mod ask;
+mod assistant;
 mod compose;
 mod merge;
 
@@ -34,7 +36,9 @@ pub(crate) use compose::{ComposeAi, compose_button, compose_menu, compose_strip}
 /// The windows of their own the AI has in the main window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Window {
-    /// Perguntar à IA (Ctrl+Shift+I).
+    /// Assistente Promail (Ctrl+Shift+I, the toolbar's ✨ IA).
+    Assistant,
+    /// Perguntar à IA.
     Ask,
     /// Envio em massa.
     Merge,
@@ -45,6 +49,7 @@ pub fn open(ctx: &egui::Context, w: Window) {
     let b = bus(ctx);
     let mut b = lock(&b);
     match w {
+        Window::Assistant => b.assistant.open = true,
         Window::Ask => b.ask.open = true,
         Window::Merge => b.merge.open = true,
     }
@@ -73,6 +78,7 @@ pub(crate) struct Bus {
     /// Questions gone, by the session's number: whose message they're for.
     compose_ids: HashMap<u64, u64>,
     ask: ask::AskState,
+    assistant: assistant::AssistState,
     merge: merge::MergeState,
 }
 
@@ -92,11 +98,11 @@ pub(crate) fn lock(b: &Arc<Mutex<Bus>>) -> MutexGuard<'_, Bus> {
 pub(crate) const WRITER: &str = "És um assistente de escrita de e-mails integrado no Promail. Escreve em português de Portugal, salvo se o texto ou o pedido estiver noutra língua. Tom profissional e cordial. Devolve APENAS o texto pedido: sem comentários, sem explicações, sem linha de assunto, sem formatação markdown (nada de **, # ou listas com *), e sem assinatura no fim (o Promail acrescenta-a).";
 
 /// Every frame of the main window: what the window's parts asked taken to the session, the
-/// answers come back handed to them, and the AI's windows drawn. Ctrl+Shift+I opens Perguntar à
-/// IA.
+/// answers come back handed to them, and the AI's windows drawn. Ctrl+Shift+I opens the
+/// Assistente Promail.
 pub(crate) fn frame(s: &mut Session, t: &Tokens, ctx: &egui::Context, acts: &mut Vec<Action>) {
     if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, egui::Key::I)) && s.prefs.ai.enabled {
-        open(ctx, Window::Ask);
+        open(ctx, Window::Assistant);
     }
     let b = bus(ctx);
     let mut b = lock(&b);
@@ -139,14 +145,16 @@ pub(crate) fn frame(s: &mut Session, t: &Tokens, ctx: &egui::Context, acts: &mut
     // The strips of messages no longer being written go.
     let open: Vec<u64> = s.compose.iter().chain(s.composes.iter()).map(|c| c.id).collect();
     b.composes.retain(|id, _| open.contains(id));
-    let Bus { ask, merge, .. } = &mut *b;
+    let Bus { ask, merge, assistant, .. } = &mut *b;
     if !s.prefs.ai.enabled {
         ask.open = false;
         merge.open = false;
+        assistant.open = false;
     }
+    assistant::window(s, t, ctx, assistant, acts);
     ask::window(s, t, ctx, ask, acts);
     merge::window(s, t, ctx, merge);
-    waiting |= ask.busy() || merge.busy();
+    waiting |= ask.busy() || merge.busy() || assistant.busy();
     if waiting {
         ctx.request_repaint_after(std::time::Duration::from_millis(200));
     }

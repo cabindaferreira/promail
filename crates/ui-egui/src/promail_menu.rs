@@ -25,7 +25,13 @@ fn open_ai_settings(ctx: &egui::Context, acts: &mut Vec<Action>) {
 }
 
 /// An icon button drawn on the top bar or the toolbar, `ink` its icon's colour.
-fn icon_button(ui: &mut Ui, tip: &str, ink: egui::Color32, wash: egui::Color32, paint: impl FnOnce(&egui::Painter, egui::Rect, egui::Color32)) -> egui::Response {
+fn icon_button(
+    ui: &mut Ui,
+    tip: &str,
+    ink: egui::Color32,
+    wash: egui::Color32,
+    paint: impl FnOnce(&egui::Painter, egui::Rect, egui::Color32),
+) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(32.0, 30.0), Sense::click());
     crate::widgets::named(ui, &resp, tip, true, None);
     if resp.hovered() || resp.has_focus() {
@@ -102,7 +108,15 @@ pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
 /// the AI is off).
 fn ai_items(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
     let on = s.prefs.ai.enabled;
-    if ui.button("Perguntar à IA (Ctrl+Shift+I)").clicked() {
+    if ui.button("Assistente (Ctrl+Shift+I)").clicked() {
+        if on {
+            crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Assistant);
+        } else {
+            open_ai_settings(ui.ctx(), acts);
+        }
+        ui.close();
+    }
+    if ui.button("Perguntar à IA").clicked() {
         if on {
             crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Ask);
         } else {
@@ -142,7 +156,7 @@ pub fn ai_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     icons::paint(ui.painter(), star, Icon::Star, t.accent);
     ui.painter().galley(egui::pos2(r.left() + 26.0, r.center().y - galley.size().y / 2.0), galley, t.text);
     icons::paint(ui.painter(), egui::Rect::from_center_size(egui::pos2(r.right() - 9.0, r.center().y), vec2(8.0, 8.0)), Icon::ChevronDown, t.dim);
-    let resp = resp.on_hover_text("Inteligência artificial: perguntar às suas mensagens, envio em massa, definições");
+    let resp = resp.on_hover_text("Inteligência artificial: o assistente, perguntar às suas mensagens, envio em massa, definições");
     egui::Popup::menu(&resp).show(|ui| {
         ui.set_min_width(220.0);
         ai_items(ui, s, acts);
