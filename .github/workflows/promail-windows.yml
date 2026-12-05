@@ -64,6 +64,9 @@ jobs:
       - name: Build and package
         shell: pwsh
         env:
+          # A published version updates itself from this repository's releases (File › About,
+          # and the bar that says an update is ready); a build for testing doesn't.
+          MAILCRAFT_UPDATE_CHANNEL: ${{ inputs.versao != '' && 'stable' || '' }}
           WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
@@ -79,6 +82,9 @@ jobs:
           $msi = Get-ChildItem dist/release/*.msi | Select-Object -First 1
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item $msi.FullName out/Promail.msi
+          # The name the program's own updater looks for (promail-1.2.0-windows-x64.msi).
+          $num = (Get-Content promail/VERSAO -Raw).Trim()
+          Copy-Item $msi.FullName "out/promail-$num-windows-x64.msi"
       - name: Check the installation scripts
         shell: pwsh
         run: |
@@ -123,6 +129,7 @@ jobs:
           name: Promail-windows-x64
           path: |
             out/Promail.msi
+            out/promail-*-windows-x64.msi
             out/Promail-instalacao.zip
             out/Promail-Procenter.zip
             out/*.exe
@@ -138,6 +145,6 @@ jobs:
         run: |
           pre=--prerelease; latest=--latest=false
           if [ "$PUBLICAR" = "true" ]; then pre=; latest=--latest; fi
-          gh release create "$VERSAO" out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi out/diagnostico-promail.ps1 \
+          gh release create "$VERSAO" out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi out/promail-*-windows-x64.msi out/diagnostico-promail.ps1 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Promail $VERSAO" $pre $latest \
             --notes-file promail/NOTAS-VERSAO.md
