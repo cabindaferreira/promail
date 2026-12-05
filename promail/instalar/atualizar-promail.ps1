@@ -65,7 +65,7 @@ try {
         # de um utilizador: copiado primeiro para esta pasta só do SYSTEM e só usado se o SHA-256
         # for o que o GitHub dá; senão descarrega-se aqui.
         $got = ''
-        foreach ($c in @(Get-ChildItem -Path (Join-Path $env:SystemDrive 'Users\*\AppData\Roaming\Promail\updates') -Filter $Asset -File -ErrorAction SilentlyContinue)) {
+        foreach ($c in @(Get-ChildItem -Path (Join-Path $env:SystemDrive 'Users\*\AppData\Roaming\Promail\updates') -Filter $Asset -File -Force -ErrorAction SilentlyContinue)) {
             try {
                 Copy-Item -LiteralPath $c.FullName -Destination $zip -Force
                 $got = (Get-FileHash -Algorithm SHA256 $zip).Hash
