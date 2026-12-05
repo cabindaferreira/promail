@@ -43,8 +43,11 @@ jobs:
           PACOTE: ${{ inputs.pacote }}
         run: |
           $pw = 'Pm!' + [guid]::NewGuid().ToString('N').Substring(0, 12) + 'aA1'
-          net user promailteste $pw /add | Out-Null
-          $cred = New-Object System.Management.Automation.PSCredential('promailteste', (ConvertTo-SecureString $pw -AsPlainText -Force))
+          $sec = ConvertTo-SecureString $pw -AsPlainText -Force
+          New-LocalUser -Name promailteste -Password $sec -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group (Get-LocalGroup -SID 'S-1-5-32-545').Name -Member promailteste
+          Get-LocalUser promailteste | Format-Table Name, Enabled
+          $cred = New-Object System.Management.Automation.PSCredential("$env:COMPUTERNAME\promailteste", $sec)
           # The profile exists once the user has run something.
           Start-Process cmd.exe -ArgumentList '/c', 'exit' -Credential $cred -LoadUserProfile -Wait -WorkingDirectory C:\
           $upd = 'C:\Users\promailteste\AppData\Roaming\Promail\updates'
