@@ -44,10 +44,7 @@ fn icon_button(
 pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let ink = t.on_bar;
     let r = icon_button(ui, "Menu", ink, crate::widgets::bar_wash(t), |p, r, ink| {
-        for dy in [-5.0, 0.0, 5.0] {
-            let y = r.center().y + dy;
-            p.line_segment([egui::pos2(r.center().x - 7.0, y), egui::pos2(r.center().x + 7.0, y)], egui::Stroke::new(1.6, ink));
-        }
+        crate::icons::paint(p, crate::icons::centered(r, 18.0), crate::Icon::Menu, ink);
     });
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(240.0);
@@ -108,15 +105,7 @@ pub fn assistant_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Act
     let on = s.prefs.ai.enabled && s.prefs.ai_key;
     let tip = if on { "Assistente Promail (Ctrl+Shift+I)" } else { "Assistente Promail: configurar a IA" };
     let r = icon_button(ui, tip, t.on_bar, crate::widgets::bar_wash(t), |p, r, ink| {
-        // Two four-pointed sparkles, a big one and a small one.
-        // A star isn't convex: two thin diamonds, upright and across.
-        let star = |c: egui::Pos2, big: f32, thin: f32| {
-            for (a, b) in [(vec2(0.0, big), vec2(thin, 0.0)), (vec2(big, 0.0), vec2(0.0, thin))] {
-                p.add(egui::Shape::convex_polygon(vec![c - a, c + b, c + a, c - b], ink, egui::Stroke::NONE));
-            }
-        };
-        star(r.center() + vec2(-2.0, 1.5), 8.0, 1.8);
-        star(r.center() + vec2(6.5, -6.0), 3.6, 0.9);
+        crate::icons::paint(p, crate::icons::centered(r, 18.0), crate::Icon::Sparkles, ink);
     });
     if r.clicked() {
         if on {

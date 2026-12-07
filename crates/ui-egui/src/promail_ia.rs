@@ -197,7 +197,7 @@ fn launcher(ctx: &egui::Context, t: &Tokens, open: bool, busy: bool) -> bool {
                 // A spark at its corner: the AI.
                 let spark = r.right_top() + egui::vec2(-12.0, 12.0);
                 p.circle_filled(spark, 9.0, t.surface);
-                crate::icons::paint(p, egui::Rect::from_center_size(spark, egui::vec2(12.0, 12.0)), crate::icons::Icon::Star, t.accent);
+                crate::icons::paint(p, egui::Rect::from_center_size(spark, egui::vec2(12.0, 12.0)), crate::icons::Icon::Sparkles, t.accent);
             }
             if busy {
                 p.circle_stroke(r.center(), size / 2.0 + 3.0, egui::Stroke::new(2.0, t.accent_soft));

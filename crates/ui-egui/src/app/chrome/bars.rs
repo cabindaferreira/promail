@@ -11,12 +11,12 @@ const BAR_END: f32 = 3.0 * 34.0 + 8.0;
 /// it has a row of its own.
 const MIN_SEARCH_BOX: f32 = 216.0;
 const MAX_SEARCH_BOX: f32 = 656.0;
-/// Promail's search box at its widest: shorter than the classic bar's, room left for the
-/// controls after it.
-const MODERN_SEARCH_BOX: f32 = 460.0;
+/// Promail's search box at its widest: it takes the room between the list's edge and the
+/// controls after it, up to this.
+const MODERN_SEARCH_BOX: f32 = 900.0;
 /// The room Promail's controls at the bar's end take (the theme, the density, help, Send /
 /// Receive, the Assistant and the account, with the gaps between their groups).
-const MODERN_END: f32 = 3.0 * 34.0 + 34.0 + 34.0 + 38.0 + 3.0 * 12.0;
+const MODERN_END: f32 = 3.0 * 34.0 + 34.0 + 34.0 + 38.0 + 3.0 * 12.0 + 3.0 * 34.0;
 
 impl MailApp {
     /// The top bar: the ribbon's tabs, the search box, and at its end Send / Receive, Undo and
@@ -47,7 +47,8 @@ impl MailApp {
         let mut boxed = 0.0;
         let mut controls = Vec::new();
         ui.allocate_ui_with_layout(row, bidi::row_from_start(Align::Center), |ui| {
-            if own {
+            // Promail: ☰ in the corner, the logo after it; the classic bar keeps the logo first.
+            if own && self.session.prefs.classic_layout {
                 let t = self.ui.tokens;
                 super::caption::mark(ui, &t);
             }
@@ -58,6 +59,12 @@ impl MailApp {
             if !self.session.prefs.classic_layout {
                 let t = self.ui.tokens;
                 crate::promail_menu::hamburger(ui, &self.session, &t, acts);
+                controls.push(ui.min_rect());
+                if own {
+                    super::caption::mark(ui, &t);
+                }
+                ui.add_space(6.0);
+                crate::promail_topbar::new_button(ui, &self.session, &t, acts);
                 controls.push(ui.min_rect());
                 ui.spacing_mut().item_spacing.x = 2.0;
                 let used = ui.min_rect().right() - full.left();
@@ -184,6 +191,8 @@ impl MailApp {
             } else {
                 // Promail: the Assistant where the settings were (they're behind ☰).
                 crate::promail_menu::assistant_button(ui, &self.session, &t, acts);
+            crate::promail_topbar::notifications_button(ui, &self.session, &t, acts);
+            crate::promail_topbar::agenda_button(ui, &self.session, &t, acts);
             }
             // Quick access, as Outlook's title bar: Send / Receive all folders, and Undo the
             // last move, delete, flag or category (Ctrl+Z).
@@ -219,6 +228,8 @@ impl MailApp {
             crate::promail_topbar::account_button(ui, &self.session, &t, acts);
             ui.add_space(6.0);
             crate::promail_menu::assistant_button(ui, &self.session, &t, acts);
+            crate::promail_topbar::notifications_button(ui, &self.session, &t, acts);
+            crate::promail_topbar::agenda_button(ui, &self.session, &t, acts);
             if can_sync && widgets::bar_icon_button(ui, Icon::Sync, "Send / Receive all folders (F9)", &t).clicked() {
                 acts.push(Action::Run("mail.sync", json!({})));
             }
@@ -233,6 +244,7 @@ impl MailApp {
                 acts.push(Action::Run("edit.undo", json!({})));
             }
             bar_divider(ui, &t);
+            crate::promail_topbar::quick_settings_button(ui, &self.session, &t, acts);
             crate::promail_topbar::help_button(ui, &t, acts);
             crate::promail_topbar::density_button(ui, &self.session, &t, acts);
             crate::promail_topbar::theme_button(ui, chosen, &t, acts);

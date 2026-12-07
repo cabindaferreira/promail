@@ -8,6 +8,7 @@ pub(crate) mod drop_down;
 pub mod faces;
 pub(crate) mod fields;
 pub mod icons;
+mod icons_lucide;
 pub mod mail_fonts;
 pub mod motion;
 pub(crate) mod people_box;

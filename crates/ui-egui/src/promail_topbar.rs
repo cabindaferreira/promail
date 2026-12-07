@@ -59,15 +59,7 @@ pub fn theme_button(ui: &mut Ui, chosen: Option<bool>, t: &Tokens, acts: &mut Ve
 /// How tightly the message list and the folders sit.
 pub fn density_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let r = round_button(ui, "Densidade: lista compacta ou confortável", t, |p, r, ink| {
-        // Three rounded rows, the middle one shorter: a list.
-        let c = r.center();
-        let w = 1.8;
-        for (dy, half) in [(-4.5, 6.5), (0.0, 4.5), (4.5, 6.5)] {
-            let y = c.y + dy;
-            p.line_segment([pos2(c.x - 6.5, y), pos2(c.x - 6.5 + 2.0 * half, y)], Stroke::new(w, ink));
-            p.circle_filled(pos2(c.x - 6.5, y), w / 2.0, ink);
-            p.circle_filled(pos2(c.x - 6.5 + 2.0 * half, y), w / 2.0, ink);
-        }
+        crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Density, ink);
     });
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(230.0);
@@ -97,8 +89,7 @@ fn shortcuts_id() -> egui::Id {
 /// "?": the keyboard shortcuts, the guide, what's new, telling of a problem.
 pub fn help_button(ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
     let r = round_button(ui, "Ajuda e atalhos de teclado", t, |p, r, ink| {
-        p.circle_stroke(r.center(), 7.5, Stroke::new(1.7, ink));
-        p.text(r.center() + vec2(0.0, 0.5), Align2::CENTER_CENTER, "?", FontId::proportional(12.5), ink);
+        crate::icons::paint(p, crate::icons::centered(r, 18.0), crate::Icon::Help, ink);
     });
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(230.0);
@@ -316,4 +307,179 @@ mod tests {
         assert_eq!(initials("", "comercial.luanda@procenter.co.ao"), "CL");
         assert_eq!(initials("", ""), "?");
     }
+}
+
+/// A count on a button's corner (new mail, reminders due): white on the accent, or the accent on
+/// white on Promail's red bar.
+fn badge(p: &Painter, r: Rect, n: usize, t: &Tokens) {
+    if n == 0 {
+        return;
+    }
+    let text = if n > 99 { "99+".to_string() } else { n.to_string() };
+    let on_red = t.on_bar == Color32::WHITE;
+    let (fill, ink) = if on_red { (Color32::WHITE, t.accent) } else { (t.accent, Color32::WHITE) };
+    let font = FontId::proportional(9.5);
+    let w = (text.chars().count() as f32 * 5.6 + 6.0).max(14.0);
+    let at = Rect::from_center_size(pos2(r.center().x + 8.0, r.center().y - 7.0), vec2(w, 14.0));
+    p.rect_filled(at, 7.0, fill);
+    p.text(at.center() + vec2(0.0, 0.5), Align2::CENTER_CENTER, text, font, ink);
+}
+
+/// "+ Novo" after the logo: a new message from anywhere (an event in the Calendar).
+pub fn new_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
+    let calendar = matches!(s.module, mailcraft_engine::Module::Calendar);
+    let (label, tip) = if calendar { ("Novo evento", "Novo evento (Ctrl+N)") } else { ("Novo e-mail", "Novo e-mail (Ctrl+N)") };
+    let on_red = t.on_bar == Color32::WHITE;
+    let (fill, ink) = if on_red { (Color32::WHITE, t.accent) } else { (t.accent, t.on_accent) };
+    let font = FontId::proportional(13.0);
+    let galley = ui.painter().layout_no_wrap(label.to_string(), font, ink);
+    let size = vec2(galley.size().x + 16.0 + 26.0, 28.0);
+    let (r, resp) = ui.allocate_exact_size(size, Sense::click());
+    crate::widgets::named(ui, &resp, tip, true, None);
+    let fill = if resp.hovered() { fill.gamma_multiply(0.9) } else { fill };
+    let p = ui.painter();
+    p.rect_filled(r, 14.0, fill);
+    let icon = Rect::from_center_size(pos2(r.min.x + 17.0, r.center().y), vec2(15.0, 15.0));
+    crate::icons::paint(p, icon, if calendar { crate::Icon::Calendar } else { crate::Icon::NewMail }, ink);
+    p.galley(pos2(r.min.x + 30.0, r.center().y - galley.size().y / 2.0), galley, ink);
+    if resp.hovered() {
+        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+    }
+    if resp.on_hover_text(tip).clicked() {
+        if calendar {
+            acts.push(Action::Dialog(crate::Dialog::new_event(s, None)));
+        } else {
+            acts.push(Action::Run("mail.new", json!({})));
+        }
+    }
+}
+
+/// The bell: the reminders due and the mail not read yet in the inboxes.
+pub fn notifications_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
+    let due = s.due_reminders(s.clock.now);
+    let unread = s.inbox_unread() as usize;
+    let tip = format!("Notificações: {} lembrete(s), {} por ler", due.len(), unread);
+    let r = round_button(ui, &tip, t, |p, r, ink| {
+        crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Bell, ink);
+        badge(p, r, due.len() + unread.min(99), t);
+    });
+    egui::Popup::menu(&r).show(|ui| {
+        ui.set_min_width(280.0);
+        menu_title(ui, "NOTIFICAÇÕES");
+        let inbox = s.accounts.iter().find_map(|a| a.folder(mailcraft_engine::model::FolderRole::Inbox).map(|f| (a.config.id.clone(), f.path.clone())));
+        let mail = if unread == 0 { "Nenhuma mensagem por ler".to_string() } else if unread == 1 { "1 mensagem por ler".to_string() } else { format!("{unread} mensagens por ler") };
+        if ui.add(egui::Button::new(format!("✉  {mail}")).frame(false).min_size(vec2(ui.available_width(), 24.0))).clicked() {
+            if let Some((account, folder)) = inbox {
+                acts.push(Action::Run("view.module", json!({"value": "mail"})));
+                acts.push(Action::Run("folder.open", json!({"account": account, "folder": folder})));
+            }
+            ui.close();
+        }
+        ui.separator();
+        menu_title(ui, "LEMBRETES");
+        if due.is_empty() {
+            ui.label(RichText::new("Sem lembretes de momento").weak());
+        }
+        for d in due.iter().take(8) {
+            let when = if d.all_day { "Todo o dia".to_string() } else { crate::panes::calendar::hm(d.start, s) };
+            let what = if d.summary.trim().is_empty() { "(sem título)" } else { d.summary.trim() };
+            let text = format!("{}  {when} · {what}", if d.task { "☑" } else { "⏰" });
+            if ui.add(egui::Button::new(text).frame(false).min_size(vec2(ui.available_width(), 24.0))).clicked() {
+                if let Some(dlg) = crate::Dialog::open_item(s, &d.uid, d.occurrence) {
+                    acts.push(Action::Dialog(dlg));
+                }
+                ui.close();
+            }
+        }
+    });
+}
+
+/// The calendar: what's on today, the next events first; opening the Calendar.
+pub fn agenda_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
+    let today = mailcraft_engine::model::dates::today(&s.clock);
+    let now = s.clock.now;
+    let items: Vec<mailcraft_engine::AgendaItem> = s
+        .todo_appointments(s.local_midnight(today), s.local_midnight(today + 1))
+        .into_iter()
+        .filter(|it| !it.task && !it.busy_only && it.status != "CANCELLED")
+        .collect();
+    let left = items.iter().filter(|it| it.end > now).count();
+    let tip = if left == 0 { "Agenda de hoje: nada mais hoje".to_string() } else { format!("Agenda de hoje: {left} evento(s)") };
+    let r = round_button(ui, &tip, t, |p, r, ink| {
+        crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Calendar, ink);
+        badge(p, r, left, t);
+    });
+    egui::Popup::menu(&r).show(|ui| {
+        ui.set_min_width(280.0);
+        menu_title(ui, "HOJE");
+        if items.is_empty() {
+            ui.label(RichText::new("Nada marcado para hoje").weak());
+        }
+        for it in items.iter().take(10) {
+            let when = if it.all_day { "Todo o dia".to_string() } else { crate::panes::calendar::hm(it.start, s) };
+            let what = if it.summary.trim().is_empty() { "(sem título)" } else { it.summary.trim() };
+            let past = it.end <= now;
+            let mut text = RichText::new(format!("{when}   {what}"));
+            if past {
+                text = text.weak();
+            }
+            if ui.add(egui::Button::new(text).frame(false).min_size(vec2(ui.available_width(), 24.0))).clicked() {
+                if let Some(dlg) = crate::Dialog::open_item(s, &it.uid, it.occurrence) {
+                    acts.push(Action::Dialog(dlg));
+                }
+                ui.close();
+            }
+        }
+        ui.separator();
+        if ui.button("📅  Abrir o calendário").clicked() {
+            acts.push(Action::Run("view.module", json!({"value": "calendar"})));
+            ui.close();
+        }
+        if ui.button("➕  Novo evento").clicked() {
+            acts.push(Action::Dialog(crate::Dialog::new_event(s, None)));
+            ui.close();
+        }
+    });
+}
+
+/// The gear: the settings changed most (the reading pane, the language, the signature), and
+/// all of Options.
+pub fn quick_settings_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
+    let r = round_button(ui, "Definições rápidas", t, |p, r, ink| crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Gear, ink));
+    egui::Popup::menu(&r).show(|ui| {
+        ui.set_min_width(250.0);
+        menu_title(ui, "PAINEL DE LEITURA");
+        use mailcraft_engine::ReadingPane as P;
+        for (v, code, label) in [(P::Right, "right", "À direita"), (P::Bottom, "bottom", "Em baixo"), (P::Off, "off", "Desligado")] {
+            if choice(ui, s.prefs.reading_pane == v, label) {
+                acts.push(Action::Run("view.readingPane", json!({"value": code})));
+                ui.close();
+            }
+        }
+        ui.separator();
+        menu_title(ui, "IDIOMA");
+        let locked = s.org.language.as_ref().is_some_and(|g| g.locked);
+        let current = crate::i18n::current().code();
+        ui.add_enabled_ui(!locked, |ui| {
+            for code in ["pt-pt", "en"] {
+                if let Some(l) = crate::i18n::Lang::from_code(code)
+                    && choice(ui, current == l.code(), l.name())
+                {
+                    acts.push(Action::SetLanguage(l.code().into()));
+                    ui.close();
+                }
+            }
+        });
+        ui.separator();
+        if let Some(a) = s.accounts.first()
+            && ui.button("✍  Assinatura de e-mail…").clicked()
+        {
+            acts.push(Action::EditSignature { account: a.config.id.clone(), insert: false });
+            ui.close();
+        }
+        if ui.button("⚙  Todas as opções…").clicked() {
+            acts.push(Action::Backstage(Page::Options));
+            ui.close();
+        }
+    });
 }
