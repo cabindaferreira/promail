@@ -18,7 +18,7 @@ pub fn take_ai_settings(ctx: &egui::Context) -> bool {
     ctx.data_mut(|d| d.remove_temp::<bool>(ai_settings_id())).unwrap_or(false)
 }
 
-fn open_ai_settings(ctx: &egui::Context, acts: &mut Vec<Action>) {
+pub(crate) fn open_ai_settings(ctx: &egui::Context, acts: &mut Vec<Action>) {
     ctx.data_mut(|d| d.insert_temp(ai_settings_id(), true));
     acts.push(Action::Backstage(Page::Options));
 }

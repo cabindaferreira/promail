@@ -57,12 +57,32 @@ fn the_key_goes_to_the_keychain_through_the_bus_and_the_card_shows() {
     assert!(matches!(&jobs(&mut a)[..], [Job::AiKey { key }] if key.0 == "sk-abc"));
     let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
     assert!(crate::tests::has(&texts, "Chave da API ✔"), "{texts:?}");
-    // Off: the button of a message being written isn't there, nor the windows.
+    // Off: the windows aren't there.
     a.run("ai.settings", json!({"enabled": false}));
     open(&ctx, Window::Ask);
     crate::promail_ia::frame(&mut a.session, &t, &ctx, &mut out);
     assert!(!lock(&bus(&ctx)).enabled);
     assert!(!lock(&bus(&ctx)).ask.open);
+}
+
+/// A new message always shows Escrever com IA: with the AI off its menu leads to the settings.
+#[test]
+fn a_new_message_offers_the_ai_even_when_it_is_off() {
+    let (mut a, _dir) = app("promail-ai-off-button");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    a.run("ai.settings", json!({"enabled": false}));
+    a.run("mail.new", json!({}));
+    frame(&ctx, &mut a, vec![]);
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "IA"), "{texts:?}");
+    crate::tests::click_named(&ctx, &mut a, "Escrever com IA");
+    frame(&ctx, &mut a, vec![]);
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "A IA ainda não está ligada."), "{texts:?}");
+    crate::tests::click_named(&ctx, &mut a, "Ligar a IA…");
+    frame(&ctx, &mut a, vec![]);
+    assert!(a.ui.backstage.is_some(), "Options opened");
 }
 
 #[test]

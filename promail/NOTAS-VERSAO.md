@@ -1,3 +1,8 @@
+## Novidades da 1.5.2
+
+- **"Escrever com IA" sempre visível ao escrever um e-mail** (novo, resposta ou reencaminhamento), mesmo no painel de leitura estreito, onde aparece como "✨ IA". Escreve o e-mail a partir de um pedido, sugere a resposta à mensagem respondida, melhora, torna mais formal ou mais curto, corrige e traduz.
+- Se a IA ainda não estiver ligada, o botão explica como ligar e abre logo as definições, onde se cola a chave do fornecedor (Gemini, OpenAI, Claude, DeepSeek…).
+
 ## Novidades da 1.5.1
 
 - **Corrigido: as atualizações dentro do programa eram sempre recusadas.** O Promail só instala versões com as somas de verificação assinadas, e as versões publicadas não estavam assinadas com a chave do Promail. A partir desta versão, cada atualização é assinada e verificada antes de ser instalada.

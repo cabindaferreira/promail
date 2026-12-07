@@ -174,50 +174,58 @@ fn question(c: &Compose, a: &ComposeAi, text: &str) -> Option<String> {
 
 /// The IA button of the message's ribbon: a menu of what the AI does, each opening the strip.
 /// Not there while the AI is off.
-pub(crate) fn compose_button(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<usize>) {
-    let b = bus(ui.ctx());
-    if !lock(&b).enabled {
-        return;
-    }
+pub(crate) fn compose_button(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<usize>, compact: bool, acts: &mut Vec<crate::Action>) {
+    // Always shown (also with the AI off: then it says how to turn it on), so it's found.
     // An id of its own: an id made from its place in the row was another button's (More's) when
     // the row changed, and that one's menu opened as this one's.
-    let (rect, _) = ui.allocate_exact_size(vec2(52.0, 30.0), Sense::hover());
+    // In a narrow pane only "IA" (its full name stays its accessible name and tip).
+    let label = if compact { "IA" } else { "Escrever com IA" };
+    let (rect, _) = ui.allocate_exact_size(vec2(if compact { 54.0 } else { 118.0 }, 30.0), Sense::hover());
     let resp = ui.interact(rect, ui.make_persistent_id(("promail-ai-button", c.id)), Sense::click());
-    let resp = resp.on_hover_text("Inteligência artificial: escrever, melhorar, traduzir, responder");
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), "IA"));
+    let resp = resp.on_hover_text("Inteligência artificial: escrever o e-mail, sugerir a resposta, melhorar, traduzir");
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), "Escrever com IA"));
     let inner = rect.shrink2(vec2(0.0, 1.0));
-    if resp.hovered() {
-        ui.painter().rect_filled(inner, 4.0, t.hover);
-    }
+    ui.painter().rect_filled(inner, 6.0, if resp.hovered() { t.hover } else { t.accent.gamma_multiply(0.10) });
     icons::paint(
         ui.painter(),
-        icons::centered(egui::Rect::from_min_size(inner.min + vec2(2.0, 0.0), vec2(22.0, inner.height())), 16.0),
-        Icon::Star,
+        icons::centered(egui::Rect::from_min_size(inner.min + vec2(4.0, 0.0), vec2(22.0, inner.height())), 16.0),
+        Icon::Sparkles,
         t.accent,
     );
     ui.painter().text(
-        egui::pos2(inner.min.x + 26.0, inner.center().y),
+        egui::pos2(inner.min.x + 28.0, inner.center().y),
         egui::Align2::LEFT_CENTER,
-        "IA",
+        label,
         crate::theme::semibold(crate::sizes::BODY),
         t.text,
     );
-    egui::Popup::menu(&resp).show(|ui| compose_menu(ui, t, c, sel));
+    egui::Popup::menu(&resp).show(|ui| compose_menu(ui, t, c, sel, acts));
 }
 
-/// What the AI does for a message: the IA button's menu, and (in a narrow ribbon) the IA part of
-/// More. A choice opens the strip under the ribbon.
-pub(crate) fn compose_menu(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<usize>) {
+/// The IA menu of message `c`: the request to write, the reply, and the rewrites. With the AI
+/// off, a line saying so and the way to its settings.
+fn compose_menu(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<usize>, acts: &mut Vec<crate::Action>) {
     let b = bus(ui.ctx());
     if !lock(&b).enabled {
+        ui.label(RichText::new("A IA ainda não está ligada.").strong());
+        ui.label(
+            RichText::new("Cole a chave de um fornecedor (Gemini, OpenAI, Claude, DeepSeek…)\nnas definições para escrever e responder com IA.")
+                .small()
+                .color(t.dim),
+        );
+        if ui.button("Ligar a IA…").clicked() {
+            crate::promail_menu::open_ai_settings(ui.ctx(), acts);
+            ui.close();
+        }
         return;
     }
     let mut chosen: Option<(Kind, String)> = None;
-    if ui.button(Kind::Write.title()).clicked() {
-        chosen = Some((Kind::Write, String::new()));
-    }
+    // Answering: the suggested reply first.
     if c.mode.is_some() && ui.button(Kind::Reply.title()).clicked() {
         chosen = Some((Kind::Reply, String::new()));
+    }
+    if ui.button(Kind::Write.title()).clicked() {
+        chosen = Some((Kind::Write, String::new()));
     }
     ui.separator();
     let what = if sel.is_empty() { "(todo o texto)" } else { "(a seleção)" };

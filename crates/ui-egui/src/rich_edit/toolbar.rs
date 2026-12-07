@@ -151,9 +151,8 @@ pub(crate) fn ribbon(
                     .show(|ui| template_menu(ui, c, templates, &sel, &mut ops, acts));
             }
             // Promail's AI: write, improve, translate, reply (in a narrow pane, in More).
-            if !compact {
-                crate::promail_ia::compose_button(ui, t, c, &sel);
-            }
+            // Always on the row (short in a narrow pane), so it's found.
+            ui.add_enabled_ui(!c.sending, |ui| crate::promail_ia::compose_button(ui, t, c, &sel, compact, acts));
             // The rest, used less: Check Names, the date and time, the word count; in a narrow
             // pane the formatting left out and the files too.
             let more = crate::widgets::icon_more(ui, "More actions", t);
@@ -173,9 +172,6 @@ pub(crate) fn ribbon(
                     ui.add_enabled_ui(!c.sending, |ui| {
                         ui.menu_button(tl!("My templates"), |ui| template_menu(ui, c, templates, &sel, &mut ops, acts))
                     });
-                    if crate::promail_ia::enabled(ui.ctx()) {
-                        ui.add_enabled_ui(!c.sending, |ui| ui.menu_button("IA", |ui| crate::promail_ia::compose_menu(ui, t, c, &sel)));
-                    }
                 }
                 // The names typed in To, Cc and Bcc looked up (issue #211); Ctrl+K in those boxes.
                 if ui.add_enabled(!c.sending, egui::Button::new(tl!("Check names"))).on_hover_text(tl!("Ctrl+K in To, Cc or Bcc")).clicked() {
