@@ -308,8 +308,9 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             }
         }
         Icon::Moon => {
-            pen.arc(8.0, 8.0, 6.0, PI * 0.35, PI * 1.85);
-            pen.arc(10.6, 5.6, 4.6, PI * 0.62, PI * 1.55);
+            // A crescent: the moon's edge, and the bite out of it meeting it at both tips.
+            pen.arc(8.0, 8.0, 6.0, PI * 0.0676, PI * 1.4324);
+            pen.arc(11.2, 4.8, 5.2, PI * 0.3287, PI * 1.1713);
         }
         Icon::Close => {
             pen.line(&[(3.5, 3.5), (12.5, 12.5)]);

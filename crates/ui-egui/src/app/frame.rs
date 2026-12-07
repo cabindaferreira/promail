@@ -429,8 +429,9 @@ impl MailApp {
                             }
                             ui.add_space(2.0);
                         }
-                        let tabs_h = if modern { TABS_ROW_H + 2.0 } else { 0.0 };
-                        ui.set_min_height(tabs_h + if classic { RIBBON_H_CLASSIC } else { RIBBON_H });
+                        // egui's min height counts from where the next widget goes (below the
+                        // tabs' row): the buttons' height alone.
+                        ui.set_min_height(if classic { RIBBON_H_CLASSIC } else { RIBBON_H });
                         let id = widgets::ribbon_fit_id();
                         let start = widgets::RibbonFit {
                             active: true,
