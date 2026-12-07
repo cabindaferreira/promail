@@ -29,9 +29,9 @@ use crate::{NetError, Result};
 /// alone). Two may be listed while one key takes over from another. How the key was made and how
 /// releases are signed with it: `docs/updates.md`.
 pub const KEYS: &[&str] = &[
-    // The project's key (made 2026-11-27); its secret half is the release workflow's
-    // `MAILCRAFT_UPDATE_KEY`.
-    "RWQ8EKag3Naj3gC0lqpZDefK16t00l/3VO185Ey2T3i/gvy8TRqbJnye",
+    // Promail's key (made 2026-12-07); its secret half is the release workflow's
+    // `PROMAIL_UPDATE_KEY` (promail/assinar_somas.py signs each release's checksums with it).
+    "RWRMTzGsG8aqKkEaYT7VEM8q0aK2SG9sxMV7xI09H872DQpNDYhfChG2",
 ];
 
 /// The largest signature file read (minisign's are about 300 bytes).
@@ -214,6 +214,24 @@ pub(super) mod tests {
         let legacy = verify_sums(&[KEY_C], TAG, SUMS.as_bytes(), LEGACY).unwrap_err().to_string();
         assert!(legacy.contains("aren't signed"), "{legacy}");
         assert!(verify_sums(&[KEY_A], TAG, SUMS.as_bytes(), BY_MINISIGN).is_err(), "another key's");
+    }
+
+    /// What `promail/assinar_somas.py` writes with the key in `KEYS` is taken (and only for its tag).
+    #[test]
+    fn promails_signer_is_read() {
+        const SUMS_P: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  promail-9.9.9-windows-x64.msi\n";
+        const SIG_P: &str = "untrusted comment: Promail release checksums\n\
+                             RURMTzGsG8aqKqU6j6LaC3OGJoMWN8Gv4/lJpgI5m+a3x4E2oM9C2GHbqrfsNdFIu91fXsxuxrs0+0N8uPKTsHon5LvzWglOpwU=\n\
+                             trusted comment: MailCraft promail-9.9.9\n\
+                             5zyzCQORjywo/5nk8plYgMrLmVn9T29RyU/HkppqHI7nW7hPjrnyo7sis6dkLWMlvuKYLy3md/gvZILoUS7jAQ==\n";
+        // The same, signed as the rebranded build names the release (trusted_comment: "Promail <tag>").
+        const SIG_REBRANDED: &str = "untrusted comment: Promail release checksums\n\
+                                     RURMTzGsG8aqKqU6j6LaC3OGJoMWN8Gv4/lJpgI5m+a3x4E2oM9C2GHbqrfsNdFIu91fXsxuxrs0+0N8uPKTsHon5LvzWglOpwU=\n\
+                                     trusted comment: Promail promail-9.9.9\n\
+                                     P9BwrlefE+WuKgiTuBltBBJWpu8Oqy/SGmd43ryPGn7EVk+A65CW1CMiSAR7PYF44Edo7vBezaWlCiBcwP78Cw==\n";
+        let sig = if trusted_comment("t").starts_with("Promail") { SIG_REBRANDED } else { SIG_P };
+        verify_sums(KEYS, "promail-9.9.9", SUMS_P.as_bytes(), sig).unwrap();
+        assert!(verify_sums(KEYS, "promail-9.9.8", SUMS_P.as_bytes(), sig).is_err(), "another tag");
     }
 
     /// Every key MailCraft is built with can be read: one that can't would be passed over, and

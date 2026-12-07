@@ -135,6 +135,18 @@ jobs:
             out/*.exe
             out/diagnostico-promail.ps1
           if-no-files-found: error
+      - name: Sign the checksums (in-app updates only install signed releases)
+        if: ${{ inputs.versao != '' }}
+        shell: bash
+        env:
+          PROMAIL_UPDATE_KEY: ${{ secrets.PROMAIL_UPDATE_KEY }}
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          # Without the secret the release is signed afterwards from the maintainer's machine
+          # (promail/assinar_somas.py, then upload SHA256SUMS.txt{,.minisig}); until then Promail won't install it.
+          if [ -z "$PROMAIL_UPDATE_KEY" ]; then echo "::warning::PROMAIL_UPDATE_KEY not set: sign this release by hand before marking it latest"; exit 0; fi
+          python -m pip install --quiet cryptography
+          python promail/assinar_somas.py "$VERSAO" out out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi out/promail-*-windows-x64.msi out/diagnostico-promail.ps1
       - name: Publish release
         if: ${{ inputs.versao != '' }}
         shell: bash
@@ -145,6 +157,6 @@ jobs:
         run: |
           pre=--prerelease; latest=--latest=false
           if [ "$PUBLICAR" = "true" ]; then pre=; latest=--latest; fi
-          gh release create "$VERSAO" out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi out/promail-*-windows-x64.msi out/diagnostico-promail.ps1 \
+          gh release create "$VERSAO" out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi out/promail-*-windows-x64.msi out/diagnostico-promail.ps1 $(ls out/SHA256SUMS.txt out/SHA256SUMS.txt.minisig 2>/dev/null) \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Promail $VERSAO" $pre $latest \
             --notes-file promail/NOTAS-VERSAO.md

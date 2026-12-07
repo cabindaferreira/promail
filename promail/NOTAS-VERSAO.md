@@ -1,3 +1,8 @@
+## Novidades da 1.5.1
+
+- **Corrigido: as atualizações dentro do programa eram sempre recusadas.** O Promail só instala versões com as somas de verificação assinadas, e as versões publicadas não estavam assinadas com a chave do Promail. A partir desta versão, cada atualização é assinada e verificada antes de ser instalada.
+- Quem tem a 1.5.0 ou anterior precisa de instalar esta versão **uma vez à mão** (Promail-Setup.exe ou Promail-Procenter-Setup.exe). Depois disso, as atualizações seguintes chegam sozinhas.
+
 ## Novidades da 1.5.0
 
 - **Ícones novos em todo o programa**: um conjunto moderno (Lucide), de traço arredondado e uniforme, nos botões, menus, pastas, calendário e janelas.
