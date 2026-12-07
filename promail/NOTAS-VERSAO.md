@@ -1,3 +1,14 @@
+## Novidades da 1.5.0
+
+- **Ícones novos em todo o programa**: um conjunto moderno (Lucide), de traço arredondado e uniforme, nos botões, menus, pastas, calendário e janelas.
+- **Barra de cima com mais opções**:
+  - ☰ **Menu** no canto, com o logótipo a seguir;
+  - **+ Novo e-mail** sempre à vista (no Calendário passa a **Novo evento**);
+  - 🔔 **Notificações**: lembretes e mensagens por ler, com contador;
+  - 📅 **Agenda de hoje**: os eventos do dia, com contador, e acesso rápido ao calendário;
+  - ⚙ **Definições rápidas**: painel de leitura, idioma, assinatura e todas as opções.
+- A **pesquisa** ocupa o espaço livre da barra e cresce com a janela.
+
 ## Novidades da 1.4.1
 
 - Corrigido: a faixa dos botões tinha uma linha vazia por baixo; agora tem só a altura dos botões.
