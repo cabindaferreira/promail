@@ -141,20 +141,32 @@ impl Pen<'_> {
         let x = if self.flip { 16.0 - x } else { x };
         pos2(self.r.min.x + x / 16.0 * self.r.width(), self.r.min.y + y / 16.0 * self.r.height())
     }
+    /// Promail's friendlier look: every end and every corner of a line rounded (egui's lines
+    /// end square and meet in a point), a dot as wide as the line on each.
+    fn round(&self, v: &[Pos2]) {
+        for &q in v {
+            self.p.circle_filled(q, self.s.width / 2.0, self.s.color);
+        }
+    }
     fn line(&self, pts: &[(f32, f32)]) {
         let v: Vec<Pos2> = pts.iter().map(|&(x, y)| self.pt(x, y)).collect();
+        self.round(&v);
         self.p.add(egui::Shape::line(v, self.s));
     }
     fn closed(&self, pts: &[(f32, f32)]) {
         let v: Vec<Pos2> = pts.iter().map(|&(x, y)| self.pt(x, y)).collect();
+        self.round(&v);
         self.p.add(egui::Shape::closed_line(v, self.s));
     }
     fn filled(&self, pts: &[(f32, f32)], c: Color32) {
         let v: Vec<Pos2> = pts.iter().map(|&(x, y)| self.pt(x, y)).collect();
         self.p.add(egui::Shape::convex_polygon(v, c, Stroke::NONE));
     }
+    /// A box with soft corners.
     fn rect(&self, x0: f32, y0: f32, x1: f32, y1: f32) {
-        self.closed(&[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]);
+        let r = Rect::from_two_pos(self.pt(x0, y0), self.pt(x1, y1));
+        let corner = (2.2 / 16.0 * self.r.width()).min(r.width().min(r.height()) / 2.0);
+        self.p.rect_stroke(r, corner, self.s, egui::StrokeKind::Middle);
     }
     fn circle(&self, x: f32, y: f32, rad: f32) {
         self.p.circle_stroke(self.pt(x, y), rad / 16.0 * self.r.width(), self.s);
@@ -184,7 +196,8 @@ fn along_the_text(icon: Icon) -> bool {
 
 /// Paint `icon` into `rect` (square works best) in `color`.
 pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
-    let w = (rect.width() / 16.0 * 1.35).clamp(1.0, 2.6);
+    // A little heavier than a hairline (Promail: friendlier, rounder icons), still crisp small.
+    let w = (rect.width() / 16.0 * 1.7).clamp(1.25, 3.0);
     let flip = along_the_text(icon) && crate::i18n::current().rtl();
     let pen = Pen { p, r: rect, s: Stroke::new(w, color), flip };
     use std::f32::consts::PI;

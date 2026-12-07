@@ -11,6 +11,12 @@ const BAR_END: f32 = 3.0 * 34.0 + 8.0;
 /// it has a row of its own.
 const MIN_SEARCH_BOX: f32 = 216.0;
 const MAX_SEARCH_BOX: f32 = 656.0;
+/// Promail's search box at its widest: shorter than the classic bar's, room left for the
+/// controls after it.
+const MODERN_SEARCH_BOX: f32 = 460.0;
+/// The room Promail's controls at the bar's end take (the theme, the density, help, Send /
+/// Receive, the Assistant and the account, with the gaps between their groups).
+const MODERN_END: f32 = 3.0 * 34.0 + 34.0 + 34.0 + 38.0 + 3.0 * 12.0;
 
 impl MailApp {
     /// The top bar: the ribbon's tabs, the search box, and at its end Send / Receive, Undo and
@@ -45,42 +51,40 @@ impl MailApp {
                 let t = self.ui.tokens;
                 super::caption::mark(ui, &t);
             }
-            // Promail's modern layout: ☰ first (Options and the rest are behind it), the search
-            // box after it, the tabs against the end, by the controls.
+            // Promail's modern layout: ☰ first, the search box starting where the message list
+            // does (under it, the list's own title), and after it the controls modern mail apps
+            // keep on the bar: the theme, the density, help, Send / Receive, the Assistant and
+            // the account. The ribbon's tabs are on the row under the bar (`frame.rs`).
             if !self.session.prefs.classic_layout {
                 let t = self.ui.tokens;
                 crate::promail_menu::hamburger(ui, &self.session, &t, acts);
-                ui.add_space(4.0);
                 controls.push(ui.min_rect());
-                ui.spacing_mut().item_spacing.x = 4.0;
-                let used = ui.min_rect().width();
+                ui.spacing_mut().item_spacing.x = 2.0;
+                let used = ui.min_rect().right() - full.left();
                 let activity = if self.activity_shown_now(ui) { 34.0 } else { 0.0 };
-                // The tabs' width, as last drawn.
-                let tabs_id = egui::Id::unique("promail-tabs-width");
-                let tabs_w = ui.ctx().data(|d| d.get_temp::<f32>(tabs_id)).unwrap_or(330.0);
-                let free = full.width() - used - tabs_w - BAR_END - activity;
-                let fits = free - 24.0 >= MIN_SEARCH_BOX;
+                let undo = if self.session.undo.is_empty() { 0.0 } else { 32.0 };
+                let end = MODERN_END + activity + undo;
+                // Where the list starts: the folder pane's edge, as last laid out.
+                let list = self
+                    .ui
+                    .panes
+                    .iter()
+                    .find(|(p, _)| *p == Pane::Folders)
+                    .map(|(_, r)| if i18n::current().rtl() { full.right() - r.left() } else { r.right() - full.left() })
+                    .unwrap_or(236.0);
+                let start = (list + 6.0).max(used + 8.0);
+                let room = full.width() - start - end - 16.0;
+                let fits = room >= MIN_SEARCH_BOX - 40.0;
                 if self.ui.bar_two_rows == fits {
                     self.ui.bar_two_rows = !fits;
                     ui.ctx().request_repaint();
                 }
                 if fits {
-                    boxed = (free - 24.0).min(MAX_SEARCH_BOX);
-                    ui.add_space(8.0);
+                    boxed = room.min(MODERN_SEARCH_BOX);
+                    ui.add_space(start - used);
                     controls.push(self.top_search(ui, boxed - 16.0, acts));
                 }
-                // The tabs pushed against the controls at the end.
-                let now = ui.min_rect().width();
-                ui.add_space((full.width() - now - tabs_w - BAR_END - activity - 8.0).max(8.0));
-                let before = ui.cursor().left();
-                let tabs = ui.horizontal(|ui| self.ribbon_tabs(ui, acts)).response.rect;
-                let drawn = tabs.right() - before;
-                if (drawn - tabs_w).abs() > 0.5 {
-                    ui.ctx().data_mut(|d| d.insert_temp(tabs_id, drawn));
-                    ui.ctx().request_repaint();
-                }
-                controls.push(tabs);
-                controls.push(self.bar_end(ui, acts));
+                controls.push(self.modern_bar_end(ui, acts));
                 return;
             }
             self.ribbon_tabs(ui, acts);
@@ -202,6 +206,41 @@ impl MailApp {
         .rect
     }
 
+    /// Promail's controls at the bar's end, from the end: the account, the Assistant, Send /
+    /// Receive (with Activity and Undo while they show), then help, the density and the theme.
+    fn modern_bar_end(&mut self, ui: &mut Ui, acts: &mut Vec<Action>) -> egui::Rect {
+        let t = self.ui.tokens;
+        let can_sync = self.session.registry().get("mail.sync").is_some_and(|c| (c.enabled)(&self.session).is_none());
+        let can_undo = !self.session.undo.is_empty();
+        let chosen = self.ui.dark;
+        ui.with_layout(bidi::row_from_end(Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            ui.add_space(4.0);
+            crate::promail_topbar::account_button(ui, &self.session, &t, acts);
+            ui.add_space(6.0);
+            crate::promail_menu::assistant_button(ui, &self.session, &t, acts);
+            if can_sync && widgets::bar_icon_button(ui, Icon::Sync, "Send / Receive all folders (F9)", &t).clicked() {
+                acts.push(Action::Run("mail.sync", json!({})));
+            }
+            if self.activity_shown_now(ui) {
+                let a = self.ui.activity.current.clone();
+                super::activity::button(ui, &t, &a, &mut self.ui.activity);
+            } else {
+                self.ui.activity.button = None;
+                self.ui.activity.appeared = None;
+            }
+            if can_undo && widgets::bar_icon_button(ui, Icon::Back, "Undo (Ctrl+Z)", &t).clicked() {
+                acts.push(Action::Run("edit.undo", json!({})));
+            }
+            bar_divider(ui, &t);
+            crate::promail_topbar::help_button(ui, &t, acts);
+            crate::promail_topbar::density_button(ui, &self.session, &t, acts);
+            crate::promail_topbar::theme_button(ui, chosen, &t, acts);
+        })
+        .response
+        .rect
+    }
+
     /// While a message sent waits in the Outbox to be undone (issue #135): how long it has, and
     /// Undo, at the bottom of the window; several at once, how many, the newest undone.
     pub(crate) fn undo_bar(&mut self, ctx: &egui::Context) {
@@ -316,4 +355,11 @@ impl MailApp {
             self.act(Action::Run("edit.undo", json!({})));
         }
     }
+}
+
+/// A short upright line between groups of the bar's buttons.
+fn bar_divider(ui: &mut Ui, t: &Tokens) {
+    let (r, _) = ui.allocate_exact_size(vec2(12.0, 18.0), Sense::hover());
+    let ink = if t.on_bar == Color32::WHITE { Color32::from_white_alpha(70) } else { t.border };
+    ui.painter().line_segment([r.center_top(), r.center_bottom()], egui::Stroke::new(1.0, ink));
 }

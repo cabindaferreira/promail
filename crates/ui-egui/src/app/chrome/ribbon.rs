@@ -20,7 +20,13 @@ impl MailApp {
     /// on the top bar beside the search box (issue #22), one row where there were two, the
     /// bar's and the tabs'.
     pub(crate) fn ribbon_tabs(&mut self, ui: &mut Ui, acts: &mut Vec<Action>) {
-        let t = self.ui.tokens;
+        // Promail's modern layout has them on the row under the bar, over the buttons: drawn
+        // there as on a plain bar (the accent for the tab shown, grey for the others).
+        let mut t = self.ui.tokens;
+        if !self.session.prefs.classic_layout {
+            t.bar = t.chrome;
+            t.on_bar = t.text;
+        }
         let s = &self.session;
         // The Search tab goes when the search does (and the box isn't being typed in, nor the
         // pointer on its way from the box to the tab's buttons).
@@ -71,7 +77,7 @@ impl MailApp {
         }
         // The Search tab's room kept while it isn't shown (in Mail, where it comes and goes): the
         // search box after the tabs moved under the pointer as it came.
-        if !searching && s.module == Module::Mail {
+        if !searching && s.module == Module::Mail && s.prefs.classic_layout {
             ui.scope_builder(egui::UiBuilder::new().invisible(), |ui| tab_button(ui, &t, tl!("Search"), Some(false)));
         }
     }
@@ -201,6 +207,8 @@ pub(crate) fn card_under_ribbon(ui: &Ui, t: &Tokens, room: egui::Rect) {
 
 /// The ribbon's height (its row of buttons), the same whichever tab is shown.
 pub(crate) const RIBBON_H: f32 = 30.0;
+/// Promail's row of tabs over the buttons (the modern layout).
+pub(crate) const TABS_ROW_H: f32 = 28.0;
 /// The classic ribbon's: its tabs, then big buttons with the groups' names under them.
 pub(crate) const RIBBON_H_CLASSIC: f32 = widgets::CLASSIC_BUTTON_H + widgets::CLASSIC_CAPTION_H;
 

@@ -2,7 +2,7 @@
 
 use crate::*;
 
-use super::ribbon::{RIBBON_H, RIBBON_H_CLASSIC, module_switch, module_switch_vertical};
+use super::ribbon::{RIBBON_H, RIBBON_H_CLASSIC, TABS_ROW_H, module_switch, module_switch_vertical};
 
 mod guard;
 mod reminding;
@@ -270,6 +270,7 @@ impl MailApp {
             // Promail's AI: its windows, and what the window's parts asked of it.
             let t = self.ui.tokens;
             crate::promail_ia::frame(&mut self.session, &t, &ctx, &mut acts);
+            crate::promail_topbar::shortcuts_window(&ctx, &t);
         }
         self.end_frame(ui, acts);
     }
@@ -402,7 +403,10 @@ impl MailApp {
             if !self.session.prefs.ribbon_hidden {
                 self.ui.ribbon_peek = false;
             }
-            if self.ribbon_shown() {
+            // Promail's modern layout: the tabs on a row of their own here, over the buttons, so
+            // the row is there with the buttons hidden too.
+            let modern = !self.session.prefs.classic_layout;
+            if self.ribbon_shown() || modern {
                 egui::Panel::top("ribbon")
                     .show_separator_line(self.session.prefs.classic_layout)
                     .frame(
@@ -415,7 +419,18 @@ impl MailApp {
                         // takes (worked out from this frame for the next).
                         // One height on every tab: switching tabs doesn't nudge the window below.
                         let classic = self.session.prefs.classic_ribbon;
-                        ui.set_min_height(if classic { RIBBON_H_CLASSIC } else { RIBBON_H });
+                        if modern {
+                            ui.allocate_ui_with_layout(vec2(ui.available_width(), TABS_ROW_H), crate::bidi::row_from_start(Align::Center), |ui| {
+                                self.ribbon_tabs(ui, acts);
+                            });
+                            if !self.ribbon_shown() {
+                                self.ui.ribbon_rect = Some(ui.min_rect());
+                                return;
+                            }
+                            ui.add_space(2.0);
+                        }
+                        let tabs_h = if modern { TABS_ROW_H + 2.0 } else { 0.0 };
+                        ui.set_min_height(tabs_h + if classic { RIBBON_H_CLASSIC } else { RIBBON_H });
                         let id = widgets::ribbon_fit_id();
                         let start = widgets::RibbonFit {
                             active: true,
