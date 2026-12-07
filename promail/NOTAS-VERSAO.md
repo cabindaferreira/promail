@@ -1,3 +1,8 @@
+## Novidades da 1.4.1
+
+- Corrigido: a faixa dos botões tinha uma linha vazia por baixo; agora tem só a altura dos botões.
+- O botão do tema mostra uma lua em crescente (parecia um «C»).
+
 ## Novidades da 1.4.0
 
 - **Barra de cima redesenhada**: a pesquisa fica mais curta e começa alinhada com a lista de mensagens. À direita, tudo à mão:
