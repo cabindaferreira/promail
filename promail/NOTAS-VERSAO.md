@@ -1,3 +1,14 @@
+## Novidades da 1.4.0
+
+- **Barra de cima redesenhada**: a pesquisa fica mais curta e começa alinhada com a lista de mensagens. À direita, tudo à mão:
+  - ☀️/🌙 **Tema claro ou escuro** num só clique (com o botão direito: igual ao sistema);
+  - **Densidade**: lista confortável ou compacta, e pastas espaçosas, médias ou compactas;
+  - ❓ **Ajuda**: atalhos de teclado, guia do Promail, novidades e comunicar um problema;
+  - 🔄 Enviar / receber, ✨ Assistente Promail;
+  - **A sua conta**: as iniciais com o estado da ligação (verde ligado, laranja a sincronizar, vermelho falta a palavra-passe, cinzento offline), as outras contas, trabalhar offline, adicionar conta e opções.
+- **Ficheiro, Início, Enviar / Receber e Ver** passam para uma linha própria, por cima dos botões.
+- **Ícones mais amigáveis**: traço mais grosso, pontas e cantos arredondados.
+
 ## Novidades da 1.3.3
 
 - **Atualizações dentro do Promail**: em Ficheiro › Acerca, "Procurar atualizações" descarrega a versão nova no próprio programa, com a barra de progresso, e "Reiniciar e atualizar" instala-a e volta a abrir o Promail. Já não abre o navegador.
