@@ -70,7 +70,8 @@ edit("packaging/windows/sign.ps1", lambda s: s.replace("'/d', 'MailCraft', '/du'
 edit("packaging/windows/package.ps1", lit(
     "Copy-Item (Join-Path $Bin 'mailcraft.exe'), (Join-Path $Bin 'mailcraft-cli.exe') $Stage\n",
     "Copy-Item (Join-Path $Bin 'mailcraft.exe'), (Join-Path $Bin 'mailcraft-cli.exe') $Stage\n"
-    "Copy-Item (Join-Path $Root 'LICENSE-MIT'), (Join-Path $Root 'LICENSE-APACHE') $Stage\n"))
+    "Copy-Item (Join-Path $Root 'LICENSE-MIT'), (Join-Path $Root 'LICENSE-APACHE') $Stage\n"
+    "Copy-Item (Join-Path $Root 'promail\\icons\\LICENSE-LUCIDE.txt') (Join-Path $Stage 'LICENSE-LUCIDE')\n"))
 edit("packaging/windows/mailcraft.wxs", lambda s: s if 'Id="PromailLicences"' in s else re.sub(
     r'(<File Id="MailcraftCliExe"[^\n]*\n\s*</Component>\n)',
     lambda m: m.group(1)
@@ -79,4 +80,7 @@ edit("packaging/windows/mailcraft.wxs", lambda s: s if 'Id="PromailLicences"' in
     + '      </Component>\n'
     + '      <Component Id="PromailLicenceApache">\n'
     + '        <File Id="LicenceApache" Source="$(var.BinDir)\\LICENSE-APACHE" Name="LICENSE-APACHE.txt" KeyPath="yes" />\n'
+    + '      </Component>\n'
+    + '      <Component Id="PromailLicenceLucide">\n'
+    + '        <File Id="LicenceLucide" Source="$(var.BinDir)\\LICENSE-LUCIDE" Name="LICENSE-LUCIDE.txt" KeyPath="yes" />\n'
     + '      </Component>\n', s, count=1))
