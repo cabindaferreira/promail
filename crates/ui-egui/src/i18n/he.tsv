@@ -2382,3 +2382,4 @@ count	occurrences	פעמים
 	Use the classic look	מעבר למראה הקלאסי
 	Also copy it to the other @{domain} accounts ({n})	להעתיק גם לשאר החשבונות של ‎@{domain}‏ ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	כל חשבון יקבל חתימה זו כפי שהיא כאן, עם ברירות המחדל; אפשר לשנות אותה אחר כך בחשבון ההוא.
+	It's kept in the Outbox, to try again, edit or delete.	נשמרה בתיבת הדואר היוצא: לנסות שוב, לערוך או למחוק.

@@ -2391,3 +2391,4 @@ count	occurrences	مرات
 	Use the classic look	التبديل إلى المظهر الكلاسيكي
 	Also copy it to the other @{domain} accounts ({n})	نسخه أيضًا إلى حسابات @{domain} الأخرى ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	يحصل كل حساب على هذا التوقيع كما هو هنا مع إعداداته الافتراضية، ويمكن تغييره لاحقًا في ذلك الحساب.
+	It's kept in the Outbox, to try again, edit or delete.	محفوظة في صندوق الصادر لإعادة المحاولة أو التعديل أو الحذف.

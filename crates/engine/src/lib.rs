@@ -23,6 +23,8 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 pub use mailcraft_mime as mime;
+/// How a "Not sent: " notice ends when the message was kept in the Outbox to try again.
+pub const KEPT_IN_OUTBOX: &str = ". It's kept in the Outbox, to try again, edit or delete";
 pub use mailcraft_model as model;
 pub use mailcraft_pgp as pgp;
 /// The paper PDFs are laid out on ([`Session::print_paper`]).

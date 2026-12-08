@@ -98,8 +98,28 @@ impl Worker {
                     self.conn = None;
                 }
                 self.transfer_ended(going, Some(e.to_string()));
+                self.keep_refused(*id, raw, from, recipients, sent_folder.clone(), &e);
                 self.sink.emit(Event::SendFailed { account: self.id(), id: *id, error: e.to_string() });
             }
+        }
+    }
+
+    /// A message refused for good kept in the Outbox ("A enviar") with why, to be tried again,
+    /// edited or deleted there: only in a window it went back to, it was lost once that closed.
+    pub(crate) fn keep_refused(&mut self, id: u64, raw: &[u8], from: &str, recipients: &[String], sent_folder: Option<String>, e: &NetError) {
+        let item = OutboxItem {
+            id,
+            from: from.to_string(),
+            recipients: recipients.to_vec(),
+            sent_folder,
+            queued: now(),
+            attempts: 1,
+            error: Some(e.to_string()),
+            not_before: 0,
+            refused: true,
+        };
+        if let Err(se) = self.store.outbox_add(&self.acc.id, &item, raw) {
+            log::warn!("{}: message {id} was refused, and the Outbox couldn't keep it: {se}", self.acc.id);
         }
     }
 
@@ -364,6 +384,7 @@ impl Worker {
                     }
                 }
             } else {
+                self.keep_refused(id, raw, from, recipients, sent_folder, &e);
                 self.sink.emit(Event::SendFailed { account: self.id(), id, error: e.to_string() });
             }
             return;

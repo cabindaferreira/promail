@@ -197,8 +197,8 @@
 	Opened as a PDF: print it from the viewer	Aberto como PDF: imprima-o a partir do visualizador
 	Options	Opções
 	Other	Outros
-	Outbox	Caixa de saída
-	Outbox: {n}	Caixa de saída: {n}
+	Outbox	A Enviar
+	Outbox: {n}	A Enviar: {n}
 	Outgoing mail (SMTP)	E-mail de saída (SMTP)
 	Password	Palavra-passe
 	Password needed	Palavra-passe necessária
@@ -248,7 +248,7 @@
 	Save as…	Guardar como…
 	Save draft	Guardar rascunho
 	Save draft (Ctrl+S)	Guardar rascunho (Ctrl+S)
-	Saved in the Outbox: it will be sent when you're back online	Guardado na Caixa de saída: será enviado quando voltar a estar online
+	Saved in the Outbox: it will be sent when you're back online	Guardado na pasta A Enviar: será enviado quando voltar a estar online
 	Saved {n} attachments in {folder}	{n} anexos guardados em {folder}
 	Saved {path}	Guardado: {path}
 	Search folders	Pesquisar pastas
@@ -350,8 +350,8 @@
 	Usually the email address	Normalmente o endereço de e-mail
 	Video	Vídeo
 	View	Ver
-	Waiting in the Outbox. Last try: {error}	A aguardar na Caixa de saída. Última tentativa: {error}
-	Waiting in the Outbox: it will be sent when you're back online.	A aguardar na Caixa de saída: será enviado quando voltar a estar online.
+	Waiting in the Outbox. Last try: {error}	A aguardar na pasta A Enviar. Última tentativa: {error}
+	Waiting in the Outbox: it will be sent when you're back online.	A aguardar na pasta A Enviar: será enviado quando voltar a estar online.
 	Wed	qua
 	Wednesday	quarta-feira
 	Welcome to MailCraft	Bem-vindo ao MailCraft
@@ -649,7 +649,7 @@
 	(nobody)	(ninguém)
 	Send / Receive all folders	Enviar/Receber todas as pastas
 	Send all	Enviar tudo
-	Send what's waiting in the Outbox	Enviar o que está na Caixa de saída
+	Send what's waiting in the Outbox	Enviar o que está na pasta A Enviar
 	Work offline	Trabalhar offline
 	Working offline	A trabalhar offline
 	Close every connection: changes, mail you send and drafts wait on this computer	Fechar todas as ligações: alterações, e-mails enviados e rascunhos aguardam neste computador
@@ -713,8 +713,8 @@
 	Delay delivery	Atrasar entrega
 	Don't send before	Não enviar antes de
 	Have replies sent to another address	Enviar respostas para outro endereço
-	Held in the Outbox: it will be sent {when}.	Retido na Caixa de saída: será enviado em {when}.
-	Keep it in the Outbox and send it later (MailCraft has to be running then)	Mantê-la na Caixa de saída e enviá-la mais tarde (o MailCraft tem de estar aberto nessa altura)
+	Held in the Outbox: it will be sent {when}.	Retido na pasta A Enviar: será enviado em {when}.
+	Keep it in the Outbox and send it later (MailCraft has to be running then)	Mantê-la na pasta A Enviar e enviá-la mais tarde (o Promail tem de estar aberto nessa altura)
 	Replies to	Respostas para
 	Send right away	Enviar imediatamente
 	Sends {when}	Envia em {when}
@@ -1453,7 +1453,7 @@ month	May	maio
 	Calendar and contacts couldn't be read: changes to them won't be saved	Não foi possível ler o calendário e os contactos: as alterações a estes não serão guardadas
 	Your rules couldn't be read: changes to them won't be saved	Não foi possível ler as suas regras: as alterações a estas não serão guardadas
 	Snoozed mail couldn't be read: changes to it won't be saved	Não foi possível ler os e-mails adiados: as alterações a estes não serão guardadas
-	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	Não foi possível ler a que mensagens respondem as respostas em espera na Caixa de saída: esses e-mails podem não ser marcados como respondidos
+	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	Não foi possível ler a que mensagens respondem as respostas em espera na pasta A Enviar: esses e-mails podem não ser marcados como respondidos
 	Checking your data file	A verificar o seu ficheiro de dados
 	Opening your mail…	A abrir os seus e-mails…
 	{file} wasn't closed properly last time. MailCraft is checking it; a large file can take a minute or two.	{file} não foi fechado corretamente da última vez. O MailCraft está a verificá-lo; um ficheiro grande pode demorar um ou dois minutos.
@@ -1802,7 +1802,7 @@ count	occurrences	ocorrências
 	Made in another program: it can be turned on or off, moved or deleted here	Criada noutro programa: aqui pode ser ativada ou desativada, movida ou eliminada
 	The server can't run this rule as it is	O servidor não consegue executar esta regra tal como está
 	Undo send	Anular envio
-	A message you send waits this long in the Outbox, with Undo, before it goes.	Uma mensagem enviada espera este tempo na Caixa de saída, com Anular, antes de sair.
+	A message you send waits this long in the Outbox, with Undo, before it goes.	Uma mensagem enviada espera este tempo na pasta A Enviar, com Anular, antes de sair.
 	Sending · {n} s	A enviar · {n} s
 	Sending {count} messages · {n} s	A enviar {count} mensagens · {n} s
 	Undo	Anular
@@ -2388,3 +2388,4 @@ count	occurrences	ocorrências
 	Use the classic look	Mudar para o aspeto clássico
 	Also copy it to the other @{domain} accounts ({n})	Copiar também para as outras contas @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Cada uma fica com esta assinatura tal como está aqui, e as mesmas predefinições; depois pode ser alterada nessa conta.
+	It's kept in the Outbox, to try again, edit or delete.	Ficou na pasta A Enviar, para tentar de novo, editar ou eliminar.

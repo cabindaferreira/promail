@@ -202,6 +202,14 @@ impl Worker {
                 self.auth_failed = true;
                 self.status(SyncStatus::NeedsPassword { error: mailcraft_model::GOOGLE_APP_PASSWORD_NEEDED.into() });
             }
+            // Taken already on this run: once more in a while before asking for it.
+            NetError::Auth(m) if self.password_took && self.acc.oauth.is_none() => {
+                log::info!("{}: sign-in refused after working ({m}); trying again before asking", self.acc.id);
+                self.password_took = false;
+                self.conn = None;
+                self.back_off();
+                self.status(SyncStatus::Connecting);
+            }
             NetError::Auth(m) => {
                 self.conn = None;
                 self.auth_failed = true;
@@ -219,7 +227,9 @@ impl Worker {
     /// Not connecting again for the wait, which doubles for the next time (five minutes at most).
     fn back_off(&mut self) {
         self.next_attempt = Instant::now() + self.backoff;
-        self.backoff = (self.backoff * 2).min(Duration::from_secs(300));
+        // Two minutes at most: on a link that keeps dropping, five left the account looking
+        // stopped.
+        self.backoff = (self.backoff * 2).min(MAX_BACKOFF);
     }
 
     pub(crate) fn connect(&mut self) -> Result<()> {
@@ -314,6 +324,7 @@ impl Worker {
         // first, as does a message opened (found by tests under load: a renewed token refused
         // partway through that sync asked to sign in again, the refresh token never tried).
         self.token_retried = false;
+        self.password_took = true;
         if self.main.is_some() {
             self.backoff = FIRST_BACKOFF;
         }
@@ -362,10 +373,19 @@ impl Worker {
                 self.back_off();
                 self.status(e.status());
             }
-            e => {
+            // The server said no to the account itself: waiting until asked.
+            e @ (NetError::Refused(_) | NetError::MailboxClosed(_)) => {
                 log::warn!("{}: {e}", self.acc.id);
                 self.conn = None;
                 self.auth_failed = true;
+                self.status(e.status());
+            }
+            // Anything else it said no to on the way in (a NO to CAPABILITY or STARTTLS on a
+            // bad moment): tried again by itself, the account not left stopped.
+            e => {
+                log::warn!("{}: {e}", self.acc.id);
+                self.conn = None;
+                self.back_off();
                 self.status(e.status());
             }
         }

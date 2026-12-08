@@ -362,6 +362,16 @@ impl Session {
 
     /// A message couldn't be sent ([`Event::SendFailed`]).
     fn send_failed(&mut self, id: u64, error: String) {
+        // Kept in the Outbox ("A enviar") with why: the message is there to be tried again,
+        // edited or deleted, not lost with a window closed or MailCraft closing.
+        self.after_outbox_change();
+        if self.outbox.iter().any(|(_, i)| i.id == id) {
+            if let Some(c) = self.compose_by_id(id) {
+                self.finish_sent(&c, false, String::new());
+            }
+            self.notice(format!("Not sent: {}{}", error.trim_end_matches('.'), crate::KEPT_IN_OUTBOX), true);
+            return;
+        }
         // Closed while it was being sent: open again, to be sent or kept.
         if let Some(at) = self.sent_away.iter().position(|c| c.id == id) {
             let mut c = self.sent_away.remove(at);

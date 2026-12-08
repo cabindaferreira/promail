@@ -16,11 +16,21 @@ pub(crate) mod trust;
 pub use trust::Trusted;
 pub(crate) use trust::system_verifier;
 
-pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
+/// Long enough for a lossy link's SYN to be sent again a few more times.
+pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 pub const IO_TIMEOUT: Duration = Duration::from_secs(60);
 /// Per-address budget when more candidates remain. With a black-holed IPv6 route each AAAA
 /// record used to cost the full [`CONNECT_TIMEOUT`] before any A record was tried.
 const SHORT_TRY: Duration = Duration::from_secs(3);
+
+/// TCP keepalive: a connection waiting for mail (IDLE) still says something every minute, so a
+/// router or the operator's NAT doesn't forget it, and one that died is noticed in about two.
+fn keep_alive(s: &TcpStream) {
+    let ka = socket2::TcpKeepalive::new().with_time(Duration::from_secs(60)).with_interval(Duration::from_secs(15));
+    if let Err(e) = socket2::SockRef::from(s).set_tcp_keepalive(&ka) {
+        log::debug!("keepalive not set: {e}");
+    }
+}
 
 /// Set the first time an IPv4 address connects after an IPv6 one of the same host didn't.
 static V4_LEADS: AtomicBool = AtomicBool::new(false);
@@ -183,6 +193,7 @@ fn connect(host: &str, port: u16, public_only: bool) -> Result<TcpStream> {
                 s.set_read_timeout(Some(IO_TIMEOUT))?;
                 s.set_write_timeout(Some(IO_TIMEOUT))?;
                 let _ = s.set_nodelay(true);
+                keep_alive(&s);
                 return Ok(s);
             }
             Err(e) => {

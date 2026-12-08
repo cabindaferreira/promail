@@ -36,6 +36,8 @@ ring = "0.17"
 # Signed updates: a release's minisign signature is Ed25519 (ring, above) over a BLAKE2b-512
 # hash; RustCrypto's BLAKE2, already in MailCraft through OpenPGP's argon2 (MIT or Apache-2.0).
 blake2 = "0.11"
+# TCP keepalive on mail connections (already in through the HTTP stack).
+socket2 = "0.6"
 serde = { workspace = true }
 serde_json = { workspace = true }
 # WebDAV answers (CalDAV, CardDAV).

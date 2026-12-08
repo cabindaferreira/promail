@@ -2387,3 +2387,4 @@ count	occurrences	előfordulás
 	Use the classic look	Váltás a klasszikus megjelenésre
 	Also copy it to the other @{domain} accounts ({n})	Másolás a többi @{domain} fiókba is ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Mindegyik ezt az aláírást kapja, ahogy itt van, az alapértelmezésekkel; utána abban a fiókban módosítható.
+	It's kept in the Outbox, to try again, edit or delete.	A Postázandó mappában marad: újrapróbálás, szerkesztés vagy törlés.

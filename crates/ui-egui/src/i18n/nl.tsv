@@ -2382,3 +2382,4 @@ count	occurrences	keer
 	Use the classic look	Overschakelen naar de klassieke weergave
 	Also copy it to the other @{domain} accounts ({n})	Ook naar de andere @{domain}-accounts kopiëren ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Elk krijgt deze handtekening zoals hier, met de standaarden; daarna kan die in dat account worden gewijzigd.
+	It's kept in the Outbox, to try again, edit or delete.	Het blijft in het Postvak UIT: opnieuw proberen, bewerken of verwijderen.

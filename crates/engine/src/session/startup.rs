@@ -53,6 +53,7 @@ impl Session {
             pim_revision: 0,
             outbox: Vec::new(),
             flushed: BTreeSet::new(),
+            outbox_retry_at: 0,
             sent_indexes: HashMap::new(),
             undo_holds: Vec::new(),
             jobs: Vec::new(),

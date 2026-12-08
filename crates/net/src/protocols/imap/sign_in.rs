@@ -7,9 +7,23 @@ use super::*;
 /// `unsaid` when it gave none.
 pub(super) fn auth_error(e: NetError, unsaid: &str) -> NetError {
     match e {
+        // The server can't sign anyone in just now (its password check slow or down, too many
+        // connections from this address, a bug of its own): not the password's fault. Asking
+        // for the password again stopped the account until someone typed it; it's tried again
+        // by itself instead.
+        NetError::No(m) | NetError::Bad(m) if temporary_refusal(&m) => NetError::Later(m),
         NetError::No(m) | NetError::Bad(m) => NetError::Auth(if m.is_empty() { unsaid.into() } else { m }),
         other => other,
     }
+}
+
+/// Whether a refused sign-in says the server is the trouble, not the password (RFC 5530 codes,
+/// and Dovecot's words when it gives none).
+pub(crate) fn temporary_refusal(m: &str) -> bool {
+    let u = m.to_ascii_uppercase();
+    ["[UNAVAILABLE]", "[LIMIT]", "[SERVERBUG]", "[INUSE]", "TEMPORARY AUTHENTICATION FAILURE", "MAXIMUM NUMBER OF CONNECTIONS", "TRY AGAIN LATER"]
+        .iter()
+        .any(|w| u.contains(w))
 }
 
 /// An OAuth sign-in refused without a word.
@@ -192,5 +206,20 @@ impl<S: Read + Write> Client<S> {
             let _ = self.cmd(&[Part::Text("ENABLE CONDSTORE")]);
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod temporary_tests {
+    use super::*;
+
+    /// A server that can't sign anyone in for a moment isn't a wrong password: tried again later.
+    #[test]
+    fn a_refusal_the_server_is_to_blame_for_is_tried_again_later() {
+        for m in ["[UNAVAILABLE] Temporary authentication failure. [host:2026-12-08]", "Maximum number of connections from user+IP exceeded (mail_max_userip_connections=20)", "[LIMIT] Too many"] {
+            assert!(matches!(auth_error(NetError::No(m.into()), "x"), NetError::Later(_)), "{m}");
+        }
+        assert!(matches!(auth_error(NetError::No("[AUTHENTICATIONFAILED] Authentication failed.".into()), "x"), NetError::Auth(_)));
+        assert!(matches!(auth_error(NetError::No(String::new()), "refused"), NetError::Auth(m) if m == "refused"));
     }
 }

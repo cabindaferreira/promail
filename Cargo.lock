@@ -4450,6 +4450,7 @@ dependencies = [
  "schannel",
  "serde",
  "serde_json",
+ "socket2",
  "sspi",
  "thiserror 2.0.21",
  "webpki-roots",

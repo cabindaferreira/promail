@@ -2387,3 +2387,4 @@ count	occurrences	Terminen
 	Use the classic look	Zum klassischen Aussehen wechseln
 	Also copy it to the other @{domain} accounts ({n})	Auch in die anderen @{domain}-Konten kopieren ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Jedes erhält diese Signatur wie hier, samt Standards; sie kann danach im jeweiligen Konto geändert werden.
+	It's kept in the Outbox, to try again, edit or delete.	Sie bleibt im Postausgang: erneut versuchen, bearbeiten oder löschen.

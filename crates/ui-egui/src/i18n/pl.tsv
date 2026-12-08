@@ -2400,3 +2400,4 @@ count	occurrences	wystąpieniach
 	Use the classic look	Przełącz na klasyczny wygląd
 	Also copy it to the other @{domain} accounts ({n})	Skopiuj też do pozostałych kont @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Każde dostaje ten podpis tak jak tutaj, wraz z domyślnymi; potem można go zmienić w tym koncie.
+	It's kept in the Outbox, to try again, edit or delete.	Pozostaje w Skrzynce nadawczej: ponów, edytuj lub usuń.

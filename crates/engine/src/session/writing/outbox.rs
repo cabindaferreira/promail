@@ -89,8 +89,11 @@ impl Session {
     pub fn send_outbox_now(&mut self, key: &MessageKey) -> CmdResult {
         let (account, mut item) = self.outbox_entry(key).ok_or_else(|| CmdError::Params("not an Outbox message".into()))?;
         self.can_send(&account)?;
-        if item.not_before != 0 {
+        // Held back, or refused last time (tried again now: the fault may have been the
+        // connection's, or the server's for a moment).
+        if item.not_before != 0 || item.refused {
             item.not_before = 0;
+            item.refused = false;
             if let Some(store) = &self.store {
                 store.outbox_update(&account, &item).map_err(|e| CmdError::Failed(e.to_string()))?;
             }
@@ -101,9 +104,27 @@ impl Session {
     }
 
     /// Ask the accounts holding Outbox mail whose time has come to send it. Called with
-    /// [`Session::tick`]; each message is asked for once.
+    /// [`Session::tick`]; each message is asked for once. Mail waiting after a failure that may
+    /// clear up (no connection, the server asking to wait) is tried again every few minutes,
+    /// not only when the account next syncs every folder.
     pub(crate) fn flush_due_outbox(&mut self) {
         let now = self.clock.now;
+        // The first time round only sets the clock: connecting tries the Outbox itself.
+        if self.outbox_retry_at == 0 {
+            self.outbox_retry_at = now + OUTBOX_RETRY_EVERY;
+        } else if now >= self.outbox_retry_at {
+            self.outbox_retry_at = now + OUTBOX_RETRY_EVERY;
+            let mut waiting: Vec<String> = self
+                .outbox
+                .iter()
+                .filter(|(a, i)| !i.refused && i.not_before <= now && i.attempts > 0 && self.send_block(a).is_none())
+                .map(|(a, _)| a.clone())
+                .collect();
+            waiting.dedup();
+            for account in waiting {
+                self.jobs.push(Job::FlushOutbox { account });
+            }
+        }
         let due: Vec<(String, u64)> = self
             .outbox
             .iter()
@@ -229,3 +250,6 @@ impl Session {
         Ok(serde_json::json!({ "compose": id }))
     }
 }
+
+/// How often mail waiting in the Outbox after a failure is tried again, in seconds.
+const OUTBOX_RETRY_EVERY: i64 = 3 * 60;

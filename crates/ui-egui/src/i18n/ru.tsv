@@ -2400,3 +2400,4 @@ count	occurrences	повторений
 	Use the classic look	Перейти к классическому виду
 	Also copy it to the other @{domain} accounts ({n})	Скопировать также в другие учётные записи @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Каждая получит эту подпись в таком виде и с теми же настройками по умолчанию; потом её можно изменить в той учётной записи.
+	It's kept in the Outbox, to try again, edit or delete.	Сохранено в папке «Исходящие»: повторить, изменить или удалить.

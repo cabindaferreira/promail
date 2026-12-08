@@ -365,6 +365,8 @@ pub struct Session {
     pub outbox: Vec<(String, OutboxItem)>,
     /// Held-back Outbox messages already asked to be sent when their time came.
     flushed: BTreeSet<u64>,
+    /// When Outbox mail waiting after a failure is next tried again (0: not yet set).
+    outbox_retry_at: i64,
     /// Each account's Sent folder by Message-ID, for its replies in conversations.
     pub(crate) sent_indexes: HashMap<String, mailboxes::SentIndex>,
     /// Messages sent that wait in the Outbox to be undone (Undo Send), as they were written.

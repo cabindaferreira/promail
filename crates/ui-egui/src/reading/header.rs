@@ -376,7 +376,9 @@ fn action_bar(s: &Session, st: &UiState, ui: &mut Ui, o: &Open<'_>, beside: bool
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
-            if widgets::pill_button(ui, Icon::Send, "Send now", &t).clicked() {
+            // Refused or failed last time: tried again, as the button says.
+            let again = item.refused || item.error.is_some();
+            if widgets::pill_button(ui, Icon::Send, if again { "Try again" } else { "Send now" }, &t).clicked() {
                 acts.push(Action::Run("outbox.send", json!({"key": r.key.to_id()})));
             }
             if widgets::pill_button(ui, Icon::Edit, "Edit", &t).clicked() {

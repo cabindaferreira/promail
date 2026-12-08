@@ -75,16 +75,25 @@ impl<S: Read + Write + Timeouts> Client<S> {
                 }
             }
         }
-        self.conn.get_mut().set_read_timeout(Some(IO_TIMEOUT))?;
         if let Some(e) = err {
+            self.conn.get_mut().set_read_timeout(Some(IO_TIMEOUT))?;
             return Err(e);
         }
+        // A live server answers DONE at once: one silent this long is a connection that died
+        // while waiting, made again now rather than after a minute with a message waiting to
+        // open.
+        self.conn.get_mut().set_read_timeout(Some(DONE_TIMEOUT))?;
         self.conn.begin();
         self.conn.send(b"DONE\r\n")?;
-        let rs = self.conn.finish(&tag, Vec::new())?;
+        let rs = self.conn.finish(&tag, Vec::new());
+        self.conn.get_mut().set_read_timeout(Some(IO_TIMEOUT))?;
+        let rs = rs?;
         Ok(changed || rs.iter().any(is_change))
     }
 }
+
+/// How long the answer to DONE is waited for.
+const DONE_TIMEOUT: Duration = Duration::from_secs(15);
 
 pub(super) fn is_change(r: &Response<'_>) -> bool {
     matches!(

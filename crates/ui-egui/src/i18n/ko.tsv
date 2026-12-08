@@ -2386,3 +2386,4 @@ count	occurrences	회
 	Use the classic look	클래식 모양으로 전환
 	Also copy it to the other @{domain} accounts ({n})	다른 @{domain} 계정에도 복사 ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	각 계정에 이 서명과 기본 설정이 그대로 복사되며, 나중에 해당 계정에서 바꿀 수 있습니다.
+	It's kept in the Outbox, to try again, edit or delete.	보낼 편지함에 보관됨: 다시 시도, 편집 또는 삭제할 수 있습니다.

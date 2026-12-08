@@ -165,7 +165,10 @@ pub fn show(s: &Session, t: &Tokens, ui: &mut Ui, minimize: bool, acts: &mut Vec
                 folder_row(s, t, ui, acts, f, 0, true, None);
             }
         }
-        if !s.outbox.is_empty() {
+        // Always there with Favorites (Promail): where mail that couldn't go yet, or was
+        // refused, waits to be tried again, edited or deleted, never out of sight. With
+        // Favorites hidden, only while it holds mail (the first account then heads the pane).
+        if !s.outbox.is_empty() || (s.prefs.show_favorites && !s.accounts.is_empty()) {
             let sel = s.view == View::Outbox && s.search.is_none();
             let n = u32::try_from(s.outbox.len()).unwrap_or(u32::MAX);
             if row(ui, t, Icon::Outbox, tl!("Outbox"), Count::Unread(n), 0, RowIs::selected(sel))

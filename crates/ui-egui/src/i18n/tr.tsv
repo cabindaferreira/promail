@@ -2387,3 +2387,4 @@ count	occurrences	kez
 	Use the classic look	Klasik görünüme geç
 	Also copy it to the other @{domain} accounts ({n})	Diğer @{domain} hesaplarına da kopyala ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Her biri bu imzayı buradaki haliyle ve varsayılanlarıyla alır; sonra o hesapta değiştirilebilir.
+	It's kept in the Outbox, to try again, edit or delete.	Giden Kutusu’nda tutuluyor: yeniden deneyin, düzenleyin veya silin.

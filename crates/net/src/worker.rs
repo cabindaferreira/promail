@@ -410,7 +410,10 @@ use remote::*;
 const MAX_PICTURE: usize = 8 << 20;
 
 const FULL_SYNC_EVERY: Duration = Duration::from_secs(15 * 60);
-const IDLE_FOR: Duration = Duration::from_secs(10 * 60);
+/// An IDLE is ended and begun again this often: a router or the operator's NAT forgets a
+/// connection nothing is said on for five to ten minutes, and mail then came late, the next
+/// command waiting a minute on the dead connection before it was made again.
+const IDLE_FOR: Duration = Duration::from_secs(4 * 60);
 const POLL_EVERY: Duration = Duration::from_secs(120);
 
 /// Accounts whose test looks for new mail this often instead of [`POLL_EVERY`] (the full sync
@@ -440,6 +443,8 @@ const QUICK_IDLE: Duration = Duration::from_secs(5 * 60);
 /// The first wait before connecting again after a connection is lost; it grows with each failure,
 /// and comes back to this once signed in again (the second connection) or synced (the main one).
 const FIRST_BACKOFF: Duration = Duration::from_secs(5);
+/// The longest wait before connecting again.
+const MAX_BACKOFF: Duration = Duration::from_secs(120);
 
 struct Worker {
     acc: AccountConfig,
@@ -513,6 +518,10 @@ struct Worker {
     auth_failed: bool,
     /// An OAuth refusal was answered with a fresh token once; another means signing in again.
     token_retried: bool,
+    /// The password was taken on this run: a refusal after that is tried once more, a while
+    /// later, before asking for it (a server refusing everyone for a moment, a connection cut
+    /// mid sign-in, said as a refusal). Cleared when it's asked for.
+    password_took: bool,
     /// The connections made again at once with a renewed token, lately: only so many are.
     renewals: connect::Renewals,
     closed: bool,
@@ -670,6 +679,7 @@ impl Worker {
             directory_token: None,
             auth_failed: false,
             token_retried: false,
+            password_took: false,
             renewals: connect::Renewals::default(),
             closed: false,
             creds,

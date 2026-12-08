@@ -399,6 +399,13 @@ pub fn error(e: &str) -> String {
 /// A notice as shown: translated where its text is fixed, or "Not sent: " and a
 /// [`fixed_reason`].
 pub fn notice(text: &str) -> String {
+    // Not sent, and kept in the Outbox to try again: both halves in the user's language.
+    if let Some(rest) = text.strip_prefix("Not sent: ")
+        && let Some(why) = rest.strip_suffix(mailcraft_engine::KEPT_IN_OUTBOX)
+    {
+        let why = fixed_reason(why).unwrap_or_else(|| why.to_string());
+        return format!("{} {}", tfmt("Not sent: {error}", &[("error", why.trim_end_matches('.'))]), t("It's kept in the Outbox, to try again, edit or delete."));
+    }
     match (fixed_reason(text), text.starts_with("Not sent: ")) {
         (Some(r), true) => tfmt("Not sent: {error}", &[("error", &r)]),
         (Some(r), false) => r,

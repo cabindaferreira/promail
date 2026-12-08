@@ -2401,3 +2401,4 @@ count	occurrences	opakovaní
 	Use the classic look	Prepnúť na klasický vzhľad
 	Also copy it to the other @{domain} accounts ({n})	Skopírovať aj do ostatných účtov @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Každý dostane tento podpis tak, ako je tu, s predvoľbami; potom ho možno v tom účte zmeniť.
+	It's kept in the Outbox, to try again, edit or delete.	Zostáva v priečinku Na odoslanie: skúsiť znova, upraviť alebo odstrániť.

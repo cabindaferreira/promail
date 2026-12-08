@@ -2386,3 +2386,4 @@ count	occurrences	apariții
 	Use the classic look	Comută la aspectul clasic
 	Also copy it to the other @{domain} accounts ({n})	Copiaz-o și în celelalte conturi @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Fiecare primește această semnătură așa cum e aici, cu implicitele ei; apoi poate fi schimbată în acel cont.
+	It's kept in the Outbox, to try again, edit or delete.	Rămâne în Mesaje de trimis: reîncercați, editați sau ștergeți.

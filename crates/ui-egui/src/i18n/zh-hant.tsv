@@ -2395,3 +2395,4 @@ count	occurrences	次
 	Use the classic look	切換到經典外觀
 	Also copy it to the other @{domain} accounts ({n})	同時複製到其他 @{domain} 帳戶（{n}）
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	每個帳戶都會取得與此處相同的簽名及預設設定；之後可在該帳戶中修改。
+	It's kept in the Outbox, to try again, edit or delete.	已保留在寄件匣中，可重試、編輯或刪除。

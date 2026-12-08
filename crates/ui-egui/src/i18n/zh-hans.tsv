@@ -2392,3 +2392,4 @@ count	occurrences	次
 	Use the classic look	切换到经典外观
 	Also copy it to the other @{domain} accounts ({n})	同时复制到其他 @{domain} 账户（{n}）
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	每个账户都会获得与此处相同的签名及默认设置；之后可在该账户中修改。
+	It's kept in the Outbox, to try again, edit or delete.	已保留在发件箱中，可重试、编辑或删除。
