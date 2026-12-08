@@ -1,3 +1,14 @@
+## Novidades da 1.7.0
+
+- **Modelos de assinatura**: no editor de assinaturas, o botão **Modelos…** abre 4 modelos prontos, com imagens: *Clássica com logótipo*, *Com fotografia*, *Faixa colorida* e *Moderna minimalista* (com ícones de telefone, e-mail, site e redes sociais). O modelo é preenchido com os dados da conta. Os botões **Escolher logótipo…** e **Escolher fotografia…** trocam as imagens de exemplo pelas suas: o logótipo é ajustado ao espaço e a fotografia fica redonda.
+- **Fotos dos remetentes**: além do Gravatar, procura também no Libravatar e, para endereços de empresas, usa o **logótipo da empresa** (o ícone do site). As fotos ficam guardadas no computador e aparecem logo ao abrir. Uma falha de internet já não deixa as fotos em branco durante horas: volta a tentar passados alguns minutos.
+- **Pasta A Enviar**: está sempre na lista de pastas. Um e-mail que não sai, por falta de ligação ou porque o servidor o recusou, fica lá guardado com o motivo, com os botões **Tentar novamente**, **Editar** e **Eliminar**. O que falhou por falta de ligação é reenviado sozinho a cada 3 minutos.
+- **Sincronização mais estável**:
+  - a ligação ao servidor mantém-se viva (o router e a operadora deixam de a cortar por estar parada);
+  - uma ligação que caiu é detetada e refeita em segundos, sem esperar um minuto;
+  - se o servidor recusar a entrada por um momento (muitas ligações, servidor ocupado), o Promail volta a tentar sozinho em vez de pedir a palavra-passe e parar;
+  - depois de uma falha, nunca espera mais de 2 minutos para voltar a ligar.
+
 ## Novidades da 1.6.0
 
 - **Aspeto moderno ou clássico, à vista**: em ⚙ **Definições rápidas › Aspeto** escolhe-se *Moderno* ou *Clássico (estilo Outlook)*. No aspeto clássico há um botão na barra de cima para voltar ao moderno. Continua também no menu ☰ e em Opções › Personalizar.
