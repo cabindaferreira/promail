@@ -69,7 +69,7 @@ jobs:
           v=$(tr -d '[:space:]' < promail/CHAT_SERVER_VERSION)
           curl -fsSL --retry 3 -o promail/chat/deltachat-rpc-server-win64.exe \
             "https://github.com/chatmail/core/releases/download/v$v/deltachat-rpc-server-win64.exe"
-          (cd promail/chat && sha256sum -c deltachat-rpc-server-win64.exe.sha256)
+          (cd promail/chat && tr -d '\r' < deltachat-rpc-server-win64.exe.sha256 | sha256sum -c -)
           mv promail/chat/deltachat-rpc-server-win64.exe promail/chat/deltachat-rpc-server.exe
       - name: Build and package
         shell: pwsh
