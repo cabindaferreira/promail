@@ -223,10 +223,15 @@ fn avatar(p: &Painter, c: Pos2, rad: f32, letters: &str, fill: Color32, ink: Col
     p.circle_filled(c, rad, fill);
     p.text(c + vec2(0.0, 0.5), Align2::CENTER_CENTER, letters, FontId::proportional(rad * 0.78), ink);
     if let Some((colour, ring)) = dot {
-        let d = c + vec2(rad * 0.72, rad * 0.72);
-        p.circle_filled(d, rad * 0.36, ring);
-        p.circle_filled(d, rad * 0.25, colour);
+        status_dot(p, c, rad, colour, ring);
     }
+}
+
+/// How the account is, a dot at the corner of its picture (`rad` across from `c`).
+fn status_dot(p: &Painter, c: Pos2, rad: f32, colour: Color32, ring: Color32) {
+    let d = c + vec2(rad * 0.72, rad * 0.72);
+    p.circle_filled(d, rad * 0.36, ring);
+    p.circle_filled(d, rad * 0.25, colour);
 }
 
 /// The account's picture at the bar's end, and its menu: the accounts and how each is, working
@@ -255,7 +260,14 @@ pub fn account_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Actio
     if resp.hovered() || resp.has_focus() {
         ui.painter().circle_filled(r.center(), 15.5, crate::widgets::bar_wash(t));
     }
-    avatar(ui.painter(), r.center(), 12.0, &letters, fill, ink, Some((worst.0, t.bar)));
+    // Promail: the account's own picture where it has one (chosen, or its address's photo).
+    if matches!(crate::promail_avatar::account_avatar_source(s, &first.config), crate::promail_avatar::AccountAvatar::Initials { .. }) {
+        avatar(ui.painter(), r.center(), 12.0, &letters, fill, ink, Some((worst.0, t.bar)));
+    } else {
+        ui.painter().circle_filled(r.center(), 13.0, fill);
+        crate::promail_avatar::paint_account_avatar(ui, s, &first.config, r.center(), 12.0);
+        status_dot(ui.painter(), r.center(), 12.0, worst.0, t.bar);
+    }
     let resp = resp.on_hover_text(&tip);
     egui::Popup::menu(&resp).show(|ui| {
         ui.set_min_width(280.0);
@@ -263,7 +275,8 @@ pub fn account_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Actio
             let (colour, said) = status_colour(s, &a.status, t);
             ui.horizontal(|ui| {
                 let (r, _) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::hover());
-                avatar(ui.painter(), r.center(), 16.0, &initials(&a.config.name, &a.config.email), t.accent, t.on_accent, Some((colour, ui.visuals().panel_fill)));
+                crate::promail_avatar::paint_account_avatar(ui, s, &a.config, r.center(), 16.0);
+                status_dot(ui.painter(), r.center(), 16.0, colour, ui.visuals().panel_fill);
                 ui.vertical(|ui| {
                     let name = if a.config.name.trim().is_empty() { a.config.email.as_str() } else { a.config.name.as_str() };
                     ui.label(RichText::new(name).strong().color(t.text));

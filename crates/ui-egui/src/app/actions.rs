@@ -150,6 +150,11 @@ pub enum Action {
     SignatureTemplatePicture {
         photo: bool,
     },
+    /// Promail: account `account`'s picture chosen from a file, or (`remove`) taken away.
+    AccountPhoto {
+        account: String,
+        remove: bool,
+    },
     /// The text's right-click Paste: files on the clipboard are attached.
     PasteFiles,
     /// Choose the interface language (`auto` or a code).
@@ -459,6 +464,7 @@ impl MailApp {
             Action::SignaturePicture { paste } => self.signature_picture(paste),
             Action::SignatureFile => self.signature_file(),
             Action::SignatureTemplatePicture { photo } => self.signature_template_picture(photo),
+            Action::AccountPhoto { account, remove } => self.account_photo(&account, remove),
             Action::PasteFiles => self.paste_files(),
             Action::AttachFiles => self.attach_files(),
         }

@@ -72,6 +72,24 @@ pub(super) fn info(
 fn account_picker(s: &Session, t: &Tokens, ui: &mut Ui, a: &AccountState, b: &mut Backstage, acts: &mut Vec<Action>) {
     let id = &a.config.id;
     ui.horizontal_wrapped(|ui| {
+        // Promail: the account's picture, changed from its menu (or its mailbox's).
+        let pic = crate::promail_avatar::account_avatar(ui, s, &a.config, 32.0).interact(egui::Sense::click());
+        let has_photo = a.config.photo.is_some();
+        if pic.clicked() {
+            acts.push(Action::AccountPhoto { account: id.clone(), remove: false });
+        }
+        let what = if has_photo { tl!("Change picture…") } else { tl!("Add picture…") };
+        let pic = pic.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(what);
+        pic.context_menu(|ui| {
+            if ui.button(what).clicked() {
+                acts.push(Action::AccountPhoto { account: id.clone(), remove: false });
+                ui.close();
+            }
+            if has_photo && ui.button(tl!("Remove picture")).clicked() {
+                acts.push(Action::AccountPhoto { account: id.clone(), remove: true });
+                ui.close();
+            }
+        });
         let current = account_label(a);
         let width = (ui.available_width() - 2.0 * ui.spacing().button_padding.x).min(420.0);
         let r = egui::ComboBox::from_id_salt("backstage-account")

@@ -249,6 +249,12 @@ pub struct AccountConfig {
     /// only when the organisation's changes, so one the person changed or removed stays so.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub org_signature: String,
+    /// Promail: the photo chosen for the account (shown on its mailbox in the folder pane and
+    /// at the top bar), as the name of its file in the data folder's `photos/accounts`, a PNG
+    /// 256 pixels across at most. `None`: its address's photo from the internet, else its
+    /// initials in its colour.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub photo: Option<String>,
 }
 
 impl AccountConfig {
@@ -281,6 +287,7 @@ impl AccountConfig {
             identities: _,
             details: _,
             org_signature: _,
+            photo: _,
             // Where its folders are shown, and new ones made: the folders listed are the same.
             root_folder: _,
             email,

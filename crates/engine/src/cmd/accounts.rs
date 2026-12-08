@@ -339,6 +339,7 @@ pub(super) fn add_account(s: &mut Session, v: &Value) -> CmdResult {
         trusted_authorities: Vec::new(),
         details: Default::default(),
         org_signature: String::new(),
+        photo: None,
     };
     // A line break or tab pasted in with the user name: no server would ever take it (in an
     // Exchange `DOMAIN\user`, a `\r` read from JSON became part of it, and sign-in failed).

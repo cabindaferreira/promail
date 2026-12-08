@@ -158,6 +158,8 @@ pub enum Picked {
     Certificate(String),
     /// The picture of the contact being edited (issue #307).
     ContactPicture,
+    /// Promail: the picture of the account by this id.
+    AccountPhoto(String),
 }
 
 /// What becomes of the window when it's closed and MailCraft is kept running.
