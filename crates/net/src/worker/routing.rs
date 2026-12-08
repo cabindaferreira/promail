@@ -34,6 +34,7 @@ impl Pool {
         }
         match job {
             Job::FetchUrl { url } => self.fetch_url(url),
+            Job::FetchPhoto { account, email, web } => self.fetch_photo(account, email, web),
             Job::FetchCalendar { account, calendar, url, etag, modified } => self.fetch_calendar(account, calendar, url, etag, modified),
             Job::StopSearch => self.search.store(0, Ordering::Relaxed),
             Job::Index { account, folders } => self.indexer.ask(&self.store, &self.sink, account, folders),
@@ -194,9 +195,6 @@ impl Pool {
             Job::SearchDirectory { account, query } if mail_offline => {
                 self.sink.emit(Event::Directory { account, query, people: Vec::new(), error: Some(OFFLINE.into()), consent: false });
             }
-            Job::FetchPhoto { account, email, .. } if mail_offline => {
-                self.sink.emit(Event::Photo { account, email, photo: None, error: Some(OFFLINE.into()) });
-            }
             Job::ExpandGroups { account, .. } if mail_offline => {
                 self.sink.emit(Event::GroupsExpanded { account, groups: Vec::new(), error: Some(OFFLINE.into()) });
             }
@@ -225,6 +223,21 @@ impl Pool {
             job => return Some(job),
         }
         None
+    }
+
+    /// Someone's photo (issue #223; Promail): asked of an on-premises Exchange account's server
+    /// when its thread runs (it hands over to the internet when it has none); else, with photos
+    /// from the internet on, looked for there on the pool's own threads, whatever state the
+    /// account is in (`photos.rs`). Neither: answered as offline, to be asked again soon.
+    fn fetch_photo(&mut self, account: String, email: String, web: bool) {
+        let exchange = !account.is_empty() && self.configs.get(&account).is_some_and(|c| c.ews.is_some()) && !self.mail_offline(&account);
+        if exchange {
+            self.route_to_worker(Job::FetchPhoto { account, email, web });
+        } else if web {
+            self.photos.ask(account, email, self.offline);
+        } else {
+            self.sink.emit(Event::Photo { account, email, photo: None, error: Some(OFFLINE.into()), logo: false });
+        }
     }
 
     /// A message sent while the account isn't connected: straight into the Outbox.
@@ -350,9 +363,9 @@ impl Pool {
         let Some(config) = self.configs.get(id).filter(|c| c.check_by_hand).cloned() else { return };
         let needs_server = match job {
             Job::SyncAll { .. } | Job::SyncFolder { .. } | Job::Send { .. } | Job::FlushOutbox { .. } | Job::MoreMail { .. } => true,
-            Job::SearchServer { .. } | Job::SearchDirectory { .. } | Job::FetchPhoto { .. } | Job::GetVacation { .. } | Job::SetVacation { .. } => {
-                true
-            }
+            // Not a photo (Promail): one is looked for on the internet instead, never worth
+            // signing in for.
+            Job::SearchServer { .. } | Job::SearchDirectory { .. } | Job::GetVacation { .. } | Job::SetVacation { .. } => true,
             Job::ExpandGroups { .. } => true,
             Job::GetServerRules { .. } | Job::SetServerRules { .. } | Job::FreeBusy { .. } => true,
             Job::FindIdentities { .. } => true,

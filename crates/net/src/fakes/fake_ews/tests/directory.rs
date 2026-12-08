@@ -357,7 +357,7 @@ fn the_worker_answers_a_photo_asked_at_once() {
     pool.submit(Job::Start { account: account("a1", &server.url), password: Some(Secret(PASSWORD.into())) });
     pool.submit(Job::FetchPhoto { account: "a1".into(), email: "alice.moreno@contoso.example".into(), web: false });
     let seen = until(&pool, "the photo", |e| matches!(e, Event::Photo { .. }));
-    let Some(Event::Photo { account, email, photo: got, error }) = seen.into_iter().rev().find(|e| matches!(e, Event::Photo { .. })) else {
+    let Some(Event::Photo { account, email, photo: got, error, .. }) = seen.into_iter().rev().find(|e| matches!(e, Event::Photo { .. })) else {
         panic!("no answer")
     };
     assert_eq!((account.as_str(), email.as_str(), error), ("a1", "alice.moreno@contoso.example", None));

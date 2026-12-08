@@ -1,7 +1,15 @@
 //! People's photos (issue #223), shown where their initials were: a contact's own, as its card
 //! has it (vCard's `PHOTO`, inline), else the one the organisation has, asked of an on-premises
-//! Exchange account's own server as the person is shown ([`Job::FetchPhoto`]). A photo at a web
-//! address isn't fetched: only the user's own servers are asked anything.
+//! Exchange account's own server as the person is shown ([`Job::FetchPhoto`]). A card's photo at
+//! a web address isn't fetched.
+//!
+//! Promail: with "Photos from the internet" on (File › Options › Personalize), someone the
+//! server has none of is looked for on the internet too, on the network layer's own threads
+//! whatever state the accounts are in: Gravatar, Libravatar, else their company's logo (an
+//! address at a free mail service's has none), which is shown until a photo of their own is
+//! found. What was found is kept on disk there, so the next start shows it at once. An answer
+//! that couldn't be had (offline, the account not started yet) is asked again in minutes, not
+//! taken for "none" for hours.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -12,8 +20,11 @@ use super::*;
 const MAX_KNOWN: usize = 2_000;
 /// The most asked of servers at once.
 const MAX_ASKING: usize = 8;
-/// How long a server's "none", or a failure to ask, stands before it's asked again.
+/// How long a server's "none" (or a company's logo, in place of the person's own photo) stands
+/// before it's asked again.
 const NONE_FOR: i64 = 6 * 3600;
+/// How long a failure to ask (offline, the account's connection not made yet) stands.
+const FAILED_FOR: i64 = 4 * 60;
 /// How long a question unanswered stands (a worker gone) before it's asked again.
 const ASKING_FOR: i64 = 120;
 /// The largest photo kept, and the longest `PHOTO` value read.
@@ -32,9 +43,13 @@ pub struct Photos {
 
 #[derive(Debug)]
 enum Known {
-    Asking { since: i64 },
-    Have(Arc<[u8]>),
-    None { at: i64 },
+    /// Asked since `since`; `had`, the picture shown meanwhile (a logo asked about again).
+    Asking { since: i64, had: Option<Arc<[u8]>> },
+    /// A picture; `until`, when it's asked about again (a logo, or one kept as a failure came
+    /// asking about it again), `None` never (the person's own).
+    Have { photo: Arc<[u8]>, until: Option<i64> },
+    /// None, till `until`.
+    None { until: i64 },
 }
 
 /// Lower case, trimmed: how photos are kept.
@@ -87,7 +102,8 @@ impl Session {
             return Some(p.clone());
         }
         match self.photos.known.get(&k) {
-            Some(Known::Have(p)) => Some(p.clone()),
+            Some(Known::Have { photo, .. }) => Some(photo.clone()),
+            Some(Known::Asking { had, .. }) => had.clone(),
             _ => None,
         }
     }
@@ -100,7 +116,7 @@ impl Session {
         }
         let Some((account, web)) = self.photo_account() else { return };
         let now = self.clock.now;
-        let mut asking = self.photos.known.values().filter(|k| matches!(k, Known::Asking { since } if now - since < ASKING_FOR)).count();
+        let mut asking = self.photos.known.values().filter(|k| matches!(k, Known::Asking { since, .. } if now - since < ASKING_FOR)).count();
         for email in emails {
             let k = key(email);
             if asking >= MAX_ASKING || !k.contains('@') || k.len() > 320 || self.photos.cards.contains_key(&k) {
@@ -108,9 +124,9 @@ impl Session {
             }
             let stale = match self.photos.known.get(&k) {
                 None => true,
-                Some(Known::Have(_)) => false,
-                Some(Known::Asking { since }) => now - since >= ASKING_FOR,
-                Some(Known::None { at }) => now - at >= NONE_FOR,
+                Some(Known::Have { until, .. }) => until.is_some_and(|u| now >= u),
+                Some(Known::Asking { since, .. }) => now - since >= ASKING_FOR,
+                Some(Known::None { until }) => now >= *until,
             };
             if !stale {
                 continue;
@@ -123,39 +139,48 @@ impl Session {
                     self.photos.rev = self.photos.rev.wrapping_add(1);
                 }
             }
-            self.photos.known.insert(k.clone(), Known::Asking { since: now });
+            let had = self.photo(&k);
+            self.photos.known.insert(k.clone(), Known::Asking { since: now, had });
             self.jobs.push(Job::FetchPhoto { account: account.clone(), email: k, web });
             asking += 1;
         }
     }
 
-    /// What a server said of someone's photo.
-    pub(crate) fn photo_came(&mut self, email: &str, photo: Option<Vec<u8>>, error: Option<String>) {
+    /// What a server (or the internet, `logo`: the person's company's logo) said of someone's
+    /// photo.
+    pub(crate) fn photo_came(&mut self, email: &str, photo: Option<Vec<u8>>, error: Option<String>, logo: bool) {
         let k = key(email);
         // Only an answer asked for is kept (a server can't put photos here unasked).
-        if !matches!(self.photos.known.get(&k), Some(Known::Asking { .. })) {
-            return;
-        }
+        let Some(Known::Asking { had, .. }) = self.photos.known.get(&k) else { return };
+        let had = had.clone();
         if let Some(e) = &error {
             log::info!("photo: {e}");
         }
         let now = self.clock.now;
-        let known = match photo.filter(|p| !p.is_empty() && p.len() <= MAX_BYTES) {
-            Some(p) => Known::Have(p.into()),
-            None => Known::None { at: now },
+        let known = match (photo.filter(|p| !p.is_empty() && p.len() <= MAX_BYTES), error) {
+            (Some(p), _) => Known::Have { photo: p.into(), until: logo.then_some(now + NONE_FOR) },
+            // Couldn't be asked: asked again in minutes, what was shown still shown.
+            (None, Some(_)) => match had {
+                Some(photo) => Known::Have { photo, until: Some(now + FAILED_FOR) },
+                None => Known::None { until: now + FAILED_FOR },
+            },
+            (None, None) => Known::None { until: now + NONE_FOR },
         };
         self.photos.known.insert(k, known);
         self.photos.rev = self.photos.rev.wrapping_add(1);
     }
 
-    /// The account the organisation's photos are asked of: an on-premises Exchange one; else,
-    /// with photos from the internet on (Promail), any account (Gravatar is asked through it).
-    /// And whether Gravatar is asked.
+    /// The account the organisation's photos are asked of: an on-premises Exchange one (the
+    /// network layer asks the internet instead while it isn't connected); else, with photos from
+    /// the internet on (Promail) and an account with a server, none (empty): the internet alone
+    /// is asked. And whether the internet is asked.
     fn photo_account(&self) -> Option<(String, bool)> {
         let web = self.prefs.web_photos;
-        let ews = self.accounts.iter().find(|a| a.config.ews.is_some() && !a.is_local());
-        let any = || self.accounts.iter().find(|a| !a.is_local()).filter(|_| web);
-        ews.or_else(any).map(|a| (a.config.id.clone(), web))
+        match self.accounts.iter().find(|a| a.config.ews.is_some() && !a.is_local()) {
+            Some(a) => Some((a.config.id.clone(), web)),
+            // Only someone with mail from a server is asked about (not this computer's sample).
+            None => (web && self.accounts.iter().any(|a| !a.is_local())).then(|| (String::new(), true)),
+        }
     }
 
     /// Every contact's photo, by each of its addresses (the first card with one wins).

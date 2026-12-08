@@ -186,6 +186,17 @@ pub fn get_public(url: &str, max: usize) -> Result<Response> {
     send_to(&Request::get(url, max), true)
 }
 
+/// [`get_public`], each connection, read and write waiting `wait` at most (every redirect
+/// included): for what's only nice to have, a sender's photo or their organisation's logo.
+pub fn get_public_within(url: &str, max: usize, wait: std::time::Duration) -> Result<Response> {
+    let req = Request::get(url, max);
+    follow(&req, |req, url| {
+        let sock = stream::tcp_public_within(&url.host, url.port, wait)?;
+        let mut s = if url.https { stream::tls(sock, &url.host)? } else { Stream::Plain(sock) };
+        exchange(&mut s, req, url)
+    })
+}
+
 /// Send a request to the internet only, as [`get_public`]: an address a message or a certificate
 /// names never reaches this computer or its network.
 pub fn send_public(req: &Request) -> Result<Response> {

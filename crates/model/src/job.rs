@@ -181,7 +181,9 @@ pub enum Job {
     SearchDirectory { account: String, query: String },
     /// Ask the account's server for the photo the organisation has for someone (issue #223,
     /// Exchange's `GetUserPhoto`); answered by [`Event::Photo`].
-    /// Promail: `web`, Gravatar is asked too when the server has none (or isn't Exchange).
+    /// Promail: `web`, the internet is asked too (Gravatar, Libravatar, else the company's
+    /// logo) when the server has none, or isn't Exchange; on the pool's own threads, whatever
+    /// state the account is in. `account` may be empty then.
     FetchPhoto {
         account: String,
         email: String,

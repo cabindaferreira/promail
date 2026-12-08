@@ -54,7 +54,7 @@ impl Session {
                 self.apply_web_calendar(&account, &calendar, read);
             }
             Event::DirectoryAllowed { account, error } => self.directory_allowed(&account, error),
-            Event::Photo { email, photo, error, .. } => self.photo_came(&email, photo, error),
+            Event::Photo { email, photo, error, logo, .. } => self.photo_came(&email, photo, error, logo),
             Event::GroupsExpanded { account, groups, error } => self.groups_expanded(&account, groups, error.as_deref()),
             Event::ServerSearched { account, query, keys, error, done } => {
                 self.archive_searched(&account, &query, &keys, error.as_deref(), done);
