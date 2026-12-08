@@ -41,6 +41,26 @@ pub struct SignatureForm {
     /// The account's signatures and its defaults (for new messages, for replies) as the editor
     /// opened: what Cancel puts back, a signature saved on switching or deleted in it included.
     before: (Vec<mailcraft_engine::model::Signature>, Option<String>, Option<String>),
+    /// Promail: on saving, the signature copied to the other accounts of the same domain too
+    /// (each can be changed after).
+    pub to_domain: bool,
+}
+
+/// The part of an address after its `@`, lower case.
+fn domain_of(email: &str) -> Option<String> {
+    email.rsplit_once('@').map(|(_, d)| d.trim().to_ascii_lowercase()).filter(|d| !d.is_empty())
+}
+
+/// The other accounts of `account`'s domain (their ids), and the domain.
+pub(crate) fn domain_accounts(s: &Session, account: &str) -> (String, Vec<String>) {
+    let Some(domain) = s.account(account).and_then(|a| domain_of(&a.config.email)) else { return (String::new(), Vec::new()) };
+    let others = s
+        .accounts
+        .iter()
+        .filter(|a| a.config.id != account && domain_of(&a.config.email).as_deref() == Some(domain.as_str()))
+        .map(|a| a.config.id.clone())
+        .collect();
+    (domain, others)
 }
 
 /// Whether HTML code shows pictures from the web (`<img src="https://…">`), which only the code
@@ -82,6 +102,7 @@ impl SignatureForm {
             loaded: Value::Null,
             kept_code: None,
             before: (config.signatures.clone(), config.signature_new.clone(), config.signature_reply.clone()),
+            to_domain: false,
         };
         f.load(s, first.as_deref());
         f
@@ -394,6 +415,14 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         ui.add_space(12.0);
         f.picked |= default_picker(ui, t, "signature-reply", "Replies and forwards", &names, &mut f.for_reply);
     });
+    // Promail: the same signature for the domain's other accounts.
+    let (domain, others) = domain_accounts(s, &f.account);
+    if !others.is_empty() && !f.is_empty() {
+        ui.add_space(4.0);
+        let label = tf!("Also copy it to the other @{domain} accounts ({n})", domain = domain, n = others.len());
+        ui.checkbox(&mut f.to_domain, label)
+            .on_hover_text(tl!("Each one gets this signature as it is here, and its defaults; it can be changed after in that account."));
+    }
     let problem = f.problem().filter(|_| !f.is_empty());
     if let Some(p) = &problem {
         ui.label(RichText::new(p.as_str()).color(t.danger).small());
@@ -405,6 +434,9 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         // A default naming one that isn't kept (emptied) is none.
         let kept = |d: &Option<String>| d.clone().filter(|n| f.names.iter().any(|x| x.eq_ignore_ascii_case(n)));
         acts.push(Action::Run("account.signatureDefaults", json!({"account": f.account, "new": kept(&f.for_new), "reply": kept(&f.for_reply)})));
+        if f.to_domain && !empty {
+            copy_to_domain(f, &others, acts);
+        }
         if f.insert && !empty {
             acts.push(Action::InsertSignature(Some(f.name.trim().to_string())));
         }
@@ -415,6 +447,32 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         f.put_back(s, acts);
     }
     !cancel
+}
+
+/// The signature as saved, into each of `others` under the same name (one of that name there is
+/// replaced), and for new messages, replies or both as it is here.
+fn copy_to_domain(f: &SignatureForm, others: &[String], acts: &mut Vec<Action>) {
+    let name = f.name.trim().to_string();
+    let mut sig = f.params();
+    if let Some(o) = sig.as_object_mut() {
+        o.remove("was");
+    }
+    let mine = |d: &Option<String>| d.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(&name));
+    for id in others {
+        let mut v = sig.clone();
+        v["account"] = json!(id);
+        acts.push(Action::Run("account.setSignature", v));
+        let mut d = json!({"account": id});
+        if mine(&f.for_new) {
+            d["new"] = json!(name);
+        }
+        if mine(&f.for_reply) {
+            d["reply"] = json!(name);
+        }
+        if d.as_object().is_some_and(|o| o.len() > 1) {
+            acts.push(Action::Run("account.signatureDefaults", d));
+        }
+    }
 }
 
 /// The signature formatted in its own editor, with its bar.

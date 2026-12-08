@@ -710,3 +710,33 @@ fn the_address_book_shows_job_titles() {
     let shown = answer(&mut a, "sam", vec![person("Sam Lee", "sam@contoso.example", "", "")]);
     assert!(!shown.iter().any(|s| s == "Job title" || s == "Department"), "none given, no columns: {shown:?}");
 }
+
+/// Promail: a signature saved with "Also copy it to the other @domain accounts" goes into the
+/// domain's other accounts too, for what it's chosen for here; another domain's stay as they are.
+#[test]
+fn a_signature_is_copied_to_the_accounts_of_its_domain() {
+    let (mut a, _) = app("signature-domain");
+    let same = a.session.run("account.add", &json!({"email": "ana@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
+    let other = a.session.run("account.add", &json!({"email": "ana@elsewhere.test", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
+    let (domain, others) = crate::dialogs::domain_accounts(&a.session, "sample");
+    assert_eq!((domain.as_str(), others.clone()), ("studio.example", vec![same.clone()]));
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    let mut f = crate::dialogs::SignatureForm::new(&a.session, "sample", false);
+    f.load(&a.session, None);
+    f.name = "Cartão".into();
+    f.compose.body = "Riley Moreno\nStudio".into();
+    f.to_domain = true;
+    a.act(crate::Action::Dialog(Dialog::Signature(Box::new(f))));
+    frame(&ctx, &mut a, vec![]);
+    let nodes = named(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(nodes.iter().any(|n| n.label.as_deref().is_some_and(|l| l.contains("@studio.example") && l.contains("(1)"))), "the box is shown");
+    let save = nodes.iter().find(|n| n.role == egui::accesskit::Role::Button && n.label.as_deref() == Some("Save")).and_then(Named::centre);
+    click(&ctx, &mut a, save.expect("a Save button"));
+    assert!(a.ui.dialog.is_none(), "saved and closed");
+    let copied = a.session.account(&same).unwrap().config.clone();
+    assert_eq!(copied.signature_named("Cartão").map(|g| g.text.as_str()), Some("Riley Moreno\nStudio"));
+    assert_eq!(copied.signature_new.as_deref(), Some("Cartão"), "its first signature, for new messages");
+    assert!(a.session.account(&other).unwrap().config.signatures.is_empty(), "another domain's untouched");
+}

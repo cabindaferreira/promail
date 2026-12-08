@@ -2399,3 +2399,5 @@ count	occurrences	opakovaní
 	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} nemôže byť obrázkom kontaktu: nie je to obrázok, ktorý MailCraft dokáže prečítať
 	Use the modern look	Prepnúť na moderný vzhľad
 	Use the classic look	Prepnúť na klasický vzhľad
+	Also copy it to the other @{domain} accounts ({n})	Skopírovať aj do ostatných účtov @{domain} ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Každý dostane tento podpis tak, ako je tu, s predvoľbami; potom ho možno v tom účte zmeniť.

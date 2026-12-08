@@ -2380,3 +2380,5 @@ count	occurrences	פעמים
 	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} לא יכול לשמש כתמונה של איש קשר: זו לא תמונה ש-MailCraft יכול לקרוא
 	Use the modern look	מעבר למראה המודרני
 	Use the classic look	מעבר למראה הקלאסי
+	Also copy it to the other @{domain} accounts ({n})	להעתיק גם לשאר החשבונות של ‎@{domain}‏ ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	כל חשבון יקבל חתימה זו כפי שהיא כאן, עם ברירות המחדל; אפשר לשנות אותה אחר כך בחשבון ההוא.

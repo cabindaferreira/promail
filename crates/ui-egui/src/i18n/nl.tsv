@@ -2380,3 +2380,5 @@ count	occurrences	keer
 	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} kan niet de afbeelding van een contactpersoon zijn: het is geen afbeelding die MailCraft kan lezen
 	Use the modern look	Overschakelen naar de moderne weergave
 	Use the classic look	Overschakelen naar de klassieke weergave
+	Also copy it to the other @{domain} accounts ({n})	Ook naar de andere @{domain}-accounts kopiëren ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Elk krijgt deze handtekening zoals hier, met de standaarden; daarna kan die in dat account worden gewijzigd.

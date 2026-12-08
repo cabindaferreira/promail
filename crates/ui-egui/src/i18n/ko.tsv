@@ -2384,3 +2384,5 @@ count	occurrences	회
 	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name}은(는) 연락처 사진으로 사용할 수 없습니다: MailCraft가 읽을 수 있는 사진이 아닙니다
 	Use the modern look	모던 모양으로 전환
 	Use the classic look	클래식 모양으로 전환
+	Also copy it to the other @{domain} accounts ({n})	다른 @{domain} 계정에도 복사 ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	각 계정에 이 서명과 기본 설정이 그대로 복사되며, 나중에 해당 계정에서 바꿀 수 있습니다.

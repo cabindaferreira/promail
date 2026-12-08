@@ -2385,3 +2385,5 @@ count	occurrences	ocorrências
 	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} não pode ser a imagem de um contato: não é uma imagem que o MailCraft consiga ler
 	Use the modern look	Mudar para o visual moderno
 	Use the classic look	Mudar para o visual clássico
+	Also copy it to the other @{domain} accounts ({n})	Copiar também para as outras contas @{domain} ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Cada uma recebe esta assinatura como está aqui, e os mesmos padrões; depois pode ser alterada nessa conta.

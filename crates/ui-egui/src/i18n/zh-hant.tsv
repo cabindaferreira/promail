@@ -2393,3 +2393,5 @@ count	occurrences	次
 	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} 無法作為連絡人的圖片：它不是 MailCraft 能讀取的圖片
 	Use the modern look	切換到現代外觀
 	Use the classic look	切換到經典外觀
+	Also copy it to the other @{domain} accounts ({n})	同時複製到其他 @{domain} 帳戶（{n}）
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	每個帳戶都會取得與此處相同的簽名及預設設定；之後可在該帳戶中修改。

@@ -9,6 +9,8 @@ pub(super) mod signatures;
 mod templates;
 pub use signatures::SignatureForm;
 #[cfg(test)]
+pub(crate) use signatures::domain_accounts;
+#[cfg(test)]
 pub(crate) use signatures::has_web_pictures;
 pub use templates::TemplatesForm;
 

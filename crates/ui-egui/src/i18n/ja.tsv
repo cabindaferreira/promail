@@ -2381,3 +2381,5 @@ count	occurrences	回
 	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} は連絡先の画像にできません: MailCraft で読み取れる画像ではありません
 	Use the modern look	モダンな表示に切り替え
 	Use the classic look	クラシック表示に切り替え
+	Also copy it to the other @{domain} accounts ({n})	他の @{domain} アカウントにもコピー ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	各アカウントにこの署名と既定の設定がそのままコピーされます。後でそのアカウントで変更できます。

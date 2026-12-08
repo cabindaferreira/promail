@@ -48,6 +48,8 @@ pub use person::PersonForm;
 #[cfg(test)]
 pub(crate) use person::{PersonTab, lookup_id as person_lookup_id, search_id as person_search_id};
 pub use writing::SignatureForm;
+#[cfg(test)]
+pub(crate) use writing::domain_accounts;
 pub use writing::*;
 
 #[derive(Clone, Debug)]

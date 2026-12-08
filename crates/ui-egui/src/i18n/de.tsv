@@ -2385,3 +2385,5 @@ count	occurrences	Terminen
 	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} kann nicht als Bild eines Kontakts verwendet werden: Es ist kein Bild, das MailCraft lesen kann
 	Use the modern look	Zum modernen Aussehen wechseln
 	Use the classic look	Zum klassischen Aussehen wechseln
+	Also copy it to the other @{domain} accounts ({n})	Auch in die anderen @{domain}-Konten kopieren ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Jedes erhält diese Signatur wie hier, samt Standards; sie kann danach im jeweiligen Konto geändert werden.

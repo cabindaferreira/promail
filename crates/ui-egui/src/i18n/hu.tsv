@@ -2385,3 +2385,5 @@ count	occurrences	előfordulás
 	{name} can't be a contact's picture: it isn't a picture MailCraft can read	A(z) {name} nem lehet egy névjegy képe: nem olyan kép, amelyet a MailCraft be tud olvasni
 	Use the modern look	Váltás a modern megjelenésre
 	Use the classic look	Váltás a klasszikus megjelenésre
+	Also copy it to the other @{domain} accounts ({n})	Másolás a többi @{domain} fiókba is ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Mindegyik ezt az aláírást kapja, ahogy itt van, az alapértelmezésekkel; utána abban a fiókban módosítható.
