@@ -267,6 +267,10 @@ pub struct Summary {
     /// `List-Unsubscribe`, `Precedence: bulk`, `Auto-Submitted`). Such mail goes to Other.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub bulk: bool,
+    /// Promail: a chat message (its header has `Chat-Version`: Delta Chat's, or Promail's own
+    /// chat's), shown in Chat rather than with the mail while chat is on.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub chat: bool,
     /// The mailing list it came through, as its `List-Id` says (RFC 2919: a name and the list's
     /// id, `Team news <news.example.org>`), for rules to tell lists apart (issue #288); empty
     /// for other mail, and for mail cached before.

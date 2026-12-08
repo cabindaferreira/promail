@@ -212,6 +212,8 @@ pub enum Job {
     /// Promail's assistant: a turn of its conversation, tools and all; answered by
     /// [`Event::AiReply`] under `id`.
     AiChat { id: u64, ask: Box<crate::ai::AiAsk> },
+    /// Promail: work for the chat service (Delta Chat's core); answered by [`Event::Chat`].
+    Chat { work: crate::chat::ChatWork },
     /// Ask the account's server which addresses its mail is sent from (issue #81: a JMAP
     /// server keeps them, as identities). Answered by [`Event::IdentitiesFound`].
     FindIdentities { account: String },
@@ -437,6 +439,7 @@ impl Job {
             | Job::Ai { .. }
             | Job::AiKey { .. }
             | Job::AiChat { .. }
+            | Job::Chat { .. }
             | Job::StopSearch
             | Job::CheckRevocation { .. }
             | Job::FindHeldKeys { .. } => "",

@@ -187,6 +187,14 @@ pub(in crate::panes::backstage) fn general(s: &Session, st: &UiState, ui: &mut U
                 }
             }
         }
+        // Promail: Chat (conversations over email, with Delta Chat's apps).
+        let chat = Switch {
+            label: tl!("Chat"),
+            about: Some(tl!("Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.")),
+            on: s.prefs.chat,
+            cmd: "chat.enabled",
+        };
+        switch_row(s, ui, &t, false, chat, acts);
         let language_locked = s.org.language.as_ref().is_some_and(|g| g.locked);
         setting_held(language_locked, ui, &t, false, tl!("Language"), None, |ui| {
             let language = st.language.as_str();

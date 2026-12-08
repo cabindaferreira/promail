@@ -2443,3 +2443,63 @@ count	occurrences	مرات
 	The program assistants start: {path} mcp	البرنامج الذي يشغّله المساعدون: {path} mcp
 	Send a message	إرسال رسالة
 	Write a message	كتابة رسالة
+# Promail: Chat (conversations over email, with Delta Chat's core).
+	Add an email account to start chatting.	أضف حساب بريد إلكتروني لتبدأ الدردشة.
+	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	يتلقى رسائلك أي شخص لديه عنوان بريد إلكتروني: في Delta Chat أو Promail كدردشة، وفي غيرهما كرسالة بريد عادية.
+	Block	حظر
+	Chat	الدردشة
+	Chat couldn't sign in to {email}	تعذّر على الدردشة تسجيل الدخول إلى {email}
+	Chat is turned off	الدردشة متوقفة
+	Chat is turned off.	الدردشة متوقفة.
+	Chat isn't available	الدردشة غير متاحة
+	Chat over email	الدردشة عبر البريد
+	Chat signs in to your mailbox with the same servers and password as your email.	تسجّل الدردشة الدخول إلى صندوق بريدك بالخوادم وكلمة المرور نفسها التي يستخدمها بريدك.
+	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	دردش مع أي شخص عبر البريد، في وحدة الدردشة. لن تظهر رسائل الدردشة بعدها في قوائم البريد.
+	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	دردش مع أي شخص لديه عنوان بريد إلكتروني: تنتقل الرسائل كبريد إلكتروني من صندوق بريدك.
+	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	يمكن للزملاء الدردشة من هواتفهم أيضًا، بتطبيق Delta Chat وعنوان البريد نفسه.
+	Connecting chat to {email}…	جارٍ ربط الدردشة بـ {email}…
+	Contact request	طلب تواصل
+	Contact requests	طلبات التواصل
+	Copy the link	نسخ الرابط
+	Delete the chat	حذف الدردشة
+	Delete this chat and its messages from this computer?	هل تريد حذف هذه الدردشة ورسائلها من هذا الكمبيوتر؟
+	End-to-end encrypted	مشفّرة من طرف إلى طرف
+	Getting the link…	جارٍ الحصول على الرابط…
+	Got a link from someone? Paste it here to chat with them.	هل وصلك رابط من أحد؟ الصقه هنا للدردشة معه.
+	Group	مجموعة
+	Invitation link	رابط الدعوة
+	Invitation link to the group	رابط الدعوة إلى المجموعة
+	Join	انضمام
+	Loading…	جارٍ التحميل…
+	Members' email addresses, separated by commas	عناوين بريد الأعضاء، مفصولة بفواصل
+	New chat	دردشة جديدة
+	No account can chat.	لا يوجد حساب يمكنه الدردشة.
+	No chat matches.	لا توجد دردشة مطابقة.
+	No chats yet.	لا توجد دردشات بعد.
+	No messages yet. Say hello!	لا توجد رسائل بعد. ألقِ التحية!
+	No unread chat messages	لا توجد رسائل دردشة غير مقروءة
+	Not sent	لم تُرسل
+	One person	شخص واحد
+	Open the file	فتح الملف
+	Read	مقروءة
+	Search chats	البحث في الدردشات
+	Send a file	إرسال ملف
+	Sent	أُرسلت
+	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	شارك هذا الرابط للدردشة بتشفير من طرف إلى طرف. يُفتح في Delta Chat على هاتف أو كمبيوتر، أو في Promail.
+	Someone new wrote to you. Accept to reply, or block them.	راسلك شخص جديد. اقبل للرد، أو احظره.
+	Start chat	بدء الدردشة
+	The chat component wasn't found or stopped. Installing Promail again puts it back.	لم يُعثر على مكوّن الدردشة أو توقّف. إعادة تثبيت Promail تعيده.
+	The link is copied.	نُسخ الرابط.
+	Turn it on to chat with anyone over email, from your own mailbox.	شغّلها لتدردش مع أي شخص عبر البريد، من صندوق بريدك.
+	Turn on chat	تشغيل الدردشة
+	Unread chat messages: {n}	رسائل دردشة غير مقروءة: {n}
+	Write a message… (Enter sends, Shift+Enter: new line)	اكتب رسالة… (Enter للإرسال، Shift+Enter لسطر جديد)
+	{email} can't chat	لا يمكن لـ {email} الدردشة
+	{n} members	عدد الأعضاء: {n}
+	{n} new chat messages	رسائل دردشة جديدة: {n}
+	Signed in through the browser: chat needs an account signed in with a password	تم تسجيل الدخول عبر المتصفح: تحتاج الدردشة إلى حساب يُسجَّل دخوله بكلمة مرور
+	Exchange accounts can't chat: chat needs an IMAP account	لا يمكن لحسابات Exchange الدردشة: تحتاج الدردشة إلى حساب IMAP
+	JMAP accounts can't chat: chat needs an IMAP account	لا يمكن لحسابات JMAP الدردشة: تحتاج الدردشة إلى حساب IMAP
+	POP accounts can't chat: chat needs an IMAP account	لا يمكن لحسابات POP الدردشة: تحتاج الدردشة إلى حساب IMAP
+	This account has no mail servers to chat through	لا توجد لهذا الحساب خوادم بريد للدردشة
+	Accounts signed in with NTLM can't chat	لا يمكن للحسابات المسجّل دخولها عبر NTLM الدردشة

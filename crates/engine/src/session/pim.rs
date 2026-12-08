@@ -66,6 +66,8 @@ pub enum Module {
     Notes,
     /// Outlook's Tasks.
     Tasks,
+    /// Promail: chat over email.
+    Chat,
 }
 
 /// How much of the calendar is shown.

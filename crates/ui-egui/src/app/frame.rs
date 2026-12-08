@@ -259,6 +259,8 @@ impl MailApp {
         #[cfg(not(target_arch = "wasm32"))]
         self.forget_closed_windows(ui.ctx());
         let Some(mut acts) = self.begin_frame(ui) else { return };
+        // Promail: chat once used starts with Promail.
+        self.session.chat_tick();
         if let Some(key) = self.ui.page_message.clone() {
             self.message_page(ui, &key, &mut acts);
         } else {
@@ -533,6 +535,8 @@ impl MailApp {
             });
         } else {
             let module = self.session.module;
+            // Promail: Chat among the modules while it's on, with its unread messages.
+            let chat_badge = self.session.prefs.chat.then(|| self.session.chat_unread());
             // Promail's modern layout (`Prefs::classic_layout` off): the modules at the side pane's
             // bottom, the list and the message on cards over the window's grey, no lines
             // between the panes, the person beside the message.
@@ -582,13 +586,13 @@ impl MailApp {
                             acts.push(Action::Run("view.folderPane", json!({"minimized": false})));
                         }
                         ui.add_space(10.0);
-                        module_switch_vertical(ui, &t, module, acts);
+                        module_switch_vertical(ui, &t, module, chat_badge, acts);
                     });
                     return;
                 }
                 // Mail, Calendar, Contacts, Tasks and Notes at the pane's bottom, as eM Client's.
                 egui::Panel::bottom("modules").show_separator_line(!modern).frame(egui::Frame::new().inner_margin(Margin::symmetric(0, 4))).show(ui, |ui| {
-                    module_switch(ui, &t, module, acts);
+                    module_switch(ui, &t, module, chat_badge, acts);
                 });
                 // Minimize, as Outlook's ‹ at the top of its folder pane: in Mail at the end of
                 // the folders' first row (issue #188: a row of its own left a strip above them),
@@ -607,6 +611,7 @@ impl MailApp {
                     Module::People => people::nav(&self.session, &mut self.ui, ui, acts),
                     Module::Tasks => tasks::nav(&self.session, &mut self.ui, ui, acts),
                     Module::Notes => notes::nav(&self.session, &mut self.ui, ui, acts),
+                    Module::Chat => crate::promail_chat::nav(&self.session, &mut self.ui, ui, acts),
                 }
             });
             self.ui.panes.push((Pane::Folders, nav.response.rect));
@@ -639,6 +644,7 @@ impl MailApp {
                 Module::People => Some(people::show),
                 Module::Tasks => Some(tasks::show),
                 Module::Notes => Some(notes::show),
+                Module::Chat => Some(crate::promail_chat::show),
                 Module::Mail => None,
             };
             match (other, pane) {

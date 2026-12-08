@@ -17,4 +17,5 @@ MAP = {
 "Source":"code-xml","Ribbon":"panels-top-left",
 "Menu":"menu","Help":"circle-question-mark","Sparkles":"sparkles","Density":"sliders-horizontal",
 "Palette":"palette","Shield":"shield-check","Database":"database","Account":"circle-user-round","Update":"circle-arrow-up",
+"Chat":"message-circle","CheckCheck":"check-check",
 }

@@ -9,6 +9,7 @@
 pub mod addresses;
 pub mod ai;
 pub mod app_link;
+pub mod chat;
 pub mod dates;
 pub mod encoding;
 pub mod job;

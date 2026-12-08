@@ -90,7 +90,9 @@ fn set_module(s: &mut Session, module: crate::Module) -> CmdResult {
     if module != crate::Module::Mail && s.search.is_some() && s.open_search_folder_name().is_none() {
         s.run_search("", crate::SearchScope::All);
     }
+    let from = s.module;
     s.module = module;
+    s.chat_module_changed(from);
     Ok(json!({"module": s.module}))
 }
 
@@ -99,6 +101,7 @@ mod agent_mail;
 mod compose;
 pub use compose::insert_picture_at;
 mod ai;
+mod chat;
 mod data_files;
 mod files;
 pub(crate) use files::message_preview;
@@ -136,6 +139,7 @@ pub fn registry() -> Registry {
     all.extend(signatures::commands());
     all.extend(templates::commands());
     all.extend(ai::commands());
+    all.extend(chat::commands());
     Registry::new(all)
 }
 

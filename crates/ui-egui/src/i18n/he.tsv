@@ -2434,3 +2434,63 @@ count	occurrences	פעמים
 	The program assistants start: {path} mcp	התוכנית שהעוזרים מפעילים: {path} mcp
 	Send a message	שליחת הודעה
 	Write a message	כתיבת הודעה
+# Promail: Chat (conversations over email, with Delta Chat's core).
+	Add an email account to start chatting.	הוסיפו חשבון דוא״ל כדי להתחיל לשוחח.
+	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	כל מי שיש לו כתובת דוא״ל מקבל את ההודעות שלכם: ב-Delta Chat או ב-Promail כצ׳אט, ובמקומות אחרים כדוא״ל רגיל.
+	Block	חסימה
+	Chat	צ׳אט
+	Chat couldn't sign in to {email}	הצ׳אט לא הצליח להיכנס אל {email}
+	Chat is turned off	הצ׳אט כבוי
+	Chat is turned off.	הצ׳אט כבוי.
+	Chat isn't available	הצ׳אט אינו זמין
+	Chat over email	צ׳אט בדוא״ל
+	Chat signs in to your mailbox with the same servers and password as your email.	הצ׳אט נכנס לתיבת הדואר שלכם עם אותם שרתים ואותה סיסמה כמו הדוא״ל.
+	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	שוחחו עם כל אחד בדוא״ל, במודול הצ׳אט. הודעות הצ׳אט לא יופיעו עוד ברשימות הדואר.
+	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	שוחחו עם כל מי שיש לו כתובת דוא״ל: ההודעות עוברות כדוא״ל, מתיבת הדואר שלכם.
+	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	גם עמיתים יכולים לשוחח מהטלפון, עם האפליקציה Delta Chat ואותה כתובת דוא״ל.
+	Connecting chat to {email}…	מחבר את הצ׳אט אל {email}…
+	Contact request	בקשת קשר
+	Contact requests	בקשות קשר
+	Copy the link	העתקת הקישור
+	Delete the chat	מחיקת הצ׳אט
+	Delete this chat and its messages from this computer?	למחוק את הצ׳אט הזה ואת הודעותיו מהמחשב הזה?
+	End-to-end encrypted	מוצפן מקצה לקצה
+	Getting the link…	מקבל את הקישור…
+	Got a link from someone? Paste it here to chat with them.	קיבלתם קישור ממישהו? הדביקו אותו כאן כדי לשוחח איתו.
+	Group	קבוצה
+	Invitation link	קישור הזמנה
+	Invitation link to the group	קישור הזמנה לקבוצה
+	Join	הצטרפות
+	Loading…	טוען…
+	Members' email addresses, separated by commas	כתובות הדוא״ל של החברים, מופרדות בפסיקים
+	New chat	צ׳אט חדש
+	No account can chat.	אין חשבון שיכול לשוחח.
+	No chat matches.	אין צ׳אט תואם.
+	No chats yet.	אין עדיין צ׳אטים.
+	No messages yet. Say hello!	אין עדיין הודעות. אמרו שלום!
+	No unread chat messages	אין הודעות צ׳אט שלא נקראו
+	Not sent	לא נשלחה
+	One person	אדם אחד
+	Open the file	פתיחת הקובץ
+	Read	נקראה
+	Search chats	חיפוש בצ׳אטים
+	Send a file	שליחת קובץ
+	Sent	נשלחה
+	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	שתפו את הקישור הזה כדי לשוחח בהצפנה מקצה לקצה. הוא נפתח ב-Delta Chat, בטלפון או במחשב, או ב-Promail.
+	Someone new wrote to you. Accept to reply, or block them.	מישהו חדש כתב לכם. קבלו כדי להשיב, או חסמו.
+	Start chat	התחלת צ׳אט
+	The chat component wasn't found or stopped. Installing Promail again puts it back.	רכיב הצ׳אט לא נמצא או נעצר. התקנה מחדש של Promail תחזיר אותו.
+	The link is copied.	הקישור הועתק.
+	Turn it on to chat with anyone over email, from your own mailbox.	הפעילו אותו כדי לשוחח עם כל אחד בדוא״ל, מתיבת הדואר שלכם.
+	Turn on chat	הפעלת הצ׳אט
+	Unread chat messages: {n}	הודעות צ׳אט שלא נקראו: {n}
+	Write a message… (Enter sends, Shift+Enter: new line)	כתבו הודעה… (Enter שולח, Shift+Enter: שורה חדשה)
+	{email} can't chat	{email} לא יכול לשוחח
+	{n} members	חברים: {n}
+	{n} new chat messages	הודעות צ׳אט חדשות: {n}
+	Signed in through the browser: chat needs an account signed in with a password	נכנסתם דרך הדפדפן: הצ׳אט דורש חשבון שנכנס עם סיסמה
+	Exchange accounts can't chat: chat needs an IMAP account	חשבונות Exchange לא יכולים לשוחח: הצ׳אט דורש חשבון IMAP
+	JMAP accounts can't chat: chat needs an IMAP account	חשבונות JMAP לא יכולים לשוחח: הצ׳אט דורש חשבון IMAP
+	POP accounts can't chat: chat needs an IMAP account	חשבונות POP לא יכולים לשוחח: הצ׳אט דורש חשבון IMAP
+	This account has no mail servers to chat through	לחשבון הזה אין שרתי דואר לצ׳אט
+	Accounts signed in with NTLM can't chat	חשבונות שנכנסו עם NTLM לא יכולים לשוחח

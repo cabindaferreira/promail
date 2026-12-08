@@ -144,6 +144,10 @@ pub enum Icon {
     Account,
     /// An arrow up in a circle: updates.
     Update,
+    /// Promail's Chat.
+    Chat,
+    /// A chat message read (two ticks).
+    CheckCheck,
 }
 
 struct Pen {

@@ -333,7 +333,8 @@ impl Session {
         let cutoff = self.clock.now.saturating_sub(86_400);
         // With the Focused Inbox on, Other's mail comes in quietly unless asked for (issue #199):
         // the newsletters it holds are what Focused is for.
-        let announced = |m: &Summary| !self.prefs.focused_inbox || self.prefs.notify_other || self.is_focused(m);
+        // Promail: a chat message is announced by Chat, not as mail.
+        let announced = |m: &Summary| (!self.prefs.chat || !m.chat) && (!self.prefs.focused_inbox || self.prefs.notify_other || self.is_focused(m));
         let fresh: Vec<Summary> =
             arrived.into_iter().filter(|m| !m.flags.seen && m.when() >= cutoff && !quiet.contains(&m.key) && announced(m)).collect();
         if self.prefs.notify {
@@ -608,6 +609,10 @@ impl Session {
         // under Unread, say), as Outlook's: it goes once another is chosen (`show_message`).
         let reading = self.reading.as_ref().map(|r| r.key.clone()).filter(|k| self.index_of(k).is_some());
         list.retain(|m| self.filter_keeps(filter, m) || reading.as_ref() == Some(&m.key));
+        // Promail: chat messages are in Chat while it's on, not with the mail.
+        if self.prefs.chat {
+            list.retain(|m| !m.chat || reading.as_ref() == Some(&m.key));
+        }
         if self.focus_split() {
             self.ensure_focus_book();
             let other = self.focus_other;

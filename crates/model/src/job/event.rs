@@ -50,6 +50,10 @@ pub enum Event {
         id: u64,
         reply: Result<crate::ai::AiReply, String>,
     },
+    /// Promail: what the chat service says (`Job::Chat`).
+    Chat {
+        said: crate::chat::ChatSaid,
+    },
     /// A message went out, but no copy of it could be kept in Sent Items: why (said as a
     /// notice). An event of its own, so what waits for the copy knows it won't come.
     SentCopyNotKept {

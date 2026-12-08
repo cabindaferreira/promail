@@ -2438,3 +2438,63 @@ count	occurrences	apariții
 	The program assistants start: {path} mcp	Programul pe care îl pornesc asistenții: {path} mcp
 	Send a message	Trimiteți un mesaj
 	Write a message	Scrieți un mesaj
+# Promail: Chat (conversations over email, with Delta Chat's core).
+	Add an email account to start chatting.	Adăugați un cont de e-mail pentru a începe să conversați.
+	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	Oricine are o adresă de e-mail vă primește mesajele: în Delta Chat sau Promail ca o conversație, în rest ca un e-mail obișnuit.
+	Block	Blocați
+	Chat	Chat
+	Chat couldn't sign in to {email}	Chatul nu s-a putut conecta la {email}
+	Chat is turned off	Chatul este dezactivat
+	Chat is turned off.	Chatul este dezactivat.
+	Chat isn't available	Chatul nu este disponibil
+	Chat over email	Chat prin e-mail
+	Chat signs in to your mailbox with the same servers and password as your email.	Chatul se conectează la căsuța dvs. cu aceleași servere și aceeași parolă ca e-mailul.
+	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	Conversați cu oricine prin e-mail, în modulul Chat. Mesajele de chat nu mai apar apoi în listele de e-mail.
+	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	Conversați cu oricine are o adresă de e-mail: mesajele circulă ca e-mail, din propria căsuță.
+	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	Și colegii pot conversa de pe telefon, cu aplicația Delta Chat și aceeași adresă de e-mail.
+	Connecting chat to {email}…	Se conectează chatul la {email}…
+	Contact request	Cerere de contact
+	Contact requests	Cereri de contact
+	Copy the link	Copiați linkul
+	Delete the chat	Ștergeți conversația
+	Delete this chat and its messages from this computer?	Ștergeți această conversație și mesajele ei de pe acest computer?
+	End-to-end encrypted	Criptat integral
+	Getting the link…	Se obține linkul…
+	Got a link from someone? Paste it here to chat with them.	Ați primit un link? Lipiți-l aici pentru a conversa cu acea persoană.
+	Group	Grup
+	Invitation link	Link de invitație
+	Invitation link to the group	Link de invitație în grup
+	Join	Alăturați-vă
+	Loading…	Se încarcă…
+	Members' email addresses, separated by commas	Adresele de e-mail ale membrilor, separate prin virgule
+	New chat	Conversație nouă
+	No account can chat.	Niciun cont nu poate folosi chatul.
+	No chat matches.	Nicio conversație nu se potrivește.
+	No chats yet.	Nicio conversație încă.
+	No messages yet. Say hello!	Niciun mesaj încă. Salutați!
+	No unread chat messages	Niciun mesaj de chat necitit
+	Not sent	Netrimis
+	One person	O persoană
+	Open the file	Deschideți fișierul
+	Read	Citit
+	Search chats	Căutați conversații
+	Send a file	Trimiteți un fișier
+	Sent	Trimis
+	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	Partajați acest link pentru a conversa cu criptare integrală. Se deschide în Delta Chat, pe telefon sau calculator, ori în Promail.
+	Someone new wrote to you. Accept to reply, or block them.	V-a scris cineva nou. Acceptați pentru a răspunde sau blocați.
+	Start chat	Începeți conversația
+	The chat component wasn't found or stopped. Installing Promail again puts it back.	Componenta de chat nu a fost găsită sau s-a oprit. Reinstalarea Promail o readuce.
+	The link is copied.	Linkul a fost copiat.
+	Turn it on to chat with anyone over email, from your own mailbox.	Activați-l pentru a conversa cu oricine prin e-mail, din propria căsuță.
+	Turn on chat	Activați chatul
+	Unread chat messages: {n}	Mesaje de chat necitite: {n}
+	Write a message… (Enter sends, Shift+Enter: new line)	Scrieți un mesaj… (Enter trimite, Shift+Enter: rând nou)
+	{email} can't chat	{email} nu poate folosi chatul
+	{n} members	Membri: {n}
+	{n} new chat messages	Mesaje de chat noi: {n}
+	Signed in through the browser: chat needs an account signed in with a password	Conectat prin browser: chatul necesită un cont conectat cu parolă
+	Exchange accounts can't chat: chat needs an IMAP account	Conturile Exchange nu pot folosi chatul: chatul necesită un cont IMAP
+	JMAP accounts can't chat: chat needs an IMAP account	Conturile JMAP nu pot folosi chatul: chatul necesită un cont IMAP
+	POP accounts can't chat: chat needs an IMAP account	Conturile POP nu pot folosi chatul: chatul necesită un cont IMAP
+	This account has no mail servers to chat through	Acest cont nu are servere de e-mail pentru chat
+	Accounts signed in with NTLM can't chat	Conturile conectate cu NTLM nu pot folosi chatul
