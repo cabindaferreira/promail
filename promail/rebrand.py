@@ -143,6 +143,7 @@ edit("packaging/windows/setup-ui.wxs", wxs)
 
 exec((HERE / "rebrand_identity.py").read_text(encoding="utf-8"))
 exec((HERE / "rebrand_names.py").read_text(encoding="utf-8"))
+exec((HERE / "rebrand_chat.py").read_text(encoding="utf-8"))
 
 print("Promail: rebranded", len(changed), "files")
 for c in changed:
