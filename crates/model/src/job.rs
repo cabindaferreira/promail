@@ -181,7 +181,13 @@ pub enum Job {
     SearchDirectory { account: String, query: String },
     /// Ask the account's server for the photo the organisation has for someone (issue #223,
     /// Exchange's `GetUserPhoto`); answered by [`Event::Photo`].
-    FetchPhoto { account: String, email: String },
+    /// Promail: `web`, Gravatar is asked too when the server has none (or isn't Exchange).
+    FetchPhoto {
+        account: String,
+        email: String,
+        #[serde(default)]
+        web: bool,
+    },
     /// Ask the server when these people's calendars are taken, between `from` and `to` (issue
     /// #140, Exchange's availability service); answered by [`Event::FreeBusy`].
     FreeBusy { account: String, people: Vec<String>, from: i64, to: i64 },

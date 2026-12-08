@@ -98,7 +98,7 @@ impl Session {
         if self.photos.cards_at != Some(self.pim_revision) {
             self.read_card_photos();
         }
-        let Some(account) = self.photo_account() else { return };
+        let Some((account, web)) = self.photo_account() else { return };
         let now = self.clock.now;
         let mut asking = self.photos.known.values().filter(|k| matches!(k, Known::Asking { since } if now - since < ASKING_FOR)).count();
         for email in emails {
@@ -124,7 +124,7 @@ impl Session {
                 }
             }
             self.photos.known.insert(k.clone(), Known::Asking { since: now });
-            self.jobs.push(Job::FetchPhoto { account: account.clone(), email: k });
+            self.jobs.push(Job::FetchPhoto { account: account.clone(), email: k, web });
             asking += 1;
         }
     }
@@ -148,9 +148,14 @@ impl Session {
         self.photos.rev = self.photos.rev.wrapping_add(1);
     }
 
-    /// The account the organisation's photos are asked of: an on-premises Exchange one.
-    fn photo_account(&self) -> Option<String> {
-        self.accounts.iter().find(|a| a.config.ews.is_some() && !a.is_local()).map(|a| a.config.id.clone())
+    /// The account the organisation's photos are asked of: an on-premises Exchange one; else,
+    /// with photos from the internet on (Promail), any account (Gravatar is asked through it).
+    /// And whether Gravatar is asked.
+    fn photo_account(&self) -> Option<(String, bool)> {
+        let web = self.prefs.web_photos;
+        let ews = self.accounts.iter().find(|a| a.config.ews.is_some() && !a.is_local());
+        let any = || self.accounts.iter().find(|a| !a.is_local()).filter(|_| web);
+        ews.or_else(any).map(|a| (a.config.id.clone(), web))
     }
 
     /// Every contact's photo, by each of its addresses (the first card with one wins).

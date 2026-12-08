@@ -20,6 +20,7 @@ pub mod ai;
 pub mod autoconfig;
 mod data_files;
 pub mod dns;
+pub mod gravatar;
 mod exchange;
 #[cfg(test)]
 mod fakes;

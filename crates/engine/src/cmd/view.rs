@@ -47,6 +47,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         .params(r##"{"color": "teal"|"blue"|"indigo"|"violet"|"rose"|"red"|"orange"|"green"|"#rrggbb" ("" or "teal": MailCraft's own)}"##),
         toggle!("view.plainTopBar", "Plain top bar", "File › Options › Personalize", plain_top_bar),
         toggle!("view.classicLayout", "Classic layout", "File › Options › Personalize", classic_layout),
+        toggle!("view.webPhotos", "Photos from the internet", "File › Options › Personalize", web_photos),
         toggle!("view.lightMessages", "Messages on a light background", "File › Options › General", light_messages),
         CommandSpec::new("view.dateFormat", "Dates and times", "File › Options › General", |s, v| {
             let mut style = s.prefs.date_style;

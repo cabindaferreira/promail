@@ -48,6 +48,13 @@ pub(super) fn general(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Act
             cmd: "view.classicLayout",
         };
         switch_row(s, ui, &t, false, classic, acts);
+        let web = Switch {
+            label: "Fotos dos remetentes da Internet",
+            about: Some("Quem não tem foto nos contactos aparece com a do Gravatar, se tiver (só vai um código do endereço, nunca o endereço)"),
+            on: s.prefs.web_photos,
+            cmd: "view.webPhotos",
+        };
+        switch_row(s, ui, &t, false, web, acts);
         let ribbon = Switch {
             label: tl!("Hide the ribbon"),
             about: Some(tl!("Its tabs stay on the top bar: click one for its buttons, twice to keep them")),

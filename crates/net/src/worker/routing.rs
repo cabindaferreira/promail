@@ -194,7 +194,7 @@ impl Pool {
             Job::SearchDirectory { account, query } if mail_offline => {
                 self.sink.emit(Event::Directory { account, query, people: Vec::new(), error: Some(OFFLINE.into()), consent: false });
             }
-            Job::FetchPhoto { account, email } if mail_offline => {
+            Job::FetchPhoto { account, email, .. } if mail_offline => {
                 self.sink.emit(Event::Photo { account, email, photo: None, error: Some(OFFLINE.into()) });
             }
             Job::ExpandGroups { account, .. } if mail_offline => {

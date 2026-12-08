@@ -1,3 +1,10 @@
+## Novidades da 1.6.0
+
+- **Aspeto moderno ou clássico, à vista**: em ⚙ **Definições rápidas › Aspeto** escolhe-se *Moderno* ou *Clássico (estilo Outlook)*. No aspeto clássico há um botão na barra de cima para voltar ao moderno. Continua também no menu ☰ e em Opções › Personalizar.
+- **Assinaturas para o domínio todo**: ao guardar uma assinatura, a caixa **«Copiar também para as outras contas @domínio»** põe a mesma assinatura (com imagens e logótipos) em todas as contas desse domínio, como assinatura predefinida. Depois cada conta pode ser ajustada.
+- **Imagens nas assinaturas**: no editor de assinaturas, botão **Imagens** ou colar uma imagem com Ctrl+V (PNG, JPEG, GIF ou WebP, até 1 MB, máximo 10).
+- **Fotos dos contactos a partir dos e-mails**: quem escreve e não tem foto nos contactos aparece com a sua foto do Gravatar, se tiver, na lista, na mensagem e no perfil. Pode desligar-se em Opções › Personalizar › «Fotos dos remetentes da Internet». Só sai um código do endereço, nunca o endereço.
+
 ## Novidades da 1.5.2
 
 - **"Escrever com IA" sempre visível ao escrever um e-mail** (novo, resposta ou reencaminhamento), mesmo no painel de leitura estreito, onde aparece como "✨ IA". Escreve o e-mail a partir de um pedido, sugere a resposta à mensagem respondida, melhora, torna mais formal ou mais curto, corrige e traduz.

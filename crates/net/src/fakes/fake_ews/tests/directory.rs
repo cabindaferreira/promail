@@ -355,7 +355,7 @@ fn the_worker_answers_a_photo_asked_at_once() {
     let store = Store::open(crate::data_files::scratch::scratch("ews-photo-worker")).unwrap();
     let mut pool = crate::worker::Pool::new(store, Arc::new(crate::worker::MemoryCredentials::default()));
     pool.submit(Job::Start { account: account("a1", &server.url), password: Some(Secret(PASSWORD.into())) });
-    pool.submit(Job::FetchPhoto { account: "a1".into(), email: "alice.moreno@contoso.example".into() });
+    pool.submit(Job::FetchPhoto { account: "a1".into(), email: "alice.moreno@contoso.example".into(), web: false });
     let seen = until(&pool, "the photo", |e| matches!(e, Event::Photo { .. }));
     let Some(Event::Photo { account, email, photo: got, error }) = seen.into_iter().rev().find(|e| matches!(e, Event::Photo { .. })) else {
         panic!("no answer")

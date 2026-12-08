@@ -78,7 +78,14 @@ impl Worker {
 
     /// Ask the organisation's server for `email`'s photo (issue #223), and say what came of it.
     /// Only on-premises Exchange is asked; other accounts have none to give.
-    pub(crate) fn fetch_photo(&mut self, email: String) {
+    pub(crate) fn fetch_photo(&mut self, email: String, web: bool) {
+        // Promail: an account that isn't Exchange has no photos of its own; Gravatar's, when
+        // asked for, without connecting to the mail server.
+        if self.acc.ews.is_none() {
+            let (photo, error) = if web { crate::gravatar::photo(&email) } else { (None, None) };
+            self.sink.emit(Event::Photo { account: self.id(), email, photo, error });
+            return;
+        }
         // Asked as people are shown, perhaps before the account's connection is made: it said
         // "not connected", taken for no photo for hours.
         if let Err(e) = self.connected_for_job() {
@@ -97,6 +104,10 @@ impl Worker {
                 log::info!("{}: photo: {e}", self.acc.id);
                 (None, Some(e.to_string()))
             }
+        };
+        let (photo, error) = match photo {
+            None if web => crate::gravatar::photo(&email),
+            p => (p, error),
         };
         self.sink.emit(Event::Photo { account: self.id(), email, photo, error });
     }

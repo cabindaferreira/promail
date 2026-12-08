@@ -159,3 +159,22 @@ fn a_contacts_picture_is_added_changed_and_taken_away() {
     s.run("contact.update", &json!({"uid": uid, "photo": ""})).unwrap();
     assert!(lines(&s).is_empty());
 }
+
+/// Promail: with an IMAP account and photos from the internet on, a sender with no contact photo
+/// is asked of Gravatar (through that account's worker); off, nobody is asked anything.
+#[test]
+fn senders_photos_are_asked_of_gravatar_only_while_it_is_on() {
+    let mut s = sample_session("photos-web");
+    s.run("account.add", &json!({"email": "ana@studio.test", "password": "pw"})).unwrap();
+    s.take_jobs();
+    assert!(s.prefs.web_photos, "on unless turned off");
+    s.want_photos(&["Zoe@Gallery.example".into()]);
+    let jobs = s.take_jobs();
+    assert!(
+        jobs.iter().any(|j| matches!(j, Job::FetchPhoto { email, web: true, .. } if email == "zoe@gallery.example")),
+        "{jobs:?}"
+    );
+    s.run("view.webPhotos", &json!({"on": false})).unwrap();
+    s.want_photos(&["sam@else.example".into()]);
+    assert!(!s.take_jobs().iter().any(|j| matches!(j, Job::FetchPhoto { .. })), "off: nothing asked");
+}

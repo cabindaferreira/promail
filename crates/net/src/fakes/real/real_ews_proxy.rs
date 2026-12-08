@@ -73,7 +73,7 @@ fn real_ews_ntlm_behind_a_pooling_proxy() {
         for i in 0..n {
             if online[i] && !asked[i] {
                 asked[i] = true;
-                pool.submit(Job::FetchPhoto { account: ids[i].clone(), email: colleague(i) });
+                pool.submit(Job::FetchPhoto { account: ids[i].clone(), email: colleague(i), web: false });
             }
         }
         if online.iter().all(|o| *o) && opened.elapsed() > Duration::from_secs(2) {

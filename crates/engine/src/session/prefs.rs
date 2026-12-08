@@ -207,6 +207,9 @@ pub struct Prefs {
     /// the panes) instead of the modern one (a rail of modules, a short toolbar, the list and
     /// the message on cards, the person beside the message).
     pub classic_layout: bool,
+    /// Promail: senders' photos from Gravatar for those with no contact photo (only a hash of
+    /// their address goes out).
+    pub web_photos: bool,
     /// In the dark theme, messages are still shown on a light background, with the colours they
     /// were written in (issue #109, as Outlook can keep them).
     pub light_messages: bool,
@@ -541,6 +544,7 @@ impl Default for Prefs {
             accent: String::new(),
             plain_top_bar: true,
             classic_layout: false,
+            web_photos: true,
             light_messages: false,
             system_title_bar: false,
             date_style: mailcraft_model::dates::DateStyle::default(),
