@@ -275,6 +275,10 @@ impl Pool {
     /// them to write what they hold (MailCraft closing). The changes to mail made so far are on
     /// disk first (a message marked read just before closing stays read).
     pub fn shutdown(&mut self) {
+        // Promail's chat program ends with MailCraft.
+        if let Some(mut c) = self.chat.take() {
+            c.stop();
+        }
         self.cancel_compacts();
         self.edits.finish();
         self.indexer.shutdown();
