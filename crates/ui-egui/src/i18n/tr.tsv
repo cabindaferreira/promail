@@ -2388,3 +2388,28 @@ count	occurrences	kez
 	Also copy it to the other @{domain} accounts ({n})	Diğer @{domain} hesaplarına da kopyala ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Her biri bu imzayı buradaki haliyle ve varsayılanlarıyla alır; sonra o hesapta değiştirilebilir.
 	It's kept in the Outbox, to try again, edit or delete.	Giden Kutusu’nda tutuluyor: yeniden deneyin, düzenleyin veya silin.
+	Settings	Ayarlar
+	Notifications	Bildirimler
+	Writing and signatures	Yazma ve imzalar
+	AI and agents	Yapay zekâ ve aracılar
+	Data	Veriler
+	About Promail	Promail hakkında
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	E-posta hesaplarınız: oturum açma, sunucular, otomatik yanıtlar, depolama, kurallar ve güvenlik
+	Dates and time, language, and how the app starts and closes	Tarih ve saat, dil ve uygulamanın nasıl açılıp kapandığı
+	Theme, colours, text size and layout	Tema, renkler, metin boyutu ve düzen
+	How new mail is announced	Yeni postanın nasıl bildirildiği
+	Reading, the message list, the Inbox and checking for new mail	Okuma, ileti listesi, Gelen Kutusu ve yeni posta denetimi
+	Writing messages, spelling, fonts and signatures	İleti yazma, yazım denetimi, yazı tipleri ve imzalar
+	Work week and hours, reminders and online meetings	Çalışma haftası ve saatleri, anımsatıcılar ve çevrimiçi toplantılar
+	How the people you write to are shown	Yazdığınız kişilerin nasıl gösterildiği
+	Pictures from the web, links, blocked and safe senders	Web'den resimler, bağlantılar, engellenen ve güvenilir gönderenler
+	The built-in assistant and the AI apps that can use your mail	Yerleşik yardımcı ve postanızı kullanabilen yapay zekâ uygulamaları
+	Backups, importing and exporting, data files and where they are kept	Yedekler, içe ve dışa aktarma, veri dosyaları ve nerede tutuldukları
+	New versions of Promail, found and installed for you	Promail'in yeni sürümleri, sizin için bulunur ve yüklenir
+	Each account has its own, added to the messages it sends	Her hesabın kendi imzası vardır, gönderdiği iletilere eklenir
+	Close settings	Ayarları kapat
+	Contact photos	Kişi fotoğrafları
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	Bildirim alanında kalır, postayı denetler ve bildirir. ☰ menüsündeki veya simgesinin menüsündeki Çıkış onu kapatır.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Penceresi simge durumuna küçültülür; postayı denetlemeye ve bildirmeye devam eder. ☰ menüsündeki Çıkış onu kapatır.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	Her hesabın postası, kişileri ve takvimi bu klasörde kendine ait bir veri dosyasında tutulur. Açtığınız bir .pst dosyası da burada bir tane alır ve .pst olduğu gibi kalır. .pst kopyası için Hesaplar altındaki Outlook veri dosyası olarak kaydet'i kullanın.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Geri verilecek alanı olan bir veri dosyası, en fazla yarım dakika sürecekse uygulama kapanırken küçültülür. Aksi halde uygulama kullanılmazken ya da Hesaplar altındaki Şimdi sıkıştır ile yapılır.

@@ -370,12 +370,19 @@ impl MailApp {
             theme::apply(&ctx, &self.ui.tokens);
         }
         let file = self.keytips(&ctx);
+        // Ctrl+, (⌘, on a Mac): Settings, as most apps have it.
+        let settings = self.ui.dialog.is_none()
+            && self.ui.backstage.is_none()
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Comma));
         self.shortcuts(&ctx);
 
         let mut acts: Vec<Action> = Vec::new();
         self.messages_onto_windows(&ctx, &mut acts);
         if file {
             acts.push(Action::Backstage(backstage::Page::Info));
+        }
+        if settings {
+            acts.push(Action::Backstage(backstage::Page::Options));
         }
         self.files_from_desktop(&ctx, &mut acts);
         Some(acts)

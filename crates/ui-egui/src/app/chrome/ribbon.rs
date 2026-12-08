@@ -44,7 +44,8 @@ impl MailApp {
         // buttons until a click elsewhere (or on it again); a double click hides or keeps it.
         let hidden = s.prefs.ribbon_hidden;
         let shown = self.ribbon_shown();
-        let file = tab_button(ui, &t, tl!("File"), None);
+        // Promail's modern layout: its Settings, where Outlook's File tab was.
+        let file = tab_button(ui, &t, if s.prefs.classic_layout { tl!("File") } else { tl!("Settings") }, None);
         if let Some(letters) = crate::keytips::table::letters(crate::keytips::table::Top::File).filter(|_| tips) {
             crate::keytips::badge(ui.ctx(), file.rect, letters, true, &t);
         }

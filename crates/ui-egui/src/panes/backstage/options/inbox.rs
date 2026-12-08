@@ -1,15 +1,32 @@
-//! Options' Inbox and notifications card: new mail, the Focused Inbox, meeting invitations
-//! once answered, deleting for good and animations.
+//! Options' Notifications card (new mail announced) and Inbox card: the Focused Inbox, meeting
+//! invitations once answered, deleting for good and animations.
 
 use mailcraft_engine::AnsweredInvites;
 use mailcraft_engine::model::FolderRole;
 
 use super::*;
 
-pub(super) fn inbox(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
-    card(ui, t, tl!("Inbox and notifications"), None, |ui| {
+/// New mail announced: a desktop notification, its sound, and mail in Other too.
+pub(in crate::panes::backstage) fn notifications(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+    card(ui, t, tl!("Notifications"), None, |ui| {
+        let (label, on) = (tl!("Show a desktop notification when new mail arrives"), s.prefs.notify);
+        switch_row(s, ui, t, true, Switch { label, about: None, on, cmd: "view.notifications" }, acts);
+        // Issue #308: the system's new mail sound with each, as Outlook's Play a sound.
+        if s.prefs.notify {
+            let (label, about) = (tl!("Play a sound"), Some(tl!("The system's new mail sound, which its sound settings can change")));
+            switch_row(s, ui, t, false, Switch { label, about, on: s.prefs.notify_sound, cmd: "view.notifySound" }, acts);
+        }
+        // With both on, Other's mail is announced only when asked (issue #199).
+        if s.prefs.focused_inbox && s.prefs.notify {
+            let (label, about) = (tl!("Notify of mail in Other too"), Some(tl!("Off, only mail that goes to Focused is announced")));
+            switch_row(s, ui, t, false, Switch { label, about, on: s.prefs.notify_other, cmd: "view.notifyOther" }, acts);
+        }
+    });
+}
+
+pub(in crate::panes::backstage) fn inbox(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+    card(ui, t, tl!("Inbox"), None, |ui| {
         let switches = [
-            (tl!("Show a desktop notification when new mail arrives"), None, s.prefs.notify, "view.notifications"),
             (tl!("Focused Inbox: put newsletters and automatic mail in Other"), None, s.prefs.focused_inbox, "view.focused"),
             (
                 tl!("Add meeting invitations to the calendar as tentative when they arrive"),
@@ -26,16 +43,6 @@ pub(super) fn inbox(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>
         ];
         for (i, (label, about, on, cmd)) in switches.into_iter().enumerate() {
             switch_row(s, ui, t, i == 0, Switch { label, about, on, cmd }, acts);
-            // Issue #308: the system's new mail sound with each, as Outlook's Play a sound.
-            if cmd == "view.notifications" && s.prefs.notify {
-                let (label, about) = (tl!("Play a sound"), Some(tl!("The system's new mail sound, which its sound settings can change")));
-                switch_row(s, ui, t, false, Switch { label, about, on: s.prefs.notify_sound, cmd: "view.notifySound" }, acts);
-            }
-            // With both on, Other's mail is announced only when asked (issue #199).
-            if cmd == "view.focused" && s.prefs.focused_inbox && s.prefs.notify {
-                let (label, about) = (tl!("Notify of mail in Other too"), Some(tl!("Off, only mail that goes to Focused is announced")));
-                switch_row(s, ui, t, false, Switch { label, about, on: s.prefs.notify_other, cmd: "view.notifyOther" }, acts);
-            }
         }
         answered_invites(s, t, ui, acts);
         let switches = [

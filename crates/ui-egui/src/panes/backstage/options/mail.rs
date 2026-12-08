@@ -28,7 +28,7 @@ fn row_actions(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
 
 /// The reading pane and the list, marking mail read, the windows messages are written in, and
 /// plain text.
-pub(super) fn reading(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn reading(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     card(ui, t, tl!("Reading"), None, |ui| {
         setting_by(s, "view.readingPane", ui, t, true, tl!("Reading pane"), None, |ui| {
             let values = [(ReadingPane::Right, "right"), (ReadingPane::Bottom, "bottom"), (ReadingPane::Off, "off")];
@@ -135,12 +135,11 @@ pub(super) fn reading(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Actio
             },
         );
     });
-    writing(s, t, ui, acts);
 }
 
 /// How messages are written: in a window or the reading pane, spelling, the font, Ctrl+Enter
 /// and Undo Send (they were in the Reading card).
-fn writing(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn writing(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     card(ui, t, tl!("Writing"), None, |ui| {
         let windows = [
             (tl!("Write new messages in a window of their own"), s.prefs.new_mail_window, "view.newMailWindow"),
@@ -256,7 +255,7 @@ fn writing(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
 }
 
 /// How much mail is kept on this computer, as Outlook's "Mail to keep offline".
-pub(super) fn kept(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn kept(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     card(
         ui,
         t,
@@ -305,7 +304,7 @@ pub(super) fn kept(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>)
 
 /// How often each account looks for new mail (issue #58: each account its own). Not in the
 /// browser, which waits on its server's own news.
-pub(super) fn checking(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn checking(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     let checked: Vec<&mailcraft_engine::model::AccountConfig> = s.accounts.iter().map(|a| &a.config).filter(|c| !c.is_local()).collect();
     if s.jmap_only || checked.is_empty() {
         return;

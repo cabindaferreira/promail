@@ -2388,3 +2388,28 @@ count	occurrences	előfordulás
 	Also copy it to the other @{domain} accounts ({n})	Másolás a többi @{domain} fiókba is ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Mindegyik ezt az aláírást kapja, ahogy itt van, az alapértelmezésekkel; utána abban a fiókban módosítható.
 	It's kept in the Outbox, to try again, edit or delete.	A Postázandó mappában marad: újrapróbálás, szerkesztés vagy törlés.
+	Settings	Beállítások
+	Notifications	Értesítések
+	Writing and signatures	Írás és aláírások
+	AI and agents	MI és ügynökök
+	Data	Adatok
+	About Promail	A Promail névjegye
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	E-mail-fiókjai: bejelentkezés, kiszolgálók, automatikus válaszok, tárhely, szabályok és biztonság
+	Dates and time, language, and how the app starts and closes	Dátum és idő, nyelv, valamint az alkalmazás indulása és bezárása
+	Theme, colours, text size and layout	Téma, színek, szövegméret és elrendezés
+	How new mail is announced	Hogyan jelzi az új leveleket
+	Reading, the message list, the Inbox and checking for new mail	Olvasás, az üzenetlista, a Beérkezett üzenetek és az új levelek keresése
+	Writing messages, spelling, fonts and signatures	Üzenetek írása, helyesírás, betűtípusok és aláírások
+	Work week and hours, reminders and online meetings	Munkahét és munkaidő, emlékeztetők és online értekezletek
+	How the people you write to are shown	Hogyan jelennek meg azok, akiknek ír
+	Pictures from the web, links, blocked and safe senders	Képek a webről, hivatkozások, letiltott és biztonságos feladók
+	The built-in assistant and the AI apps that can use your mail	A beépített asszisztens és a levelezését használó MI-alkalmazások
+	Backups, importing and exporting, data files and where they are kept	Biztonsági mentések, importálás és exportálás, adatfájlok és helyük
+	New versions of Promail, found and installed for you	A Promail új verziói, megkeresve és telepítve Ön helyett
+	Each account has its own, added to the messages it sends	Minden fióknak saját aláírása van, amelyet az elküldött üzenetekhez fűz
+	Close settings	Beállítások bezárása
+	Contact photos	Névjegyfotók
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	Az értesítési területen marad, ellenőrzi a leveleket és jelzi őket. A ☰ menü vagy az ikonja menüjének Kilépés parancsa bezárja.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Az ablaka kis méretre áll, és tovább ellenőrzi és jelzi a leveleket. A ☰ menü Kilépés parancsa bezárja.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	Minden fiók leveleit, névjegyeit és naptárát egy saját adatfájl őrzi ebben a mappában. A megnyitott .pst-fájl is kap itt egyet, maga a .pst pedig változatlan marad. Ha .pst-másolatot szeretne, használja a Mentés Outlook-adatfájlként parancsot a Fiókok résznél.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Az alkalmazás bezárásakor a felszabadítható helyet tartalmazó adatfájl kisebb lesz, ha ez legfeljebb fél percig tart. Egyébként akkor történik meg, amikor az alkalmazást nem használják, vagy a Fiókok résznél a Tömörítés most gombbal.

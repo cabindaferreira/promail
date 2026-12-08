@@ -2387,3 +2387,28 @@ count	occurrences	apariții
 	Also copy it to the other @{domain} accounts ({n})	Copiaz-o și în celelalte conturi @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Fiecare primește această semnătură așa cum e aici, cu implicitele ei; apoi poate fi schimbată în acel cont.
 	It's kept in the Outbox, to try again, edit or delete.	Rămâne în Mesaje de trimis: reîncercați, editați sau ștergeți.
+	Settings	Setări
+	Notifications	Notificări
+	Writing and signatures	Scriere și semnături
+	AI and agents	IA și agenți
+	Data	Date
+	About Promail	Despre Promail
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	Conturile dvs. de e-mail: conectare, servere, răspunsuri automate, spațiu, reguli și securitate
+	Dates and time, language, and how the app starts and closes	Data și ora, limba și cum pornește și se închide aplicația
+	Theme, colours, text size and layout	Temă, culori, dimensiunea textului și aspect
+	How new mail is announced	Cum este anunțat e-mailul nou
+	Reading, the message list, the Inbox and checking for new mail	Citire, lista de mesaje, Inboxul și verificarea e-mailului nou
+	Writing messages, spelling, fonts and signatures	Scrierea mesajelor, ortografie, fonturi și semnături
+	Work week and hours, reminders and online meetings	Săptămâna și orele de lucru, mementouri și întâlniri online
+	How the people you write to are shown	Cum sunt afișate persoanele cărora le scrieți
+	Pictures from the web, links, blocked and safe senders	Imagini de pe web, linkuri, expeditori blocați și siguri
+	The built-in assistant and the AI apps that can use your mail	Asistentul integrat și aplicațiile IA care pot folosi e-mailul dvs.
+	Backups, importing and exporting, data files and where they are kept	Copii de rezervă, import și export, fișiere de date și unde sunt păstrate
+	New versions of Promail, found and installed for you	Versiuni noi de Promail, găsite și instalate pentru dvs.
+	Each account has its own, added to the messages it sends	Fiecare cont are propria semnătură, adăugată la mesajele pe care le trimite
+	Close settings	Închideți setările
+	Contact photos	Fotografiile contactelor
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	Rămâne în zona de notificare, verifică e-mailul și îl anunță. Ieșire, din meniul ☰ sau din meniul pictogramei sale, o închide.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Fereastra este minimizată și continuă să verifice e-mailul și să-l anunțe. Ieșire, din meniul ☰, o închide.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	E-mailul, contactele și calendarul fiecărui cont sunt păstrate într-un fișier de date propriu în acest folder. Un fișier .pst deschis primește și el unul aici, iar fișierul .pst rămâne cum era. Pentru o copie .pst, folosiți Salvează ca fișier de date Outlook din Conturi.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Un fișier de date cu spațiu de eliberat este micșorat la închiderea aplicației, dacă durează cel mult jumătate de minut. Altfel, se face cât timp aplicația nu este folosită, sau cu Compactează acum din Conturi.

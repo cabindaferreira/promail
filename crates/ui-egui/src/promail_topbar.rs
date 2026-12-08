@@ -143,6 +143,7 @@ const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
             ("F9", "Enviar e receber tudo"),
             ("Ctrl+Z", "Anular a última ação"),
             ("Ctrl+Shift+I", "Assistente Promail"),
+            ("Ctrl+,", "Definições"),
             ("Ctrl+F1", "Mostrar ou ocultar os botões"),
         ],
     ),
@@ -178,7 +179,7 @@ pub fn shortcuts_window(ctx: &egui::Context, t: &Tokens) {
                 }
             }
             ui.add_space(8.0);
-            ui.label(RichText::new("Pode mudar os atalhos no ficheiro keymap.json (Opções › Avançadas).").small().weak());
+            ui.label(RichText::new("Pode mudar os atalhos no ficheiro keymap.json, na pasta de dados do Promail.").small().weak());
         },
     );
     if !open {
@@ -285,11 +286,11 @@ pub fn account_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Actio
             acts.push(Action::Dialog(Dialog::add_account()));
             ui.close();
         }
-        if ui.button("👤  Contas e informações").clicked() {
+        if ui.button("👤  Contas").clicked() {
             acts.push(Action::Backstage(Page::Info));
             ui.close();
         }
-        if ui.button("⚙  Opções").clicked() {
+        if ui.button("⚙  Definições").clicked() {
             acts.push(Action::Backstage(Page::Options));
             ui.close();
         }
@@ -443,7 +444,7 @@ pub fn agenda_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action
 }
 
 /// The gear: the settings changed most (the reading pane, the language, the signature), and
-/// all of Options.
+/// all of Settings.
 pub fn quick_settings_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let r = round_button(ui, "Definições rápidas", t, |p, r, ink| crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Gear, ink));
     egui::Popup::menu(&r).show(|ui| {
@@ -486,7 +487,7 @@ pub fn quick_settings_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Ve
             acts.push(Action::EditSignature { account: a.config.id.clone(), insert: false });
             ui.close();
         }
-        if ui.button("⚙  Todas as opções…").clicked() {
+        if ui.button("⚙  Todas as definições…").clicked() {
             acts.push(Action::Backstage(Page::Options));
             ui.close();
         }

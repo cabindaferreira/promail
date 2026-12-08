@@ -2383,3 +2383,28 @@ count	occurrences	פעמים
 	Also copy it to the other @{domain} accounts ({n})	להעתיק גם לשאר החשבונות של ‎@{domain}‏ ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	כל חשבון יקבל חתימה זו כפי שהיא כאן, עם ברירות המחדל; אפשר לשנות אותה אחר כך בחשבון ההוא.
 	It's kept in the Outbox, to try again, edit or delete.	נשמרה בתיבת הדואר היוצא: לנסות שוב, לערוך או למחוק.
+	Settings	הגדרות
+	Notifications	התראות
+	Writing and signatures	כתיבה וחתימות
+	AI and agents	בינה מלאכותית וסוכנים
+	Data	נתונים
+	About Promail	אודות Promail
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	חשבונות הדואר שלך: כניסה, שרתים, תשובות אוטומטיות, אחסון, כללים ואבטחה
+	Dates and time, language, and how the app starts and closes	תאריך ושעה, שפה, ואופן הפתיחה והסגירה של האפליקציה
+	Theme, colours, text size and layout	ערכת נושא, צבעים, גודל טקסט ופריסה
+	How new mail is announced	איך מודיעים על דואר חדש
+	Reading, the message list, the Inbox and checking for new mail	קריאה, רשימת ההודעות, תיבת הדואר הנכנס ובדיקת דואר חדש
+	Writing messages, spelling, fonts and signatures	כתיבת הודעות, איות, גופנים וחתימות
+	Work week and hours, reminders and online meetings	שבוע ושעות עבודה, תזכורות ופגישות מקוונות
+	How the people you write to are shown	איך מוצגים האנשים שאתה כותב אליהם
+	Pictures from the web, links, blocked and safe senders	תמונות מהאינטרנט, קישורים, שולחים חסומים ובטוחים
+	The built-in assistant and the AI apps that can use your mail	העוזר המובנה ואפליקציות הבינה המלאכותית שיכולות להשתמש בדואר שלך
+	Backups, importing and exporting, data files and where they are kept	גיבויים, ייבוא וייצוא, קובצי נתונים והמקום שבו הם נשמרים
+	New versions of Promail, found and installed for you	גרסאות חדשות של Promail, נמצאות ומותקנות עבורך
+	Each account has its own, added to the messages it sends	לכל חשבון חתימה משלו, שמתווספת להודעות שהוא שולח
+	Close settings	סגירת ההגדרות
+	Contact photos	תמונות אנשי קשר
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	היא נשארת באזור ההודעות, בודקת דואר ומודיעה עליו. „יציאה” בתפריט ☰ או בתפריט הסמל שלה סוגרת אותה.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	החלון שלה ממוזער, והיא ממשיכה לבדוק דואר ולהודיע עליו. „יציאה” בתפריט ☰ סוגרת אותה.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	הדואר, אנשי הקשר ולוח השנה של כל חשבון נשמרים בקובץ נתונים משלו בתיקייה זו. גם קובץ .pst שתפתח יקבל כאן קובץ משלו, וה-.pst יישאר כמו שהיה. כדי לקבל עותק כ-.pst, השתמש ב„שמור כקובץ נתונים של Outlook” בחשבונות.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	קובץ נתונים שיש בו מקום לפנות מוקטן כשהאפליקציה נסגרת, אם זה לוקח חצי דקה לכל היותר. אחרת זה נעשה כשלא משתמשים באפליקציה, או עם „לדחוס עכשיו” בחשבונות.

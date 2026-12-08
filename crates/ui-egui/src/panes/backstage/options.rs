@@ -5,13 +5,13 @@ use super::*;
 /// MailCraft's own colour, the accent when none is chosen ([`theme::APP_COLOR`]).
 const APP_RGB: [u8; 3] = [theme::APP_COLOR.r(), theme::APP_COLOR.g(), theme::APP_COLOR.b()];
 
-mod agents;
-mod calendar;
-mod general;
-mod inbox;
-mod mail;
-mod promail_ia;
-mod safety;
+pub(super) mod agents;
+pub(super) mod calendar;
+pub(super) mod general;
+pub(super) mod inbox;
+pub(super) mod mail;
+pub(super) mod promail_ia;
+pub(super) mod safety;
 pub(super) use agents::log as agents_log;
 
 /// The parts of Options, each a page of its own under it in the rail (one page of thirteen cards
@@ -43,14 +43,21 @@ impl Section {
 }
 
 /// A card of Options.
-type Card = fn(&Session, &UiState, &mut Ui, &mut Vec<Action>);
+pub(super) type Card = fn(&Session, &UiState, &mut Ui, &mut Vec<Action>);
 
 /// Each section's cards, in order.
 fn cards(section: Section) -> &'static [Card] {
     match section {
-        Section::General => &[|s, st, ui, acts| general::general(s, st, ui, acts)],
+        Section::General => &[
+            |s, st, ui, acts| general::appearance(s, st, ui, acts),
+            |s, st, ui, acts| general::general(s, st, ui, acts),
+            |s, st, ui, acts| general::photos(s, st, ui, acts),
+            |s, st, ui, acts| general::updates(s, st, ui, acts),
+        ],
         Section::Mail => &[
             |s, st, ui, acts| mail::reading(s, &st.tokens, ui, acts),
+            |s, st, ui, acts| mail::writing(s, &st.tokens, ui, acts),
+            |s, st, ui, acts| inbox::notifications(s, &st.tokens, ui, acts),
             |s, st, ui, acts| inbox::inbox(s, &st.tokens, ui, acts),
             |s, st, ui, acts| mail::checking(s, &st.tokens, ui, acts),
             |s, st, ui, acts| mail::kept(s, &st.tokens, ui, acts),
@@ -72,16 +79,16 @@ fn cards(section: Section) -> &'static [Card] {
 }
 
 /// What's being looked for among the settings (lower case), while a search is typed.
-fn finding(ui: &Ui) -> Option<String> {
+pub(super) fn finding(ui: &Ui) -> Option<String> {
     ui.data(|d| d.get_temp::<String>(find_id())).filter(|q| !q.is_empty())
 }
 
-fn find_id() -> egui::Id {
+pub(super) fn find_id() -> egui::Id {
     egui::Id::unique("options-find")
 }
 
 /// How many settings a search matched, as a card is drawn.
-fn found_id() -> egui::Id {
+pub(super) fn found_id() -> egui::Id {
     egui::Id::unique("options-found")
 }
 
@@ -119,7 +126,7 @@ pub(super) fn options(s: &Session, st: &UiState, ui: &mut Ui, section: Section, 
 
 /// One setting of a card, one per row, by its name and the line about it (in the rows Info and
 /// Open & Export draw too).
-fn setting(ui: &mut Ui, t: &Tokens, first: bool, label: &str, about: Option<&str>, control: impl FnOnce(&mut Ui)) {
+pub(super) fn setting(ui: &mut Ui, t: &Tokens, first: bool, label: &str, about: Option<&str>, control: impl FnOnce(&mut Ui)) {
     // While a search is typed: only the settings it finds, by their name or what they do.
     if let Some(q) = finding(ui) {
         let found = label.to_lowercase().contains(&q) || about.is_some_and(|a| a.to_lowercase().contains(&q));

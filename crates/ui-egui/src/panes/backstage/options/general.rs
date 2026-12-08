@@ -1,12 +1,12 @@
-//! Options' General card (the look, dates, closing, the language) and Data files card.
+//! Options' Appearance, General, Updates, Contact photos and Data files cards.
 
 use super::*;
 
-/// The theme, the accent colour and top bar, dates and the clock, closing the window, the
-/// language.
-pub(super) fn general(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
+/// How the window looks: the theme, the text size, the accent colour and top bar, the layout
+/// and the ribbon, the title bar.
+pub(in crate::panes::backstage) fn appearance(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
-    card(ui, &t, tl!("General"), None, |ui| {
+    card(ui, &t, tl!("Appearance"), None, |ui| {
         let theme_locked = s.org.theme.as_ref().is_some_and(|g| g.locked);
         setting_held(theme_locked, ui, &t, true, tl!("Theme"), None, |ui| {
             let options = [tl!("System"), tl!("Light"), tl!("Dark")];
@@ -48,13 +48,6 @@ pub(super) fn general(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Act
             cmd: "view.classicLayout",
         };
         switch_row(s, ui, &t, false, classic, acts);
-        let web = Switch {
-            label: "Fotos dos remetentes da Internet",
-            about: Some("Quem não tem foto nos contactos aparece com a do Gravatar, se tiver (só vai um código do endereço, nunca o endereço)"),
-            on: s.prefs.web_photos,
-            cmd: "view.webPhotos",
-        };
-        switch_row(s, ui, &t, false, web, acts);
         let ribbon = Switch {
             label: tl!("Hide the ribbon"),
             about: Some(tl!("Its tabs stay on the top bar: click one for its buttons, twice to keep them")),
@@ -81,6 +74,13 @@ pub(super) fn general(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Act
             };
             switch_row(s, ui, &t, false, system, acts);
         }
+    });
+}
+
+/// Dates and the clock, starting with the computer and closing the window, the language.
+pub(in crate::panes::backstage) fn general(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
+    let t = st.tokens;
+    card(ui, &t, tl!("General"), None, |ui| {
         // Issue #46: dates as the user writes them (each choice shown as today's date), and the
         // clock, as Windows' region settings offer them to Outlook.
         let style = s.prefs.date_style;
@@ -89,7 +89,7 @@ pub(super) fn general(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Act
             "view.dateFormat",
             ui,
             &t,
-            false,
+            true,
             tl!("Dates"),
             Some(tl!("In the message list, the reading pane, the header of a reply, and the event and task forms")),
             |ui| {
@@ -140,11 +140,19 @@ pub(super) fn general(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Act
             });
         }
         if let Some(kept) = st.keeps_running {
+            // Promail's modern layout has no File page: Exit is in its ☰ menu.
+            let modern = !s.prefs.classic_layout;
             let about = match kept {
+                crate::KeptOnClose::Hidden if modern => {
+                    tl!("It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.")
+                }
                 crate::KeptOnClose::Hidden => {
                     tl!(
                         "It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it."
                     )
+                }
+                crate::KeptOnClose::Minimized if modern => {
+                    tl!("Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.")
                 }
                 crate::KeptOnClose::Minimized => {
                     tl!("Its window is minimized, and MailCraft goes on checking for mail and announcing it. Exit on the File page closes it.")
@@ -205,9 +213,15 @@ pub(super) fn general(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Act
                 acts.push(Action::SetLanguage(at.into()));
             }
         });
-        // Issue #207: MailCraft updating itself, as installed, with releases only, or never.
+    });
+}
+
+/// Whether the app updates itself (issue #207): as installed, with releases only, or never.
+pub(in crate::panes::backstage) fn updates(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
+    let t = st.tokens;
+    card(ui, &t, tl!("Updates"), None, |ui| {
         let about = tl!("A copy installed from MailCraft's releases looks for a newer one and installs it as it closes");
-        setting_by(s, "options.updates", ui, &t, false, tl!("Update MailCraft by itself"), Some(about), |ui| {
+        setting_by(s, "options.updates", ui, &t, true, tl!("Update MailCraft by itself"), Some(about), |ui| {
             use mailcraft_engine::policy::Updates;
             let options = [tl!("Yes"), tl!("Releases only"), tl!("No")];
             let values = [Updates::On, Updates::Stable, Updates::Off];
@@ -251,16 +265,40 @@ fn text_size(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     });
 }
 
-pub(super) fn data_files(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
+/// People's photos: who has none in the contacts is shown with one from the web (Gravatar).
+pub(in crate::panes::backstage) fn photos(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
+    let t = st.tokens;
+    card(ui, &t, tl!("Contact photos"), None, |ui| {
+        // Promail's own words (Portuguese, see `promail.rs`).
+        let web = Switch {
+            label: "Fotos dos remetentes da Internet",
+            about: Some("Quem não tem foto nos contactos aparece com a do Gravatar, se tiver (só vai um código do endereço, nunca o endereço)"),
+            on: s.prefs.web_photos,
+            cmd: "view.webPhotos",
+        };
+        switch_row(s, ui, &t, true, web, acts);
+    });
+}
+
+pub(in crate::panes::backstage) fn data_files(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
     let Some((dir, movable)) = &st.data_folder else { return };
+    // Promail's modern layout: said without Outlook's ways, and Info is Accounts there.
+    let modern = !s.prefs.classic_layout;
+    let about = if modern {
+        tl!(
+            "Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts."
+        )
+    } else {
+        tl!(
+            "Each account's mail, contacts and calendar are kept in a MailCraft data file (.mailcraft) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .mailcraft file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info."
+        )
+    };
     card(
         ui,
         &t,
         tl!("Data files"),
-        Some(tl!(
-            "Each account's mail, contacts and calendar are kept in a MailCraft data file (.mailcraft) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .mailcraft file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info."
-        )),
+        Some(about),
         |ui| {
             let path = dir.display().to_string();
             setting(ui, &t, true, tl!("Folder"), Some(&path), |ui| {
@@ -303,9 +341,15 @@ pub(super) fn data_files(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<
             // left alone, or by hand, either way).
             let compact = Switch {
                 label: tl!("Compact data files on close"),
-                about: Some(tl!(
-                    "A data file with room to give back is made smaller as MailCraft closes, when that takes half a minute at most. Otherwise it's done while MailCraft is left alone, or with Compact now under Info."
-                )),
+                about: Some(if modern {
+                    tl!(
+                        "A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts."
+                    )
+                } else {
+                    tl!(
+                        "A data file with room to give back is made smaller as MailCraft closes, when that takes half a minute at most. Otherwise it's done while MailCraft is left alone, or with Compact now under Info."
+                    )
+                }),
                 on: s.prefs.compact_on_close,
                 cmd: "dataFile.compactOnClose",
             };

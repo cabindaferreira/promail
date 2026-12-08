@@ -2393,3 +2393,28 @@ count	occurrences	次
 	Also copy it to the other @{domain} accounts ({n})	同时复制到其他 @{domain} 账户（{n}）
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	每个账户都会获得与此处相同的签名及默认设置；之后可在该账户中修改。
 	It's kept in the Outbox, to try again, edit or delete.	已保留在发件箱中，可重试、编辑或删除。
+	Settings	设置
+	Notifications	通知
+	Writing and signatures	撰写和签名
+	AI and agents	AI 和代理
+	Data	数据
+	About Promail	关于 Promail
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	你的电子邮件帐户：登录、服务器、自动答复、存储、规则和安全
+	Dates and time, language, and how the app starts and closes	日期和时间、语言，以及应用如何启动和关闭
+	Theme, colours, text size and layout	主题、颜色、文字大小和布局
+	How new mail is announced	如何提醒新邮件
+	Reading, the message list, the Inbox and checking for new mail	阅读、邮件列表、收件箱和检查新邮件
+	Writing messages, spelling, fonts and signatures	撰写邮件、拼写、字体和签名
+	Work week and hours, reminders and online meetings	工作周和工作时间、提醒和联机会议
+	How the people you write to are shown	如何显示与你通信的人
+	Pictures from the web, links, blocked and safe senders	来自网络的图片、链接、已阻止和安全的发件人
+	The built-in assistant and the AI apps that can use your mail	内置助手以及可以使用你的邮件的 AI 应用
+	Backups, importing and exporting, data files and where they are kept	备份、导入和导出、数据文件及其保存位置
+	New versions of Promail, found and installed for you	为你查找并安装 Promail 的新版本
+	Each account has its own, added to the messages it sends	每个帐户都有自己的签名，添加到它发送的邮件中
+	Close settings	关闭设置
+	Contact photos	联系人照片
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	它会留在通知区域，检查邮件并提醒你。在 ☰ 菜单或其图标菜单中点“退出”即可关闭它。
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	其窗口会最小化，并继续检查邮件和提醒你。在 ☰ 菜单中点“退出”即可关闭它。
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	每个帐户的邮件、联系人和日历都保存在此文件夹中自己的数据文件里。打开的 .pst 文件也会在这里有一个，而 .pst 本身保持不变。若要 .pst 副本，请使用“帐户”下的“另存为 Outlook 数据文件”。
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	有可回收空间的数据文件会在应用关闭时缩小（如果最多需要半分钟）。否则会在应用闲置时进行，或使用“帐户”下的“立即压缩”。

@@ -2389,3 +2389,28 @@ count	occurrences	ocorrências
 	Also copy it to the other @{domain} accounts ({n})	Copiar também para as outras contas @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Cada uma fica com esta assinatura tal como está aqui, e as mesmas predefinições; depois pode ser alterada nessa conta.
 	It's kept in the Outbox, to try again, edit or delete.	Ficou na pasta A Enviar, para tentar de novo, editar ou eliminar.
+	Settings	Definições
+	Notifications	Notificações
+	Writing and signatures	Escrita e assinaturas
+	AI and agents	IA e agentes
+	Data	Dados
+	About Promail	Sobre o Promail
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	As suas contas de e-mail: início de sessão, servidores, respostas automáticas, armazenamento, regras e segurança
+	Dates and time, language, and how the app starts and closes	Data e hora, idioma e como a aplicação abre e fecha
+	Theme, colours, text size and layout	Tema, cores, tamanho do texto e disposição
+	How new mail is announced	Como é anunciado o e-mail novo
+	Reading, the message list, the Inbox and checking for new mail	Leitura, a lista de mensagens, a Caixa de entrada e a verificação de e-mail novo
+	Writing messages, spelling, fonts and signatures	Escrever mensagens, ortografia, tipos de letra e assinaturas
+	Work week and hours, reminders and online meetings	Semana e horário de trabalho, lembretes e reuniões online
+	How the people you write to are shown	Como aparecem as pessoas a quem escreve
+	Pictures from the web, links, blocked and safe senders	Imagens da Internet, ligações, remetentes bloqueados e seguros
+	The built-in assistant and the AI apps that can use your mail	O assistente integrado e as aplicações de IA que podem usar o seu e-mail
+	Backups, importing and exporting, data files and where they are kept	Cópias de segurança, importar e exportar, ficheiros de dados e onde ficam guardados
+	New versions of Promail, found and installed for you	Novas versões do Promail, encontradas e instaladas por si
+	Each account has its own, added to the messages it sends	Cada conta tem a sua, acrescentada às mensagens que envia
+	Close settings	Fechar as definições
+	Contact photos	Fotos dos contactos
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	Fica na área de notificação, verifica o e-mail e anuncia-o. Sair, no menu ☰ ou no menu do seu ícone, fecha-o.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	A janela é minimizada e continua a verificar o e-mail e a anunciá-lo. Sair, no menu ☰, fecha-o.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	O e-mail, os contactos e o calendário de cada conta ficam num ficheiro de dados próprio nesta pasta. Um ficheiro .pst que abra também recebe um aqui, e o .pst fica como estava. Para ter uma cópia em .pst, use Guardar como ficheiro de dados do Outlook em Contas.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Um ficheiro de dados com espaço para devolver é reduzido quando a aplicação fecha, se isso demorar no máximo meio minuto. Caso contrário, é feito enquanto a aplicação não está a ser usada, ou com Compactar agora em Contas.

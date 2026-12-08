@@ -16,6 +16,13 @@ pub(super) fn info(
 ) {
     heading(ui, t, "Account information");
     ui.set_max_width(ui.available_width().min(760.0));
+    account_cards(s, t, has_files, ui, b, acts);
+    // What AI agents asked lately, whichever account (issue #255).
+    super::options::agents_log(s, t, agents, ui);
+}
+
+/// The account picker and the picked account's cards (Info's, and Promail's Accounts page's).
+pub(super) fn account_cards(s: &Session, t: &Tokens, has_files: bool, ui: &mut Ui, b: &mut Backstage, acts: &mut Vec<Action>) {
     let Some(a) = b.account.as_deref().and_then(|id| s.account(id)).or_else(|| s.accounts.first()) else {
         ui.label(RichText::new(tl!("Add an email account")).color(t.dim));
         if ui.button(tl!("Add account…")).clicked() {
@@ -63,8 +70,6 @@ pub(super) fn info(
     }
     // The organisation's profile, and the details its signature takes (issue #245).
     super::organisation::show(s, t, a, ui, acts);
-    // What AI agents asked lately, whichever account (issue #255).
-    super::options::agents_log(s, t, agents, ui);
 }
 
 /// The account picker. In a narrow window the list is as wide as the page and the button goes

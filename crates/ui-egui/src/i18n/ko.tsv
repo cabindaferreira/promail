@@ -2387,3 +2387,28 @@ count	occurrences	회
 	Also copy it to the other @{domain} accounts ({n})	다른 @{domain} 계정에도 복사 ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	각 계정에 이 서명과 기본 설정이 그대로 복사되며, 나중에 해당 계정에서 바꿀 수 있습니다.
 	It's kept in the Outbox, to try again, edit or delete.	보낼 편지함에 보관됨: 다시 시도, 편집 또는 삭제할 수 있습니다.
+	Settings	설정
+	Notifications	알림
+	Writing and signatures	작성 및 서명
+	AI and agents	AI 및 에이전트
+	Data	데이터
+	About Promail	Promail 정보
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	메일 계정: 로그인, 서버, 자동 회신, 저장 공간, 규칙 및 보안
+	Dates and time, language, and how the app starts and closes	날짜 및 시간, 언어, 앱 시작 및 종료 방식
+	Theme, colours, text size and layout	테마, 색, 텍스트 크기 및 레이아웃
+	How new mail is announced	새 메일을 알리는 방법
+	Reading, the message list, the Inbox and checking for new mail	읽기, 메시지 목록, 받은 편지함 및 새 메일 확인
+	Writing messages, spelling, fonts and signatures	메시지 작성, 맞춤법, 글꼴 및 서명
+	Work week and hours, reminders and online meetings	근무 주 및 근무 시간, 미리 알림 및 온라인 모임
+	How the people you write to are shown	메일을 주고받는 사람이 표시되는 방식
+	Pictures from the web, links, blocked and safe senders	웹 이미지, 링크, 차단된 보낸 사람 및 안전한 보낸 사람
+	The built-in assistant and the AI apps that can use your mail	기본 제공 도우미와 메일을 사용할 수 있는 AI 앱
+	Backups, importing and exporting, data files and where they are kept	백업, 가져오기 및 내보내기, 데이터 파일 및 저장 위치
+	New versions of Promail, found and installed for you	Promail의 새 버전을 찾아서 설치합니다
+	Each account has its own, added to the messages it sends	계정마다 고유한 서명이 있으며 보내는 메시지에 추가됩니다
+	Close settings	설정 닫기
+	Contact photos	연락처 사진
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	알림 영역에 남아 메일을 확인하고 알립니다. ☰ 메뉴나 아이콘 메뉴의 끝내기를 누르면 닫힙니다.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	창이 최소화되고 계속 메일을 확인하고 알립니다. ☰ 메뉴의 끝내기를 누르면 닫힙니다.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	각 계정의 메일, 연락처, 일정은 이 폴더의 자체 데이터 파일에 보관됩니다. 연 .pst 파일도 여기에 데이터 파일이 생기며 .pst는 그대로 남습니다. .pst 사본이 필요하면 계정에서 Outlook 데이터 파일로 저장을 사용하세요.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	반환할 공간이 있는 데이터 파일은 30초 이내에 끝나면 앱을 닫을 때 작게 만듭니다. 그렇지 않으면 앱을 사용하지 않을 때나 계정의 지금 압축으로 수행됩니다.

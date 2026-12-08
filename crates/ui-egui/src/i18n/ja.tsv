@@ -2384,3 +2384,28 @@ count	occurrences	回
 	Also copy it to the other @{domain} accounts ({n})	他の @{domain} アカウントにもコピー ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	各アカウントにこの署名と既定の設定がそのままコピーされます。後でそのアカウントで変更できます。
 	It's kept in the Outbox, to try again, edit or delete.	送信トレイに保存されています。再試行、編集、削除ができます。
+	Settings	設定
+	Notifications	通知
+	Writing and signatures	作成と署名
+	AI and agents	AI とエージェント
+	Data	データ
+	About Promail	Promail について
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	メール アカウント: サインイン、サーバー、自動応答、保存容量、ルール、セキュリティ
+	Dates and time, language, and how the app starts and closes	日付と時刻、言語、アプリの起動と終了
+	Theme, colours, text size and layout	テーマ、色、文字サイズ、レイアウト
+	How new mail is announced	新着メールの知らせ方
+	Reading, the message list, the Inbox and checking for new mail	閲覧、メッセージ一覧、受信トレイ、新着メールの確認
+	Writing messages, spelling, fonts and signatures	メッセージの作成、スペル チェック、フォント、署名
+	Work week and hours, reminders and online meetings	稼働日と勤務時間、アラーム、オンライン会議
+	How the people you write to are shown	やり取りする相手の表示方法
+	Pictures from the web, links, blocked and safe senders	Web の画像、リンク、受信拒否と信頼できる差出人
+	The built-in assistant and the AI apps that can use your mail	組み込みのアシスタントと、メールを使える AI アプリ
+	Backups, importing and exporting, data files and where they are kept	バックアップ、インポートとエクスポート、データ ファイルとその保存場所
+	New versions of Promail, found and installed for you	Promail の新しいバージョンを見つけてインストールします
+	Each account has its own, added to the messages it sends	アカウントごとの署名を、送信するメッセージに追加します
+	Close settings	設定を閉じる
+	Contact photos	連絡先の写真
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	通知領域に残り、メールを確認して通知します。☰ メニューまたはアイコンのメニューの [終了] で閉じます。
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	ウィンドウは最小化され、メールの確認と通知を続けます。☰ メニューの [終了] で閉じます。
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	各アカウントのメール、連絡先、予定表は、このフォルダー内のそれぞれのデータ ファイルに保存されます。開いた .pst ファイルにもここにデータ ファイルが作られ、.pst 自体はそのまま残ります。.pst のコピーが必要な場合は、[アカウント] の [Outlook データ ファイルとして保存] を使ってください。
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	空き領域を返せるデータ ファイルは、30 秒以内で済む場合はアプリの終了時に縮小されます。それ以外の場合は、アプリが使われていないときか、[アカウント] の [今すぐ圧縮] で行われます。
