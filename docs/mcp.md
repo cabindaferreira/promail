@@ -26,6 +26,13 @@ Inboxes, a message of it open), and while one is kept they aren't given what a c
 
 ## Connecting an assistant
 
+**File › Options › AI agents** does it for you: **Connect to Claude Desktop** adds Promail to
+Claude Desktop's settings (`%APPDATA%\Claude\claude_desktop_config.json`), after asking, keeping
+everything else in them and the file as it was beside it (`.bak`); restart Claude Desktop after.
+**Copy configuration** copies the `mcpServers` entry for Cursor, VS Code and the others, and
+**Copy the Claude Code command** the command below, both with the full path of `promail-cli.exe`,
+which the card shows. By hand:
+
 Claude Code:
 
 ```sh
@@ -54,7 +61,7 @@ it, as the Promail beside it does: give its full path as the command.
 |---|---|
 | Open, agents let in | Everything below, on the mail as the window has it. A command waits for your answer in the window. |
 | Open, agents not let in | Nothing: the data folder is Promail's, and the tools say to let agents in. |
-| Closed, agents let in | The reading tools read the data folder here, with your settings (the accounts kept from agents), each call on its own: the folder is let go of between calls, so Promail opens as usual and takes the next one. Nothing runs: Promail isn't started for an agent. |
+| Closed, agents let in | The reading tools read the data folder here, with your settings (the accounts kept from agents), each call on its own: the folder is let go of between calls, so Promail opens as usual and takes the next one. A change (and `inspect`, `screenshot`, `list_commands`) starts Promail for it, minimized (`promail.exe --minimized`, beside `promail-cli.exe`, on the same data folder), waits up to a minute for it to let agents in, and goes on there: the question brings the window forward. A change isn't started for when agents may only read. |
 | Closed, agents not let in | Nothing. |
 
 ## Tools
@@ -69,8 +76,30 @@ it, as the Promail beside it does: give its full path as the command.
 | `list_tasks` | `query?`, `done?` | The tasks: title, due day, list, notes. |
 | `find_people` | `query` | People from the address books, and from the mail and meetings with them. |
 | `everything_with` | `email`, `query?` | Everything with one person: the conversations, the files and links in them, the meetings, the others on that mail. |
+| `list_contacts` | `query?` | The contacts: uid, name, addresses, phones, company, job title, account. |
+| `list_notes` | `query?` | The notes: uid, text, colour, files. |
+| `list_rules` | | The mail rules, as `create_rule` takes one. |
+| `list_categories` | | The categories. |
+| `list_signatures` | `account` | An account's signatures, and which new messages and replies get. |
+| `get_settings` | | Promail's settings, by name. |
+| `send_mail` | `to`, `subject`, `body`, `cc?`, `bcc?`, `account?`, `importance?`, `sendAfter?`, `checked?` | A new message, sent (`mail.send`). |
+| `reply` | `key`, `body`, `replyAll?`, … | A reply (to all), the original quoted, sent. |
+| `forward` | `key`, `to`, `body?`, … | A forward, sent. |
+| `draft_mail` | `mode?`, `key?`, `to?`, `subject?`, `body?`, … | A message left open in the window for you to send (`mail.write`). |
+| `move_messages`, `copy_messages` | `keys`, `folder`, `account?` | `mail.move`, `mail.copy`. |
+| `delete_messages` | `keys`, `permanent?` | `mail.delete`. |
+| `archive_messages`, `mark_junk` | `keys`, `junk?` | `mail.archive`, `mail.junk` / `mail.notJunk`. |
+| `flag_messages` | `keys`, `on?`, `due?`, `complete?` | `mail.flag`. |
+| `mark_read` | `keys`, `read?` | `mail.markRead` / `mail.markUnread`. |
+| `categorize_messages` | `keys`, `category`, `on?` | `mail.categorize`. |
+| `create_folder`, `create_rule` | | `folder.create`, `rules.add`. |
+| `create_event`, `update_event`, `delete_event`, `respond_to_event` | | `event.create`, `event.update`, `event.delete`, `event.respond`. |
+| `create_contact`, `update_contact`, `delete_contact` | | `contact.*`. |
+| `create_task`, `update_task`, `complete_task`, `delete_task` | | `task.*`. |
+| `create_note`, `update_note`, `delete_note` | | `note.*`. |
+| `set_signature`, `set_default_signature` | `account`, … | `account.setSignature`, `account.signatureDefaults`. |
 | `list_commands` | `search?` | Promail's commands: id, label, where they are, their params, whether they can run now (and why not), whether agents run them without asking, and whether they take `keys`. |
-| `execute_command` | `command`, `params?` | Runs one of them in the window, once you allow it (with agents let ask to run commands). A command that acts on the selected messages (`mail.delete`, `mail.move`, `mail.flag`…) takes `"keys"`, the messages' keys in the list shown: they're selected first, as clicks would. One that asks a server (`rules.server`, `account.vacation`) answers with what the server says, a minute at most. |
+| `execute_command` | `command`, `params?` | Runs one of them in the window, once you allow it (with agents let ask to run commands). A command that acts on the selected messages (`mail.delete`, `mail.move`, `mail.flag`…) takes `"keys"`, the messages' keys wherever they are (from a search too): it acts on them, the window's list and selection left as they are. One that asks a server (`rules.server`, `account.vacation`) answers with what the server says, a minute at most. |
 | `inspect` | | What the window shows: the module, folder, search, selection, the message open or being written, a dialog, the commands waiting for you. |
 | `screenshot` | | A picture of the window (PNG). |
 
@@ -88,8 +117,13 @@ the account), its params as sent under **Details**, then **Allow**, **Always all
 command, from then on), or **Deny**. The call waits for your answer, ten minutes at
 most (then nothing runs), and the agent's other calls wait with it; Deny is the agent's answer.
 A command that may no longer run by the time you answer (agents not let ask any more, an account
-kept meanwhile) isn't run, nor one the agent took back. **Always allow every command** lets agents run
-every command without asking, but these, still asked about unless you always allow one on its own:
+kept meanwhile) isn't run, nor one the agent took back. In Promail, what sends, deletes or changes a setting is asked
+about every time, and has no **Always allow**: sending (`mail.send`, `compose.send`, the Outbox),
+deleting anything (into Deleted Items too), any setting (`options.*`, an account's, AutoArchive's,
+security, keys, templates, Quick Steps, a View setting), and rules. The window says which
+assistant asks, and for a message whom it goes to, its subject and the start of its text; for
+messages, how many. **Always allow every command** lets agents run the other commands without
+asking, but these too, still asked about unless you always allow one on its own:
 sending mail or invitations to other people (a message, a reaction, automatic replies, a meeting's
 invitations, changes or cancellation, an answer to one); adding or changing an account, its servers,
 password or addresses (a password could go to another server, mail be copied out); the web (a

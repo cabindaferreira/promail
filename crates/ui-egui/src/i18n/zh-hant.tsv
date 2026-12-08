@@ -2421,3 +2421,29 @@ count	occurrences	次
 	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	其視窗會最小化，並繼續檢查郵件和通知你。在 ☰ 功能表中點「結束」即可關閉它。
 	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	每個帳戶的郵件、連絡人和行事曆都儲存在此資料夾中自己的資料檔裡。開啟的 .pst 檔也會在這裡有一個，而 .pst 本身保持不變。若要 .pst 複本，請使用「帳戶」下的「另存為 Outlook 資料檔」。
 	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	有可回收空間的資料檔會在應用程式關閉時縮小（若最多需要半分鐘）。否則會在應用程式閒置時進行，或使用「帳戶」下的「立即壓縮」。
+	Asked about every time: it sends, deletes or changes a setting	每次都會詢問：傳送、刪除或變更設定
+	{agent} asks	{agent} 詢問
+	{agent} wants to: {command}	{agent} 想要：{command}
+	Guests: {who}	來賓：{who}
+	… and {n} more	…… 另外 {n} 個
+	Cc: {who}	副本：{who}
+	Bcc: {who}	密件副本：{who}
+	Subject: {subject}	主旨：{subject}
+	Text: {text}	內文：{text}
+	Deleted for good: it can't be undone	永久刪除：無法復原
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	每次都會詢問：傳送、刪除、設定、帳戶與安全性、網路以及儲存檔案。
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	將 MailCraft 加入 Claude Desktop 的設定（{path}），其餘內容保持不變。之後請重新啟動 Claude Desktop。
+	Connect to Claude Desktop	連線到 Claude Desktop
+	Add MailCraft to Claude Desktop?	將 MailCraft 加入 Claude Desktop？
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop 已連線：重新啟動它即可使用 MailCraft
+	Claude Desktop's settings weren't changed: {why}	Claude Desktop 的設定未變更：{why}
+	Connected	已連線
+	Connect…	連線…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor、VS Code 等：將設定貼到它們的 MCP 設定中。Claude Code：執行該命令。
+	Other assistants	其他助理
+	Copy configuration	複製設定
+	Copy the Claude Code command	複製 Claude Code 命令
+	Copied	已複製
+	The program assistants start: {path} mcp	助理啟動的程式：{path} mcp
+	Send a message	傳送郵件
+	Write a message	撰寫郵件

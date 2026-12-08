@@ -18,14 +18,8 @@ pub(in crate::panes::backstage) fn agents(s: &Session, t: &Tokens, ui: &mut Ui, 
             acts,
         );
         if s.prefs.agents {
-            setting(
-                ui,
-                t,
-                false,
-                tl!("Connect an assistant"),
-                Some(tl!("Add MailCraft's MCP server to it: the command mailcraft-cli with the argument mcp")),
-                |_| {},
-            );
+            // Claude Desktop in a click; what the others paste, copied.
+            super::agents_connect::connect(t, ui);
             let about =
                 tl!("Sending, moving, answering an invitation… each asked about here first, unless you always allow it. Off, agents only read.");
             switch_row(
@@ -37,8 +31,7 @@ pub(in crate::panes::backstage) fn agents(s: &Session, t: &Tokens, ui: &mut Ui, 
                 acts,
             );
             if s.prefs.agents_run {
-                let about =
-                    tl!("Still asked about first: sending to other people, accounts and security, the web, saving files, and deleting for good.");
+                let about = tl!("Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.");
                 switch_row(
                     s,
                     ui,

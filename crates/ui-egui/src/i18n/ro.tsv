@@ -2412,3 +2412,29 @@ count	occurrences	apariții
 	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Fereastra este minimizată și continuă să verifice e-mailul și să-l anunțe. Ieșire, din meniul ☰, o închide.
 	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	E-mailul, contactele și calendarul fiecărui cont sunt păstrate într-un fișier de date propriu în acest folder. Un fișier .pst deschis primește și el unul aici, iar fișierul .pst rămâne cum era. Pentru o copie .pst, folosiți Salvează ca fișier de date Outlook din Conturi.
 	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Un fișier de date cu spațiu de eliberat este micșorat la închiderea aplicației, dacă durează cel mult jumătate de minut. Altfel, se face cât timp aplicația nu este folosită, sau cu Compactează acum din Conturi.
+	Asked about every time: it sends, deletes or changes a setting	Se întreabă de fiecare dată: trimite, șterge sau schimbă o setare
+	{agent} asks	{agent} întreabă
+	{agent} wants to: {command}	{agent} vrea să: {command}
+	Guests: {who}	Invitați: {who}
+	… and {n} more	… și încă {n}
+	Cc: {who}	Cc: {who}
+	Bcc: {who}	Bcc: {who}
+	Subject: {subject}	Subiect: {subject}
+	Text: {text}	Text: {text}
+	Deleted for good: it can't be undone	Șters definitiv: nu se poate anula
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Se întreabă de fiecare dată: trimiterea, ștergerea, setările, conturile și securitatea, internetul și salvarea fișierelor.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Adaugă MailCraft în setările Claude Desktop ({path}), păstrând tot restul. Reporniți apoi Claude Desktop.
+	Connect to Claude Desktop	Conectare la Claude Desktop
+	Add MailCraft to Claude Desktop?	Adăugați MailCraft în Claude Desktop?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop este conectat: reporniți-l pentru a folosi MailCraft
+	Claude Desktop's settings weren't changed: {why}	Setările Claude Desktop nu au fost schimbate: {why}
+	Connected	Conectat
+	Connect…	Conectare…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code și altele: lipiți configurația în setările lor MCP. Claude Code: rulați comanda.
+	Other assistants	Alți asistenți
+	Copy configuration	Copiați configurația
+	Copy the Claude Code command	Copiați comanda pentru Claude Code
+	Copied	Copiat
+	The program assistants start: {path} mcp	Programul pe care îl pornesc asistenții: {path} mcp
+	Send a message	Trimiteți un mesaj
+	Write a message	Scrieți un mesaj

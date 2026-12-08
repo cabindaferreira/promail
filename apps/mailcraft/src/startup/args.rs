@@ -77,6 +77,7 @@ Usage: mailcraft [options] [mailto:LINK | FILE]…
                     system starts MailCraft for a link or a file)
   --attach FILE…    a new message with these files attached; everything after
                     it is a file (how Send to › MailCraft starts it)
+  --minimized       start with the window minimized (as an AI assistant starts it)
   --log             also write the log to the terminal
   --version, -V     print the version
   --help, -h        print this

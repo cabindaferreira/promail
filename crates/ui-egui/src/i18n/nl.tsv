@@ -2408,3 +2408,29 @@ count	occurrences	keer
 	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Het venster wordt geminimaliseerd en de app blijft e-mail controleren en melden. Afsluiten in het ☰-menu sluit de app.
 	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	De e-mail, contacten en agenda van elk account staan in een eigen gegevensbestand in deze map. Een .pst-bestand dat je opent krijgt hier ook een, en de .pst blijft zoals hij was. Voor een kopie als .pst gebruik je Opslaan als Outlook-gegevensbestand onder Accounts.
 	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Een gegevensbestand met ruimte om terug te geven wordt kleiner gemaakt als de app sluit, als dat hooguit een halve minuut duurt. Anders gebeurt het terwijl de app niet wordt gebruikt, of met Nu comprimeren onder Accounts.
+	Asked about every time: it sends, deletes or changes a setting	Wordt elke keer gevraagd: het verstuurt, verwijdert of wijzigt een instelling
+	{agent} asks	{agent} vraagt
+	{agent} wants to: {command}	{agent} wil: {command}
+	Guests: {who}	Gasten: {who}
+	… and {n} more	… en nog {n}
+	Cc: {who}	Cc: {who}
+	Bcc: {who}	Bcc: {who}
+	Subject: {subject}	Onderwerp: {subject}
+	Text: {text}	Tekst: {text}
+	Deleted for good: it can't be undone	Definitief verwijderd: dit kan niet ongedaan worden gemaakt
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Wordt elke keer gevraagd: versturen, verwijderen, instellingen, accounts en beveiliging, het web en bestanden opslaan.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Voegt MailCraft toe aan de instellingen van Claude Desktop ({path}) en laat de rest zoals het is. Start Claude Desktop daarna opnieuw.
+	Connect to Claude Desktop	Verbinden met Claude Desktop
+	Add MailCraft to Claude Desktop?	MailCraft toevoegen aan Claude Desktop?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop is verbonden: start het opnieuw om MailCraft te gebruiken
+	Claude Desktop's settings weren't changed: {why}	De instellingen van Claude Desktop zijn niet gewijzigd: {why}
+	Connected	Verbonden
+	Connect…	Verbinden…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code en andere: plak de configuratie in hun MCP-instellingen. Claude Code: voer de opdracht uit.
+	Other assistants	Andere assistenten
+	Copy configuration	Configuratie kopiëren
+	Copy the Claude Code command	Opdracht voor Claude Code kopiëren
+	Copied	Gekopieerd
+	The program assistants start: {path} mcp	Het programma dat assistenten starten: {path} mcp
+	Send a message	Een bericht versturen
+	Write a message	Een bericht schrijven

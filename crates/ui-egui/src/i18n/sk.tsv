@@ -2427,3 +2427,29 @@ count	occurrences	opakovaní
 	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Jej okno sa minimalizuje a ďalej kontroluje poštu a oznamuje ju. Skončiť v ponuke ☰ ju zavrie.
 	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	Pošta, kontakty a kalendár každého konta sú v tomto priečinku vo vlastnom údajovom súbore. Otvorený súbor .pst tu tiež dostane svoj a samotný .pst zostane, ako bol. Ak chcete kópiu vo formáte .pst, použite Uložiť ako údajový súbor Outlooku v časti Kontá.
 	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Údajový súbor s miestom na uvoľnenie sa zmenší pri zatváraní aplikácie, ak to trvá najviac pol minúty. Inak sa to urobí, keď sa aplikácia nepoužíva, alebo tlačidlom Zhutniť teraz v časti Kontá.
+	Asked about every time: it sends, deletes or changes a setting	Pýta sa zakaždým: odosiela, odstraňuje alebo mení nastavenie
+	{agent} asks	{agent} sa pýta
+	{agent} wants to: {command}	{agent} chce: {command}
+	Guests: {who}	Hostia: {who}
+	… and {n} more	… a ďalšie: {n}
+	Cc: {who}	Kópia: {who}
+	Bcc: {who}	Skrytá kópia: {who}
+	Subject: {subject}	Predmet: {subject}
+	Text: {text}	Text: {text}
+	Deleted for good: it can't be undone	Odstránené natrvalo: nedá sa to vrátiť späť
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Pýta sa zakaždým: odosielanie, odstraňovanie, nastavenia, kontá a zabezpečenie, web a ukladanie súborov.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Pridá MailCraft do nastavení Claude Desktop ({path}) a všetko ostatné ponechá. Potom Claude Desktop reštartujte.
+	Connect to Claude Desktop	Pripojiť k Claude Desktop
+	Add MailCraft to Claude Desktop?	Pridať MailCraft do Claude Desktop?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop je pripojený: reštartujte ho, aby ste mohli používať MailCraft
+	Claude Desktop's settings weren't changed: {why}	Nastavenia Claude Desktop sa nezmenili: {why}
+	Connected	Pripojené
+	Connect…	Pripojiť…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code a ďalšie: vložte konfiguráciu do ich nastavení MCP. Claude Code: spustite príkaz.
+	Other assistants	Ďalší asistenti
+	Copy configuration	Kopírovať konfiguráciu
+	Copy the Claude Code command	Kopírovať príkaz pre Claude Code
+	Copied	Skopírované
+	The program assistants start: {path} mcp	Program, ktorý asistenti spúšťajú: {path} mcp
+	Send a message	Odoslať správu
+	Write a message	Napísať správu

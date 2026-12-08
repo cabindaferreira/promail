@@ -562,6 +562,9 @@ fn run(options: eframe::NativeOptions, started: Started) -> eframe::Result {
         organisation: (organisation, org_logo),
     } = started;
     let put_away = launch.starts_away(saved_ui.as_ref());
+    // Started for an AI assistant (`mailcraft-cli mcp`): minimized, as it asks the user before
+    // anything runs, and comes forward then.
+    let minimized_only = !put_away && launch.starts_minimized();
     let Launch { args: cmd_args, handed, sample, base, root, .. } = launch;
     // The guard stays here, outside the closure, so the handlers live as long as the loop.
     #[cfg(target_os = "macos")]
@@ -714,7 +717,8 @@ fn run(options: eframe::NativeOptions, started: Started) -> eframe::Result {
                 handed: args::Handed::default(),
                 native_wayland,
                 frame_guard: booting_guard,
-                put_away,
+                put_away: put_away || minimized_only,
+                minimized_only,
                 away: None,
             }))))
         }),

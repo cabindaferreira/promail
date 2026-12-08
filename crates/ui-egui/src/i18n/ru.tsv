@@ -2426,3 +2426,29 @@ count	occurrences	повторений
 	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Окно сворачивается, а приложение продолжает проверять почту и сообщать о ней. «Выход» в меню ☰ закрывает его.
 	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	Почта, контакты и календарь каждой учётной записи хранятся в собственном файле данных в этой папке. Открытый файл .pst тоже получает здесь свой, а сам .pst остаётся как был. Чтобы получить копию в .pst, используйте «Сохранить как файл данных Outlook» в разделе «Учётные записи».
 	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Файл данных, в котором можно освободить место, уменьшается при закрытии приложения, если это занимает не более полминуты. Иначе это делается, пока приложение не используется, или кнопкой «Сжать сейчас» в разделе «Учётные записи».
+	Asked about every time: it sends, deletes or changes a setting	Спрашивается каждый раз: отправка, удаление или изменение настройки
+	{agent} asks	{agent} спрашивает
+	{agent} wants to: {command}	{agent} хочет: {command}
+	Guests: {who}	Гости: {who}
+	… and {n} more	… и ещё {n}
+	Cc: {who}	Копия: {who}
+	Bcc: {who}	Скрытая копия: {who}
+	Subject: {subject}	Тема: {subject}
+	Text: {text}	Текст: {text}
+	Deleted for good: it can't be undone	Удаляется навсегда: отменить нельзя
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Спрашивается каждый раз: отправка, удаление, настройки, учётные записи и безопасность, интернет и сохранение файлов.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Добавляет MailCraft в настройки Claude Desktop ({path}), остальное сохраняется. После этого перезапустите Claude Desktop.
+	Connect to Claude Desktop	Подключить к Claude Desktop
+	Add MailCraft to Claude Desktop?	Добавить MailCraft в Claude Desktop?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop подключён: перезапустите его, чтобы пользоваться MailCraft
+	Claude Desktop's settings weren't changed: {why}	Настройки Claude Desktop не изменены: {why}
+	Connected	Подключено
+	Connect…	Подключить…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code и другие: вставьте конфигурацию в их настройки MCP. Claude Code: выполните команду.
+	Other assistants	Другие ассистенты
+	Copy configuration	Скопировать конфигурацию
+	Copy the Claude Code command	Скопировать команду для Claude Code
+	Copied	Скопировано
+	The program assistants start: {path} mcp	Программа, которую запускают ассистенты: {path} mcp
+	Send a message	Отправить сообщение
+	Write a message	Написать сообщение

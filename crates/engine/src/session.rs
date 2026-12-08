@@ -27,6 +27,7 @@ mod mailboxes;
 mod opening;
 mod organisation;
 pub use organisation::{BY_ORGANISATION, DETAILS, ORG_SETTINGS, camel};
+mod agent_mail;
 mod organize;
 mod photos;
 mod prefs;

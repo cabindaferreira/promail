@@ -6,6 +6,7 @@ use super::*;
 const APP_RGB: [u8; 3] = [theme::APP_COLOR.r(), theme::APP_COLOR.g(), theme::APP_COLOR.b()];
 
 pub(super) mod agents;
+mod agents_connect;
 pub(super) mod calendar;
 pub(super) mod general;
 pub(super) mod inbox;

@@ -323,7 +323,9 @@ fn run() -> Result<(), String> {
     // MailCraft's MCP server (issue #255): the open window's, else this data folder read here;
     // the data files open only when it reads them itself.
     if args.positional(0).as_deref() == Some("mcp") {
-        return mcp::serve(root, files);
+        // A window started for an agent opens the same folder, from its own working folder.
+        let data = args.opt("--data").map(std::path::PathBuf::from).map(|d| std::path::absolute(&d).unwrap_or(d));
+        return mcp::serve(root, files, data);
     }
     let store = open_store(&root, &files)?;
     tell_checks(&store);

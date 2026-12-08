@@ -2409,3 +2409,29 @@ count	occurrences	回
 	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	ウィンドウは最小化され、メールの確認と通知を続けます。☰ メニューの [終了] で閉じます。
 	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	各アカウントのメール、連絡先、予定表は、このフォルダー内のそれぞれのデータ ファイルに保存されます。開いた .pst ファイルにもここにデータ ファイルが作られ、.pst 自体はそのまま残ります。.pst のコピーが必要な場合は、[アカウント] の [Outlook データ ファイルとして保存] を使ってください。
 	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	空き領域を返せるデータ ファイルは、30 秒以内で済む場合はアプリの終了時に縮小されます。それ以外の場合は、アプリが使われていないときか、[アカウント] の [今すぐ圧縮] で行われます。
+	Asked about every time: it sends, deletes or changes a setting	毎回確認されます: 送信、削除、または設定の変更です
+	{agent} asks	{agent} からの確認
+	{agent} wants to: {command}	{agent} の依頼: {command}
+	Guests: {who}	出席者: {who}
+	… and {n} more	… ほか {n} 件
+	Cc: {who}	CC: {who}
+	Bcc: {who}	BCC: {who}
+	Subject: {subject}	件名: {subject}
+	Text: {text}	本文: {text}
+	Deleted for good: it can't be undone	完全に削除: 元に戻せません
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	毎回確認されます: 送信、削除、設定、アカウントとセキュリティ、Web、ファイルの保存。
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	MailCraft を Claude Desktop の設定 ({path}) に追加します。ほかの内容はそのまま残ります。その後 Claude Desktop を再起動してください。
+	Connect to Claude Desktop	Claude Desktop に接続
+	Add MailCraft to Claude Desktop?	MailCraft を Claude Desktop に追加しますか?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop に接続しました: MailCraft を使うには再起動してください
+	Claude Desktop's settings weren't changed: {why}	Claude Desktop の設定は変更されませんでした: {why}
+	Connected	接続済み
+	Connect…	接続…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor、VS Code など: 構成をそれぞれの MCP 設定に貼り付けます。Claude Code: コマンドを実行します。
+	Other assistants	ほかのアシスタント
+	Copy configuration	構成をコピー
+	Copy the Claude Code command	Claude Code のコマンドをコピー
+	Copied	コピーしました
+	The program assistants start: {path} mcp	アシスタントが起動するプログラム: {path} mcp
+	Send a message	メッセージを送信
+	Write a message	メッセージを作成

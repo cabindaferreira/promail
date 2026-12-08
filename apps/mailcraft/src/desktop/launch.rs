@@ -67,6 +67,12 @@ impl Launch {
         pref("closeToTray") && pref("startInTray") && self.handed.is_empty()
     }
 
+    /// Whether MailCraft starts minimized (`--minimized`, as `mailcraft-cli mcp` starts it for an
+    /// AI assistant), with nothing to open.
+    pub(crate) fn starts_minimized(&self) -> bool {
+        self.has("--minimized") && self.handed.is_empty()
+    }
+
     /// Whether `option` was given.
     pub(crate) fn has(&self, option: &str) -> bool {
         self.args.iter().any(|a| a == option)

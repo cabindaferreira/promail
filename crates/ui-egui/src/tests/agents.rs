@@ -221,7 +221,8 @@ fn every_command_allowed_but_some_still_ask() {
     asked(&mut a, "event.create", meeting.clone());
     let uid = a.session.run("event.create", &meeting).unwrap()["uid"].as_str().unwrap().to_string();
     asked(&mut a, "event.delete", json!({"uid": uid}));
-    ran(&mut a, "event.delete", json!({"uid": uid, "notify": false}));
+    // Promail: deleting is asked about every time, telling no one or not.
+    asked(&mut a, "event.delete", json!({"uid": uid, "notify": false}));
     // Past the mailbox: a server (and the password with it), automatic replies, the web, a key,
     // files, and what can't be undone.
     for (command, params) in [
@@ -241,13 +242,15 @@ fn every_command_allowed_but_some_still_ask() {
     ] {
         asked(&mut a, command, params);
     }
-    // Turning automatic replies off sends nothing; deleting into Deleted Items can be undone.
+    // Promail: an account's settings and deleting are asked about every time, though turning
+    // automatic replies off sends nothing and deleting into Deleted Items can be undone.
     let server = a.session.run("account.add", &json!({"email": "ann@mc31.test", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     a.session.take_jobs();
-    ran(&mut a, "account.setVacation", json!({"account": server, "enabled": false, "text": ""}));
+    asked(&mut a, "account.setVacation", json!({"account": server, "enabled": false, "text": ""}));
     a.run("folder.open", json!({"account": "sample", "folder": "INBOX"}));
     let key = a.session.list.first().map(|m| m.key.to_id()).expect("the sample's Inbox");
-    ran(&mut a, "mail.delete", json!({"keys": [key]}));
+    asked(&mut a, "mail.delete", json!({"keys": [key]}));
+    a.session.run("mail.delete", &json!({"keys": [key]})).unwrap();
     // In Deleted Items, deleting is for good.
     let trash = a.session.account("sample").and_then(|x| x.folder(mailcraft_engine::model::FolderRole::Trash)).map(|f| f.path.clone()).unwrap();
     a.run("folder.open", json!({"account": "sample", "folder": trash}));
@@ -259,10 +262,11 @@ fn every_command_allowed_but_some_still_ask() {
     // (deleting alone heeds it); an occurrence's own guests.
     a.session.run("autoArchive.set", &json!({"delete": false})).unwrap();
     ran(&mut a, "list.rowAction", json!({"key": key, "action": "flag"}));
-    ran(&mut a, "autoArchive.set", json!({"everyDays": 14}));
+    // Promail: AutoArchive's settings are settings, asked about every time.
+    asked(&mut a, "autoArchive.set", json!({"everyDays": 14}));
     // Archiving to the file already chosen, with its question off.
     asked(&mut a, "autoArchive.set", json!({"everyDays": 1, "prompt": false}));
-    ran(&mut a, "autoArchive.applyToAll", json!({}));
+    asked(&mut a, "autoArchive.applyToAll", json!({}));
     for (command, params) in [
         ("list.rowAction", json!({"key": key, "action": "delete"})),
         ("autoArchive.set", json!({"delete": true})),
@@ -282,8 +286,9 @@ fn every_command_allowed_but_some_still_ask() {
     a.session.run("autoArchive.set", &json!({"delete": true})).unwrap();
     asked(&mut a, "autoArchive.applyToAll", json!({}));
     asked(&mut a, "autoArchive.set", json!({"prompt": false}));
-    ran(&mut a, "autoArchive.folder", json!({"account": "sample", "folder": "INBOX", "archive": "off"}));
-    ran(&mut a, "autoArchive.set", json!({"delete": false}));
+    asked(&mut a, "autoArchive.folder", json!({"account": "sample", "folder": "INBOX", "archive": "off"}));
+    asked(&mut a, "autoArchive.set", json!({"delete": false}));
+    a.session.run("autoArchive.set", &json!({"delete": false})).unwrap();
     let series = a
         .session
         .run(
@@ -357,4 +362,52 @@ fn an_ask_reads_in_words_is_announced_and_a_servers_answer_is_awaited() {
     frame(&ctx, &mut a, vec![]);
     let decided = a.agent_decisions();
     assert!(matches!(decided.as_slice(), [(t, Ok(v))] if *t == ticket && v["rules"]["otherScript"] == "sogo"), "{decided:?}");
+}
+
+/// Promail: a message an assistant wants to send is said in words in the window (which assistant,
+/// whom to, its subject and start), with no Always allow (sending is asked about every time); the
+/// notification names the assistant, and comes with the window minimized too (`logic`, which a
+/// window that draws nothing still runs). Allowed, it's sent.
+#[test]
+fn a_message_an_assistant_sends_is_said_in_words_and_always_asked() {
+    let (mut a, _) = app("agents-send");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let shown = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    a.services = Box::new(Recorder(shown.clone()));
+    a.run("options.agents", json!({"on": true}));
+    a.run("options.agentsRun", json!({"on": true}));
+    a.run("options.agentsAlwaysAll", json!({"on": true}));
+    let p = json!({"to": "Zoe Park <zoe@studio.example>", "subject": "Plan for Monday", "body": "Hello Zoe, here is the plan."});
+    let AgentAnswer::Asking(ticket) = a.agent_request("engine.execute", &json!({"command": "mail.send", "params": p, "agent": "Claude"})) else {
+        panic!("asked, every command allowed or not")
+    };
+    // Minimized: only `logic` runs, and says it.
+    a.logic(&ctx);
+    let said = shown.lock().unwrap().clone();
+    assert!(matches!(said.as_slice(), [(title, body)] if title == "Claude asks" && body.contains("Plan for Monday")), "{said:?}");
+    for _ in 0..3 {
+        frame(&ctx, &mut a, vec![]);
+    }
+    let texts = drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 900.0));
+    for want in
+        ["Claude wants to: Send a message", "To: Zoe Park <zoe@studio.example>", "Subject: Plan for Monday", "Text: Hello Zoe, here is the plan."]
+    {
+        assert!(texts.iter().any(|t| t == want), "{want}: {texts:?}");
+    }
+    assert!(!texts.iter().any(|t| t == "Always allow"), "{texts:?}");
+    assert_eq!(shown.lock().unwrap().len(), 1, "said once");
+    click_named(&ctx, &mut a, "Allow");
+    frame(&ctx, &mut a, vec![]);
+    let decided = a.agent_decisions();
+    assert!(matches!(decided.as_slice(), [(t, Ok(v))] if *t == ticket && v["sent"] == true), "{decided:?}");
+    assert!(a.session.prefs.agents_always.is_empty());
+    // Deleting messages: how many, and asked every time.
+    let keys: Vec<String> = a.session.folder_state("sample", "INBOX").messages.iter().take(3).map(|m| m.key.to_id()).collect();
+    let AgentAnswer::Asking(ticket) = a.agent_request("engine.execute", &json!({"command": "mail.delete", "params": {"keys": keys}})) else {
+        panic!("asked")
+    };
+    let ask = a.ui.agents.asks.iter().find(|x| x.ticket == ticket).unwrap();
+    assert!(ask.always_asked && ask.about.first().is_some_and(|l| l == "3 messages"), "{:?}", ask.about);
+    a.agent_withdraw(ticket);
 }
