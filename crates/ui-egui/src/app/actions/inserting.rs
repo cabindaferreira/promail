@@ -153,6 +153,23 @@ impl MailApp {
         }
     }
 
+    /// Promail: a ready-made signature's logo or photo (`photo`) replaced by a picture chosen
+    /// from files; a large one is made small (it needn't be 1 MB already).
+    pub(crate) fn signature_template_picture(&mut self, photo: bool) {
+        /// The largest picture read to be made small.
+        const READ_MAX: u64 = 25 << 20;
+        if !matches!(self.ui.dialog, Some(Dialog::Signature(_))) {
+            return;
+        }
+        let Some(path) = self.services.pick_pictures().into_iter().next() else { return };
+        let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let bytes = read_capped(&path, READ_MAX + 1).ok().filter(|b| b.len() as u64 <= READ_MAX);
+        let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
+        if !bytes.is_some_and(|b| f.put_template_picture(photo, &b)) {
+            self.session.notice(format!("{name} não pode ser usada: escolha uma imagem PNG, JPEG, GIF ou WebP (até 25 MB)"), true);
+        }
+    }
+
     /// A signature saved as a web page, as the one being edited's HTML code (issue #11): an
     /// Outlook `.htm` signature, its pictures read from the folder beside it (that folder only,
     /// pictures only, each 1 MB at most).

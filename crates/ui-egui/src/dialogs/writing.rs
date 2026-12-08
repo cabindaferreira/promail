@@ -5,6 +5,7 @@ use serde_json::Value;
 use super::*;
 use crate::icons::Icon;
 
+pub(crate) mod signature_templates;
 pub(super) mod signatures;
 mod templates;
 pub use signatures::SignatureForm;
