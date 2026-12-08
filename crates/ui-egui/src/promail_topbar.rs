@@ -448,6 +448,15 @@ pub fn quick_settings_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Ve
     let r = round_button(ui, "Definições rápidas", t, |p, r, ink| crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Gear, ink));
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(250.0);
+        menu_title(ui, "ASPETO");
+        let classic = s.prefs.classic_layout;
+        for (on, label) in [(false, "Moderno"), (true, "Clássico (estilo Outlook)")] {
+            if choice(ui, classic == on, label) && classic != on {
+                acts.push(Action::Run("view.classicLayout", json!({"on": on})));
+                ui.close();
+            }
+        }
+        ui.separator();
         menu_title(ui, "PAINEL DE LEITURA");
         use mailcraft_engine::ReadingPane as P;
         for (v, code, label) in [(P::Right, "right", "À direita"), (P::Bottom, "bottom", "Em baixo"), (P::Off, "off", "Desligado")] {
@@ -482,4 +491,13 @@ pub fn quick_settings_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Ve
             ui.close();
         }
     });
+}
+
+/// The classic bar's way back to the modern look (the modern one has it under the gear and ☰).
+pub fn layout_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
+    let classic = s.prefs.classic_layout;
+    let tip = if classic { tl!("Use the modern look") } else { tl!("Use the classic look") };
+    if crate::widgets::bar_icon_button(ui, crate::Icon::Layout, tip, t).clicked() {
+        acts.push(Action::Run("view.classicLayout", json!({"on": !classic})));
+    }
 }

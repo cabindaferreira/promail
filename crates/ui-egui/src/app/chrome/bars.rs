@@ -188,6 +188,7 @@ impl MailApp {
                 if widgets::bar_icon_button(ui, Icon::Gear, "Accounts and settings", &t).clicked() {
                     acts.push(Action::Backstage(backstage::Page::Info));
                 }
+                crate::promail_topbar::layout_button(ui, &self.session, &t, acts);
             } else {
                 // Promail: the Assistant where the settings were (they're behind ☰).
                 crate::promail_menu::assistant_button(ui, &self.session, &t, acts);
