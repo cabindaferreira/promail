@@ -134,6 +134,10 @@ pub enum Icon {
     Sparkles,
     /// Sliders: how tightly lists sit.
     Density,
+    /// Promail's Chat.
+    Chat,
+    /// A chat message read (two ticks).
+    CheckCheck,
 }
 
 struct Pen {
