@@ -2388,3 +2388,29 @@ count	occurrences	előfordulás
 	Also copy it to the other @{domain} accounts ({n})	Másolás a többi @{domain} fiókba is ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Mindegyik ezt az aláírást kapja, ahogy itt van, az alapértelmezésekkel; utána abban a fiókban módosítható.
 	It's kept in the Outbox, to try again, edit or delete.	A Postázandó mappában marad: újrapróbálás, szerkesztés vagy törlés.
+	Asked about every time: it sends, deletes or changes a setting	Mindig rákérdez: küld, töröl vagy beállítást módosít
+	{agent} asks	{agent} kérdez
+	{agent} wants to: {command}	{agent} ezt szeretné: {command}
+	Guests: {who}	Vendégek: {who}
+	… and {n} more	… és még {n}
+	Cc: {who}	Másolat: {who}
+	Bcc: {who}	Titkos másolat: {who}
+	Subject: {subject}	Tárgy: {subject}
+	Text: {text}	Szöveg: {text}
+	Deleted for good: it can't be undone	Végleg törölve: nem vonható vissza
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Mindig rákérdez: küldés, törlés, beállítások, fiókok és biztonság, a web és fájlok mentése.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Hozzáadja a MailCraftot a Claude Desktop beállításaihoz ({path}), minden mást megtartva. Utána indítsa újra a Claude Desktopot.
+	Connect to Claude Desktop	Csatlakozás a Claude Desktophoz
+	Add MailCraft to Claude Desktop?	Hozzáadja a MailCraftot a Claude Desktophoz?
+	Claude Desktop is connected: restart it to use MailCraft	A Claude Desktop csatlakoztatva: indítsa újra a MailCraft használatához
+	Claude Desktop's settings weren't changed: {why}	A Claude Desktop beállításai nem változtak: {why}
+	Connected	Csatlakoztatva
+	Connect…	Csatlakozás…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code és mások: illessze be a konfigurációt az MCP-beállításaikba. Claude Code: futtassa a parancsot.
+	Other assistants	Más asszisztensek
+	Copy configuration	Konfiguráció másolása
+	Copy the Claude Code command	A Claude Code parancs másolása
+	Copied	Másolva
+	The program assistants start: {path} mcp	Az asszisztensek által indított program: {path} mcp
+	Send a message	Üzenet küldése
+	Write a message	Üzenet írása

@@ -2389,3 +2389,29 @@ count	occurrences	ocorrências
 	Also copy it to the other @{domain} accounts ({n})	Copiar também para as outras contas @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Cada uma fica com esta assinatura tal como está aqui, e as mesmas predefinições; depois pode ser alterada nessa conta.
 	It's kept in the Outbox, to try again, edit or delete.	Ficou na pasta A Enviar, para tentar de novo, editar ou eliminar.
+	Asked about every time: it sends, deletes or changes a setting	Perguntado sempre: envia, elimina ou muda uma definição
+	{agent} asks	{agent} pergunta
+	{agent} wants to: {command}	{agent} quer: {command}
+	Guests: {who}	Convidados: {who}
+	… and {n} more	… e mais {n}
+	Cc: {who}	Cc: {who}
+	Bcc: {who}	Bcc: {who}
+	Subject: {subject}	Assunto: {subject}
+	Text: {text}	Texto: {text}
+	Deleted for good: it can't be undone	Eliminado de vez: não se pode anular
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Perguntado sempre: enviar, eliminar, definições, contas e segurança, a Internet e guardar ficheiros.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Acrescenta o MailCraft às definições do Claude Desktop ({path}), mantendo tudo o resto. Reinicie o Claude Desktop a seguir.
+	Connect to Claude Desktop	Ligar ao Claude Desktop
+	Add MailCraft to Claude Desktop?	Acrescentar o MailCraft ao Claude Desktop?
+	Claude Desktop is connected: restart it to use MailCraft	O Claude Desktop está ligado: reinicie-o para usar o MailCraft
+	Claude Desktop's settings weren't changed: {why}	As definições do Claude Desktop não foram alteradas: {why}
+	Connected	Ligado
+	Connect…	Ligar…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code e outros: cole a configuração nas definições MCP deles. Claude Code: execute o comando.
+	Other assistants	Outros assistentes
+	Copy configuration	Copiar configuração
+	Copy the Claude Code command	Copiar o comando do Claude Code
+	Copied	Copiado
+	The program assistants start: {path} mcp	O programa que os assistentes iniciam: {path} mcp
+	Send a message	Enviar uma mensagem
+	Write a message	Escrever uma mensagem

@@ -790,7 +790,7 @@ impl Session {
     /// Run command `id` with `params` on `msgs`, as if they were selected in the list, without
     /// changing what the window shows: its list, selection and open message stay (one that went
     /// away is let go of).
-    fn on_messages(&mut self, msgs: Vec<SharedSummary>, id: &str, params: &Value) -> CmdResult {
+    pub(crate) fn on_messages(&mut self, msgs: Vec<SharedSummary>, id: &str, params: &Value) -> CmdResult {
         let keys: Vec<MessageKey> = msgs.iter().map(|m| m.key.clone()).collect();
         let list = std::mem::replace(&mut self.list, msgs);
         let selection = std::mem::replace(&mut self.selection, keys);

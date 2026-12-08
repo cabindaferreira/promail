@@ -2402,3 +2402,29 @@ count	occurrences	opakovaní
 	Also copy it to the other @{domain} accounts ({n})	Skopírovať aj do ostatných účtov @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Každý dostane tento podpis tak, ako je tu, s predvoľbami; potom ho možno v tom účte zmeniť.
 	It's kept in the Outbox, to try again, edit or delete.	Zostáva v priečinku Na odoslanie: skúsiť znova, upraviť alebo odstrániť.
+	Asked about every time: it sends, deletes or changes a setting	Pýta sa zakaždým: odosiela, odstraňuje alebo mení nastavenie
+	{agent} asks	{agent} sa pýta
+	{agent} wants to: {command}	{agent} chce: {command}
+	Guests: {who}	Hostia: {who}
+	… and {n} more	… a ďalšie: {n}
+	Cc: {who}	Kópia: {who}
+	Bcc: {who}	Skrytá kópia: {who}
+	Subject: {subject}	Predmet: {subject}
+	Text: {text}	Text: {text}
+	Deleted for good: it can't be undone	Odstránené natrvalo: nedá sa to vrátiť späť
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Pýta sa zakaždým: odosielanie, odstraňovanie, nastavenia, kontá a zabezpečenie, web a ukladanie súborov.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Pridá MailCraft do nastavení Claude Desktop ({path}) a všetko ostatné ponechá. Potom Claude Desktop reštartujte.
+	Connect to Claude Desktop	Pripojiť k Claude Desktop
+	Add MailCraft to Claude Desktop?	Pridať MailCraft do Claude Desktop?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop je pripojený: reštartujte ho, aby ste mohli používať MailCraft
+	Claude Desktop's settings weren't changed: {why}	Nastavenia Claude Desktop sa nezmenili: {why}
+	Connected	Pripojené
+	Connect…	Pripojiť…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code a ďalšie: vložte konfiguráciu do ich nastavení MCP. Claude Code: spustite príkaz.
+	Other assistants	Ďalší asistenti
+	Copy configuration	Kopírovať konfiguráciu
+	Copy the Claude Code command	Kopírovať príkaz pre Claude Code
+	Copied	Skopírované
+	The program assistants start: {path} mcp	Program, ktorý asistenti spúšťajú: {path} mcp
+	Send a message	Odoslať správu
+	Write a message	Napísať správu

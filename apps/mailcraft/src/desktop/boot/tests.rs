@@ -22,6 +22,7 @@ fn booting(problem: bool) -> Booting {
         native_wayland: false,
         frame_guard: None,
         put_away: true,
+        minimized_only: false,
         away: None,
     }
 }

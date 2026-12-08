@@ -2383,3 +2383,29 @@ count	occurrences	פעמים
 	Also copy it to the other @{domain} accounts ({n})	להעתיק גם לשאר החשבונות של ‎@{domain}‏ ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	כל חשבון יקבל חתימה זו כפי שהיא כאן, עם ברירות המחדל; אפשר לשנות אותה אחר כך בחשבון ההוא.
 	It's kept in the Outbox, to try again, edit or delete.	נשמרה בתיבת הדואר היוצא: לנסות שוב, לערוך או למחוק.
+	Asked about every time: it sends, deletes or changes a setting	נשאל בכל פעם: שולח, מוחק או משנה הגדרה
+	{agent} asks	{agent} שואל
+	{agent} wants to: {command}	{agent} רוצה: {command}
+	Guests: {who}	אורחים: {who}
+	… and {n} more	… ועוד {n}
+	Cc: {who}	עותק: {who}
+	Bcc: {who}	עותק מוסתר: {who}
+	Subject: {subject}	נושא: {subject}
+	Text: {text}	טקסט: {text}
+	Deleted for good: it can't be undone	נמחק לצמיתות: אי אפשר לבטל
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	נשאל בכל פעם: שליחה, מחיקה, הגדרות, חשבונות ואבטחה, האינטרנט ושמירת קבצים.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	מוסיף את MailCraft להגדרות של Claude Desktop ({path}) ושומר על כל השאר. לאחר מכן הפעילו מחדש את Claude Desktop.
+	Connect to Claude Desktop	חיבור ל-Claude Desktop
+	Add MailCraft to Claude Desktop?	להוסיף את MailCraft ל-Claude Desktop?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop מחובר: הפעילו אותו מחדש כדי להשתמש ב-MailCraft
+	Claude Desktop's settings weren't changed: {why}	ההגדרות של Claude Desktop לא שונו: {why}
+	Connected	מחובר
+	Connect…	חיבור…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code ואחרים: הדביקו את התצורה בהגדרות ה-MCP שלהם. Claude Code: הריצו את הפקודה.
+	Other assistants	עוזרים אחרים
+	Copy configuration	העתקת התצורה
+	Copy the Claude Code command	העתקת הפקודה של Claude Code
+	Copied	הועתק
+	The program assistants start: {path} mcp	התוכנית שהעוזרים מפעילים: {path} mcp
+	Send a message	שליחת הודעה
+	Write a message	כתיבת הודעה

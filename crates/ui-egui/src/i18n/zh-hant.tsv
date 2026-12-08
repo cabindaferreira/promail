@@ -2396,3 +2396,29 @@ count	occurrences	次
 	Also copy it to the other @{domain} accounts ({n})	同時複製到其他 @{domain} 帳戶（{n}）
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	每個帳戶都會取得與此處相同的簽名及預設設定；之後可在該帳戶中修改。
 	It's kept in the Outbox, to try again, edit or delete.	已保留在寄件匣中，可重試、編輯或刪除。
+	Asked about every time: it sends, deletes or changes a setting	每次都會詢問：傳送、刪除或變更設定
+	{agent} asks	{agent} 詢問
+	{agent} wants to: {command}	{agent} 想要：{command}
+	Guests: {who}	來賓：{who}
+	… and {n} more	…… 另外 {n} 個
+	Cc: {who}	副本：{who}
+	Bcc: {who}	密件副本：{who}
+	Subject: {subject}	主旨：{subject}
+	Text: {text}	內文：{text}
+	Deleted for good: it can't be undone	永久刪除：無法復原
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	每次都會詢問：傳送、刪除、設定、帳戶與安全性、網路以及儲存檔案。
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	將 MailCraft 加入 Claude Desktop 的設定（{path}），其餘內容保持不變。之後請重新啟動 Claude Desktop。
+	Connect to Claude Desktop	連線到 Claude Desktop
+	Add MailCraft to Claude Desktop?	將 MailCraft 加入 Claude Desktop？
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop 已連線：重新啟動它即可使用 MailCraft
+	Claude Desktop's settings weren't changed: {why}	Claude Desktop 的設定未變更：{why}
+	Connected	已連線
+	Connect…	連線…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor、VS Code 等：將設定貼到它們的 MCP 設定中。Claude Code：執行該命令。
+	Other assistants	其他助理
+	Copy configuration	複製設定
+	Copy the Claude Code command	複製 Claude Code 命令
+	Copied	已複製
+	The program assistants start: {path} mcp	助理啟動的程式：{path} mcp
+	Send a message	傳送郵件
+	Write a message	撰寫郵件

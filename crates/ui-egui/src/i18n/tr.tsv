@@ -2388,3 +2388,29 @@ count	occurrences	kez
 	Also copy it to the other @{domain} accounts ({n})	Diğer @{domain} hesaplarına da kopyala ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Her biri bu imzayı buradaki haliyle ve varsayılanlarıyla alır; sonra o hesapta değiştirilebilir.
 	It's kept in the Outbox, to try again, edit or delete.	Giden Kutusu’nda tutuluyor: yeniden deneyin, düzenleyin veya silin.
+	Asked about every time: it sends, deletes or changes a setting	Her seferinde sorulur: gönderir, siler veya bir ayarı değiştirir
+	{agent} asks	{agent} soruyor
+	{agent} wants to: {command}	{agent} şunu istiyor: {command}
+	Guests: {who}	Konuklar: {who}
+	… and {n} more	… ve {n} tane daha
+	Cc: {who}	Bilgi: {who}
+	Bcc: {who}	Gizli: {who}
+	Subject: {subject}	Konu: {subject}
+	Text: {text}	Metin: {text}
+	Deleted for good: it can't be undone	Kalıcı olarak silinir: geri alınamaz
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Her seferinde sorulur: gönderme, silme, ayarlar, hesaplar ve güvenlik, web ve dosya kaydetme.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	MailCraft'ı Claude Desktop ayarlarına ekler ({path}), geri kalan her şeyi korur. Ardından Claude Desktop'ı yeniden başlatın.
+	Connect to Claude Desktop	Claude Desktop'a bağlan
+	Add MailCraft to Claude Desktop?	MailCraft Claude Desktop'a eklensin mi?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop bağlandı: MailCraft'ı kullanmak için yeniden başlatın
+	Claude Desktop's settings weren't changed: {why}	Claude Desktop ayarları değiştirilmedi: {why}
+	Connected	Bağlandı
+	Connect…	Bağlan…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code ve diğerleri: yapılandırmayı MCP ayarlarına yapıştırın. Claude Code: komutu çalıştırın.
+	Other assistants	Diğer asistanlar
+	Copy configuration	Yapılandırmayı kopyala
+	Copy the Claude Code command	Claude Code komutunu kopyala
+	Copied	Kopyalandı
+	The program assistants start: {path} mcp	Asistanların başlattığı program: {path} mcp
+	Send a message	Bir ileti gönder
+	Write a message	Bir ileti yaz

@@ -33,11 +33,16 @@ pub struct AgentAsk {
     pub ticket: u64,
     pub command: String,
     pub label: &'static str,
+    /// The assistant that asked, as it named itself to MailCraft's MCP server (Claude Desktop,
+    /// Cursor…); empty when it didn't say.
+    pub agent: String,
     pub params: Value,
     /// The params as the asking window shows them, made once.
     pub shown: String,
     /// What it's about, in words, made once ([`MailApp::described`]).
     pub about: Vec<String>,
+    /// Asked about every time (it sends, deletes or changes a setting): no Always allow.
+    pub always_asked: bool,
 }
 
 /// What an agent asked, and what came of it.
@@ -128,7 +133,10 @@ impl MailApp {
                 self.agent_log("inspect".into(), AgentOutcome::Read);
                 AgentAnswer::Now(Ok(self.agent_inspect()))
             }
-            "engine.execute" => self.agent_execute(&text("command"), params.get("params").cloned().unwrap_or_else(|| json!({}))),
+            "engine.execute" => {
+                let agent: String = text("agent").chars().filter(|c| !c.is_control()).take(60).collect();
+                self.agent_execute(&text("command"), params.get("params").cloned().unwrap_or_else(|| json!({})), agent)
+            }
             other => AgentAnswer::Now(Err(format!("unknown method `{other}`"))),
         }
     }
@@ -149,7 +157,7 @@ impl MailApp {
 
     /// A command an agent asks to run: at once when the user always allows it
     /// ([`MailApp::agent_runs_unasked`]), else asked about.
-    fn agent_execute(&mut self, command: &str, params: Value) -> AgentAnswer {
+    fn agent_execute(&mut self, command: &str, params: Value, agent: String) -> AgentAnswer {
         if !params.is_object() {
             return AgentAnswer::Now(Err("a command's params are an object".into()));
         }
@@ -173,8 +181,9 @@ impl MailApp {
         self.ui.agents.next = self.ui.agents.next.wrapping_add(1);
         let ticket = self.ui.agents.next;
         let shown = shown_params(&params);
-        let about = self.described(&params);
-        self.ui.agents.asks.push(AgentAsk { ticket, command: command.to_string(), label, params, shown, about });
+        let about = self.described(command, &params);
+        let always_asked = self.session.agent_always_asks(command, &params);
+        self.ui.agents.asks.push(AgentAsk { ticket, command: command.to_string(), label, agent, params, shown, about, always_asked });
         AgentAnswer::Asking(ticket)
     }
 
@@ -184,6 +193,10 @@ impl MailApp {
     /// being.
     fn agent_runs_unasked(&self, command: &str, params: Option<&Value>) -> bool {
         let s = &self.session;
+        // What sends, deletes or changes a setting is asked about every time (Promail).
+        if s.agent_always_asks(command, params.unwrap_or(&json!({}))) {
+            return false;
+        }
         let asks = |c: &mailcraft_engine::CommandSpec| c.asks.is_some_and(|f| params.is_none_or(|v| f(s, v)));
         s.prefs.agents_always.iter().any(|c| c == command) || (s.prefs.agents_always_all && s.registry().get(command).is_some_and(|c| !asks(c)))
     }
@@ -221,7 +234,7 @@ impl MailApp {
     /// returns isn't given them: a command can read (`list.messages`, `account.list`…), and
     /// only the reading tools leave that account out.
     fn agent_run(&mut self, command: &str, params: &Value) -> Result<Value, String> {
-        let ran = self.session.run(command, params).map_err(|e| e.to_string());
+        let ran = self.session.agent_run(command, params).map_err(|e| e.to_string());
         self.agent_log(command.to_string(), ran.as_ref().map_or_else(|e| AgentOutcome::Failed(e.clone()), |_| AgentOutcome::Ran));
         if self.session.prefs.agents_hidden.is_empty() {
             ran
@@ -294,7 +307,7 @@ impl MailApp {
             // As things are now, not as they were when it asked.
             match self.agent_gate(&ask.command, &ask.params) {
                 Ok(_) => {
-                    if always {
+                    if always && !ask.always_asked {
                         let _ = self.session.run("options.agentsAlways", &json!({"allow": ask.command}));
                     }
                     let ran = self.agent_run(&ask.command, &ask.params);
@@ -418,24 +431,7 @@ impl MailApp {
         }
         self.agents_recheck();
         let Some(ask) = self.ui.agents.asks.first().cloned() else { return };
-        // Easy to miss behind the agent's own window (issue #255: calls timed out waiting): each
-        // ask, as it comes up, brings MailCraft forward and is said in a notification.
-        if ask.ticket != self.ui.agents.announced {
-            self.ui.agents.announced = ask.ticket;
-            if self.ui.in_tray {
-                self.show_window(ctx);
-            } else {
-                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
-                ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
-            }
-            ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Critical));
-            let mut body = tf!("An AI agent wants to: {command}", command = tl!(ask.label));
-            for line in ask.about.iter().take(3) {
-                body.push('\n');
-                body.push_str(line);
-            }
-            self.services.notify(tl!("An AI agent asks"), &body);
-        }
+        self.agents_announce(ctx);
         let t = self.ui.tokens;
         let mut decided = None;
         egui::Window::new(tl!("An AI agent asks"))
@@ -446,7 +442,7 @@ impl MailApp {
             .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-16.0, -40.0))
             .show(ctx, |ui| {
                 ui.set_max_width(420.0);
-                ui.label(egui::RichText::new(tf!("An AI agent wants to: {command}", command = tl!(ask.label))).strong());
+                ui.label(egui::RichText::new(asked_for(&ask)).strong());
                 // What it's about, in words; the command and its params as sent, folded away.
                 for line in &ask.about {
                     ui.add(egui::Label::new(egui::RichText::new(line.as_str()).color(t.text)).wrap());
@@ -463,11 +459,16 @@ impl MailApp {
                     ui.label(egui::RichText::new(tf!("{n} more waiting", n = self.ui.agents.asks.len() - 1)).color(t.dim).small());
                 }
                 ui.add_space(6.0);
+                if ask.always_asked {
+                    ui.label(egui::RichText::new(tl!("Asked about every time: it sends, deletes or changes a setting")).color(t.dim).small());
+                }
                 ui.horizontal(|ui| {
                     if ui.button(tl!("Allow")).clicked() {
                         decided = Some((true, false));
                     }
-                    if ui.button(tl!("Always allow")).on_hover_text(tl!("Agents run this command from now on without asking")).clicked() {
+                    if !ask.always_asked
+                        && ui.button(tl!("Always allow")).on_hover_text(tl!("Agents run this command from now on without asking")).clicked()
+                    {
                         decided = Some((true, true));
                     }
                     if ui.button(tl!("Deny")).clicked() {
@@ -482,15 +483,40 @@ impl MailApp {
 }
 
 impl MailApp {
+    /// The first command waiting, brought to the user's attention once, as it comes up:
+    /// MailCraft forward (from the notification area, or minimized), its taskbar button flashing,
+    /// and a notification. Called from `logic` too: a window minimized or put away draws no frame
+    /// (an assistant can start MailCraft minimized for its question, which then waited unseen).
+    pub(crate) fn agents_announce(&mut self, ctx: &egui::Context) {
+        let Some(ask) = self.ui.agents.asks.first() else { return };
+        if ask.ticket == self.ui.agents.announced {
+            return;
+        }
+        let ticket = ask.ticket;
+        let title = if ask.agent.is_empty() { tl!("An AI agent asks").to_string() } else { tf!("{agent} asks", agent = ask.agent) };
+        let mut body = asked_for(ask);
+        for line in ask.about.iter().take(3) {
+            body.push('\n');
+            body.push_str(line);
+        }
+        self.ui.agents.announced = ticket;
+        self.show_window(ctx);
+        ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Critical));
+        self.services.notify(&title, &body);
+        ctx.request_repaint();
+    }
+
     /// What a command's params name, in words (issue #255: only the JSON was shown, a meeting
-    /// as a uid and its occurrence in Unix seconds): the event or task, the occurrence, the
-    /// messages, whom to, the account. Only what's found here: the JSON says the rest.
-    fn described(&self, params: &Value) -> Vec<String> {
-        let s = &self.session;
+    /// as a uid and its occurrence in Unix seconds): the message to be sent (whom to, its subject
+    /// and text), the event or task, the occurrence, the messages (how many, and the first
+    /// ones), whom to, the account, and that it can't be undone or is a setting. Only what's
+    /// found here: the JSON says the rest.
+    fn described(&mut self, command: &str, params: &Value) -> Vec<String> {
         let text = |k: &str| params.get(k).and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty());
-        let when = |t: i64| crate::i18n::date(&mailcraft_engine::model::dates::full_time(t, &s.clock));
         let mut out = Vec::new();
         if let Some(uid) = text("uid") {
+            let s = &self.session;
+            let when = |t: i64| crate::i18n::date(&mailcraft_engine::model::dates::full_time(t, &s.clock));
             if let Some((_, e)) = s.find_event(uid) {
                 out.push(tf!("Event: “{name}”, {when}", name = e.event.summary, when = when(e.event.start)));
             } else if let Some(t) = s.find_task(uid) {
@@ -498,22 +524,70 @@ impl MailApp {
             }
         }
         if let Some(at) = params.get("occurrence").and_then(Value::as_i64) {
-            out.push(tf!("This occurrence: {when}", when = when(at)));
+            let when = crate::i18n::date(&mailcraft_engine::model::dates::full_time(at, &self.session.clock));
+            out.push(tf!("This occurrence: {when}", when = when));
         }
-        let keys = params.get("keys").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str);
-        for k in text("key").into_iter().chain(keys).take(5) {
-            if let Some(m) = mailcraft_engine::model::MessageKey::from_id(k).and_then(|k| s.summary(&k)) {
+        // A new event: its title and start as given.
+        if command == "event.create"
+            && let (Some(name), Some(start)) = (text("summary"), text("start"))
+        {
+            out.push(tf!("Event: “{name}”, {when}", name = name, when = start));
+        }
+        if let Some(who) = text("attendees") {
+            out.push(tf!("Guests: {who}", who = who));
+        }
+        let keys: Vec<&str> =
+            text("key").into_iter().chain(params.get("keys").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str)).collect();
+        if keys.len() > 1 {
+            out.push(tf!("{n} messages", n = keys.len()));
+        }
+        for k in keys.iter().take(5) {
+            let found = mailcraft_engine::model::MessageKey::from_id(k).and_then(|k| self.session.agent_find(&k));
+            if let Some(m) = found {
                 let from = if m.from.name.is_empty() { m.from.email.as_str() } else { m.from.name.as_str() };
                 out.push(tf!("Message: “{subject}”, from {from}", subject = m.subject, from = from));
             }
         }
+        if keys.len() > 5 {
+            out.push(tf!("… and {n} more", n = keys.len() - 5));
+        }
         if let Some(to) = text("to") {
             out.push(tf!("To: {who}", who = to));
         }
-        if let Some(a) = text("account").and_then(|a| s.account(a)) {
+        if let Some(cc) = text("cc") {
+            out.push(tf!("Cc: {who}", who = cc));
+        }
+        if let Some(bcc) = text("bcc") {
+            out.push(tf!("Bcc: {who}", who = bcc));
+        }
+        if matches!(command, "mail.send" | "mail.write") {
+            if let Some(subject) = text("subject") {
+                out.push(tf!("Subject: {subject}", subject = subject));
+            }
+            if let Some(body) = text("body") {
+                let mut start: String = body.chars().take(240).collect();
+                if body.chars().nth(240).is_some() {
+                    start.push('…');
+                }
+                out.push(tf!("Text: {text}", text = start));
+            }
+        }
+        if let Some(a) = text("account").and_then(|a| self.session.account(a)) {
             out.push(tf!("Account: {email}", email = a.config.email));
         }
+        if params.get("permanent").and_then(Value::as_bool) == Some(true) {
+            out.push(tl!("Deleted for good: it can't be undone").to_string());
+        }
         out
+    }
+}
+
+/// What an ask asks for, in words: who, and the command's name.
+fn asked_for(ask: &AgentAsk) -> String {
+    if ask.agent.is_empty() {
+        tf!("An AI agent wants to: {command}", command = tl!(ask.label))
+    } else {
+        tf!("{agent} wants to: {command}", agent = ask.agent, command = tl!(ask.label))
     }
 }
 

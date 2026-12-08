@@ -95,6 +95,7 @@ fn set_module(s: &mut Session, module: crate::Module) -> CmdResult {
 }
 
 mod accounts;
+mod agent_mail;
 mod compose;
 pub use compose::insert_picture_at;
 mod ai;
@@ -121,6 +122,7 @@ pub fn registry() -> Registry {
     all.extend(home::commands());
     all.extend(navigation::commands());
     all.extend(compose::commands());
+    all.extend(agent_mail::commands());
     all.extend(view::commands());
     all.extend(pim::commands());
     all.extend(tasks::commands());

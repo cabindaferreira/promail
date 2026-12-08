@@ -13,6 +13,10 @@ use serde_json::{Value, json};
 
 use crate::Session;
 
+mod actions;
+pub mod setup;
+pub use actions::{AGENT_ACTIONS, AgentAction, agent_action, agent_action_list};
+
 /// The most messages one answer lists.
 pub const MESSAGES_MAX: usize = 200;
 /// The most characters of a message's text one answer holds.
@@ -141,6 +145,42 @@ pub const AGENT_TOOLS: &[AgentTool] = &[
             )
         },
     },
+    AgentTool {
+        name: "list_contacts",
+        title: "Contacts",
+        description: "The user's contacts (their address books), those whose name, address, company or other details have the words of `query`: uid (to change one), name, addresses, phones, company, job title and account.",
+        schema: || object(json!({"query": {"type": "string", "description": "Words to look for (default: every contact)."}}), &[]),
+    },
+    AgentTool {
+        name: "list_notes",
+        title: "Notes",
+        description: "The user's notes (those with the words of `query`): uid, text, colour, when changed, account and the files kept in them.",
+        schema: || object(json!({"query": {"type": "string", "description": "Words of its text (default: every note)."}}), &[]),
+    },
+    AgentTool {
+        name: "list_rules",
+        title: "Mail rules",
+        description: "The user's mail rules, in order, as create_rule takes one: name, conditions, actions, account, whether on.",
+        schema: none,
+    },
+    AgentTool {
+        name: "list_categories",
+        title: "Categories",
+        description: "The categories messages, events and tasks can be given: name, keyword and colour.",
+        schema: none,
+    },
+    AgentTool {
+        name: "list_signatures",
+        title: "Signatures",
+        description: "One account's signatures: each one's name and text, and which new messages and replies get.",
+        schema: || object(json!({"account": {"type": "string", "description": "The account's id (list_accounts)."}}), &["account"]),
+    },
+    AgentTool {
+        name: "get_settings",
+        title: "Settings",
+        description: "MailCraft's settings as they are (File › Options and the View tab), by name. They change with execute_command and the commands list_commands finds (search \"options\" or \"view\"), each asked about in the window first.",
+        schema: none,
+    },
 ];
 
 /// The tools' definitions as MCP lists them (`name`, `title`, `description`, `inputSchema`, read
@@ -257,6 +297,33 @@ impl Session {
                 Ok(json!(people.iter().map(|c| json!({"name": c.address.name, "email": c.address.email})).collect::<Vec<_>>()))
             }
             "everything_with" => self.agent_person(args),
+            "list_contacts" => {
+                let v = self.run("contact.list", &json!({"query": text(args, "query").unwrap_or("")})).map_err(|e| e.to_string())?;
+                Ok(self.agent_seen_items(v))
+            }
+            "list_notes" => {
+                let v = self.run("note.list", &json!({"query": text(args, "query").unwrap_or("")})).map_err(|e| e.to_string())?;
+                Ok(self.agent_seen_items(v))
+            }
+            "list_rules" => {
+                let v = self.run("rules.list", &json!({})).map_err(|e| e.to_string())?;
+                Ok(self.agent_seen_items(v))
+            }
+            "list_categories" => self.run("category.list", &json!({})).map_err(|e| e.to_string()),
+            "list_signatures" => {
+                let id = text(args, "account").ok_or("say whose (the account's id)")?;
+                self.agent_account(id)?;
+                self.run("account.signatures", &json!({"account": id})).map_err(|e| e.to_string())
+            }
+            "get_settings" => {
+                let mut v = serde_json::to_value(&self.prefs).map_err(|e| e.to_string())?;
+                if let Some(o) = v.as_object_mut() {
+                    o.retain(|k, _| !k.starts_with("agents"));
+                }
+                Ok(
+                    json!({"settings": v, "change": "with execute_command: list_commands finds the commands (search \"options\" or \"view\"), each asked about in the window first"}),
+                )
+            }
             other => Err(format!("no tool `{other}`")),
         }
     }
@@ -505,5 +572,86 @@ impl Session {
             "meetings": p.meetings.iter().take(200).map(|m| json!({"uid": m.uid, "title": m.summary, "start": m.start, "theirs": m.theirs})).collect::<Vec<_>>(),
             "people": p.people.iter().take(100).map(|x| json!({"name": x.name, "email": x.email})).collect::<Vec<_>>(),
         }))
+    }
+}
+
+/// Commands that change the program's own settings, accounts, security and files: never run for
+/// an agent without the user being asked, whatever the user always allows.
+const SETTINGS_PREFIXES: &[&str] =
+    &["options.", "account.", "ai.", "app.", "autoArchive.", "dataFile.", "pgp.", "policy.", "security.", "junk.edit", "templates.", "quickStep."];
+
+/// Words that, in a command's id, make it a setting, or a deletion, all the same.
+const ALWAYS_ASKED_WORDS: &[&str] = &["option", "setting", "password", "policy", "delete", "remove", "empty", "forget", "discard", "send"];
+
+/// Commands under those prefixes that only read.
+const READS_ONLY: &[&str] = &["account.list", "account.signatures", "account.importStatus", "quickStep.list", "templates.list"];
+
+/// Commands asked about every time besides: they act on much mail at once, or on mail to come.
+const ALWAYS_ASKED: &[&str] = &["rules.add", "rules.set", "rules.run", "rules.import", "mail.markAllRead", "folder.cleanUp", "mail.cleanUp"];
+
+impl Session {
+    /// Whether the window asks the user before an agent's `id` runs with `params` every time, the
+    /// command always allowed or not (Promail: what sends, deletes or changes a setting): the
+    /// command's own [`crate::CommandSpec::asks`] (sending to other people, accounts and their
+    /// servers, the web, keys, files, deleting for good), any deleting at all, any setting, and
+    /// rules. A command there isn't is taken as one.
+    pub fn agent_always_asks(&self, id: &str, params: &Value) -> bool {
+        let registry = self.registry();
+        let Some(spec) = registry.get(id) else { return true };
+        if READS_ONLY.contains(&id) {
+            return false;
+        }
+        let lower = id.to_ascii_lowercase();
+        spec.asks.is_some_and(|f| f(self, params))
+            || !spec.setting.is_empty()
+            || SETTINGS_PREFIXES.iter().any(|p| id.starts_with(p))
+            || ALWAYS_ASKED.contains(&id)
+            || ALWAYS_ASKED_WORDS.iter().any(|w| lower.contains(w))
+            || params.get("action").and_then(Value::as_str) == Some("delete")
+            || params.get("permanent").and_then(Value::as_bool) == Some(true)
+    }
+
+    /// Run an agent's command `id` with `params` (the user allowed it): as [`Session::run`], but a
+    /// command on the selected messages takes the messages `keys` names wherever they are, not
+    /// only in the list shown (an agent finds them with a search of its own), and the window's
+    /// list, selection and open message stay as they were.
+    pub fn agent_run(&mut self, id: &str, params: &Value) -> crate::CmdResult {
+        let on_selection = self.registry().get(id).is_some_and(|c| c.on_selection);
+        let keys = params.get("keys").and_then(Value::as_array);
+        let (true, Some(keys)) = (on_selection, keys) else { return self.run(id, params) };
+        let keys: Vec<MessageKey> = keys.iter().filter_map(Value::as_str).filter_map(MessageKey::from_id).collect();
+        if keys.is_empty() || keys.iter().all(|k| self.index_of(k).is_some()) {
+            return self.run(id, params);
+        }
+        let mut msgs = Vec::with_capacity(keys.len());
+        for k in &keys {
+            if !self.agent_sees(&k.account) {
+                return Err(crate::CmdError::Params(format!("no message `{}`", k.to_id())));
+            }
+            let m = self.agent_find(k).ok_or_else(|| crate::CmdError::Params(format!("no message `{}` (search again)", k.to_id())))?;
+            if !msgs.iter().any(|x: &mailcraft_model::summary::SharedSummary| x.key == m.key) {
+                msgs.push(m);
+            }
+        }
+        let mut rest = params.clone();
+        if let Some(o) = rest.as_object_mut() {
+            o.remove("keys");
+        }
+        self.on_messages(msgs, id, &rest)
+    }
+
+    /// The message `key` names, wherever it is (its folder read from the cache when it isn't
+    /// shown), unless it was deleted.
+    pub fn agent_find(&mut self, key: &MessageKey) -> Option<mailcraft_model::summary::SharedSummary> {
+        self.folder_state(&key.account, &key.folder).messages.iter().find(|m| m.key == *key && !m.flags.deleted).cloned()
+    }
+
+    /// A list read by a command, without the items of an account kept from agents (each item's
+    /// `account`).
+    fn agent_seen_items(&self, mut v: Value) -> Value {
+        if let Value::Array(list) = &mut v {
+            list.retain(|x| x.get("account").and_then(Value::as_str).is_none_or(|a| self.agent_sees(a)));
+        }
+        v
     }
 }

@@ -2387,3 +2387,29 @@ count	occurrences	회
 	Also copy it to the other @{domain} accounts ({n})	다른 @{domain} 계정에도 복사 ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	각 계정에 이 서명과 기본 설정이 그대로 복사되며, 나중에 해당 계정에서 바꿀 수 있습니다.
 	It's kept in the Outbox, to try again, edit or delete.	보낼 편지함에 보관됨: 다시 시도, 편집 또는 삭제할 수 있습니다.
+	Asked about every time: it sends, deletes or changes a setting	매번 확인합니다: 보내기, 삭제 또는 설정 변경
+	{agent} asks	{agent}의 요청
+	{agent} wants to: {command}	{agent}이(가) 원하는 작업: {command}
+	Guests: {who}	참석자: {who}
+	… and {n} more	… 외 {n}개
+	Cc: {who}	참조: {who}
+	Bcc: {who}	숨은 참조: {who}
+	Subject: {subject}	제목: {subject}
+	Text: {text}	본문: {text}
+	Deleted for good: it can't be undone	영구 삭제: 되돌릴 수 없습니다
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	매번 확인합니다: 보내기, 삭제, 설정, 계정 및 보안, 웹, 파일 저장.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	MailCraft를 Claude Desktop 설정({path})에 추가하고 나머지는 그대로 둡니다. 그런 다음 Claude Desktop을 다시 시작하세요.
+	Connect to Claude Desktop	Claude Desktop에 연결
+	Add MailCraft to Claude Desktop?	MailCraft를 Claude Desktop에 추가할까요?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop이 연결되었습니다: MailCraft를 사용하려면 다시 시작하세요
+	Claude Desktop's settings weren't changed: {why}	Claude Desktop 설정이 변경되지 않았습니다: {why}
+	Connected	연결됨
+	Connect…	연결…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code 등: 구성을 해당 MCP 설정에 붙여 넣으세요. Claude Code: 명령을 실행하세요.
+	Other assistants	다른 어시스턴트
+	Copy configuration	구성 복사
+	Copy the Claude Code command	Claude Code 명령 복사
+	Copied	복사됨
+	The program assistants start: {path} mcp	어시스턴트가 시작하는 프로그램: {path} mcp
+	Send a message	메시지 보내기
+	Write a message	메시지 쓰기

@@ -229,3 +229,98 @@ fn deleting_without_telling_is_asked_when_the_server_tells() {
     s.accounts.iter_mut().filter(|a| a.config.id == id).for_each(|a| a.config.graph = Some("https://graph.microsoft.com/v1.0".into()));
     assert!(asks(&s, quietly), "Exchange tells them itself");
 }
+
+/// Promail: what sends, deletes or changes a setting is asked about every time, the command
+/// always allowed or not; organising mail, an event with no guests, moving about aren't.
+#[test]
+fn sending_deleting_and_settings_are_always_asked() {
+    let s = sample_session("agents-always");
+    for (id, params) in [
+        ("mail.send", json!({"to": "a@example.org", "subject": "Hi", "body": "Hello"})),
+        ("compose.send", json!({})),
+        ("outbox.send", json!({})),
+        ("mail.delete", json!({"keys": ["sample:1:1:INBOX"]})),
+        ("mail.delete", json!({"permanent": true})),
+        ("list.rowAction", json!({"key": "sample:1:1:INBOX", "action": "delete"})),
+        ("event.delete", json!({"uid": "x", "notify": false})),
+        ("contact.delete", json!({"uid": "x"})),
+        ("task.delete", json!({"uid": "x"})),
+        ("note.delete", json!({"uid": "x"})),
+        ("folder.delete", json!({"folder": "Projects"})),
+        ("folder.empty", json!({"role": "trash"})),
+        ("rules.add", json!({"rule": {}})),
+        ("mail.markAllRead", json!({})),
+        ("options.startIn", json!({})),
+        ("view.webPictures", json!({})),
+        ("account.setSignature", json!({"account": "sample", "signature": "x"})),
+        ("account.signatureDefaults", json!({"account": "sample"})),
+        ("autoArchive.set", json!({"everyDays": 14})),
+        ("no.such", json!({})),
+    ] {
+        assert!(s.agent_always_asks(id, &params), "{id} {params}");
+    }
+    for (id, params) in [
+        ("mail.flag", json!({})),
+        ("mail.move", json!({"folder": "Projects"})),
+        ("mail.archive", json!({})),
+        ("mail.markRead", json!({})),
+        ("mail.write", json!({"to": "a@example.org"})),
+        ("event.create", json!({"summary": "Focus", "start": "2026-12-01T09:00"})),
+        ("task.create", json!({"title": "Call"})),
+        ("view.mail", json!({})),
+        ("list.rowAction", json!({"key": "sample:1:1:INBOX", "action": "flag"})),
+    ] {
+        assert!(!s.agent_always_asks(id, &params), "{id} {params}");
+    }
+}
+
+/// An agent names messages found by its own search, wherever they are: the command acts on them,
+/// and the window's folder, list, selection and open message stay as they were.
+#[test]
+fn an_agents_command_takes_messages_from_anywhere() {
+    let mut s = sample_session("agents-anywhere");
+    s.run("folder.open", &json!({"account": "sample", "folder": "Projects"})).unwrap();
+    let before = shown(&mut s);
+    let key = s.folder_state("sample", "INBOX").messages.iter().find(|m| !m.flags.flagged && !m.flags.deleted).map(|m| m.key.clone()).unwrap();
+    assert!(s.index_of(&key).is_none(), "not in the list shown");
+    // As the window's own command, refused: only the list shown.
+    assert!(s.run("mail.flag", &json!({"keys": [key.to_id()], "on": true})).is_err());
+    s.agent_run("mail.flag", &json!({"keys": [key.to_id()], "on": true})).unwrap();
+    assert!(s.agent_find(&key).unwrap().flags.flagged);
+    assert_eq!(shown(&mut s), before, "the window as it was");
+    // Kept from agents, or gone: refused, nothing done.
+    assert!(s.agent_run("mail.flag", &json!({"keys": ["sample:1:999999:INBOX"]})).is_err());
+    s.prefs.agents_hidden = vec!["sample".into()];
+    assert!(s.agent_run("mail.flag", &json!({"keys": [key.to_id()], "on": false})).is_err());
+    assert!(s.agent_find(&key).unwrap().flags.flagged);
+}
+
+/// `mail.send`: a reply made, filled in and sent in one command; `mail.write` leaves a new one
+/// open for the user, nothing sent.
+#[test]
+fn an_agent_replies_and_writes_in_one_command() {
+    let mut s = sample_session("agents-send");
+    let sent = |s: &mut Session| {
+        let path = s.account("sample").and_then(|a| a.folder(mailcraft_model::FolderRole::Sent)).map(|f| f.path.clone()).unwrap();
+        s.folder_state("sample", &path).messages.len()
+    };
+    let key = s.folder_state("sample", "INBOX").messages.first().map(|m| m.key.to_id()).unwrap();
+    let before = sent(&mut s);
+    let r = s.run("mail.send", &json!({"mode": "reply", "key": key, "body": "Thanks, that works."})).unwrap();
+    assert_eq!(r["sent"], true, "{r}");
+    assert_eq!(sent(&mut s), before + 1, "filed in Sent");
+    assert!(s.compose.is_none(), "nothing left open");
+    // A new message, left open.
+    let r = s.run("mail.write", &json!({"to": "Zoe <zoe@studio.example>", "subject": "Plan", "body": "Draft"})).unwrap();
+    assert_eq!((r["open"].clone(), r["sent"].clone()), (json!(true), json!(false)), "{r}");
+    let c = s.compose.as_ref().unwrap();
+    assert!(c.to.contains("zoe@studio.example") && c.subject == "Plan" && c.body.starts_with("Draft"), "{} {}", c.to, c.body);
+    assert_eq!(sent(&mut s), before + 1);
+    // Wrongly asked: said.
+    assert!(s.run("mail.send", &json!({"mode": "reply"})).is_err());
+    assert!(s.run("mail.send", &json!({"mode": "sideways", "to": "a@example.org"})).is_err());
+    // The new reading tools.
+    assert!(s.agent_read("list_contacts", &json!({})).unwrap().is_array());
+    assert!(s.agent_read("list_rules", &json!({})).unwrap().is_array());
+    assert!(s.agent_read("get_settings", &json!({})).unwrap()["settings"].is_object());
+}

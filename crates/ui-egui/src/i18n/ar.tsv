@@ -2392,3 +2392,29 @@ count	occurrences	مرات
 	Also copy it to the other @{domain} accounts ({n})	نسخه أيضًا إلى حسابات @{domain} الأخرى ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	يحصل كل حساب على هذا التوقيع كما هو هنا مع إعداداته الافتراضية، ويمكن تغييره لاحقًا في ذلك الحساب.
 	It's kept in the Outbox, to try again, edit or delete.	محفوظة في صندوق الصادر لإعادة المحاولة أو التعديل أو الحذف.
+	Asked about every time: it sends, deletes or changes a setting	يُسأل عنه في كل مرة: يرسل أو يحذف أو يغيّر إعدادًا
+	{agent} asks	{agent} يسأل
+	{agent} wants to: {command}	يريد {agent}: {command}
+	Guests: {who}	الضيوف: {who}
+	… and {n} more	… و{n} أخرى
+	Cc: {who}	نسخة: {who}
+	Bcc: {who}	نسخة مخفية: {who}
+	Subject: {subject}	الموضوع: {subject}
+	Text: {text}	النص: {text}
+	Deleted for good: it can't be undone	حذف نهائي: لا يمكن التراجع عنه
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	يُسأل عنه في كل مرة: الإرسال والحذف والإعدادات والحسابات والأمان والويب وحفظ الملفات.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	يضيف MailCraft إلى إعدادات Claude Desktop ({path}) مع الإبقاء على كل ما سواه. أعد تشغيل Claude Desktop بعد ذلك.
+	Connect to Claude Desktop	الاتصال بـ Claude Desktop
+	Add MailCraft to Claude Desktop?	هل تريد إضافة MailCraft إلى Claude Desktop؟
+	Claude Desktop is connected: restart it to use MailCraft	تم توصيل Claude Desktop: أعد تشغيله لاستخدام MailCraft
+	Claude Desktop's settings weren't changed: {why}	لم تتغير إعدادات Claude Desktop: {why}
+	Connected	متصل
+	Connect…	اتصال…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor وVS Code وغيرها: الصق التكوين في إعدادات MCP الخاصة بها. Claude Code: شغّل الأمر.
+	Other assistants	مساعدون آخرون
+	Copy configuration	نسخ التكوين
+	Copy the Claude Code command	نسخ أمر Claude Code
+	Copied	تم النسخ
+	The program assistants start: {path} mcp	البرنامج الذي يشغّله المساعدون: {path} mcp
+	Send a message	إرسال رسالة
+	Write a message	كتابة رسالة

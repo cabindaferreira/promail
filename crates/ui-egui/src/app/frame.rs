@@ -53,6 +53,8 @@ impl MailApp {
             self.act(a);
         }
         self.announce(ctx);
+        // A command an AI agent asked to run, with the window minimized or put away too.
+        self.agents_announce(ctx);
         self.flush_jobs();
     }
 

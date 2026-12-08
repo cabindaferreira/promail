@@ -2387,3 +2387,29 @@ count	occurrences	apariții
 	Also copy it to the other @{domain} accounts ({n})	Copiaz-o și în celelalte conturi @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Fiecare primește această semnătură așa cum e aici, cu implicitele ei; apoi poate fi schimbată în acel cont.
 	It's kept in the Outbox, to try again, edit or delete.	Rămâne în Mesaje de trimis: reîncercați, editați sau ștergeți.
+	Asked about every time: it sends, deletes or changes a setting	Se întreabă de fiecare dată: trimite, șterge sau schimbă o setare
+	{agent} asks	{agent} întreabă
+	{agent} wants to: {command}	{agent} vrea să: {command}
+	Guests: {who}	Invitați: {who}
+	… and {n} more	… și încă {n}
+	Cc: {who}	Cc: {who}
+	Bcc: {who}	Bcc: {who}
+	Subject: {subject}	Subiect: {subject}
+	Text: {text}	Text: {text}
+	Deleted for good: it can't be undone	Șters definitiv: nu se poate anula
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Se întreabă de fiecare dată: trimiterea, ștergerea, setările, conturile și securitatea, internetul și salvarea fișierelor.
+	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Adaugă MailCraft în setările Claude Desktop ({path}), păstrând tot restul. Reporniți apoi Claude Desktop.
+	Connect to Claude Desktop	Conectare la Claude Desktop
+	Add MailCraft to Claude Desktop?	Adăugați MailCraft în Claude Desktop?
+	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop este conectat: reporniți-l pentru a folosi MailCraft
+	Claude Desktop's settings weren't changed: {why}	Setările Claude Desktop nu au fost schimbate: {why}
+	Connected	Conectat
+	Connect…	Conectare…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code și altele: lipiți configurația în setările lor MCP. Claude Code: rulați comanda.
+	Other assistants	Alți asistenți
+	Copy configuration	Copiați configurația
+	Copy the Claude Code command	Copiați comanda pentru Claude Code
+	Copied	Copiat
+	The program assistants start: {path} mcp	Programul pe care îl pornesc asistenții: {path} mcp
+	Send a message	Trimiteți un mesaj
+	Write a message	Scrieți un mesaj
