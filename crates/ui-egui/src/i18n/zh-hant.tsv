@@ -2396,3 +2396,63 @@ count	occurrences	次
 	Also copy it to the other @{domain} accounts ({n})	同時複製到其他 @{domain} 帳戶（{n}）
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	每個帳戶都會取得與此處相同的簽名及預設設定；之後可在該帳戶中修改。
 	It's kept in the Outbox, to try again, edit or delete.	已保留在寄件匣中，可重試、編輯或刪除。
+# Promail: Chat (conversations over email, with Delta Chat's core).
+	Add an email account to start chatting.	新增一個電子郵件帳戶即可開始聊天。
+	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	任何有電子郵件地址的人都能收到你的訊息：在 Delta Chat 或 Promail 中顯示為聊天，在其他地方顯示為一般郵件。
+	Block	封鎖
+	Chat	聊天
+	Chat couldn't sign in to {email}	聊天無法登入 {email}
+	Chat is turned off	聊天已關閉
+	Chat is turned off.	聊天已關閉。
+	Chat isn't available	聊天無法使用
+	Chat over email	透過電子郵件聊天
+	Chat signs in to your mailbox with the same servers and password as your email.	聊天使用與電子郵件相同的伺服器和密碼登入你的信箱。
+	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	在「聊天」模組中透過電子郵件與任何人聊天。聊天訊息將不再出現在郵件清單中。
+	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	與任何有電子郵件地址的人聊天：訊息以電子郵件的形式從你自己的信箱寄出。
+	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	同事也可以在手機上聊天，只要使用 Delta Chat 應用程式和同一個電子郵件地址。
+	Connecting chat to {email}…	正在將聊天連線到 {email}…
+	Contact request	聯絡人要求
+	Contact requests	聯絡人要求清單
+	Copy the link	複製連結
+	Delete the chat	刪除聊天
+	Delete this chat and its messages from this computer?	要從這台電腦刪除此聊天及其訊息嗎？
+	End-to-end encrypted	端對端加密
+	Getting the link…	正在取得連結…
+	Got a link from someone? Paste it here to chat with them.	收到別人的連結了嗎？貼到這裡即可與對方聊天。
+	Group	群組
+	Invitation link	邀請連結
+	Invitation link to the group	群組邀請連結
+	Join	加入
+	Loading…	正在載入…
+	Members' email addresses, separated by commas	成員的電子郵件地址，以逗號分隔
+	New chat	新聊天
+	No account can chat.	沒有可以聊天的帳戶。
+	No chat matches.	沒有符合的聊天。
+	No chats yet.	還沒有聊天。
+	No messages yet. Say hello!	還沒有訊息。打個招呼吧！
+	No unread chat messages	沒有未讀聊天訊息
+	Not sent	未傳送
+	One person	一個人
+	Open the file	開啟檔案
+	Read	已讀
+	Search chats	搜尋聊天
+	Send a file	傳送檔案
+	Sent	已傳送
+	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	分享此連結即可進行端對端加密聊天。可在手機或電腦上的 Delta Chat 中開啟，也可在 Promail 中開啟。
+	Someone new wrote to you. Accept to reply, or block them.	有新的人傳訊息給你。接受即可回覆，或將其封鎖。
+	Start chat	開始聊天
+	The chat component wasn't found or stopped. Installing Promail again puts it back.	找不到聊天元件或它已停止。重新安裝 Promail 即可復原。
+	The link is copied.	連結已複製。
+	Turn it on to chat with anyone over email, from your own mailbox.	開啟後，即可從你自己的信箱透過電子郵件與任何人聊天。
+	Turn on chat	開啟聊天
+	Unread chat messages: {n}	未讀聊天訊息：{n}
+	Write a message… (Enter sends, Shift+Enter: new line)	輸入訊息…（Enter 傳送，Shift+Enter 換行）
+	{email} can't chat	{email} 無法聊天
+	{n} members	{n} 位成員
+	{n} new chat messages	{n} 則新聊天訊息
+	Signed in through the browser: chat needs an account signed in with a password	透過瀏覽器登入：聊天需要使用密碼登入的帳戶
+	Exchange accounts can't chat: chat needs an IMAP account	Exchange 帳戶無法聊天：聊天需要 IMAP 帳戶
+	JMAP accounts can't chat: chat needs an IMAP account	JMAP 帳戶無法聊天：聊天需要 IMAP 帳戶
+	POP accounts can't chat: chat needs an IMAP account	POP 帳戶無法聊天：聊天需要 IMAP 帳戶
+	This account has no mail servers to chat through	此帳戶沒有可用於聊天的郵件伺服器
+	Accounts signed in with NTLM can't chat	使用 NTLM 登入的帳戶無法聊天

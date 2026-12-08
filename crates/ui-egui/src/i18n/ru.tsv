@@ -2401,3 +2401,63 @@ count	occurrences	повторений
 	Also copy it to the other @{domain} accounts ({n})	Скопировать также в другие учётные записи @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Каждая получит эту подпись в таком виде и с теми же настройками по умолчанию; потом её можно изменить в той учётной записи.
 	It's kept in the Outbox, to try again, edit or delete.	Сохранено в папке «Исходящие»: повторить, изменить или удалить.
+# Promail: Chat (conversations over email, with Delta Chat's core).
+	Add an email account to start chatting.	Добавьте учётную запись почты, чтобы начать общение.
+	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	Ваши сообщения получит любой, у кого есть адрес почты: в Delta Chat или Promail — как чат, в других программах — как обычное письмо.
+	Block	Заблокировать
+	Chat	Чат
+	Chat couldn't sign in to {email}	Чату не удалось войти в {email}
+	Chat is turned off	Чат выключен
+	Chat is turned off.	Чат выключен.
+	Chat isn't available	Чат недоступен
+	Chat over email	Чат через почту
+	Chat signs in to your mailbox with the same servers and password as your email.	Чат входит в ваш почтовый ящик с теми же серверами и паролем, что и почта.
+	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	Общайтесь с кем угодно через почту, в модуле «Чат». Сообщения чата тогда не показываются в списках писем.
+	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	Общайтесь с любым, у кого есть адрес почты: сообщения идут как письма, из вашего собственного ящика.
+	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	Коллеги тоже могут общаться с телефона — в приложении Delta Chat с тем же адресом почты.
+	Connecting chat to {email}…	Подключение чата к {email}…
+	Contact request	Запрос на контакт
+	Contact requests	Запросы на контакт
+	Copy the link	Копировать ссылку
+	Delete the chat	Удалить чат
+	Delete this chat and its messages from this computer?	Удалить этот чат и его сообщения с этого компьютера?
+	End-to-end encrypted	Сквозное шифрование
+	Getting the link…	Получение ссылки…
+	Got a link from someone? Paste it here to chat with them.	Получили от кого-то ссылку? Вставьте её сюда, чтобы начать общение.
+	Group	Группа
+	Invitation link	Ссылка-приглашение
+	Invitation link to the group	Ссылка-приглашение в группу
+	Join	Присоединиться
+	Loading…	Загрузка…
+	Members' email addresses, separated by commas	Адреса почты участников через запятую
+	New chat	Новый чат
+	No account can chat.	Ни одна учётная запись не может общаться в чате.
+	No chat matches.	Нет подходящих чатов.
+	No chats yet.	Чатов пока нет.
+	No messages yet. Say hello!	Сообщений пока нет. Поздоровайтесь!
+	No unread chat messages	Нет непрочитанных сообщений чата
+	Not sent	Не отправлено
+	One person	Один человек
+	Open the file	Открыть файл
+	Read	Прочитано
+	Search chats	Поиск в чатах
+	Send a file	Отправить файл
+	Sent	Отправлено
+	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	Поделитесь этой ссылкой, чтобы общаться со сквозным шифрованием. Она открывается в Delta Chat — на телефоне или компьютере — или в Promail.
+	Someone new wrote to you. Accept to reply, or block them.	Вам написал новый человек. Примите, чтобы ответить, или заблокируйте.
+	Start chat	Начать чат
+	The chat component wasn't found or stopped. Installing Promail again puts it back.	Компонент чата не найден или остановлен. Повторная установка Promail вернёт его.
+	The link is copied.	Ссылка скопирована.
+	Turn it on to chat with anyone over email, from your own mailbox.	Включите его, чтобы общаться с кем угодно через почту, из своего ящика.
+	Turn on chat	Включить чат
+	Unread chat messages: {n}	Непрочитанных сообщений чата: {n}
+	Write a message… (Enter sends, Shift+Enter: new line)	Напишите сообщение… (Enter — отправить, Shift+Enter — новая строка)
+	{email} can't chat	{email} не может общаться в чате
+	{n} members	Участников: {n}
+	{n} new chat messages	Новых сообщений чата: {n}
+	Signed in through the browser: chat needs an account signed in with a password	Вход через браузер: для чата нужна учётная запись со входом по паролю
+	Exchange accounts can't chat: chat needs an IMAP account	Учётные записи Exchange не работают с чатом: нужна учётная запись IMAP
+	JMAP accounts can't chat: chat needs an IMAP account	Учётные записи JMAP не работают с чатом: нужна учётная запись IMAP
+	POP accounts can't chat: chat needs an IMAP account	Учётные записи POP не работают с чатом: нужна учётная запись IMAP
+	This account has no mail servers to chat through	У этой учётной записи нет почтовых серверов для чата
+	Accounts signed in with NTLM can't chat	Учётные записи со входом через NTLM не работают с чатом

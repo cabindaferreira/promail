@@ -2383,3 +2383,63 @@ count	occurrences	keer
 	Also copy it to the other @{domain} accounts ({n})	Ook naar de andere @{domain}-accounts kopiëren ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Elk krijgt deze handtekening zoals hier, met de standaarden; daarna kan die in dat account worden gewijzigd.
 	It's kept in the Outbox, to try again, edit or delete.	Het blijft in het Postvak UIT: opnieuw proberen, bewerken of verwijderen.
+# Promail: Chat (conversations over email, with Delta Chat's core).
+	Add an email account to start chatting.	Voeg een e-mailaccount toe om te chatten.
+	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	Iedereen met een e-mailadres krijgt je berichten: in Delta Chat of Promail als chat, elders als gewone e-mail.
+	Block	Blokkeren
+	Chat	Chat
+	Chat couldn't sign in to {email}	Chat kon niet aanmelden bij {email}
+	Chat is turned off	Chat staat uit
+	Chat is turned off.	Chat staat uit.
+	Chat isn't available	Chat is niet beschikbaar
+	Chat over email	Chatten via e-mail
+	Chat signs in to your mailbox with the same servers and password as your email.	Chat meldt zich aan bij je postvak met dezelfde servers en hetzelfde wachtwoord als je e-mail.
+	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	Chat met iedereen via e-mail, in de module Chat. Chatberichten staan dan niet meer in de maillijsten.
+	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	Chat met iedereen die een e-mailadres heeft: berichten gaan als e-mail, vanuit je eigen postvak.
+	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	Collega's kunnen ook op hun telefoon chatten, met de app Delta Chat en hetzelfde e-mailadres.
+	Connecting chat to {email}…	Chat verbinden met {email}…
+	Contact request	Contactverzoek
+	Contact requests	Contactverzoeken
+	Copy the link	Link kopiëren
+	Delete the chat	Chat verwijderen
+	Delete this chat and its messages from this computer?	Deze chat en zijn berichten van deze computer verwijderen?
+	End-to-end encrypted	End-to-end versleuteld
+	Getting the link…	Link ophalen…
+	Got a link from someone? Paste it here to chat with them.	Een link van iemand gekregen? Plak hem hier om met die persoon te chatten.
+	Group	Groep
+	Invitation link	Uitnodigingslink
+	Invitation link to the group	Uitnodigingslink voor de groep
+	Join	Deelnemen
+	Loading…	Laden…
+	Members' email addresses, separated by commas	E-mailadressen van de leden, gescheiden door komma's
+	New chat	Nieuwe chat
+	No account can chat.	Geen account kan chatten.
+	No chat matches.	Geen chat komt overeen.
+	No chats yet.	Nog geen chats.
+	No messages yet. Say hello!	Nog geen berichten. Zeg hallo!
+	No unread chat messages	Geen ongelezen chatberichten
+	Not sent	Niet verzonden
+	One person	Eén persoon
+	Open the file	Het bestand openen
+	Read	Gelezen
+	Search chats	Chats zoeken
+	Send a file	Een bestand versturen
+	Sent	Verzonden
+	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	Deel deze link om end-to-end versleuteld te chatten. Hij opent in Delta Chat, op een telefoon of computer, of in Promail.
+	Someone new wrote to you. Accept to reply, or block them.	Iemand nieuw heeft je geschreven. Accepteer om te antwoorden, of blokkeer.
+	Start chat	Chat starten
+	The chat component wasn't found or stopped. Installing Promail again puts it back.	Het chatonderdeel is niet gevonden of gestopt. Promail opnieuw installeren zet het terug.
+	The link is copied.	De link is gekopieerd.
+	Turn it on to chat with anyone over email, from your own mailbox.	Zet het aan om met iedereen via e-mail te chatten, vanuit je eigen postvak.
+	Turn on chat	Chat aanzetten
+	Unread chat messages: {n}	Ongelezen chatberichten: {n}
+	Write a message… (Enter sends, Shift+Enter: new line)	Schrijf een bericht… (Enter verstuurt, Shift+Enter: nieuwe regel)
+	{email} can't chat	{email} kan niet chatten
+	{n} members	{n} leden
+	{n} new chat messages	{n} nieuwe chatberichten
+	Signed in through the browser: chat needs an account signed in with a password	Aangemeld via de browser: chat heeft een account met wachtwoord nodig
+	Exchange accounts can't chat: chat needs an IMAP account	Exchange-accounts kunnen niet chatten: chat heeft een IMAP-account nodig
+	JMAP accounts can't chat: chat needs an IMAP account	JMAP-accounts kunnen niet chatten: chat heeft een IMAP-account nodig
+	POP accounts can't chat: chat needs an IMAP account	POP-accounts kunnen niet chatten: chat heeft een IMAP-account nodig
+	This account has no mail servers to chat through	Dit account heeft geen mailservers om via te chatten
+	Accounts signed in with NTLM can't chat	Accounts aangemeld met NTLM kunnen niet chatten

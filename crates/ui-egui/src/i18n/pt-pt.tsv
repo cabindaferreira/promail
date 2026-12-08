@@ -2389,3 +2389,63 @@ count	occurrences	ocorrências
 	Also copy it to the other @{domain} accounts ({n})	Copiar também para as outras contas @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Cada uma fica com esta assinatura tal como está aqui, e as mesmas predefinições; depois pode ser alterada nessa conta.
 	It's kept in the Outbox, to try again, edit or delete.	Ficou na pasta A Enviar, para tentar de novo, editar ou eliminar.
+# Promail: Chat (conversations over email, with Delta Chat's core).
+	Add an email account to start chatting.	Adicione uma conta de email para começar a conversar.
+	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	Qualquer pessoa com um endereço de email recebe as suas mensagens: no Delta Chat ou no Promail como conversa, nos outros programas como um email normal.
+	Block	Bloquear
+	Chat	Chat
+	Chat couldn't sign in to {email}	O chat não conseguiu iniciar sessão em {email}
+	Chat is turned off	O chat está desligado
+	Chat is turned off.	O chat está desligado.
+	Chat isn't available	O chat não está disponível
+	Chat over email	Chat por email
+	Chat signs in to your mailbox with the same servers and password as your email.	O chat inicia sessão na sua caixa de correio com os mesmos servidores e a mesma palavra-passe do seu email.
+	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	Converse com qualquer pessoa por email, no módulo Chat. As mensagens de chat deixam de aparecer nas listas de correio.
+	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	Converse com qualquer pessoa que tenha um endereço de email: as mensagens seguem como email, a partir da sua própria caixa de correio.
+	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	Os colegas também podem conversar no telemóvel, com a aplicação Delta Chat e o mesmo endereço de email.
+	Connecting chat to {email}…	A ligar o chat a {email}…
+	Contact request	Pedido de contacto
+	Contact requests	Pedidos de contacto
+	Copy the link	Copiar a ligação
+	Delete the chat	Eliminar a conversa
+	Delete this chat and its messages from this computer?	Eliminar esta conversa e as suas mensagens deste computador?
+	End-to-end encrypted	Encriptado ponto a ponto
+	Getting the link…	A obter a ligação…
+	Got a link from someone? Paste it here to chat with them.	Recebeu uma ligação de alguém? Cole-a aqui para conversar com essa pessoa.
+	Group	Grupo
+	Invitation link	Ligação de convite
+	Invitation link to the group	Ligação de convite para o grupo
+	Join	Entrar
+	Loading…	A carregar…
+	Members' email addresses, separated by commas	Endereços de email dos membros, separados por vírgulas
+	New chat	Nova conversa
+	No account can chat.	Nenhuma conta pode usar o chat.
+	No chat matches.	Nenhuma conversa corresponde.
+	No chats yet.	Ainda não há conversas.
+	No messages yet. Say hello!	Ainda não há mensagens. Diga olá!
+	No unread chat messages	Sem mensagens de chat por ler
+	Not sent	Não enviada
+	One person	Uma pessoa
+	Open the file	Abrir o ficheiro
+	Read	Lida
+	Search chats	Procurar conversas
+	Send a file	Enviar um ficheiro
+	Sent	Enviada
+	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	Partilhe esta ligação para conversar com encriptação ponto a ponto. Abre no Delta Chat, num telemóvel ou num computador, ou no Promail.
+	Someone new wrote to you. Accept to reply, or block them.	Uma pessoa nova escreveu-lhe. Aceite para responder, ou bloqueie-a.
+	Start chat	Iniciar conversa
+	The chat component wasn't found or stopped. Installing Promail again puts it back.	O componente de chat não foi encontrado ou parou. Instalar o Promail novamente repõe-no.
+	The link is copied.	A ligação foi copiada.
+	Turn it on to chat with anyone over email, from your own mailbox.	Ligue-o para conversar com qualquer pessoa por email, a partir da sua própria caixa de correio.
+	Turn on chat	Ligar o chat
+	Unread chat messages: {n}	Mensagens de chat por ler: {n}
+	Write a message… (Enter sends, Shift+Enter: new line)	Escreva uma mensagem… (Enter envia, Shift+Enter: nova linha)
+	{email} can't chat	{email} não pode usar o chat
+	{n} members	{n} membros
+	{n} new chat messages	{n} novas mensagens de chat
+	Signed in through the browser: chat needs an account signed in with a password	Sessão iniciada pelo navegador: o chat precisa de uma conta com sessão iniciada por palavra-passe
+	Exchange accounts can't chat: chat needs an IMAP account	As contas Exchange não podem usar o chat: o chat precisa de uma conta IMAP
+	JMAP accounts can't chat: chat needs an IMAP account	As contas JMAP não podem usar o chat: o chat precisa de uma conta IMAP
+	POP accounts can't chat: chat needs an IMAP account	As contas POP não podem usar o chat: o chat precisa de uma conta IMAP
+	This account has no mail servers to chat through	Esta conta não tem servidores de correio para o chat
+	Accounts signed in with NTLM can't chat	As contas com sessão iniciada por NTLM não podem usar o chat

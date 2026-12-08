@@ -2402,3 +2402,63 @@ count	occurrences	opakovaní
 	Also copy it to the other @{domain} accounts ({n})	Skopírovať aj do ostatných účtov @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Každý dostane tento podpis tak, ako je tu, s predvoľbami; potom ho možno v tom účte zmeniť.
 	It's kept in the Outbox, to try again, edit or delete.	Zostáva v priečinku Na odoslanie: skúsiť znova, upraviť alebo odstrániť.
+# Promail: Chat (conversations over email, with Delta Chat's core).
+	Add an email account to start chatting.	Pridajte e-mailový účet, aby ste mohli četovať.
+	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	Každý, kto má e-mailovú adresu, dostane vaše správy: v Delta Chat alebo Promail ako čet, inde ako obyčajný e-mail.
+	Block	Blokovať
+	Chat	Čet
+	Chat couldn't sign in to {email}	Čet sa nemohol prihlásiť do {email}
+	Chat is turned off	Čet je vypnutý
+	Chat is turned off.	Čet je vypnutý.
+	Chat isn't available	Čet nie je k dispozícii
+	Chat over email	Čet cez e-mail
+	Chat signs in to your mailbox with the same servers and password as your email.	Čet sa prihlasuje do vašej schránky cez rovnaké servery a s rovnakým heslom ako e-mail.
+	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	Četujte s kýmkoľvek cez e-mail, v module Čet. Správy četu sa potom nezobrazujú v zoznamoch pošty.
+	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	Četujte s kýmkoľvek, kto má e-mailovú adresu: správy idú ako e-mail, z vašej vlastnej schránky.
+	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	Kolegovia môžu četovať aj z telefónu, v aplikácii Delta Chat s rovnakou e-mailovou adresou.
+	Connecting chat to {email}…	Pripája sa čet k {email}…
+	Contact request	Žiadosť o kontakt
+	Contact requests	Žiadosti o kontakt
+	Copy the link	Kopírovať odkaz
+	Delete the chat	Odstrániť čet
+	Delete this chat and its messages from this computer?	Odstrániť tento čet a jeho správy z tohto počítača?
+	End-to-end encrypted	Šifrované end-to-end
+	Getting the link…	Získava sa odkaz…
+	Got a link from someone? Paste it here to chat with them.	Dostali ste od niekoho odkaz? Vložte ho sem a četujte s ním.
+	Group	Skupina
+	Invitation link	Pozývací odkaz
+	Invitation link to the group	Pozývací odkaz do skupiny
+	Join	Pripojiť sa
+	Loading…	Načítava sa…
+	Members' email addresses, separated by commas	E-mailové adresy členov oddelené čiarkami
+	New chat	Nový čet
+	No account can chat.	Žiadny účet nemôže četovať.
+	No chat matches.	Žiadny čet sa nezhoduje.
+	No chats yet.	Zatiaľ žiadne čety.
+	No messages yet. Say hello!	Zatiaľ žiadne správy. Pozdravte!
+	No unread chat messages	Žiadne neprečítané správy četu
+	Not sent	Neodoslané
+	One person	Jedna osoba
+	Open the file	Otvoriť súbor
+	Read	Prečítané
+	Search chats	Hľadať v četoch
+	Send a file	Odoslať súbor
+	Sent	Odoslané
+	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	Zdieľajte tento odkaz a četujte so šifrovaním end-to-end. Otvorí sa v Delta Chat, v telefóne alebo počítači, alebo v Promail.
+	Someone new wrote to you. Accept to reply, or block them.	Napísal vám niekto nový. Prijmite, aby ste mohli odpovedať, alebo ho zablokujte.
+	Start chat	Začať čet
+	The chat component wasn't found or stopped. Installing Promail again puts it back.	Súčasť četu sa nenašla alebo sa zastavila. Opätovná inštalácia Promailu ju vráti.
+	The link is copied.	Odkaz je skopírovaný.
+	Turn it on to chat with anyone over email, from your own mailbox.	Zapnite ho a četujte s kýmkoľvek cez e-mail, z vlastnej schránky.
+	Turn on chat	Zapnúť čet
+	Unread chat messages: {n}	Neprečítané správy četu: {n}
+	Write a message… (Enter sends, Shift+Enter: new line)	Napíšte správu… (Enter odošle, Shift+Enter: nový riadok)
+	{email} can't chat	{email} nemôže četovať
+	{n} members	Členovia: {n}
+	{n} new chat messages	Nové správy četu: {n}
+	Signed in through the browser: chat needs an account signed in with a password	Prihlásené cez prehliadač: čet potrebuje účet prihlásený heslom
+	Exchange accounts can't chat: chat needs an IMAP account	Účty Exchange nemôžu četovať: čet potrebuje účet IMAP
+	JMAP accounts can't chat: chat needs an IMAP account	Účty JMAP nemôžu četovať: čet potrebuje účet IMAP
+	POP accounts can't chat: chat needs an IMAP account	Účty POP nemôžu četovať: čet potrebuje účet IMAP
+	This account has no mail servers to chat through	Tento účet nemá poštové servery pre čet
+	Accounts signed in with NTLM can't chat	Účty prihlásené cez NTLM nemôžu četovať

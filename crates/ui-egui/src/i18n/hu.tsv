@@ -2388,3 +2388,63 @@ count	occurrences	előfordulás
 	Also copy it to the other @{domain} accounts ({n})	Másolás a többi @{domain} fiókba is ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Mindegyik ezt az aláírást kapja, ahogy itt van, az alapértelmezésekkel; utána abban a fiókban módosítható.
 	It's kept in the Outbox, to try again, edit or delete.	A Postázandó mappában marad: újrapróbálás, szerkesztés vagy törlés.
+# Promail: Chat (conversations over email, with Delta Chat's core).
+	Add an email account to start chatting.	Adjon hozzá egy e-mail-fiókot a csevegéshez.
+	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	Bárki, akinek van e-mail-címe, megkapja az üzeneteit: a Delta Chatben vagy a Promailben csevegésként, máshol közönséges e-mailként.
+	Block	Letiltás
+	Chat	Csevegés
+	Chat couldn't sign in to {email}	A csevegés nem tudott bejelentkezni ide: {email}
+	Chat is turned off	A csevegés ki van kapcsolva
+	Chat is turned off.	A csevegés ki van kapcsolva.
+	Chat isn't available	A csevegés nem érhető el
+	Chat over email	Csevegés e-mailben
+	Chat signs in to your mailbox with the same servers and password as your email.	A csevegés ugyanazokkal a kiszolgálókkal és jelszóval jelentkezik be a postafiókjába, mint az e-mail.
+	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	Csevegjen bárkivel e-mailben, a Csevegés modulban. A csevegőüzenetek ekkor nem jelennek meg a levéllistákban.
+	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	Csevegjen bárkivel, akinek van e-mail-címe: az üzenetek e-mailként mennek, a saját postafiókjából.
+	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	A kollégák telefonon is cseveghetnek, a Delta Chat alkalmazással és ugyanazzal az e-mail-címmel.
+	Connecting chat to {email}…	Csevegés csatlakoztatása: {email}…
+	Contact request	Kapcsolatfelvételi kérés
+	Contact requests	Kapcsolatfelvételi kérések
+	Copy the link	Hivatkozás másolása
+	Delete the chat	Csevegés törlése
+	Delete this chat and its messages from this computer?	Törli ezt a csevegést és üzeneteit erről a számítógépről?
+	End-to-end encrypted	Végpontok között titkosítva
+	Getting the link…	Hivatkozás lekérése…
+	Got a link from someone? Paste it here to chat with them.	Kapott valakitől hivatkozást? Illessze be ide a csevegéshez.
+	Group	Csoport
+	Invitation link	Meghívó hivatkozás
+	Invitation link to the group	Meghívó hivatkozás a csoportba
+	Join	Csatlakozás
+	Loading…	Betöltés…
+	Members' email addresses, separated by commas	A tagok e-mail-címei, vesszővel elválasztva
+	New chat	Új csevegés
+	No account can chat.	Egyik fiók sem tud csevegni.
+	No chat matches.	Nincs egyező csevegés.
+	No chats yet.	Még nincsenek csevegések.
+	No messages yet. Say hello!	Még nincsenek üzenetek. Köszönjön!
+	No unread chat messages	Nincs olvasatlan csevegőüzenet
+	Not sent	Nincs elküldve
+	One person	Egy személy
+	Open the file	Fájl megnyitása
+	Read	Olvasva
+	Search chats	Csevegések keresése
+	Send a file	Fájl küldése
+	Sent	Elküldve
+	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	Ossza meg ezt a hivatkozást a végpontok között titkosított csevegéshez. Megnyílik a Delta Chatben, telefonon vagy számítógépen, vagy a Promailben.
+	Someone new wrote to you. Accept to reply, or block them.	Valaki új írt Önnek. Fogadja el a válaszhoz, vagy tiltsa le.
+	Start chat	Csevegés indítása
+	The chat component wasn't found or stopped. Installing Promail again puts it back.	A csevegő összetevő nem található vagy leállt. A Promail újratelepítése visszaállítja.
+	The link is copied.	A hivatkozás másolva.
+	Turn it on to chat with anyone over email, from your own mailbox.	Kapcsolja be, hogy bárkivel cseveghessen e-mailben, a saját postafiókjából.
+	Turn on chat	Csevegés bekapcsolása
+	Unread chat messages: {n}	Olvasatlan csevegőüzenetek: {n}
+	Write a message… (Enter sends, Shift+Enter: new line)	Írjon üzenetet… (Enter: küldés, Shift+Enter: új sor)
+	{email} can't chat	{email} nem tud csevegni
+	{n} members	Tagok: {n}
+	{n} new chat messages	Új csevegőüzenetek: {n}
+	Signed in through the browser: chat needs an account signed in with a password	Böngészőben bejelentkezve: a csevegéshez jelszóval bejelentkezett fiók kell
+	Exchange accounts can't chat: chat needs an IMAP account	Exchange-fiókok nem tudnak csevegni: a csevegéshez IMAP-fiók kell
+	JMAP accounts can't chat: chat needs an IMAP account	JMAP-fiókok nem tudnak csevegni: a csevegéshez IMAP-fiók kell
+	POP accounts can't chat: chat needs an IMAP account	POP-fiókok nem tudnak csevegni: a csevegéshez IMAP-fiók kell
+	This account has no mail servers to chat through	Ennek a fióknak nincsenek levelezőkiszolgálói a csevegéshez
+	Accounts signed in with NTLM can't chat	Az NTLM-mel bejelentkezett fiókok nem tudnak csevegni
