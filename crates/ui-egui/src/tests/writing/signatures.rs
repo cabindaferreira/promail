@@ -484,12 +484,12 @@ fn png_of(w: u32, h: u32) -> Vec<u8> {
 /// again as it was.
 #[test]
 fn ready_made_signatures_are_filled_and_kept() {
-    use crate::dialogs::signature_templates::{Details, TEMPLATES};
+    use crate::dialogs::signature_templates::{Accent, Details, TEMPLATES};
     use mailcraft_engine::mime;
     // With nothing known: the words that say what goes there.
     let empty = Details::from_map(&Default::default());
     for tpl in &TEMPLATES {
-        let html = tpl.html(&empty);
+        let html = tpl.html(&empty, Accent::default());
         assert!(html.contains("O seu nome") && html.contains("Cargo") && html.contains("+244 900 000 000"), "{}", tpl.name);
         assert!(html.contains("tel:+244900000000"), "{}", tpl.name);
     }
@@ -517,8 +517,8 @@ fn ready_made_signatures_are_filled_and_kept() {
         assert!(code.contains("Directora &quot;Comercial&quot;") && code.contains("Exemplo, Lda") && code.contains("tel:+244923456789"), "{code}");
         assert!(code.contains("mailto:riley@studio.example"), "{code}");
         assert!(!code.contains("O seu nome") && !code.contains("+244 900 000 000"), "{code}");
-        // Its pictures: few and small, each a PNG kept with it.
-        assert!(!f.pictures.is_empty() && f.pictures.len() <= mime::SIGNATURE_PICTURES, "{}: {}", tpl.name, f.pictures.len());
+        // Its pictures: few and small (none, in a text-only one), each a PNG kept with it.
+        assert!(f.pictures.len() <= mime::SIGNATURE_PICTURES, "{}: {}", tpl.name, f.pictures.len());
         for p in &f.pictures {
             assert!(p.starts_with("data:image/png;base64,") && p.len() < 16_000, "{}", p.len());
         }
@@ -563,10 +563,17 @@ fn a_ready_made_signatures_logo_and_photo_are_replaced() {
     frame(&ctx, &mut a, vec![]);
     click_named(&ctx, &mut a, "Modelos…");
     assert!(form(&a).gallery);
-    click_named(&ctx, &mut a, "Usar este modelo");
+    // The one with a logo and a divider, from its card's button.
+    let logo_one = crate::dialogs::signature_templates::TEMPLATES.iter().position(|t| t.name == "Logótipo e divisória").unwrap();
+    let mut acts = Vec::new();
+    let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!() };
+    assert!(f.use_template(&a.session, logo_one, &mut acts));
+    for act in acts {
+        a.act(act);
+    }
     frame(&ctx, &mut a, vec![]);
     let f = form(&a);
-    assert!(!f.gallery && f.code.is_some() && f.name == "Clássica com logótipo", "{}", f.name);
+    assert!(!f.gallery && f.code.is_some() && f.name == "Logótipo e divisória", "{}", f.name);
     assert!(f.has_template_picture(false) && !f.has_template_picture(true));
     let before = f.pictures.len();
     // A wide logo: in its room, 180 by 60 at most, its proportions kept.
@@ -594,8 +601,9 @@ fn a_ready_made_signatures_logo_and_photo_are_replaced() {
 
     // The photo one: its photo made round.
     let mut acts = Vec::new();
+    let photo_one = crate::dialogs::signature_templates::TEMPLATES.iter().position(|t| t.name == "Cartão com fotografia").unwrap();
     let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!() };
-    assert!(f.use_template(&a.session, 1, &mut acts));
+    assert!(f.use_template(&a.session, photo_one, &mut acts));
     for act in acts {
         a.act(act);
     }
@@ -614,16 +622,142 @@ fn a_ready_made_signatures_logo_and_photo_are_replaced() {
     frame(&ctx, &mut a, vec![]);
     click_named(&ctx, &mut a, "Save");
     let config = a.session.account("sample").unwrap().config.clone();
-    assert!(config.signature_named("Clássica com logótipo").is_some_and(|g| g.code.contains("data-room")), "{:?}", config.signatures);
-    assert!(config.signature_named("Com fotografia").is_some_and(|g| g.code.contains("alt=\"Fotografia\"")));
+    assert!(config.signature_named("Logótipo e divisória").is_some_and(|g| g.code.contains("data-room")), "{:?}", config.signatures);
+    assert!(config.signature_named("Cartão com fotografia").is_some_and(|g| g.code.contains("alt=\"Fotografia\"")));
 }
 
-/// Not a test: the templates' HTML written to `$PROMAIL_TEMPLATES_OUT`, to make their previews
-/// from (`cargo test … dump_signature_templates -- --ignored`).
+/// Every ready-made signature is what mail programs show alike: tables and styles in the tags
+/// only (no style sheet, class, web font, flex or grid), at most 600 points wide, in the colour
+/// chosen (its icons too), each value in it once filled.
 #[test]
-#[ignore]
+fn ready_made_signatures_are_tables_with_inline_styles_in_the_colour_chosen() {
+    use crate::dialogs::signature_templates::{ACCENTS, Accent, Details, TEMPLATES};
+    let mut d: std::collections::BTreeMap<String, String> = Default::default();
+    for (k, v) in
+        [("name", "Ana Costa"), ("title", "Gestora"), ("company", "Procenter"), ("phone", "+244 923 000 000"), ("email", "ana@procenter.co.ao")]
+    {
+        d.insert(k.into(), v.into());
+    }
+    let details = Details::from_map(&d);
+    assert_eq!(details.website, "www.procenter.co.ao", "a company's address: its domain's site");
+    d.insert("email".into(), "ana@gmail.com".into());
+    assert_eq!(Details::from_map(&d).website, "www.empresa.com", "a free mail service's: none");
+    assert_eq!(TEMPLATES.len(), 8);
+    let mut names: Vec<&str> = TEMPLATES.iter().map(|t| t.name).collect();
+    names.dedup();
+    assert_eq!(names.len(), 8, "each its own name");
+    for (i, _) in ACCENTS.iter().enumerate() {
+        let accent = Accent::nth(i);
+        for tpl in &TEMPLATES {
+            let html = tpl.html(&details, accent);
+            let lower = html.to_ascii_lowercase();
+            for bad in [
+                "<style",
+                "class=",
+                "<link",
+                "@import",
+                "@font-face",
+                "display:flex",
+                "display:grid",
+                "display: flex",
+                "display: grid",
+                "<div style=\"display:table",
+                "position:",
+            ] {
+                assert!(!lower.contains(bad), "{}: {bad}", tpl.name);
+            }
+            assert!(lower.starts_with("<table"), "{}: laid out in a table", tpl.name);
+            assert_eq!(lower.matches("<table").count(), lower.matches("</table>").count(), "{}", tpl.name);
+            for w in lower.split("width:").skip(1).filter_map(|r| r.split("px").next()).filter_map(|n| n.trim().parse::<u32>().ok()) {
+                assert!(w <= 600, "{}: {w}px", tpl.name);
+            }
+            assert!(html.contains(&accent.hex()), "{}: in {}", tpl.name, accent.hex());
+            assert!(html.contains("Ana Costa") && html.contains("Gestora") && html.contains("Procenter"), "{}", tpl.name);
+            // Every family named falls back to fonts every computer has.
+            for fam in lower.split("font-family:").skip(1) {
+                assert!(fam.split([';', '"']).next().unwrap_or("").contains("sans-serif"), "{}", tpl.name);
+            }
+        }
+    }
+    // The icons in the colour chosen: other pictures than the first colour's.
+    let card = TEMPLATES.iter().find(|t| t.name == "Cartão com fotografia").unwrap();
+    assert_ne!(card.html(&details, Accent::nth(0)).replace("#1F4E79", "#C8101E"), card.html(&details, Accent::nth(1)), "its icons too");
+    let red = card.html(&details, Accent::nth(1));
+    let (_, pictures) = mailcraft_engine::mime::code_without_pictures(&red);
+    let icon = pictures.iter().find_map(|p| {
+        let png = mailcraft_engine::mime::decode_base64(p.trim_start_matches("data:image/png;base64,"))?;
+        let img = image::load_from_memory(&png).ok()?.to_rgba8();
+        (img.width() == 32).then_some(img)
+    });
+    let icon = icon.expect("a contact icon");
+    let ink = icon.pixels().max_by_key(|p| p[3]).expect("drawn");
+    let near = |a: u8, b: u8| a.abs_diff(b) <= 4;
+    assert!(near(ink[0], 0xC8) && near(ink[1], 0x10) && near(ink[2], 0x1E), "drawn in the colour chosen: {ink:?}");
+}
+
+/// The gallery's pictures of the templates are drawn in a colour no text is in, made the one
+/// chosen: what's in that colour (and its tints on white) changes, greys and white don't.
+#[test]
+fn the_gallerys_pictures_take_the_colour_chosen() {
+    use crate::dialogs::signature_templates::{PREVIEW_KEY, PREVIEW_OFF, recolour};
+    let mut img = image::RgbaImage::new(5, 1);
+    let px = [[255, 0, 255, 255], [255, 128, 255, 255], [55, 65, 81, 255], [255, 255, 255, 255], [250, 250, 252, 255]];
+    for (i, p) in px.iter().enumerate() {
+        img.put_pixel(i as u32, 0, image::Rgba(*p));
+    }
+    recolour(&mut img, PREVIEW_KEY, [0xC8, 0x10, 0x1E], Some(PREVIEW_OFF));
+    assert_eq!(img.get_pixel(0, 0).0, [0xC8, 0x10, 0x1E, 255]);
+    let half = img.get_pixel(1, 0).0;
+    assert!((half[0] as i32 - 227).abs() <= 2 && (half[1] as i32 - 135).abs() <= 3, "a tint stays a tint: {half:?}");
+    assert_eq!(img.get_pixel(2, 0).0, [55, 65, 81, 255], "text stays as it is");
+    assert_eq!(img.get_pixel(3, 0).0, [255, 255, 255, 255]);
+    assert_eq!(img.get_pixel(4, 0).0, [250, 250, 252, 255], "a light grey near white too");
+    // Each template's picture is there, in that colour somewhere.
+    for tpl in &crate::dialogs::signature_templates::TEMPLATES {
+        let img = image::load_from_memory(tpl.preview_png()).unwrap().to_rgba8();
+        assert!(img.width() > 200 && img.height() > 20, "{}: {:?}", tpl.name, img.dimensions());
+        assert!(img.pixels().any(|p| [p[0], p[1], p[2]] == PREVIEW_KEY), "{}: drawn in the key colour", tpl.name);
+    }
+}
+
+/// "Modelos…" shows the eight, a colour is chosen from its swatches, and the one used is in it.
+#[test]
+fn the_template_gallery_opens_and_uses_the_colour_chosen() {
+    use crate::dialogs::signature_templates::TEMPLATES;
+    let (mut a, _) = app("signature-template-gallery");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    a.ui.dialog = Dialog::signature(&a.session);
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Modelos…");
+    assert!(form(&a).gallery);
+    let texts = drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 900.0));
+    // The first row's, side by side (the dialog scrolls to the others).
+    let drawn = drawn_text(&ctx, &mut a, egui::vec2(1280.0, 900.0));
+    let at = |name: &str| drawn.iter().find(|d| d.text == name).map(|d| d.rect);
+    let (first, second) = (at(TEMPLATES[0].name).expect("the first"), at(TEMPLATES[1].name).expect("the second"));
+    assert!((first.top() - second.top()).abs() < 1.0 && second.left() > first.right(), "{first:?} {second:?}");
+    assert!(texts.iter().filter(|t| *t == "Usar este modelo").count() >= 2, "{texts:?}");
+    assert!(has(&texts, "Cor"), "{texts:?}");
+    frame(&ctx, &mut a, vec![]);
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Vermelho Procenter");
+    assert_eq!(form(&a).accent, 1);
+    click_named(&ctx, &mut a, "Usar este modelo");
+    frame(&ctx, &mut a, vec![]);
+    let f = form(&a);
+    assert!(!f.gallery && f.name == TEMPLATES[0].name, "{}", f.name);
+    assert!(f.code.as_deref().is_some_and(|c| c.contains("#C8101E")), "{:?}", f.code);
+}
+
+/// Not a test: the templates' HTML written to `$PROMAIL_TEMPLATES_OUT`, to make the gallery's
+/// pictures of them from (`promail/assinaturas/previews.py` runs it): drawn in the gallery's key
+/// colour, made the one chosen as they're shown.
+#[test]
+#[ignore = "writes the templates for promail/assinaturas/previews.py"]
 fn dump_signature_templates() {
-    use crate::dialogs::signature_templates::{Details, TEMPLATES};
+    use crate::dialogs::signature_templates::{Accent, Details, PREVIEW_KEY, TEMPLATES};
     let out = PathBuf::from(std::env::var("PROMAIL_TEMPLATES_OUT").expect("PROMAIL_TEMPLATES_OUT"));
     let mut d: std::collections::BTreeMap<String, String> = Default::default();
     for (k, v) in [
@@ -637,8 +771,11 @@ fn dump_signature_templates() {
     }
     for (i, tpl) in TEMPLATES.iter().enumerate() {
         std::fs::write(
-            out.join(format!("{i}.html")),
-            format!("<!DOCTYPE html><html><body style=\"margin:16px;background:#fff\">{}</body></html>", tpl.html(&Details::from_map(&d))),
+            out.join(format!("{i}-{}.html", tpl.preview_name())),
+            format!(
+                "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body style=\"margin:16px;background:#fff\">{}</body></html>",
+                tpl.html(&Details::from_map(&d), Accent(PREVIEW_KEY))
+            ),
         )
         .unwrap();
     }

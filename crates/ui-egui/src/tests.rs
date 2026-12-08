@@ -871,6 +871,7 @@ mod calendar;
 mod organisation;
 mod organize;
 mod pictures;
+mod promail_avatar;
 mod promail_look;
 mod promail_settings;
 mod promail_welcome;

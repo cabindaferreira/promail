@@ -170,6 +170,35 @@ impl MailApp {
         }
     }
 
+    /// Promail: account `account`'s picture chosen from files (its middle square, made small),
+    /// or (`remove`) taken away.
+    pub(crate) fn account_photo(&mut self, account: &str, remove: bool) {
+        if remove {
+            if let Err(e) = self.session.set_account_photo(account, None) {
+                self.session.notice(e.to_string(), true);
+            }
+            return;
+        }
+        if self.services.pick_later(&crate::Picked::AccountPhoto(account.to_string())) {
+            return;
+        }
+        let Some(p) = self.services.pick_pictures().into_iter().next() else { return };
+        let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let data = read_capped(&p, (30 << 20) + 1).unwrap_or_default();
+        self.account_photo_picked(account, &name, &data);
+    }
+
+    /// The picture file `name` as account `account`'s picture.
+    pub(crate) fn account_photo_picked(&mut self, account: &str, name: &str, data: &[u8]) {
+        let Some(png) = crate::promail_avatar::photo_for_account(data) else {
+            self.session.notice(format!("{name}: {}", tl!("This picture can't be shown.")), true);
+            return;
+        };
+        if let Err(e) = self.session.set_account_photo(account, Some(&png)) {
+            self.session.notice(e.to_string(), true);
+        }
+    }
+
     /// A signature saved as a web page, as the one being edited's HTML code (issue #11): an
     /// Outlook `.htm` signature, its pictures read from the folder beside it (that folder only,
     /// pictures only, each 1 MB at most).

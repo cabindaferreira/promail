@@ -29,6 +29,7 @@ mod keytips;
 mod look;
 mod panes;
 pub mod promail;
+pub mod promail_avatar;
 pub mod promail_contact;
 pub mod promail_import;
 pub mod promail_menu;

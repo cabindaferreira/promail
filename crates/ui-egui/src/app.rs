@@ -391,6 +391,7 @@ impl MailApp {
                     self.place_picture(r);
                 }
                 Picked::ContactPicture => self.contact_picture_picked(&name, &data),
+                Picked::AccountPhoto(account) => self.account_photo_picked(&account, &name, &data),
                 Picked::Attach => {
                     let handed = self.session.hand(data);
                     self.run("compose.attach", json!({"name": name, "handed": handed}));

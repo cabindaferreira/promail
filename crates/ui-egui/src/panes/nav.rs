@@ -216,7 +216,11 @@ pub fn show(s: &Session, t: &Tokens, ui: &mut Ui, minimize: bool, acts: &mut Vec
             let m = crate::bidi::Mirror::new(rect);
             let chev = m.rect(egui::Rect::from_min_size(egui::pos2(rect.min.x + 6.0, rect.center().y - 6.0), vec2(12.0, 12.0)));
             icons::paint(ui.painter(), chev, if open { Icon::ChevronDown } else { m.closed() }, t.dim);
-            ui.painter().circle_filled(m.pos(egui::pos2(rect.min.x + 26.0, rect.center().y)), 4.0, theme::account_color(a.config.color));
+            // Promail: its picture (its photo, its address's from the internet, else its
+            // initials in its colour), as eM Client shows one on each mailbox.
+            let radius = (size.row * 0.4).clamp(8.0, 11.0);
+            crate::promail_avatar::paint_account_avatar(ui, s, &a.config, m.pos(egui::pos2(rect.min.x + 22.0 + radius, rect.center().y)), radius);
+            let text_at = 22.0 + radius * 2.0 + 6.0;
             let label = if a.is_local() && !a.is_data_file() { tf!("{email} (sample)", email = a.config.email) } else { a.config.email.clone() };
             // Updating: a ring at the row's end, how far Send / Receive has come when it says (the
             // Activity panel has the rest), and its words for a screen reader too.
@@ -253,9 +257,9 @@ pub fn show(s: &Session, t: &Tokens, ui: &mut Ui, minimize: bool, acts: &mut Vec
                         .on_hover_text(words);
                 }
             }
-            let g = crate::widgets::one_line(ui, &label, theme::semibold(size.heading), t.text, rect.width() - 44.0 - inset - ring);
+            let g = crate::widgets::one_line(ui, &label, theme::semibold(size.heading), t.text, rect.width() - text_at - 8.0 - inset - ring);
             let resp = if g.elided { resp.on_hover_text(&label) } else { resp };
-            ui.painter().galley(egui::pos2(m.start(rect.min.x + 36.0, g.size().x), rect.center().y - g.size().y / 2.0), g, t.text);
+            ui.painter().galley(egui::pos2(m.start(rect.min.x + text_at, g.size().x), rect.center().y - g.size().y / 2.0), g, t.text);
             if resp.clicked() {
                 acts.push(Action::Run("view.collapse", json!({"key": key})));
             }
@@ -285,6 +289,16 @@ pub fn show(s: &Session, t: &Tokens, ui: &mut Ui, minimize: bool, acts: &mut Vec
                 }
                 if ui.button(tl!("Signature…")).clicked() {
                     acts.push(Action::EditSignature { account: config.id.clone(), insert: false });
+                    ui.close();
+                }
+                // Promail: the account's own picture, chosen from a file or taken away.
+                let has_photo = config.photo.is_some();
+                if ui.button(if has_photo { tl!("Change picture…") } else { tl!("Add picture…") }).clicked() {
+                    acts.push(Action::AccountPhoto { account: config.id.clone(), remove: false });
+                    ui.close();
+                }
+                if has_photo && ui.button(tl!("Remove picture")).clicked() {
+                    acts.push(Action::AccountPhoto { account: config.id.clone(), remove: true });
                     ui.close();
                 }
                 // Exchange: another mailbox opened beside this one, as Outlook's Open these

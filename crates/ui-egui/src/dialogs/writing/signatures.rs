@@ -6,7 +6,7 @@ use mailcraft_engine::model::signature::FIRST_SIGNATURE;
 use serde_json::Value;
 
 use super::signature_templates::{
-    self, Details, LOGO_ALT, LOGO_BOX, PHOTO_ALT, Picked, TEMPLATES, data_png, fitted_logo, logo_room, logo_tag, photo_tag, round_photo,
+    self, Accent, Details, LOGO_ALT, LOGO_BOX, PHOTO_ALT, Picked, TEMPLATES, data_png, fitted_logo, logo_room, logo_tag, photo_tag, round_photo,
 };
 use super::*;
 
@@ -49,6 +49,8 @@ pub struct SignatureForm {
     pub to_domain: bool,
     /// Promail: the ready-made signatures shown in place of the editor, to start from one.
     pub gallery: bool,
+    /// Promail: the colour they're drawn in, of [`signature_templates::ACCENTS`].
+    pub accent: usize,
 }
 
 /// The part of an address after its `@`, lower case.
@@ -109,6 +111,7 @@ impl SignatureForm {
             before: (config.signatures.clone(), config.signature_new.clone(), config.signature_reply.clone()),
             to_domain: false,
             gallery: false,
+            accent: 0,
         };
         f.load(s, first.as_deref());
         f
@@ -297,7 +300,7 @@ impl SignatureForm {
         let details = s.account(&self.account).map(|a| Session::details_of(&a.config)).unwrap_or_default();
         self.load(s, None);
         self.name = self.free_name_from(tpl.name.to_string());
-        self.take_code(&tpl.html(&Details::from_map(&details)));
+        self.take_code(&tpl.html(&Details::from_map(&details), Accent::nth(self.accent)));
         self.gallery = false;
         true
     }
@@ -465,7 +468,7 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
     if f.gallery {
         ui.add_space(6.0);
         let ready = f.is_empty() || f.problem().is_none();
-        match signature_templates::gallery(ui, t, ready) {
+        match signature_templates::gallery(ui, t, ready, &mut f.accent) {
             Some(Picked::Template(i)) => {
                 f.use_template(s, i, acts);
             }

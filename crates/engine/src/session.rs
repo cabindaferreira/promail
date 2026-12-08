@@ -30,6 +30,8 @@ pub use organisation::{BY_ORGANISATION, DETAILS, ORG_SETTINGS, camel};
 mod organize;
 mod photos;
 mod prefs;
+mod promail_account_photo;
+pub use promail_account_photo::ACCOUNT_PHOTO_SIDE;
 mod promail_ai;
 mod promail_assistant;
 pub use promail_ai::{AiFound, merge_fields, merge_people};

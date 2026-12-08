@@ -39,6 +39,8 @@ pub struct Photos {
     cards_at: Option<u64>,
     /// Bumped whenever a photo comes or goes: what the window drew from may have changed.
     pub rev: u64,
+    /// Promail: the photos chosen for accounts, as read.
+    pub(crate) accounts: super::promail_account_photo::AccountPhotos,
 }
 
 #[derive(Debug)]
@@ -97,6 +99,10 @@ impl Session {
     /// The photo of the person at `email`, when one's known: their contact's, else their
     /// organisation's.
     pub fn photo(&self, email: &str) -> Option<Arc<[u8]>> {
+        // Promail: one of the accounts' own, its photo chosen for it.
+        if let Some(p) = self.own_account_photo(email) {
+            return Some(p);
+        }
         let k = key(email);
         if let Some(p) = self.photos.cards.get(&k) {
             return Some(p.clone());

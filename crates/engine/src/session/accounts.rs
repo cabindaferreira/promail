@@ -377,6 +377,8 @@ impl Session {
         if self.importing.keeping.contains_key(id) {
             return Err(CmdError::Failed("what was imported is being kept; remove the account once that's done".into()));
         }
+        // Promail: its photo's file with it.
+        self.forget_account_photo(id);
         self.drop_account(id, Leaves::DataFile)
     }
 
