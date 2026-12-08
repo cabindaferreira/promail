@@ -358,10 +358,11 @@ pub fn new_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) 
 pub fn notifications_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let due = s.due_reminders(s.clock.now);
     let unread = s.inbox_unread() as usize;
-    let tip = format!("Notificações: {} lembrete(s), {} por ler", due.len(), unread);
+    let chats = s.chat_unread() as usize;
+    let tip = format!("Notificações: {} lembrete(s), {} por ler", due.len(), unread + chats);
     let r = round_button(ui, &tip, t, |p, r, ink| {
         crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Bell, ink);
-        badge(p, r, due.len() + unread.min(99), t);
+        badge(p, r, due.len() + unread.min(99) + chats.min(99), t);
     });
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(280.0);
@@ -375,6 +376,7 @@ pub fn notifications_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec
             }
             ui.close();
         }
+        crate::promail_chat::bell_line(ui, s, acts);
         ui.separator();
         menu_title(ui, "LEMBRETES");
         if due.is_empty() {

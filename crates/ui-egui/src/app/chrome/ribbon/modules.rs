@@ -38,6 +38,7 @@ impl MailApp {
             Module::Calendar => calendar_views(ui, s, t, acts),
             Module::Tasks => tasks_arrangement(ui, s, t, acts),
             Module::Notes => notes_arrangement(ui, s, t, acts),
+            Module::Chat => {}
             _ => people_views(ui, &mut self.ui, t),
         }
         widgets::group_sep(ui, &t);

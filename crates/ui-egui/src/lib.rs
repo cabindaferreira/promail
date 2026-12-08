@@ -36,6 +36,7 @@ pub mod promail_topbar;
 pub mod promail_logo;
 pub mod promail_about;
 pub mod promail_ia;
+pub mod promail_chat;
 mod reading;
 mod rich_edit;
 /// Every dialog, for screenshots: in the tests, and in the app with `--features screens` alone.

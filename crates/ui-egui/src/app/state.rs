@@ -303,6 +303,8 @@ pub struct UiState {
     /// (each has its own scroll).
     pub(crate) cal_scrolled: [bool; 3],
     pub(crate) people_query: String,
+    /// Promail: the Chat module's own (its search, what's being written, its cards).
+    pub(crate) chat: crate::promail_chat::ChatUi,
     /// The address book People shows (account, book id); `None`: all of them.
     pub(crate) people_book: Option<(String, String)>,
     /// The message list's rows and where each starts, kept while the list stays the same.

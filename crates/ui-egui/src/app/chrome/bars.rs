@@ -145,12 +145,13 @@ impl MailApp {
                     // In the Calendar, People, Tasks and Notes it searches those (as Outlook's box
                     // searches where you are).
                     let module = self.session.module;
-                    if matches!(module, Module::Calendar | Module::People | Module::Tasks | Module::Notes) {
+                    if matches!(module, Module::Calendar | Module::People | Module::Tasks | Module::Notes | Module::Chat) {
                         let mut focus = std::mem::take(&mut self.ui.focus_search);
                         let (query, hint) = match module {
                             Module::People => (&mut self.ui.people_query, tl!("Search people")),
                             Module::Calendar => (&mut self.ui.cal_search.query, tl!("Search calendar (location:, organizer:, after:…)")),
                             Module::Tasks => (&mut self.ui.tasks_query, tl!("Search tasks")),
+                            Module::Chat => (&mut self.ui.chat.query, tl!("Search chats")),
                             _ => (&mut self.ui.notes_query, tl!("Search notes")),
                         };
                         // An id of its own, as the mail's (issue #158): the bar's tabs before it change.

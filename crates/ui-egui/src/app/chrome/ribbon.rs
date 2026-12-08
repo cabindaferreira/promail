@@ -121,6 +121,7 @@ impl MailApp {
                     (Module::Calendar, _) => self.ribbon_calendar(ui, acts),
                     (Module::Tasks, _) => self.ribbon_tasks(ui, acts),
                     (Module::Notes, _) => self.ribbon_notes(ui, acts),
+                    (Module::Chat, _) => crate::promail_chat::ribbon(&self.session, &mut self.ui, ui, acts),
                     _ => self.ribbon_people(ui, acts),
                 }
             });
@@ -212,38 +213,45 @@ pub(crate) const TABS_ROW_H: f32 = 28.0;
 /// The classic ribbon's: its tabs, then big buttons with the groups' names under them.
 pub(crate) const RIBBON_H_CLASSIC: f32 = widgets::CLASSIC_BUTTON_H + widgets::CLASSIC_CAPTION_H;
 
-/// The modules (Mail, Calendar, People, Tasks, Notes), as Outlook orders them.
-const MODULES: [(Module, Icon, &str, &str); 5] = [
+/// The modules (Mail, Calendar, People, Tasks, Notes), as Outlook orders them; then Promail's
+/// Chat (while it's on).
+const MODULES: [(Module, Icon, &str, &str); 6] = [
     (Module::Mail, Icon::Unread, "Mail", "mail"),
     (Module::Calendar, Icon::Calendar, "Calendar", "calendar"),
     (Module::People, Icon::People, "Contacts", "people"),
     (Module::Tasks, Icon::Task, "Tasks", "tasks"),
     (Module::Notes, Icon::Note, "Notes", "notes"),
+    (Module::Chat, Icon::Chat, "Chat", "chat"),
 ];
+
+/// The modules shown: Chat only while it's on (`chat`: its unread messages then).
+fn modules(chat: Option<u32>) -> impl Iterator<Item = (Module, Icon, &'static str, &'static str)> {
+    MODULES.into_iter().filter(move |m| m.0 != Module::Chat || chat.is_some())
+}
 
 /// Mail, Calendar, People, Tasks and Notes, at the bottom of the side pane: narrower buttons
 /// when the pane is.
-pub(crate) fn module_switch(ui: &mut Ui, t: &Tokens, module: Module, acts: &mut Vec<Action>) {
+pub(crate) fn module_switch(ui: &mut Ui, t: &Tokens, module: Module, chat: Option<u32>, acts: &mut Vec<Action>) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        let n = MODULES.len() as f32;
-        let w = ((ui.available_width() - 4.0 * (n - 1.0)) / n).clamp(26.0, 40.0);
-        for each in MODULES {
-            module_button(ui, t, module, each, w, acts);
+        let n = modules(chat).count() as f32;
+        let w = ((ui.available_width() - 4.0 * (n - 1.0)) / n).clamp(24.0, 40.0);
+        for each in modules(chat) {
+            module_button(ui, t, module, each, w, chat.unwrap_or(0), acts);
         }
     });
 }
 
 /// The modules one above another (the minimized folder pane).
-pub(crate) fn module_switch_vertical(ui: &mut Ui, t: &Tokens, module: Module, acts: &mut Vec<Action>) {
-    for each in MODULES {
-        module_button(ui, t, module, each, 40.0, acts);
+pub(crate) fn module_switch_vertical(ui: &mut Ui, t: &Tokens, module: Module, chat: Option<u32>, acts: &mut Vec<Action>) {
+    for each in modules(chat) {
+        module_button(ui, t, module, each, 40.0, chat.unwrap_or(0), acts);
     }
 }
 
 /// One module's button, `width` wide (of [`MODULES`]; `module`: the one shown): its icon, named
 /// and on hover; a click shows the module.
-fn module_button(ui: &mut Ui, t: &Tokens, module: Module, (m, icon, label, code): (Module, Icon, &str, &str), width: f32, acts: &mut Vec<Action>) {
+fn module_button(ui: &mut Ui, t: &Tokens, module: Module, (m, icon, label, code): (Module, Icon, &str, &str), width: f32, unread: u32, acts: &mut Vec<Action>) {
     let (r, resp) = ui.allocate_exact_size(vec2(width, 34.0), Sense::click());
     let on = m == module;
     widgets::named(ui, &resp, tl!(label), true, Some(on));
@@ -251,6 +259,13 @@ fn module_button(ui: &mut Ui, t: &Tokens, module: Module, (m, icon, label, code)
         ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), if on { t.accent_soft } else { t.hover });
     }
     icons::paint(ui.painter(), icons::centered(r, 19.0), icon, if on { t.accent } else { t.dim });
+    // Promail: Chat's unread messages on its button.
+    if m == Module::Chat && unread > 0 {
+        let text = if unread > 99 { "99+".to_string() } else { unread.to_string() };
+        let at = egui::Rect::from_center_size(egui::pos2(r.center().x + 9.0, r.center().y - 8.0), vec2(if unread > 9 { 20.0 } else { 14.0 }, 14.0));
+        ui.painter().rect_filled(at, 7.0, t.accent);
+        ui.painter().text(at.center(), egui::Align2::CENTER_CENTER, text, theme::semibold(crate::sizes::CAPTION - 2.5), t.on_accent);
+    }
     if resp.on_hover_text(tl!(label)).clicked() {
         acts.push(Action::Run("view.module", json!({"name": code})));
     }

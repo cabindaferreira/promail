@@ -779,6 +779,8 @@ pub(crate) fn pim_tour(a: &mut MailApp, ctx: &egui::Context) {
     a.ui.tasks_query = "nothing-like-it".into();
     frame(ctx, a, vec![]);
     a.ui.tasks_query.clear();
+    // Promail's Chat, each of its states.
+    promail_chat::chat_tour(a, ctx);
     a.run("view.module", json!({"name": "mail"}));
     frame(ctx, a, vec![]);
 }
@@ -858,6 +860,7 @@ mod calendar;
 mod organisation;
 mod organize;
 mod pictures;
+mod promail_chat;
 mod promail_look;
 mod promail_welcome;
 mod reading;
