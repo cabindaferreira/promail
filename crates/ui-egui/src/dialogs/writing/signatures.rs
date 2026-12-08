@@ -5,6 +5,9 @@
 use mailcraft_engine::model::signature::FIRST_SIGNATURE;
 use serde_json::Value;
 
+use super::signature_templates::{
+    self, Details, LOGO_ALT, LOGO_BOX, PHOTO_ALT, Picked, TEMPLATES, data_png, fitted_logo, logo_room, logo_tag, photo_tag, round_photo,
+};
 use super::*;
 
 /// The signature editor: the account's signatures, the one being edited in a message editor of
@@ -44,6 +47,8 @@ pub struct SignatureForm {
     /// Promail: on saving, the signature copied to the other accounts of the same domain too
     /// (each can be changed after).
     pub to_domain: bool,
+    /// Promail: the ready-made signatures shown in place of the editor, to start from one.
+    pub gallery: bool,
 }
 
 /// The part of an address after its `@`, lower case.
@@ -103,6 +108,7 @@ impl SignatureForm {
             kept_code: None,
             before: (config.signatures.clone(), config.signature_new.clone(), config.signature_reply.clone()),
             to_domain: false,
+            gallery: false,
         };
         f.load(s, first.as_deref());
         f
@@ -137,8 +143,12 @@ impl SignatureForm {
 
     /// A name no signature has: "Signature", else "Signature 2"…
     fn free_name(&self) -> String {
+        self.free_name_from(tl!(FIRST_SIGNATURE).to_string())
+    }
+
+    /// A name no signature has: `base`, else `base 2`…
+    fn free_name_from(&self, base: String) -> String {
         let taken = |n: &str| self.names.iter().any(|x| x.eq_ignore_ascii_case(n));
-        let base = tl!(FIRST_SIGNATURE).to_string();
         if !taken(&base) {
             return base;
         }
@@ -273,6 +283,77 @@ impl SignatureForm {
         }
     }
 
+    /// Promail: ready-made signature `i` ([`TEMPLATES`]) as a new signature named after it, in
+    /// HTML code, filled from the account's details: the one being edited saved first, as on
+    /// picking another. Whether it was used (not while the one being edited can't be saved).
+    pub fn use_template(&mut self, s: &Session, i: usize, acts: &mut Vec<Action>) -> bool {
+        let Some(tpl) = TEMPLATES.get(i) else { return false };
+        if !self.is_empty() {
+            if self.problem().is_some() {
+                return false;
+            }
+            self.save(acts);
+        }
+        let details = s.account(&self.account).map(|a| Session::details_of(&a.config)).unwrap_or_default();
+        self.load(s, None);
+        self.name = self.free_name_from(tpl.name.to_string());
+        self.take_code(&tpl.html(&Details::from_map(&details)));
+        self.gallery = false;
+        true
+    }
+
+    /// The `<img>` of the code whose `alt` is `alt` (a template's logo or photo): where it
+    /// starts and ends in the code with its pictures written in.
+    fn template_picture(code: &str, alt: &str) -> Option<std::ops::Range<usize>> {
+        let lower = code.to_ascii_lowercase();
+        let wanted = format!("alt=\"{}\"", alt.to_lowercase());
+        let mut from = 0;
+        while let Some(i) = lower.get(from..).and_then(|r| r.find("<img")) {
+            let start = from + i;
+            let end = lower.get(start..).and_then(|r| r.find('>')).map(|e| start + e + 1)?;
+            if lower.get(start..end).is_some_and(|tag| tag.contains(&wanted)) {
+                return Some(start..end);
+            }
+            from = end;
+        }
+        None
+    }
+
+    /// Whether the code has a template's logo (`photo` false) or photo to replace.
+    pub fn has_template_picture(&self, photo: bool) -> bool {
+        let alt = if photo { PHOTO_ALT } else { LOGO_ALT };
+        self.code.as_deref().is_some_and(|c| Self::template_picture(c, alt).is_some())
+    }
+
+    /// The template's logo or photo in the code replaced by the picture `bytes` (any kind the
+    /// program reads): a logo made to fit the room the template gives it, a photo made round
+    /// (each such picture, where the code has it twice). Whether there was one, and it's a
+    /// picture.
+    pub fn put_template_picture(&mut self, photo: bool, bytes: &[u8]) -> bool {
+        use mailcraft_engine::mime;
+        let Some(code) = self.code.as_deref() else { return false };
+        let alt = if photo { PHOTO_ALT } else { LOGO_ALT };
+        let mut full = mime::code_with_pictures(code, &self.pictures);
+        let Some(first) = Self::template_picture(&full, alt) else { return false };
+        let tag = if photo {
+            let Some(png) = round_photo(bytes) else { return false };
+            photo_tag(&data_png(&png))
+        } else {
+            let room = full.get(first).map(logo_room).unwrap_or(LOGO_BOX);
+            let Some((png, w, h)) = fitted_logo(bytes, room) else { return false };
+            logo_tag(&data_png(&png), w, h, room)
+        };
+        let mut from = 0;
+        while let Some(r) = full.get(from..).and_then(|rest| Self::template_picture(rest, alt)).map(|r| from + r.start..from + r.end) {
+            full.replace_range(r.clone(), &tag);
+            from = r.start + tag.len();
+        }
+        let (code, pictures) = mime::code_without_pictures(&full);
+        self.code = Some(code);
+        self.pictures = pictures;
+        true
+    }
+
     /// The code in a file (as [`mime::signature_file`] reads it), with its pictures written in.
     pub fn take_code(&mut self, html: &str) {
         let (code, pictures) = mailcraft_engine::mime::code_without_pictures(&mailcraft_engine::mime::signature_code(html));
@@ -355,6 +436,10 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         if ui.button(tl!("New")).clicked() {
             pick = Some(None);
         }
+        // Promail: a ready-made one to start from.
+        if ui.selectable_label(f.gallery, "Modelos…").on_hover_text("Assinaturas prontas, com logótipo, fotografia ou ícones").clicked() {
+            f.gallery = !f.gallery;
+        }
         if ui.add_enabled(f.editing.is_some(), egui::Button::new(tl!("Delete"))).clicked()
             && let Some(name) = f.editing.take()
         {
@@ -376,6 +461,20 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
             f.save(acts);
         }
         f.load(s, next.as_deref());
+    }
+    if f.gallery {
+        ui.add_space(6.0);
+        let ready = f.is_empty() || f.problem().is_none();
+        match signature_templates::gallery(ui, t, ready) {
+            Some(Picked::Template(i)) => {
+                f.use_template(s, i, acts);
+            }
+            Some(Picked::Close) => f.gallery = false,
+            None => {}
+        }
+        if f.gallery {
+            return true;
+        }
     }
     ui.add_space(6.0);
     label_over(ui, t, "Name");
@@ -515,9 +614,21 @@ fn signature_code(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens, acts: &mut Vec
             .color(t.dim)
             .small(),
     );
-    if ui.button(tl!("From a file…")).clicked() {
-        acts.push(Action::SignatureFile);
-    }
+    ui.horizontal(|ui| {
+        if ui.button(tl!("From a file…")).clicked() {
+            acts.push(Action::SignatureFile);
+        }
+        // Promail: a template's logo and photo, replaced by the person's own.
+        if f.has_template_picture(false) && ui.button("Escolher logótipo…").on_hover_text("Trocar o logótipo do modelo por uma imagem sua").clicked()
+        {
+            acts.push(Action::SignatureTemplatePicture { photo: false });
+        }
+        if f.has_template_picture(true)
+            && ui.button("Escolher fotografia…").on_hover_text("Trocar a fotografia do modelo por uma sua (fica redonda)").clicked()
+        {
+            acts.push(Action::SignatureTemplatePicture { photo: true });
+        }
+    });
     let code = f.code.get_or_insert_with(String::new);
     egui::Frame::new().stroke(egui::Stroke::new(1.0, t.border)).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
         egui::ScrollArea::vertical().id_salt("signature-code").max_height(200.0).auto_shrink([false, false]).show(ui, |ui| {

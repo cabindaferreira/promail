@@ -459,3 +459,187 @@ fn the_signature_editor_is_one_row_with_labels_over_its_pickers() {
     assert!(!texts.iter().any(|d| d.text.ends_with(':')), "no label ends in a colon");
     assert!(all.iter().any(|n| n.label.as_deref() == Some("Formatted") && n.selected), "a segment chosen");
 }
+
+/// Services whose picture picker gives this file.
+struct PicksPicture(PathBuf);
+
+impl crate::Services for PicksPicture {
+    stub_services!();
+    fn pick_pictures(&mut self) -> Vec<PathBuf> {
+        vec![self.0.clone()]
+    }
+}
+
+/// A PNG `w` by `h`, all one colour.
+fn png_of(w: u32, h: u32) -> Vec<u8> {
+    let img = image::RgbaImage::from_pixel(w, h, image::Rgba([200, 40, 40, 255]));
+    let mut out = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgba8(img).write_to(&mut out, image::ImageFormat::Png).unwrap();
+    out.into_inner()
+}
+
+/// Promail's ready-made signatures: each is HTML code a signature can keep (its pictures few
+/// and small, the code short), filled from the account's details (written as text, not HTML)
+/// or with words saying what goes there; used, it's a new signature in code, saved and opened
+/// again as it was.
+#[test]
+fn ready_made_signatures_are_filled_and_kept() {
+    use crate::dialogs::signature_templates::{Details, TEMPLATES};
+    use mailcraft_engine::mime;
+    // With nothing known: the words that say what goes there.
+    let empty = Details::from_map(&Default::default());
+    for tpl in &TEMPLATES {
+        let html = tpl.html(&empty);
+        assert!(html.contains("O seu nome") && html.contains("Cargo") && html.contains("+244 900 000 000"), "{}", tpl.name);
+        assert!(html.contains("tel:+244900000000"), "{}", tpl.name);
+    }
+
+    let (mut a, _) = app("signature-templates");
+    let ctx = egui::Context::default();
+    {
+        let c = &mut a.session.accounts.iter_mut().find(|x| x.config.id == "sample").unwrap().config;
+        c.details.insert("name".into(), "Ana <b>Costa</b> & Filhos".into());
+        c.details.insert("title".into(), "Directora \"Comercial\"".into());
+        c.details.insert("phone".into(), "+244 923 456 789".into());
+        c.details.insert("company".into(), "Exemplo, Lda".into());
+    }
+    frame(&ctx, &mut a, vec![]);
+    let mut saved: Vec<String> = Vec::new();
+    for (i, tpl) in TEMPLATES.iter().enumerate() {
+        a.ui.dialog = Dialog::signature(&a.session);
+        let mut acts = Vec::new();
+        let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!() };
+        assert!(f.use_template(&a.session, i, &mut acts));
+        assert_eq!(f.name, tpl.name, "named after it");
+        assert!(f.editing.is_none(), "a new one");
+        let code = f.code.clone().expect("in code");
+        assert!(code.contains("Ana &lt;b&gt;Costa&lt;/b&gt; &amp; Filhos") && !code.contains("<b>Costa"), "{code}");
+        assert!(code.contains("Directora &quot;Comercial&quot;") && code.contains("Exemplo, Lda") && code.contains("tel:+244923456789"), "{code}");
+        assert!(code.contains("mailto:riley@studio.example"), "{code}");
+        assert!(!code.contains("O seu nome") && !code.contains("+244 900 000 000"), "{code}");
+        // Its pictures: few and small, each a PNG kept with it.
+        assert!(!f.pictures.is_empty() && f.pictures.len() <= mime::SIGNATURE_PICTURES, "{}: {}", tpl.name, f.pictures.len());
+        for p in &f.pictures {
+            assert!(p.starts_with("data:image/png;base64,") && p.len() < 16_000, "{}", p.len());
+        }
+        assert!(code.len() < 20_000, "{}: {}", tpl.name, code.len());
+        assert_eq!(code.matches("picture:").count(), f.pictures.len());
+        assert!(!code.contains("<style") && !code.contains("<link") && !code.contains("class="), "inline styles only");
+        // The code as written, through what a signature keeps: nothing taken out.
+        let params = f.params();
+        let full = params["code"].as_str().unwrap().to_string();
+        assert!(full.len() < mime::SIGNATURE_CODE_MAX);
+        assert_eq!(mime::signature_code(&full), full, "nothing a signature drops");
+        let (again, pictures) = mime::code_without_pictures(&full);
+        assert_eq!((again, pictures.len()), (code.clone(), f.pictures.len()));
+        a.run("account.setSignature", params);
+        saved.push(code);
+    }
+    let config = a.session.account("sample").unwrap().config.clone();
+    for (tpl, code) in TEMPLATES.iter().zip(&saved) {
+        let g = config.signature_named(tpl.name).unwrap_or_else(|| panic!("{} saved: {:?}", tpl.name, config.signatures));
+        assert!(g.text.contains("Ana <b>Costa</b> & Filhos"), "its text, for plain messages: {:?}", g.text);
+        // Opened again: the same code.
+        let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!() };
+        f.load(&a.session, Some(tpl.name));
+        assert_eq!(f.code.as_deref(), Some(code.as_str()), "{}", tpl.name);
+    }
+    // A name taken: the next one is numbered.
+    let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!() };
+    f.names = config.signatures.iter().map(|g| g.name.clone()).collect();
+    assert!(f.use_template(&a.session, 0, &mut Vec::new()));
+    assert_eq!(f.name, format!("{} 2", TEMPLATES[0].name));
+}
+
+/// From the editor's "Modelos…": a template used, its logo and photo replaced by pictures chosen
+/// from files, a logo made to fit its room, a photo made round; saved as it shows.
+#[test]
+fn a_ready_made_signatures_logo_and_photo_are_replaced() {
+    let (mut a, dir) = app("signature-template-pictures");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    a.ui.dialog = Dialog::signature(&a.session);
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Modelos…");
+    assert!(form(&a).gallery);
+    click_named(&ctx, &mut a, "Usar este modelo");
+    frame(&ctx, &mut a, vec![]);
+    let f = form(&a);
+    assert!(!f.gallery && f.code.is_some() && f.name == "Clássica com logótipo", "{}", f.name);
+    assert!(f.has_template_picture(false) && !f.has_template_picture(true));
+    let before = f.pictures.len();
+    // A wide logo: in its room, 180 by 60 at most, its proportions kept.
+    let logo = dir.join("logo.png");
+    std::fs::write(&logo, png_of(800, 200)).unwrap();
+    a.services = Box::new(PicksPicture(logo));
+    click_named(&ctx, &mut a, "Escolher logótipo…");
+    let f = form(&a);
+    let code = f.code.clone().unwrap();
+    assert!(code.contains("width=\"180\" height=\"45\"") && code.contains("data-room=\"180x60\""), "{code}");
+    assert_eq!(f.pictures.len(), before, "in the placeholder's place");
+    // Again, a square one: the same room, not the last logo's.
+    let square = dir.join("square.png");
+    std::fs::write(&square, png_of(500, 500)).unwrap();
+    a.services = Box::new(PicksPicture(square.clone()));
+    a.act(crate::Action::SignatureTemplatePicture { photo: false });
+    assert!(form(&a).code.as_deref().unwrap().contains("width=\"60\" height=\"60\""), "{:?}", form(&a).code);
+    // Not a picture: said, nothing changed.
+    let text = dir.join("not.png");
+    std::fs::write(&text, b"hello").unwrap();
+    let was = form(&a).code.clone();
+    a.services = Box::new(PicksPicture(text));
+    a.act(crate::Action::SignatureTemplatePicture { photo: false });
+    assert_eq!(form(&a).code, was);
+
+    // The photo one: its photo made round.
+    let mut acts = Vec::new();
+    let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!() };
+    assert!(f.use_template(&a.session, 1, &mut acts));
+    for act in acts {
+        a.act(act);
+    }
+    assert!(form(&a).has_template_picture(true));
+    let photo = dir.join("photo.png");
+    std::fs::write(&photo, png_of(300, 200)).unwrap();
+    a.services = Box::new(PicksPicture(photo));
+    a.act(crate::Action::SignatureTemplatePicture { photo: true });
+    let f = form(&a);
+    let src = f.pictures.first().unwrap().clone();
+    let png = mailcraft_engine::mime::decode_base64(src.trim_start_matches("data:image/png;base64,")).unwrap();
+    let img = image::load_from_memory(&png).unwrap().to_rgba8();
+    assert_eq!(img.dimensions(), (192, 192));
+    assert_eq!(img.get_pixel(0, 0)[3], 0, "round: nothing in its corners");
+    assert_eq!(img.get_pixel(96, 96).0, [200, 40, 40, 255]);
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Save");
+    let config = a.session.account("sample").unwrap().config.clone();
+    assert!(config.signature_named("Clássica com logótipo").is_some_and(|g| g.code.contains("data-room")), "{:?}", config.signatures);
+    assert!(config.signature_named("Com fotografia").is_some_and(|g| g.code.contains("alt=\"Fotografia\"")));
+}
+
+/// Not a test: the templates' HTML written to `$PROMAIL_TEMPLATES_OUT`, to make their previews
+/// from (`cargo test … dump_signature_templates -- --ignored`).
+#[test]
+#[ignore]
+fn dump_signature_templates() {
+    use crate::dialogs::signature_templates::{Details, TEMPLATES};
+    let out = PathBuf::from(std::env::var("PROMAIL_TEMPLATES_OUT").expect("PROMAIL_TEMPLATES_OUT"));
+    let mut d: std::collections::BTreeMap<String, String> = Default::default();
+    for (k, v) in [
+        ("name", "Ana Costa"),
+        ("title", "Directora Comercial"),
+        ("company", "Empresa Exemplo"),
+        ("phone", "+244 923 000 000"),
+        ("email", "ana.costa@empresa.com"),
+    ] {
+        d.insert(k.into(), v.into());
+    }
+    for (i, tpl) in TEMPLATES.iter().enumerate() {
+        std::fs::write(
+            out.join(format!("{i}.html")),
+            format!("<!DOCTYPE html><html><body style=\"margin:16px;background:#fff\">{}</body></html>", tpl.html(&Details::from_map(&d))),
+        )
+        .unwrap();
+    }
+}

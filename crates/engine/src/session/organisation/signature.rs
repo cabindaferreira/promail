@@ -68,8 +68,8 @@ pub fn fill(template: &str, values: &BTreeMap<String, String>, html: bool) -> St
 
 impl Session {
     /// An account's details as a signature takes them: theirs, with its own name and address
-    /// where they gave none.
-    fn details_of(c: &AccountConfig) -> BTreeMap<String, String> {
+    /// where they gave none (Promail's signature templates fill theirs from these too).
+    pub fn details_of(c: &AccountConfig) -> BTreeMap<String, String> {
         let mut d = c.details.clone();
         d.entry("name".into()).or_insert_with(|| c.name.clone());
         d.insert("email".into(), c.email.clone());

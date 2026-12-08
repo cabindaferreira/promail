@@ -145,6 +145,11 @@ pub enum Action {
     /// A signature saved as a web page (an Outlook `.htm` signature) as the one being edited's
     /// HTML code, with the pictures beside it.
     SignatureFile,
+    /// Promail: the logo (or, `photo`, the photo) of a ready-made signature being edited,
+    /// replaced by a picture chosen from files.
+    SignatureTemplatePicture {
+        photo: bool,
+    },
     /// The text's right-click Paste: files on the clipboard are attached.
     PasteFiles,
     /// Choose the interface language (`auto` or a code).
@@ -453,6 +458,7 @@ impl MailApp {
             Action::PastePicture => self.paste_picture(),
             Action::SignaturePicture { paste } => self.signature_picture(paste),
             Action::SignatureFile => self.signature_file(),
+            Action::SignatureTemplatePicture { photo } => self.signature_template_picture(photo),
             Action::PasteFiles => self.paste_files(),
             Action::AttachFiles => self.attach_files(),
         }
