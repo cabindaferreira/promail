@@ -39,7 +39,7 @@ fn an_accounts_picture_is_its_photo_else_its_addresss_else_its_initials() {
         other => panic!("{other:?}"),
     }
     let texts = drawn_strings(&ctx, &mut a, size);
-    assert!(texts.iter().any(|t| *t == letters), "its initials on its mailbox: {texts:?}");
+    assert!(texts.contains(&letters), "its initials on its mailbox: {texts:?}");
 
     // Its address's photo: a contact's, as a sender's would be.
     let face = image::RgbaImage::from_pixel(40, 40, image::Rgba([10, 120, 200, 255]));
@@ -66,7 +66,7 @@ fn an_accounts_picture_is_its_photo_else_its_addresss_else_its_initials() {
     assert_eq!(*chosen, *std::fs::read(&kept).unwrap());
     assert_eq!(a.session.photo(&c.email).as_deref(), Some(&*chosen), "the account's own address shows it too");
     let texts = drawn_strings(&ctx, &mut a, size);
-    assert!(!texts.iter().any(|t| *t == letters), "a photo, not its initials: {texts:?}");
+    assert!(!texts.contains(&letters), "a photo, not its initials: {texts:?}");
 
     // Read again at the next start.
     let store = scratch_store(Store::open(&dir).unwrap());
