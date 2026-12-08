@@ -4,7 +4,7 @@
 
 use super::*;
 
-pub(super) fn agents(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn agents(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     card(ui, t, tl!("AI agents"), None, |ui| {
         let about = tl!(
             "An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through MailCraft's MCP server, and asks here before each command it wants to run. Off, it reaches nothing."

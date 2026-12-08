@@ -2387,3 +2387,28 @@ count	occurrences	ripetizioni
 	Also copy it to the other @{domain} accounts ({n})	Copiala anche negli altri account @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Ognuno riceve questa firma così com’è qui, con le sue impostazioni predefinite; poi si può cambiare in quell’account.
 	It's kept in the Outbox, to try again, edit or delete.	Resta nella Posta in uscita: riprova, modifica o elimina.
+	Settings	Impostazioni
+	Notifications	Notifiche
+	Writing and signatures	Scrittura e firme
+	AI and agents	IA e agenti
+	Data	Dati
+	About Promail	Informazioni su Promail
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	I tuoi account di posta: accesso, server, risposte automatiche, spazio, regole e sicurezza
+	Dates and time, language, and how the app starts and closes	Data e ora, lingua e come l’app si avvia e si chiude
+	Theme, colours, text size and layout	Tema, colori, dimensione del testo e layout
+	How new mail is announced	Come viene annunciata la nuova posta
+	Reading, the message list, the Inbox and checking for new mail	Lettura, l’elenco dei messaggi, la Posta in arrivo e il controllo della nuova posta
+	Writing messages, spelling, fonts and signatures	Scrittura dei messaggi, ortografia, caratteri e firme
+	Work week and hours, reminders and online meetings	Settimana e orario di lavoro, promemoria e riunioni online
+	How the people you write to are shown	Come vengono mostrate le persone a cui scrivi
+	Pictures from the web, links, blocked and safe senders	Immagini dal web, link, mittenti bloccati e attendibili
+	The built-in assistant and the AI apps that can use your mail	L’assistente integrato e le app di IA che possono usare la tua posta
+	Backups, importing and exporting, data files and where they are kept	Backup, importazione ed esportazione, file di dati e dove sono conservati
+	New versions of Promail, found and installed for you	Nuove versioni di Promail, trovate e installate per te
+	Each account has its own, added to the messages it sends	Ogni account ha la sua, aggiunta ai messaggi che invia
+	Close settings	Chiudi le impostazioni
+	Contact photos	Foto dei contatti
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	Resta nell’area di notifica, controlla la posta e la annuncia. Esci, nel menu ☰ o nel menu della sua icona, la chiude.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	La finestra viene ridotta a icona e continua a controllare la posta e ad annunciarla. Esci, nel menu ☰, la chiude.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	La posta, i contatti e il calendario di ogni account sono conservati in un file di dati proprio in questa cartella. Anche un file .pst che apri ne riceve uno qui, e il .pst resta com’era. Per averne una copia in .pst, usa Salva come file di dati di Outlook in Account.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Un file di dati con spazio da restituire viene ridotto alla chiusura dell’app, se ci vuole al massimo mezzo minuto. Altrimenti lo si fa mentre l’app non è in uso, o con Compatta ora in Account.

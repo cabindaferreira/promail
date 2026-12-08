@@ -695,6 +695,19 @@ pub(crate) fn backstage_tour(a: &mut MailApp, ctx: &egui::Context) {
     a.run("view.externalTag", json!({"on": true, "domains": "studio.example"}));
     a.act(crate::Action::Backstage(crate::backstage::Page::Options));
     frame(ctx, a, vec![]);
+    // Promail's Settings, in the modern layout: each category, and a search.
+    a.session.prefs.classic_layout = false;
+    a.act(crate::Action::Backstage(crate::backstage::Page::Info));
+    for c in crate::backstage::Category::ALL {
+        if let Some(b) = a.ui.backstage.as_mut() {
+            b.category = c;
+        }
+        frame(ctx, a, vec![]);
+    }
+    if let Some(b) = a.ui.backstage.as_mut() {
+        b.find = "spelling".into();
+    }
+    frame(ctx, a, vec![]);
     a.session.prefs = prefs;
     a.ui.backstage = None;
 }
@@ -859,6 +872,7 @@ mod organisation;
 mod organize;
 mod pictures;
 mod promail_look;
+mod promail_settings;
 mod promail_welcome;
 mod reading;
 mod selecting;

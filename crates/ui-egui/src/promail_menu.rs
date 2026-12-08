@@ -13,7 +13,7 @@ fn ai_settings_id() -> egui::Id {
     egui::Id::unique("promail-open-ai-settings")
 }
 
-/// Whether Options was opened to show the AI's settings (taken once, by the File page).
+/// Whether Settings was opened to show the AI's settings (taken once, by the settings page).
 pub fn take_ai_settings(ctx: &egui::Context) -> bool {
     ctx.data_mut(|d| d.remove_temp::<bool>(ai_settings_id())).unwrap_or(false)
 }
@@ -40,7 +40,7 @@ fn icon_button(
     resp.on_hover_text(tip)
 }
 
-/// ☰ and its menu: new items, the accounts, Options, the AI, About, and closing Promail.
+/// ☰ and its menu: new items, the accounts, Settings, the AI, About, and closing Promail.
 pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let ink = t.on_bar;
     let r = icon_button(ui, "Menu", ink, crate::widgets::bar_wash(t), |p, r, ink| {
@@ -61,7 +61,7 @@ pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
             ui.close();
         }
         ui.separator();
-        if ui.button("Contas e informações").clicked() {
+        if ui.button("Contas").clicked() {
             acts.push(Action::Backstage(Page::Info));
             ui.close();
         }
@@ -69,7 +69,7 @@ pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
             acts.push(Action::Dialog(Dialog::add_account()));
             ui.close();
         }
-        if ui.button("Abrir e exportar (.pst)").clicked() {
+        if ui.button("Importar e exportar (.pst)").clicked() {
             acts.push(Action::Backstage(Page::Open));
             ui.close();
         }
@@ -79,7 +79,7 @@ pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
         }
         ui.separator();
         ui.menu_button("✨  Inteligência artificial", |ui| ai_items(ui, s, acts));
-        if ui.button("⚙  Opções").clicked() {
+        if ui.button("⚙  Definições (Ctrl+,)").clicked() {
             acts.push(Action::Backstage(Page::Options));
             ui.close();
         }

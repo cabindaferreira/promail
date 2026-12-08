@@ -22,6 +22,7 @@ mod meetings;
 mod options;
 mod organisation;
 mod pgp;
+mod promail_settings;
 mod security;
 #[cfg(test)]
 mod tests;
@@ -37,6 +38,7 @@ pub enum Page {
 }
 
 pub use options::Section;
+pub use promail_settings::Category;
 
 #[derive(Clone, Debug)]
 pub struct Backstage {
@@ -53,9 +55,13 @@ pub struct Backstage {
     export: Option<String>,
     /// The part of Options shown, and a search over all of it.
     pub section: options::Section,
-    find: String,
+    pub(crate) find: String,
     /// Info's Security part opened (S/MIME and OpenPGP, closed until it's wanted).
     security_open: bool,
+    /// Promail's Settings (the modern layout): the category shown, and the page and part of
+    /// Options it was last set from (a new one asked for, by a menu, sets it again).
+    pub category: Category,
+    synced: Option<(Page, Section)>,
 }
 
 impl Backstage {
@@ -70,6 +76,8 @@ impl Backstage {
             section: options::Section::default(),
             security_open: false,
             find: String::new(),
+            category: Category::of(page, options::Section::default()),
+            synced: None,
         }
     }
 }
@@ -124,6 +132,13 @@ pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) 
     if crate::promail_menu::take_ai_settings(ui.ctx()) {
         b.page = Page::Options;
         b.section = options::Section::Agents;
+    }
+    // Promail's modern layout: its own Settings screen, the same cards in it.
+    if !s.prefs.classic_layout {
+        if !promail_settings::show(s, st, ui, &mut b, acts) {
+            st.backstage = Some(b);
+        }
+        return;
     }
     let mut close = false;
     let rail = rail_width(ui, &t);
@@ -446,6 +461,11 @@ const ROW_PAD: f32 = 12.0;
 fn open(s: &Session, t: &Tokens, ui: &mut Ui, b: &mut Backstage, acts: &mut Vec<Action>) {
     heading(ui, t, "Open & Export");
     ui.set_max_width(ui.available_width().min(760.0));
+    open_cards(s, t, ui, b, acts);
+}
+
+/// Open & Export's cards (and Promail's Data page's): a backup, data files, mail files, rules.
+fn open_cards(s: &Session, t: &Tokens, ui: &mut Ui, b: &mut Backstage, acts: &mut Vec<Action>) {
     backup::backup(s, t, ui, acts);
     // Not in the browser: it reads no file by its path, and keeps no data files to open or write.
     if !s.jmap_only {
@@ -682,13 +702,28 @@ fn about_information(s: &Session, t: &Tokens, logo: Option<&egui::TextureHandle>
         acts.push(Action::OpenUrl("https://github.com/cabindaferreira/promail".into()));
     }
     ui.add_space(6.0);
-    egui::CollapsingHeader::new(RichText::new("Licenças de terceiros").color(t.dim)).id_salt("promail-licences").show(ui, |ui| {
+    egui::CollapsingHeader::new(RichText::new("Componentes de código aberto").color(t.dim)).id_salt("promail-licences").show(ui, |ui| {
         about_licences(t, ui);
     });
 }
 
-/// The licences of the fonts and dictionaries built in.
+/// The licence texts Promail is given under and builds on, each opened on its own (installed
+/// beside it too, as LICENSE-*.txt).
+const LICENCES: [(&str, &str); 3] = [
+    ("Promail · MIT (LICENSE-MIT)", include_str!("../../../../LICENSE-MIT")),
+    ("Promail · Apache-2.0 (LICENSE-APACHE)", include_str!("../../../../LICENSE-APACHE")),
+    ("Lucide · ISC (LICENSE-LUCIDE)", include_str!("../../../../promail/icons/LICENSE-LUCIDE.txt")),
+];
+
+/// The licences of Promail's code, its icons, and the fonts and dictionaries built in.
 fn about_licences(t: &Tokens, ui: &mut Ui) {
+    for (name, text) in LICENCES {
+        egui::CollapsingHeader::new(RichText::new(name).color(t.dim)).id_salt(("promail-licence", name)).show(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(220.0).id_salt(("promail-licence-text", name)).show(ui, |ui| {
+                ui.label(RichText::new(text).small().color(t.dim));
+            });
+        });
+    }
     // Fonts built in from craft-fonts travel with their licences.
     if !crate::craft_fonts::CRAFT_FONTS.is_empty() {
         ui.add_space(12.0);

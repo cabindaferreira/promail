@@ -2402,3 +2402,28 @@ count	occurrences	opakovaní
 	Also copy it to the other @{domain} accounts ({n})	Skopírovať aj do ostatných účtov @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Každý dostane tento podpis tak, ako je tu, s predvoľbami; potom ho možno v tom účte zmeniť.
 	It's kept in the Outbox, to try again, edit or delete.	Zostáva v priečinku Na odoslanie: skúsiť znova, upraviť alebo odstrániť.
+	Settings	Nastavenia
+	Notifications	Oznámenia
+	Writing and signatures	Písanie a podpisy
+	AI and agents	AI a agenti
+	Data	Údaje
+	About Promail	O programe Promail
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	Vaše e-mailové kontá: prihlásenie, servery, automatické odpovede, úložisko, pravidlá a zabezpečenie
+	Dates and time, language, and how the app starts and closes	Dátum a čas, jazyk a ako sa aplikácia spúšťa a zatvára
+	Theme, colours, text size and layout	Motív, farby, veľkosť textu a rozloženie
+	How new mail is announced	Ako sa oznamuje nová pošta
+	Reading, the message list, the Inbox and checking for new mail	Čítanie, zoznam správ, Doručená pošta a kontrola novej pošty
+	Writing messages, spelling, fonts and signatures	Písanie správ, pravopis, písma a podpisy
+	Work week and hours, reminders and online meetings	Pracovný týždeň a čas, pripomienky a online schôdze
+	How the people you write to are shown	Ako sa zobrazujú ľudia, ktorým píšete
+	Pictures from the web, links, blocked and safe senders	Obrázky z webu, odkazy, blokovaní a bezpeční odosielatelia
+	The built-in assistant and the AI apps that can use your mail	Vstavaný asistent a aplikácie AI, ktoré môžu používať vašu poštu
+	Backups, importing and exporting, data files and where they are kept	Zálohy, import a export, údajové súbory a kde sú uložené
+	New versions of Promail, found and installed for you	Nové verzie programu Promail, nájdené a nainštalované za vás
+	Each account has its own, added to the messages it sends	Každé konto má vlastný, pridaný do správ, ktoré odosiela
+	Close settings	Zavrieť nastavenia
+	Contact photos	Fotky kontaktov
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	Zostane v oblasti oznámení, kontroluje poštu a oznamuje ju. Skončiť v ponuke ☰ alebo v ponuke jej ikony ju zavrie.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Jej okno sa minimalizuje a ďalej kontroluje poštu a oznamuje ju. Skončiť v ponuke ☰ ju zavrie.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	Pošta, kontakty a kalendár každého konta sú v tomto priečinku vo vlastnom údajovom súbore. Otvorený súbor .pst tu tiež dostane svoj a samotný .pst zostane, ako bol. Ak chcete kópiu vo formáte .pst, použite Uložiť ako údajový súbor Outlooku v časti Kontá.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Údajový súbor s miestom na uvoľnenie sa zmenší pri zatváraní aplikácie, ak to trvá najviac pol minúty. Inak sa to urobí, keď sa aplikácia nepoužíva, alebo tlačidlom Zhutniť teraz v časti Kontá.

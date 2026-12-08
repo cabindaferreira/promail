@@ -22,7 +22,7 @@ fn typed_id() -> egui::Id {
     egui::Id::unique("promail-ai-options-typed")
 }
 
-pub(super) fn card_ai(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn card_ai(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     let ai = &s.prefs.ai;
     let locked = s.setting_locked("ai");
     let about = "Escrever, melhorar e traduzir e-mails, perguntar sobre o seu correio e envio em massa personalizado, com o serviço de IA que escolher. Só é contactado quando pede algo.";

@@ -2392,3 +2392,28 @@ count	occurrences	مرات
 	Also copy it to the other @{domain} accounts ({n})	نسخه أيضًا إلى حسابات @{domain} الأخرى ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	يحصل كل حساب على هذا التوقيع كما هو هنا مع إعداداته الافتراضية، ويمكن تغييره لاحقًا في ذلك الحساب.
 	It's kept in the Outbox, to try again, edit or delete.	محفوظة في صندوق الصادر لإعادة المحاولة أو التعديل أو الحذف.
+	Settings	الإعدادات
+	Notifications	الإشعارات
+	Writing and signatures	الكتابة والتواقيع
+	AI and agents	الذكاء الاصطناعي والوكلاء
+	Data	البيانات
+	About Promail	حول Promail
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	حسابات بريدك: تسجيل الدخول والخوادم والردود التلقائية والتخزين والقواعد والأمان
+	Dates and time, language, and how the app starts and closes	التاريخ والوقت واللغة وكيفية فتح التطبيق وإغلاقه
+	Theme, colours, text size and layout	السمة والألوان وحجم النص والتخطيط
+	How new mail is announced	كيف يُعلَن عن البريد الجديد
+	Reading, the message list, the Inbox and checking for new mail	القراءة وقائمة الرسائل وصندوق الوارد والتحقق من البريد الجديد
+	Writing messages, spelling, fonts and signatures	كتابة الرسائل والتدقيق الإملائي والخطوط والتواقيع
+	Work week and hours, reminders and online meetings	أسبوع العمل وساعاته والتذكيرات والاجتماعات عبر الإنترنت
+	How the people you write to are shown	كيف يظهر الأشخاص الذين تراسلهم
+	Pictures from the web, links, blocked and safe senders	الصور من الويب والروابط والمرسلون المحظورون والآمنون
+	The built-in assistant and the AI apps that can use your mail	المساعد المدمج وتطبيقات الذكاء الاصطناعي التي يمكنها استخدام بريدك
+	Backups, importing and exporting, data files and where they are kept	النسخ الاحتياطية والاستيراد والتصدير وملفات البيانات ومكان حفظها
+	New versions of Promail, found and installed for you	الإصدارات الجديدة من Promail، يُعثر عليها وتُثبَّت لك
+	Each account has its own, added to the messages it sends	لكل حساب توقيعه الخاص، يُضاف إلى الرسائل التي يرسلها
+	Close settings	إغلاق الإعدادات
+	Contact photos	صور جهات الاتصال
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	يبقى في منطقة الإشعارات، ويتحقق من البريد ويعلن عنه. يغلقه «خروج» في القائمة ☰ أو في قائمة أيقونته.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	تُصغَّر نافذته، ويواصل التحقق من البريد والإعلان عنه. يغلقه «خروج» في القائمة ☰.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	يُحفظ بريد كل حساب وجهات اتصاله وتقويمه في ملف بيانات خاص به في هذا المجلد. ملف .pst الذي تفتحه يحصل على ملف هنا أيضًا، ويبقى ملف .pst كما كان. للحصول على نسخة بصيغة .pst، استخدم «حفظ كملف بيانات Outlook» ضمن الحسابات.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	يُصغَّر ملف البيانات الذي فيه مساحة يمكن استردادها عند إغلاق التطبيق، إذا استغرق ذلك نصف دقيقة على الأكثر. وإلا فيتم ذلك حين لا يكون التطبيق قيد الاستخدام، أو باستخدام «ضغط الآن» ضمن الحسابات.

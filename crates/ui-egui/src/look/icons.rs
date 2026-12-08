@@ -134,6 +134,16 @@ pub enum Icon {
     Sparkles,
     /// Sliders: how tightly lists sit.
     Density,
+    /// A painter's palette: how the window looks.
+    Palette,
+    /// A shield with a tick: privacy and security.
+    Shield,
+    /// A stack of disks: data kept, imported and exported.
+    Database,
+    /// A person in a circle: an account.
+    Account,
+    /// An arrow up in a circle: updates.
+    Update,
 }
 
 struct Pen {

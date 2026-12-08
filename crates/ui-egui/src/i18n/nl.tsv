@@ -2383,3 +2383,28 @@ count	occurrences	keer
 	Also copy it to the other @{domain} accounts ({n})	Ook naar de andere @{domain}-accounts kopiëren ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Elk krijgt deze handtekening zoals hier, met de standaarden; daarna kan die in dat account worden gewijzigd.
 	It's kept in the Outbox, to try again, edit or delete.	Het blijft in het Postvak UIT: opnieuw proberen, bewerken of verwijderen.
+	Settings	Instellingen
+	Notifications	Meldingen
+	Writing and signatures	Schrijven en handtekeningen
+	AI and agents	AI en agents
+	Data	Gegevens
+	About Promail	Over Promail
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	Je e-mailaccounts: aanmelden, servers, automatische antwoorden, opslag, regels en beveiliging
+	Dates and time, language, and how the app starts and closes	Datum en tijd, taal en hoe de app start en sluit
+	Theme, colours, text size and layout	Thema, kleuren, tekstgrootte en indeling
+	How new mail is announced	Hoe nieuwe e-mail wordt gemeld
+	Reading, the message list, the Inbox and checking for new mail	Lezen, de berichtenlijst, het Postvak IN en controleren op nieuwe e-mail
+	Writing messages, spelling, fonts and signatures	Berichten schrijven, spelling, lettertypen en handtekeningen
+	Work week and hours, reminders and online meetings	Werkweek en werktijden, herinneringen en onlinevergaderingen
+	How the people you write to are shown	Hoe de mensen aan wie je schrijft worden getoond
+	Pictures from the web, links, blocked and safe senders	Afbeeldingen van het web, links, geblokkeerde en veilige afzenders
+	The built-in assistant and the AI apps that can use your mail	De ingebouwde assistent en de AI-apps die je e-mail mogen gebruiken
+	Backups, importing and exporting, data files and where they are kept	Back-ups, importeren en exporteren, gegevensbestanden en waar ze staan
+	New versions of Promail, found and installed for you	Nieuwe versies van Promail, voor je gevonden en geïnstalleerd
+	Each account has its own, added to the messages it sends	Elk account heeft een eigen handtekening, toegevoegd aan de berichten die het verstuurt
+	Close settings	Instellingen sluiten
+	Contact photos	Contactfoto’s
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	De app blijft in het systeemvak, controleert op e-mail en meldt die. Afsluiten in het ☰-menu of in het menu van het pictogram sluit de app.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Het venster wordt geminimaliseerd en de app blijft e-mail controleren en melden. Afsluiten in het ☰-menu sluit de app.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	De e-mail, contacten en agenda van elk account staan in een eigen gegevensbestand in deze map. Een .pst-bestand dat je opent krijgt hier ook een, en de .pst blijft zoals hij was. Voor een kopie als .pst gebruik je Opslaan als Outlook-gegevensbestand onder Accounts.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Een gegevensbestand met ruimte om terug te geven wordt kleiner gemaakt als de app sluit, als dat hooguit een halve minuut duurt. Anders gebeurt het terwijl de app niet wordt gebruikt, of met Nu comprimeren onder Accounts.

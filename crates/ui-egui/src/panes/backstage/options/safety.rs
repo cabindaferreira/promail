@@ -5,7 +5,7 @@
 use super::*;
 
 /// Junk Email: the blocked and safe senders, each list with a box to add to it.
-pub(super) fn senders(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn senders(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     for (list, title, about) in [
         ("blocked", "Blocked senders", "Mail from these addresses and domains goes to Junk Email as it arrives."),
         ("safe", "Safe senders", "Mail from these addresses and domains is never treated as junk, and its pictures load."),
@@ -45,7 +45,7 @@ pub(super) fn senders(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Actio
 
 /// Where photos were taken, links' tracking, web pictures, certificates withdrawn, and who mail
 /// is really from (issue #29).
-pub(super) fn safety(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn safety(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     card(ui, t, tl!("Safety"), None, |ui| {
         let switches = [
             (
@@ -164,7 +164,7 @@ fn web_pictures(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
 }
 
 /// The senders whose pictures always load.
-pub(super) fn privacy(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn privacy(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     let privacy = if s.prefs.auto_pictures {
         tl!("These senders' pictures always load, even when a message looks suspicious:")
     } else {

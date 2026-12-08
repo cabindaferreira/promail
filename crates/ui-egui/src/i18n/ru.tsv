@@ -2401,3 +2401,28 @@ count	occurrences	повторений
 	Also copy it to the other @{domain} accounts ({n})	Скопировать также в другие учётные записи @{domain} ({n})
 	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Каждая получит эту подпись в таком виде и с теми же настройками по умолчанию; потом её можно изменить в той учётной записи.
 	It's kept in the Outbox, to try again, edit or delete.	Сохранено в папке «Исходящие»: повторить, изменить или удалить.
+	Settings	Настройки
+	Notifications	Уведомления
+	Writing and signatures	Написание и подписи
+	AI and agents	ИИ и агенты
+	Data	Данные
+	About Promail	О Promail
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	Ваши учётные записи почты: вход, серверы, автоответы, хранилище, правила и безопасность
+	Dates and time, language, and how the app starts and closes	Дата и время, язык, запуск и закрытие приложения
+	Theme, colours, text size and layout	Тема, цвета, размер текста и макет
+	How new mail is announced	Как сообщается о новой почте
+	Reading, the message list, the Inbox and checking for new mail	Чтение, список сообщений, «Входящие» и проверка новой почты
+	Writing messages, spelling, fonts and signatures	Написание сообщений, орфография, шрифты и подписи
+	Work week and hours, reminders and online meetings	Рабочая неделя и часы, напоминания и онлайн-собрания
+	How the people you write to are shown	Как показываются люди, которым вы пишете
+	Pictures from the web, links, blocked and safe senders	Изображения из интернета, ссылки, заблокированные и надёжные отправители
+	The built-in assistant and the AI apps that can use your mail	Встроенный помощник и приложения ИИ, которые могут работать с вашей почтой
+	Backups, importing and exporting, data files and where they are kept	Резервные копии, импорт и экспорт, файлы данных и место их хранения
+	New versions of Promail, found and installed for you	Новые версии Promail, найденные и установленные за вас
+	Each account has its own, added to the messages it sends	У каждой учётной записи своя подпись, добавляемая к отправляемым сообщениям
+	Close settings	Закрыть настройки
+	Contact photos	Фото контактов
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	Приложение остаётся в области уведомлений, проверяет почту и сообщает о ней. «Выход» в меню ☰ или в меню его значка закрывает его.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Окно сворачивается, а приложение продолжает проверять почту и сообщать о ней. «Выход» в меню ☰ закрывает его.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	Почта, контакты и календарь каждой учётной записи хранятся в собственном файле данных в этой папке. Открытый файл .pst тоже получает здесь свой, а сам .pst остаётся как был. Чтобы получить копию в .pst, используйте «Сохранить как файл данных Outlook» в разделе «Учётные записи».
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Файл данных, в котором можно освободить место, уменьшается при закрытии приложения, если это занимает не более полминуты. Иначе это делается, пока приложение не используется, или кнопкой «Сжать сейчас» в разделе «Учётные записи».

@@ -242,8 +242,9 @@ fn in_the_browser_files_download_and_attachments_come_from_the_picker() {
     assert_eq!(a.session.rules.len(), rules);
     assert!(a.session.notices.last().is_some_and(|n| n.error && n.text.contains("rules file")), "{:?}", a.session.notices.last().map(|n| &n.text));
 
-    // File › Open & Export has no data files to open or write there: the backup and the rules.
-    let size = egui::vec2(1280.0, 800.0);
+    // File › Open & Export (Settings › Data, in Promail's modern layout, a page that's longer)
+    // has no data files to open or write there: the backup and the rules.
+    let size = egui::vec2(1280.0, 2000.0);
     let page = |a: &mut MailApp| -> Vec<String> {
         a.act(crate::Action::Backstage(crate::backstage::Page::Open));
         drawn_text(&ctx, a, size);

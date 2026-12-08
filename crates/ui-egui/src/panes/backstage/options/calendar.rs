@@ -10,7 +10,7 @@ const A_MONDAY: i64 = 4;
 /// The latest end of a work day offered.
 const LAST_END: u16 = 23 * 60 + 30;
 
-pub(super) fn calendar(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+pub(in crate::panes::backstage) fn calendar(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     let w = s.work_time();
     card(ui, t, tl!("Calendar"), None, |ui| {
         setting_by(s, "calendar.workTime", ui, t, true, tl!("Work days"), Some(tl!("The work week shows these days")), |ui| {
