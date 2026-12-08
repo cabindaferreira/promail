@@ -362,6 +362,10 @@ pub enum Event {
         email: String,
         photo: Option<Vec<u8>>,
         error: Option<String>,
+        /// Promail: not the person's own photo but their organisation's logo, shown until one
+        /// of their own is found.
+        #[serde(default)]
+        logo: bool,
     },
     /// What [`Job::AllowDirectory`] came to: allowed, or why not.
     DirectoryAllowed {

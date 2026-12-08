@@ -99,6 +99,8 @@ struct Shared {
     order: changes::Order,
     filing: Arc<changes::Filing>,
     sieve_port: u16,
+    /// People's photos looked for on the internet ([`photos::WebPhotos`]).
+    photos: photos::WebPhotos,
 }
 
 /// What an account signs in with, shared by its connections: the password or refresh token, and
@@ -190,6 +192,9 @@ pub struct Pool {
     order: changes::Order,
     /// The drafts being filed on the server, shared with every worker (`changes/filing.rs`).
     filing: Arc<changes::Filing>,
+    /// People's photos looked for on the internet, on threads of their own (`photos.rs`),
+    /// shared with every worker (an Exchange server with none hands over to them).
+    photos: photos::WebPhotos,
 }
 
 use changes::{DraftOrder, keep_draft};
@@ -230,10 +235,12 @@ impl Pool {
             let threads = Arc::downgrade(&filing);
             crate::data_files::scratch::wait_for(move || threads.strong_count() > 0);
         }
+        let sink = Sink { tx, wake: Arc::new(Mutex::new(None)) };
+        let photos = photos::WebPhotos::new(sink.clone(), store.root().join("photos"));
         Pool {
             store,
             creds,
-            sink: Sink { tx, wake: Arc::new(Mutex::new(None)) },
+            sink,
             rx,
             workers: HashMap::new(),
             configs: HashMap::new(),
@@ -248,6 +255,7 @@ impl Pool {
             compacts: compact::Compacts::default(),
             order: changes::Order::default(),
             filing,
+            photos,
         }
     }
 
@@ -307,6 +315,7 @@ impl Pool {
             order: self.order.clone(),
             filing: self.filing.clone(),
             sieve_port: self.sieve_port,
+            photos: self.photos.clone(),
         }
     }
 
@@ -379,6 +388,7 @@ mod data_files;
 mod edits;
 mod indexing;
 mod keys;
+mod photos;
 mod routing;
 
 /// The keychain entry of an account's calendar and contacts server's own password.
@@ -571,6 +581,8 @@ struct Worker {
     /// Outbox messages sent, or refused for good, that the Outbox couldn't be told of (its files
     /// couldn't be changed): not sent again while this runs.
     outbox_done: std::collections::HashSet<u64>,
+    /// Where a photo the server hasn't is looked for on the internet (the pool's).
+    photos: photos::WebPhotos,
 }
 
 /// Where an account keeps its folders' own windows.
@@ -582,6 +594,7 @@ impl Worker {
     /// A connection of the tests' own: nothing shared with a pool, no passwords kept.
     #[cfg(test)]
     fn new(acc: AccountConfig, auth: Arc<Mutex<Auth>>, store: Store, sink: Sink, opts: SyncOptions) -> Worker {
+        let photos = photos::WebPhotos::new(sink.clone(), store.root().join("photos"));
         let shared = Shared {
             store,
             sink,
@@ -591,6 +604,7 @@ impl Worker {
             order: changes::Order::default(),
             filing: Arc::default(),
             sieve_port: crate::sieve::PORT,
+            photos,
         };
         Worker::with(acc, auth, shared)
     }
@@ -634,7 +648,7 @@ impl Worker {
 
     /// A connection of `acc`'s, signing in with `auth`, with what it shares with the pool.
     fn with(acc: AccountConfig, auth: Arc<Mutex<Auth>>, shared: Shared) -> Worker {
-        let Shared { store, sink, opts, creds, search, order, filing, sieve_port } = shared;
+        let Shared { store, sink, opts, creds, search, order, filing, sieve_port, photos } = shared;
         let folders = store.load_folders(&acc.id).unwrap_or_default();
         let jstate = if acc.is_api() { jmap::State::load(&store, &acc.id) } else { jmap::State::default() };
         // Online only (issue #4): nothing downloaded in full ahead of reading; a message comes
@@ -700,6 +714,7 @@ impl Worker {
             quick_start: None,
             no_password: Arc::default(),
             outbox_done: std::collections::HashSet::new(),
+            photos,
         }
     }
 

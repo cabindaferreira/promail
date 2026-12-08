@@ -20,7 +20,6 @@ pub mod ai;
 pub mod autoconfig;
 mod data_files;
 pub mod dns;
-pub mod gravatar;
 mod exchange;
 #[cfg(test)]
 mod fakes;
@@ -30,6 +29,7 @@ mod protocols;
 pub mod stream;
 pub mod sync;
 pub mod updates;
+pub mod web_photos;
 pub mod worker;
 mod xml;
 

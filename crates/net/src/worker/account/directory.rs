@@ -77,39 +77,32 @@ impl Worker {
     }
 
     /// Ask the organisation's server for `email`'s photo (issue #223), and say what came of it.
-    /// Only on-premises Exchange is asked; other accounts have none to give.
+    /// Only on-premises Exchange is asked; other accounts have none to give. Promail: `web`,
+    /// when the server has none, or can't be asked now, it's looked for on the internet on the
+    /// pool's own threads (`worker/photos.rs`), which answer instead.
     pub(crate) fn fetch_photo(&mut self, email: String, web: bool) {
-        // Promail: an account that isn't Exchange has no photos of its own; Gravatar's, when
-        // asked for, without connecting to the mail server.
-        if self.acc.ews.is_none() {
-            let (photo, error) = if web { crate::gravatar::photo(&email) } else { (None, None) };
-            self.sink.emit(Event::Photo { account: self.id(), email, photo, error });
-            return;
-        }
-        // Asked as people are shown, perhaps before the account's connection is made: it said
-        // "not connected", taken for no photo for hours.
-        if let Err(e) = self.connected_for_job() {
-            log::info!("{}: photo: {e}", self.acc.id);
-            self.sink.emit(Event::Photo { account: self.id(), email, photo: None, error: Some(e) });
-            return;
-        }
-        let r = match &self.conn {
-            Some(Conn::Ews(c)) => c.user_photo(&email),
-            Some(_) => Ok(None),
-            None => Err(NetError::Closed("not connected".into())),
-        };
-        let (photo, error) = match r {
-            Ok(p) => (p, None),
-            Err(e) => {
-                log::info!("{}: photo: {e}", self.acc.id);
-                (None, Some(e.to_string()))
+        let r: std::result::Result<Option<Vec<u8>>, String> = if self.acc.ews.is_none() {
+            Ok(None)
+        } else {
+            // Asked as people are shown, perhaps before the account's connection is made.
+            match self.connected_for_job() {
+                Err(e) => Err(e),
+                Ok(()) => match &self.conn {
+                    Some(Conn::Ews(c)) => c.user_photo(&email).map_err(|e| e.to_string()),
+                    Some(_) => Ok(None),
+                    None => Err(NetError::Closed("not connected".into()).to_string()),
+                },
             }
         };
-        let (photo, error) = match photo {
-            None if web => crate::gravatar::photo(&email),
-            p => (p, error),
-        };
-        self.sink.emit(Event::Photo { account: self.id(), email, photo, error });
+        if let Err(e) = &r {
+            log::info!("{}: photo: {e}", self.acc.id);
+        }
+        match r {
+            Ok(Some(p)) => self.sink.emit(Event::Photo { account: self.id(), email, photo: Some(p), error: None, logo: false }),
+            _ if web => self.photos.ask(self.id(), email, false),
+            Ok(None) => self.sink.emit(Event::Photo { account: self.id(), email, photo: None, error: None, logo: false }),
+            Err(e) => self.sink.emit(Event::Photo { account: self.id(), email, photo: None, error: Some(e), logo: false }),
+        }
     }
 
     /// The token to search an Exchange Online directory with: from the directory's own sign-in

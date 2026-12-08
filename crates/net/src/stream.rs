@@ -115,7 +115,7 @@ fn attempt_order(addrs: Vec<SocketAddr>, prefer_v4: bool) -> Vec<SocketAddr> {
 
 /// Open a TCP connection, trying each resolved address in turn.
 pub fn tcp(host: &str, port: u16) -> Result<TcpStream> {
-    connect(host, port, false)
+    connect(host, port, false, None)
 }
 
 /// [`tcp`] to the internet only: never this computer, its network, or a link-local address,
@@ -123,7 +123,14 @@ pub fn tcp(host: &str, port: u16) -> Result<TcpStream> {
 /// picture address must not reach a router's or printer's web page, or a service on this
 /// computer. Checked on the addresses connected to, so a name that resolves to one is refused.
 pub fn tcp_public(host: &str, port: u16) -> Result<TcpStream> {
-    connect(host, port, true)
+    connect(host, port, true, None)
+}
+
+/// [`tcp_public`], connecting and each read and write waiting `wait` at most rather than
+/// [`CONNECT_TIMEOUT`] and [`IO_TIMEOUT`]: for what's only nice to have (a sender's photo),
+/// never left hanging on a slow or silent server.
+pub fn tcp_public_within(host: &str, port: u16, wait: Duration) -> Result<TcpStream> {
+    connect(host, port, true, Some(wait))
 }
 
 /// Whether an address is on the public internet: not loopback, private (RFC 1918, IPv6 unique
@@ -165,7 +172,7 @@ pub fn is_public(ip: std::net::IpAddr) -> bool {
     }
 }
 
-fn connect(host: &str, port: u16, public_only: bool) -> Result<TcpStream> {
+fn connect(host: &str, port: u16, public_only: bool, wait: Option<Duration>) -> Result<TcpStream> {
     // A name that doesn't resolve is almost always a mistyped or guessed server name.
     let addrs = (host, port).to_socket_addrs().map_err(|e| {
         NetError::Io(io::Error::new(
@@ -185,13 +192,14 @@ fn connect(host: &str, port: u16, public_only: bool) -> Result<TcpStream> {
     for a in &candidates {
         left -= 1;
         let budget = if left == 0 { CONNECT_TIMEOUT } else { SHORT_TRY };
+        let budget = wait.map_or(budget, |w| budget.min(w));
         match TcpStream::connect_timeout(a, budget) {
             Ok(s) => {
                 if v6_missed && a.is_ipv4() {
                     V4_LEADS.store(true, Ordering::Relaxed);
                 }
-                s.set_read_timeout(Some(IO_TIMEOUT))?;
-                s.set_write_timeout(Some(IO_TIMEOUT))?;
+                s.set_read_timeout(Some(wait.unwrap_or(IO_TIMEOUT)))?;
+                s.set_write_timeout(Some(wait.unwrap_or(IO_TIMEOUT)))?;
                 let _ = s.set_nodelay(true);
                 keep_alive(&s);
                 return Ok(s);
