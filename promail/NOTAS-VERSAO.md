@@ -1,3 +1,16 @@
+## Novidades da 1.8.1
+
+- **Assistente de IA refeito**: responde como um assistente a sério, com texto formatado (títulos, listas, negrito, tabelas) e sem código, JSON ou nomes de ferramentas à vista. Enquanto trabalha mostra só uma linha de estado ("A procurar nas mensagens…"); os passos ficam recolhidos em **Passos**. Cita os e-mails com ligações que os abrem. Pode fazer quase tudo no Promail: procurar e resumir correio, escrever, responder e reencaminhar, organizar, calendário, contactos, tarefas, notas, regras, assinaturas e definições. Pede sempre autorização antes de enviar, eliminar, convidar ou mudar uma definição.
+- **Barra Início reorganizada**: os botões ocupam a largura toda, pela ordem em que se trata uma mensagem: **Responder, Responder a todos, Reencaminhar** · **Arquivar, Mover, Eliminar** · **Lido, Sinalizar, ⋯** · e à direita **Filtro** e o **painel do contacto**. Com espaço, os botões ganham também o nome. O "Novo e-mail" fica só na barra de cima.
+- **Assinaturas**:
+  - uma assinatura nova passa logo a ser usada nos e-mails novos e nas respostas (antes ficava guardada mas não aparecia);
+  - **Esc** guarda a assinatura em vez de a perder;
+  - imagens até 25 MB são reduzidas automaticamente e entram com tamanho de assinatura;
+  - ao clicar numa imagem aparece uma barra para a pôr **Pequena, Média, Grande, no Tamanho original** ou **Remover**;
+  - quando a empresa impõe a sua assinatura, o editor explica-o.
+- **Janelas estreitas**: o botão Opções já não fica por baixo de "Abrir em janela" e a pesquisa já não tapa outros botões.
+- **Acerca do Promail**: diz com que serviços o Promail comunica (servidores de correio, atualizações, fornecedor de IA, fotografias dos remetentes, chat).
+
 ## Novidades da 1.8.0
 
 - **Chat**: novo módulo **Chat** na barra lateral (Ctrl+6), para conversar com colegas e com qualquer pessoa que tenha e-mail, dentro e fora da empresa. Usa as contas que já tem: não há contas novas nem palavras-passe para pôr. Conversas individuais e de grupo, ficheiros, vistos de entregue e lido, pedidos de contacto (Aceitar/Bloquear) e ligações de convite. As mensagens trocadas com quem usa o Promail ou a app **Delta Chat** (Android, iPhone, PC) são cifradas de ponta a ponta, e as mensagens de chat deixam de aparecer misturadas com o correio. Liga-se e desliga-se em Definições › Geral.
