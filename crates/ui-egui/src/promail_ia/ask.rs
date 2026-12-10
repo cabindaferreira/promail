@@ -99,7 +99,7 @@ impl AskState {
     fn answer_with(&mut self, s: &mut Session) {
         let system = "És o assistente de correio do Promail. Respondes a perguntas sobre o correio do utilizador usando APENAS as mensagens fornecidas. \
              Cita as mensagens que usares pelo número entre parênteses retos, por exemplo [2]. Se as mensagens não chegarem para responder, diz isso \
-             e sugere o que procurar. Responde em português de Portugal, de forma clara e concisa, sem markdown.";
+             e sugere o que procurar. Nunca inventes. Responde em português de Portugal, de forma clara e concisa: primeiro a resposta, depois os detalhes; podes usar **negrito** e listas curtas, sem blocos de código.";
         let mut context = String::new();
         if self.found.is_empty() {
             context.push_str("(Nenhuma mensagem encontrada.)\n");
@@ -225,10 +225,12 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, a: &mut AskState, acts: &mut V
     egui::ScrollArea::vertical().auto_shrink([false, true]).id_salt("promail-ai-ask-said").show(ui, |ui| {
         match &a.said {
             Some(Ok(text)) => {
-                ui.add(egui::Label::new(RichText::new(text.as_str()).color(t.text)).wrap().selectable(true));
+                // Drawn formatted, whatever marks the model used.
+                let doc = super::markdown::parse(text);
+                super::markdown::show(ui, t, &doc, &|_| String::new());
                 ui.horizontal(|ui| {
                     if ui.small_button("Copiar resposta").clicked() {
-                        ui.ctx().copy_text(text.clone());
+                        ui.ctx().copy_text(super::markdown::plain(&doc));
                     }
                 });
             }
@@ -237,9 +239,10 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, a: &mut AskState, acts: &mut V
         }
         if !a.found.is_empty() && !matches!(a.stage, Stage::Searching(_)) {
             ui.add_space(8.0);
-            ui.label(RichText::new(format!("Mensagens consultadas ({})", a.found.len())).strong().color(t.dim));
+            // The searches the model asked for: under the pointer, not in the answer's way.
+            let r = ui.label(RichText::new(format!("Mensagens consultadas ({})", a.found.len())).strong().color(t.dim));
             if !a.searches.is_empty() {
-                note(ui, t, &format!("Pesquisas: {}", a.searches.join(" · ")));
+                r.on_hover_text(format!("Pesquisas: {}", a.searches.join(" · ")));
             }
             for (i, f) in a.found.iter().enumerate() {
                 let line =

@@ -220,6 +220,34 @@ fn gemini_schema(v: &Value, depth: usize) -> Value {
                 };
                 out.insert(k.clone(), x);
             }
+            // `anyOf` with null (Gemini has no null type): the other, nullable.
+            if let Some(any) = out.get("anyOf").and_then(Value::as_array).cloned() {
+                let kept: Vec<Value> = any.into_iter().filter(|s| s.get("type").and_then(Value::as_str) != Some("null")).collect();
+                let had_null = kept.len() < out.get("anyOf").and_then(Value::as_array).map_or(0, Vec::len);
+                out.remove("anyOf");
+                match kept.as_slice() {
+                    [] => {
+                        out.insert("type".into(), json!("string"));
+                    }
+                    [one] => {
+                        if let Some(o) = one.as_object() {
+                            for (k, x) in o {
+                                out.entry(k.clone()).or_insert_with(|| x.clone());
+                            }
+                        }
+                    }
+                    _ => {
+                        out.insert("anyOf".into(), Value::Array(kept));
+                    }
+                }
+                if had_null {
+                    out.insert("nullable".into(), json!(true));
+                }
+            }
+            // A list says what it holds.
+            if out.get("type").and_then(Value::as_str) == Some("array") && !out.contains_key("items") {
+                out.insert("items".into(), json!({"type": "string"}));
+            }
             Value::Object(out)
         }
         _ => json!({"type": "string"}),
@@ -653,6 +681,22 @@ mod tests {
         assert_eq!(got.calls[0].signature, "s2");
         assert_ne!(got.calls[0].id, got.calls[1].id);
         assert!(reply(AiProvider::Gemini, &ok(json!({"candidates": [{"finishReason": "MALFORMED_FUNCTION_CALL"}]}))).is_err());
+    }
+
+    /// The MCP server's schemas the assistant reuses: a value that may be null, a list that
+    /// doesn't say what it holds; Gemini is given what it takes.
+    #[test]
+    fn gemini_schemas_have_no_null_type_and_lists_say_what_they_hold() {
+        let schema = json!({"type": "object", "properties": {
+            "new": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "x"},
+            "phones": {"type": "array", "description": "y"},
+            "reminder": {"anyOf": [{"type": "integer"}, {"type": "string"}]}
+        }, "additionalProperties": false});
+        let g = gemini_schema(&schema, 0);
+        assert_eq!(g["properties"]["new"], json!({"type": "string", "nullable": true, "description": "x"}));
+        assert_eq!(g["properties"]["phones"]["items"], json!({"type": "string"}));
+        assert_eq!(g["properties"]["reminder"]["anyOf"].as_array().map(Vec::len), Some(2));
+        assert!(g.get("additionalProperties").is_none());
     }
 
     /// Found in use: Google retired gemini-2.5-flash for new keys and named its successor in

@@ -63,7 +63,7 @@ pub use session::{
 };
 pub use session::Chats;
 pub use session::{
-    ASSISTANT_COMMANDS, ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, AiFound, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,
+    ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, AiFound, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,
     assistant_denied, merge_fields, merge_people,
 };
 

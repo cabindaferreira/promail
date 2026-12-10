@@ -35,11 +35,13 @@ mod promail_account_photo;
 pub use promail_account_photo::ACCOUNT_PHOTO_SIDE;
 mod promail_ai;
 mod promail_assistant;
+#[cfg(test)]
+pub(crate) use promail_assistant::tidy as promail_assistant_tidy;
 mod promail_chat;
 pub use promail_chat::Chats;
 pub use promail_ai::{AiFound, merge_fields, merge_people};
 pub use promail_assistant::{
-    ASSISTANT_COMMANDS, ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,
+    ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,
     assistant_denied,
 };
 mod searching;

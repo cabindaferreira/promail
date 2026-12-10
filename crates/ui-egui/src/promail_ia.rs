@@ -29,6 +29,7 @@ use crate::theme::Tokens;
 mod ask;
 mod assistant;
 mod compose;
+mod markdown;
 mod merge;
 
 pub(crate) use compose::{ComposeAi, compose_button, compose_strip};

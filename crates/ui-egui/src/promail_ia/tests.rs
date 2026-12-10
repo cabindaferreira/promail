@@ -163,12 +163,120 @@ fn a_question_is_answered_from_what_the_searches_find() {
 
 #[test]
 fn the_models_message_references_are_numbered() {
+    use super::markdown::{Block, Span, parse};
     let k = "sample:7:12:INBOX";
     let key = mailcraft_engine::model::MessageKey::from_id(k).expect("a key");
-    let (shown, keys) = super::assistant::refs(&format!("Ver [[{k}]] e [[ {k} ]], não [[isto]]."));
-    assert_eq!(shown, "Ver [1] e [1], não [[isto]].");
-    assert_eq!(keys, vec![key]);
-    assert_eq!(super::assistant::refs("sem [[ fim").0, "sem [[ fim");
+    let doc = parse(&format!("Ver [[{k}]] e [[ {k} ]], não [[isto]]."));
+    assert_eq!(doc.messages, vec![key]);
+    let Block::Paragraph(spans) = &doc.blocks[0] else { panic!("{doc:?}") };
+    assert_eq!(spans.iter().filter(|s| **s == Span::Message(1)).count(), 2, "{spans:?}");
+    assert_eq!(super::markdown::plain(&doc), "Ver [1] e [1], não [[isto]].");
+    assert_eq!(super::markdown::plain(&parse("sem [[ fim")), "sem [[ fim");
+}
+
+#[test]
+fn an_answer_in_markdown_is_drawn_formatted() {
+    use super::markdown::{Block, Span, parse, plain};
+    let text = "### Faturas de novembro\n\nRecebeu **3 faturas**, uma *em atraso*:\n\n- **EDP** — 120 €\n- Água — ver [site](https://example.com/a)\n  1. detalhe\n\n| Fornecedor | Valor |\n|---|---:|\n| EDP | 120 € |\n\n```\nnome,valor\nEDP,120\n```";
+    let doc = parse(text);
+    assert!(matches!(&doc.blocks[0], Block::Heading(3, s) if s == &vec![Span::Text { text: "Faturas de novembro".into(), bold: false, italic: false, code: false }]), "{:?}", doc.blocks[0]);
+    let Block::Paragraph(p) = &doc.blocks[1] else { panic!("{:?}", doc.blocks[1]) };
+    assert!(p.contains(&Span::Text { text: "3 faturas".into(), bold: true, italic: false, code: false }), "{p:?}");
+    assert!(p.contains(&Span::Text { text: "em atraso".into(), bold: false, italic: true, code: false }), "{p:?}");
+    assert!(matches!(&doc.blocks[2], Block::Item { depth: 0, marker, .. } if marker == "•"));
+    assert!(matches!(&doc.blocks[3], Block::Item { spans, .. } if spans.contains(&Span::Link { text: "site".into(), url: "https://example.com/a".into() })));
+    assert!(matches!(&doc.blocks[4], Block::Item { depth: 1, marker, .. } if marker == "1."));
+    assert!(matches!(&doc.blocks[5], Block::Table(rows) if rows.len() == 2 && rows[0].len() == 2));
+    assert!(matches!(&doc.blocks[6], Block::Code(c) if c == "nome,valor\nEDP,120"));
+    let copied = plain(&doc);
+    assert!(!copied.contains("**") && !copied.contains("###") && !copied.contains("|---"), "{copied}");
+    // An address's underscores and a lone star stay as written.
+    let doc = parse("Escreva a ana_lima@x.ao * ou 2 * 3");
+    assert_eq!(plain(&doc), "Escreva a ana_lima@x.ao * ou 2 * 3");
+
+    // In the window: the words without their marks.
+    let (mut a, _dir) = app("promail-ai-markdown");
+    let ctx = egui::Context::default();
+    a.session.prefs.ai_key = true;
+    frame(&ctx, &mut a, vec![]);
+    open(&ctx, Window::Assistant);
+    {
+        let b = bus(&ctx);
+        let mut b = lock(&b);
+        b.assistant.chat.say(&mut a.session, "Que faturas recebi?");
+    }
+    let id = lock(&bus(&ctx)).assistant.chat.waiting.expect("asked");
+    a.session.apply(Event::AiReply { id, reply: Ok(mailcraft_engine::model::ai::AiReply { text: text.into(), calls: Vec::new() }) });
+    frame(&ctx, &mut a, vec![]);
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "Faturas de novembro"), "{texts:?}");
+    assert!(texts.iter().any(|t| t == "3 faturas"), "{texts:?}");
+    assert!(crate::tests::has(&texts, "Fornecedor"), "{texts:?}");
+    assert!(!texts.iter().any(|t| t.contains("**") || t.contains("###") || t.contains("|---")), "{texts:?}");
+}
+
+/// A whole request with a scripted model: it searches, then reads, then answers. The user sees
+/// their words, a line of what it's doing while it works, one folded "Passos" line and the
+/// answer: never the tools' names, their JSON or what the model said between calls.
+#[test]
+fn a_two_step_request_shows_only_the_answer() {
+    use mailcraft_engine::model::ai::{AiCall, AiReply};
+    let (mut a, _dir) = app("promail-ai-two-steps");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    a.session.prefs.ai_key = true;
+    frame(&ctx, &mut a, vec![]);
+    open(&ctx, Window::Assistant);
+    frame(&ctx, &mut a, vec![]);
+    lock(&bus(&ctx)).assistant.input = "O que diz a Ana sobre a mistura de som?".into();
+    a.session.take_jobs();
+    crate::tests::click_named(&ctx, &mut a, "Enviar");
+    let waiting = |ctx: &egui::Context| lock(&bus(ctx)).assistant.chat.waiting;
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "A pensar…"), "{texts:?}");
+
+    // 1. A search, with words between the calls.
+    let id = waiting(&ctx).expect("asked");
+    let search = AiCall { id: "c1".into(), name: "search_mail".into(), args: json!({"query": "from:ana mix"}), signature: String::new() };
+    a.session.apply(Event::AiReply { id, reply: Ok(AiReply { text: "Vou chamar search_mail {\"query\": \"from:ana\"}".into(), calls: vec![search] }) });
+    frame(&ctx, &mut a, vec![]);
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "A procurar nas mensagens…"), "{texts:?}");
+    let key = {
+        let b = bus(&ctx);
+        let b = lock(&b);
+        b.assistant.chat.subjects.iter().find(|(_, s)| s.as_str() == "Sound mix, version 3").map(|(k, _)| k.clone()).expect("found")
+    };
+
+    // 2. It reads it.
+    let id = waiting(&ctx).expect("asked again with what the search found");
+    let read = AiCall { id: "c2".into(), name: "read_message".into(), args: json!({"key": key}), signature: String::new() };
+    a.session.apply(Event::AiReply { id, reply: Ok(AiReply { text: String::new(), calls: vec![read] }) });
+    frame(&ctx, &mut a, vec![]);
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "A ler as mensagens…"), "{texts:?}");
+
+    // 3. Its answer.
+    let id = waiting(&ctx).expect("asked again with the message");
+    a.session.apply(Event::AiReply {
+        id,
+        reply: Ok(AiReply { text: format!("A Ana diz que a **versão 3** está pronta [[{key}]]."), calls: Vec::new() }),
+    });
+    frame(&ctx, &mut a, vec![]);
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "A Ana diz que a "), "{texts:?}");
+    assert!(texts.iter().any(|t| t == "versão 3"), "{texts:?}");
+    assert!(texts.iter().any(|t| t.starts_with("↗ [1] ") && t.contains("Sound mix")), "{texts:?}");
+    assert!(crate::tests::has(&texts, "Passos (2)"), "{texts:?}");
+    assert!(!crate::tests::has(&texts, "A procurar nas mensagens…"), "the status line went: {texts:?}");
+    for leak in ["search_mail", "read_message", "{\"", "\"key\"", "Vou chamar", "Pesquisei", "**", "[[", "sample:"] {
+        assert!(!texts.iter().any(|t| t.contains(leak)), "{leak} shown: {texts:?}");
+    }
+    // The steps open on a click.
+    crate::tests::click_named(&ctx, &mut a, "Passos (2)");
+    frame(&ctx, &mut a, vec![]);
+    let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
+    assert!(crate::tests::has(&texts, "Pesquisei «from:ana mix»"), "{texts:?}");
 }
 
 #[test]
@@ -211,6 +319,7 @@ fn the_assistant_opens_with_ctrl_shift_i_and_asks_before_deleting_for_good() {
     frame(&ctx, &mut a, vec![]);
     let texts = crate::tests::drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
     assert!(crate::tests::has(&texts, "Recusado."), "{texts:?}");
-    assert!(crate::tests::has(&texts, "Não apaguei [1]."), "{texts:?}");
+    assert!(crate::tests::has(&texts, "Não apaguei "), "{texts:?}");
+    assert!(texts.iter().any(|t| t == "[1]"), "{texts:?}");
     assert!(texts.iter().any(|t| t.starts_with("↗ [1] ")), "{texts:?}");
 }
