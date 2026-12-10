@@ -39,7 +39,7 @@ fn the_modules_are_at_the_bottom_and_home_is_short() {
     assert!(mail.bottom() > SIZE.y - 80.0, "at the bottom: {mail:?}");
     let inbox = nodes.iter().filter(|n| n.name().is_some_and(|x| x.starts_with("Inbox"))).filter_map(|n| n.rect).next().unwrap();
     assert!(inbox.bottom() <= mail.top() && mail.left() < 60.0, "under the folders, at the window's start: {inbox:?} {mail:?}");
-    for shown in ["New mail", "Reply", "Reply all", "Forward", "Delete", "Archive", "Move to", "More actions", "Filter"] {
+    for shown in ["Novo e-mail (Ctrl+N)", "Reply", "Reply all", "Forward", "Delete", "Archive", "Move to", "More actions", "Filter"] {
         assert!(find(&nodes, shown).is_some(), "{shown} on the toolbar");
     }
     assert!(find(&nodes, "Menu").is_some(), "☰ in sight");
@@ -51,6 +51,26 @@ fn the_modules_are_at_the_bottom_and_home_is_short() {
     a.run("view.classicLayout", json!({"on": true}));
     let nodes = names(&ctx, &mut a);
     assert!(find(&nodes, "Quick steps").is_some(), "the full ribbon");
+}
+
+/// Home's groups spread over the whole width: Reply at the start, the contact pane's button at
+/// the far end, the buttons with names when there's room, and no "New mail" (the bar has it).
+#[test]
+fn home_fills_the_width_in_the_order_mail_is_dealt_with() {
+    let mut a = modern("promail-home-spread");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let nodes = names(&ctx, &mut a);
+    let rect = |n: &str| find(&nodes, n).and_then(|x| x.rect).unwrap_or_else(|| panic!("{n} on the toolbar"));
+    let (reply, forward, archive, delete, more, filter) =
+        (rect("Reply"), rect("Forward"), rect("Archive"), rect("Delete"), rect("More actions"), rect("Filter"));
+    let person = find(&nodes, "Mostrar o painel do contacto").or_else(|| find(&nodes, "Fechar o painel do contacto")).and_then(|x| x.rect).unwrap();
+    assert!(reply.right() < forward.left() && forward.right() < archive.left() && archive.right() < delete.left(), "answer, then put away");
+    assert!(delete.right() < more.left() && more.right() < filter.left() && filter.right() < person.left(), "mark, then how it's shown");
+    assert!(person.right() > SIZE.x - 40.0, "to the far end: {person:?}");
+    assert!(archive.left() - forward.right() > 100.0, "the groups spread: {forward:?} {archive:?}");
+    assert!(find(&nodes, "Flag").is_some_and(|n| n.rect.is_some_and(|r| r.width() > 40.0)), "named when there's room");
+    assert!(find(&nodes, "New mail").is_none(), "New mail is the bar's");
 }
 
 /// An open message has its person beside it: their name, address and job from the address
