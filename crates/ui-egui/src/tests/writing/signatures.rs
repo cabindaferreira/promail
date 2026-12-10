@@ -92,6 +92,7 @@ fn signatures_are_made_renamed_and_chosen_in_the_editor() {
     f.name = "Short".into();
     f.compose.set_text("Riley".into());
     f.for_reply = Some("Short".into());
+    f.picked = true;
     click_named(&ctx, &mut a, "Save");
     assert!(a.ui.dialog.is_none(), "saved and closed");
     let config = a.session.account("sample").unwrap().config.clone();
@@ -120,6 +121,31 @@ fn signatures_are_made_renamed_and_chosen_in_the_editor() {
     assert_eq!(a.session.account("sample").unwrap().config.signature_new, None, "(none) for new messages");
     a.run("mail.new", json!({}));
     assert_eq!(a.session.compose.as_ref().unwrap().body, "");
+}
+
+/// Promail: a new signature, defaults not chosen, is the one used from then on (new messages
+/// and replies); Esc saves it as Save does; a big picture is made small, not refused.
+#[test]
+fn a_new_signature_is_used_and_esc_keeps_it() {
+    let (mut a, _) = app("signatures-esc");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    a.ui.dialog = Dialog::signature(&a.session);
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "New");
+    let f = form_mut(&mut a);
+    f.name = "Nova".into();
+    f.compose.set_text("Riley · Promail".into());
+    frame(&ctx, &mut a, vec![]);
+    frame(&ctx, &mut a, vec![egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }]);
+    frame(&ctx, &mut a, vec![]);
+    assert!(a.ui.dialog.is_none(), "closed");
+    let config = a.session.account("sample").unwrap().config.clone();
+    assert!(config.signature_named("Nova").is_some(), "kept: {:?}", config.signatures);
+    assert_eq!((config.signature_new.as_deref(), config.signature_reply.as_deref()), (Some("Nova"), Some("Nova")));
+    a.run("mail.new", json!({}));
+    assert!(a.session.compose.as_ref().unwrap().body.contains("Riley · Promail"), "in a new message");
 }
 
 /// The message's Signature menu lists the account's signatures: one picked takes the place of

@@ -116,6 +116,9 @@ impl MailApp {
 
     /// A picture into the signature being edited, at its cursor: pasted, or chosen from files.
     pub(crate) fn signature_picture(&mut self, paste: bool) {
+        /// Promail: the widest or tallest a signature's picture is kept, in pixels (twice what it
+        /// shows at, for sharp screens).
+        const SIGNATURE_PICTURE_SIDE: u32 = 640;
         use mailcraft_engine::mime::{InlinePicture, SIGNATURE_PICTURE_MAX, SIGNATURE_PICTURE_TYPES, SIGNATURE_PICTURES, mime_from_name};
         if !matches!(self.ui.dialog, Some(Dialog::Signature(_))) {
             return;
@@ -124,29 +127,44 @@ impl MailApp {
             self.services.clipboard_picture().map(|png| ("pasted.png".to_string(), png)).into_iter().collect()
         } else {
             let read = |p: &std::path::PathBuf| {
-                let v = read_capped(p, SIGNATURE_PICTURE_MAX as u64 + 1).ok()?;
+                // Promail: up to 25 MB read, made small below (a phone's photo, a big logo).
+            let v = read_capped(p, (25 << 20) + 1).ok()?;
                 Some((p.file_name()?.to_string_lossy().to_string(), v))
             };
             self.services.pick_pictures().iter().filter_map(read).collect()
         };
         let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
         for (name, data) in pictures {
-            let mime = mime_from_name(&name);
-            let size = rich_edit::own_size(&data);
+            let mut mime = mime_from_name(&name);
+            let mut size = rich_edit::own_size(&data);
+            // Promail: too big or too wide for a signature, made small rather than refused.
+            let mut data = data;
+            let mut name = name;
+            if (data.len() > SIGNATURE_PICTURE_MAX || size.is_some_and(|(w, h)| w > SIGNATURE_PICTURE_SIDE || h > SIGNATURE_PICTURE_SIDE))
+                && data.len() <= 25 << 20
+                && let Some((png, _, _)) = crate::dialogs::fitted_logo(&data, (SIGNATURE_PICTURE_SIDE / 2, SIGNATURE_PICTURE_SIDE / 2))
+            {
+                data = png;
+                mime = "image/png";
+                size = rich_edit::own_size(&data);
+                name = format!("{}.png", name.rsplit_once('.').map_or(name.as_str(), |(b, _)| b));
+            }
             if data.len() > SIGNATURE_PICTURE_MAX
                 || f.compose.inline.len() >= SIGNATURE_PICTURES
                 || size.is_none()
                 || !SIGNATURE_PICTURE_TYPES.contains(&mime)
             {
                 self.session
-                    .notice(tf!("{name} can't go in a signature: pictures of up to 1 MB, 10 at most (PNG, JPEG, GIF, WebP)", name = name), true);
+                    .notice(format!("{name} não pode entrar na assinatura: use PNG, JPEG, GIF ou WebP (até 25 MB), no máximo 10 imagens"), true);
                 continue;
             }
             let cid = (1..).map(mailcraft_engine::mime::signature_cid).find(|c| !f.compose.inline.iter().any(|p| &p.cid == c)).unwrap_or_default();
             f.compose.inline.push(InlinePicture { cid: cid.clone(), name, mime: mime.to_string(), data });
             let n = f.compose.body.chars().count();
             let at = f.editor.0.sel.start.min(n);
-            let width = rich_edit::fitted_width(size).and_then(|w| u16::try_from(w).ok());
+            // Promail: a signature's picture goes in at a signature's size (a logo, a photo):
+            // up to 160 points wide, changed after from the bar under the editor.
+            let width = size.filter(|(w, _)| *w > 160).map(|_| 160u16);
             mailcraft_engine::cmd::insert_picture_at(&mut f.compose, at, &cid, width);
             f.editor.0.sel = at + 1..at + 1;
             f.editor.0.refocus = Some(at + 1..at + 1);

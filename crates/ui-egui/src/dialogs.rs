@@ -33,6 +33,7 @@ pub(crate) use frame::{field_error, label_over, title};
 #[cfg(test)]
 pub(crate) use writing::has_web_pictures;
 mod writing;
+pub(crate) use writing::signature_templates::fitted_logo;
 
 pub use accounts::*;
 use accounts::{addresses, dav, trust};

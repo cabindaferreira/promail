@@ -104,6 +104,11 @@ impl MailApp {
         // Esc with a list open (a drop-down's) closes the list alone, as egui does: not the
         // dialog or page it's on as well, with what was typed there (issue #175).
         let escape = ctx.input(|i| i.key_pressed(Key::Escape)) && !egui::Popup::is_any_open(ctx);
+        // Promail: Esc in the signature editor saves it, as Save does (it was lost).
+        if escape && let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() {
+            f.closing = true;
+            return true;
+        }
         if let Some(d) = &self.ui.dialog {
             // Not the part of a compaction that has a data file to itself: it can't be put away.
             let stays = matches!(d, Dialog::Compacting { account, .. } if self.session.compaction.exclusive(account));

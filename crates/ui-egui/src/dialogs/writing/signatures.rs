@@ -51,6 +51,10 @@ pub struct SignatureForm {
     pub gallery: bool,
     /// Promail: the colour they're drawn in, of [`signature_templates::ACCENTS`].
     pub accent: usize,
+    /// Promail: Esc pressed: saved and closed, as Save does (it was closed and lost).
+    pub closing: bool,
+    /// Promail: the organisation's signature, locked as the one for new messages and replies.
+    pub org_locked: Option<String>,
 }
 
 /// The part of an address after its `@`, lower case.
@@ -112,6 +116,8 @@ impl SignatureForm {
             to_domain: false,
             gallery: false,
             accent: 0,
+            closing: false,
+            org_locked: s.organisation.signature_for(&config.email).filter(|r| r.locked).map(|r| r.name.clone()),
         };
         f.load(s, first.as_deref());
         f
@@ -218,8 +224,9 @@ impl SignatureForm {
         }
         self.names.retain(|n| !n.eq_ignore_ascii_case(&old) && !n.eq_ignore_ascii_case(&name));
         if !empty {
-            if self.names.is_empty() && was.is_none() && !self.picked {
-                // The account's first: for new messages and replies alike, as the engine has it.
+            if was.is_none() && !self.picked && self.org_locked.is_none() {
+                // Promail: a new one is the one used from now on, for new messages and replies
+                // alike (made and then not used, it looked lost), unless others were chosen here.
                 self.for_new = Some(name.clone());
                 self.for_reply = Some(name.clone());
             }
@@ -512,10 +519,27 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         f.for_new.clone_from(&first);
         f.for_reply = first;
     }
-    ui.horizontal(|ui| {
-        f.picked |= default_picker(ui, t, "signature-new", "New messages", &names, &mut f.for_new);
-        ui.add_space(12.0);
-        f.picked |= default_picker(ui, t, "signature-reply", "Replies and forwards", &names, &mut f.for_reply);
+    // Promail: a new one, not chosen otherwise, is shown as the one used from now on.
+    if !f.picked && f.editing.is_none() && !f.is_empty() && f.org_locked.is_none() {
+        let name = f.name.trim().to_string();
+        f.for_new = Some(name.clone());
+        f.for_reply = Some(name);
+    }
+    if let Some(org) = &f.org_locked {
+        ui.label(
+            RichText::new(format!(
+                "A empresa definiu a assinatura «{org}» para as mensagens novas e as respostas. As suas assinaturas ficam guardadas e podem ser inseridas numa mensagem pelo botão Assinatura."
+            ))
+            .color(t.dim)
+            .small(),
+        );
+    }
+    ui.add_enabled_ui(f.org_locked.is_none(), |ui| {
+        ui.horizontal(|ui| {
+            f.picked |= default_picker(ui, t, "signature-new", "New messages", &names, &mut f.for_new);
+            ui.add_space(12.0);
+            f.picked |= default_picker(ui, t, "signature-reply", "Replies and forwards", &names, &mut f.for_reply);
+        });
     });
     // Promail: the same signature for the domain's other accounts.
     let (domain, others) = domain_accounts(s, &f.account);
@@ -530,7 +554,13 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         ui.label(RichText::new(p.as_str()).color(t.danger).small());
     }
     let (ok, cancel) = buttons(ui, t, if f.insert { "Save and insert" } else { "Save" }, problem.is_none());
-    if ok {
+    // Promail: Esc saves and closes as Save does; with nothing in it, or a name to put right, it
+    // only closes (nothing to keep) or stays (the problem shown).
+    let closing = std::mem::take(&mut f.closing);
+    if closing && problem.is_some() && !f.is_empty() {
+        return true;
+    }
+    if ok || closing {
         let empty = f.is_empty();
         f.save(acts);
         // A default naming one that isn't kept (emptied) is none.
@@ -539,6 +569,7 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         if f.to_domain && !empty {
             copy_to_domain(f, &others, acts);
         }
+
         if f.insert && !empty {
             acts.push(Action::InsertSignature(Some(f.name.trim().to_string())));
         }
@@ -607,6 +638,41 @@ fn signature_text(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens, acts: &mut Vec
             crate::rich_edit::body(ui, t, &mut editor.0, compose, None, acts);
             crate::rich_edit::link_dialog(ui, t, &mut editor.0, compose);
         });
+    });
+    picture_bar(ui, f, t);
+}
+
+/// Promail: the picture clicked in the signature, sized by name or taken out (dragging its
+/// corner and right-clicking it were the only ways, and nobody found them).
+fn picture_bar(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens) {
+    use mailcraft_engine::mime::rich::{Style, Styles, splice};
+    let sel = f.editor.0.sel.clone();
+    let style = (sel.end == sel.start + 1).then(|| f.compose.styles.style(sel.start));
+    let Some((cid, width)) = style.and_then(|st| st.picture.clone().map(|c| (c, st.picture_width))) else {
+        if !f.compose.inline.is_empty() {
+            ui.label(RichText::new("Clique numa imagem para mudar o tamanho ou a remover.").color(t.dim).small());
+        }
+        return;
+    };
+    ui.horizontal(|ui| {
+        ui.label(RichText::new("Imagem:").color(t.dim));
+        for (label, w) in [("Pequena", Some(90u16)), ("Média", Some(160)), ("Grande", Some(260)), ("Tamanho original", None)] {
+            if ui.selectable_label(width == w, label).clicked() {
+                let mut styles = std::mem::take(&mut f.compose.styles);
+                styles.restyle(&f.compose.body, sel.clone(), |s| Style { picture_width: w, ..s.clone() });
+                f.compose.styles = styles;
+            }
+        }
+        ui.add_space(8.0);
+        if ui.button("Remover imagem").clicked() {
+            splice(&mut f.compose.body, &mut f.compose.styles, sel.clone(), "", &Styles::default());
+            f.editor.0.sel = sel.start..sel.start;
+            let body = f.compose.body.clone();
+            let still = |c: &str| body.chars().enumerate().any(|(i, ch)| ch == mailcraft_engine::mime::rich::PICTURE && f.compose.styles.style(i).picture.as_deref() == Some(c));
+            if !still(&cid) {
+                f.compose.inline.retain(|p| p.cid != cid);
+            }
+        }
     });
 }
 
