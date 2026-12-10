@@ -1,14 +1,17 @@
 //! Assistente Promail: a chat with the model in which it acts on the user's mail (the engine's
-//! [`Assistant`] runs the loop and decides what it may do). Each tool it used shows as a short
-//! line (`🔎 Pesquisei…`, `📁 Movi…`), with the messages it was about to open and Anular where
-//! the app can put it back; what leaves the computer or can't be undone shows as a card to
-//! approve or refuse. The conversation stays while the window does.
+//! [`Assistant`] runs the loop and decides what it may do). The user reads a conversation: what
+//! they said, the assistant's answers drawn as formatted text ([`super::markdown`]) with the
+//! messages it names as links, a line saying what it's doing while it works, and a card to
+//! approve or refuse what sends, deletes or changes a setting. The tools it used are folded into
+//! one "Passos" line (each with the messages it was about and Anular where the app can put it
+//! back), closed unless opened. The conversation stays while the window does.
 
 use egui::{RichText, Ui};
 use mailcraft_engine::model::MessageKey;
 use mailcraft_engine::{Approval, Assistant, ChatEntry, Session};
 use serde_json::json;
 
+use super::markdown;
 use super::{error, note, working};
 use crate::Action;
 use crate::theme::Tokens;
@@ -36,31 +39,6 @@ enum Do {
     Stop,
     Clear,
     Open(MessageKey),
-}
-
-/// The chat's words with each `[[key]]` made `[n]`, and the messages so named, in order.
-pub(crate) fn refs(text: &str) -> (String, Vec<MessageKey>) {
-    let mut out = String::with_capacity(text.len());
-    let mut keys: Vec<MessageKey> = Vec::new();
-    let mut rest = text;
-    while let Some(i) = rest.find("[[") {
-        let Some(j) = rest[i + 2..].find("]]") else { break };
-        let inner = rest[i + 2..i + 2 + j].trim();
-        out.push_str(&rest[..i]);
-        match MessageKey::from_id(inner) {
-            Some(k) => {
-                let n = keys.iter().position(|x| *x == k).unwrap_or_else(|| {
-                    keys.push(k);
-                    keys.len() - 1
-                });
-                out.push_str(&format!("[{}]", n + 1));
-            }
-            None => out.push_str(&rest[i..i + 2 + j + 2]),
-        }
-        rest = &rest[i + 2 + j + 2..];
-    }
-    out.push_str(rest);
-    (out, keys)
 }
 
 pub(super) fn window(s: &mut Session, t: &Tokens, ctx: &egui::Context, a: &mut AssistState, acts: &mut Vec<Action>) {
@@ -126,14 +104,24 @@ fn body(s: &Session, t: &Tokens, ui: &mut Ui, a: &mut AssistState, todo: &mut Ve
                     t,
                     "Peça o que quiser ao seu correio, por exemplo: «Arquiva as newsletters desta semana», «Responde ao Rui a confirmar a reunião», «Que faturas recebi em novembro? Dá-me uma tabela», «Adiciona o remetente desta mensagem aos contactos», «Marca uma reunião com a Ana na quinta às 10h».",
                 );
-                note(ui, t, "O assistente prepara as mensagens para as rever e enviar; envios, convites e o que não se pode anular pedem a sua aprovação. As opções do programa ficam sempre consigo.");
+                note(ui, t, "O assistente pode fazer tudo no Promail: pesquisar, ler, resumir, organizar, escrever, marcar na agenda, mudar definições. Envios, eliminações, convites e mudanças de definições pedem sempre a sua aprovação.");
             }
-            for (i, e) in a.chat.entries.iter().enumerate() {
-                entry(s, t, ui, a, i, e, todo);
+            let entries = &a.chat.entries;
+            let mut i = 0;
+            while i < entries.len() {
+                // The steps in a row: one folded line.
+                if matches!(entries[i], ChatEntry::Step { .. }) {
+                    let end = entries[i..].iter().position(|e| !matches!(e, ChatEntry::Step { .. })).map_or(entries.len(), |n| i + n);
+                    steps(s, t, ui, a, i..end, todo);
+                    i = end;
+                } else {
+                    entry(t, ui, a, &entries[i], todo);
+                    i += 1;
+                }
                 ui.add_space(6.0);
             }
-            if a.chat.waiting.is_some() {
-                working(ui, t, "A pensar…");
+            if let Some(what) = a.chat.status() {
+                working(ui, t, what);
             }
             if let Some(e) = &a.said {
                 error(ui, t, e);
@@ -143,7 +131,7 @@ fn body(s: &Session, t: &Tokens, ui: &mut Ui, a: &mut AssistState, todo: &mut Ve
     input(t, ui, a, todo);
 }
 
-fn entry(s: &Session, t: &Tokens, ui: &mut Ui, a: &AssistState, i: usize, e: &ChatEntry, todo: &mut Vec<Do>) {
+fn entry(t: &Tokens, ui: &mut Ui, a: &AssistState, e: &ChatEntry, todo: &mut Vec<Do>) {
     match e {
         ChatEntry::User(text) => {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
@@ -154,31 +142,27 @@ fn entry(s: &Session, t: &Tokens, ui: &mut Ui, a: &AssistState, i: usize, e: &Ch
             });
         }
         ChatEntry::Reply(text) => {
-            let (shown, keys) = refs(text);
-            ui.add(egui::Label::new(RichText::new(shown.as_str()).color(t.text)).wrap().selectable(true));
-            for (n, k) in keys.iter().enumerate() {
-                let subject = a.chat.subjects.get(&k.to_id()).map_or("mensagem", String::as_str);
-                link(ui, t, &format!("[{}] {subject}", n + 1), k, todo);
+            let doc = markdown::parse(text);
+            let subject = |n: usize| -> String {
+                doc.messages.get(n.wrapping_sub(1)).and_then(|k| a.chat.subjects.get(&k.to_id())).cloned().unwrap_or_else(|| "mensagem".into())
+            };
+            if let Some(n) = markdown::show(ui, t, &doc, &subject)
+                && let Some(k) = doc.messages.get(n - 1)
+            {
+                todo.push(Do::Open(k.clone()));
+            }
+            // The messages it named, to open.
+            if !doc.messages.is_empty() {
+                ui.add_space(2.0);
+                for (n, k) in doc.messages.iter().enumerate() {
+                    link(ui, t, &format!("[{}] {}", n + 1, subject(n + 1)), k, todo);
+                }
             }
             if ui.small_button("Copiar").on_hover_text("Copiar a resposta").clicked() {
-                ui.ctx().copy_text(shown);
+                ui.ctx().copy_text(markdown::plain(&doc));
             }
         }
-        ChatEntry::Step { step, undone } => {
-            ui.horizontal_wrapped(|ui| {
-                let text = if *undone { format!("{} (anulado)", step.text) } else { step.text.clone() };
-                ui.label(RichText::new(text).color(t.dim));
-                if a.chat.can_undo(s, i) && ui.small_button("Anular").clicked() {
-                    todo.push(Do::Undo(i));
-                }
-            });
-            for (subject, k) in &step.refs {
-                ui.horizontal(|ui| {
-                    ui.add_space(14.0);
-                    link(ui, t, if subject.is_empty() { "(sem assunto)" } else { subject }, k, todo);
-                });
-            }
-        }
+        ChatEntry::Step { .. } => {}
         ChatEntry::Ask { what, detail, state } => {
             egui::Frame::new().stroke(egui::Stroke::new(1.5, t.accent)).corner_radius(8).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
                 ui.set_width(ui.available_width());
@@ -206,6 +190,34 @@ fn entry(s: &Session, t: &Tokens, ui: &mut Ui, a: &AssistState, i: usize, e: &Ch
         }
         ChatEntry::Note(text) => error(ui, t, text),
     }
+}
+
+/// The steps `range` of the chat (tools it used, in a row): one line, "Passos (n)", that opens
+/// to show each with the messages it was about and its Anular.
+fn steps(s: &Session, t: &Tokens, ui: &mut Ui, a: &AssistState, range: std::ops::Range<usize>, todo: &mut Vec<Do>) {
+    let n = range.len();
+    let title = if n == 1 { "Passos (1)".to_string() } else { format!("Passos ({n})") };
+    egui::CollapsingHeader::new(RichText::new(title).small().color(t.dim))
+        .id_salt(("promail-ai-steps", range.start))
+        .default_open(false)
+        .show(ui, |ui| {
+            for i in range {
+                let Some(ChatEntry::Step { step, undone }) = a.chat.entries.get(i) else { continue };
+                ui.horizontal_wrapped(|ui| {
+                    let text = if *undone { format!("{} (anulado)", step.text) } else { step.text.clone() };
+                    ui.label(RichText::new(text).small().color(t.dim));
+                    if a.chat.can_undo(s, i) && ui.small_button("Anular").clicked() {
+                        todo.push(Do::Undo(i));
+                    }
+                });
+                for (subject, k) in &step.refs {
+                    ui.horizontal(|ui| {
+                        ui.add_space(14.0);
+                        link(ui, t, if subject.is_empty() { "(sem assunto)" } else { subject }, k, todo);
+                    });
+                }
+            }
+        });
 }
 
 /// A message to open, by what's shown of it.
