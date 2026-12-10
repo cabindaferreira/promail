@@ -14,6 +14,9 @@ const MAX_SEARCH_BOX: f32 = 656.0;
 /// Promail's search box at its widest: it takes the room between the list's edge and the
 /// controls after it, up to this.
 const MODERN_SEARCH_BOX: f32 = 900.0;
+/// Promail's search box at its narrowest beside the bar's controls (its icon, "Current
+/// mailbox", the words typed and its buttons); narrower, it has a row of its own.
+const MIN_MODERN_SEARCH_BOX: f32 = 300.0;
 /// The room Promail's controls at the bar's end take (the theme, the density, help, Send /
 /// Receive, the Assistant and the account, with the gaps between their groups).
 const MODERN_END: f32 = 3.0 * 34.0 + 34.0 + 34.0 + 38.0 + 3.0 * 12.0 + 3.0 * 34.0;
@@ -81,7 +84,9 @@ impl MailApp {
                     .unwrap_or(236.0);
                 let start = (list + 6.0).max(used + 8.0);
                 let room = full.width() - start - end - 16.0;
-                let fits = room >= MIN_SEARCH_BOX - 40.0;
+                // Narrower than its least (its icon, where it looks, the words and its buttons),
+                // the box ran under the theme and density buttons: it has a row of its own.
+                let fits = room >= MIN_MODERN_SEARCH_BOX;
                 if self.ui.bar_two_rows == fits {
                     self.ui.bar_two_rows = !fits;
                     ui.ctx().request_repaint();

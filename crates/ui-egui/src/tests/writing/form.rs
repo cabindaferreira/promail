@@ -122,7 +122,8 @@ fn the_message_form_draws_in_each_state() {
     assert!(has("reply", "Not sent: the server said no") && has("reply", "Not an email address: ann@"), "{:?}", get("reply"));
     assert!(get("attachments").iter().any(|t| t.starts_with("notes.txt (")), "{:?}", get("attachments"));
     assert!(get("window").iter().any(|t| t.starts_with("Sends ")), "{:?}", get("window"));
-    for what in ["Send", "From", "To", "Save draft", "notes.txt (3 B)"] {
+    // Narrow, Save draft is its icon (its words ran under Pop out).
+    for what in ["Send", "From", "To", "notes.txt (3 B)"] {
         assert!(has("narrow", what), "narrow: {what}: {:?}", get("narrow"));
     }
     assert!(has("alert", "Add at least one name in To, Cc or Bcc before sending.") && has("alert", "OK"));
@@ -242,4 +243,39 @@ fn the_text_menus_keys_are_in_the_interfaces_language() {
     click_at(&ctx, &mut a, at, egui::PointerButton::Secondary, Modifiers::NONE);
     let texts = drawn(&ctx, &mut a, size);
     assert!(has(&texts, "Strg+X") && has(&texts, "Strg+V"), "{texts:?}");
+}
+
+/// A reply in a narrow reading pane, in each layout: no button runs under another (Options ran
+/// under Pop out, and the theme and density under the search box's own buttons).
+#[test]
+fn a_narrow_window_has_no_button_over_another() {
+    for classic in [true, false] {
+        let (mut a, _) = app("narrow-no-overlap");
+        a.session.prefs.new_mail_window = true;
+        a.session.prefs.classic_layout = classic;
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let size = egui::vec2(760.0, 700.0);
+        frame(&ctx, &mut a, vec![]);
+        let k = a.session.list.first().map(|m| m.key.clone()).unwrap();
+        a.run("list.open", json!({"key": k.to_id()}));
+        a.run("mail.reply", json!({}));
+        for _ in 0..6 {
+            let _ = sized_frame(&ctx, &mut a, size, vec![]);
+        }
+        let out = sized_frame(&ctx, &mut a, size, vec![]);
+        let nodes = named_in(&out);
+        let buttons: Vec<(String, egui::Rect)> = nodes
+            .iter()
+            .filter_map(|n| Some((n.name()?.to_string(), n.rect?)))
+            .filter(|(_, r)| r.width() <= 120.0 && r.height() <= 40.0 && r.width() > 1.0)
+            .collect();
+        for (i, (an, ar)) in buttons.iter().enumerate() {
+            for (bn, br) in &buttons[i + 1..] {
+                let x = ar.intersect(*br);
+                let nested = ar.contains_rect(*br) || br.contains_rect(*ar);
+                assert!(nested || x.width() <= 1.0 || x.height() <= 1.0, "classic={classic}: {an} {ar:?} over {bn} {br:?}");
+            }
+        }
+    }
 }

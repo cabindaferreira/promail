@@ -13,21 +13,23 @@ pub(super) fn options_row(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Com
     let (icon, label, id) = if f.in_window { (Icon::PopIn, "Pop in", "compose.popIn") } else { (Icon::PopOut, "Pop out", "compose.popOut") };
     // Where windows can't open (the browser), messages stay in the reading pane.
     let can_pop = !ui.ctx().embed_viewports();
-    ui.allocate_ui_with_layout(vec2(ui.available_width(), 32.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-        let right = if can_pop { 2.0 * 32.0 + 2.0 } else { 32.0 };
-        let left_w = (ui.available_width() - right - 8.0).max(0.0);
-        ui.allocate_ui_with_layout(vec2(left_w, 32.0), crate::bidi::row_from_start(egui::Align::Center), |ui| {
-            left_options(ui, t, c, f, acts);
-        });
-        ui.with_layout(crate::bidi::row_from_end(egui::Align::Center), |ui| {
-            ui.spacing_mut().item_spacing.x = 2.0;
-            if widgets::icon_action(ui, Icon::Delete, "Discard", t).clicked() {
-                acts.push(Action::Run("compose.discard", json!({})));
-            }
-            let pop = widgets::icon_action(ui, icon, label, t);
-            if can_pop && pop.on_hover_text(tl!(if f.in_window { "Back to the reading pane" } else { "Write it in a window of its own" })).clicked() {
-                acts.push(Action::Run(id, json!({})));
-            }
+    ui.allocate_ui_with_layout(vec2(ui.available_width(), 32.0), crate::bidi::row_from_end(egui::Align::Center), |ui| {
+        // Discard and Pop out first, from the end: the options have the room left before them.
+        ui.spacing_mut().item_spacing.x = 2.0;
+        if widgets::icon_action(ui, Icon::Delete, "Discard", t).clicked() {
+            acts.push(Action::Run("compose.discard", json!({})));
+        }
+        let pop = widgets::icon_action(ui, icon, label, t);
+        if can_pop && pop.on_hover_text(tl!(if f.in_window { "Back to the reading pane" } else { "Write it in a window of its own" })).clicked() {
+            acts.push(Action::Run(id, json!({})));
+        }
+        ui.add_space(8.0);
+        // In a narrow pane its buttons give up their words from the end, as the ribbon's do
+        // (Options ran under Pop out and Discard).
+        let fit = egui::Id::unique(("compose-options", c.id));
+        ui.with_layout(crate::bidi::row_from_start(egui::Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            widgets::fitted_toolbar(ui, fit, |ui| left_options(ui, t, c, f, acts));
         });
     });
 }
