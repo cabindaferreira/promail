@@ -701,7 +701,7 @@ fn about_information(s: &Session, t: &Tokens, logo: Option<&egui::TextureHandle>
     for line in [
         "O correio fica guardado neste computador, para o procurar depressa mesmo sem internet. As palavras-passe ficam no cofre de credenciais do Windows.",
         "O Promail liga-se aos seus servidores de correio, sempre por ligações cifradas. Fora disso só contacta o GitHub para procurar atualizações, o fornecedor de IA que escolher e, com a opção «Fotos dos remetentes da Internet» ligada, o Gravatar, o Libravatar e o site da empresa do remetente.",
-        "O Chat corre neste computador sobre o seu próprio correio, com cifra ponta a ponta. As imagens da internet nas mensagens só abrem quando pede.",
+        "O Chat abre a página do serviço que escolher, que trata as conversas segundo as suas próprias regras; o Promail não as lê nem guarda a palavra-passe. As imagens da internet nas mensagens só abrem quando pede.",
     ] {
         ui.horizontal_top(|ui| {
             ui.label(RichText::new("•").color(t.dim));

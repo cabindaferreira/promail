@@ -97,6 +97,10 @@ jobs:
             if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::${name}: no window"; Stop-Process $p -Force -ErrorAction SilentlyContinue; continue }
             [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
             [W]::SetForegroundWindow($h) | Out-Null
+            # The first handle may be a window of the start, gone by now: the real one, again.
+            Start-Sleep 3; $p.Refresh(); $h = $p.MainWindowHandle
+            [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
+            [W]::SetForegroundWindow($h) | Out-Null
             Start-Sleep $(if ($name -like 'chat-*') { 30 } else { 10 })
             $r = New-Object W+R; [W]::GetWindowRect($h, [ref]$r) | Out-Null
             $x = [Math]::Max(0, $r.L); $y = [Math]::Max(0, $r.T)
@@ -111,7 +115,7 @@ jobs:
             Write-Output "${name}: memory $(& $mb 'mailcraft') MB, web view $(& $mb 'msedgewebview2') MB"
             # Closed as a person does: it must go by itself, its web view with it.
             if ($name -like 'chat-*') {
-              $p.CloseMainWindow() | Out-Null
+              $p.Refresh(); $p.CloseMainWindow() | Out-Null
               $gone = $p.WaitForExit(20000)
               Start-Sleep 3
               Write-Output "${name}: closed by itself: $gone, exit code $(if ($gone) { $p.ExitCode }), web views left: $(@(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count)"
