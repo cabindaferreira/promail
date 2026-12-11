@@ -1,6 +1,6 @@
 //! UI tests: Promail's Chat module, the organisation's chat page laid over its pane by the app.
 //! Here (no web view) it offers the browser; with one, the pane asks for the page where it is,
-//! and hidden under dialogs and menus; without an address it says chat isn't set up.
+//! and hidden under dialogs and menus; without one chosen it offers the services.
 
 use super::*;
 
@@ -27,6 +27,13 @@ impl crate::Services for WebView {
     }
 }
 
+/// The sample's account as a mailbox of the company's: its chat is theirs.
+fn of_the_company(a: &mut MailApp) {
+    for x in &mut a.session.accounts {
+        x.config.email = "riley@procenter.co.ao".into();
+    }
+}
+
 fn shown(ctx: &egui::Context, a: &mut MailApp) -> Vec<String> {
     for _ in 0..2 {
         sized_frame(ctx, a, SIZE, vec![]);
@@ -38,10 +45,8 @@ fn shown(ctx: &egui::Context, a: &mut MailApp) -> Vec<String> {
 pub(crate) fn chat_tour(a: &mut MailApp, ctx: &egui::Context) {
     a.run("view.module", json!({"name": "chat"}));
     frame(ctx, a, vec![]);
-    let url = a.session.prefs.chat_url.clone();
-    a.run("chat.url", json!({"url": ""}));
     frame(ctx, a, vec![]);
-    a.run("chat.url", json!({"url": url}));
+    a.run("chat.url", json!({"url": "https://chat.example.org"}));
     a.session.chat_page_said(r#"{"t":"unread","n":3}"#, false);
     frame(ctx, a, vec![]);
     a.ui.chat.query = "relatório".into();
@@ -53,6 +58,7 @@ pub(crate) fn chat_tour(a: &mut MailApp, ctx: &egui::Context) {
 fn without_a_web_view_the_chat_opens_in_the_browser() {
     let (mut a, _) = app("promail-chat-browser");
     let ctx = egui::Context::default();
+    of_the_company(&mut a);
     a.run("view.chat", json!({}));
     let drawn = shown(&ctx, &mut a);
     assert!(has(&drawn, "Abrir no navegador"), "{drawn:?}");
@@ -61,18 +67,54 @@ fn without_a_web_view_the_chat_opens_in_the_browser() {
     assert!(!web.visible, "no page laid over it: {web:?}");
 }
 
+/// Someone from outside the company isn't told of its chat: they choose a service, with a click,
+/// and its page is the one opened.
 #[test]
-fn without_an_address_chat_says_it_isnt_set_up() {
+fn from_outside_the_company_a_service_is_chosen() {
     let (mut a, _) = app("promail-chat-unset");
     a.services = Box::new(WebView);
     let ctx = egui::Context::default();
-    a.run("chat.url", json!({"url": ""}));
+    ctx.enable_accesskit();
     a.run("view.chat", json!({}));
     let drawn = shown(&ctx, &mut a);
-    assert!(has(&drawn, "O chat não está configurado"), "{drawn:?}");
+    assert!(has(&drawn, "Ligar um serviço de mensagens"), "{drawn:?}");
+    for c in &mailcraft_engine::CHAT_SERVICES {
+        assert!(has(&drawn, c.name), "{}: {drawn:?}", c.name);
+    }
+    assert!(!drawn.iter().any(|d| d.contains("procenter") || d.contains("Chat da empresa")), "{drawn:?}");
     let web = a.chat_web();
-    assert_eq!(web.url, None);
-    assert!(!web.visible);
+    assert!(web.url.is_none() && !web.visible);
+    let b = named(&ctx, &mut a, SIZE).iter().find(|n| n.name() == Some("Ligar: WhatsApp")).and_then(|n| n.rect).unwrap();
+    for pressed in [true, false] {
+        let e = egui::Event::PointerButton { pos: b.center(), button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+        sized_frame(&ctx, &mut a, SIZE, vec![egui::Event::PointerMoved(b.center()), e]);
+    }
+    shown(&ctx, &mut a);
+    let web = a.chat_web();
+    assert_eq!(web.url.as_deref(), Some("https://web.whatsapp.com/"));
+    assert!(web.visible, "{web:?}");
+    // Its own search is in its page.
+    a.ui.chat.query = "olá".into();
+    crate::promail_chat::search_entered(&a.session, &mut a.ui);
+    assert_eq!(a.chat_web().navigate, None);
+}
+
+/// Those of the company have its chat at once, and may choose another in the settings.
+#[test]
+fn the_companys_people_have_its_chat() {
+    let (mut a, _) = app("promail-chat-company");
+    a.session.prefs.classic_layout = false;
+    a.services = Box::new(WebView);
+    of_the_company(&mut a);
+    let ctx = egui::Context::default();
+    a.run("view.chat", json!({}));
+    shown(&ctx, &mut a);
+    assert_eq!(a.chat_web().url.as_deref(), Some("https://talk.procenter.co.ao"));
+    a.act(crate::Action::ChatSettings);
+    let drawn = shown(&ctx, &mut a);
+    for what in ["Serviço de mensagens", "Chat da empresa", "Em uso", "Telegram", "Outro chat"] {
+        assert!(has(&drawn, what), "{what}: {drawn:?}");
+    }
 }
 
 #[test]
@@ -96,6 +138,7 @@ fn the_page_is_laid_over_the_pane_and_hidden_under_a_dialog() {
     let (mut a, _) = app("promail-chat-web");
     a.services = Box::new(WebView);
     let ctx = egui::Context::default();
+    of_the_company(&mut a);
     a.run("view.chat", json!({}));
     shown(&ctx, &mut a);
     let web = a.chat_web();
@@ -129,6 +172,7 @@ fn the_page_says_unread_rooms_and_messages_come_are_announced() {
     let (mut a, _) = app("promail-chat-ipc");
     a.services = Box::new(WebView);
     let ctx = egui::Context::default();
+    of_the_company(&mut a);
     a.run("view.chat", json!({}));
     shown(&ctx, &mut a);
     a.chat_web_said(r#"{"t":"unread","n":2}"#, true);
@@ -149,6 +193,7 @@ fn the_page_says_unread_rooms_and_messages_come_are_announced() {
 fn a_search_in_chat_goes_to_the_chats_search() {
     let (mut a, _) = app("promail-chat-search");
     a.services = Box::new(WebView);
+    of_the_company(&mut a);
     a.run("view.chat", json!({}));
     a.ui.chat.query = "relatório final".into();
     crate::promail_chat::search_entered(&a.session, &mut a.ui);

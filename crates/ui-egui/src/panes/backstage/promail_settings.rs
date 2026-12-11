@@ -81,7 +81,7 @@ impl Category {
             Category::Privacy => tl!("Pictures from the web, links, blocked and safe senders"),
             Category::Ai => tl!("The built-in assistant and the AI apps that can use your mail"),
             // Promail's own words (Portuguese, as the Chat module's).
-            Category::Chat => "O chat da empresa, no módulo Chat",
+            Category::Chat => "O serviço de mensagens do módulo Chat",
             Category::Data => tl!("Backups, importing and exporting, data files and where they are kept"),
             Category::Updates => tl!("New versions of Promail, found and installed for you"),
             Category::About => "",
@@ -159,15 +159,20 @@ fn cards(c: Category) -> &'static [Card] {
     }
 }
 
-/// The chat's address (the Chat module shows it): the organisation's when it set one, locked
-/// when it locked it. Promail's own words, in Portuguese. Typed in, it's kept when the field is
+/// The messaging service the Chat module opens, or an address of one's own: the organisation's
+/// when it set one, locked when it locked it. Promail's own words, in Portuguese. Typed in, it's kept when the field is
 /// left or Enter is pressed.
 pub(super) fn chat(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
     let locked = s.setting_locked("chat_url");
-    let about = "O endereço do chat da empresa (Campfire), por exemplo https://talk.procenter.co.ao. Vazio: sem chat.";
+    let about = "Se usa um chat que não está na lista: o endereço da página dele (https://…).";
     let said = if locked { format!("{about} · {}", tl!("Set by your organisation")) } else { about.to_string() };
-    card(ui, &t, "Chat", Some("O chat da empresa, dentro do Promail, no módulo Chat"), |ui| {
+    if !locked {
+        card(ui, &t, "Serviço de mensagens", Some("Abre no módulo Chat, com a sua conta. O Promail não vê as conversas nem a palavra-passe"), |ui| {
+            crate::promail_chat::services(s, ui, &t, acts);
+        });
+    }
+    card(ui, &t, "Outro chat", Some("Uma página de chat à sua escolha"), |ui| {
         options::setting(ui, &t, true, "Endereço do chat", Some(&said), |ui| {
             let id = egui::Id::unique("promail-chat-url-edit");
             let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| s.prefs.chat_url.clone());

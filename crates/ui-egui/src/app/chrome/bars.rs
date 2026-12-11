@@ -160,7 +160,11 @@ impl MailApp {
                             _ => (&mut self.ui.notes_query, tl!("Search notes")),
                         };
                         // An id of its own, as the mail's (issue #158): the bar's tabs before it change.
-                        let resp = ui.add(
+                        // Promail: a service that isn't a Campfire has its search in its own page.
+                        let searches = module != Module::Chat || (self.session.chat_url().is_some() && self.session.chat_service_shown().is_none());
+                        let hint = if searches { hint } else { "" };
+                        let resp = ui.add_enabled(
+                            searches,
                             crate::widgets::line_edit(query)
                                 .id(egui::Id::unique(("mailcraft-module-search", module as u8)))
                                 .hint_text(hint)

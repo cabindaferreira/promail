@@ -1,9 +1,9 @@
-//! Promail: the Chat module's page (the organisation's Campfire) in the main window. On Windows a
+//! Promail: the Chat module's page (a messaging service's) in the main window. On Windows a
 //! WebView2 child window (through `wry`) is laid over the module's pane: each frame the window
 //! says where the pane is and whether the page may show (`MailApp::chat_web`: hidden under its
 //! dialogs and menus, and in the other modules), and this follows it. The page keeps its cookies
-//! (the sign-in) in `<data folder>\chat-web`. Only the chat's own site opens inside; any other
-//! link goes to the default browser. A small script in the page (`promail_chat::PAGE_SCRIPT`)
+//! (the sign-in) in `<data folder>\chat-web`. Only the chat's own site (and its sign-in's) opens
+//! inside; any other link goes to the default browser. A small script in the page (`promail_chat::script_for`)
 //! says how many rooms are unread and which messages come, handed to the window
 //! (`MailApp::chat_web_said`).
 //!
@@ -87,6 +87,7 @@ impl ChatWebView {
             match made {
                 Ok(Ok(h)) => {
                     self.host = Some(h);
+                    self.used = true;
                     self.failed_for = None;
                     app.chat_web_failed(None);
                 }
@@ -149,8 +150,8 @@ mod imp {
     use std::path::PathBuf;
     use std::rc::Rc;
 
-    use mailcraft_engine::same_origin;
-    use mailcraft_ui_egui::promail_chat::{ChatWeb, PAGE_SCRIPT};
+    use mailcraft_engine::chat_opens_inside;
+    use mailcraft_ui_egui::promail_chat::{ChatWeb, script_for};
     use wry::raw_window_handle::HasWindowHandle;
     use wry::dpi::{PhysicalPosition, PhysicalSize};
     use wry::{MemoryUsageLevel, NewWindowResponse, Rect, Theme, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows, WebViewExtWindows};
@@ -161,6 +162,8 @@ mod imp {
     struct Inbox {
         said: Vec<String>,
         links: Vec<String>,
+        /// A page of the chat's own it asked to open in a new window (a service's sign-in): here.
+        here: Option<String>,
     }
 
     /// The most kept between two frames (a page gone wrong can't fill the memory).
@@ -200,17 +203,17 @@ mod imp {
             let mut context = WebContext::new(dir);
             let (ipc_inbox, ipc_ctx, ipc_site) = (Rc::clone(&inbox), ctx.clone(), url.to_string());
             let (nav_inbox, nav_ctx, nav_site) = (Rc::clone(&inbox), ctx.clone(), url.to_string());
-            let (new_inbox, new_ctx) = (Rc::clone(&inbox), ctx);
+            let (new_inbox, new_ctx, new_site) = (Rc::clone(&inbox), ctx, url.to_string());
             let view = WebViewBuilder::new_with_web_context(&mut context)
                 .with_url(url)
                 .with_bounds(bounds(want.rect))
                 .with_visible(want.visible)
                 .with_focused(false)
-                .with_initialization_script(PAGE_SCRIPT)
+                .with_initialization_script(script_for(url))
                 .with_theme(theme(want.dark))
                 // Only the chat's own pages may speak to Promail.
                 .with_ipc_handler(move |request: wry::http::Request<String>| {
-                    if !same_origin(&request.uri().to_string(), &ipc_site) {
+                    if !chat_opens_inside(&request.uri().to_string(), &ipc_site) {
                         return;
                     }
                     let mut i = ipc_inbox.borrow_mut();
@@ -221,7 +224,7 @@ mod imp {
                 })
                 // The chat's site opens inside; anything else in the browser.
                 .with_navigation_handler(move |to: String| {
-                    if same_origin(&to, &nav_site) || to == "about:blank" {
+                    if chat_opens_inside(&to, &nav_site) || to == "about:blank" {
                         return true;
                     }
                     if to.starts_with("https://") || to.starts_with("http://") || to.starts_with("mailto:") {
@@ -235,7 +238,10 @@ mod imp {
                 })
                 // A link to open in a new window (Campfire's `target="_blank"`): the browser.
                 .with_new_window_req_handler(move |to: String, _features| {
-                    if to.starts_with("https://") || to.starts_with("http://") || to.starts_with("mailto:") {
+                    if chat_opens_inside(&to, &new_site) && !mailcraft_engine::same_origin(&to, &new_site) {
+                        new_inbox.borrow_mut().here = Some(to);
+                        new_ctx.request_repaint();
+                    } else if to.starts_with("https://") || to.starts_with("http://") || to.starts_with("mailto:") {
                         let mut i = new_inbox.borrow_mut();
                         if i.links.len() < KEPT {
                             i.links.push(to);
@@ -252,6 +258,12 @@ mod imp {
 
         /// The window's wishes for this frame, carried out where they changed.
         pub(super) fn follow(&mut self, want: &ChatWeb) {
+            let here = self.inbox.borrow_mut().here.take();
+            if let Some(to) = here
+                && let Err(e) = self.view.load_url(&to)
+            {
+                log::warn!("chat: {e}");
+            }
             if want.visible && want.rect != self.rect {
                 self.rect = want.rect;
                 if let Err(e) = self.view.set_bounds(bounds(want.rect)) {
@@ -274,7 +286,7 @@ mod imp {
                 let _ = self.view.set_theme(theme(want.dark));
             }
             if let Some(to) = &want.navigate
-                && same_origin(to, &self.url)
+                && chat_opens_inside(to, &self.url)
                 && let Err(e) = self.view.load_url(to)
             {
                 log::warn!("chat: {e}");

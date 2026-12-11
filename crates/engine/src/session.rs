@@ -38,7 +38,7 @@ mod promail_assistant;
 #[cfg(test)]
 pub(crate) use promail_assistant::tidy as promail_assistant_tidy;
 mod promail_chat;
-pub use promail_chat::{ChatSaid, Chats, DEFAULT_CHAT_URL, chat_address, chat_origin, parse_chat_said, same_origin};
+pub use promail_chat::{COMPANY_SERVICE, ChatSaid, ChatService, Chats, SERVICES as CHAT_SERVICES, chat_address, chat_opens_inside, chat_origin, chat_service, parse_chat_said, same_origin};
 pub use promail_ai::{AiFound, merge_fields, merge_people};
 pub use promail_assistant::{
     ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,

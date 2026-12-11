@@ -21,7 +21,7 @@ pub const BY_ORGANISATION: &str = "Set by your organisation";
 
 /// The settings an organisation may set: every one MailCraft has but the person's own state
 /// (what's open, folded, ordered or searched lately, and what names their accounts' folders).
-pub const ORG_SETTINGS: [&str; 102] = [
+pub const ORG_SETTINGS: [&str; 103] = [
     "updates",
     // Promail: the built-in AI (`{"enabled": false}` turns it off for everyone).
     "ai",
@@ -58,8 +58,9 @@ pub const ORG_SETTINGS: [&str; 102] = [
     "plainTopBar",
     "classicLayout",
     "webPhotos",
-    // Promail: the Chat module's address (`""`: no chat).
+    // Promail: the Chat module's address, or the messaging service it opens.
     "chatUrl",
+    "chatService",
     "lightMessages",
     "systemTitleBar",
     "dateStyle",

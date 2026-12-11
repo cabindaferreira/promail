@@ -1,6 +1,8 @@
-//! Promail's Chat module in the session: the organisation's Campfire, shown in the window by a
-//! web view the app places over the module's pane. The session keeps its address (the settings'
-//! `chatUrl`, the organisation's or the person's), and what the page says through the web view
+//! Promail's Chat module in the session: a messaging service's page, shown in the window by a web
+//! view the app places over the module's pane. Which one: the company's own chat (Campfire) for
+//! those with a mailbox of the company, and only them; a service anyone may have an account with
+//! ([`SERVICES`]); or an address of their own (`chatUrl`, the organisation's or the person's).
+//! Until one is chosen, someone from outside the company has none. Here too is what the page says through the web view
 //! (a small script there posts JSON): how many rooms have unread messages, and messages that came
 //! while nobody was looking, for the system's notifications.
 
@@ -8,8 +10,59 @@ use serde_json::Value;
 
 use super::*;
 
-/// The chat's address unless the organisation or the person gives another.
-pub const DEFAULT_CHAT_URL: &str = "https://talk.procenter.co.ao";
+/// The companies' own chat, and whose mailboxes it is for. Everyone else isn't offered it (and
+/// it lets no one in without one of these mailboxes and its password).
+const COMPANY_CHAT: &str = "https://talk.procenter.co.ao";
+const COMPANY_DOMAINS: [&str; 4] = ["procenter.co.ao", "braleza.com", "angoprocurement.com", "tercasa.ao"];
+
+/// [`Prefs::chat_service`] for the company's chat.
+pub const COMPANY_SERVICE: &str = "company";
+
+/// A messaging service with a page of its own for the Chat module.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChatService {
+    pub id: &'static str,
+    pub name: &'static str,
+    /// What it's for, or what signing in takes.
+    pub about: &'static str,
+    pub url: &'static str,
+    /// The sites (and those under them) that open inside, its sign-in's too; any other link
+    /// opens in the browser.
+    sites: &'static [&'static str],
+}
+
+/// The services anyone can choose.
+pub const SERVICES: [ChatService; 6] = [
+    ChatService { id: "whatsapp", name: "WhatsApp", about: "Lê-se um código QR com o telemóvel", url: "https://web.whatsapp.com/", sites: &["whatsapp.com"] },
+    ChatService { id: "telegram", name: "Telegram", about: "Com o número de telefone ou um código QR", url: "https://web.telegram.org/a/", sites: &["web.telegram.org"] },
+    ChatService {
+        id: "teams",
+        name: "Microsoft Teams",
+        about: "Com a conta Microsoft, da empresa ou pessoal",
+        url: "https://teams.microsoft.com/v2/",
+        sites: &["teams.microsoft.com", "teams.cloud.microsoft", "teams.live.com", "login.microsoftonline.com", "login.microsoft.com", "login.live.com"],
+    },
+    ChatService { id: "slack", name: "Slack", about: "Com a conta do seu espaço de trabalho", url: "https://app.slack.com/client", sites: &["slack.com"] },
+    ChatService { id: "discord", name: "Discord", about: "Com a conta Discord ou um código QR", url: "https://discord.com/channels/@me", sites: &["discord.com"] },
+    ChatService { id: "messenger", name: "Messenger", about: "Com a conta Facebook", url: "https://www.facebook.com/messages/", sites: &["facebook.com", "messenger.com"] },
+];
+
+/// The service called `id`, of [`SERVICES`].
+pub fn chat_service(id: &str) -> Option<&'static ChatService> {
+    SERVICES.iter().find(|s| s.id == id)
+}
+
+/// Whether `url` opens inside the chat at `chat`: on its own site, or on one of its service's
+/// (over `https` only).
+pub fn chat_opens_inside(url: &str, chat: &str) -> bool {
+    if same_origin(url, chat) {
+        return true;
+    }
+    let Some(service) = SERVICES.iter().find(|s| same_origin(chat, s.url)) else { return false };
+    let Some(origin) = chat_origin(url) else { return false };
+    let Some(host) = origin.strip_prefix("https://") else { return false };
+    service.sites.iter().any(|s| host == *s || host.strip_suffix(s).is_some_and(|h| h.ends_with('.')))
+}
 
 /// The most messages kept for a notification between two frames.
 const NEWS_KEPT: usize = 20;
@@ -115,16 +168,43 @@ pub fn same_origin(url: &str, chat: &str) -> bool {
 }
 
 impl Session {
-    /// The chat's address, as the settings have it (the organisation's, else the person's);
-    /// `None`: no chat set up.
+    /// Whether one of the accounts is a mailbox of the companies' ([`COMPANY_DOMAINS`]): the
+    /// company's chat is theirs.
+    pub fn has_company_chat(&self) -> bool {
+        self.accounts.iter().any(|a| !a.is_data_file() && COMPANY_DOMAINS.contains(&crate::policy::domain_of(&a.config.email).as_str()))
+    }
+
+    /// The chat's address: the service chosen, else the address in the settings (the
+    /// organisation's, else the person's), else the company's chat for those of the company.
+    /// `None`: none chosen yet.
     pub fn chat_url(&self) -> Option<String> {
-        chat_address(&self.prefs.chat_url)
+        let company = || self.has_company_chat().then(|| COMPANY_CHAT.to_string());
+        // An address the organisation locked is the one there is.
+        if self.setting_locked("chat_url") {
+            return chat_address(&self.prefs.chat_url);
+        }
+        match self.prefs.chat_service.as_str() {
+            COMPANY_SERVICE => company(),
+            id => chat_service(id).map(|s| s.url.to_string()).or_else(|| chat_address(&self.prefs.chat_url)).or_else(company),
+        }
+    }
+
+    /// The chat's name, for its buttons and what's said of it: the service's, or `None` for a
+    /// Campfire (the company's, or at an address given).
+    pub fn chat_service_shown(&self) -> Option<&'static ChatService> {
+        let url = self.chat_url()?;
+        SERVICES.iter().find(|s| s.url == url)
     }
 
     /// Rooms with messages not read yet (for the bell and the Chat button's badge); none while
     /// there's no chat.
     pub fn chat_unread(&self) -> u32 {
         if self.chat_url().is_none() { 0 } else { self.chat.unread }
+    }
+
+    /// Another chat is opened: what the one before said isn't of this one.
+    pub(crate) fn forget_chat(&mut self) {
+        self.chat = Chats::default();
     }
 
     /// Messages come since the last call, for notifications: a title, and the text.

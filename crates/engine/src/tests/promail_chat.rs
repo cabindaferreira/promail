@@ -11,21 +11,72 @@ fn org(v: Value) -> Organisation {
 }
 
 #[test]
-fn the_chat_is_procenters_unless_set_otherwise() {
-    let mut s = sample_session("chat-default");
+fn the_companys_chat_is_for_its_mailboxes_only() {
+    let mut s = sample_session("chat-company");
+    assert!(!s.has_company_chat());
+    assert_eq!(s.chat_url(), None, "someone from outside has none until they choose");
+    let refused = s.run("chat.service", &json!({"service": "company"})).unwrap_err().to_string();
+    assert!(refused.contains("own mailboxes") && !refused.contains("procenter"), "{refused}");
+    // Nor by writing it in the settings' file.
+    s.prefs.chat_service = "company".into();
+    assert_eq!(s.chat_url(), None);
+    s.prefs.chat_service.clear();
+    for (email, theirs) in [
+        ("ana@procenter.co.ao", true),
+        ("Ana@BRALEZA.com", true),
+        ("ana@angoprocurement.com", true),
+        ("ana@tercasa.ao", true),
+        ("ana@procenter.co.ao.evil.example", false),
+        ("procenter.co.ao@gmail.com", false),
+    ] {
+        s.accounts[0].config.email = email.into();
+        assert_eq!(s.chat_url().as_deref(), theirs.then_some("https://talk.procenter.co.ao"), "{email}");
+    }
+    // Another service chosen, and back.
+    s.accounts[0].config.email = "ana@procenter.co.ao".into();
+    s.run("chat.service", &json!({"service": "telegram"})).unwrap();
+    assert_eq!(s.chat_url().as_deref(), Some("https://web.telegram.org/a/"));
+    s.run("chat.service", &json!({"service": "company"})).unwrap();
     assert_eq!(s.chat_url().as_deref(), Some("https://talk.procenter.co.ao"));
+}
+
+#[test]
+fn a_service_or_an_address_is_chosen() {
+    let mut s = sample_session("chat-choose");
     s.run("view.chat", &json!({})).unwrap();
     assert_eq!(s.module, crate::Module::Chat);
-    // The person's own address, written without its scheme.
+    for c in &crate::CHAT_SERVICES {
+        s.run("chat.service", &json!({"service": c.id})).unwrap();
+        assert_eq!(s.chat_url().as_deref(), Some(c.url));
+        assert_eq!(s.chat_service_shown().map(|x| x.id), Some(c.id));
+        assert!(crate::chat_opens_inside(c.url, c.url));
+    }
+    assert!(s.run("chat.service", &json!({"service": "nope"})).is_err());
+    // What the one before said is forgotten.
+    s.chat_page_said(r#"{"t":"unread","n":4}"#, false);
+    // An address of their own, written without its scheme, instead of the service.
     s.run("chat.url", &json!({"url": "  chat.example.org/ "})).unwrap();
     assert_eq!(s.chat_url().as_deref(), Some("https://chat.example.org/"));
+    assert_eq!((s.chat_unread(), s.chat_service_shown()), (0, None));
     assert!(s.run("chat.url", &json!({"url": "ftp://x.example"})).is_err(), "not a web address");
     assert!(s.run("chat.url", &json!({"url": "javascript:alert(1)"})).is_err());
-    // Emptied: no chat, and nothing counted.
     s.chat_page_said(r#"{"t":"unread","n":4}"#, false);
     s.run("chat.url", &json!({"url": ""})).unwrap();
-    assert_eq!(s.chat_url(), None);
-    assert_eq!(s.chat_unread(), 0);
+    assert_eq!((s.chat_url(), s.chat_unread()), (None, 0));
+}
+
+#[test]
+fn a_services_sign_in_opens_inside_and_nothing_else() {
+    use crate::chat_opens_inside as inside;
+    let teams = crate::chat_service("teams").unwrap().url;
+    assert!(inside("https://login.microsoftonline.com/common/oauth2", teams));
+    assert!(!inside("https://login.microsoftonline.com.evil.example/", teams));
+    assert!(!inside("http://login.microsoftonline.com/", teams), "https only");
+    let whats = crate::chat_service("whatsapp").unwrap().url;
+    assert!(inside("https://web.whatsapp.com/send?x=1", whats));
+    assert!(!inside("https://notwhatsapp.com/", whats) && !inside("https://discord.com/", whats));
+    // A Campfire: its own site alone.
+    assert!(!inside("https://procenter.co.ao/", "https://talk.procenter.co.ao"));
 }
 
 #[test]
@@ -64,6 +115,7 @@ fn what_the_page_says_is_read_defensively() {
 #[test]
 fn the_page_counts_unread_rooms_and_announces_messages_not_seen() {
     let mut s = sample_session("chat-ipc");
+    s.prefs.chat_service = "whatsapp".into();
     s.chat_page_said(r#"{"t":"unread","n":2}"#, false);
     assert_eq!(s.chat_unread(), 2);
     s.chat_page_said(r#"{"t":"msg","room":"Geral","from":"Ana","text":"Bom dia"}"#, false);

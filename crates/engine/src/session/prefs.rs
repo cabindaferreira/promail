@@ -210,9 +210,12 @@ pub struct Prefs {
     /// Promail: senders' photos from Gravatar for those with no contact photo (only a hash of
     /// their address goes out).
     pub web_photos: bool,
-    /// Promail: the address of the chat the Chat module shows (the organisation's Campfire);
-    /// empty: no chat (the module says so). An organisation sets it as `chatUrl`.
+    /// Promail: the address of the chat the Chat module shows (a Campfire, or any page); empty:
+    /// the company's for its mailboxes, else none. An organisation sets it as `chatUrl`.
     pub chat_url: String,
+    /// Promail: the messaging service the Chat module shows instead
+    /// (`promail_chat::SERVICES`' ids, or `company`); empty: the address above.
+    pub chat_service: String,
     /// In the dark theme, messages are still shown on a light background, with the colours they
     /// were written in (issue #109, as Outlook can keep them).
     pub light_messages: bool,
@@ -548,7 +551,8 @@ impl Default for Prefs {
             plain_top_bar: true,
             classic_layout: false,
             web_photos: true,
-            chat_url: crate::session::DEFAULT_CHAT_URL.to_string(),
+            chat_url: String::new(),
+            chat_service: String::new(),
             light_messages: false,
             system_title_bar: false,
             date_style: mailcraft_model::dates::DateStyle::default(),

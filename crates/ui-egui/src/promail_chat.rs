@@ -1,5 +1,5 @@
-//! Promail's Chat module: the organisation's chat (a Campfire, `Session::chat_url`) shown inside
-//! the window. The page itself is a web view of the system's (WebView2 on Windows) that the app
+//! Promail's Chat module: a messaging service (the company's Campfire, WhatsApp, Telegram…:
+//! `Session::chat_url`) shown inside the window. The page itself is a web view of the system's (WebView2 on Windows) that the app
 //! lays over the module's pane: each frame the pane says where it goes ([`ChatWeb`], asked for
 //! with [`MailApp::chat_web`]) and whether it may show, since a web view is always drawn over the
 //! window's own drawing — it's hidden while a dialog, a menu or another of the window's layers
@@ -10,7 +10,7 @@
 //! Its words are Portuguese, written here, as the rest of Promail's own.
 
 use egui::{Rect, RichText, Sense, Ui, vec2};
-use mailcraft_engine::{Module, Session};
+use mailcraft_engine::{CHAT_SERVICES, COMPANY_SERVICE, Module, Session};
 use serde_json::json;
 
 use crate::icons::{self, Icon};
@@ -141,7 +141,7 @@ impl MailApp {
 pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
     let Some(url) = s.chat_url() else {
-        return not_set_up(ui, &t, acts);
+        return not_set_up(s, ui, &t, acts);
     };
     if !st.chat.embeds || st.chat.failed.is_some() {
         return in_browser(ui, &t, &url, st.chat.failed.as_deref(), acts);
@@ -154,20 +154,48 @@ pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) 
 }
 
 /// No chat address: what to do.
-fn not_set_up(ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
+fn not_set_up(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
     centered_card(ui, t, |ui| {
         big_icon(ui, t, Icon::Chat);
-        headline(ui, t, "O chat não está configurado");
-        line(
-            ui,
-            t,
-            "Para conversar com os colegas aqui, o Promail precisa do endereço do chat da empresa. Peça-o ao administrador e escreva-o em Definições › Chat › «Endereço do chat».",
-        );
-        ui.add_space(12.0);
-        if accent(ui, t, "Abrir as definições do chat").clicked() {
+        headline(ui, t, "Ligar um serviço de mensagens");
+        if s.setting_locked("chat_url") {
+            line(ui, t, "A sua empresa não usa o chat do Promail.");
+            return;
+        }
+        line(ui, t, "Escolha o serviço que já usa: abre aqui, dentro do Promail, com a sua conta. A palavra-passe é dada ao próprio serviço; o Promail não a vê nem a guarda.");
+        ui.add_space(10.0);
+        services(s, ui, t, acts);
+        ui.add_space(8.0);
+        if ui.button("Outro endereço…").clicked() {
             acts.push(Action::ChatSettings);
         }
     });
+}
+
+/// The services to choose from, one a row: the company's chat for its own mailboxes (no one
+/// else is told of it), then those anyone may have an account with.
+pub(crate) fn services(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
+    let now = s.chat_url();
+    let shown = s.chat_service_shown().map(|c| c.id);
+    let company = s.has_company_chat().then_some((COMPANY_SERVICE, "Chat da empresa", "Com o e-mail e a palavra-passe da empresa"));
+    for (id, name, about) in company.into_iter().chain(CHAT_SERVICES.iter().map(|c| (c.id, c.name, c.about))) {
+        let on = if id == COMPANY_SERVICE { now.is_some() && shown.is_none() && s.prefs.chat_url.is_empty() } else { shown == Some(id) };
+        let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 44.0), Sense::hover());
+        let mut row = ui.new_child(egui::UiBuilder::new().id_salt(("chat-service", id)).max_rect(r).layout(crate::bidi::row_from_end(egui::Align::Center)));
+        let label = if on { "Em uso" } else { "Ligar" };
+        let b = row.add_enabled(!on, egui::Button::new(label).min_size(vec2(72.0, 28.0)));
+        widgets::named(&row, &b, &format!("{label}: {name}"), !on, None);
+        if b.clicked() {
+            acts.push(Action::Run("chat.service", json!({"service": id})));
+        }
+        let reading = if crate::i18n::current().rtl() { egui::Align::Max } else { egui::Align::Min };
+        row.with_layout(egui::Layout::top_down(reading), |ui| {
+            ui.add_space(4.0);
+            ui.spacing_mut().item_spacing.y = 0.0;
+            ui.label(RichText::new(name).font(theme::semibold(crate::sizes::BODY)).color(t.text));
+            ui.add(egui::Label::new(RichText::new(about).color(t.dim).size(crate::sizes::CAPTION)).truncate());
+        });
+    }
 }
 
 /// The page can't be shown inside the window: it opens in the browser.
@@ -244,12 +272,21 @@ pub fn ribbon(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>
     {
         acts.push(Action::OpenUrl(url));
     }
+    if !s.setting_locked("chat_url") {
+        widgets::group_sep(ui, &t);
+        // Promail's own words, in Portuguese whatever the language.
+        let other = "Trocar de serviço";
+        if widgets::tool_button(ui, Icon::Gear, widgets::Label::shown("Settings", other), &t, true).clicked() {
+            acts.push(Action::ChatSettings);
+        }
+    }
 }
 
 /// The top bar's search in Chat, Enter pressed: the chat's own search, in the page.
 pub(crate) fn search_entered(s: &Session, st: &mut UiState) {
     let q = st.chat.query.trim();
     if let Some(url) = s.chat_url()
+        && s.chat_service_shown().is_none()
         && !q.is_empty()
     {
         st.chat.navigate = Some(search_address(&url, q));
@@ -336,6 +373,30 @@ pub const PAGE_SCRIPT: &str = r#"(function () {
   document.addEventListener("turbo:load", function () { style(); later(); });
 })();"#;
 
+/// The script put in the other services' pages ([`mailcraft_engine::CHAT_SERVICES`]): only the
+/// number of unread conversations they write in the page's title (`(3) WhatsApp`) is read,
+/// nothing of the conversations. More of them than before is announced, saying how many.
+pub const TITLE_SCRIPT: &str = r#"(function () {
+  if (window.top !== window || window.__promail) return; window.__promail = true;
+  var post = function (o) { try { window.ipc.postMessage(JSON.stringify(o)); } catch (e) {} };
+  var last = -1;
+  var look = function () {
+    var title = document.title || "";
+    var m = /^\s*\((\d{1,4})\+?\)\s*/.exec(title);
+    var n = m ? Number(m[1]) : 0;
+    if (n === last) return;
+    if (last >= 0 && n > last) post({ t: "msg", room: title.slice(m[0].length), from: "", text: n === 1 ? "1 conversa por ler" : n + " conversas por ler" });
+    last = n;
+    post({ t: "unread", n: n });
+  };
+  setInterval(look, 2000);
+})();"#;
+
+/// The script for the page at `url`.
+pub fn script_for(url: &str) -> &'static str {
+    if CHAT_SERVICES.iter().any(|s| s.url == url) { TITLE_SCRIPT } else { PAGE_SCRIPT }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -366,6 +427,15 @@ mod tests {
     #[test]
     fn a_search_is_an_address_in_the_chat() {
         assert_eq!(search_address("https://talk.procenter.co.ao/", "olá mundo&x"), "https://talk.procenter.co.ao/searches?q=ol%C3%A1%20mundo%26x");
+    }
+
+    #[test]
+    fn each_chat_has_its_script() {
+        assert_eq!(script_for("https://talk.procenter.co.ao"), PAGE_SCRIPT);
+        for c in &CHAT_SERVICES {
+            assert_eq!(script_for(c.url), TITLE_SCRIPT, "{}", c.name);
+        }
+        assert!(!TITLE_SCRIPT.contains("querySelector"), "only the title is read");
     }
 
     #[test]
