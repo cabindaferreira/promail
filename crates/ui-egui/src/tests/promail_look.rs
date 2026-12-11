@@ -124,9 +124,9 @@ fn home_never_shakes() {
     }
 }
 
-/// An open message's person slides in over the window's end (their name, address and job from
+/// An open message's person slides in beside it, at the window's end (their name, address and job from
 /// the address book, a way to write to them) and goes by itself: not while the pointer's on it,
-/// soon after it leaves, at a press in the message; the message doesn't move for it. Its ×
+/// soon after it leaves; the message makes room for it and has it back. Its ×
 /// turns it off, the toolbar's button brings it back.
 #[test]
 fn the_open_messages_person_comes_and_goes_by_itself() {
@@ -165,12 +165,13 @@ fn the_open_messages_person_comes_and_goes_by_itself() {
     open(&mut a, zoe);
     pass(&mut a, 1.0, vec![]);
     let write = here(&mut a).expect("the pane");
-    let was = reading(&a);
-    assert!(was.contains(write.center()), "over the message: {write:?} {was:?}");
-    // Gone by itself, the message where it was.
+    let beside = reading(&a);
+    assert!(write.left() > beside.right() - 1.0, "beside the message: {write:?} {beside:?}");
+    // Gone by itself, its room the message's again.
     pass(&mut a, 7.0, vec![]);
     assert!(here(&mut a).is_none(), "gone by itself");
-    assert_eq!(reading(&a), was, "the message didn't move");
+    let was = reading(&a);
+    assert!((was.right() - beside.right() - 270.0).abs() < 2.0, "its room given back: {beside:?} {was:?}");
     // Another message: again. The pointer on it holds it, and it goes once it leaves.
     let other = if zoe == 0 { 1 } else { 0 };
     open(&mut a, other);
@@ -181,14 +182,15 @@ fn the_open_messages_person_comes_and_goes_by_itself() {
     let away = egui::pos2(was.left() + 40.0, was.bottom() - 40.0);
     pass(&mut a, 2.5, vec![egui::Event::PointerMoved(away)]);
     assert!(here(&mut a).is_none(), "gone once left");
-    // A press in the message puts it away at once.
+    // With a button down (text being selected) nothing moves; let go, it goes.
     open(&mut a, zoe);
     pass(&mut a, 1.0, vec![]);
-    assert!(here(&mut a).is_some());
+    let away = egui::pos2(beside.left() + 40.0, beside.bottom() - 40.0);
     let press = |pressed| egui::Event::PointerButton { pos: away, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
-    pass(&mut a, 0.1, vec![press(true)]);
-    pass(&mut a, 1.0, vec![press(false)]);
-    assert!(here(&mut a).is_none(), "out of the way");
+    pass(&mut a, 8.0, vec![egui::Event::PointerMoved(away), press(true)]);
+    assert!(here(&mut a).is_some(), "not under a drag");
+    pass(&mut a, 2.5, vec![press(false)]);
+    assert!(here(&mut a).is_none(), "then gone");
     // Turned off, it stays so for the next message; the button opens it.
     crate::promail_contact::set_closed(&ctx, true);
     open(&mut a, other);

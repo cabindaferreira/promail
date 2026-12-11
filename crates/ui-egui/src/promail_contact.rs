@@ -73,10 +73,11 @@ pub fn with(m: &Summary, email: &str) -> bool {
     is(&m.from) || m.to.iter().any(is) || m.cc.iter().any(is)
 }
 
-/// The pane, over the window's end while a message is open and there's room for it beside the
-/// `least` the list and the message need. It slides in when another message is opened, and goes
-/// by itself: a few seconds after, or as soon as the pointer leaves it or presses elsewhere;
-/// not while the pointer's on it. Over the message, not beside it: what's read doesn't move.
+/// The pane, at the window's end beside the message, when one is open and there's room for it
+/// beside the `least` the list and the message need. It slides in when another message is opened,
+/// the message making room for it, and goes by itself: a few seconds after, or soon after the
+/// pointer leaves it; not while the pointer's on it, nor with a button down (what's being
+/// selected or clicked would move).
 pub fn panel(s: &Session, t: &Tokens, ui: &mut Ui, least: f32, busy: bool, acts: &mut Vec<Action>) {
     let ctx = ui.ctx().clone();
     let room = ui.available_rect_before_wrap();
@@ -101,43 +102,39 @@ pub fn panel(s: &Session, t: &Tokens, ui: &mut Ui, least: f32, busy: bool, acts:
     let slid = ctx.animate_bool_with_time(egui::Id::unique("promail-contact-slide"), st.until.is_some(), crate::motion::NORMAL);
     if slid > 0.0 {
         let rtl = crate::i18n::current().rtl();
-        let away = (1.0 - slid) * (WIDTH + 16.0);
-        let x = if rtl { room.left() + 8.0 - away } else { room.right() - WIDTH - 8.0 + away };
-        let area = egui::Area::new(egui::Id::unique("promail-contact"))
-            .order(egui::Order::Middle)
-            .fixed_pos(egui::pos2(x, room.top() + 8.0))
-            .constrain(false)
-            .show(&ctx, |ui| {
-                ui.set_clip_rect(room);
-                ui.multiply_opacity(slid);
-                egui::Frame::new()
-                    .fill(t.chrome)
-                    .stroke(egui::Stroke::new(1.0, t.border))
-                    .corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 4))
-                    .shadow(egui::Shadow { offset: [0, 4], blur: 18, spread: 0, color: egui::Color32::from_black_alpha(48) })
-                    .inner_margin(Margin::same(8))
-                    .show(ui, |ui| {
-                        ui.set_width(WIDTH - 18.0);
-                        egui::ScrollArea::vertical().id_salt("promail-contact-scroll").max_height((room.height() - 40.0).max(120.0)).show(ui, |ui| {
-                            ui.set_width(ui.available_width());
-                            body(s, t, ui, m, &person, acts);
-                        });
-                    });
-            });
+        let side = if rtl { egui::Panel::left("promail-contact") } else { egui::Panel::right("promail-contact") };
+        let shown_at = side
+            .resizable(false)
+            .exact_size((WIDTH * slid).max(1.0))
+            .show_separator_line(false)
+            .frame(egui::Frame::new().fill(t.chrome))
+            .show(ui, |ui| {
+                // Laid out at its whole width from the start: it slides, its words don't wrap anew.
+                let strip = ui.max_rect();
+                let left = if rtl { strip.right() - WIDTH } else { strip.left() };
+                let whole = egui::Rect::from_min_size(egui::pos2(left, strip.top()), vec2(WIDTH, strip.height()));
+                let within = Margin { left: 6, right: 12, top: 4, bottom: 8 };
+                let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(whole - within));
+                inner.set_clip_rect(strip.intersect(ui.clip_rect()));
+                inner.multiply_opacity(slid);
+                egui::ScrollArea::vertical().id_salt("promail-contact-scroll").show(&mut inner, |ui| {
+                    ui.set_width(ui.available_width());
+                    body(s, t, ui, m, &person, acts);
+                });
+            })
+            .response
+            .rect;
         // Its × turned it off as it was drawn.
-        let off = shown(&ctx).off;
-        if off && !st.off {
+        if shown(&ctx).off && !st.off {
             st.off = true;
             st.until = None;
         }
-        let on_it = |p: egui::Pos2| area.response.rect.contains(p);
-        let (at, pressed) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.any_pressed()));
-        if st.until.is_some() {
-            if at.is_some_and(on_it) {
+        let (at, down) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.any_down()));
+        if let Some(until) = st.until {
+            if at.is_some_and(|p| shown_at.contains(p)) {
                 st.until = Some(now + LEAVES);
-            } else if pressed && was.0.as_ref() == Some(&m.key) && at.is_some_and(|p| room.contains(p)) {
-                // A press in the message or the list: it's in the way.
-                st.until = None;
+            } else if down {
+                st.until = Some(until.max(now + LEAVES));
             }
         }
     }

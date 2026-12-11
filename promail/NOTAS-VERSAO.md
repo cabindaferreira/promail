@@ -6,7 +6,7 @@
   - **Colar assinatura**: copie uma assinatura do Outlook, do Gmail ou de outro programa e ela fica tal como era, com as fotos guardadas dentro (**Trocar imagem…** muda qualquer uma);
   - **Usar esta assinatura** põe-na em uso com um clique, e o botão **Assinatura** está sempre à vista ao escrever, para alternar em cada mensagem;
   - a assinatura da empresa continua disponível, mas deixou de ser obrigatória.
-- **Painel do contacto dinâmico**: aparece por cima, à direita, quando se abre uma mensagem, e fecha sozinho ao fim de 6 segundos, quando o rato sai dele ou ao clicar na mensagem. Com o rato em cima, fica aberto. Já não empurra a mensagem.
+- **Painel do contacto dinâmico**: abre ao lado da mensagem, à direita, a deslizar, e fecha sozinho ao fim de 6 segundos ou pouco depois de o rato sair dele; a mensagem volta a ocupar o espaço todo. Com o rato em cima, fica aberto.
 - **Barra Início**: os botões estão agora todos juntos à direita, com o lado esquerdo vazio. Numa janela estreita perdem primeiro os nomes, a começar pelo último.
 - **Sem tremer**: em janelas mais estreitas a barra alternava sem parar entre duas posições, e saltava ao passar de uma mensagem lida para uma não lida. Agora fica quieta.
 
