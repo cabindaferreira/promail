@@ -163,7 +163,6 @@ pub fn fill_from_source(m: &mut Summary, raw: &[u8]) {
         (m.in_reply_to, m.references) = (full.in_reply_to, full.references);
     }
     m.bulk = m.bulk || full.bulk;
-    m.chat = m.chat || full.chat;
     if m.list_id.is_empty() {
         m.list_id = full.list_id;
     }

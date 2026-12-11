@@ -185,19 +185,6 @@ fn bulk_mail_is_recognised() {
     assert!(summary_from_header(b"From: noreply@shop.example\r\n\r\nx", key(), Flags::default(), 0, 0).bulk);
 }
 
-/// Promail: chat messages (Delta Chat's) are told apart by their `Chat-Version` header, to be
-/// shown in Chat rather than with the mail.
-#[test]
-fn chat_messages_are_recognised() {
-    let s = |head: &str| summary_from_header(format!("{head}From: a@x.example\r\nSubject: s\r\n\r\nb").as_bytes(), key(), Flags::default(), 0, 0);
-    assert!(!s("").chat);
-    assert!(s("Chat-Version: 1.0\r\n").chat);
-    assert!(s("chat-version: 1.0\r\n").chat, "any case");
-    assert!(!s("Chat-Version: \r\n").chat, "an empty one isn't");
-    let full = summary_from_full(b"Chat-Version: 1.0\r\nFrom: a@x.example\r\nSubject: Message from a\r\n\r\nhi", key(), Flags::default(), 0, 0);
-    assert!(full.chat && !full.bulk);
-}
-
 /// Issue #288: the list a message came through is kept as its `List-Id` says, on one line, for
 /// rules to tell lists apart; a hostile one's length capped.
 #[test]

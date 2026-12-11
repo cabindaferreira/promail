@@ -259,8 +259,8 @@ impl MailApp {
         #[cfg(not(target_arch = "wasm32"))]
         self.forget_closed_windows(ui.ctx());
         let Some(mut acts) = self.begin_frame(ui) else { return };
-        // Promail: chat once used starts with Promail.
-        self.session.chat_tick();
+        // Promail: whether the Chat module's page can be shown inside the window here.
+        self.ui.chat.embeds = self.services.chat_web_available();
         if let Some(key) = self.ui.page_message.clone() {
             self.message_page(ui, &key, &mut acts);
         } else {
@@ -273,10 +273,15 @@ impl MailApp {
             self.compose_windows(&ctx, &mut acts);
             // Promail's AI: its windows, and what the window's parts asked of it.
             let t = self.ui.tokens;
+            // The assistant's round button would be under the Chat module's page: not there.
+            ctx.data_mut(|d| d.insert_temp(crate::promail_ia::launcher_hidden_id(), self.ui.chat.area.is_some()));
             crate::promail_ia::frame(&mut self.session, &t, &ctx, &mut acts);
             crate::promail_topbar::shortcuts_window(&ctx, &t);
         }
         self.end_frame(ui, acts);
+        // Promail: the Chat module's page placed over its pane, or hidden, now that the frame's
+        // dialogs and menus are known.
+        self.place_chat_web(ui.ctx());
     }
 
     /// What every frame starts with: the window kept, the fonts, the language and the theme,
@@ -535,8 +540,9 @@ impl MailApp {
             });
         } else {
             let module = self.session.module;
-            // Promail: Chat among the modules while it's on, with its unread messages.
-            let chat_badge = self.session.prefs.chat.then(|| self.session.chat_unread());
+            // Promail: Chat among the modules, with its unread rooms (without an address, it
+            // says how to set one).
+            let chat_badge = Some(self.session.chat_unread());
             // Promail's modern layout (`Prefs::classic_layout` off): the modules at the side pane's
             // bottom, the list and the message on cards over the window's grey, no lines
             // between the panes, the person beside the message.
@@ -560,8 +566,9 @@ impl MailApp {
             let start = |id: &'static str| if rtl { egui::Panel::right(id) } else { egui::Panel::left(id) };
             // Minimized: a narrow strip with the way back and the modules, as Outlook's. Between
             // the two, the pane slides (or changes at once, with animations off).
-            // Notes: the strip alone (its pane held only a count).
-            let notes = module == Module::Notes;
+            // Notes: the strip alone (its pane held only a count); Chat too (the chat's page
+            // has its rooms down its own side).
+            let notes = matches!(module, Module::Notes | Module::Chat);
             let mut expanded = !self.session.prefs.folder_pane_minimized && !notes;
             let strip =
                 start("nav-min").resizable(false).show_separator_line(!modern).exact_size(52.0).frame(egui::Frame::new().fill(t.chrome).inner_margin(Margin::symmetric(4, 8)));
@@ -611,7 +618,7 @@ impl MailApp {
                     Module::People => people::nav(&self.session, &mut self.ui, ui, acts),
                     Module::Tasks => tasks::nav(&self.session, &mut self.ui, ui, acts),
                     Module::Notes => notes::nav(&self.session, &mut self.ui, ui, acts),
-                    Module::Chat => crate::promail_chat::nav(&self.session, &mut self.ui, ui, acts),
+                    Module::Chat => {}
                 }
             });
             self.ui.panes.push((Pane::Folders, nav.response.rect));

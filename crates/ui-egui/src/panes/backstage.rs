@@ -82,6 +82,17 @@ impl Backstage {
     }
 }
 
+impl Backstage {
+    /// Promail: Settings opened at its `category` (the classic layout: Options' General, which
+    /// has the same cards).
+    pub(crate) fn at(category: Category) -> Backstage {
+        let mut b = Backstage::new(Page::Options);
+        b.category = category;
+        b.synced = Some((Page::Options, Section::default()));
+        b
+    }
+}
+
 /// An account as the File page's pickers name it: its address and what kind it is.
 fn account_label(a: &AccountState) -> String {
     format!("{}   ·   {}", a.config.email, tl!(kind(a)))

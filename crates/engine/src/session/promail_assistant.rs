@@ -8,7 +8,7 @@
 //! - a few things are never its: the AI's own settings and key, the agents' settings, passwords
 //!   and sign-ins, security keys, files on disk, the policy ([`ASSISTANT_DENIED`]);
 //! - what leaves the computer, deletes or changes a setting waits for the user's approval
-//!   ([`AssistantOutcome::Ask`]): mail, invitations and chat messages sent, anything deleted, a
+//!   ([`AssistantOutcome::Ask`]): mail and invitations sent, anything deleted, a
 //!   rule made, a setting changed, more than [`ASSISTANT_MANY`] messages at once.
 //!
 //! What the chat shows is the conversation, not the machinery: the model's final answer (cleaned
@@ -135,7 +135,6 @@ fn doing(name: &str) -> &'static str {
         "find_people" | "list_contacts" | "create_contact" | "update_contact" | "delete_contact" => "A procurar nos contactos…",
         "write_message" | "send_mail" | "reply" | "forward" | "send_mass_mail" => "A preparar a mensagem…",
         "act_on_messages" => "A organizar as mensagens…",
-        "list_chats" | "send_chat_message" => "A ver o chat…",
         _ => "A tratar do pedido…",
     }
 }
@@ -634,24 +633,11 @@ impl Session {
                 schema(json!({"account": {"type": "string"}}), &[]),
             ),
             tool(
-                "list_chats",
-                "As conversas do chat do Promail (Delta Chat) de uma conta: id, nome, última mensagem, por ler.",
-                schema(json!({"account": {"type": "string", "description": "O id da conta (predefinição: a do chat)."}}), &[]),
-            ),
-            tool(
-                "send_chat_message",
-                "Envia uma mensagem numa conversa do chat do Promail (o id de list_chats). Pede aprovação ao utilizador.",
-                schema(
-                    json!({"chat": {"type": "integer", "description": "O id da conversa."}, "text": {"type": "string"}, "account": {"type": "string"}}),
-                    &["chat", "text"],
-                ),
-            ),
-            tool(
                 "list_commands",
-                "Os outros comandos do Promail que pode usar com run_command (vistas, definições, pastas, categorias, regras, chat…): id, o que faz e, com prefix ou query, os parâmetros. Para o que as outras ferramentas não fazem.",
+                "Os outros comandos do Promail que pode usar com run_command (vistas, definições, pastas, categorias, regras…): id, o que faz e, com prefix ou query, os parâmetros. Para o que as outras ferramentas não fazem.",
                 schema(
                     json!({
-                        "prefix": {"type": "string", "description": "Só os que começam assim (view., options., folder., chat.…)."},
+                        "prefix": {"type": "string", "description": "Só os que começam assim (view., options., folder.…)."},
                         "query": {"type": "string", "description": "Palavras do id ou do nome (em inglês: theme, reading pane, signature…)."}
                     }),
                     &[],
@@ -701,7 +687,8 @@ impl Session {
                 format!("- id `{}` → {}{name}; {} pastas; Caixa de entrada: {unread} por ler", a.config.id, a.config.email, a.folders.len())
             })
             .collect();
-        let chat = if self.prefs.chat { "O chat do Promail está ligado (list_chats, send_chat_message)." } else { "O chat do Promail está desligado." };
+        // The chat (Campfire, in the Chat module) has no tools yet: the assistant says so.
+        let chat = "O chat do Promail (módulo Chat) ainda não está disponível para o assistente: não consegues ler nem enviar mensagens de chat. Se o utilizador pedir algo do chat, diz-lhe que isso ainda não é possível e que pode abrir o módulo Chat.";
         format!(
             "És o Assistente Promail: o assistente pessoal do utilizador dentro do Promail, o programa onde ele tem o correio eletrónico, o calendário, as tarefas, os contactos, as notas e o chat. Trabalhas como um bom secretário: percebes o que ele quer, fazes o trabalho com as ferramentas e respondes de forma curta, clara e útil.\n\n\
              Hoje é {} {}, {:02}:{:02} (fuso horário {zone}).\n\n\
@@ -712,7 +699,7 @@ impl Session {
              - Escrever: write_message prepara e abre a mensagem para o utilizador rever e enviar; send_mail, reply e forward enviam logo (com a aprovação dele); send_mass_mail para envios em massa.\n\
              - Agenda, tarefas, contactos e notas: list_events, create_event, update_event, delete_event, respond_to_event; list_tasks, create_task, update_task, complete_task, delete_task; find_people, list_contacts, create_contact, update_contact, delete_contact; list_notes, create_note, update_note, delete_note.\n\
              - Assinaturas, categorias, regras e definições: list_signatures, set_signature, set_default_signature, list_categories, list_rules, get_settings.\n\
-             - Tudo o resto do programa (vistas, definições, pastas, chat…): list_commands e run_command.\n\n\
+             - Tudo o resto do programa (vistas, definições, pastas…): list_commands e run_command.\n\n\
              Como trabalhas:\n\
              1. Para perguntas sobre o correio, pesquisa primeiro. Se a resposta depender do conteúdo, lê as mensagens mais relevantes (normalmente 1 a 5) antes de responder. Se uma pesquisa não der nada, tenta outra (outras palavras, só o nome da pessoa, sem acentos, em inglês, outro período) antes de dizer que não encontraste.\n\
              2. Para agir, encontra primeiro as mensagens, eventos ou contactos certos e usa as chaves (key) e uid que as ferramentas te deram. Nunca inventes chaves, endereços, datas, valores ou factos.\n\
@@ -829,56 +816,6 @@ impl Session {
             "act_on_messages" => self.assistant_act(&args, approved),
             "write_message" => self.assistant_write(&args),
             "send_mass_mail" => self.assistant_merge(&args, approved),
-            "list_chats" => {
-                let mut p = json!({});
-                if let Some(a) = arg(&args, "account") {
-                    p["account"] = json!(a);
-                }
-                match self.run("chat.list", &p) {
-                    Ok(v) => {
-                        let chats: Vec<Value> = v["chats"]
-                            .as_array()
-                            .into_iter()
-                            .flatten()
-                            .take(60)
-                            .map(|c| json!({"chat": c["id"], "name": c["name"], "last": format!("{}{}", c["prefix"].as_str().map(|p| format!("{p}: ")).unwrap_or_default(), c["summary"].as_str().unwrap_or_default()), "unread": c["unread"]}))
-                            .collect();
-                        AssistantOutcome::Done { result: json!({"account": v["account"], "chats": chats}), step: Some(AssistantStep::new("💬 Consultei o chat")) }
-                    }
-                    Err(e) => AssistantOutcome::Failed(e.to_string()),
-                }
-            }
-            "send_chat_message" => {
-                let text = args["text"].as_str().unwrap_or_default().trim().to_string();
-                let Some(chat) = args["chat"].as_u64().or_else(|| args["chat"].as_str().and_then(|c| c.parse().ok())) else {
-                    return AssistantOutcome::Failed("Indique a conversa (chat, o id de list_chats).".into());
-                };
-                if text.is_empty() {
-                    return AssistantOutcome::Failed("A mensagem está vazia.".into());
-                }
-                let mut p = json!({"chat": chat, "text": text});
-                if let Some(a) = arg(&args, "account") {
-                    p["account"] = json!(a);
-                }
-                let name = self
-                    .chat
-                    .chats
-                    .values()
-                    .flatten()
-                    .find(|c| u64::from(c.id) == chat)
-                    .map(|c| c.name.clone())
-                    .unwrap_or_else(|| format!("nº {chat}"));
-                if !approved {
-                    return AssistantOutcome::Ask {
-                        what: format!("Enviar no chat a «{name}»"),
-                        detail: text.lines().take(8).map(|l| format!("│ {l}")).collect(),
-                    };
-                }
-                match self.run("chat.send", &p) {
-                    Ok(v) => AssistantOutcome::Done { result: v, step: Some(AssistantStep::new(format!("💬 Enviei no chat a «{name}»"))) },
-                    Err(e) => AssistantOutcome::Failed(e.to_string()),
-                }
-            }
             "list_commands" => {
                 let prefix = arg(&args, "prefix").unwrap_or("");
                 let query = arg(&args, "query").map(str::to_lowercase);

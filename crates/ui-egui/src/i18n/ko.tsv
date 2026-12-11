@@ -2438,63 +2438,7 @@ count	occurrences	회
 	The program assistants start: {path} mcp	어시스턴트가 시작하는 프로그램: {path} mcp
 	Send a message	메시지 보내기
 	Write a message	메시지 쓰기
-# Promail: Chat (conversations over email, with Delta Chat's core).
-	Add an email account to start chatting.	채팅을 시작하려면 이메일 계정을 추가하세요.
-	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	이메일 주소가 있는 사람은 누구나 메시지를 받습니다. Delta Chat이나 Promail에서는 채팅으로, 그 밖에서는 일반 이메일로 받습니다.
-	Block	차단
+# Promail: Chat (the organisation's chat, in the Chat module).
 	Chat	채팅
-	Chat couldn't sign in to {email}	채팅이 {email}에 로그인하지 못했습니다
-	Chat is turned off	채팅이 꺼져 있습니다
-	Chat is turned off.	채팅이 꺼져 있습니다.
-	Chat isn't available	채팅을 사용할 수 없습니다
-	Chat over email	이메일로 채팅
-	Chat signs in to your mailbox with the same servers and password as your email.	채팅은 이메일과 같은 서버와 암호로 사서함에 로그인합니다.
-	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	채팅 모듈에서 누구와도 이메일로 채팅하세요. 채팅 메시지는 메일 목록에 더 이상 표시되지 않습니다.
-	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	이메일 주소가 있는 누구와도 채팅하세요. 메시지는 내 사서함에서 이메일로 전달됩니다.
-	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	동료들도 같은 이메일 주소로 Delta Chat 앱을 사용해 휴대폰에서 채팅할 수 있습니다.
-	Connecting chat to {email}…	채팅을 {email}에 연결하는 중…
-	Contact request	연락처 요청
-	Contact requests	연락처 요청 목록
-	Copy the link	링크 복사
-	Delete the chat	채팅 삭제
-	Delete this chat and its messages from this computer?	이 채팅과 메시지를 이 컴퓨터에서 삭제할까요?
-	End-to-end encrypted	종단 간 암호화됨
-	Getting the link…	링크를 가져오는 중…
-	Got a link from someone? Paste it here to chat with them.	누군가에게서 링크를 받았나요? 여기에 붙여 넣으면 그 사람과 채팅할 수 있습니다.
-	Group	그룹
-	Invitation link	초대 링크
-	Invitation link to the group	그룹 초대 링크
-	Join	참여
-	Loading…	불러오는 중…
-	Members' email addresses, separated by commas	멤버의 이메일 주소 (쉼표로 구분)
-	New chat	새 채팅
-	No account can chat.	채팅할 수 있는 계정이 없습니다.
-	No chat matches.	일치하는 채팅이 없습니다.
-	No chats yet.	아직 채팅이 없습니다.
-	No messages yet. Say hello!	아직 메시지가 없습니다. 인사해 보세요!
-	No unread chat messages	읽지 않은 채팅 메시지 없음
-	Not sent	보내지 못함
-	One person	한 사람
-	Open the file	파일 열기
-	Read	읽음
 	Search chats	채팅 검색
-	Send a file	파일 보내기
-	Sent	보냄
-	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	이 링크를 공유하면 종단 간 암호화로 채팅할 수 있습니다. 휴대폰이나 컴퓨터의 Delta Chat 또는 Promail에서 열립니다.
-	Someone new wrote to you. Accept to reply, or block them.	새로운 사람이 메시지를 보냈습니다. 답장하려면 수락하고, 원하지 않으면 차단하세요.
-	Start chat	채팅 시작
-	The chat component wasn't found or stopped. Installing Promail again puts it back.	채팅 구성 요소를 찾을 수 없거나 중지되었습니다. Promail을 다시 설치하면 복구됩니다.
-	The link is copied.	링크를 복사했습니다.
-	Turn it on to chat with anyone over email, from your own mailbox.	켜면 내 사서함에서 누구와도 이메일로 채팅할 수 있습니다.
-	Turn on chat	채팅 켜기
-	Unread chat messages: {n}	읽지 않은 채팅 메시지: {n}
-	Write a message… (Enter sends, Shift+Enter: new line)	메시지 입력… (Enter: 보내기, Shift+Enter: 줄 바꿈)
-	{email} can't chat	{email}은(는) 채팅할 수 없습니다
-	{n} members	멤버 {n}명
-	{n} new chat messages	새 채팅 메시지 {n}개
-	Signed in through the browser: chat needs an account signed in with a password	브라우저로 로그인함: 채팅에는 암호로 로그인한 계정이 필요합니다
-	Exchange accounts can't chat: chat needs an IMAP account	Exchange 계정은 채팅할 수 없습니다: 채팅에는 IMAP 계정이 필요합니다
-	JMAP accounts can't chat: chat needs an IMAP account	JMAP 계정은 채팅할 수 없습니다: 채팅에는 IMAP 계정이 필요합니다
-	POP accounts can't chat: chat needs an IMAP account	POP 계정은 채팅할 수 없습니다: 채팅에는 IMAP 계정이 필요합니다
-	This account has no mail servers to chat through	이 계정에는 채팅에 사용할 메일 서버가 없습니다
-	Accounts signed in with NTLM can't chat	NTLM으로 로그인한 계정은 채팅할 수 없습니다
+	Open in the browser	브라우저에서 열기

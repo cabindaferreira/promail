@@ -61,7 +61,7 @@ pub use session::{
     server_rules::{OUTLOOK_LIST, ServerRulesState},
     signature_parts,
 };
-pub use session::Chats;
+pub use session::{ChatSaid, Chats, DEFAULT_CHAT_URL, chat_address, chat_origin, parse_chat_said, same_origin};
 pub use session::{
     ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, AiFound, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,
     assistant_denied, merge_fields, merge_people,

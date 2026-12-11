@@ -1,5 +1,7 @@
-## Novidades da 1.8.2
+## Novidades da 1.9.0
 
+- **Chat novo**: o chat da empresa (**talk.procenter.co.ao**) abre dentro do Promail, no módulo **Chat**. Entra-se com o e-mail e a palavra-passe da empresa e fica-se ligado. Tem a sala Geral, a sala de cada empresa, conversas diretas e ficheiros, e o número de conversas por ler no botão. Também funciona no telemóvel, pelo navegador.
+- **Mais leve**: o chat antigo (Delta Chat) e o programa que corria com ele saíram do Promail. O chat novo só gasta memória depois de o abrir pela primeira vez.
 - **Assinaturas, agora a sério**:
   - escolhe-se um modelo e vê-se logo **como vai sair no e-mail**, sem código à vista; o nome, o cargo, o telefone e o resto mudam-se em **campos normais**;
   - **Escolher fotografia…** põe a sua foto no modelo; ao experimentar outro modelo, a foto e os dados passam para ele;

@@ -2444,63 +2444,7 @@ count	occurrences	次
 	The program assistants start: {path} mcp	助手启动的程序：{path} mcp
 	Send a message	发送邮件
 	Write a message	撰写邮件
-# Promail: Chat (conversations over email, with Delta Chat's core).
-	Add an email account to start chatting.	添加一个电子邮件账户即可开始聊天。
-	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	任何有电子邮件地址的人都能收到你的消息：在 Delta Chat 或 Promail 中显示为聊天，在其他地方显示为普通邮件。
-	Block	屏蔽
+# Promail: Chat (the organisation's chat, in the Chat module).
 	Chat	聊天
-	Chat couldn't sign in to {email}	聊天无法登录 {email}
-	Chat is turned off	聊天已关闭
-	Chat is turned off.	聊天已关闭。
-	Chat isn't available	聊天不可用
-	Chat over email	通过电子邮件聊天
-	Chat signs in to your mailbox with the same servers and password as your email.	聊天使用与电子邮件相同的服务器和密码登录你的邮箱。
-	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	在“聊天”模块中通过电子邮件与任何人聊天。聊天消息将不再出现在邮件列表中。
-	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	与任何有电子邮件地址的人聊天：消息以电子邮件的形式从你自己的邮箱发出。
-	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	同事也可以在手机上聊天，只需使用 Delta Chat 应用和同一个电子邮件地址。
-	Connecting chat to {email}…	正在将聊天连接到 {email}…
-	Contact request	联系人请求
-	Contact requests	联系人请求列表
-	Copy the link	复制链接
-	Delete the chat	删除聊天
-	Delete this chat and its messages from this computer?	要从这台电脑删除此聊天及其消息吗？
-	End-to-end encrypted	端到端加密
-	Getting the link…	正在获取链接…
-	Got a link from someone? Paste it here to chat with them.	收到了别人的链接？粘贴到这里即可与对方聊天。
-	Group	群组
-	Invitation link	邀请链接
-	Invitation link to the group	群组邀请链接
-	Join	加入
-	Loading…	正在加载…
-	Members' email addresses, separated by commas	成员的电子邮件地址，用逗号分隔
-	New chat	新聊天
-	No account can chat.	没有可以聊天的账户。
-	No chat matches.	没有匹配的聊天。
-	No chats yet.	还没有聊天。
-	No messages yet. Say hello!	还没有消息。打个招呼吧！
-	No unread chat messages	没有未读聊天消息
-	Not sent	未发送
-	One person	一个人
-	Open the file	打开文件
-	Read	已读
 	Search chats	搜索聊天
-	Send a file	发送文件
-	Sent	已发送
-	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	分享此链接即可进行端到端加密聊天。它可在手机或电脑上的 Delta Chat 中打开，也可在 Promail 中打开。
-	Someone new wrote to you. Accept to reply, or block them.	有新的人给你发了消息。接受即可回复，或将其屏蔽。
-	Start chat	开始聊天
-	The chat component wasn't found or stopped. Installing Promail again puts it back.	找不到聊天组件或它已停止。重新安装 Promail 即可恢复。
-	The link is copied.	链接已复制。
-	Turn it on to chat with anyone over email, from your own mailbox.	开启后，即可从你自己的邮箱通过电子邮件与任何人聊天。
-	Turn on chat	开启聊天
-	Unread chat messages: {n}	未读聊天消息：{n}
-	Write a message… (Enter sends, Shift+Enter: new line)	输入消息…（Enter 发送，Shift+Enter 换行）
-	{email} can't chat	{email} 无法聊天
-	{n} members	{n} 位成员
-	{n} new chat messages	{n} 条新聊天消息
-	Signed in through the browser: chat needs an account signed in with a password	通过浏览器登录：聊天需要使用密码登录的账户
-	Exchange accounts can't chat: chat needs an IMAP account	Exchange 账户无法聊天：聊天需要 IMAP 账户
-	JMAP accounts can't chat: chat needs an IMAP account	JMAP 账户无法聊天：聊天需要 IMAP 账户
-	POP accounts can't chat: chat needs an IMAP account	POP 账户无法聊天：聊天需要 IMAP 账户
-	This account has no mail servers to chat through	此账户没有可用于聊天的邮件服务器
-	Accounts signed in with NTLM can't chat	使用 NTLM 登录的账户无法聊天
+	Open in the browser	在浏览器中打开

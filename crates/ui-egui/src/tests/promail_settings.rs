@@ -98,6 +98,7 @@ fn shows(c: Category) -> &'static str {
         Category::Contacts => "Fotos dos remetentes da Internet",
         Category::Privacy => "Privacy",
         Category::Ai => "Inteligência artificial",
+        Category::Chat => "Endereço do chat",
         Category::Data => "Open a mail file",
         Category::Updates => "Update MailCraft by itself",
         Category::About => "Histórico de versões",

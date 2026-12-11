@@ -53,6 +53,7 @@ fn cards(section: Section) -> &'static [Card] {
             |s, st, ui, acts| general::appearance(s, st, ui, acts),
             |s, st, ui, acts| general::general(s, st, ui, acts),
             |s, st, ui, acts| general::photos(s, st, ui, acts),
+            |s, st, ui, acts| super::promail_settings::chat(s, st, ui, acts),
             |s, st, ui, acts| general::updates(s, st, ui, acts),
         ],
         Section::Mail => &[

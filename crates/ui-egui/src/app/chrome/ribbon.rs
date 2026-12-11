@@ -229,7 +229,7 @@ const MODULES: [(Module, Icon, &str, &str); 6] = [
     (Module::Chat, Icon::Chat, "Chat", "chat"),
 ];
 
-/// The modules shown: Chat only while it's on (`chat`: its unread messages then); Notes only in
+/// The modules shown: Chat when `chat` is given (its rooms with unread messages); Notes only in
 /// the `classic` layout (Promail's modern one has them on the top bar, beside the theme).
 fn modules(classic: bool, chat: Option<u32>) -> impl Iterator<Item = (Module, Icon, &'static str, &'static str)> {
     MODULES.into_iter().filter(move |m| (m.0 != Module::Chat || chat.is_some()) && (m.0 != Module::Notes || classic))

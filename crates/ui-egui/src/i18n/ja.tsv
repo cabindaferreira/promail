@@ -2435,63 +2435,7 @@ count	occurrences	回
 	The program assistants start: {path} mcp	アシスタントが起動するプログラム: {path} mcp
 	Send a message	メッセージを送信
 	Write a message	メッセージを作成
-# Promail: Chat (conversations over email, with Delta Chat's core).
-	Add an email account to start chatting.	チャットを始めるには、メール アカウントを追加してください。
-	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	メール アドレスを持つ人なら誰でもメッセージを受け取れます。Delta Chat や Promail ではチャットとして、それ以外では通常のメールとして届きます。
-	Block	ブロック
+# Promail: Chat (the organisation's chat, in the Chat module).
 	Chat	チャット
-	Chat couldn't sign in to {email}	チャットは {email} にサインインできませんでした
-	Chat is turned off	チャットはオフです
-	Chat is turned off.	チャットはオフです。
-	Chat isn't available	チャットを利用できません
-	Chat over email	メールでチャット
-	Chat signs in to your mailbox with the same servers and password as your email.	チャットは、メールと同じサーバーとパスワードでメールボックスにサインインします。
-	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	チャット モジュールで、誰とでもメールでチャットできます。チャットのメッセージはメールの一覧に表示されなくなります。
-	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	メール アドレスを持つ人なら誰とでもチャットできます。メッセージはあなたのメールボックスからメールとして送られます。
-	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	同僚も、同じメール アドレスで Delta Chat アプリを使えばスマートフォンからチャットできます。
-	Connecting chat to {email}…	チャットを {email} に接続しています…
-	Contact request	連絡先リクエスト
-	Contact requests	連絡先リクエスト一覧
-	Copy the link	リンクをコピー
-	Delete the chat	チャットを削除
-	Delete this chat and its messages from this computer?	このチャットとメッセージをこのコンピューターから削除しますか?
-	End-to-end encrypted	エンドツーエンド暗号化
-	Getting the link…	リンクを取得しています…
-	Got a link from someone? Paste it here to chat with them.	誰かからリンクを受け取りましたか? ここに貼り付けると、その人とチャットできます。
-	Group	グループ
-	Invitation link	招待リンク
-	Invitation link to the group	グループへの招待リンク
-	Join	参加
-	Loading…	読み込んでいます…
-	Members' email addresses, separated by commas	メンバーのメール アドレス (コンマ区切り)
-	New chat	新しいチャット
-	No account can chat.	チャットできるアカウントがありません。
-	No chat matches.	一致するチャットはありません。
-	No chats yet.	まだチャットはありません。
-	No messages yet. Say hello!	まだメッセージはありません。挨拶してみましょう!
-	No unread chat messages	未読のチャット メッセージはありません
-	Not sent	未送信
-	One person	1 人
-	Open the file	ファイルを開く
-	Read	既読
 	Search chats	チャットを検索
-	Send a file	ファイルを送信
-	Sent	送信済み
-	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	このリンクを共有すると、エンドツーエンド暗号化でチャットできます。スマートフォンやコンピューターの Delta Chat、または Promail で開きます。
-	Someone new wrote to you. Accept to reply, or block them.	新しい相手からメッセージが届きました。返信するには承認し、不要ならブロックしてください。
-	Start chat	チャットを開始
-	The chat component wasn't found or stopped. Installing Promail again puts it back.	チャット コンポーネントが見つからないか停止しました。Promail を再インストールすると元に戻ります。
-	The link is copied.	リンクをコピーしました。
-	Turn it on to chat with anyone over email, from your own mailbox.	オンにすると、自分のメールボックスから誰とでもメールでチャットできます。
-	Turn on chat	チャットをオンにする
-	Unread chat messages: {n}	未読のチャット メッセージ: {n}
-	Write a message… (Enter sends, Shift+Enter: new line)	メッセージを入力… (Enter で送信、Shift+Enter で改行)
-	{email} can't chat	{email} はチャットできません
-	{n} members	メンバー {n} 人
-	{n} new chat messages	新しいチャット メッセージ {n} 件
-	Signed in through the browser: chat needs an account signed in with a password	ブラウザーでサインインしています: チャットにはパスワードでサインインしたアカウントが必要です
-	Exchange accounts can't chat: chat needs an IMAP account	Exchange アカウントはチャットできません: チャットには IMAP アカウントが必要です
-	JMAP accounts can't chat: chat needs an IMAP account	JMAP アカウントはチャットできません: チャットには IMAP アカウントが必要です
-	POP accounts can't chat: chat needs an IMAP account	POP アカウントはチャットできません: チャットには IMAP アカウントが必要です
-	This account has no mail servers to chat through	このアカウントにはチャットに使えるメール サーバーがありません
-	Accounts signed in with NTLM can't chat	NTLM でサインインしたアカウントはチャットできません
+	Open in the browser	ブラウザーで開く

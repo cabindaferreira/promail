@@ -159,7 +159,8 @@ pub(crate) fn frame(s: &mut Session, t: &Tokens, ctx: &egui::Context, acts: &mut
     if !ready {
         assistant.open = false;
     }
-    if ready && launcher(ctx, t, assistant.open, assistant.busy()) {
+    let hidden = ctx.data(|d| d.get_temp::<bool>(launcher_hidden_id())).unwrap_or(false);
+    if ready && !hidden && launcher(ctx, t, assistant.open, assistant.busy()) {
         assistant.open = !assistant.open;
     }
     assistant::window(s, t, ctx, assistant, acts);
@@ -169,6 +170,12 @@ pub(crate) fn frame(s: &mut Session, t: &Tokens, ctx: &egui::Context, acts: &mut
     if waiting {
         ctx.request_repaint_after(std::time::Duration::from_millis(200));
     }
+}
+
+/// Set (in the context's data) for a frame whose round button would be under a web page laid
+/// over the window (the Chat module's): it isn't drawn then (the top bar's ✨ opens the assistant).
+pub(crate) fn launcher_hidden_id() -> egui::Id {
+    egui::Id::unique("promail-ai-launcher-hidden")
 }
 
 /// The round button at the window's bottom right that opens (and closes) the assistant's chat:

@@ -61,16 +61,6 @@ jobs:
       - name: Signing names Promail
         shell: bash
         run: sed -i "s|'/d', 'MailCraft', '/du', 'https://github.com/ZIDAN44/mailcraft'|'/d', 'Promail', '/du', 'https://www.procenter.co.ao'|" packaging/windows/sign.ps1
-      - name: Chat's program (Delta Chat's deltachat-rpc-server, pinned)
-        shell: bash
-        run: |
-          # The version in promail/CHAT_SERVER_VERSION, the file's SHA-256 in promail/chat/: a
-          # download that doesn't match stops the build.
-          v=$(tr -d '[:space:]' < promail/CHAT_SERVER_VERSION)
-          curl -fsSL --retry 3 -o promail/chat/deltachat-rpc-server-win64.exe \
-            "https://github.com/chatmail/core/releases/download/v$v/deltachat-rpc-server-win64.exe"
-          (cd promail/chat && tr -d '\r' < deltachat-rpc-server-win64.exe.sha256 | sha256sum -c -)
-          mv promail/chat/deltachat-rpc-server-win64.exe promail/chat/deltachat-rpc-server.exe
       - name: Build and package
         shell: pwsh
         env:

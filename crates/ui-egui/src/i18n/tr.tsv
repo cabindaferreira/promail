@@ -2439,63 +2439,7 @@ count	occurrences	kez
 	The program assistants start: {path} mcp	Asistanların başlattığı program: {path} mcp
 	Send a message	Bir ileti gönder
 	Write a message	Bir ileti yaz
-# Promail: Chat (conversations over email, with Delta Chat's core).
-	Add an email account to start chatting.	Sohbete başlamak için bir e-posta hesabı ekleyin.
-	Anyone with an email address gets your messages: in Delta Chat or Promail as a chat, elsewhere as an ordinary email.	E-posta adresi olan herkes mesajlarınızı alır: Delta Chat'te veya Promail'de sohbet olarak, başka yerlerde sıradan bir e-posta olarak.
-	Block	Engelle
+# Promail: Chat (the organisation's chat, in the Chat module).
 	Chat	Sohbet
-	Chat couldn't sign in to {email}	Sohbet {email} hesabında oturum açamadı
-	Chat is turned off	Sohbet kapalı
-	Chat is turned off.	Sohbet kapalı.
-	Chat isn't available	Sohbet kullanılamıyor
-	Chat over email	E-posta ile sohbet
-	Chat signs in to your mailbox with the same servers and password as your email.	Sohbet, e-postanızla aynı sunucular ve parola ile posta kutunuzda oturum açar.
-	Chat with anyone over email, in the Chat module. Chat messages then stay out of the mail lists.	Sohbet modülünde herkesle e-posta üzerinden sohbet edin. Sohbet mesajları artık posta listelerinde görünmez.
-	Chat with anyone who has an email address: messages travel as email, from your own mailbox.	E-posta adresi olan herkesle sohbet edin: mesajlar kendi posta kutunuzdan e-posta olarak gider.
-	Colleagues can chat from their phones too, with the Delta Chat app and the same email address.	İş arkadaşlarınız da Delta Chat uygulaması ve aynı e-posta adresiyle telefondan sohbet edebilir.
-	Connecting chat to {email}…	Sohbet {email} hesabına bağlanıyor…
-	Contact request	Kişi isteği
-	Contact requests	Kişi istekleri
-	Copy the link	Bağlantıyı kopyala
-	Delete the chat	Sohbeti sil
-	Delete this chat and its messages from this computer?	Bu sohbet ve mesajları bu bilgisayardan silinsin mi?
-	End-to-end encrypted	Uçtan uca şifreli
-	Getting the link…	Bağlantı alınıyor…
-	Got a link from someone? Paste it here to chat with them.	Birinden bağlantı mı aldınız? Onunla sohbet etmek için buraya yapıştırın.
-	Group	Grup
-	Invitation link	Davet bağlantısı
-	Invitation link to the group	Gruba davet bağlantısı
-	Join	Katıl
-	Loading…	Yükleniyor…
-	Members' email addresses, separated by commas	Üyelerin e-posta adresleri, virgülle ayrılmış
-	New chat	Yeni sohbet
-	No account can chat.	Hiçbir hesap sohbet edemez.
-	No chat matches.	Eşleşen sohbet yok.
-	No chats yet.	Henüz sohbet yok.
-	No messages yet. Say hello!	Henüz mesaj yok. Merhaba deyin!
-	No unread chat messages	Okunmamış sohbet mesajı yok
-	Not sent	Gönderilmedi
-	One person	Bir kişi
-	Open the file	Dosyayı aç
-	Read	Okundu
 	Search chats	Sohbetlerde ara
-	Send a file	Dosya gönder
-	Sent	Gönderildi
-	Share this link to chat with end-to-end encryption. It opens in Delta Chat, on a phone or a computer, or in Promail.	Uçtan uca şifreli sohbet için bu bağlantıyı paylaşın. Delta Chat'te, telefonda veya bilgisayarda, ya da Promail'de açılır.
-	Someone new wrote to you. Accept to reply, or block them.	Yeni biri size yazdı. Yanıtlamak için kabul edin ya da engelleyin.
-	Start chat	Sohbet başlat
-	The chat component wasn't found or stopped. Installing Promail again puts it back.	Sohbet bileşeni bulunamadı veya durdu. Promail'i yeniden kurmak onu geri getirir.
-	The link is copied.	Bağlantı kopyalandı.
-	Turn it on to chat with anyone over email, from your own mailbox.	Kendi posta kutunuzdan herkesle e-posta ile sohbet etmek için açın.
-	Turn on chat	Sohbeti aç
-	Unread chat messages: {n}	Okunmamış sohbet mesajları: {n}
-	Write a message… (Enter sends, Shift+Enter: new line)	Bir mesaj yazın… (Enter gönderir, Shift+Enter: yeni satır)
-	{email} can't chat	{email} sohbet edemez
-	{n} members	{n} üye
-	{n} new chat messages	{n} yeni sohbet mesajı
-	Signed in through the browser: chat needs an account signed in with a password	Tarayıcıyla oturum açıldı: sohbet, parolayla oturum açılmış bir hesap gerektirir
-	Exchange accounts can't chat: chat needs an IMAP account	Exchange hesapları sohbet edemez: sohbet bir IMAP hesabı gerektirir
-	JMAP accounts can't chat: chat needs an IMAP account	JMAP hesapları sohbet edemez: sohbet bir IMAP hesabı gerektirir
-	POP accounts can't chat: chat needs an IMAP account	POP hesapları sohbet edemez: sohbet bir IMAP hesabı gerektirir
-	This account has no mail servers to chat through	Bu hesabın sohbet için posta sunucusu yok
-	Accounts signed in with NTLM can't chat	NTLM ile oturum açan hesaplar sohbet edemez
+	Open in the browser	Tarayıcıda aç
