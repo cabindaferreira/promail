@@ -30,10 +30,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Rebrand as Promail
@@ -124,7 +124,7 @@ jobs:
             Move-Item "promail/setup/$($k.out).exe" out/
           }
           ./packaging/windows/sign.ps1 -Files (Get-ChildItem out/*.exe | ForEach-Object FullName) -ErrorAction SilentlyContinue
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Promail-windows-x64
           path: |
