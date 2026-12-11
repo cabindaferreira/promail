@@ -161,7 +161,7 @@ impl MailApp {
                         };
                         // An id of its own, as the mail's (issue #158): the bar's tabs before it change.
                         // Promail: a service that isn't a Campfire has its search in its own page.
-                        let searches = module != Module::Chat || (self.session.chat_url().is_some() && self.session.chat_service_shown().is_none());
+                        let searches = module != Module::Chat || self.session.chat_searches();
                         let hint = if searches { hint } else { "" };
                         let resp = ui.add_enabled(
                             searches,

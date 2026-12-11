@@ -112,7 +112,7 @@ fn the_companys_people_have_its_chat() {
     assert_eq!(a.chat_web().url.as_deref(), Some("https://talk.procenter.co.ao"));
     a.act(crate::Action::ChatSettings);
     let drawn = shown(&ctx, &mut a);
-    for what in ["Serviço de mensagens", "Chat da empresa", "Em uso", "Telegram", "Outro chat"] {
+    for what in ["Serviço de mensagens", "Chat da empresa", "Em uso", "Telegram", "O chat da sua empresa"] {
         assert!(has(&drawn, what), "{what}: {drawn:?}");
     }
 }
@@ -200,4 +200,29 @@ fn a_search_in_chat_goes_to_the_chats_search() {
     let web = a.chat_web();
     assert_eq!(web.navigate.as_deref(), Some("https://talk.procenter.co.ao/searches?q=relat%C3%B3rio%20final"));
     assert_eq!(a.chat_web().navigate, None, "once");
+}
+
+/// Another company's own chat: its address given, it's opened and kept to come back to; the top
+/// bar searches it only when it's a Campfire.
+#[test]
+fn any_company_has_its_own_chat() {
+    let (mut a, _) = app("promail-chat-other-company");
+    a.session.prefs.classic_layout = false;
+    a.services = Box::new(WebView);
+    let ctx = egui::Context::default();
+    a.run("chat.url", json!({"url": "chat.empresa.example"}));
+    a.run("view.chat", json!({}));
+    shown(&ctx, &mut a);
+    assert_eq!(a.chat_web().url.as_deref(), Some("https://chat.empresa.example"));
+    assert!(!a.session.chat_searches());
+    a.chat_web_said(r#"{"t":"campfire"}"#, true);
+    assert!(a.session.chat_searches());
+    a.run("chat.service", json!({"service": "slack"}));
+    assert!(!a.session.chat_searches());
+    a.act(crate::Action::ChatSettings);
+    let drawn = shown(&ctx, &mut a);
+    assert!(has(&drawn, "https://chat.empresa.example") && has(&drawn, "Ligar"), "{drawn:?}");
+    a.run("chat.service", json!({"service": ""}));
+    shown(&ctx, &mut a);
+    assert_eq!(a.chat_web().url.as_deref(), Some("https://chat.empresa.example"));
 }

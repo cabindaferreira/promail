@@ -10,7 +10,8 @@ use serde_json::Value;
 
 use super::*;
 
-/// The companies' own chat, and whose mailboxes it is for. Everyone else isn't offered it (and
+/// Procenter's companies' own chat, and whose mailboxes it is for (any other company gives its own
+/// with `chatUrl`). Everyone else isn't offered it (and
 /// it lets no one in without one of these mailboxes and its password).
 const COMPANY_CHAT: &str = "https://talk.procenter.co.ao";
 const COMPANY_DOMAINS: [&str; 4] = ["procenter.co.ao", "braleza.com", "angoprocurement.com", "tercasa.ao"];
@@ -47,21 +48,24 @@ pub const SERVICES: [ChatService; 6] = [
     ChatService { id: "messenger", name: "Messenger", about: "Com a conta Facebook", url: "https://www.facebook.com/messages/", sites: &["facebook.com", "messenger.com"] },
 ];
 
+/// Where a company's chat may send its people to sign in: inside too, or they couldn't.
+const SIGN_IN_SITES: [&str; 3] = ["login.microsoftonline.com", "login.microsoft.com", "login.live.com"];
+
 /// The service called `id`, of [`SERVICES`].
 pub fn chat_service(id: &str) -> Option<&'static ChatService> {
     SERVICES.iter().find(|s| s.id == id)
 }
 
 /// Whether `url` opens inside the chat at `chat`: on its own site, or on one of its service's
-/// (over `https` only).
+/// (a company's own chat: where it signs in), over `https` only.
 pub fn chat_opens_inside(url: &str, chat: &str) -> bool {
     if same_origin(url, chat) {
         return true;
     }
-    let Some(service) = SERVICES.iter().find(|s| same_origin(chat, s.url)) else { return false };
+    let sites = SERVICES.iter().find(|s| same_origin(chat, s.url)).map_or(&SIGN_IN_SITES[..], |s| s.sites);
     let Some(origin) = chat_origin(url) else { return false };
     let Some(host) = origin.strip_prefix("https://") else { return false };
-    service.sites.iter().any(|s| host == *s || host.strip_suffix(s).is_some_and(|h| h.ends_with('.')))
+    sites.iter().any(|s| host == *s || host.strip_suffix(s).is_some_and(|h| h.ends_with('.')))
 }
 
 /// The most messages kept for a notification between two frames.
@@ -77,6 +81,8 @@ pub struct Chats {
     pub unread: u32,
     /// Messages come, for notifications: the title (the sender, and the room), and the text.
     news: Vec<(String, String)>,
+    /// The page is a Campfire: the top bar can search it.
+    campfire: bool,
 }
 
 /// What the chat's page says (`window.ipc.postMessage` of a JSON object).
@@ -84,6 +90,8 @@ pub struct Chats {
 pub enum ChatSaid {
     /// `{"t":"unread","n":3}`: the rooms with unread messages.
     Unread(u32),
+    /// `{"t":"campfire"}`: the page is a Campfire's, someone signed in.
+    Campfire,
     /// `{"t":"msg","room":…,"from":…,"text":…}`: a message came.
     Message { room: String, from: String, text: String },
 }
@@ -111,6 +119,7 @@ pub fn parse_chat_said(json: &str) -> Option<ChatSaid> {
             let n = v.get("n")?.as_u64()?;
             Some(ChatSaid::Unread(u32::try_from(n.min(9_999)).unwrap_or(0)))
         }
+        "campfire" => Some(ChatSaid::Campfire),
         "msg" => {
             let (room, from, text) = (tidy(&v["room"]), tidy(&v["from"]), tidy(&v["text"]));
             (!from.is_empty() || !text.is_empty()).then_some(ChatSaid::Message { room, from, text })
@@ -189,6 +198,12 @@ impl Session {
         }
     }
 
+    /// Whether the top bar's search works in the chat (a Campfire's; the others have their own in
+    /// their page).
+    pub fn chat_searches(&self) -> bool {
+        self.chat_url().is_some_and(|u| u == COMPANY_CHAT || (self.chat.campfire && self.chat_service_shown().is_none()))
+    }
+
     /// The chat's name, for its buttons and what's said of it: the service's, or `None` for a
     /// Campfire (the company's, or at an address given).
     pub fn chat_service_shown(&self) -> Option<&'static ChatService> {
@@ -217,6 +232,7 @@ impl Session {
     pub fn chat_page_said(&mut self, json: &str, seen: bool) {
         match parse_chat_said(json) {
             Some(ChatSaid::Unread(n)) => self.chat.unread = n,
+            Some(ChatSaid::Campfire) => self.chat.campfire = true,
             Some(ChatSaid::Message { room, from, text }) => {
                 if seen || !self.prefs.notify {
                     return;

@@ -75,7 +75,8 @@ fn a_services_sign_in_opens_inside_and_nothing_else() {
     let whats = crate::chat_service("whatsapp").unwrap().url;
     assert!(inside("https://web.whatsapp.com/send?x=1", whats));
     assert!(!inside("https://notwhatsapp.com/", whats) && !inside("https://discord.com/", whats));
-    // A Campfire: its own site alone.
+    // A company's own chat: its site, and where its people may sign in.
+    assert!(inside("https://login.microsoftonline.com/x", "https://chat.empresa.example"));
     assert!(!inside("https://procenter.co.ao/", "https://talk.procenter.co.ao"));
 }
 
@@ -146,4 +147,15 @@ fn only_the_chats_own_site_opens_inside() {
     assert!(!same_origin("https://talk.procenter.co.ao:8443/", chat));
     assert!(!same_origin("about:blank", chat));
     assert!(!same_origin("javascript:alert(1)", chat));
+}
+
+/// As the README tells a company to set it, in its `policies.json`.
+#[test]
+fn a_company_gives_its_chat_to_its_people() {
+    let mut s = sample_session("chat-policy");
+    s.set_organisation(org(json!({"organisation": "A Minha Empresa", "settings": {"chatUrl": "https://chat.minhaempresa.com"}})));
+    assert_eq!(s.chat_url().as_deref(), Some("https://chat.minhaempresa.com"));
+    let mut s = sample_session("chat-policy-service");
+    s.set_organisation(org(json!({"settings": {"chatService": "teams"}})));
+    assert_eq!(s.chat_service_shown().map(|c| c.name), Some("Microsoft Teams"));
 }

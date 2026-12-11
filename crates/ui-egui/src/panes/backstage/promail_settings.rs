@@ -165,14 +165,14 @@ fn cards(c: Category) -> &'static [Card] {
 pub(super) fn chat(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
     let locked = s.setting_locked("chat_url");
-    let about = "Se usa um chat que não está na lista: o endereço da página dele (https://…).";
+    let about = "O endereço da página dele: Mattermost, Rocket.Chat, Zulip, Nextcloud Talk, Campfire ou outro que se use no navegador.";
     let said = if locked { format!("{about} · {}", tl!("Set by your organisation")) } else { about.to_string() };
     if !locked {
         card(ui, &t, "Serviço de mensagens", Some("Abre no módulo Chat, com a sua conta. O Promail não vê as conversas nem a palavra-passe"), |ui| {
             crate::promail_chat::services(s, ui, &t, acts);
         });
     }
-    card(ui, &t, "Outro chat", Some("Uma página de chat à sua escolha"), |ui| {
+    card(ui, &t, "O chat da sua empresa", Some("Cada empresa usa o chat interno que preferir"), |ui| {
         options::setting(ui, &t, true, "Endereço do chat", Some(&said), |ui| {
             let id = egui::Id::unique("promail-chat-url-edit");
             let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| s.prefs.chat_url.clone());

@@ -162,11 +162,11 @@ fn not_set_up(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
             line(ui, t, "A sua empresa não usa o chat do Promail.");
             return;
         }
-        line(ui, t, "Escolha o serviço que já usa: abre aqui, dentro do Promail, com a sua conta. A palavra-passe é dada ao próprio serviço; o Promail não a vê nem a guarda.");
+        line(ui, t, "Escolha o serviço que já usa, ou o chat interno da sua empresa: abre aqui, dentro do Promail, com a sua conta. A palavra-passe é dada ao próprio serviço; o Promail não a vê nem a guarda.");
         ui.add_space(10.0);
         services(s, ui, t, acts);
         ui.add_space(8.0);
-        if ui.button("Outro endereço…").clicked() {
+        if ui.button("O chat da minha empresa…").clicked() {
             acts.push(Action::ChatSettings);
         }
     });
@@ -178,8 +178,10 @@ pub(crate) fn services(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Acti
     let now = s.chat_url();
     let shown = s.chat_service_shown().map(|c| c.id);
     let company = s.has_company_chat().then_some((COMPANY_SERVICE, "Chat da empresa", "Com o e-mail e a palavra-passe da empresa"));
-    for (id, name, about) in company.into_iter().chain(CHAT_SERVICES.iter().map(|c| (c.id, c.name, c.about))) {
-        let on = if id == COMPANY_SERVICE { now.is_some() && shown.is_none() && s.prefs.chat_url.is_empty() } else { shown == Some(id) };
+    // The address given, by the organisation or the person: there to come back to.
+    let given = (!s.prefs.chat_url.is_empty()).then_some(("", "O chat da sua empresa", s.prefs.chat_url.as_str()));
+    for (id, name, about) in given.into_iter().chain(company).chain(CHAT_SERVICES.iter().map(|c| (c.id, c.name, c.about))) {
+        let on = if id == COMPANY_SERVICE { now.is_some() && shown.is_none() && (s.prefs.chat_url.is_empty() || s.prefs.chat_service == COMPANY_SERVICE) } else if id.is_empty() { now.is_some() && s.prefs.chat_service.is_empty() } else { shown == Some(id) };
         let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 44.0), Sense::hover());
         let mut row = ui.new_child(egui::UiBuilder::new().id_salt(("chat-service", id)).max_rect(r).layout(crate::bidi::row_from_end(egui::Align::Center)));
         let label = if on { "Em uso" } else { "Ligar" };
@@ -286,7 +288,7 @@ pub fn ribbon(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>
 pub(crate) fn search_entered(s: &Session, st: &mut UiState) {
     let q = st.chat.query.trim();
     if let Some(url) = s.chat_url()
-        && s.chat_service_shown().is_none()
+        && s.chat_searches()
         && !q.is_empty()
     {
         st.chat.navigate = Some(search_address(&url, q));
@@ -316,7 +318,9 @@ pub fn bell_line(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
 /// messages are `.message[data-message-id]` with `data-user-id` and `data-message-timestamp`;
 /// the person's own id is in `<meta name="current-user-id">`. Campfire's colours are `--lch-*`
 /// variables (its links and selections are `--lch-blue`), dark under `prefers-color-scheme`,
-/// which the web view sets from Promail's theme.
+/// which the web view sets from Promail's theme. A page that isn't a Campfire (a company's
+/// Mattermost, Rocket.Chat, Zulip…) has its unread count read from its title, as those of the
+/// services are ([`TITLE_SCRIPT`]).
 pub const PAGE_SCRIPT: &str = r#"(function () {
   if (window.__promail) return; window.__promail = true;
   var post = function (o) { try { window.ipc.postMessage(JSON.stringify(o)); } catch (e) {} };
@@ -329,11 +333,18 @@ pub const PAGE_SCRIPT: &str = r#"(function () {
   };
   var text = function (el) { return el ? (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 200) : ""; };
   var me = function () { var m = document.querySelector('meta[name="current-user-id"]'); return m ? m.getAttribute("content") : null; };
-  var last = -1;
+  var last = -1, told = false;
   var count = function () {
-    var ids = {};
-    document.querySelectorAll("a[data-room-id].unread").forEach(function (a) { ids[a.getAttribute("data-room-id")] = 1; });
-    var n = Object.keys(ids).length;
+    var campfire = !!me(), ids = {}, n = 0, title = document.title || "";
+    if (campfire) {
+      if (!told) { told = true; post({ t: "campfire" }); }
+      document.querySelectorAll("a[data-room-id].unread").forEach(function (a) { ids[a.getAttribute("data-room-id")] = 1; });
+      n = Object.keys(ids).length;
+    } else {
+      var m = /^\s*[(\[](\d{1,4})\+?[)\]]\s*/.exec(title);
+      n = m ? Number(m[1]) : 0;
+      if (last >= 0 && n > last) post({ t: "msg", room: title.slice(m[0].length), from: "", text: n === 1 ? "1 conversa por ler" : n + " conversas por ler" });
+    }
     if (n !== last) { last = n; post({ t: "unread", n: n }); }
   };
   var started = Date.now();

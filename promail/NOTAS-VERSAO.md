@@ -1,7 +1,7 @@
 ## Novidades da 1.9.0
 
 - **Chat à sua escolha**: o módulo **Chat** abre o serviço de mensagens que já usa, dentro do Promail e com a sua conta: **WhatsApp**, **Telegram**, **Microsoft Teams**, **Slack**, **Discord** ou **Messenger**, ou outra página de chat. Escolhe-se na primeira vez e troca-se em Definições › Chat. O botão mostra quantas conversas há por ler. O Promail não lê as conversas nem vê a palavra-passe.
-- **Chat da empresa**: quem tem um e-mail da empresa entra no chat interno com ele, na sala Geral e na da sua empresa. Só aparece a quem tem uma dessas contas no Promail.
+- **O chat interno de cada empresa**: cada empresa liga o que preferir (Mattermost, Rocket.Chat, Zulip, Nextcloud Talk, Campfire…) com o endereço dele em Definições › Chat, ou já configurado para toda a equipa no `policies.json` (`chatUrl`).
 - **Mais leve**: o chat antigo (Delta Chat) e o programa que corria com ele saíram do Promail. O chat novo só gasta memória depois de o abrir pela primeira vez.
 - **Assinaturas, agora a sério**:
   - escolhe-se um modelo e vê-se logo **como vai sair no e-mail**, sem código à vista; o nome, o cargo, o telefone e o resto mudam-se em **campos normais**;

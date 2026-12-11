@@ -30,6 +30,8 @@ Gratuito e de código aberto. Funciona com qualquer conta: Gmail, Outlook.com, o
 - **Calendário, contactos e tarefas** (CalDAV/CardDAV), pesquisa instantânea em todas as caixas,
   leitura sem internet, rascunhos guardados sozinhos e modelos de mensagem.
 - **Regras no servidor** (filtros, resposta automática de férias) quando o servidor as suporta.
+- **Chat à sua escolha:** WhatsApp, Telegram, Microsoft Teams, Slack, Discord, Messenger ou o chat
+  interno da sua empresa, dentro da janela e com a sua conta.
 - **Atualização automática** a partir das versões publicadas aqui.
 - **Para empresas (opcional):** um perfil (`policies.json`) pode pré-configurar servidores, assinatura
   com o nome e cargo de cada pessoa, aviso legal e modelos, e bloquear o que não deve mudar.
@@ -49,6 +51,18 @@ Se a janela ficar preta ou com riscos (placa gráfica antiga, Ambiente de Trabal
 Uma empresa pode distribuir o Promail já configurado: junte ao kit um `policies.json`, um logótipo e
 um `pacote.txt` com o nome do seu zip; a acção de compilação gera também o seu `Setup.exe`. Exemplo completo: [`promail/procenter/`](promail/procenter)
 (o `Promail-Procenter-Setup.exe` de cada versão, usado nos PCs do grupo Procenter).
+
+#### O chat interno da sua empresa
+O Promail não obriga a nenhum serviço: cada empresa liga o chat que já tem (Mattermost, Rocket.Chat,
+Zulip, Nextcloud Talk, Campfire ou outro que se use no navegador). Cada pessoa pode escrever o endereço
+em **Definições › Chat**, ou a empresa põe-no no `policies.json` e toda a equipa já o encontra ligado:
+
+```json
+{ "organisation": "A Minha Empresa", "settings": { "chatUrl": "https://chat.minhaempresa.com" } }
+```
+
+Com `{"value": "https://…", "locked": true}` ninguém o muda; com um dos serviços públicos, use
+`"chatService": "teams"` (ou `whatsapp`, `telegram`, `slack`, `discord`, `messenger`).
 
 ## Compilar
 O programa é compilado no GitHub Actions (Windows): **Actions › Promail Windows › Run workflow**,
