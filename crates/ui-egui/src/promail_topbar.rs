@@ -56,6 +56,22 @@ pub fn theme_button(ui: &mut Ui, chosen: Option<bool>, t: &Tokens, acts: &mut Ve
     });
 }
 
+/// Notes, beside the theme: shown with a click, and Mail again with another (washed while
+/// they're the ones shown).
+pub fn notes_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
+    let on = s.module == mailcraft_engine::Module::Notes;
+    let tip = if on { "Voltar ao correio" } else { tl!("Notes") };
+    let r = round_button(ui, tip, t, |p, r, ink| {
+        if on {
+            p.circle_filled(r.center(), 14.0, crate::widgets::bar_wash(t));
+        }
+        crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Note, ink);
+    });
+    if r.clicked() {
+        acts.push(Action::Run("view.module", json!({"name": if on { "mail" } else { "notes" }})));
+    }
+}
+
 /// How tightly the message list and the folders sit.
 pub fn density_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let r = round_button(ui, "Densidade: lista compacta ou confortável", t, |p, r, ink| {

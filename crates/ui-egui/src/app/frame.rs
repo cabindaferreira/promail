@@ -586,13 +586,13 @@ impl MailApp {
                             acts.push(Action::Run("view.folderPane", json!({"minimized": false})));
                         }
                         ui.add_space(10.0);
-                        module_switch_vertical(ui, &t, module, chat_badge, acts);
+                        module_switch_vertical(ui, &t, module, !modern, chat_badge, acts);
                     });
                     return;
                 }
                 // Mail, Calendar, Contacts, Tasks and Notes at the pane's bottom, as eM Client's.
                 egui::Panel::bottom("modules").show_separator_line(!modern).frame(egui::Frame::new().inner_margin(Margin::symmetric(0, 4))).show(ui, |ui| {
-                    module_switch(ui, &t, module, chat_badge, acts);
+                    module_switch(ui, &t, module, !modern, chat_badge, acts);
                 });
                 // Minimize, as Outlook's ‹ at the top of its folder pane: in Mail at the end of
                 // the folders' first row (issue #188: a row of its own left a strip above them),

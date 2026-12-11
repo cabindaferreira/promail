@@ -253,3 +253,36 @@ fn home_in_portuguese_rests_at_the_far_end() {
     }
     crate::i18n::set_current(crate::i18n::Lang::EN);
 }
+
+/// Notes are on the top bar beside the theme, not at the folder pane's foot: a click shows them,
+/// another goes back to Mail. In narrower windows too, over nothing else.
+#[test]
+fn notes_are_on_the_top_bar_beside_the_theme() {
+    let mut a = modern("promail-notes");
+    for size in [SIZE, egui::vec2(1280.0, 800.0), egui::vec2(900.0, 700.0)] {
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let find = |a: &mut MailApp, what: &str| -> Vec<egui::Rect> { named(&ctx, a, size).iter().filter(|n| n.name() == Some(what)).filter_map(|n| n.rect).collect() };
+        let press = |a: &mut MailApp, pos: egui::Pos2| {
+            let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+            sized_frame(&ctx, a, size, vec![egui::Event::PointerMoved(pos)]);
+            sized_frame(&ctx, a, size, vec![button(true)]);
+            sized_frame(&ctx, a, size, vec![button(false)]);
+        };
+        for _ in 0..4 {
+            find(&mut a, "");
+        }
+        let tip = if a.ui.tokens.dark { "Mudar para o tema claro" } else { "Mudar para o tema escuro" };
+        let theme = find(&mut a, tip)[0];
+        let notes = find(&mut a, "Notes");
+        assert_eq!(notes.len(), 1, "only there: {notes:?}");
+        assert!((notes[0].center().y - theme.center().y).abs() < 1.0 && (theme.left() - notes[0].right()).abs() < 4.0, "{notes:?} {theme:?}");
+        let new = find(&mut a, "Novo e-mail (Ctrl+N)")[0];
+        assert!(notes[0].left() >= new.right(), "{size:?}: clear of the bar's start: {notes:?} {new:?}");
+        press(&mut a, notes[0].center());
+        assert_eq!(a.session.module, mailcraft_engine::Module::Notes, "{size:?}");
+        let back = find(&mut a, "Voltar ao correio")[0];
+        press(&mut a, back.center());
+        assert_eq!(a.session.module, mailcraft_engine::Module::Mail, "{size:?}");
+    }
+}

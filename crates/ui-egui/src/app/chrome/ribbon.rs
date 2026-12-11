@@ -229,27 +229,28 @@ const MODULES: [(Module, Icon, &str, &str); 6] = [
     (Module::Chat, Icon::Chat, "Chat", "chat"),
 ];
 
-/// The modules shown: Chat only while it's on (`chat`: its unread messages then).
-fn modules(chat: Option<u32>) -> impl Iterator<Item = (Module, Icon, &'static str, &'static str)> {
-    MODULES.into_iter().filter(move |m| m.0 != Module::Chat || chat.is_some())
+/// The modules shown: Chat only while it's on (`chat`: its unread messages then); Notes only in
+/// the `classic` layout (Promail's modern one has them on the top bar, beside the theme).
+fn modules(classic: bool, chat: Option<u32>) -> impl Iterator<Item = (Module, Icon, &'static str, &'static str)> {
+    MODULES.into_iter().filter(move |m| (m.0 != Module::Chat || chat.is_some()) && (m.0 != Module::Notes || classic))
 }
 
 /// Mail, Calendar, People, Tasks and Notes, at the bottom of the side pane: narrower buttons
 /// when the pane is.
-pub(crate) fn module_switch(ui: &mut Ui, t: &Tokens, module: Module, chat: Option<u32>, acts: &mut Vec<Action>) {
+pub(crate) fn module_switch(ui: &mut Ui, t: &Tokens, module: Module, classic: bool, chat: Option<u32>, acts: &mut Vec<Action>) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        let n = modules(chat).count() as f32;
+        let n = modules(classic, chat).count() as f32;
         let w = ((ui.available_width() - 4.0 * (n - 1.0)) / n).clamp(24.0, 40.0);
-        for each in modules(chat) {
+        for each in modules(classic, chat) {
             module_button(ui, t, module, each, w, chat.unwrap_or(0), acts);
         }
     });
 }
 
 /// The modules one above another (the minimized folder pane).
-pub(crate) fn module_switch_vertical(ui: &mut Ui, t: &Tokens, module: Module, chat: Option<u32>, acts: &mut Vec<Action>) {
-    for each in modules(chat) {
+pub(crate) fn module_switch_vertical(ui: &mut Ui, t: &Tokens, module: Module, classic: bool, chat: Option<u32>, acts: &mut Vec<Action>) {
+    for each in modules(classic, chat) {
         module_button(ui, t, module, each, 40.0, chat.unwrap_or(0), acts);
     }
 }

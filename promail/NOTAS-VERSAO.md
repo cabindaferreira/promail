@@ -8,6 +8,7 @@
   - a assinatura da empresa continua disponível, mas deixou de ser obrigatória.
 - **Painel do contacto dinâmico**: abre ao lado da mensagem, à direita, a deslizar, e fecha sozinho ao fim de 6 segundos ou pouco depois de o rato sair dele; a mensagem volta a ocupar o espaço todo. Com o rato em cima, fica aberto.
 - **Barra Início**: os botões estão agora todos juntos à direita, com o lado esquerdo vazio. Numa janela estreita perdem primeiro os nomes, a começar pelo último.
+- **Notas** na barra de cima, ao lado do modo escuro; saíram do fundo, à esquerda. Um clique abre-as, outro volta ao correio.
 - **Sem tremer**: em janelas mais estreitas a barra alternava sem parar entre duas posições, e saltava ao passar de uma mensagem lida para uma não lida. Agora fica quieta.
 
 ## Novidades da 1.8.1

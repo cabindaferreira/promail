@@ -17,9 +17,9 @@ const MODERN_SEARCH_BOX: f32 = 900.0;
 /// Promail's search box at its narrowest beside the bar's controls (its icon, "Current
 /// mailbox", the words typed and its buttons); narrower, it has a row of its own.
 const MIN_MODERN_SEARCH_BOX: f32 = 300.0;
-/// The room Promail's controls at the bar's end take (the theme, the density, help, Send /
+/// The room Promail's controls at the bar's end take (Notes, the theme, the density, help, Send /
 /// Receive, the Assistant and the account, with the gaps between their groups).
-const MODERN_END: f32 = 3.0 * 34.0 + 34.0 + 34.0 + 38.0 + 3.0 * 12.0 + 3.0 * 34.0;
+const MODERN_END: f32 = 4.0 * 34.0 + 34.0 + 34.0 + 38.0 + 3.0 * 12.0 + 3.0 * 34.0;
 
 impl MailApp {
     /// The top bar: the ribbon's tabs, the search box, and at its end Send / Receive, Undo and
@@ -223,7 +223,7 @@ impl MailApp {
     }
 
     /// Promail's controls at the bar's end, from the end: the account, the Assistant, Send /
-    /// Receive (with Activity and Undo while they show), then help, the density and the theme.
+    /// Receive (with Activity and Undo while they show), then help, the density, the theme and Notes.
     fn modern_bar_end(&mut self, ui: &mut Ui, acts: &mut Vec<Action>) -> egui::Rect {
         let t = self.ui.tokens;
         let can_sync = self.session.registry().get("mail.sync").is_some_and(|c| (c.enabled)(&self.session).is_none());
@@ -255,6 +255,7 @@ impl MailApp {
             crate::promail_topbar::help_button(ui, &t, acts);
             crate::promail_topbar::density_button(ui, &self.session, &t, acts);
             crate::promail_topbar::theme_button(ui, chosen, &t, acts);
+            crate::promail_topbar::notes_button(ui, &self.session, &t, acts);
         })
         .response
         .rect
