@@ -6,6 +6,7 @@ use super::*;
 
 pub(crate) mod agents;
 pub(crate) mod boot;
+pub(crate) mod chat_web;
 pub(crate) mod fonts;
 mod lanes;
 mod outlook;
@@ -319,6 +320,10 @@ impl Services for Desktop {
     }
     fn set_start_at_sign_in(&mut self, on: bool) -> Result<(), String> {
         crate::platform::sign_in::set(on)
+    }
+    fn chat_web_available(&self) -> bool {
+        // WebView2 (`chat_web.rs`); elsewhere the chat opens in the browser.
+        cfg!(windows)
     }
     fn can_drag_out(&self) -> bool {
         // Elsewhere, from a window on X11 only (a Wayland window isn't an X window). That's the

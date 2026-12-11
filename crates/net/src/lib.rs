@@ -18,7 +18,6 @@
 
 pub mod ai;
 pub mod autoconfig;
-pub mod chat;
 mod data_files;
 pub mod dns;
 mod exchange;

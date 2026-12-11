@@ -183,7 +183,6 @@ fn summary_from_message(m: &Message<'_>, key: MessageKey, flags: Flags, size: u3
         preview: preview(&text),
         modseq: 0,
         bulk: is_bulk(m),
-        chat: is_chat(m),
         list_id: list_id(m),
         smime: m.root_part().content_type().map_or(mailcraft_model::Smime::None, |c| {
             mailcraft_model::Smime::from_content_type(
@@ -279,12 +278,6 @@ fn is_bulk(m: &Message<'_>) -> bool {
         || from.starts_with("noreply@")
         || from.starts_with("no-reply@")
         || from.starts_with("donotreply@")
-}
-
-/// Promail: a chat message (Delta Chat's, or another chat-over-email app's): it has a
-/// `Chat-Version` header.
-fn is_chat(m: &Message<'_>) -> bool {
-    header_raw(m.root(), "Chat-Version").is_some_and(|v| !v.trim().is_empty())
 }
 
 /// A message ready for the reading pane.

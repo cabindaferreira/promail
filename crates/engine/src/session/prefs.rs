@@ -210,12 +210,9 @@ pub struct Prefs {
     /// Promail: senders' photos from Gravatar for those with no contact photo (only a hash of
     /// their address goes out).
     pub web_photos: bool,
-    /// Promail: chat over email (the Chat module, Delta Chat's core); its messages kept out of
-    /// the mail views while it's on.
-    pub chat: bool,
-    /// Promail: chat was used once: it starts with Promail from then on (before, never: nothing
-    /// signs in for it until the Chat module is opened).
-    pub chat_used: bool,
+    /// Promail: the address of the chat the Chat module shows (the organisation's Campfire);
+    /// empty: no chat (the module says so). An organisation sets it as `chatUrl`.
+    pub chat_url: String,
     /// In the dark theme, messages are still shown on a light background, with the colours they
     /// were written in (issue #109, as Outlook can keep them).
     pub light_messages: bool,
@@ -551,8 +548,7 @@ impl Default for Prefs {
             plain_top_bar: true,
             classic_layout: false,
             web_photos: true,
-            chat: true,
-            chat_used: false,
+            chat_url: crate::session::DEFAULT_CHAT_URL.to_string(),
             light_messages: false,
             system_title_bar: false,
             date_style: mailcraft_model::dates::DateStyle::default(),

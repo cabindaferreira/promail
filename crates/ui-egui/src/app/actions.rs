@@ -47,13 +47,8 @@ pub enum Action {
     SaveAttachment(usize),
     /// Something to tell the user, as the app's notices do (already in their language).
     Notice(String),
-    /// Promail: pick files and send them in a chat.
-    ChatAttach {
-        account: String,
-        chat: u32,
-    },
-    /// Promail: a chat's file opened in the system's app for it.
-    ChatOpenFile(std::path::PathBuf),
+    /// Promail: Settings, at the chat's address.
+    ChatSettings,
     /// A picture in an open message (`src` as it names it) saved as a file (issue #110).
     SavePicture {
         key: MessageKey,
@@ -280,10 +275,11 @@ impl MailApp {
             let newest = news.iter().max_by_key(|m| m.date).map(|m| m.key.clone());
             self.services.notify_about(&title, &body, newest, self.session.prefs.notify_sound);
         }
-        // Promail: chat messages come, announced as mail is.
+        // Promail: chat messages come while Chat isn't looked at, announced as mail is (the page
+        // says them: `promail_chat`).
         let chats = self.session.take_chat_news();
         if let Some((from, text)) = chats.last() {
-            let (title, body) = if chats.len() == 1 { (from.clone(), text.clone()) } else { (tf!("{n} new chat messages", n = chats.len()), tf!("From {names}", names = from)) };
+            let (title, body) = if chats.len() == 1 { (from.clone(), text.clone()) } else { (format!("Chat: {} mensagens novas", chats.len()), format!("{from}: {text}")) };
             self.services.notify(&title, &body);
         }
         let unread = self.session.inbox_unread();
@@ -481,16 +477,7 @@ impl MailApp {
             Action::AccountPhoto { account, remove } => self.account_photo(&account, remove),
             Action::PasteFiles => self.paste_files(),
             Action::AttachFiles => self.attach_files(),
-            Action::ChatAttach { account, chat } => {
-                for p in self.services.pick_files() {
-                    self.run("chat.sendFile", json!({"account": account, "chat": chat, "path": p.to_string_lossy()}));
-                }
-            }
-            Action::ChatOpenFile(path) => {
-                if let Err(e) = self.services.open_path(&path) {
-                    self.session.notice(tf!("Couldn't open {file}: {error}", file = mailcraft_engine::model::file_name(&path.to_string_lossy()), error = e), true);
-                }
-            }
+            Action::ChatSettings => self.ui.backstage = Some(backstage::Backstage::at(backstage::Category::Chat)),
         }
     }
 

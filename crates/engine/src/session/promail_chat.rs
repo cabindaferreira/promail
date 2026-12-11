@@ -1,217 +1,158 @@
-//! Promail's chat in the session: what the chat service last said (each account's state and
-//! chats, the open chat and its messages) and the work asked of it ([`Job::Chat`]). Nothing runs
-//! until chat is wanted: the first time the Chat module is shown with chat on, the service is
-//! started with the accounts; from then on (`prefs.chat_used`) it starts with Promail, so new
-//! messages are counted and announced. Turned off, it's stopped, and mail views show chat
-//! messages again.
+//! Promail's Chat module in the session: the organisation's Campfire, shown in the window by a
+//! web view the app places over the module's pane. The session keeps its address (the settings'
+//! `chatUrl`, the organisation's or the person's), and what the page says through the web view
+//! (a small script there posts JSON): how many rooms have unread messages, and messages that came
+//! while nobody was looking, for the system's notifications.
 
-use std::collections::BTreeMap;
-
-use mailcraft_model::chat::{ChatAccountState, ChatEntry, ChatInfo, ChatMessage, ChatSaid, ChatWork};
+use serde_json::Value;
 
 use super::*;
-use crate::Module;
 
-/// What the session knows of chat.
+/// The chat's address unless the organisation or the person gives another.
+pub const DEFAULT_CHAT_URL: &str = "https://talk.procenter.co.ao";
+
+/// The most messages kept for a notification between two frames.
+const NEWS_KEPT: usize = 20;
+
+/// The longest a room's name, a sender's or a message's text is kept.
+const TEXT_KEPT: usize = 200;
+
+/// What the session knows of the chat's page.
 #[derive(Clone, Debug, Default)]
 pub struct Chats {
-    /// The service was asked to start (this run).
-    pub started: bool,
-    /// The chat program isn't there, or stopped: why.
-    pub missing: Option<String>,
-    /// Each account's state, by its id.
-    pub states: BTreeMap<String, ChatAccountState>,
-    /// Each account's chats, by its id.
-    pub chats: BTreeMap<String, Vec<ChatEntry>>,
-    /// The account whose chats are shown (none: the first that chats).
-    pub account: Option<String>,
-    /// The chat open, and what the service said of it.
-    pub open: Option<(String, u32)>,
-    pub info: Option<ChatInfo>,
-    pub messages: Vec<ChatMessage>,
-    /// The invitation link last asked for: whose, and for which chat (none: to the user).
-    pub invite: Option<(String, Option<u32>, String)>,
-    /// What the last thing asked failed with.
-    pub error: Option<String>,
-    /// Messages come, for notifications: who from, and what.
+    /// Rooms (and direct chats) with messages not read yet, as the page last said.
+    pub unread: u32,
+    /// Messages come, for notifications: the title (the sender, and the room), and the text.
     news: Vec<(String, String)>,
 }
 
-impl Chats {
-    /// The open chat's entry in its account's list.
-    pub fn open_entry(&self) -> Option<&ChatEntry> {
-        let (a, c) = self.open.as_ref()?;
-        self.chats.get(a)?.iter().find(|e| e.id == *c)
+/// What the chat's page says (`window.ipc.postMessage` of a JSON object).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ChatSaid {
+    /// `{"t":"unread","n":3}`: the rooms with unread messages.
+    Unread(u32),
+    /// `{"t":"msg","room":…,"from":…,"text":…}`: a message came.
+    Message { room: String, from: String, text: String },
+}
+
+/// One line of at most [`TEXT_KEPT`] characters: what a page hands over is never trusted to be
+/// short or tidy.
+fn tidy(v: &Value) -> String {
+    let s: String = v.as_str().unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" ");
+    if s.chars().count() <= TEXT_KEPT {
+        return s;
+    }
+    let mut out: String = s.chars().take(TEXT_KEPT).collect();
+    out.push('…');
+    out
+}
+
+/// What the page said, read from its JSON; `None` for anything else.
+pub fn parse_chat_said(json: &str) -> Option<ChatSaid> {
+    if json.len() > 16 * 1024 {
+        return None;
+    }
+    let v: Value = serde_json::from_str(json).ok()?;
+    match v.get("t")?.as_str()? {
+        "unread" => {
+            let n = v.get("n")?.as_u64()?;
+            Some(ChatSaid::Unread(u32::try_from(n.min(9_999)).unwrap_or(0)))
+        }
+        "msg" => {
+            let (room, from, text) = (tidy(&v["room"]), tidy(&v["from"]), tidy(&v["text"]));
+            (!from.is_empty() || !text.is_empty()).then_some(ChatSaid::Message { room, from, text })
+        }
+        _ => None,
+    }
+}
+
+/// A chat address as kept: `https://` put in front when no scheme is written, only `http` and
+/// `https`, a host and nothing that isn't an address. `None`: not a web address.
+pub fn chat_address(url: &str) -> Option<String> {
+    let url = url.trim();
+    if url.is_empty() || url.chars().any(|c| c.is_whitespace() || c.is_control() || matches!(c, '"' | '<' | '>' | '\\' | '`')) {
+        return None;
+    }
+    let url = if url.contains("://") { url.to_string() } else { format!("https://{url}") };
+    chat_origin(&url)?;
+    Some(url)
+}
+
+/// An address's origin, `scheme://host[:port]` in lower case (the usual port left out), as a
+/// browser tells sites apart. `None`: not an `http`/`https` address with a host.
+pub fn chat_origin(url: &str) -> Option<String> {
+    let (scheme, rest) = url.trim().split_once("://")?;
+    let scheme = scheme.to_ascii_lowercase();
+    if scheme != "https" && scheme != "http" {
+        return None;
+    }
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    // Who signs in (`user:pass@`) isn't the host.
+    let host_port = authority.rsplit_once('@').map_or(authority, |(_, h)| h).to_ascii_lowercase();
+    // `[::1]:8080` (a bracketed address has colons of its own), else `host:port`.
+    let split = if host_port.starts_with('[') { host_port.split_once("]:").map(|(h, p)| (format!("{h}]"), p)) } else { host_port.split_once(':').map(|(h, p)| (h.to_string(), p)) };
+    let (host, port) = match split {
+        Some((h, p)) if !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()) => (h, Some(p.to_string())),
+        Some(_) => return None,
+        None => (host_port.clone(), None),
+    };
+    if host.is_empty() || !host.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '[' | ']' | ':' | '_')) {
+        return None;
+    }
+    let usual = if scheme == "https" { "443" } else { "80" };
+    Some(match port {
+        Some(p) if p != usual => format!("{scheme}://{host}:{p}"),
+        _ => format!("{scheme}://{host}"),
+    })
+}
+
+/// Whether `url` is on the chat's own site (it opens inside; anything else, in the browser).
+pub fn same_origin(url: &str, chat: &str) -> bool {
+    match (chat_origin(url), chat_origin(chat)) {
+        (Some(a), Some(b)) => a == b,
+        _ => false,
     }
 }
 
 impl Session {
-    /// The account whose chats are shown: the one picked, else the first that chats (or is
-    /// still getting ready to).
-    pub fn chat_account(&self) -> Option<String> {
-        let chats = |id: &str| !matches!(self.chat.states.get(id), Some(ChatAccountState::Unsupported { .. }));
-        self.chat
-            .account
-            .clone()
-            .filter(|a| self.account(a).is_some())
-            .or_else(|| self.accounts.iter().map(|a| a.config.id.clone()).find(|id| chats(id) && self.chat.states.contains_key(id)))
-            .or_else(|| self.accounts.iter().map(|a| a.config.id.clone()).find(|id| chats(id)))
+    /// The chat's address, as the settings have it (the organisation's, else the person's);
+    /// `None`: no chat set up.
+    pub fn chat_url(&self) -> Option<String> {
+        chat_address(&self.prefs.chat_url)
     }
 
-    /// Chat messages not read yet, in every account's chats but muted ones (for the bell and
-    /// the Chat button's badge). None while chat is off.
+    /// Rooms with messages not read yet (for the bell and the Chat button's badge); none while
+    /// there's no chat.
     pub fn chat_unread(&self) -> u32 {
-        if !self.prefs.chat {
-            return 0;
-        }
-        self.chat.chats.values().flatten().filter(|c| !c.muted && !c.archived).map(|c| c.unread).sum()
+        if self.chat_url().is_none() { 0 } else { self.chat.unread }
     }
 
-    /// Messages come since the last call, for notifications: who from, and what.
+    /// Messages come since the last call, for notifications: a title, and the text.
     pub fn take_chat_news(&mut self) -> Vec<(String, String)> {
         std::mem::take(&mut self.chat.news)
     }
 
-    fn chat_job(&mut self, work: ChatWork) {
-        self.jobs.push(Job::Chat { work });
-    }
-
-    /// Start the chat service with the accounts (again: accounts added since are set up).
-    pub(crate) fn start_chat(&mut self) {
-        if !self.prefs.chat {
-            return;
-        }
-        self.chat.started = true;
-        self.prefs.chat_used = true;
-        let accounts = self.accounts.iter().map(|a| a.config.clone()).collect();
-        self.chat_job(ChatWork::Start { accounts });
-    }
-
-    /// Called as each frame begins: chat once used starts with Promail.
-    pub fn chat_tick(&mut self) {
-        if self.prefs.chat && self.prefs.chat_used && !self.chat.started && !self.accounts.is_empty() {
-            self.start_chat();
-        }
-    }
-
-    /// The module shown changed (`from` to `self.module`): entering Chat starts it and shows the
-    /// open chat's messages again (seen now); leaving it, they're no longer marked seen as they
-    /// come.
-    pub(crate) fn chat_module_changed(&mut self, from: Module) {
-        if self.module == Module::Chat && from != Module::Chat {
-            self.start_chat();
-            if let Some((account, chat)) = self.chat.open.clone() {
-                self.chat_job(ChatWork::Open { account, chat });
-            }
-        } else if from == Module::Chat && self.module != Module::Chat && self.chat.open.is_some() {
-            self.chat_job(ChatWork::Close);
-        }
-    }
-
-    /// Chat turned on or off. Off: the service stops, what it said is forgotten.
-    pub(crate) fn set_chat(&mut self, on: bool) {
-        if self.prefs.chat == on {
-            return;
-        }
-        self.prefs.chat = on;
-        if on {
-            if self.module == Module::Chat {
-                self.start_chat();
-            }
-        } else {
-            if self.chat.started {
-                self.chat_job(ChatWork::Stop);
-            }
-            self.chat = Chats::default();
-        }
-        // Mail views show chat messages again, or not.
-        self.refresh_list();
-    }
-
-    /// The chat `chat` of `account` shown.
-    pub(crate) fn open_chat(&mut self, account: String, chat: u32) {
-        if self.chat.open.as_ref() != Some(&(account.clone(), chat)) {
-            self.chat.info = None;
-            self.chat.messages.clear();
-        }
-        // Read, as far as the list knows, at once.
-        if let Some(e) = self.chat.chats.get_mut(&account).and_then(|l| l.iter_mut().find(|e| e.id == chat)) {
-            e.unread = 0;
-        }
-        self.chat.account = Some(account.clone());
-        self.chat.open = Some((account.clone(), chat));
-        self.chat_job(ChatWork::Open { account, chat });
-    }
-
-    pub(crate) fn close_chat(&mut self) {
-        if self.chat.open.take().is_some() {
-            self.chat.info = None;
-            self.chat.messages.clear();
-            self.chat_job(ChatWork::Close);
-        }
-    }
-
-    /// Work for the service about an account (`Send`, `NewChat`…): asked only once chat has
-    /// started.
-    pub(crate) fn chat_work(&mut self, work: ChatWork) -> Result<(), String> {
-        if !self.prefs.chat {
-            return Err("chat is turned off".into());
-        }
-        if !self.chat.started {
-            self.start_chat();
-        }
-        self.chat.error = None;
-        self.chat_job(work);
-        Ok(())
-    }
-
-    /// What the chat service said.
-    pub(crate) fn chat_said(&mut self, said: ChatSaid) {
-        // Said after chat was turned off: nothing to keep.
-        if !self.prefs.chat {
-            return;
-        }
-        match said {
-            ChatSaid::Missing { why } => {
-                self.chat.missing = Some(why);
-                // Asked again (the module shown again, accounts changed) tries again.
-                self.chat.started = false;
-            }
-            ChatSaid::Account { account, state } => {
-                self.chat.missing = None;
-                self.chat.states.insert(account, state);
-            }
-            ChatSaid::Chats { account, mut chats } => {
-                // The open chat is read as it's shown.
-                if self.module == Module::Chat
-                    && let Some((a, c)) = &self.chat.open
-                    && *a == account
-                    && let Some(e) = chats.iter_mut().find(|e| e.id == *c)
-                {
-                    e.unread = 0;
+    /// The chat's page said something (its JSON); `seen`: the person is looking at it (Chat
+    /// shown, the window in front), so a message that comes isn't announced.
+    pub fn chat_page_said(&mut self, json: &str, seen: bool) {
+        match parse_chat_said(json) {
+            Some(ChatSaid::Unread(n)) => self.chat.unread = n,
+            Some(ChatSaid::Message { room, from, text }) => {
+                if seen || !self.prefs.notify {
+                    return;
                 }
-                self.chat.chats.insert(account, chats);
-            }
-            ChatSaid::Messages { account, chat, info, messages } => {
-                if self.chat.open == Some((account, chat)) {
-                    self.chat.info = Some(info);
-                    self.chat.messages = messages;
+                let title = match (from.is_empty(), room.is_empty()) {
+                    (false, false) if room != from => format!("{from} · {room}"),
+                    (false, _) => from,
+                    (true, false) => room,
+                    (true, true) => "Chat".to_string(),
+                };
+                if self.chat.news.len() >= NEWS_KEPT {
+                    self.chat.news.remove(0);
                 }
+                self.chat.news.push((title, text));
             }
-            ChatSaid::Opened { account, chat } => {
-                self.module = Module::Chat;
-                self.open_chat(account, chat);
-            }
-            ChatSaid::Invite { account, chat, link } => self.chat.invite = Some((account, chat, link)),
-            ChatSaid::Failed { error, .. } => self.chat.error = Some(error),
-            ChatSaid::Incoming { account, chat, from, text } => {
-                let on_screen = self.module == Module::Chat && self.chat.open == Some((account, chat));
-                if self.prefs.notify && !on_screen {
-                    self.chat.news.push((from, text));
-                    let excess = self.chat.news.len().saturating_sub(20);
-                    self.chat.news.drain(..excess);
-                }
-            }
+            None => {}
         }
     }
 }

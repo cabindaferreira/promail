@@ -23,13 +23,14 @@ pub enum Category {
     Contacts,
     Privacy,
     Ai,
+    Chat,
     Data,
     Updates,
     About,
 }
 
 impl Category {
-    pub const ALL: [Category; 13] = [
+    pub const ALL: [Category; 14] = [
         Category::Accounts,
         Category::General,
         Category::Appearance,
@@ -40,6 +41,7 @@ impl Category {
         Category::Contacts,
         Category::Privacy,
         Category::Ai,
+        Category::Chat,
         Category::Data,
         Category::Updates,
         Category::About,
@@ -58,6 +60,7 @@ impl Category {
             Category::Contacts => tl!("Contacts"),
             Category::Privacy => tl!("Privacy and safety"),
             Category::Ai => tl!("AI and agents"),
+            Category::Chat => tl!("Chat"),
             Category::Data => tl!("Data"),
             Category::Updates => tl!("Updates"),
             Category::About => tl!("About Promail"),
@@ -77,6 +80,8 @@ impl Category {
             Category::Contacts => tl!("How the people you write to are shown"),
             Category::Privacy => tl!("Pictures from the web, links, blocked and safe senders"),
             Category::Ai => tl!("The built-in assistant and the AI apps that can use your mail"),
+            // Promail's own words (Portuguese, as the Chat module's).
+            Category::Chat => "O chat da empresa, no módulo Chat",
             Category::Data => tl!("Backups, importing and exporting, data files and where they are kept"),
             Category::Updates => tl!("New versions of Promail, found and installed for you"),
             Category::About => "",
@@ -95,6 +100,7 @@ impl Category {
             Category::Contacts => Icon::AddressBook,
             Category::Privacy => Icon::Shield,
             Category::Ai => Icon::Sparkles,
+            Category::Chat => Icon::Chat,
             Category::Data => Icon::Database,
             Category::Updates => Icon::Update,
             Category::About => Icon::Info,
@@ -146,10 +152,37 @@ fn cards(c: Category) -> &'static [Card] {
             |s, st, ui, acts| safety::privacy(s, &st.tokens, ui, acts),
         ],
         Category::Ai => &[|s, st, ui, acts| promail_ia::card_ai(s, &st.tokens, ui, acts), |s, st, ui, acts| agents::agents(s, &st.tokens, ui, acts)],
+        Category::Chat => &[chat],
         Category::Data => &[general::data_files],
         Category::Updates => &[general::updates],
         Category::Accounts | Category::About => &[],
     }
+}
+
+/// The chat's address (the Chat module shows it): the organisation's when it set one, locked
+/// when it locked it. Promail's own words, in Portuguese. Typed in, it's kept when the field is
+/// left or Enter is pressed.
+pub(super) fn chat(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
+    let t = st.tokens;
+    let locked = s.setting_locked("chat_url");
+    let about = "O endereço do chat da empresa (Campfire), por exemplo https://talk.procenter.co.ao. Vazio: sem chat.";
+    let said = if locked { format!("{about} · {}", tl!("Set by your organisation")) } else { about.to_string() };
+    card(ui, &t, "Chat", Some("O chat da empresa, dentro do Promail, no módulo Chat"), |ui| {
+        options::setting(ui, &t, true, "Endereço do chat", Some(&said), |ui| {
+            let id = egui::Id::unique("promail-chat-url-edit");
+            let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| s.prefs.chat_url.clone());
+            let r = ui.add_enabled(!locked, crate::widgets::line_edit(&mut text).desired_width(280.0).hint_text("https://…"));
+            let done = r.lost_focus() && text.trim() != s.prefs.chat_url;
+            if r.has_focus() || r.changed() {
+                ui.data_mut(|d| d.insert_temp(id, text.clone()));
+            } else {
+                ui.data_mut(|d| d.remove::<String>(id));
+            }
+            if done {
+                acts.push(Action::Run("chat.url", json!({"url": text.trim()})));
+            }
+        });
+    });
 }
 
 /// Each account's signature, a button away (the editor has the templates).

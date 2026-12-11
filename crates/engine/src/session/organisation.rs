@@ -58,7 +58,8 @@ pub const ORG_SETTINGS: [&str; 102] = [
     "plainTopBar",
     "classicLayout",
     "webPhotos",
-    "chat",
+    // Promail: the Chat module's address (`""`: no chat).
+    "chatUrl",
     "lightMessages",
     "systemTitleBar",
     "dateStyle",

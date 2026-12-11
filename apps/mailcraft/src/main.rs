@@ -101,6 +101,8 @@ struct App {
     tray: desktop::tray::Tray,
     /// AI agents' control channel, while the user lets them in (issue #255).
     agents: desktop::agents::Channel,
+    /// Promail: the Chat module's page over its pane (Windows).
+    chat_web: desktop::chat_web::ChatWebView,
 }
 
 /// How often changed settings are written while MailCraft runs.
@@ -195,6 +197,8 @@ impl App {
         }
         // AI agents' requests (issue #255): answered, minimized or hidden too.
         self.agents.follow(app, ctx);
+        // What the chat's page said (unread rooms, messages come): minimized or hidden too.
+        self.chat_web.drain(app, ctx);
         // What the settings say of updating, for the updater's next check.
         if let Some(u) = &self.updater {
             u.follow_choice(app.session.prefs.updates);
@@ -224,6 +228,8 @@ impl App {
         }
         self.look_at_monitors(ui.ctx(), frame);
         app.ui(ui);
+        // Promail: the Chat module's page laid over its pane, or hidden.
+        self.chat_web.follow(app, frame, ui.ctx());
         self.keep_state(app, Some(ui.ctx()), false);
         let dragged = app.take_drag_out();
         if !dragged.is_empty() {
@@ -236,6 +242,8 @@ impl App {
         }
         // Agents' connection file and token go: nothing listens any more.
         self.agents.stop();
+        // The chat's web view goes before the window it's in.
+        self.chat_web.close();
         // A test build downloaded and checked: installed now that MailCraft closes (unless it was
         // kept for later); a download still going stops, to carry on next time.
         if let Some(u) = &self.updater {
@@ -704,6 +712,7 @@ fn run(options: eframe::NativeOptions, started: Started) -> eframe::Result {
                     monitors_looked: None,
                     tray: desktop::tray::Tray::new(native_wayland),
                     agents: desktop::agents::Channel::new(root.clone()),
+                    chat_web: desktop::chat_web::ChatWebView::new(root.clone()),
                 }
             });
             Ok(Box::new(desktop::boot::Window::Booting(Box::new(desktop::boot::Booting {

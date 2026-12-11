@@ -151,7 +151,6 @@ impl Session {
             }
             Event::AiAnswer { id, answer } => self.ai_answered(id, answer),
             Event::AiReply { id, reply } => self.ai_replied(id, reply),
-            Event::Chat { said } => self.chat_said(said),
             Event::Sent { id, .. } => {
                 if let Some(c) = self.compose_by_id(id) {
                     self.finish_sent(&c, true, "Message sent".into());
@@ -312,15 +311,6 @@ impl Session {
         let here: HashMap<String, (u32, u32)> =
             self.account(&account).map(|a| a.folders.iter().map(|f| (f.path.clone(), (f.unread, f.total))).collect()).unwrap_or_default();
         for f in &mut folders {
-            // Promail: an Inbox's chat messages not read yet are counted by Chat, not as mail
-            // (as far as its list here knows them).
-            if self.prefs.chat
-                && f.role == FolderRole::Inbox
-                && let Some(st) = self.cache.get(&(account.clone(), f.path.clone()))
-            {
-                let chats = st.messages.iter().filter(|m| m.chat && !m.flags.seen && !m.flags.deleted).count();
-                f.unread = f.unread.saturating_sub(u32::try_from(chats).unwrap_or(u32::MAX));
-            }
             let now = (f.unread, f.total);
             let key = (account.clone(), f.path.clone());
             let synced = self.counts_stale.remove(&key);

@@ -195,8 +195,6 @@ pub struct Pool {
     /// People's photos looked for on the internet, on threads of their own (`photos.rs`),
     /// shared with every worker (an Exchange server with none hands over to them).
     photos: photos::WebPhotos,
-    /// Promail's chat service, started the first time chat is asked for (`chat.rs`).
-    chat: Option<crate::chat::Chat>,
 }
 
 use changes::{DraftOrder, keep_draft};
@@ -258,31 +256,6 @@ impl Pool {
             order: changes::Order::default(),
             filing,
             photos,
-            chat: None,
-        }
-    }
-
-    /// Promail: work for the chat service, started with the first (a stop before that is nothing
-    /// to do).
-    fn chat(&mut self, work: mailcraft_model::chat::ChatWork) {
-        if self.chat.is_none() {
-            if matches!(work, mailcraft_model::chat::ChatWork::Stop) {
-                return;
-            }
-            let sink = self.sink.clone();
-            let emit: crate::chat::Emit = Arc::new(move |said| sink.emit(Event::Chat { said }));
-            self.chat = Some(crate::chat::Chat::new(self.store.root().join("chat"), self.creds.clone(), Box::new(crate::chat::Program), emit));
-        }
-        let stop = matches!(work, mailcraft_model::chat::ChatWork::Stop);
-        if let Some(c) = self.chat.as_mut() {
-            if stop {
-                c.stop();
-            } else {
-                c.submit(work);
-            }
-        }
-        if stop {
-            self.chat = None;
         }
     }
 

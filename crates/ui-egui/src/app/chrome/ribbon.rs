@@ -229,7 +229,7 @@ const MODULES: [(Module, Icon, &str, &str); 6] = [
     (Module::Chat, Icon::Chat, "Chat", "chat"),
 ];
 
-/// The modules shown: Chat only while it's on (`chat`: its unread messages then).
+/// The modules shown: Chat when `chat` is given (its rooms with unread messages).
 fn modules(chat: Option<u32>) -> impl Iterator<Item = (Module, Icon, &'static str, &'static str)> {
     MODULES.into_iter().filter(move |m| m.0 != Module::Chat || chat.is_some())
 }

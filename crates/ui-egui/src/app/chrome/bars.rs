@@ -172,8 +172,13 @@ impl MailApp {
                         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique("mailcraft-top-search-input-rect"), resp.rect));
                         // Asked for again (Ctrl+E): the query selected, so what's typed replaces it.
                         crate::look::fields::focus_selecting_all(ui, &resp, query, &mut focus);
+                        // Promail: in Chat, Enter searches the chat's messages, in its page.
+                        let search_chat = module == Module::Chat && resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         if !query.is_empty() && widgets::tiny_icon_button(ui, Icon::Close, "Clear search", &t).clicked() {
                             query.clear();
+                        }
+                        if search_chat {
+                            crate::promail_chat::search_entered(&self.session, &mut self.ui);
                         }
                         return;
                     }

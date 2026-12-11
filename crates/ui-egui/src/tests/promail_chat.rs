@@ -1,169 +1,158 @@
-//! UI tests: Promail's Chat module draws in each of its states (no chat program here: what the
-//! service would say is said to the session), and its buttons become chat commands.
-
-use mailcraft_engine::model::chat::{ChatAccountState, ChatEntry, ChatFile, ChatInfo, ChatMessage, ChatSaid, ChatState};
+//! UI tests: Promail's Chat module, the organisation's chat page laid over its pane by the app.
+//! Here (no web view) it offers the browser; with one, the pane asks for the page where it is,
+//! and hidden under dialogs and menus; without an address it says chat isn't set up.
 
 use super::*;
 
-fn said(a: &mut MailApp, said: ChatSaid) {
-    a.session.apply(MailEvent::Chat { said });
+const SIZE: egui::Vec2 = egui::vec2(1280.0, 900.0);
+
+/// The desktop as on Windows: the app lays a web view over the pane.
+struct WebView;
+
+impl crate::Services for WebView {
+    fn clock(&self) -> (i64, i32) {
+        (NOW, 0)
+    }
+    fn pick_files(&mut self) -> Vec<std::path::PathBuf> {
+        Vec::new()
+    }
+    fn save_path(&mut self, _: &str) -> Option<std::path::PathBuf> {
+        None
+    }
+    fn open_path(&mut self, _: &std::path::Path) -> Result<(), String> {
+        Ok(())
+    }
+    fn chat_web_available(&self) -> bool {
+        true
+    }
 }
 
-/// Chat as it is with a conversation going: a request, a group, messages each way and a file.
+fn shown(ctx: &egui::Context, a: &mut MailApp) -> Vec<String> {
+    for _ in 0..2 {
+        sized_frame(ctx, a, SIZE, vec![]);
+    }
+    drawn_strings(ctx, a, SIZE)
+}
+
+/// Chat in each of its states, for the tours (the language's, the layouts').
 pub(crate) fn chat_tour(a: &mut MailApp, ctx: &egui::Context) {
     a.run("view.module", json!({"name": "chat"}));
     frame(ctx, a, vec![]);
-    let account = a.session.chat_account().unwrap_or_default();
-    // Signing in, then a failure, then the program missing.
-    said(a, ChatSaid::Account { account: account.clone(), state: ChatAccountState::Configuring { progress: 400 } });
+    let url = a.session.prefs.chat_url.clone();
+    a.run("chat.url", json!({"url": ""}));
     frame(ctx, a, vec![]);
-    said(a, ChatSaid::Account { account: account.clone(), state: ChatAccountState::Failed { error: "wrong password".into() } });
+    a.run("chat.url", json!({"url": url}));
+    a.session.chat_page_said(r#"{"t":"unread","n":3}"#, false);
     frame(ctx, a, vec![]);
-    said(a, ChatSaid::Missing { why: "not found".into() });
-    frame(ctx, a, vec![]);
-    a.run("chat.start", json!({}));
-    said(a, ChatSaid::Account { account: account.clone(), state: ChatAccountState::Ready });
-    frame(ctx, a, vec![]);
-    let chats = vec![
-        ChatEntry { id: 10, name: "Ana Costa".into(), address: "ana@example.org".into(), summary: "Olá!".into(), time: NOW - 60, unread: 2, ..Default::default() },
-        ChatEntry { id: 11, name: "Equipa".into(), group: true, prefix: "Rui".into(), summary: "Amanhã".into(), time: NOW - 90_000, pinned: true, ..Default::default() },
-        ChatEntry { id: 12, name: "Desconhecido".into(), address: "x@example.net".into(), request: true, time: NOW - 5, unread: 1, ..Default::default() },
-    ];
-    said(a, ChatSaid::Chats { account: account.clone(), chats });
-    frame(ctx, a, vec![]);
-    a.run("chat.open", json!({"chat": 11}));
-    let info = ChatInfo { id: 11, name: "Equipa".into(), group: true, encrypted: true, can_send: true, ..Default::default() };
-    let messages = vec![
-        ChatMessage { id: 1, text: "Bom dia".into(), from_name: "Rui".into(), from_address: "rui@example.org".into(), time: NOW - 90_000, ..Default::default() },
-        ChatMessage { id: 2, text: "Membro adicionado".into(), info: true, time: NOW - 80_000, ..Default::default() },
-        ChatMessage { id: 3, text: "Aqui está".into(), outgoing: true, time: NOW - 100, state: ChatState::Read, ..Default::default() },
-        ChatMessage {
-            id: 4,
-            outgoing: true,
-            time: NOW - 50,
-            state: ChatState::Failed,
-            error: Some("refused".into()),
-            file: Some(ChatFile { name: "relatório.pdf".into(), path: "/nowhere/relatório.pdf".into(), bytes: 120_000, ..Default::default() }),
-            ..Default::default()
-        },
-        ChatMessage { id: 5, text: "A enviar".into(), outgoing: true, time: NOW - 10, state: ChatState::Pending, ..Default::default() },
-    ];
-    said(a, ChatSaid::Messages { account: account.clone(), chat: 11, info: info.clone(), messages });
-    frame(ctx, a, vec![]);
-    frame(ctx, a, vec![]);
-    // A contact request open.
-    a.run("chat.open", json!({"chat": 12}));
-    said(a, ChatSaid::Messages { account: account.clone(), chat: 12, info: ChatInfo { id: 12, name: "Desconhecido".into(), request: true, ..Default::default() }, messages: vec![] });
-    frame(ctx, a, vec![]);
-    // The cards: a new chat (one person, a group), the invitation link.
-    a.ui.chat.panel = Some(crate::promail_chat::Panel::New);
-    frame(ctx, a, vec![]);
-    a.ui.chat.query = "ana".into();
+    a.ui.chat.query = "relatório".into();
     frame(ctx, a, vec![]);
     a.ui.chat.query.clear();
-    a.ui.chat.panel = Some(crate::promail_chat::Panel::Invite);
-    frame(ctx, a, vec![]);
-    said(a, ChatSaid::Invite { account: account.clone(), chat: None, link: "https://i.delta.chat/#ABC".into() });
-    frame(ctx, a, vec![]);
-    a.ui.chat.panel = None;
-    // Turned off.
-    a.run("chat.enabled", json!({"on": false}));
-    frame(ctx, a, vec![]);
-    a.run("chat.enabled", json!({"on": true}));
-    a.run("view.module", json!({"name": "mail"}));
-    frame(ctx, a, vec![]);
 }
 
 #[test]
-fn chat_draws_with_no_chat_program() {
+fn without_a_web_view_the_chat_opens_in_the_browser() {
+    let (mut a, _) = app("promail-chat-browser");
     let ctx = egui::Context::default();
-    let (mut a, _dir) = app("chat-draws");
-    a.run("view.module", json!({"name": "chat"}));
-    for _ in 0..3 {
-        frame(&ctx, &mut a, vec![]);
-    }
-    assert_eq!(a.session.module, mailcraft_engine::Module::Chat);
-    chat_tour(&mut a, &ctx);
+    a.run("view.chat", json!({}));
+    let drawn = shown(&ctx, &mut a);
+    assert!(has(&drawn, "Abrir no navegador"), "{drawn:?}");
+    assert!(has(&drawn, "https://talk.procenter.co.ao"), "{drawn:?}");
+    let web = a.chat_web();
+    assert!(!web.visible, "no page laid over it: {web:?}");
 }
 
 #[test]
-fn chat_draws_in_promails_own_layout_too() {
+fn without_an_address_chat_says_it_isnt_set_up() {
+    let (mut a, _) = app("promail-chat-unset");
+    a.services = Box::new(WebView);
     let ctx = egui::Context::default();
-    let (mut a, _dir) = app("chat-modern");
-    a.session.prefs.classic_layout = false;
-    a.session.prefs.plain_top_bar = true;
-    chat_tour(&mut a, &ctx);
-}
-
-/// The window over the sample mailbox, its jobs kept for the test to look at.
-fn app_with_jobs(name: &str) -> (MailApp, Jobs) {
-    let store = scratch_store(Store::open(scratch(name)).unwrap());
-    sample::seed_if_empty(&store, NOW).unwrap();
-    let mut s = Session::open(Some(store), Clock::new(NOW, 0));
-    s.prefs.classic_layout = true;
-    s.prefs.plain_top_bar = false;
-    let jobs = Jobs::default();
-    (MailApp::new(s, Box::new(jobs.clone()), Box::new(NullServices(NOW))), jobs)
-}
-
-fn chat_work(jobs: &Jobs) -> Vec<mailcraft_engine::model::chat::ChatWork> {
-    jobs.take()
-        .into_iter()
-        .filter_map(|j| match j {
-            mailcraft_engine::model::Job::Chat { work } => Some(work),
-            _ => None,
-        })
-        .collect()
+    a.run("chat.url", json!({"url": ""}));
+    a.run("view.chat", json!({}));
+    let drawn = shown(&ctx, &mut a);
+    assert!(has(&drawn, "O chat não está configurado"), "{drawn:?}");
+    let web = a.chat_web();
+    assert_eq!(web.url, None);
+    assert!(!web.visible);
 }
 
 #[test]
-fn what_is_written_is_sent_with_enter() {
-    use mailcraft_engine::model::chat::ChatWork;
+fn the_organisations_address_is_the_one_opened() {
+    let (mut a, _) = app("promail-chat-org");
+    a.services = Box::new(WebView);
     let ctx = egui::Context::default();
-    let (mut a, jobs) = app_with_jobs("chat-send");
-    // (The first frame loads the fonts, drawing nothing.)
-    frame(&ctx, &mut a, vec![]);
-    a.run("view.module", json!({"name": "chat"}));
-    frame(&ctx, &mut a, vec![]);
-    let account = a.session.chat_account().unwrap();
-    assert!(chat_work(&jobs).iter().any(|w| matches!(w, ChatWork::Start { .. })), "opening Chat starts it");
-    said(&mut a, ChatSaid::Account { account: account.clone(), state: ChatAccountState::Ready });
-    said(&mut a, ChatSaid::Chats { account: account.clone(), chats: vec![ChatEntry { id: 10, name: "Ana".into(), ..Default::default() }] });
-    a.run("chat.open", json!({"chat": 10}));
-    said(&mut a, ChatSaid::Messages { account: account.clone(), chat: 10, info: ChatInfo { id: 10, name: "Ana".into(), can_send: true, ..Default::default() }, messages: vec![] });
-    frame(&ctx, &mut a, vec![]);
-    chat_work(&jobs);
-    let id = egui::Id::unique("chat-composer").with((account.as_str(), 10u32));
-    ctx.memory_mut(|m| m.request_focus(id));
-    frame(&ctx, &mut a, vec![]);
-    frame(&ctx, &mut a, vec![egui::Event::Text("Olá Ana".into())]);
-    let enter = egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
-    frame(&ctx, &mut a, vec![enter]);
-    frame(&ctx, &mut a, vec![]);
-    let sent: Vec<_> = chat_work(&jobs)
-        .into_iter()
-        .filter_map(|w| match w {
-            ChatWork::Send { chat, text, .. } => Some((chat, text)),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(sent, vec![(10, "Olá Ana".to_string())]);
+    let org = mailcraft_engine::policy::Organisation::from_sources(vec![(
+        "test".into(),
+        json!({"settings": {"chatUrl": {"value": "https://chat.company.example", "locked": true}}}),
+        true,
+    )]);
+    a.session.set_organisation(org);
+    a.run("view.chat", json!({}));
+    shown(&ctx, &mut a);
+    assert_eq!(a.chat_web().url.as_deref(), Some("https://chat.company.example"));
 }
 
 #[test]
-fn the_chat_button_shows_only_while_chat_is_on() {
+fn the_page_is_laid_over_the_pane_and_hidden_under_a_dialog() {
+    let (mut a, _) = app("promail-chat-web");
+    a.services = Box::new(WebView);
     let ctx = egui::Context::default();
-    ctx.enable_accesskit();
-    let (mut a, _dir) = app("chat-button");
-    frame(&ctx, &mut a, vec![]);
-    frame(&ctx, &mut a, vec![]);
-    click_named(&ctx, &mut a, "Chat");
-    assert_eq!(a.session.module, mailcraft_engine::Module::Chat);
-    a.run("view.module", json!({"name": "mail"}));
-    a.run("chat.enabled", json!({"on": false}));
-    frame(&ctx, &mut a, vec![]);
-    frame(&ctx, &mut a, vec![]);
-    let size = windows::layout::SIZE.with(std::cell::Cell::get);
-    let all = named(&ctx, &mut a, size);
-    assert!(!all.iter().any(|n| n.label.as_deref() == Some("Chat")), "no Chat button while it's off");
+    a.run("view.chat", json!({}));
+    shown(&ctx, &mut a);
+    let web = a.chat_web();
+    assert_eq!(web.url.as_deref(), Some("https://talk.procenter.co.ao"));
+    assert!(web.visible, "{web:?}");
+    let [x, y, w, h] = web.rect;
+    assert!(x > 0 && y > 0 && w > 400 && h > 300, "in the window, beside the rail: {web:?}");
+    assert!(x + w <= SIZE.x as i32 && y + h <= SIZE.y as i32, "{web:?}");
+    // A dialog: hidden, where it was.
+    a.ui.dialog = Some(Dialog::new_event(&a.session, Some(NOW + 86_400)));
+    shown(&ctx, &mut a);
+    let under = a.chat_web();
+    assert!(!under.visible, "under a dialog: {under:?}");
+    assert_eq!(under.rect, web.rect);
+    a.ui.dialog = None;
+    shown(&ctx, &mut a);
+    assert!(a.chat_web().visible, "back once it's closed");
+    // Settings (the File page): hidden.
+    a.ui.backstage = Some(crate::backstage::Backstage::new(crate::backstage::Page::Options));
+    shown(&ctx, &mut a);
+    assert!(!a.chat_web().visible, "under Settings");
+    a.ui.backstage = None;
+    // Another module: hidden.
+    a.run("view.mail", json!({}));
+    shown(&ctx, &mut a);
+    assert!(!a.chat_web().visible, "Mail shown");
+}
+
+#[test]
+fn the_page_says_unread_rooms_and_messages_come_are_announced() {
+    let (mut a, _) = app("promail-chat-ipc");
+    a.services = Box::new(WebView);
+    let ctx = egui::Context::default();
+    a.run("view.chat", json!({}));
+    shown(&ctx, &mut a);
+    a.chat_web_said(r#"{"t":"unread","n":2}"#, true);
+    assert_eq!(a.session.chat_unread(), 2);
+    // Looked at: not announced; behind another window: announced.
+    a.chat_web_said(r#"{"t":"msg","room":"Geral","from":"Ana","text":"Bom dia"}"#, true);
+    assert!(a.session.take_chat_news().is_empty());
+    a.chat_web_said(r#"{"t":"msg","room":"Geral","from":"Ana","text":"Bom dia"}"#, false);
+    assert_eq!(a.session.take_chat_news().len(), 1);
+    // In Mail: announced, and the rail's Chat shows the count.
+    a.run("view.mail", json!({}));
+    shown(&ctx, &mut a);
+    a.chat_web_said(r#"{"t":"msg","room":"Geral","from":"Rui","text":"Olá"}"#, true);
+    assert_eq!(a.session.take_chat_news().len(), 1);
+}
+
+#[test]
+fn a_search_in_chat_goes_to_the_chats_search() {
+    let (mut a, _) = app("promail-chat-search");
+    a.services = Box::new(WebView);
+    a.run("view.chat", json!({}));
+    a.ui.chat.query = "relatório final".into();
+    crate::promail_chat::search_entered(&a.session, &mut a.ui);
+    let web = a.chat_web();
+    assert_eq!(web.navigate.as_deref(), Some("https://talk.procenter.co.ao/searches?q=relat%C3%B3rio%20final"));
+    assert_eq!(a.chat_web().navigate, None, "once");
 }
