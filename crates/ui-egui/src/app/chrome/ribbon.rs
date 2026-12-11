@@ -139,7 +139,7 @@ impl MailApp {
         // in a narrow window than in a wide one.
         ui.spacing_mut().scroll.floating_allocated_width = 0.0;
         // Promail: the width the row is seen in (inside a sideways scroll area it has no end),
-        // for Home's groups to spread over.
+        // for Home's buttons to end at its far edge.
         let seen = ui.available_width();
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(mail_tabs::HOME_ROOM), seen));
         egui::ScrollArea::horizontal().id_salt(("ribbon", ust.tab)).stick_to_right(rtl).show(ui, |ui| {

@@ -53,24 +53,75 @@ fn the_modules_are_at_the_bottom_and_home_is_short() {
     assert!(find(&nodes, "Quick steps").is_some(), "the full ribbon");
 }
 
-/// Home's groups spread over the whole width: Reply at the start, the contact pane's button at
-/// the far end, the buttons with names when there's room, and no "New mail" (the bar has it).
+/// Home's buttons together at the far end, in the order a message is dealt with, nothing at the
+/// row's start, and no "New mail" (the bar has it).
 #[test]
-fn home_fills_the_width_in_the_order_mail_is_dealt_with() {
-    let mut a = modern("promail-home-spread");
+fn home_is_one_group_at_the_far_end() {
+    let mut a = modern("promail-home-end");
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
     let nodes = names(&ctx, &mut a);
     let rect = |n: &str| find(&nodes, n).and_then(|x| x.rect).unwrap_or_else(|| panic!("{n} on the toolbar"));
-    let (reply, forward, archive, delete, more, filter) =
-        (rect("Reply"), rect("Forward"), rect("Archive"), rect("Delete"), rect("More actions"), rect("Filter"));
     let person = find(&nodes, "Mostrar o painel do contacto").or_else(|| find(&nodes, "Fechar o painel do contacto")).and_then(|x| x.rect).unwrap();
-    assert!(reply.right() < forward.left() && forward.right() < archive.left() && archive.right() < delete.left(), "answer, then put away");
-    assert!(delete.right() < more.left() && more.right() < filter.left() && filter.right() < person.left(), "mark, then how it's shown");
-    assert!(person.right() > SIZE.x - 40.0, "to the far end: {person:?}");
-    assert!(archive.left() - forward.right() > 100.0, "the groups spread: {forward:?} {archive:?}");
-    assert!(find(&nodes, "Flag").is_some_and(|n| n.rect.is_some_and(|r| r.width() > 40.0)), "named when there's room");
+    let mut row: Vec<egui::Rect> = ["Reply", "Reply all", "Forward", "Archive", "Move to", "Delete"].map(rect).to_vec();
+    row.extend([rect("Flag"), rect("More actions"), rect("Filter"), person]);
+    for w in row.windows(2) {
+        assert!(w[0].right() <= w[1].left(), "in order: {w:?}");
+        assert!(w[1].left() - w[0].right() < 50.0, "together: {w:?}");
+    }
+    assert!(person.right() > SIZE.x - 20.0 && person.right() <= SIZE.x, "to the far end: {person:?}");
+    assert!(row[0].left() > SIZE.x * 0.4, "the start is empty: {:?}", row[0]);
     assert!(find(&nodes, "New mail").is_none(), "New mail is the bar's");
+}
+
+/// Home's buttons stay where they are, at every width and scale: from one frame to the next,
+/// with another message selected, and with it read or not (they were placed by the frame
+/// before's widths, and shook).
+#[test]
+fn home_never_shakes() {
+    let places = |ctx: &egui::Context, a: &mut MailApp, size| -> Vec<(String, egui::Rect)> {
+        named(ctx, a, size)
+            .into_iter()
+            .filter_map(|n| Some((n.name()?.to_string(), n.rect? / ctx.pixels_per_point())))
+            .filter(|(n, _)| ["Reply", "Reply all", "Forward", "Archive", "Move to", "Delete", "Flag", "More actions", "Filter"].contains(&n.as_str()))
+            .filter(|(_, r)| r.top() < 125.0)
+            .collect()
+    };
+    for scale in [1.0, 1.25, 1.5] {
+        let mut a = modern("promail-home-still");
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        ctx.set_pixels_per_point(scale);
+        // The scale takes a few frames to settle.
+        for _ in 0..4 {
+            sized_frame(&ctx, &mut a, egui::vec2(760.0, 900.0), vec![]);
+        }
+        for width in (760..1700).step_by(37) {
+            let size = egui::vec2(width as f32, 900.0);
+            for _ in 0..2 {
+                sized_frame(&ctx, &mut a, size, vec![]);
+            }
+            let first = places(&ctx, &mut a, size);
+            assert!(first.len() >= 9, "all there at {width}: {first:?}");
+            assert!(first.iter().all(|(_, r)| r.left() >= 0.0 && r.right() <= ctx.content_rect().right()), "in the window at {width}: {first:?}");
+            for frame in 0..5 {
+                assert_eq!(first, places(&ctx, &mut a, size), "still at {width}, scale {scale}, frame {frame}");
+            }
+        }
+        let size = egui::vec2(1366.0, 768.0);
+        for _ in 0..3 {
+            sized_frame(&ctx, &mut a, size, vec![]);
+        }
+        let first = places(&ctx, &mut a, size);
+        let keys: Vec<_> = a.session.list.iter().take(3).map(|m| m.key.clone()).collect();
+        for k in keys {
+            a.run("list.open", json!({"key": k.to_id()}));
+            for _ in 0..2 {
+                assert_eq!(first, places(&ctx, &mut a, size), "still with another message");
+                a.run("mail.toggleRead", json!({}));
+            }
+        }
+    }
 }
 
 /// An open message has its person beside it: their name, address and job from the address
@@ -122,4 +173,34 @@ fn the_assistant_is_a_chat_at_the_bottom_right() {
     a.session.prefs.ai_key = false;
     let nodes = names(&ctx, &mut a);
     assert!(find(&nodes, "Assistente Promail").is_none() && !crate::promail_ia::assistant_open(&ctx), "gone without a key");
+}
+
+/// In Portuguese, whose names are longer: at rest and in the window at every width, against the
+/// far end, with every name shown on a usual laptop's.
+#[test]
+fn home_in_portuguese_rests_at_the_far_end() {
+    let mut a = modern("promail-home-pt");
+    a.ui.language = "pt-pt".into();
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    for width in (760..1960).step_by(29) {
+        let size = egui::vec2(width as f32, 900.0);
+        let mut seen: Vec<Vec<egui::Rect>> = Vec::new();
+        for frame in 0..6 {
+            let nodes = named(&ctx, &mut a, size);
+            if frame < 2 {
+                continue;
+            }
+            let row = ["Reply", "Reply all", "Forward", "Archive", "Move to", "Delete", "Flag", "More actions"]
+                .map(|n| find(&nodes, tl!(n)).and_then(|x| x.rect).unwrap_or_else(|| panic!("{n} at {width}")));
+            let person = find(&nodes, "Mostrar o painel do contacto").or_else(|| find(&nodes, "Fechar o painel do contacto")).and_then(|x| x.rect).unwrap();
+            assert!(row[0].left() >= 0.0 && person.right() <= size.x && person.right() > size.x - 20.0, "at the far end at {width}: {row:?} {person:?}");
+            if width >= 1366 {
+                assert!(row[2].width() > 40.0 && row[5].width() > 40.0, "named at {width}: {row:?}");
+            }
+            seen.push(row.into_iter().chain([person]).collect());
+        }
+        assert!(seen.windows(2).all(|w| w[0] == w[1]), "at rest at {width}: {seen:?}");
+    }
+    crate::i18n::set_current(crate::i18n::Lang::EN);
 }

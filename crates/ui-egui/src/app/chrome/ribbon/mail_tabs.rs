@@ -361,25 +361,30 @@ pub(super) fn ribbon_view(ui: &mut Ui, s: &Session, t: Tokens, dark: Option<bool
 pub(super) const HOME_ROOM: &str = "promail-home-room";
 
 /// Home, simplified (the ribbon as a toolbar, the classic ribbon off). Promail: no "New mail"
-/// here, the bar above has it; the groups in the order a message is dealt with (answer it, put
-/// it away, mark it, then how the list and the pane are shown), spread over the whole width,
-/// and with room to spare the icon-only buttons get their names too.
+/// here, the bar above has it; one group of buttons against the row's far end, its start empty,
+/// in the order a message is dealt with (answer it, put it away, mark it, then how the list and
+/// the pane are shown). A narrow window takes the names off, from the last button back.
 pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Action>) {
-    const GAPS: f32 = 3.0;
-    let key = egui::Id::unique("promail-home-spread");
-    // Last measured widths without the spread: with names, without them.
-    let (named_w, bare_w) = ui.ctx().data(|d| d.get_temp::<(f32, f32)>(key)).unwrap_or((0.0, 0.0));
-    let room = ui.ctx().data(|d| d.get_temp::<f32>(egui::Id::unique(HOME_ROOM))).unwrap_or(0.0).min(ui.available_width()) - 4.0;
-    let named = named_w <= room;
-    let natural = if named { named_w } else { bare_w };
-    let gap = if natural > 0.0 { ((room - natural) / GAPS).max(0.0).floor() } else { 0.0 };
-    let from = ui.cursor().min.x;
-    let rtl = ui.layout().main_dir() == egui::Direction::RightToLeft;
-    let spread = |ui: &mut Ui| {
-        ui.add_space(gap / 2.0);
-        widgets::group_sep(ui, &t);
-        ui.add_space(gap / 2.0);
-    };
+    // Placed by widths worked out here, before anything is drawn: by the last frame's, the row
+    // moved a frame late and, with the ribbon's own fit answering it, never came to rest.
+    let room = ui.ctx().data(|d| d.get_temp::<f32>(egui::Id::unique(HOME_ROOM))).unwrap_or(0.0);
+    let space = ui.spacing().item_spacing.x;
+    let font = theme::regular(crate::sizes::BODY);
+    let names: Vec<f32> = ["Reply", "Reply all", "Forward", "Archive", "Move to", "Delete", "Filter"]
+        .iter()
+        .map(|n| ui.painter().layout_no_wrap(tl!(n).to_string(), font.clone(), t.text).size().x + 4.0 + if *n == "Filter" { 11.0 } else { 0.0 })
+        .collect();
+    // Eleven buttons 32 wide without their names, three lines 9 wide, a gap after each.
+    let bare = 11.0 * 32.0 + 3.0 * 9.0 + 14.0 * space;
+    let mut named = names.len();
+    let width = |named: usize| bare + names.iter().take(named).sum::<f32>();
+    while named > 0 && width(named) > room {
+        named -= 1;
+    }
+    // The widgets' own fit draws what's decided here, and has nothing left to decide after.
+    let fit = widgets::ribbon_fit_id();
+    ui.ctx().data_mut(|d| d.get_temp_mut_or_default::<widgets::RibbonFit>(fit).icons_from = named);
+    ui.add_space((room - width(named)).max(0.0).floor());
 
     // Answer it.
     for (id, icon, label, tip) in [
@@ -391,7 +396,7 @@ pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut
             acts.push(Action::Run(id, json!({})));
         }
     }
-    spread(ui);
+    widgets::group_sep(ui, &t);
 
     // Put it away: kept, moved, then thrown out (the one not undone by a look, last).
     if widgets::tool_button(ui, Icon::Archive, "Archive", &t, enabled(s, "mail.archive")).on_hover_text(tl!("Archive (Backspace)")).clicked() {
@@ -403,23 +408,23 @@ pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut
     if widgets::tool_button(ui, Icon::Delete, "Delete", &t, enabled(s, "mail.delete")).on_hover_text(tl!("Delete (Del)")).clicked() {
         acts.push(Action::Run("mail.delete", json!({})));
     }
-    spread(ui);
+    widgets::group_sep(ui, &t);
 
     // Mark it, and the rest of Home under "⋯".
     let first = s.first_selected();
     let first_unread = first.is_some_and(|m| !m.flags.seen);
     let (ricon, rtip) = if first_unread { (Icon::Read, "Mark read") } else { (Icon::Unread, "Mark unread") };
-    let read = if named { widgets::tool_button(ui, ricon, rtip, &t, enabled(s, "mail.toggleRead")) } else { widgets::icon_action(ui, ricon, rtip, &t) };
-    if read.clicked() && enabled(s, "mail.toggleRead") {
+    // Icons alone: "Mark read" and "Mark unread" aren't as wide as each other, and the row moved
+    // with every message selected.
+    if widgets::icon_action(ui, ricon, rtip, &t).clicked() && enabled(s, "mail.toggleRead") {
         acts.push(Action::Run("mail.toggleRead", json!({})));
     }
-    let flag = if named { widgets::tool_button(ui, Icon::Flag, "Flag", &t, enabled(s, "mail.flag")) } else { widgets::icon_action(ui, Icon::Flag, "Flag", &t) };
-    if flag.clicked() && enabled(s, "mail.flag") {
+    if widgets::icon_action(ui, Icon::Flag, "Flag", &t).clicked() && enabled(s, "mail.flag") {
         acts.push(Action::Run("mail.flag", json!({})));
     }
     let r = widgets::icon_more(ui, "More actions", &t);
     egui::Popup::menu(&r).show(|ui| home_more_menu(ui, s, &t, acts));
-    spread(ui);
+    widgets::group_sep(ui, &t);
 
     // How it's shown: the list filtered, the person beside the message.
     let r = widgets::menu_tool_button(ui, Icon::Funnel, "Filter", &t, true);
@@ -432,15 +437,11 @@ pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut
         }
     });
     crate::promail_contact::toolbar_toggle(ui, &t);
-
-    // Measured without the spread, for the next frame; laid out again when it changed.
-    let to = ui.cursor().min.x;
-    let used = if rtl { from - to } else { to - from } - gap * GAPS;
-    let (nw, bw) = if named { (used, bare_w) } else { (named_w, used) };
-    if (nw - named_w).abs() > 0.5 || (bw - bare_w).abs() > 0.5 {
-        ui.ctx().data_mut(|d| d.insert_temp(key, (nw, bw)));
-        ui.ctx().request_repaint();
-    }
+    ui.ctx().data_mut(|d| {
+        let f = d.get_temp_mut_or_default::<widgets::RibbonFit>(fit);
+        f.labels.clear();
+        f.count = 0;
+    });
 }
 
 /// Home's "⋯": new items other than mail, junk, follow up, tags, pin, quick steps and rules,

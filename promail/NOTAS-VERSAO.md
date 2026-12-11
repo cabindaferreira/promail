@@ -1,3 +1,8 @@
+## Novidades da 1.8.2
+
+- **Barra Início**: os botões estão agora todos juntos à direita, com o lado esquerdo vazio. Numa janela estreita perdem primeiro os nomes, a começar pelo último.
+- **Sem tremer**: em janelas mais estreitas a barra alternava sem parar entre duas posições, e saltava ao passar de uma mensagem lida para uma não lida. Agora fica quieta.
+
 ## Novidades da 1.8.1
 
 - **Assistente de IA refeito**: responde como um assistente a sério, com texto formatado (títulos, listas, negrito, tabelas) e sem código, JSON ou nomes de ferramentas à vista. Enquanto trabalha mostra só uma linha de estado ("A procurar nas mensagens…"); os passos ficam recolhidos em **Passos**. Cita os e-mails com ligações que os abrem. Pode fazer quase tudo no Promail: procurar e resumir correio, escrever, responder e reencaminhar, organizar, calendário, contactos, tarefas, notas, regras, assinaturas e definições. Pede sempre autorização antes de enviar, eliminar, convidar ou mudar uma definição.
