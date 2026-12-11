@@ -81,6 +81,10 @@ jobs:
             'ficheiro'      = @('--light', '--cmd', 'ui.file')
             'acerca'        = @('--light', '--cmd', 'ui.about')
             'boas-vindas'   = @('--light')
+            'chat-escolha'  = @('--light', '--cmd', 'view.chat')
+            'chat-whatsapp' = @('--light', '--cmd', 'chat.service={"service":"whatsapp"}', '--cmd', 'view.chat')
+            'chat-telegram' = @('--dark', '--cmd', 'chat.service={"service":"telegram"}', '--cmd', 'view.chat')
+            'chat-empresa'  = @('--light', '--cmd', 'chat.url={"url":"https://talk.procenter.co.ao"}', '--cmd', 'view.chat')
           }
           foreach ($name in $scenes.Keys) {
             $data = Join-Path $env:RUNNER_TEMP "promail-$name"
@@ -93,7 +97,7 @@ jobs:
             if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::${name}: no window"; Stop-Process $p -Force -ErrorAction SilentlyContinue; continue }
             [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
             [W]::SetForegroundWindow($h) | Out-Null
-            Start-Sleep 10
+            Start-Sleep $(if ($name -like 'chat-*') { 30 } else { 10 })
             $r = New-Object W+R; [W]::GetWindowRect($h, [ref]$r) | Out-Null
             $x = [Math]::Max(0, $r.L); $y = [Math]::Max(0, $r.T)
             $w = [Math]::Min($b.Width, $r.Rt) - $x; $hh = [Math]::Min($b.Height, $r.B) - $y
@@ -103,6 +107,15 @@ jobs:
             $bmp.Save((Join-Path shots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
             $g.Dispose(); $bmp.Dispose()
             Write-Output "${name}: window '$((Get-Process -Id $p.Id -ErrorAction SilentlyContinue).MainWindowTitle)', processes: $((Get-Process | Where-Object { $_.ProcessName -match 'mailcraft|promail' } | ForEach-Object { "$($_.Id):$($_.MainWindowTitle)" }) -join ', ')"
+            $mb = { param($n) [int]((Get-Process $n -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB) }
+            Write-Output "${name}: memory $(& $mb 'mailcraft') MB, web view $(& $mb 'msedgewebview2') MB"
+            # Closed as a person does: it must go by itself, its web view with it.
+            if ($name -like 'chat-*') {
+              $p.CloseMainWindow() | Out-Null
+              $gone = $p.WaitForExit(20000)
+              Start-Sleep 3
+              Write-Output "${name}: closed by itself: $gone, exit code $(if ($gone) { $p.ExitCode }), web views left: $(@(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count)"
+            }
             Stop-Process $p -Force -ErrorAction SilentlyContinue
             Start-Sleep 2
             Write-Output "$name.png: ${w}x${hh}"
