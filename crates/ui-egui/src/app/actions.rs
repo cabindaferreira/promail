@@ -157,6 +157,13 @@ pub enum Action {
     SignatureTemplatePicture {
         photo: bool,
     },
+    /// Promail: what's on the clipboard (a signature copied from Outlook, Gmail or a web page,
+    /// its pictures too) as a new signature.
+    SignaturePaste,
+    /// Promail: picture `n` of the signature's code replaced by one chosen from files.
+    SignatureCodePicture(usize),
+    /// Promail: the pictures the signature being edited takes from the web, fetched to show it.
+    SignatureWebPictures,
     /// Promail: account `account`'s picture chosen from a file, or (`remove`) taken away.
     AccountPhoto {
         account: String,
@@ -478,6 +485,14 @@ impl MailApp {
             Action::SignaturePicture { paste } => self.signature_picture(paste),
             Action::SignatureFile => self.signature_file(),
             Action::SignatureTemplatePicture { photo } => self.signature_template_picture(photo),
+            Action::SignaturePaste => self.signature_paste(),
+            Action::SignatureCodePicture(n) => self.signature_code_picture(n),
+            Action::SignatureWebPictures => {
+                if let Some(Dialog::Signature(f)) = &self.ui.dialog {
+                    let urls = f.web_pictures();
+                    self.session.fetch_pictures(&urls);
+                }
+            }
             Action::AccountPhoto { account, remove } => self.account_photo(&account, remove),
             Action::PasteFiles => self.paste_files(),
             Action::AttachFiles => self.attach_files(),

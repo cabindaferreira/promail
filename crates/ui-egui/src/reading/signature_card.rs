@@ -122,3 +122,27 @@ pub(super) fn show(s: &Session, st: &mut UiState, ui: &mut Ui, c: &Compose, ed: 
     }
     st.signature_cards.insert(c.id, CardView { size: Some((rect.width(), size)), ..view });
 }
+
+/// Promail: the signature being edited, drawn as it will be sent, over the room the signature
+/// editor kept for it (`dialogs::writing::signature_visual`).
+pub(crate) fn preview(ctx: &egui::Context, s: &Session, st: &mut UiState, f: &mut crate::dialogs::SignatureForm, acts: &mut Vec<Action>) {
+    let Some(place) = f.visual.place.take() else { return };
+    let mut ui = place.ui(ctx);
+    let rect = ui.max_rect();
+    let key = MessageKey { account: CARD_ACCOUNT.into(), folder: String::new(), validity: 0, uid: u32::MAX };
+    let parsed = mime::Parsed::default();
+    let mut shown: Vec<String> = Vec::new();
+    // Its links don't open here, nor its pictures' menus: what they'd do goes nowhere.
+    let mut unused: Vec<Action> = Vec::new();
+    let page = theme::surface_rgb(&st.tokens);
+    let mut body = Body { s, key: &key, p: &parsed, allowed: true, shown: &mut shown, acts: &mut unused, cells: None, held: None };
+    body.blocks(st, &mut ui, &f.visual.blocks, rect.width(), page, mime::layout::Align::Left, 0);
+    let height = ui.min_rect().height().ceil();
+    ui.interact(rect, egui::Id::unique("signature-visual-over"), Sense::click());
+    if (height - f.visual.height).abs() > 0.5 {
+        f.visual.height = height;
+        ctx.request_discard("the signature's height found");
+    }
+    // Pasted pictures that were on the web, here now: written into it.
+    f.take_web(s, acts);
+}

@@ -67,7 +67,8 @@ pub(crate) use pictures::{Got, Pictures, Want};
 pub(crate) use quote::QuoteEditors;
 #[cfg(test)]
 pub(crate) use quote::cell_id;
-pub(crate) use signature_card::SignatureCards;
+pub(crate) use body::on_the_web;
+pub(crate) use signature_card::{SignatureCards, preview as signature_preview};
 pub(crate) use text_selection::TextSelection;
 pub(crate) use videos::Videos;
 

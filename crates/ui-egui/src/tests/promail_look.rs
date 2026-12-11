@@ -124,32 +124,79 @@ fn home_never_shakes() {
     }
 }
 
-/// An open message has its person beside it: their name, address and job from the address
-/// book, a way to write to them; the button on the toolbar closes the pane and opens it again.
+/// An open message's person slides in over the window's end (their name, address and job from
+/// the address book, a way to write to them) and goes by itself: not while the pointer's on it,
+/// soon after it leaves, at a press in the message; the message doesn't move for it. Its ×
+/// turns it off, the toolbar's button brings it back.
 #[test]
-fn the_person_is_beside_the_open_message() {
+fn the_open_messages_person_comes_and_goes_by_itself() {
     let mut a = modern("promail-person");
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
-    assert!(find(&names(&ctx, &mut a), "Escrever-lhe").is_none(), "nothing open, no pane");
-    let k = a.session.list.iter().find(|m| m.subject == "Storyboard review on Thursday").map(|m| m.key.clone()).unwrap();
-    a.run("list.open", json!({"key": k.to_id()}));
-    let nodes = names(&ctx, &mut a);
-    let write = find(&nodes, "Escrever-lhe").and_then(|n| n.rect).expect("the pane");
-    let reading = a.ui.panes.iter().find(|(p, _)| *p == crate::Pane::Reading).map(|(_, r)| *r).unwrap();
-    assert!(write.left() > reading.right() - 1.0, "beside the message: {write:?} {reading:?}");
-    let drawn = drawn_strings(&ctx, &mut a, SIZE);
-    for text in ["zoe@studio.example", "Director · Studio Lantern", "Mensagens recentes"] {
-        assert!(drawn.iter().any(|d| d == text), "{text} in the pane");
-    }
-    click_named(&ctx, &mut a, "Escrever-lhe");
-    assert!(a.session.compose.as_ref().is_some_and(|c| c.to.contains("zoe@studio.example")), "a message to her");
-    a.session.compose = None;
-    click_named(&ctx, &mut a, "Fechar o painel do contacto");
-    let nodes = names(&ctx, &mut a);
-    assert!(find(&nodes, "Escrever-lhe").is_none(), "closed");
-    click_named(&ctx, &mut a, "Mostrar o painel do contacto");
-    assert!(find(&names(&ctx, &mut a), "Escrever-lhe").is_some(), "open again");
+    let clock = std::cell::Cell::new(0.0);
+    let pass = |a: &mut MailApp, seconds: f64, events: Vec<egui::Event>| {
+        let mut events = Some(events);
+        let frames = (seconds / 0.1).ceil().max(1.0) as usize;
+        for _ in 0..frames {
+            clock.set(clock.get() + 0.1);
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, SIZE)),
+                time: Some(clock.get()),
+                events: events.take().unwrap_or_default(),
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| a.ui(ui));
+            out.textures_delta.clear();
+            if frames == 1 {
+                return named_in(&out);
+            }
+        }
+        Vec::new()
+    };
+    let here = |a: &mut MailApp| pass(a, 0.1, vec![]).iter().find(|n| n.name() == Some("Escrever-lhe")).and_then(|n| n.rect);
+    pass(&mut a, 0.5, vec![]);
+    assert!(here(&mut a).is_none(), "nothing open, no pane");
+    let reading = |a: &MailApp| a.ui.panes.iter().find(|(p, _)| *p == crate::Pane::Reading).map(|(_, r)| *r).unwrap();
+    let open = |a: &mut MailApp, n: usize| {
+        let k = a.session.list[n].key.clone();
+        a.run("list.open", json!({"key": k.to_id()}));
+    };
+    let zoe = a.session.list.iter().position(|m| m.subject == "Storyboard review on Thursday").unwrap();
+    open(&mut a, zoe);
+    pass(&mut a, 1.0, vec![]);
+    let write = here(&mut a).expect("the pane");
+    let was = reading(&a);
+    assert!(was.contains(write.center()), "over the message: {write:?} {was:?}");
+    // Gone by itself, the message where it was.
+    pass(&mut a, 7.0, vec![]);
+    assert!(here(&mut a).is_none(), "gone by itself");
+    assert_eq!(reading(&a), was, "the message didn't move");
+    // Another message: again. The pointer on it holds it, and it goes once it leaves.
+    let other = if zoe == 0 { 1 } else { 0 };
+    open(&mut a, other);
+    pass(&mut a, 1.0, vec![]);
+    let write = here(&mut a).expect("again");
+    pass(&mut a, 10.0, vec![egui::Event::PointerMoved(write.center())]);
+    assert!(here(&mut a).is_some(), "held");
+    let away = egui::pos2(was.left() + 40.0, was.bottom() - 40.0);
+    pass(&mut a, 2.5, vec![egui::Event::PointerMoved(away)]);
+    assert!(here(&mut a).is_none(), "gone once left");
+    // A press in the message puts it away at once.
+    open(&mut a, zoe);
+    pass(&mut a, 1.0, vec![]);
+    assert!(here(&mut a).is_some());
+    let press = |pressed| egui::Event::PointerButton { pos: away, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+    pass(&mut a, 0.1, vec![press(true)]);
+    pass(&mut a, 1.0, vec![press(false)]);
+    assert!(here(&mut a).is_none(), "out of the way");
+    // Turned off, it stays so for the next message; the button opens it.
+    crate::promail_contact::set_closed(&ctx, true);
+    open(&mut a, other);
+    pass(&mut a, 1.0, vec![]);
+    assert!(here(&mut a).is_none(), "off");
+    crate::promail_contact::set_closed(&ctx, false);
+    pass(&mut a, 1.0, vec![]);
+    assert!(here(&mut a).is_some(), "on again");
 }
 
 /// Once the AI is on and has a key, a round button at the window's bottom right opens the

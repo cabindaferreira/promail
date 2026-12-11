@@ -1,5 +1,5 @@
-//! Promail: the person beside the message (as eM Client's contact sidebar). With a message open,
-//! the pane at the window's end shows who it's from (or, for mail you sent, who it went to): their
+//! Promail: the person a message is with (as eM Client's contact sidebar). As a message is opened,
+//! a pane slides in at the window's end, and goes again by itself; it shows who it's from (or, for mail you sent, who it went to): their
 //! picture or initials, name and address, what the address book knows of them, and the other
 //! messages with them in the list on view, those with attachments apart; one click writes to them,
 //! finds everything with them in every mailbox, or adds them to the contacts.
@@ -20,17 +20,40 @@ const WIDTH: f32 = 270.0;
 /// The messages listed in each part at most.
 const SHOWN: usize = 8;
 
-fn closed_id() -> egui::Id {
-    egui::Id::unique("promail-contact-closed")
+/// How long the pane stays once nobody's on it, in seconds: opened with a message, and once the
+/// pointer has been on it and left.
+const STAYS: f64 = 6.0;
+const LEAVES: f64 = 1.2;
+
+/// The pane, from one frame to the next.
+#[derive(Clone, Default)]
+struct Shown {
+    /// Turned off with its button or its ×: it doesn't open by itself until turned on again.
+    off: bool,
+    /// The message it opened for, so it opens once for each.
+    of: Option<mailcraft_engine::model::MessageKey>,
+    /// When it goes by itself (`None`: it's away).
+    until: Option<f64>,
 }
 
-/// Whether the pane was closed (until it's opened again from the message's ⋯ or the toolbar).
+fn shown(ctx: &egui::Context) -> Shown {
+    ctx.data(|d| d.get_temp(egui::Id::unique("promail-contact-shown"))).unwrap_or_default()
+}
+
+fn keep(ctx: &egui::Context, v: Shown) {
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("promail-contact-shown"), v));
+}
+
+/// Whether the pane is away (gone by itself, or turned off).
 pub fn closed(ctx: &egui::Context) -> bool {
-    ctx.data(|d| d.get_temp(closed_id())).unwrap_or(false)
+    shown(ctx).until.is_none()
 }
 
+/// The pane put away for good (`on`), or opened now and by itself from now on.
 pub fn set_closed(ctx: &egui::Context, on: bool) {
-    ctx.data_mut(|d| d.insert_temp(closed_id(), on));
+    let until = (!on).then(|| ctx.input(|i| i.time) + STAYS);
+    keep(ctx, Shown { off: on, until, ..shown(ctx) });
+    ctx.request_repaint();
 }
 
 /// Whether an address is one of the accounts'.
@@ -50,25 +73,80 @@ pub fn with(m: &Summary, email: &str) -> bool {
     is(&m.from) || m.to.iter().any(is) || m.cc.iter().any(is)
 }
 
-/// The pane, at the window's end beside the message, when one is open and there's room for it
-/// beside the `least` the list and the message need.
-pub fn panel(s: &Session, t: &Tokens, ui: &mut Ui, least: f32, acts: &mut Vec<Action>) {
-    if s.prefs.classic_layout || closed(ui.ctx()) || ui.available_width() - least < WIDTH {
+/// The pane, over the window's end while a message is open and there's room for it beside the
+/// `least` the list and the message need. It slides in when another message is opened, and goes
+/// by itself: a few seconds after, or as soon as the pointer leaves it or presses elsewhere;
+/// not while the pointer's on it. Over the message, not beside it: what's read doesn't move.
+pub fn panel(s: &Session, t: &Tokens, ui: &mut Ui, least: f32, busy: bool, acts: &mut Vec<Action>) {
+    let ctx = ui.ctx().clone();
+    let room = ui.available_rect_before_wrap();
+    let mut st = shown(&ctx);
+    let was = (st.of.clone(), st.until);
+    let now = ctx.input(|i| i.time);
+    let open = s.first_selected().and_then(|m| Some((m, person_of(s, m)?)));
+    let fits = !s.prefs.classic_layout && !busy && room.width() - least >= WIDTH;
+    let Some((m, person)) = open.filter(|_| fits) else {
+        if st.until.take().is_some() {
+            keep(&ctx, st);
+        }
         return;
+    };
+    if st.of.as_ref() != Some(&m.key) {
+        st.of = Some(m.key.clone());
+        st.until = (!st.off).then_some(now + STAYS);
     }
-    let Some(m) = s.first_selected() else { return };
-    let Some(person) = person_of(s, m) else { return };
-    let side = if crate::i18n::current().rtl() { egui::Panel::left("promail-contact") } else { egui::Panel::right("promail-contact") };
-    side.resizable(false)
-        .exact_size(WIDTH)
-        .show_separator_line(false)
-        .frame(egui::Frame::new().fill(t.chrome).inner_margin(Margin { left: 6, right: 12, top: 4, bottom: 8 }))
-        .show(ui, |ui| {
-            egui::ScrollArea::vertical().id_salt("promail-contact-scroll").show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                body(s, t, ui, m, &person, acts);
+    if st.until.is_some_and(|u| now >= u) {
+        st.until = None;
+    }
+    let slid = ctx.animate_bool_with_time(egui::Id::unique("promail-contact-slide"), st.until.is_some(), crate::motion::NORMAL);
+    if slid > 0.0 {
+        let rtl = crate::i18n::current().rtl();
+        let away = (1.0 - slid) * (WIDTH + 16.0);
+        let x = if rtl { room.left() + 8.0 - away } else { room.right() - WIDTH - 8.0 + away };
+        let area = egui::Area::new(egui::Id::unique("promail-contact"))
+            .order(egui::Order::Middle)
+            .fixed_pos(egui::pos2(x, room.top() + 8.0))
+            .constrain(false)
+            .show(&ctx, |ui| {
+                ui.set_clip_rect(room);
+                ui.multiply_opacity(slid);
+                egui::Frame::new()
+                    .fill(t.chrome)
+                    .stroke(egui::Stroke::new(1.0, t.border))
+                    .corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 4))
+                    .shadow(egui::Shadow { offset: [0, 4], blur: 18, spread: 0, color: egui::Color32::from_black_alpha(48) })
+                    .inner_margin(Margin::same(8))
+                    .show(ui, |ui| {
+                        ui.set_width(WIDTH - 18.0);
+                        egui::ScrollArea::vertical().id_salt("promail-contact-scroll").max_height((room.height() - 40.0).max(120.0)).show(ui, |ui| {
+                            ui.set_width(ui.available_width());
+                            body(s, t, ui, m, &person, acts);
+                        });
+                    });
             });
-        });
+        // Its × turned it off as it was drawn.
+        let off = shown(&ctx).off;
+        if off && !st.off {
+            st.off = true;
+            st.until = None;
+        }
+        let on_it = |p: egui::Pos2| area.response.rect.contains(p);
+        let (at, pressed) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.any_pressed()));
+        if st.until.is_some() {
+            if at.is_some_and(on_it) {
+                st.until = Some(now + LEAVES);
+            } else if pressed && was.0.as_ref() == Some(&m.key) && at.is_some_and(|p| room.contains(p)) {
+                // A press in the message or the list: it's in the way.
+                st.until = None;
+            }
+        }
+    }
+    if let Some(u) = st.until {
+        ctx.request_repaint_after(std::time::Duration::from_secs_f64((u - now).max(0.02)));
+    }
+    if was != (st.of.clone(), st.until) || shown(&ctx).off != st.off {
+        keep(&ctx, st);
+    }
 }
 
 fn body(s: &Session, t: &Tokens, ui: &mut Ui, open: &Summary, person: &EmailAddress, acts: &mut Vec<Action>) {

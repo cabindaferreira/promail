@@ -6,6 +6,7 @@ use super::*;
 use crate::icons::Icon;
 
 pub(crate) mod signature_templates;
+pub(crate) mod signature_visual;
 pub(super) mod signatures;
 mod templates;
 pub use signatures::SignatureForm;

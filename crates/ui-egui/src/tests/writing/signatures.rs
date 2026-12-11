@@ -159,8 +159,9 @@ fn the_signature_menu_lists_the_accounts_signatures() {
     a.run("account.setSignature", json!({"account": "sample", "name": "Short", "signature": "R."}));
     a.run("mail.new", json!({}));
     frame(&ctx, &mut a, vec![]);
-    // In the reading pane's narrow ribbon, in its More actions.
-    click_named(&ctx, &mut a, "More actions");
+    // In sight in the reading pane's narrow ribbon too.
+    frame(&ctx, &mut a, vec![]);
+    frame(&ctx, &mut a, vec![]);
     click_named(&ctx, &mut a, "Signature");
     click_named(&ctx, &mut a, "Short");
     let c = a.session.compose.as_ref().unwrap();
@@ -645,6 +646,8 @@ fn a_ready_made_signatures_logo_and_photo_are_replaced() {
     assert_eq!(img.dimensions(), (192, 192));
     assert_eq!(img.get_pixel(0, 0)[3], 0, "round: nothing in its corners");
     assert_eq!(img.get_pixel(96, 96).0, [200, 40, 40, 255]);
+    // What was said of the file that isn't a picture is over the buttons: read, and away.
+    a.session.notices.clear();
     frame(&ctx, &mut a, vec![]);
     click_named(&ctx, &mut a, "Save");
     let config = a.session.account("sample").unwrap().config.clone();
@@ -660,7 +663,7 @@ fn ready_made_signatures_are_tables_with_inline_styles_in_the_colour_chosen() {
     use crate::dialogs::signature_templates::{ACCENTS, Accent, Details, TEMPLATES};
     let mut d: std::collections::BTreeMap<String, String> = Default::default();
     for (k, v) in
-        [("name", "Ana Costa"), ("title", "Gestora"), ("company", "Procenter"), ("phone", "+244 923 000 000"), ("email", "ana@procenter.co.ao")]
+        [("name", "João Ferreira"), ("title", "Gestora"), ("company", "Procenter"), ("phone", "+244 923 000 000"), ("email", "ana@procenter.co.ao")]
     {
         d.insert(k.into(), v.into());
     }
@@ -698,7 +701,7 @@ fn ready_made_signatures_are_tables_with_inline_styles_in_the_colour_chosen() {
                 assert!(w <= 600, "{}: {w}px", tpl.name);
             }
             assert!(html.contains(&accent.hex()), "{}: in {}", tpl.name, accent.hex());
-            assert!(html.contains("Ana Costa") && html.contains("Gestora") && html.contains("Procenter"), "{}", tpl.name);
+            assert!(html.contains("João Ferreira") && html.contains("Gestora") && html.contains("Procenter"), "{}", tpl.name);
             // Every family named falls back to fonts every computer has.
             for fam in lower.split("font-family:").skip(1) {
                 assert!(fam.split([';', '"']).next().unwrap_or("").contains("sans-serif"), "{}", tpl.name);
@@ -787,11 +790,11 @@ fn dump_signature_templates() {
     let out = PathBuf::from(std::env::var("PROMAIL_TEMPLATES_OUT").expect("PROMAIL_TEMPLATES_OUT"));
     let mut d: std::collections::BTreeMap<String, String> = Default::default();
     for (k, v) in [
-        ("name", "Ana Costa"),
-        ("title", "Directora Comercial"),
+        ("name", "João Ferreira"),
+        ("title", "Director Comercial"),
         ("company", "Empresa Exemplo"),
         ("phone", "+244 923 000 000"),
-        ("email", "ana.costa@empresa.com"),
+        ("email", "joao.ferreira@empresa.com"),
     ] {
         d.insert(k.into(), v.into());
     }
@@ -805,4 +808,154 @@ fn dump_signature_templates() {
         )
         .unwrap();
     }
+}
+
+/// Services with a picture to pick and one on the clipboard.
+struct Pastes;
+
+impl crate::Services for Pastes {
+    stub_services!();
+    fn clipboard_picture(&mut self) -> Option<Vec<u8>> {
+        Some(png_of(300, 120))
+    }
+}
+
+fn acts_on(a: &mut MailApp, run: impl FnOnce(&mut crate::dialogs::SignatureForm, &Session, &mut Vec<crate::Action>)) {
+    let mut acts = Vec::new();
+    let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!("the editor is open") };
+    run(f, &a.session, &mut acts);
+    for act in acts {
+        a.act(act);
+    }
+}
+
+/// Promail: a template with a photo is seen as it looks, filled in boxes, and used at once; its
+/// photo and what was typed go to the next template; the account's signatures alternate, in the
+/// editor with a click and in a message from its menu.
+#[test]
+fn a_template_with_a_photo_is_filled_used_and_alternated() {
+    use crate::dialogs::signature_templates::TEMPLATES;
+    let (mut a, _) = app("signature-visual");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    a.ui.dialog = Dialog::signature(&a.session);
+    frame(&ctx, &mut a, vec![]);
+    let nth = |name: &str| TEMPLATES.iter().position(|t| t.name == name).unwrap();
+    acts_on(&mut a, |f, s, acts| {
+        assert!(f.use_template(s, nth("Cartão com fotografia"), acts));
+        assert!(f.put_template_picture(true, &png_of(300, 300)));
+    });
+    for _ in 0..3 {
+        frame(&ctx, &mut a, vec![]);
+    }
+    assert!(form(&a).visual.height > 60.0, "drawn as it looks: {}", form(&a).visual.height);
+    let size = egui::vec2(1280.0, 800.0);
+    let texts = drawn_strings(&ctx, &mut a, size);
+    assert!(!texts.iter().any(|t| t.contains("<table")), "no code in sight");
+    assert!(has(&texts, "Em uso nos e-mails novos e nas respostas."), "{texts:?}");
+    // Typed in its box, as anywhere.
+    let all = named(&ctx, &mut a, size);
+    let name_box = all.iter().find(|n| n.label.as_deref() == Some("Nome") && n.rect.is_some_and(|r| r.height() > 24.0)).and_then(|n| n.rect).expect("a box for the name");
+    click(&ctx, &mut a, name_box.center());
+    let select = Event::Key { key: egui::Key::A, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND };
+    frame(&ctx, &mut a, vec![select, Event::Text("João Ferreira".into())]);
+    frame(&ctx, &mut a, vec![]);
+    let code = form(&a).code.clone().unwrap();
+    assert!(code.contains("João Ferreira") && !code.contains("Riley Moreno"), "{code}");
+    // A number's link goes where it says.
+    let code = form_mut(&mut a).visual.say("Telefone", "+244 923 111 222").unwrap();
+    assert!(code.contains("tel:+244923111222") && code.contains("wa.me/244923111222") && !code.contains("900000000"), "{code}");
+    // Another template: the same person, the same photo.
+    acts_on(&mut a, |f, s, acts| assert!(f.use_template(s, nth("Cartão com fotografia"), acts)));
+    let f = form(&a);
+    assert!(f.code.as_deref().unwrap().contains("João Ferreira"));
+    let full = mailcraft_engine::mime::code_with_pictures(f.code.as_deref().unwrap(), &f.pictures);
+    let photo = crate::dialogs::signature_templates::PHOTO_ALT;
+    assert!(full.contains(photo) && !full.contains(&mailcraft_engine::model::base64::encode(include_bytes!("../../look/signature/placeholder-photo.png"))));
+    acts_on(&mut a, |f, s, acts| assert!(f.use_template(s, nth("Compacta para respostas"), acts)));
+    for _ in 0..3 {
+        frame(&ctx, &mut a, vec![]);
+    }
+    click_named(&ctx, &mut a, "Save");
+    assert!(a.ui.dialog.is_none());
+    let config = a.session.account("sample").unwrap().config.clone();
+    assert_eq!(config.details.get("name").map(String::as_str), Some("João Ferreira"), "kept for the next one");
+    assert_eq!(config.signature_new.as_deref(), Some("Compacta para respostas"));
+    // Back to the one with the photo, with one click.
+    a.ui.dialog = Dialog::signature(&a.session);
+    acts_on(&mut a, |f, s, _| f.load(s, Some("Cartão com fotografia")));
+    for _ in 0..3 {
+        frame(&ctx, &mut a, vec![]);
+    }
+    click_named(&ctx, &mut a, "Usar esta assinatura nos e-mails novos e nas respostas");
+    click_named(&ctx, &mut a, "Save");
+    let config = a.session.account("sample").unwrap().config.clone();
+    assert_eq!((config.signature_new.as_deref(), config.signature_reply.as_deref()), (Some("Cartão com fotografia"), Some("Cartão com fotografia")));
+    // A new message has it, photo and all; its Signature menu, in sight, puts another in.
+    a.session.prefs.new_mail_window = false;
+    a.run("mail.new", json!({}));
+    let c = a.session.compose.as_ref().unwrap();
+    assert!(c.signature_name == "Cartão com fotografia" && c.signature_card_parts().1.len() > 1, "{}", c.signature_name);
+    frame(&ctx, &mut a, vec![]);
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Signature");
+    click_named(&ctx, &mut a, "Compacta para respostas");
+    let c = a.session.compose.as_ref().unwrap();
+    assert_eq!(c.signature_name, "Compacta para respostas");
+    assert_eq!(c.body.matches("João Ferreira").count(), 1, "{:?}", c.body);
+}
+
+/// Promail: a signature copied from Outlook or Gmail is pasted as it was, its photo kept in it,
+/// one from the web too; a picture alone is a signature; nothing copied is said.
+#[test]
+fn a_copied_signature_is_pasted_with_its_photo() {
+    let (mut a, _) = app("signature-paste");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    a.ui.dialog = Dialog::signature(&a.session);
+    frame(&ctx, &mut a, vec![]);
+    let photo = mailcraft_engine::model::base64::encode(&png_of(1600, 1600));
+    let url = "https://lh3.example/photo.png?a=1&b=2";
+    crate::TEST_CLIPBOARD_HTML.with(|h| {
+        *h.borrow_mut() = Some(format!(
+            "<table><tr><td><img width=\"96\" height=\"96\" src=\"data:image/png;base64,{photo}\"></td><td><b>João Ferreira</b><br>Director<br>\
+             <a href=\"mailto:joao@empresa.com\">joao@empresa.com</a><br><img src=\"{}\" width=\"120\"></td></tr></table>",
+            url.replace('&', "&amp;")
+        ))
+    });
+    click_named(&ctx, &mut a, "Colar assinatura");
+    let f = form(&a);
+    assert_eq!((f.name.as_str(), f.pictures.len(), f.web.as_slice()), ("Assinatura colada", 1, &[url.to_string()][..]));
+    assert!(matches!(a.session.pictures.get(url), Some(mailcraft_engine::Picture::Loading)), "asked for");
+    a.session.pictures.insert(url.into(), mailcraft_engine::Picture::Ready(std::sync::Arc::new(png_of(120, 40))));
+    for _ in 0..3 {
+        frame(&ctx, &mut a, vec![]);
+    }
+    let f = form(&a);
+    assert!(f.web.is_empty() && f.pictures.len() == 2 && !f.code.as_deref().unwrap().contains("lh3.example"), "{:?}", f.code);
+    let code = form_mut(&mut a).visual.say("E-mail", "jf@empresa.com").unwrap();
+    assert!(code.contains("mailto:jf@empresa.com") && code.contains(">jf@empresa.com<"), "{code}");
+    // One of its pictures changed, as wide as it was.
+    assert!(form_mut(&mut a).change_picture(0, &png_of(400, 200)));
+    assert!(form(&a).code.as_deref().unwrap().contains("width=\"96\" height=\"48\""));
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Save");
+    let config = a.session.account("sample").unwrap().config.clone();
+    assert_eq!(config.signature_new.as_deref(), Some("Assinatura colada"), "used at once");
+    assert_eq!(config.signature_named("Assinatura colada").unwrap().code.matches("data:image/png;base64,").count(), 2);
+    // A picture alone; then nothing.
+    crate::TEST_CLIPBOARD_HTML.with(|h| *h.borrow_mut() = None);
+    a.services = Box::new(Pastes);
+    a.ui.dialog = Dialog::signature(&a.session);
+    a.act(crate::Action::SignaturePaste);
+    assert_eq!((form(&a).name.as_str(), form(&a).pictures.len()), ("Assinatura colada 2", 1));
+    struct Nothing;
+    impl crate::Services for Nothing {
+        stub_services!();
+    }
+    a.services = Box::new(Nothing);
+    a.act(crate::Action::SignaturePaste);
+    assert_eq!(form(&a).name, "Assinatura colada 2", "as it was");
 }

@@ -56,7 +56,7 @@
     "name": "Procenter",
     "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#1f3864;line-height:1.45\"><p style=\"margin:0 0 6px\">Melhores Cumprimentos / Best Regards</p><p style=\"margin:0\"><b>{name}</b><br>{title}<br>{department}<br><b>PROCENTER – CENTRO DE PROJECTOS E PUBLICIDADE (SU), LDA</b><br><span style=\"color:#2f5496\">Telefone:</span> {phone}<br>Bairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda<br><span style=\"color:#2f5496\">Email:</span> <a href=\"mailto:{email}\" style=\"color:#0645ad\">{email}</a> · <span style=\"color:#2f5496\">Website:</span> <a href=\"https://www.procenter.co.ao\" style=\"color:#0645ad\">www.procenter.co.ao</a></p><p style=\"margin:8px 0 0\"><img src=\"https://correio.procenter.co.ao/assinaturas/procenter.png\" alt=\"Procenter\" width=\"567\" height=\"141\" style=\"width:567px;max-width:100%;height:auto;border:0\"></p></div>",
     "text": "Melhores Cumprimentos / Best Regards\n{name}\n{title}\n{department}\nPROCENTER – CENTRO DE PROJECTOS E PUBLICIDADE (SU), LDA\nTelefone: {phone}\nBairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda\nEmail: {email} · Website: www.procenter.co.ao",
-    "locked": true,
+    "locked": false,
     "newMessages": true,
     "replies": true
   },
@@ -81,7 +81,7 @@
         "name": "Braleza",
         "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#1f3864;line-height:1.45\"><p style=\"margin:0 0 6px\">Melhores Cumprimentos / Best Regards</p><p style=\"margin:0\"><b>{name}</b><br>{title}<br>{department}<br><b>BRALEZA</b><br><span style=\"color:#2f5496\">Telefone:</span> {phone}<br>Bairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda<br><span style=\"color:#2f5496\">Email:</span> <a href=\"mailto:{email}\" style=\"color:#0645ad\">{email}</a> · <span style=\"color:#2f5496\">Website:</span> <a href=\"https://www.braleza.com\" style=\"color:#0645ad\">www.braleza.com</a></p></div>",
         "text": "Melhores Cumprimentos / Best Regards\n{name}\n{title}\n{department}\nBRALEZA\nTelefone: {phone}\nBairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda\nEmail: {email} · Website: www.braleza.com",
-        "locked": true,
+        "locked": false,
         "newMessages": true,
         "replies": true
       },
@@ -111,7 +111,7 @@
         "name": "AngoProcurement",
         "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#1f3864;line-height:1.45\"><p style=\"margin:0 0 6px\">Melhores Cumprimentos / Best Regards</p><p style=\"margin:0\"><b>{name}</b><br>{title}<br>{department}<br><b>AngoProcurement</b><br><span style=\"color:#2f5496\">Telefone:</span> {phone}<br>Bairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda<br><span style=\"color:#2f5496\">Email:</span> <a href=\"mailto:{email}\" style=\"color:#0645ad\">{email}</a> · <span style=\"color:#2f5496\">Website:</span> <a href=\"https://www.angoprocurement.com\" style=\"color:#0645ad\">www.angoprocurement.com</a></p><p style=\"margin:8px 0 0\"><img src=\"https://correio.procenter.co.ao/assinaturas/angoprocurement-logo.png\" alt=\"AngoProcurement\" width=\"200\" height=\"57\" style=\"width:200px;height:auto;border:0\"></p></div>",
         "text": "Melhores Cumprimentos / Best Regards\n{name}\n{title}\n{department}\nAngoProcurement\nTelefone: {phone}\nBairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda\nEmail: {email} · Website: www.angoprocurement.com",
-        "locked": true,
+        "locked": false,
         "newMessages": true,
         "replies": true
       },
@@ -141,7 +141,7 @@
         "name": "Tercasa",
         "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#1f3864;line-height:1.45\"><p style=\"margin:0 0 6px\">Melhores Cumprimentos / Best Regards</p><p style=\"margin:0\"><b>{name}</b><br>{title}<br>{department}<br><b>TERCASA</b><br><span style=\"color:#2f5496\">Telefone:</span> {phone}<br>Bairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda<br><span style=\"color:#2f5496\">Email:</span> <a href=\"mailto:{email}\" style=\"color:#0645ad\">{email}</a> · <span style=\"color:#2f5496\">Website:</span> <a href=\"https://www.tercasa.ao\" style=\"color:#0645ad\">www.tercasa.ao</a></p><p style=\"margin:8px 0 0\"><img src=\"https://correio.procenter.co.ao/assinaturas/tercasa-logo.jpg\" alt=\"Tercasa Real Estate\" width=\"183\" height=\"55\" style=\"width:183px;height:auto;border:0\"></p></div>",
         "text": "Melhores Cumprimentos / Best Regards\n{name}\n{title}\n{department}\nTERCASA\nTelefone: {phone}\nBairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda\nEmail: {email} · Website: www.tercasa.ao",
-        "locked": true,
+        "locked": false,
         "newMessages": true,
         "replies": true
       },

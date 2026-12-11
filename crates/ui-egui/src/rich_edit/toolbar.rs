@@ -137,10 +137,9 @@ pub(crate) fn ribbon(
             }
             // The account's signatures, one picked replacing the one in the message, or making
             // and changing them, from the message (Outlook's Signature menu on the Message ribbon).
-            if !compact {
-                let r = crate::widgets::tool_button(ui, Icon::Signature, "Signature", t, !c.sending);
-                egui::Popup::menu(&r).show(|ui| signature_menu(ui, c, signatures, acts));
-            }
+            // Promail: in a narrow pane too (it was under More, and nobody found it).
+            let r = crate::widgets::tool_button(ui, Icon::Signature, "Signature", t, !c.sending);
+            egui::Popup::menu(&r).show(|ui| signature_menu(ui, c, signatures, acts));
             // My templates (issue #327): one put in at the cursor; a new one, from the selection.
             if !compact {
                 let r = crate::widgets::menu_tool_button(ui, Icon::Template, "My templates", t, !c.sending);
@@ -168,7 +167,6 @@ pub(crate) fn ribbon(
                         acts.push(Action::InsertPicture);
                         ui.close();
                     }
-                    ui.add_enabled_ui(!c.sending, |ui| ui.menu_button(tl!("Signature"), |ui| signature_menu(ui, c, signatures, acts)));
                     ui.add_enabled_ui(!c.sending, |ui| {
                         ui.menu_button(tl!("My templates"), |ui| template_menu(ui, c, templates, &sel, &mut ops, acts))
                     });

@@ -8,7 +8,6 @@ mod picture_menu;
 mod picture_source;
 #[cfg(test)]
 pub(crate) use picture_menu::attach as picture_menu_for_tests;
-#[cfg(test)]
 pub(crate) use picture_source::on_the_web;
 pub(super) use picture_source::{Pic, cover, held_back_box, held_back_words, picture_texture};
 pub(crate) use picture_source::{WEB_PICTURES, shown_size};

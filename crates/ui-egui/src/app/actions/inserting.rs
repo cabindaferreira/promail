@@ -128,7 +128,7 @@ impl MailApp {
         } else {
             let read = |p: &std::path::PathBuf| {
                 // Promail: up to 25 MB read, made small below (a phone's photo, a big logo).
-            let v = read_capped(p, (25 << 20) + 1).ok()?;
+                let v = read_capped(p, (25 << 20) + 1).ok()?;
                 Some((p.file_name()?.to_string_lossy().to_string(), v))
             };
             self.services.pick_pictures().iter().filter_map(read).collect()
@@ -185,6 +185,58 @@ impl MailApp {
         let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
         if !bytes.is_some_and(|b| f.put_template_picture(photo, &b)) {
             self.session.notice(format!("{name} não pode ser usada: escolha uma imagem PNG, JPEG, GIF ou WebP (até 25 MB)"), true);
+        }
+    }
+
+    /// Promail: picture `n` of the signature's code replaced by a picture chosen from files.
+    pub(crate) fn signature_code_picture(&mut self, n: usize) {
+        if !matches!(self.ui.dialog, Some(Dialog::Signature(_))) {
+            return;
+        }
+        let Some(path) = self.services.pick_pictures().into_iter().next() else { return };
+        let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let bytes = read_capped(&path, (25 << 20) + 1).unwrap_or_default();
+        let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
+        if bytes.len() > 25 << 20 || !f.change_picture(n, &bytes) {
+            self.session.notice(format!("{name} não pode ser usada: escolha uma imagem PNG, JPEG, GIF ou WebP (até 25 MB)"), true);
+        }
+    }
+
+    /// Promail: the signature on the clipboard, copied from another program with its look and
+    /// its pictures, as a new one: laid out as it was, its pictures kept in it (those on the web
+    /// fetched, as it's shown). A picture alone is a signature too.
+    pub(crate) fn signature_paste(&mut self) {
+        use crate::dialogs::signature_visual as visual;
+        if !matches!(self.ui.dialog, Some(Dialog::Signature(_))) {
+            return;
+        }
+        let html = clipboard_html().filter(|h| {
+            let text = !mailcraft_engine::mime::pasted_html(h).0.trim().is_empty();
+            text || h.to_ascii_lowercase().contains("<table")
+        });
+        let code = match html {
+            Some(h) => Some(visual::small_pictures(&h)),
+            None => self.services.clipboard_picture().and_then(|b| visual::picture_code(&b)),
+        };
+        let Some(code) = code else {
+            self.session.notice("Não há nenhuma assinatura copiada. Selecione a assinatura no Outlook, no Gmail ou noutro programa, copie-a (Ctrl+C) e volte a carregar em «Colar assinatura».", true);
+            return;
+        };
+        let mut acts = Vec::new();
+        let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
+        let Some((web, lost)) = f.use_pasted(&self.session, &code, &mut acts) else {
+            self.session.notice("Dê primeiro um nome válido à assinatura que está a editar.", true);
+            return;
+        };
+        for a in acts {
+            self.act(a);
+        }
+        self.session.fetch_pictures(&web);
+        if lost > 0 {
+            self.session.notice(
+                "Uma imagem não veio com a cópia, porque o outro programa não a entregou. Use «Trocar imagem…» para a escolher do computador.",
+                true,
+            );
         }
     }
 

@@ -8,6 +8,7 @@ use serde_json::Value;
 use super::signature_templates::{
     self, Accent, Details, LOGO_ALT, LOGO_BOX, PHOTO_ALT, Picked, TEMPLATES, data_png, fitted_logo, logo_room, logo_tag, photo_tag, round_photo,
 };
+use super::signature_visual::{self as visual, Visual};
 use super::*;
 
 /// The signature editor: the account's signatures, the one being edited in a message editor of
@@ -29,6 +30,13 @@ pub struct SignatureForm {
     /// `picture:N` (the pictures in [`SignatureForm::pictures`]).
     pub code: Option<String>,
     pub pictures: Vec<String>,
+    /// Promail: the code shown as it looks, its words in boxes; or (`show_code`) the code.
+    pub(crate) visual: Visual,
+    pub(crate) show_code: bool,
+    /// Pictures of a pasted one still to come from the web, to be kept in it.
+    pub(crate) web: Vec<String>,
+    /// The details typed in the boxes: for another template, and the account's once saved.
+    pub(crate) typed: std::collections::BTreeMap<String, String>,
     /// Which goes into new messages, and which into replies and forwards (`None`: none).
     pub for_new: Option<String>,
     pub for_reply: Option<String>,
@@ -107,6 +115,10 @@ impl SignatureForm {
             editor: SignatureEditor(crate::rich_edit::Editor::new(crate::rich_edit::SIGNATURE_ID)),
             code: None,
             pictures: Vec::new(),
+            visual: Visual::default(),
+            show_code: false,
+            web: Vec::new(),
+            typed: Default::default(),
             for_new: config.signature_new.clone(),
             for_reply: config.signature_reply.clone(),
             picked: false,
@@ -147,6 +159,8 @@ impl SignatureForm {
         self.editor = SignatureEditor(crate::rich_edit::Editor::new(crate::rich_edit::SIGNATURE_ID));
         self.code = code;
         self.pictures = pictures;
+        self.visual = Visual::default();
+        self.web.clear();
         self.loaded = self.params();
     }
 
@@ -213,6 +227,13 @@ impl SignatureForm {
             return;
         }
         acts.push(Action::Run("account.setSignature", params));
+        // Promail: what was typed of the person is theirs from now on, for the next template.
+        let mut keep: serde_json::Map<String, Value> =
+            self.typed.iter().filter(|(k, _)| !matches!(k.as_str(), "email" | "website")).map(|(k, v)| (k.clone(), json!(v))).collect();
+        if !keep.is_empty() {
+            keep.insert("account".into(), json!(self.account));
+            acts.push(Action::Run("account.details", Value::Object(keep)));
+        }
         let name = self.name.trim().to_string();
         let was = self.editing.take();
         let empty = self.is_empty();
@@ -304,12 +325,106 @@ impl SignatureForm {
             }
             self.save(acts);
         }
-        let details = s.account(&self.account).map(|a| Session::details_of(&a.config)).unwrap_or_default();
+        // The photo and logo of the one before, else the account's own photo: changing template
+        // doesn't start again.
+        let photo = self.own_picture(true).or_else(|| s.account_photo(&self.account).map(|b| b.to_vec()));
+        let logo = self.own_picture(false);
+        let details = self.details(s);
         self.load(s, None);
         self.name = self.free_name_from(tpl.name.to_string());
-        self.take_code(&tpl.html(&Details::from_map(&details), Accent::nth(self.accent)));
+        self.take_code(&tpl.html(&details, Accent::nth(self.accent)));
+        for (is_photo, bytes) in [(true, photo), (false, logo)] {
+            if let Some(b) = bytes {
+                self.put_template_picture(is_photo, &b);
+            }
+        }
         self.gallery = false;
+        self.show_code = false;
         true
+    }
+
+    /// The person's details: the account's, and over them what was typed here.
+    fn details(&self, s: &Session) -> Details {
+        let mut d = s.account(&self.account).map(|a| Session::details_of(&a.config)).unwrap_or_default();
+        d.extend(self.typed.iter().map(|(k, v)| (k.clone(), v.clone())));
+        let mut out = Details::from_map(&d);
+        if let Some(w) = self.typed.get("website") {
+            out.website = w.trim_start_matches("https://").trim_start_matches("http://").to_string();
+        }
+        out
+    }
+
+    /// The person's own photo or logo in a template's place for it (not the stand-in).
+    fn own_picture(&self, photo: bool) -> Option<Vec<u8>> {
+        use mailcraft_engine::mime;
+        let full = mime::code_with_pictures(self.code.as_deref()?, &self.pictures);
+        let tag = full.get(Self::template_picture(&full, if photo { PHOTO_ALT } else { LOGO_ALT })?)?;
+        let src = tag.split_once("src=\"")?.1.split('"').next()?;
+        mime::data_picture(src).filter(|b| !signature_templates::is_stand_in(b))
+    }
+
+    /// Promail: a signature copied from another program (`html`, its pictures made small
+    /// already) as a new one, the one being edited saved first. The pictures it takes from the
+    /// web, to be fetched, and how many didn't come; `None` while the one being edited can't be
+    /// saved.
+    pub fn use_pasted(&mut self, s: &Session, html: &str, acts: &mut Vec<Action>) -> Option<(Vec<String>, usize)> {
+        if !self.is_empty() {
+            if self.problem().is_some() {
+                return None;
+            }
+            self.save(acts);
+        }
+        self.load(s, None);
+        self.name = self.free_name_from("Assinatura colada".into());
+        self.take_code(html);
+        self.gallery = false;
+        self.show_code = false;
+        let (web, lost) = visual::elsewhere(self.code.as_deref().unwrap_or(""));
+        self.web.clone_from(&web);
+        Some((web, lost))
+    }
+
+    /// The addresses of the pictures the code takes from the web.
+    pub(crate) fn web_pictures(&self) -> Vec<String> {
+        visual::elsewhere(self.code.as_deref().unwrap_or("")).0
+    }
+
+    /// The pictures of a pasted signature that have come from the web, written into it: it keeps
+    /// them, wherever it was copied from.
+    pub(crate) fn take_web(&mut self, s: &Session, acts: &mut Vec<Action>) {
+        use mailcraft_engine::Picture;
+        let mut failed = false;
+        for url in std::mem::take(&mut self.web) {
+            match s.pictures.get(&url) {
+                Some(Picture::Ready(bytes)) => {
+                    if let Some(code) = self.code.as_mut() {
+                        failed |= !visual::write_in(code, &mut self.pictures, &url, bytes);
+                    }
+                }
+                Some(Picture::Failed(_)) => failed = true,
+                // On its way.
+                _ => self.web.push(url),
+            }
+        }
+        if failed {
+            acts.push(Action::Notice(
+                "Uma imagem da assinatura não pôde ser descarregada. Use «Trocar imagem…» para a escolher do computador.".into(),
+            ));
+        }
+    }
+
+    /// Picture `n` of the code replaced by `bytes`.
+    pub fn change_picture(&mut self, n: usize, bytes: &[u8]) -> bool {
+        let Some(code) = self.code.as_mut() else { return false };
+        visual::change_picture(code, &mut self.pictures, n, bytes)
+    }
+
+    /// Whether the one being edited is the one for new messages and replies.
+    fn in_use(&self) -> bool {
+        let mine = |d: &Option<String>| {
+            d.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(self.name.trim()) || self.editing.as_deref().is_some_and(|e| e.eq_ignore_ascii_case(n)))
+        };
+        mine(&self.for_new) && mine(&self.for_reply)
     }
 
     /// The `<img>` of the code whose `alt` is `alt` (a template's logo or photo): where it
@@ -418,7 +533,7 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
     // Which one: picked from the account's (the one being edited saved first), a new one, or
     // this one deleted.
     let mut pick: Option<Option<String>> = None;
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         let shown = if f.editing.is_some() { f.name.clone() } else { tl!("New signature").to_string() };
         let r = egui::ComboBox::from_id_salt("signature-pick")
             .width(220.0)
@@ -449,6 +564,14 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         // Promail: a ready-made one to start from.
         if ui.selectable_label(f.gallery, "Modelos…").on_hover_text("Assinaturas prontas, com logótipo, fotografia ou ícones").clicked() {
             f.gallery = !f.gallery;
+        }
+        // Promail: one copied from another program, photo and all.
+        if ui
+            .button("Colar assinatura")
+            .on_hover_text("Copie a assinatura no Outlook, no Gmail ou noutro programa, com as imagens, e carregue aqui")
+            .clicked()
+        {
+            acts.push(Action::SignaturePaste);
         }
         if ui.add_enabled(f.editing.is_some(), egui::Button::new(tl!("Delete"))).clicked()
             && let Some(name) = f.editing.take()
@@ -488,19 +611,49 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
     }
     ui.add_space(6.0);
     label_over(ui, t, "Name");
+    let called = f.name.trim().to_string();
     ui.add(crate::widgets::line_edit(&mut f.name).desired_width(f32::INFINITY).char_limit(mailcraft_engine::model::signature::MAX_SIGNATURE_NAME));
-    ui.add_space(6.0);
-    // Formatted here, or HTML code made elsewhere (a business card in columns): the segmented
+    // A new one chosen by its name, named anew: still the one chosen.
+    if f.editing.is_none() && f.name.trim() != called {
+        let now = f.name.trim().to_string();
+        for d in [&mut f.for_new, &mut f.for_reply] {
+            if d.as_deref() == Some(called.as_str()) {
+                *d = Some(now.clone());
+            }
+        }
+    }
+    ui.add_space(4.0);
+    // Promail: the one shown, put to use with one click.
+    if f.org_locked.is_none() {
+        // One height, whichever it says: what's under it stays put.
+        ui.allocate_ui_with_layout(vec2(ui.available_width(), crate::sizes::CONTROL_H), crate::bidi::row_from_start(egui::Align::Center), |ui| {
+            ui.set_min_height(crate::sizes::CONTROL_H);
+            if f.in_use() {
+                ui.label(RichText::new("Em uso nos e-mails novos e nas respostas.").color(t.accent));
+            } else if ui.add_enabled(!f.is_empty(), egui::Button::new("Usar esta assinatura nos e-mails novos e nas respostas")).clicked() {
+                let name = f.editing.clone().unwrap_or_else(|| f.name.trim().to_string());
+                f.for_new = Some(name.clone());
+                f.for_reply = Some(name);
+                f.picked = true;
+            }
+        });
+        ui.add_space(4.0);
+    }
+    // Promail: seen as it looks, its words in boxes; formatted here, or HTML code made elsewhere (a business card in columns): the segmented
     // control every such choice has (it had a style of its own).
     let was_code = f.code.is_some();
     let mut code = was_code;
-    if let Some(i) = widgets::segmented(ui, t, "signature-kind", &[tl!("Formatted"), tl!("HTML code")], usize::from(code)) {
-        code = i == 1;
+    let at = if !was_code { 1 } else if f.show_code { 2 } else { 0 };
+    if let Some(i) = widgets::segmented(ui, t, "signature-kind", &["Visual", tl!("Formatted"), tl!("HTML code")], at) {
+        code = i != 1;
+        f.show_code = i == 2;
     }
     if code != was_code {
         f.switch(code);
     }
-    if f.code.is_some() {
+    if f.code.is_some() && !f.show_code {
+        signature_visual(ui, f, s, t, acts);
+    } else if f.code.is_some() {
         signature_code(ui, f, t, acts);
     } else {
         signature_text(ui, f, t, acts);
@@ -674,6 +827,51 @@ fn picture_bar(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens) {
             }
         }
     });
+}
+
+/// Promail: the signature as it will be sent, its photo and logo changed with a button and its
+/// words in boxes.
+fn signature_visual(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
+    // Ctrl+V with no box being typed in: what was copied, as a new signature.
+    if ui.memory(|m| m.focused().is_none()) && ui.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Paste(_) | egui::Event::PasteImage(_)))) {
+        ui.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Paste(_) | egui::Event::PasteImage(_))));
+        acts.push(Action::SignaturePaste);
+    }
+    let code = f.code.clone().unwrap_or_default();
+    if code.trim().is_empty() {
+        ui.add_space(12.0);
+        ui.label(RichText::new("Escolha um modelo em «Modelos…», ou copie uma assinatura de outro programa e carregue em «Colar assinatura».").color(t.dim));
+        ui.add_space(12.0);
+        return;
+    }
+    ui.horizontal_wrapped(|ui| {
+        if f.has_template_picture(true) && ui.button("Escolher fotografia…").on_hover_text("A sua fotografia no lugar da do modelo (fica redonda)").clicked() {
+            acts.push(Action::SignatureTemplatePicture { photo: true });
+        }
+        if f.has_template_picture(false) && ui.button("Escolher logótipo…").on_hover_text("O seu logótipo no lugar do do modelo").clicked() {
+            acts.push(Action::SignatureTemplatePicture { photo: false });
+        }
+        let others = visual::changeable(&code);
+        for (i, n) in others.iter().take(6).enumerate() {
+            let label = if others.len() == 1 { "Trocar imagem…".to_string() } else { format!("Trocar imagem {}…", i + 1) };
+            if ui.button(label).clicked() {
+                acts.push(Action::SignatureCodePicture(*n));
+            }
+        }
+        if !f.web.is_empty() {
+            ui.spinner();
+            ui.label(RichText::new("A trazer as imagens…").color(t.dim).small());
+        } else if f.visual.web && ui.link("Mostrar as imagens da Internet").clicked() {
+            acts.push(Action::SignatureWebPictures);
+        }
+    });
+    ui.add_space(4.0);
+    let details = f.details(s);
+    f.visual.follow(&code, &f.pictures, &details);
+    if let Some((code, typed)) = f.visual.show(ui, t, &f.pictures) {
+        f.code = Some(code);
+        f.typed.extend(typed.into_iter().map(|(k, v)| (k.to_string(), v)));
+    }
 }
 
 /// The signature as HTML code: the code, from a file too, saved as written.

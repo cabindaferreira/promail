@@ -318,6 +318,11 @@ const MUTED: &str = "#6B7280";
 const LINE: &str = "#D1D5DB";
 const LINK: &str = "color:#374151;text-decoration:none;";
 
+/// Whether `png` is a template's own logo or photo, kept for the person's.
+pub(crate) fn is_stand_in(png: &[u8]) -> bool {
+    png == LOGO || png == PHOTO
+}
+
 /// A picture's `<img>`, `side` points square.
 fn img(png: &[u8], alt: &str, side: u32) -> String {
     format!(
@@ -752,7 +757,7 @@ pub(crate) fn gallery(ui: &mut Ui, t: &crate::theme::Tokens, enabled: bool, acce
         });
     });
     ui.label(
-        RichText::new("Escolha a cor e um modelo: é preenchido com os seus dados (Ficheiro › Informações) e fica numa assinatura nova. Depois pode trocar o logótipo ou a fotografia e editar o código.")
+        RichText::new("Escolha a cor e um modelo: é preenchido com os seus dados e fica numa assinatura nova, já em uso. A seguir escolhe a fotografia e corrige o que quiser.")
             .color(t.dim)
             .small(),
     );

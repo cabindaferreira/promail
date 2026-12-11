@@ -139,6 +139,12 @@ impl Session {
         Ok(serde_json::json!({ "pictures": urls.len() }))
     }
 
+    /// Promail: the pictures at `urls`, named by a signature the user pasted or asked to see.
+    pub fn fetch_pictures(&mut self, urls: &[String]) {
+        let web: Vec<String> = urls.iter().filter(|u| on_web(u)).take(MAX_PICTURES).cloned().collect();
+        self.request_urls(&web);
+    }
+
     /// Stop loading pictures from the open message's sender automatically.
     pub fn block_pictures(&mut self) -> CmdResult {
         let r = self.reading.clone().ok_or_else(|| CmdError::Disabled("open a message first".into()))?;

@@ -630,7 +630,8 @@ impl MailApp {
                 todo_bar::panel(&mut self.session, &mut self.ui, ui, least, acts);
                 // Promail: who the open message is with, beside it (as eM Client's sidebar).
                 if pane == ReadingPane::Right {
-                    crate::promail_contact::panel(&self.session, &t, ui, least, acts);
+                    let busy = self.ui.dialog.is_some() || self.ui.backstage.is_some() || self.session.compose.is_some();
+                    crate::promail_contact::panel(&self.session, &t, ui, least, busy, acts);
                 }
             }
             // No line of its own round it: the panels' lines between the panes are one each (with
@@ -731,6 +732,9 @@ impl MailApp {
                 // Its boxes of people suggest from the session, which drawing it can't change.
                 d.refresh_people(&mut self.session, &mut acts);
                 let keep = dialogs::show(&ctx, &mut d, &self.session, &mut self.ui.pictures, &t, &mut acts);
+                if let Dialog::Signature(f) = &mut d {
+                    crate::reading::signature_preview(&ctx, &self.session, &mut self.ui, f, &mut acts);
+                }
                 if keep && self.ui.dialog.is_none() {
                     self.ui.dialog = Some(d);
                 } else if !keep && self.ui.dialog.is_none() {
