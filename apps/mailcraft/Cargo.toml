@@ -75,11 +75,11 @@ notify-rust = { version = "4", default-features = false, features = ["z"] }
 mailcraft-keys = { workspace = true }
 # Notifications under MailCraft's name: its app id's name and icon, per user (`platform/toast.rs`).
 # The version ipconfig (the network crate's DNS settings) uses, so it's built once.
-windows-registry = "0.100"
+windows-registry = "0.101"
 # Windows' toasts, made here (`platform/toast.rs`): one carries a `mailcraft:` link, so a click in
 # the notification centre comes back to MailCraft (issue #273), which notify-rust's can't. The
 # version and the features notify-rust's toasts used, so nothing more is built.
-windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "System", "UI_Notifications"] }
+windows = { version = "0.101", features = ["Data_Xml_Dom", "Foundation", "System", "UI_Notifications"] }
 # One MailCraft per data folder (`startup/single_instance.rs`): Unix sockets on Windows, which std lacks.
 # The version zbus brings, so it's built once.
 uds_windows = "1.2"
@@ -89,7 +89,7 @@ uds_windows = "1.2"
 winit = { version = "0.30", default-features = false }
 winsafe = { version = "0.0.29", default-features = false, features = ["advapi", "dwm", "shell", "user"] }
 # MailCraft's icon in the notification area, for running with its window closed (`desktop/tray.rs`).
-tray-icon = { version = "0.27", default-features = false }
+tray-icon = { version = "0.28", default-features = false }
 # Promail: the Chat module's page (the organisation's Campfire) in the window, a WebView2 child
 # window (`desktop/chat_web.rs`). Its default features are Linux's (WebKitGTK), not wanted.
 wry = { version = "0.58.2", default-features = false }
