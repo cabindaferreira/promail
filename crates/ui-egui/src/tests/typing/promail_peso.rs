@@ -1,0 +1,165 @@
+//! Promail: the modern window over a big mailbox (50,000 messages, as a PC that has downloaded
+//! years of mail): what each frame costs while typing a message, typing a search and doing
+//! nothing, and whether a window left alone keeps asking for frames.
+
+use super::*;
+use mailcraft_engine::sample::big;
+
+fn big_modern() -> MailApp {
+    let store = Store::memory();
+    big::generate(&store, NOW, big::Shape::default()).unwrap();
+    big::index(&store, big::ACCOUNT).unwrap();
+    let mut s = Session::open(Some(store), Clock::new(NOW, 0));
+    s.prefs.classic_layout = false;
+    s.prefs.plain_top_bar = false;
+    s.prefs.new_mail_window = false;
+    MailApp::new(s, Box::new(NullBackend), Box::new(NullServices(NOW)))
+}
+
+fn pct(times: &[std::time::Duration], p: usize) -> std::time::Duration {
+    let mut t = times.to_vec();
+    t.sort();
+    t.get(t.len().saturating_sub(1) * p / 100).copied().unwrap_or_default()
+}
+
+fn timed(ctx: &egui::Context, a: &mut MailApp, time: f64, events: Vec<Event>) -> (std::time::Duration, std::time::Duration) {
+    let size = windows::layout::SIZE.with(std::cell::Cell::get);
+    let input = RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), time: Some(time), events, focused: true, ..Default::default() };
+    let t = std::time::Instant::now();
+    let mut out = ctx.run_ui(input, |ui| a.ui(ui));
+    let spent = t.elapsed();
+    out.textures_delta.clear();
+    (spent, out.viewport_output.get(&egui::ViewportId::ROOT).map_or(std::time::Duration::MAX, |v| v.repaint_delay))
+}
+
+#[test]
+#[ignore = "a measurement"]
+fn promail_peso_big_mailbox() {
+    let ctx = egui::Context::default();
+    let mut a = big_modern();
+    let mut t = 1.0;
+    for _ in 0..5 { timed(&ctx, &mut a, t, vec![]); t += 0.1; }
+    // Idle: frames asked for at once, a minute of frames left alone.
+    let mut asked = 0; let mut idle = Vec::new();
+    for _ in 0..120 { let (s, d) = timed(&ctx, &mut a, t, vec![]); idle.push(s); if d.is_zero() { asked += 1; } t += 0.5; }
+    eprintln!("IDLE: p50 {:?} p99 {:?}; frames asking for the next at once: {asked}/120", pct(&idle, 50), pct(&idle, 99));
+    // Typing a message.
+    a.run("mail.new", json!({}));
+    a.run("compose.update", json!({"to": "ann@x.example", "subject": "Plan", "body": ""}));
+    timed(&ctx, &mut a, t, vec![]); t += 0.1;
+    let id = crate::rich_edit::body_id(a.session.compose.as_ref().unwrap());
+    ctx.memory_mut(|m| m.request_focus(id));
+    timed(&ctx, &mut a, t, vec![]); t += 0.1;
+    let mut typing = Vec::new();
+    for c in "Bom dia a todos, segue em anexo o relatorio mensal das vendas.".chars() {
+        typing.push(timed(&ctx, &mut a, t, vec![Event::Text(c.to_string())]).0); t += 0.12;
+    }
+    eprintln!("TYPING compose: p50 {:?} p99 {:?} max {:?}; body {:?}", pct(&typing, 50), pct(&typing, 99), typing.iter().max(), a.session.compose.as_ref().map(|c| c.body.len()));
+    let mut asked = 0;
+    for _ in 0..60 { let (_, d) = timed(&ctx, &mut a, t, vec![]); if d.is_zero() { asked += 1; } t += 0.5; }
+    eprintln!("IDLE in compose: frames asking at once {asked}/60");
+}
+
+#[test]
+#[ignore = "a measurement"]
+fn promail_peso_sync_while_typing() {
+    use mailcraft_engine::model::job::Event as Ev;
+    let ctx = egui::Context::default();
+    let mut a = big_modern();
+    let mut t = 1.0;
+    for _ in 0..5 { timed(&ctx, &mut a, t, vec![]); t += 0.1; }
+    let folder = a.session.list.first().map(|m| (m.key.account.clone(), m.key.folder.clone())).unwrap();
+    eprintln!("list {} in {:?}", a.session.list.len(), folder);
+    // A message open: the contact pane beside it.
+    timed(&ctx, &mut a, t, vec![key(Key::Home, Modifiers::NONE)]); t += 0.1;
+    timed(&ctx, &mut a, t, vec![key(Key::ArrowDown, Modifiers::NONE)]); t += 0.1;
+    let mut open = Vec::new();
+    for _ in 0..30 { open.push(timed(&ctx, &mut a, t, vec![]).0); t += 0.1; }
+    eprintln!("MESSAGE OPEN (contact pane): p50 {:?} p99 {:?}", pct(&open, 50), pct(&open, 99));
+    // Sync news for the folder on view between frames.
+    let mut sync = Vec::new(); let mut applied = Vec::new();
+    for _ in 0..30 {
+        let s0 = std::time::Instant::now();
+        a.session.apply(Ev::FolderChanged { account: folder.0.clone(), folder: folder.1.clone() });
+        applied.push(s0.elapsed());
+        sync.push(timed(&ctx, &mut a, t, vec![Event::Text("x".into())]).0); t += 0.12;
+    }
+    eprintln!("FolderChanged apply: p50 {:?} p99 {:?}; frame after: p50 {:?} p99 {:?}", pct(&applied, 50), pct(&applied, 99), pct(&sync, 50), pct(&sync, 99));
+    // Another folder's news (sync of the rest).
+    let other: Vec<String> = a.session.account(&folder.0).map(|ac| ac.folders.iter().map(|f| f.path.clone()).filter(|p| *p != folder.1).take(10).collect()).unwrap_or_default();
+    let mut oth = Vec::new();
+    for p in other.iter().cycle().take(30) {
+        let s0 = std::time::Instant::now();
+        a.session.apply(Ev::FolderChanged { account: folder.0.clone(), folder: p.clone() });
+        oth.push(s0.elapsed());
+        timed(&ctx, &mut a, t, vec![]); t += 0.12;
+    }
+    eprintln!("other FolderChanged apply: p50 {:?} p99 {:?}", pct(&oth, 50), pct(&oth, 99));
+}
+
+#[test]
+#[ignore = "a measurement"]
+fn promail_peso_download_burst() {
+    use mailcraft_engine::model::job::Event as Ev;
+    let ctx = egui::Context::default();
+    let mut a = big_modern();
+    let mut t = 1.0;
+    for _ in 0..5 { timed(&ctx, &mut a, t, vec![]); t += 0.1; }
+    let some: Vec<_> = a.session.list.iter().take(300).map(|m| (**m).clone()).collect();
+    let s0 = std::time::Instant::now();
+    for m in &some { a.session.apply(Ev::Filled { summary: Box::new(m.clone()) }); }
+    eprintln!("300 Filled: {:?} ({:?} each)", s0.elapsed(), s0.elapsed() / 300);
+    let (acc, fol) = (some[0].key.account.clone(), some[0].key.folder.clone());
+    let s0 = std::time::Instant::now();
+    for _ in 0..10 { a.session.apply(Ev::FolderChanged { account: acc.clone(), folder: fol.clone() }); }
+    eprintln!("10 FolderChanged (shown folder) one by one: {:?}", s0.elapsed());
+    let s0 = std::time::Instant::now();
+    a.session.apply_all((0..10).map(|_| Ev::FolderChanged { account: acc.clone(), folder: fol.clone() }));
+    eprintln!("10 FolderChanged (shown folder) as one batch: {:?}", s0.elapsed());
+    let f = timed(&ctx, &mut a, t, vec![]).0;
+    eprintln!("frame after: {:?}", f);
+}
+
+#[test]
+#[ignore = "a measurement"]
+fn promail_peso_to_box_while_syncing() {
+    use mailcraft_engine::model::job::Event as Ev;
+    let ctx = egui::Context::default();
+    let mut a = big_modern();
+    let mut t = 1.0;
+    for _ in 0..5 { timed(&ctx, &mut a, t, vec![]); t += 0.1; }
+    let acc = a.session.list.first().map(|m| m.key.account.clone()).unwrap();
+    let other: Vec<String> = a.session.account(&acc).map(|ac| ac.folders.iter().map(|f| f.path.clone()).filter(|p| p != "INBOX").take(5).collect()).unwrap_or_default();
+    let s0 = std::time::Instant::now();
+    let n = a.session.suggest_contacts("ann", 8).len();
+    eprintln!("first suggest_contacts: {:?} ({n})", s0.elapsed());
+    let s0 = std::time::Instant::now();
+    a.session.suggest_contacts("anne", 8);
+    eprintln!("second suggest_contacts: {:?}", s0.elapsed());
+    let mut both = Vec::new();
+    for (i, p) in other.iter().cycle().take(10).enumerate() {
+        a.session.apply(Ev::FolderChanged { account: acc.clone(), folder: p.clone() });
+        let s0 = std::time::Instant::now();
+        a.session.suggest_contacts(&format!("an{i}"), 8);
+        both.push(s0.elapsed());
+    }
+    eprintln!("suggest after another folder changed: p50 {:?} max {:?}", pct(&both, 50), both.iter().max());
+    let s0 = std::time::Instant::now();
+    for i in 0..50 { a.session.apply(Ev::Photo { account: acc.clone(), email: format!("p{i}@y.example"), photo: None, error: None, logo: false }); }
+    eprintln!("50 photo events {:?}", s0.elapsed());
+}
+
+/// A sync's reports of the folder on view, come together, read it again once, not once each.
+#[test]
+fn a_burst_of_reports_reads_the_folder_on_view_once() {
+    use mailcraft_engine::model::job::Event as Ev;
+    let ctx = egui::Context::default();
+    let (mut a, _dir) = app("promail-burst");
+    frame(&ctx, &mut a, vec![]);
+    let (acc, fol) = a.session.list.first().map(|m| (m.key.account.clone(), m.key.folder.clone())).unwrap();
+    let built = a.session.nav_structure();
+    a.session.apply_all((0..10).map(|_| Ev::FolderChanged { account: acc.clone(), folder: fol.clone() }));
+    assert_eq!(a.session.nav_structure(), built + 1, "once for the ten");
+    a.session.apply(Ev::FolderChanged { account: acc.clone(), folder: fol.clone() });
+    assert_eq!(a.session.nav_structure(), built + 2, "one alone, at once");
+}

@@ -45,6 +45,13 @@ pub(crate) use windows::{Draw, work_area};
 pub use windows::{Monitors, WindowPlace, after_open, set_monitors};
 pub(crate) use windows::{at_zoom, forget_open, opening, track_place, window_title};
 
+/// Promail: how long a frame spends taking in what the network side sent before it draws.
+const EVENTS_BUDGET: std::time::Duration = std::time::Duration::from_millis(25);
+/// How many are taken in between two looks at the time.
+const EVENTS_AT_ONCE: usize = 32;
+/// A frame that spent longer than this taking them in says so in the log.
+const SLOW_EVENTS: std::time::Duration = std::time::Duration::from_millis(250);
+
 pub struct MailApp {
     pub session: Session,
     pub backend: Box<dyn Backend>,
@@ -354,6 +361,34 @@ impl MailApp {
         }
     }
 
+    /// Promail: what the network side sent, taken in a few at a time for at most
+    /// [`EVENTS_BUDGET`] a frame; the rest waits for the next frame, asked for at once. A frame
+    /// that took long over it says so in the log, with how many and how long: if the window is
+    /// slow again, the log says whether this was why.
+    fn take_in_events(&mut self) {
+        let started = web_time::Instant::now();
+        self.ui.events_waiting.extend(self.backend.poll());
+        let mut taken = 0usize;
+        while !self.ui.events_waiting.is_empty() {
+            let n = self.ui.events_waiting.len().min(EVENTS_AT_ONCE);
+            let chunk: Vec<_> = self.ui.events_waiting.drain(..n).collect();
+            taken += n;
+            self.session.apply_all(chunk);
+            if started.elapsed() >= EVENTS_BUDGET {
+                break;
+            }
+        }
+        let took = started.elapsed();
+        if took >= SLOW_EVENTS {
+            log::warn!("slow: {taken} events from the mail servers took {} ms in one frame ({} waiting)", took.as_millis(), self.ui.events_waiting.len());
+        }
+    }
+
+    /// Whether events wait for the next frame.
+    pub(crate) fn events_waiting(&self) -> bool {
+        !self.ui.events_waiting.is_empty()
+    }
+
     pub(super) fn pump(&mut self) {
         let (now, offset) = self.services.clock();
         let before = self.session.clock.offset;
@@ -362,9 +397,7 @@ impl MailApp {
         if offset != before {
             self.session.set_zone(self.services.zone().as_deref());
         }
-        for e in self.backend.poll() {
-            self.session.apply(e);
-        }
+        self.take_in_events();
         self.files_filed();
         // Sign-in pages go to the browser.
         for url in std::mem::take(&mut self.session.open_urls) {

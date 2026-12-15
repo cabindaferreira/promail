@@ -393,6 +393,10 @@ pub struct Session {
     /// Folders synced since their count was last reported: the next report is news, whatever it
     /// says (a mark undone on another device, refused by the server).
     pub(crate) counts_stale: HashSet<(String, String)>,
+    /// Promail: while [`Session::apply_all`] takes a batch in, the folders it said changed, each
+    /// read again once at its end rather than once per event (a big Inbox read from disk for each
+    /// of a sync's reports held the window: the typing showed long after).
+    pub(crate) changed_later: Option<Vec<(String, String)>>,
     /// Folders not read from disk while their read marks were still being written (the read
     /// would have waited for them in the window's frame): read once they're written. True for one
     /// that changed on disk meanwhile (its list in memory kept until then, as on screen).

@@ -63,6 +63,7 @@ impl Session {
             echoes: mailboxes::Echoes::default(),
             reported_counts: HashMap::new(),
             counts_stale: HashSet::new(),
+            changed_later: None,
             marks_deferred: BTreeMap::new(),
             pending_marks: BTreeMap::new(),
             cache_limit: CACHE_MESSAGES,

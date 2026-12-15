@@ -1,4 +1,4 @@
-﻿# Promail - diagnóstico: porque é que o Promail não abre neste PC.
+﻿# Promail - diagnóstico: porque é que o Promail não abre ou está lento neste PC.
 # Não altera nada. Escreve o relatório no Ambiente de Trabalho: promail-diagnostico.txt
 # Como usar: clique direito > "Executar com o PowerShell" (ou: powershell -ExecutionPolicy Bypass -File diagnostico-promail.ps1)
 $ErrorActionPreference = 'SilentlyContinue'
@@ -50,6 +50,38 @@ $ev = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get
 if ($ev) { $ev | ForEach-Object { L "[$($_.TimeCreated)] $($_.ProviderName) id $($_.Id): $(($_.Message -split "`n")[0..3] -join ' | ')" } } else { L 'nenhum' }
 $cg = Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational' -MaxEvents 300 | Where-Object { $_.Message -match 'promail|mailcraft' } | Select-Object -First 5
 $cg | ForEach-Object { L "CodeIntegrity [$($_.TimeCreated)] id $($_.Id): $(($_.Message -split "`n")[0])" }
+
+T 'Desempenho (Promail lento)'
+$cpu = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
+L "Processador ocupado agora: $cpu %   núcleos: $((Get-CimInstance Win32_Processor | Measure-Object -Property NumberOfLogicalProcessors -Sum).Sum)"
+L "Memória: total $([math]::Round($os.TotalVisibleMemorySize/1MB,1)) GB, livre $([math]::Round($os.FreePhysicalMemory/1MB,1)) GB"
+$a = Get-Process | Where-Object { $_.ProcessName -match 'promail|mailcraft' }
+$b = Get-Process -Name msedgewebview2 -ErrorAction SilentlyContinue
+foreach ($p in @($a) + @($b)) { if ($p) { L "$($p.ProcessName) PID $($p.Id): memória $([math]::Round($p.WorkingSet64/1MB)) MB, processador $([math]::Round($p.CPU)) s, threads $($p.Threads.Count)" } }
+L "Processos do Chat (msedgewebview2): $(@($b).Count), memória total $([math]::Round((@($b) | Measure-Object WorkingSet64 -Sum).Sum/1MB)) MB"
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 6 | ForEach-Object { L "Mais processador: $($_.ProcessName) $([math]::Round($_.CPU)) s, $([math]::Round($_.WorkingSet64/1MB)) MB" }
+$docs = [Environment]::GetFolderPath('MyDocuments')
+L "Documentos: $docs $(if ($docs -match 'OneDrive') { '<- DENTRO DO ONEDRIVE: o OneDrive sincroniza os dados do Promail a cada mudança (lento)' })"
+foreach ($d in @("$env:APPDATA\Promail", (Join-Path $docs 'Promail'))) {
+  if (Test-Path $d) {
+    $s = (Get-ChildItem $d -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum)
+    L "$d : $([math]::Round($s.Sum/1GB,2)) GB em $($s.Count) ficheiros"
+  }
+}
+Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'" | ForEach-Object { L "Disco C: livre $([math]::Round($_.FreeSpace/1GB,1)) GB de $([math]::Round($_.Size/1GB,1)) GB" }
+Get-PhysicalDisk | ForEach-Object { L "Disco: $($_.FriendlyName) tipo $($_.MediaType) estado $($_.HealthStatus)" }
+$pref = Get-MpPreference
+L "Defender exclui processos: $(@($pref.ExclusionProcess | Where-Object { $_ -match 'promail' }) -join ', ')"
+L "Defender exclui pastas: $(@($pref.ExclusionPath | Where-Object { $_ -match 'promail' }) -join ', ')"
+$w = [Environment]::GetEnvironmentVariable('WGPU_FORCE_FALLBACK_ADAPTER','Machine') + [Environment]::GetEnvironmentVariable('WGPU_FORCE_FALLBACK_ADAPTER','User')
+if ($w) { L 'MODO GRÁFICO DE SEGURANÇA LIGADO (WARP: o processador desenha a janela, muito mais lento). Desligar: instalar-promail.ps1 -ModoGrafico normal' }
+foreach ($log in @("$env:APPDATA\Promail\promail.log")) {
+  if (Test-Path $log) {
+    $lentos = Select-String -Path $log -Pattern 'slow:|WARP' | Select-Object -Last 30
+    L "Momentos lentos registados pelo Promail: $(@($lentos).Count)"
+    $lentos | ForEach-Object { L $_.Line }
+  }
+}
 
 T 'Registo do Promail (últimas linhas)'
 foreach ($log in @("$env:APPDATA\Promail\promail.log", "$env:APPDATA\Promail\mailcraft.log", "$env:APPDATA\MailCraft\mailcraft.log")) {

@@ -87,6 +87,21 @@ if ($empresa) {
     Copy-Item -Force (Join-Path $here 'policies.json') (Join-Path $dir 'policies.json')
     Copy-Item -Force (Join-Path $here 'promail-logo.png') (Join-Path $dir 'promail-logo.png')
 }
+# 2b. Só no pacote de uma empresa: o antivírus do Windows (Defender) deixa de analisar os
+#    ficheiros de dados do Promail a cada gravação. Quando o correio descarregado cresce (vários
+#    GB), essa análise tornava cada leitura do disco lentíssima e o Promail ficava parado (o mesmo
+#    que a Microsoft manda fazer para os .pst/.ost do Outlook). Os anexos continuam a ser
+#    analisados quando são abertos ou guardados fora do Promail.
+if ($empresa) {
+    try {
+        Add-MpPreference -ExclusionProcess @("$env:ProgramFiles\Promail\promail.exe", "$env:ProgramFiles\Promail\promail-cli.exe") -ErrorAction Stop
+        Add-MpPreference -ExclusionPath @('C:\Users\*\AppData\Roaming\Promail', 'C:\Users\*\Documents\Promail', 'C:\Users\*\OneDrive*\Documents\Promail', 'C:\Users\*\OneDrive*\Documentos\Promail') -ErrorAction Stop
+        Write-Host 'Antivírus: os dados do Promail já não são analisados a cada gravação.' -ForegroundColor Green
+    } catch {
+        Write-Warning ('Não foi possível ajustar o Defender (outro antivírus?): ' + $_.Exception.Message)
+    }
+}
+
 # pacote.txt: o pacote que a atualização automática descarrega (o da empresa, ou o livre).
 # Um PC com pacote de empresa só muda para o livre se o livre for instalado à mão.
 $pacote = if (Test-Path (Join-Path $here 'pacote.txt')) { (Get-Content (Join-Path $here 'pacote.txt') -Raw).Trim() } else { 'Promail-instalacao.zip' }

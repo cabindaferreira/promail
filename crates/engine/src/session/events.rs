@@ -3,6 +3,31 @@
 use super::*;
 
 impl Session {
+    /// Promail: apply a batch of the network layer's events, each folder they said changed read
+    /// again once, at the end, in the order they first said so.
+    pub fn apply_all(&mut self, events: impl IntoIterator<Item = Event>) {
+        let outer = self.changed_later.replace(Vec::new());
+        for e in events {
+            self.apply(e);
+        }
+        let changed = std::mem::replace(&mut self.changed_later, outer).unwrap_or_default();
+        for (account, folder) in changed {
+            self.folder_changed(&account, &folder);
+        }
+    }
+
+    /// A folder changed: read again now, or at the end of the batch being taken in.
+    fn folder_changed_soon(&mut self, account: String, folder: String) {
+        match self.changed_later.as_mut() {
+            Some(later) => {
+                if !later.iter().any(|(a, f)| *a == account && *f == folder) {
+                    later.push((account, folder));
+                }
+            }
+            None => self.folder_changed(&account, &folder),
+        }
+    }
+
     /// Apply an event from the network layer.
     pub fn apply(&mut self, e: Event) {
         if !self.importing.running.is_empty() {
@@ -34,13 +59,13 @@ impl Session {
                 // The echo of a flag or category changed here: the folder in memory has it already.
                 mailboxes::Echo::Kept => {}
                 // A move or delete made here, on disk now: read again, its count no news.
-                mailboxes::Echo::Made => self.folder_changed(&account, &folder),
+                mailboxes::Echo::Made => self.folder_changed_soon(account, folder),
                 // Synced, or changed on disk otherwise: the next count reported for it is news,
                 // whatever it is (a mark undone on another device comes back this way). The count
                 // last reported is kept, for a change the server refuses.
                 mailboxes::Echo::None => {
                     self.counts_stale.insert((account.clone(), folder.clone()));
-                    self.folder_changed(&account, &folder);
+                    self.folder_changed_soon(account, folder);
                 }
             },
             Event::Directory { account, query, people, error, consent } => self.apply_directory(&account, &query, &people, error, consent),

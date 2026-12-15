@@ -23,6 +23,18 @@ use mailcraft_ui_egui::MailApp;
 #[cfg(windows)]
 const AFTER_START: std::time::Duration = std::time::Duration::from_secs(12);
 
+/// Promail: how long a messaging service's page (WhatsApp, Telegram…, the heavy ones: 200 to
+/// 350 MB and several processes) is kept hidden before it's let go; opened again when Chat is.
+/// The company's own chat stays, for its notifications.
+#[cfg(windows)]
+const SERVICE_KEPT_HIDDEN: std::time::Duration = std::time::Duration::from_secs(600);
+
+/// Whether `url` is one of the messaging services' (not a company's own chat).
+#[cfg(windows)]
+fn is_service(url: &str) -> bool {
+    mailcraft_engine::CHAT_SERVICES.iter().any(|s| s.url == url)
+}
+
 /// The web view, while there is one.
 pub(crate) struct ChatWebView {
     /// Where the page keeps its cookies and storage.
@@ -38,6 +50,9 @@ pub(crate) struct ChatWebView {
     used: bool,
     #[cfg(windows)]
     started: std::time::Instant,
+    /// Since when the page is hidden (`None`: shown, or none).
+    #[cfg(windows)]
+    hidden_since: Option<std::time::Instant>,
 }
 
 impl ChatWebView {
@@ -54,6 +69,8 @@ impl ChatWebView {
             host: None,
             #[cfg(windows)]
             failed_for: None,
+            #[cfg(windows)]
+            hidden_since: None,
         }
     }
 
@@ -70,10 +87,25 @@ impl ChatWebView {
         if self.host.as_ref().is_some_and(|h| h.url != url) {
             self.host = None;
         }
+        if want.visible {
+            self.hidden_since = None;
+        } else if self.host.is_some() && is_service(&url) {
+            // A service's page hidden for long is let go (its memory and processes).
+            let since = *self.hidden_since.get_or_insert_with(std::time::Instant::now);
+            let left = SERVICE_KEPT_HIDDEN.saturating_sub(since.elapsed());
+            if left.is_zero() {
+                log::info!("chat: the hidden page was let go, for its memory");
+                self.host = None;
+                self.hidden_since = None;
+                return;
+            }
+            ctx.request_repaint_after(left);
+        }
         if self.host.is_none() && !want.visible {
-            // Not asked for yet: never, or not before the mail is there.
+            // Not asked for yet: never, or not before the mail is there; a service's page only
+            // when Chat is opened.
             let left = AFTER_START.saturating_sub(self.started.elapsed());
-            if !self.used || !left.is_zero() {
+            if !self.used || !left.is_zero() || is_service(&url) {
                 if self.used {
                     ctx.request_repaint_after(left);
                 }

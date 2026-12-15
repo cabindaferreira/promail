@@ -44,6 +44,9 @@ impl PaneSizes {
 
 #[derive(Default)]
 pub struct UiState {
+    /// Promail: what the network side sent that a frame had no time left to take in, taken in
+    /// by the next (a burst of a sync's reports can't hold the typing back).
+    pub(crate) events_waiting: std::collections::VecDeque<mailcraft_engine::model::job::Event>,
     /// What AI agents asked of the window, and the commands waiting for the user (issue #255).
     pub(crate) agents: super::Agents,
     /// Where the main window, the last message window and the last compose window were.

@@ -1,3 +1,10 @@
+## Novidades da 1.9.1
+
+- **Muito mais rápido a escrever**: em caixas grandes, o texto escrito num e-mail ou na pesquisa podia aparecer só muito depois, porque cada aviso de "a pasta mudou" vindo do servidor fazia ler outra vez a pasta inteira do disco. Agora os avisos que chegam juntos contam como um só (10 avisos: de 270 ms para 27 ms) e a janela nunca fica parada à espera deles.
+- **Mais leve**: o WhatsApp, o Telegram e os outros serviços de mensagens só abrem quando se abre o Chat, e são libertados da memória ao fim de 10 minutos escondidos. O chat da empresa continua aberto, para as notificações.
+- **Antivírus**: o instalador das empresas pede ao Windows Defender que não analise os ficheiros de dados do Promail a cada gravação (o mesmo que a Microsoft recomenda para o Outlook). Os anexos continuam a ser analisados ao abrir.
+- **Diagnóstico**: quando algo demora demasiado, o Promail regista-o (linhas "slow:" no registo), e o script de diagnóstico recolhe mais informação.
+
 ## Novidades da 1.9.0
 
 - **Chat à sua escolha**: o módulo **Chat** abre o serviço de mensagens que já usa, dentro do Promail e com a sua conta: **WhatsApp**, **Telegram**, **Microsoft Teams**, **Slack**, **Discord** ou **Messenger**, ou outra página de chat. Escolhe-se na primeira vez e troca-se em Definições › Chat. O botão mostra quantas conversas há por ler. O Promail não lê as conversas nem vê a palavra-passe.

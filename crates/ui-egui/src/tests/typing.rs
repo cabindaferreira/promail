@@ -5,6 +5,7 @@ use super::*;
 mod edit_menu;
 mod rtl;
 mod rtl_forms;
+mod promail_peso;
 mod search_big;
 mod search_frames;
 mod search_tab;

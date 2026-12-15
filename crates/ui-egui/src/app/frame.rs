@@ -35,6 +35,9 @@ impl MailApp {
         // window draws no frame, and mail that came meanwhile was neither shown in the title
         // nor announced until the window was opened again (issue #68).
         self.pump();
+        if self.events_waiting() {
+            ctx.request_repaint();
+        }
         // A notification clicked (issue #273), here or as its link handed over from the
         // notification centre: MailCraft comes forward, at the message it named, minimized or in
         // the notification area too.
@@ -256,6 +259,22 @@ impl MailApp {
     /// The whole window: the main window's bars and panes, or a message's own page (the
     /// browser's), then what ends every frame.
     pub fn ui(&mut self, ui: &mut Ui) {
+        // Promail: a frame that took long says so in the log, with where the window was.
+        let began = web_time::Instant::now();
+        self.frame_ui(ui);
+        let took = began.elapsed();
+        if took >= std::time::Duration::from_millis(400) {
+            log::warn!(
+                "slow: a frame took {} ms (module {:?}, {} messages listed, writing: {})",
+                took.as_millis(),
+                self.session.module,
+                self.session.list.len(),
+                self.session.compose.is_some()
+            );
+        }
+    }
+
+    fn frame_ui(&mut self, ui: &mut Ui) {
         #[cfg(not(target_arch = "wasm32"))]
         self.forget_closed_windows(ui.ctx());
         let Some(mut acts) = self.begin_frame(ui) else { return };
@@ -321,6 +340,9 @@ impl MailApp {
         let in_logic = self.ui.close_checked == Some(ctx.input(|i| i.time));
         if !in_logic {
             self.pump();
+            if self.events_waiting() {
+                ctx.request_repaint();
+            }
         }
         self.show_finished_import();
         self.step_search(&ctx);
