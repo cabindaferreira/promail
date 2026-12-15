@@ -44,6 +44,18 @@ pub use protocols::{dav, imap, jmap, pop, sieve, smtp, web_calendar};
 
 use std::io;
 
+/// Promail: a thread of the network side's, started: below normal priority on Windows unless the
+/// computer's profile is High (`mailcraft_model::load`), so the user's other programs and the
+/// window come first.
+pub(crate) fn background_thread() {
+    if mailcraft_model::load::knobs().background_below_normal {
+        #[cfg(windows)]
+        if !mailcraft_keys::windows::below_normal() {
+            log::debug!("a thread's priority wasn't lowered");
+        }
+    }
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum NetError {
     #[error("network: {0}")]

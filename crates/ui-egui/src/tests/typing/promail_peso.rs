@@ -163,3 +163,88 @@ fn a_burst_of_reports_reads_the_folder_on_view_once() {
     a.session.apply(Ev::FolderChanged { account: acc.clone(), folder: fol.clone() });
     assert_eq!(a.session.nav_structure(), built + 2, "one alone, at once");
 }
+
+/// Mail a sync brought: one message more in `folder`'s list on disk, as the sync writes it.
+fn mail_arrives(store: &Store, account: &str, folder: &str, n: u32) {
+    let mut st = store.load_folder(account, folder).unwrap();
+    let uid = st.uid_next.max(1);
+    let mut m = (*st.messages[0]).clone();
+    m.key.uid = uid;
+    m.message_id = format!("<arrived-{n}@sync.example>");
+    m.date = m.date.saturating_add(60);
+    m.flags.seen = false;
+    st.messages.insert(0, m.into());
+    st.uid_next = uid + 1;
+    store.save_folder(account, folder, &st).unwrap();
+}
+
+/// For CI (not ignored): a sync reporting changes of a big Inbox while a message is typed. Each
+/// report reads only the pages of the list that changed (new mail: the last), never the whole
+/// list; reports of nothing new read nothing; a batch reads the folder once; every keystroke
+/// lands and the frames stay within budget. A smaller mailbox than the measurements' (9,000 in
+/// the Inbox, three pages) so it runs in seconds, still big enough that a whole read per report
+/// shows: the cost of one is measured here and the reports held well under it.
+#[test]
+fn promail_peso_typing_while_a_sync_reports_changes() {
+    use mailcraft_engine::model::job::Event as Ev;
+    use mailcraft_engine::store::PAGE_MESSAGES;
+    const FRAME_BUDGET: std::time::Duration = std::time::Duration::from_millis(250);
+    let store = Store::memory();
+    big::generate(&store, NOW, big::Shape { folders: 4, messages: 10_000, inbox: 9_000 }).unwrap();
+    let mut s = Session::open(Some(store), Clock::new(NOW, 0));
+    s.prefs.classic_layout = false;
+    s.prefs.plain_top_bar = false;
+    s.prefs.new_mail_window = false;
+    let mut a = MailApp::new(s, Box::new(NullBackend), Box::new(NullServices(NOW)));
+    let ctx = egui::Context::default();
+    let mut t = 1.0;
+    for _ in 0..3 { timed(&ctx, &mut a, t, vec![]); t += 0.1; }
+    let (acc, fol) = a.session.list.first().map(|m| (m.key.account.clone(), m.key.folder.clone())).unwrap();
+    let store = a.session.store.clone().unwrap();
+    let pages = (store.load_folder(&acc, &fol).unwrap().messages.len()).div_ceil(PAGE_MESSAGES) as u64;
+    assert!(pages >= 3, "a list in pages: {pages}");
+    // What a whole read of the Inbox costs here (each report cost at least that before 1.9.2).
+    let whole = (0..3).map(|_| { let s0 = std::time::Instant::now(); store.load_folder(&acc, &fol).unwrap(); s0.elapsed() }).min().unwrap();
+    // A message being written, the cursor in its text.
+    a.run("mail.new", json!({}));
+    a.run("compose.update", json!({"to": "ann@x.example", "subject": "Plan", "body": ""}));
+    timed(&ctx, &mut a, t, vec![]); t += 0.1;
+    let id = crate::rich_edit::body_id(a.session.compose.as_ref().unwrap());
+    ctx.memory_mut(|m| m.request_focus(id));
+    timed(&ctx, &mut a, t, vec![]); t += 0.1;
+    // Reports of nothing new: nothing read.
+    let read = a.session.list_pages_read();
+    for _ in 0..10 { a.session.apply(Ev::FolderChanged { account: acc.clone(), folder: fol.clone() }); }
+    assert_eq!(a.session.list_pages_read(), read, "ten reports of an Inbox that didn't change read nothing");
+    // Mail arriving between keystrokes, a report for each.
+    let listed = a.session.folder_state(&acc, &fol).messages.len();
+    let text = "Bom dia, segue o relatorio.";
+    let (mut applied, mut frames) = (Vec::new(), Vec::new());
+    let read = a.session.list_pages_read();
+    for (i, c) in text.chars().enumerate() {
+        mail_arrives(&store, &acc, &fol, i as u32);
+        let s0 = std::time::Instant::now();
+        a.session.apply(Ev::FolderChanged { account: acc.clone(), folder: fol.clone() });
+        applied.push(s0.elapsed());
+        frames.push(timed(&ctx, &mut a, t, vec![Event::Text(c.to_string())]).0);
+        t += 0.12;
+    }
+    let n = text.chars().count();
+    let pages_read = a.session.list_pages_read() - read;
+    eprintln!(
+        "CI sync while typing: whole read {whole:?}; report applied p50 {:?} max {:?}; frame p50 {:?} p99 {:?}; {pages_read} pages read for {n} reports ({pages} a whole read)",
+        pct(&applied, 50), applied.iter().max(), pct(&frames, 50), pct(&frames, 99)
+    );
+    assert!(pages_read <= n as u64, "each report read more than the page that changed: {pages_read} pages for {n} reports");
+    assert_eq!(a.session.folder_state(&acc, &fol).messages.len(), listed + n, "every message that came is in the list");
+    assert_eq!(a.session.compose.as_ref().map(|c| c.body.chars().count()), Some(n), "every keystroke landed");
+    // A batch of reports: the folder read once.
+    mail_arrives(&store, &acc, &fol, 1000);
+    let read = a.session.list_pages_read();
+    a.session.apply_all((0..10).map(|_| Ev::FolderChanged { account: acc.clone(), folder: fol.clone() }));
+    assert!(a.session.list_pages_read() - read <= 1, "ten reports in a batch: one page read");
+    // Time: a report costs well under a whole read, and the frames keep to the budget.
+    assert!(pct(&applied, 50) < whole.mul_f32(0.6).max(std::time::Duration::from_millis(3)), "a report cost {:?}, a whole read {whole:?}", pct(&applied, 50));
+    let worst = applied.iter().zip(&frames).map(|(a, f)| *a + *f).max().unwrap_or_default();
+    assert!(pct(&frames, 99) < FRAME_BUDGET && worst < FRAME_BUDGET * 2, "typing frames: p99 {:?}, worst with its report {worst:?}", pct(&frames, 99));
+}

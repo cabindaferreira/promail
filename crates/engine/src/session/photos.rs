@@ -122,10 +122,12 @@ impl Session {
         }
         let Some((account, web)) = self.photo_account() else { return };
         let now = self.clock.now;
+        // Promail: fewer at once on a modest computer.
+        let most = MAX_ASKING.min(self.performance_knobs().photos_asking);
         let mut asking = self.photos.known.values().filter(|k| matches!(k, Known::Asking { since, .. } if now - since < ASKING_FOR)).count();
         for email in emails {
             let k = key(email);
-            if asking >= MAX_ASKING || !k.contains('@') || k.len() > 320 || self.photos.cards.contains_key(&k) {
+            if asking >= most || !k.contains('@') || k.len() > 320 || self.photos.cards.contains_key(&k) {
                 continue;
             }
             let stale = match self.photos.known.get(&k) {

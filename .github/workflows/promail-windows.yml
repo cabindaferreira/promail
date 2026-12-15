@@ -61,6 +61,14 @@ jobs:
       - name: Signing names Promail
         shell: bash
         run: sed -i "s|'/d', 'MailCraft', '/du', 'https://github.com/ZIDAN44/mailcraft'|'/d', 'Promail', '/du', 'https://www.procenter.co.ao'|" packaging/windows/sign.ps1
+      - name: Performance tests (a slow build is never published)
+        shell: bash
+        run: |
+          # The typing and sync measurements of a big mailbox, and the checks that fail when a
+          # sync's report of a big folder reads its whole list again or typing misses its frame
+          # budget (promail_peso_typing_while_a_sync_reports_changes is among them).
+          cargo test -p mailcraft-ui-egui --lib promail_peso -- --nocapture
+          cargo test -p mailcraft-store --lib a_big_list_read_again -- --nocapture
       - name: Build and package
         shell: pwsh
         env:

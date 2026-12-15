@@ -12,6 +12,7 @@ pub mod app_link;
 pub mod dates;
 pub mod encoding;
 pub mod job;
+pub mod load;
 pub mod mailto;
 pub mod outlook;
 pub mod messages;

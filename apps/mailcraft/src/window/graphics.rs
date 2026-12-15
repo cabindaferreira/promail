@@ -198,6 +198,14 @@ pub fn device_limits(required: wgpu::Limits, supported: &wgpu::Limits) -> wgpu::
     limits
 }
 
+/// Promail: the window's adapter draws on the processor (WARP, llvmpipe).
+static SOFTWARE_ADAPTER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether the adapter the window was given draws on the processor.
+pub(crate) fn software_adapter() -> bool {
+    SOFTWARE_ADAPTER.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// Every platform: the device's limits from the adapter; with `intel_mac`, no indirect-call
 /// validation (`WGPU_VALIDATION_INDIRECT_CALL=1` turns it back on); with `desktop_gpu`, no power
 /// preference, so wgpu takes the GPU the desktop runs on (`WGPU_POWER_PREF` still chooses).
@@ -205,6 +213,10 @@ fn common_setup(options: &mut eframe::NativeOptions, intel_mac: bool, desktop_gp
     let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut options.wgpu_options.wgpu_setup else { return };
     let asked = std::sync::Arc::clone(&setup.device_descriptor);
     setup.device_descriptor = std::sync::Arc::new(move |adapter: &wgpu::Adapter| {
+        // Promail: one that draws on the processor makes the computer's profile Low.
+        if adapter.get_info().device_type == wgpu::DeviceType::Cpu {
+            SOFTWARE_ADAPTER.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
         // Which adapter, and through which API, is in the log (Windows names its own as it
         // picks): typing that lagged in a second window on Linux (issue #287) depends on whether
         // the windows are drawn with Vulkan or OpenGL, and the log didn't say.

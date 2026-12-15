@@ -193,3 +193,29 @@ fn one_place_is_named_once() {
     assert_eq!(o.sources, ["managed", "file"]);
     assert_eq!(o.top.require_encryption, Some(true));
 }
+
+/// Promail: the support address Help › Send diagnostics writes to, one address or none; and how
+/// much of the computer Promail takes. The company kit's own profile reads whole, with both.
+#[test]
+fn a_support_address_and_a_performance_profile_are_read() {
+    let o = org(json!({"supportEmail": " i.t@procenter.co.ao ", "performance": {"value": "Low", "locked": true}}));
+    assert_eq!(o.top.support_email.as_deref(), Some("i.t@procenter.co.ao"));
+    let e = o.effective(&[]);
+    assert_eq!(e.support_email.as_deref(), Some("i.t@procenter.co.ao"));
+    assert_eq!(e.performance, Some(Given { value: json!("low"), locked: true }));
+    assert!(o.ignored.is_empty(), "{:?}", o.ignored);
+    for bad in [json!("IT <i.t@procenter.co.ao>"), json!("a@b.example, c@d.example"), json!("not an address"), json!("a@localhost"), json!(7)] {
+        let o = org(json!({"supportEmail": bad, "performance": "turbo"}));
+        assert_eq!(o.top.support_email, None, "{bad}");
+        assert_eq!(o.top.performance, None);
+        let said = o.ignored.join("\n");
+        assert!(said.contains("supportEmail") && said.contains("performance"), "{said}");
+    }
+    // A domain's profile's address isn't the window's; the default profile's is.
+    let o = org(json!({"supportEmail": "help@top.example", "profiles": [{"domains": ["b.example"], "supportEmail": "help@b.example"}, {"default": true, "domains": ["c.example"], "supportEmail": "help@c.example"}]}));
+    assert_eq!(o.effective(&["b.example".into()]).support_email.as_deref(), Some("help@c.example"));
+    let kit = include_str!("../../../../promail/procenter/policies.json");
+    let o = org(serde_json::from_str(kit).expect("the company kit's profile is JSON"));
+    assert!(o.ignored.is_empty(), "the company kit's profile: {:?}", o.ignored);
+    assert_eq!(o.effective(&["procenter.co.ao".into()]).support_email.as_deref(), Some("i.t@procenter.co.ao"));
+}

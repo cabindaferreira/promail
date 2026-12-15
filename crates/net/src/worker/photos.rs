@@ -62,7 +62,8 @@ impl WebPhotos {
         let finder: Arc<OnceLock<Finder>> = Arc::default();
         let mut started = 0;
         let mut failed = None;
-        for _ in 0..THREADS {
+        // Promail: fewer on a modest computer.
+        for _ in 0..THREADS.min(mailcraft_model::load::knobs().photo_threads.max(1)) {
             let (rx, finder, sink, dir) = (rx.clone(), finder.clone(), self.sink.clone(), self.dir.clone());
             match routing::spawn("mail-photos", move || work(&rx, &finder, &sink, dir)) {
                 Ok(()) => started += 1,

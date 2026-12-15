@@ -225,6 +225,14 @@ fn stamp() -> String {
 
 /// Start logging into `dir` (the previous run's log kept as the old one). Without a folder, or
 /// when the file can't be made, lines go to the terminal only if `echo`.
+/// Where this run's log is written, once [`start`] opened it.
+static PATH: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Promail: where this run's log is written (Help › Send diagnostics reads it).
+pub fn path() -> Option<PathBuf> {
+    PATH.get().cloned()
+}
+
 pub fn start(dir: Option<&Path>, echo: bool) -> Option<PathBuf> {
     let path = dir.map(|d| d.join(NAME));
     let file = path.as_ref().and_then(|p| {
@@ -240,7 +248,11 @@ pub fn start(dir: Option<&Path>, echo: bool) -> Option<PathBuf> {
         log::set_max_level(LevelFilter::Info);
         logger.start_thread();
     }
-    path.filter(|_| opened)
+    let path = path.filter(|_| opened);
+    if let Some(p) = &path {
+        let _ = PATH.set(p.clone());
+    }
+    path
 }
 
 /// Every panic, on any thread, goes into the log too (then on to the default hook, which prints

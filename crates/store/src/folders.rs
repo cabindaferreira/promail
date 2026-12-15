@@ -25,6 +25,73 @@ impl Store {
         self.list_load(account, folder)
     }
 
+    /// [`Store::load_folder`] when the list was read before (`was`, what that read gave back): a
+    /// big list's pages whose hash is the one its head names now are taken from it, not read
+    /// again; only the head, the marks beside its pages and the pages that changed are read. A
+    /// sync's report of new mail in a big Inbox changes its last page alone: the whole list read
+    /// again for each report (about 27 ms for 50,000 messages) held the window's frame. What it
+    /// read, to pass to the next; `None` for a small list (kept whole in its head).
+    #[track_caller]
+    pub fn load_folder_again(&self, account: &str, folder: &str, was: Option<ListPages>) -> Result<(FolderState, Option<ListPages>)> {
+        self.flush_marks_of(account, Some(folder));
+        let dir = self.folder_dir(account, folder);
+        let mut head: StateFile = self.read_json(&dir.join(HEAD))?;
+        if head.pages.is_empty() {
+            let load = FolderLoad::from_head(account, folder, dir, &mut head, Vec::new());
+            return Ok((load.finish(), None));
+        }
+        let marks: Vec<(u32, Flags)> = self.read_json(&dir.join(MARKS))?;
+        // Another validity: the server numbered the folder again, nothing of the old list stands.
+        let mut was = was.filter(|w| w.validity == head.validity).map(|w| w.pages).unwrap_or_default();
+        let mut pages = Vec::with_capacity(head.pages.len());
+        let mut read = 0;
+        for (i, want) in head.pages.iter().enumerate() {
+            let kept = was.get_mut(i).filter(|(h, _)| *h == Some(*want)).map(|(h, p)| (*h, std::mem::take(p)));
+            let page = match kept {
+                Some(p) => p,
+                None => {
+                    read += 1;
+                    self.list_page(&dir, i, account, folder, head.validity)?
+                }
+            };
+            pages.push(page);
+        }
+        let total = head.messages.len().saturating_add(pages.iter().map(|(_, p)| p.len()).sum());
+        let mut st = FolderState {
+            validity: head.validity,
+            uid_next: head.uid_next,
+            highest_modseq: head.highest_modseq,
+            messages: Vec::with_capacity(total),
+            window: head.window,
+        };
+        st.messages.append(&mut head.messages);
+        for (_, p) in &pages {
+            st.messages.extend(p.iter().cloned());
+        }
+        sort_newest_first(&mut st.messages);
+        put_marks(&mut st.messages, marks);
+        own_keys(&mut st.messages, account, folder, st.validity);
+        Ok((st, Some(ListPages { validity: head.validity, pages, read })))
+    }
+
+    /// Page `i` of a list kept in pages (in `dir`), its keys its own, with the hash of what was
+    /// read (`None` for one missing or damaged: never taken as unchanged).
+    fn list_page(&self, dir: &Path, i: usize, account: &str, folder: &str, validity: u32) -> Result<(Option<u64>, Vec<SharedSummary>)> {
+        let path = page_path(dir, i);
+        let (hash, page): (Option<u64>, Vec<Summary>) = match self.files.read(&path) {
+            Ok(bytes) => match serde_json::from_slice(&bytes) {
+                Ok(page) => (Some(page_hash(&bytes)), page),
+                // Damaged: said and put aside as any list file is, read as empty.
+                Err(_) => (None, self.read_json(&path)?),
+            },
+            Err(e) if e.kind() == io::ErrorKind::NotFound => (None, Vec::new()),
+            Err(e) => return Err(io_err(&path)(e)),
+        };
+        let mut page: Vec<SharedSummary> = page.into_iter().map(SharedSummary::new).collect();
+        own_keys(&mut page, account, folder, validity);
+        Ok((hash, page))
+    }
+
     /// [`Store::load_folder`] without waiting for the marks (their own thread's).
     pub(crate) fn list_from_disk(&self, account: &str, folder: &str) -> Result<FolderState> {
         let mut load = self.list_load(account, folder)?;
@@ -76,6 +143,57 @@ impl Store {
 struct UidsFile {
     messages: Vec<UidOnly>,
     pages: Vec<u64>,
+}
+
+/// A folder's list as [`Store::load_folder_again`] read it last: each page's messages with the
+/// hash of what was read, to take the unchanged ones from next time. It shares the summaries
+/// with the list it gave (nothing copied).
+#[derive(Clone, Debug, Default)]
+pub struct ListPages {
+    validity: u32,
+    pages: Vec<(Option<u64>, Vec<SharedSummary>)>,
+    /// Pages read from disk by the read that gave it (the others were taken from the last).
+    read: usize,
+}
+
+impl ListPages {
+    /// How many pages the read that gave it read from disk.
+    pub fn pages_read(&self) -> usize {
+        self.read
+    }
+
+    /// How many pages the list has.
+    pub fn pages(&self) -> usize {
+        self.pages.len()
+    }
+}
+
+/// The flags marked since a list's pages were written ([`MARKS`]), put on its messages.
+fn put_marks(messages: &mut [SharedSummary], marks: Vec<(u32, Flags)>) {
+    if marks.is_empty() {
+        return;
+    }
+    let marks: HashMap<u32, Flags> = marks.into_iter().collect();
+    for m in messages {
+        if let Some(f) = marks.get(&m.key.uid)
+            && m.flags != *f
+        {
+            SharedSummary::make_mut(m).flags.clone_from(f);
+        }
+    }
+}
+
+/// Keys are rebuilt rather than trusted: a renamed or copied cache stays consistent. Only those
+/// that differ are changed, so a summary shared with the last read isn't copied.
+fn own_keys(messages: &mut [SharedSummary], account: &str, folder: &str, validity: u32) {
+    for m in messages {
+        if m.key.account != account || m.key.folder != folder || m.key.validity != validity {
+            let m = SharedSummary::make_mut(m);
+            m.key.account = account.to_string();
+            m.key.folder = folder.to_string();
+            m.key.validity = validity;
+        }
+    }
 }
 
 /// A message's summary read for its number alone.
@@ -169,22 +287,8 @@ impl FolderLoad {
         if self.pages > 0 {
             sort_newest_first(&mut st.messages);
         }
-        if !self.marks.is_empty() {
-            let marks: HashMap<u32, Flags> = self.marks.into_iter().collect();
-            for m in &mut st.messages {
-                if let Some(f) = marks.get(&m.key.uid) {
-                    SharedSummary::make_mut(m).flags.clone_from(f);
-                }
-            }
-        }
-        // Keys are rebuilt rather than trusted: a renamed or copied cache stays consistent.
-        for m in &mut st.messages {
-            // Just read: each its own, nothing copied.
-            let m = SharedSummary::make_mut(m);
-            m.key.account.clone_from(&self.account);
-            m.key.folder.clone_from(&self.folder);
-            m.key.validity = st.validity;
-        }
+        put_marks(&mut st.messages, self.marks);
+        own_keys(&mut st.messages, &self.account, &self.folder, st.validity);
         st
     }
 }

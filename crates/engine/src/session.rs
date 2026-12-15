@@ -38,6 +38,7 @@ mod promail_assistant;
 #[cfg(test)]
 pub(crate) use promail_assistant::tidy as promail_assistant_tidy;
 mod promail_chat;
+mod promail_desempenho;
 pub use promail_chat::{COMPANY_SERVICE, ChatSaid, ChatService, Chats, SERVICES as CHAT_SERVICES, chat_address, chat_opens_inside, chat_origin, chat_service, parse_chat_said, same_origin};
 pub use promail_ai::{AiFound, merge_fields, merge_people};
 pub use promail_assistant::{
@@ -384,6 +385,18 @@ pub struct Session {
     pub(crate) cache: HashMap<(String, String), FolderState>,
     /// The cached folders, the least recently used first.
     pub(crate) cache_order: Vec<(String, String)>,
+    /// Promail: what each big cached folder's list was read from, page by page: read again
+    /// (a sync said it changed), only the pages that changed are read
+    /// ([`mailcraft_store::Store::load_folder_again`]). Kept while its folder is cached.
+    pub(crate) list_pages: HashMap<(String, String), mailcraft_store::ListPages>,
+    /// How many pages of folders' lists were read from disk (a small list's head counted as
+    /// one): what the performance tests hold the reads of a sync's reports to.
+    pub(crate) list_pages_read: u64,
+    /// Promail: what the computer has (`set_machine`), whether its profile is the whole
+    /// program's, and the profile last applied.
+    pub(crate) machine: Option<mailcraft_model::load::Machine>,
+    pub(crate) load_global: bool,
+    pub(crate) performance_applied: Option<mailcraft_model::load::Tier>,
     /// Flag and category changes sent for a server account's mail, their echo still to come
     /// (`mailboxes/echo.rs`).
     pub(crate) echoes: mailboxes::Echoes,

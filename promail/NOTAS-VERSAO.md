@@ -1,3 +1,10 @@
+## Novidades da 1.9.2
+
+- **Escrever sem esperas, mesmo com a caixa a sincronizar**: quando chega correio a uma pasta grande, o Promail lê só a parte da lista que mudou, em vez da pasta inteira. Cada aviso do servidor custa agora cerca de dez vezes menos, e a escrita deixa de ficar presa.
+- **Enviar diagnóstico…**: novo item no menu de ajuda (**?**). Abre um e-mail para o apoio técnico da empresa, já com a versão, o sistema, quantas contas, pastas e mensagens tem, o tamanho dos dados e as últimas medições de lentidão. Não leva o conteúdo, os assuntos nem os endereços das mensagens, nem palavras-passe; vê-se tudo antes de enviar. A empresa indica o endereço no `policies.json` (`supportEmail`).
+- **Adapta-se ao PC**: o Promail vê a memória, os processadores e a placa gráfica do computador e escolhe um modo: **Leve** em PCs modestos (menos memória, menos trabalho em segundo plano, sem animações, o WhatsApp e afins libertados ao fim de 2 minutos escondidos), **Normal** ou **Máximo**. O trabalho em segundo plano corre com prioridade mais baixa, para não atrasar os outros programas. Muda-se em Definições › Geral › **Desempenho**; a empresa pode fixá-lo no `policies.json` (`performance`).
+- **Versões mais seguras**: antes de cada versão ser publicada, testes medem a rapidez da escrita com uma caixa grande; uma versão lenta não sai.
+
 ## Novidades da 1.9.1
 
 - **Muito mais rápido a escrever**: em caixas grandes, o texto escrito num e-mail ou na pesquisa podia aparecer só muito depois, porque cada aviso de "a pasta mudou" vindo do servidor fazia ler outra vez a pasta inteira do disco. Agora os avisos que chegam juntos contam como um só (10 avisos: de 270 ms para 27 ms) e a janela nunca fica parada à espera deles.

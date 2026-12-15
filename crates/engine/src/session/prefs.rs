@@ -216,6 +216,11 @@ pub struct Prefs {
     /// Promail: the messaging service the Chat module shows instead
     /// (`promail_chat::SERVICES`' ids, or `company`); empty: the address above.
     pub chat_service: String,
+    /// Promail: how much of the computer Promail takes (Settings › General): empty or `auto`
+    /// by what the computer has, else `low`, `normal` or `high`. An organisation sets it as
+    /// `performance`.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub performance: String,
     /// In the dark theme, messages are still shown on a light background, with the colours they
     /// were written in (issue #109, as Outlook can keep them).
     pub light_messages: bool,
@@ -553,6 +558,7 @@ impl Default for Prefs {
             web_photos: true,
             chat_url: String::new(),
             chat_service: String::new(),
+            performance: String::new(),
             light_messages: false,
             system_title_bar: false,
             date_style: mailcraft_model::dates::DateStyle::default(),

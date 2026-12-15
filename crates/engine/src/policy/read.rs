@@ -18,10 +18,12 @@ const NAME_MAX: usize = 2048;
 const IGNORED_MAX: usize = 100;
 
 /// The keys a profile has: anything else is said as not read.
-const KEYS: [&str; 16] = [
+const KEYS: [&str; 18] = [
     "organisation",
     "logo",
     "contact",
+    "supportEmail",
+    "performance",
     "settings",
     "theme",
     "language",
@@ -281,6 +283,20 @@ fn server(v: &Value, at: &str, usual: (u16, &str), ignored: &mut Vec<String>) ->
 }
 
 /// A web address (https; http only for this computer, as a test server's).
+/// One mail address (`name@domain`), nothing else: no name, no list, no spaces.
+fn mail_address(v: Option<&Value>, at: &str, ignored: &mut Vec<String>) -> Option<String> {
+    let s = text(v, at, 320, ignored)?;
+    let one = s.split_once('@').is_some_and(|(local, domain)| {
+        !local.is_empty() && domain.contains('.') && !domain.starts_with('.') && !domain.ends_with('.') && !domain.contains('@')
+    });
+    if one && !s.chars().any(|c| c.is_whitespace() || c.is_control() || "<>,;\"()[]".contains(c)) {
+        Some(s)
+    } else {
+        note(ignored, format!("{at}: one mail address, not `{s}`"));
+        None
+    }
+}
+
 fn web_address(v: Option<&Value>, at: &str, ignored: &mut Vec<String>) -> Option<String> {
     let s = text(v, at, NAME_MAX, ignored)?;
     let lower = s.to_ascii_lowercase();
@@ -334,6 +350,7 @@ fn profile(o: &serde_json::Map<String, Value>, at: &str, ignored: &mut Vec<Strin
     p.organisation = text(o.get("organisation"), &format!("{at}organisation"), 200, ignored);
     p.logo = text(o.get("logo"), &format!("{at}logo"), NAME_MAX, ignored);
     p.contact = text(o.get("contact"), &format!("{at}contact"), 500, ignored);
+    p.support_email = mail_address(o.get("supportEmail"), &format!("{at}supportEmail"), ignored);
     if let Some(s) = o.get("settings") {
         match s.as_object() {
             Some(s) => {
@@ -359,6 +376,7 @@ fn profile(o: &serde_json::Map<String, Value>, at: &str, ignored: &mut Vec<Strin
     };
     p.theme = choice("theme", &|v| ["light", "dark", "system"].contains(&v.to_ascii_lowercase().as_str()), ignored);
     p.language = choice("language", &|v| !v.is_empty() && v.len() <= 16 && v.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'), ignored);
+    p.performance = choice("performance", &|v| ["auto", "low", "normal", "high"].contains(&v.to_ascii_lowercase().as_str()), ignored);
     if let Some(u) = choice("updates", &|v| Updates::parse(v).is_some(), ignored) {
         p.updates = u.value.as_str().and_then(Updates::parse).map(|v| (v, u.locked));
     }

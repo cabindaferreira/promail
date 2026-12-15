@@ -25,9 +25,12 @@ const AFTER_START: std::time::Duration = std::time::Duration::from_secs(12);
 
 /// Promail: how long a messaging service's page (WhatsApp, Telegram…, the heavy ones: 200 to
 /// 350 MB and several processes) is kept hidden before it's let go; opened again when Chat is.
-/// The company's own chat stays, for its notifications.
+/// The company's own chat stays, for its notifications. Ten minutes, two on a modest computer
+/// (`mailcraft_model::load`).
 #[cfg(windows)]
-const SERVICE_KEPT_HIDDEN: std::time::Duration = std::time::Duration::from_secs(600);
+fn service_kept_hidden() -> std::time::Duration {
+    std::time::Duration::from_secs(mailcraft_engine::model::load::knobs().chat_hidden_secs)
+}
 
 /// Whether `url` is one of the messaging services' (not a company's own chat).
 #[cfg(windows)]
@@ -92,7 +95,7 @@ impl ChatWebView {
         } else if self.host.is_some() && is_service(&url) {
             // A service's page hidden for long is let go (its memory and processes).
             let since = *self.hidden_since.get_or_insert_with(std::time::Instant::now);
-            let left = SERVICE_KEPT_HIDDEN.saturating_sub(since.elapsed());
+            let left = service_kept_hidden().saturating_sub(since.elapsed());
             if left.is_zero() {
                 log::info!("chat: the hidden page was let go, for its memory");
                 self.host = None;

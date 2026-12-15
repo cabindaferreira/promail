@@ -875,6 +875,7 @@ mod organize;
 mod pictures;
 mod promail_avatar;
 mod promail_chat;
+mod promail_diagnostico;
 mod promail_look;
 mod promail_settings;
 mod promail_welcome;

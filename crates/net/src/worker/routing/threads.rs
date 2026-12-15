@@ -12,7 +12,13 @@ pub(in crate::worker) fn spawn(name: &str, f: impl FnOnce() + Send + 'static) ->
     if NO_THREADS.with(std::cell::Cell::get) {
         return Err(std::io::Error::other("no thread could be started"));
     }
-    std::thread::Builder::new().name(name.into()).spawn(f).map(drop)
+    std::thread::Builder::new()
+        .name(name.into())
+        .spawn(move || {
+            crate::background_thread();
+            f()
+        })
+        .map(drop)
 }
 
 #[cfg(test)]

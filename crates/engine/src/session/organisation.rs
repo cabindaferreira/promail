@@ -21,8 +21,10 @@ pub const BY_ORGANISATION: &str = "Set by your organisation";
 
 /// The settings an organisation may set: every one MailCraft has but the person's own state
 /// (what's open, folded, ordered or searched lately, and what names their accounts' folders).
-pub const ORG_SETTINGS: [&str; 103] = [
+pub const ORG_SETTINGS: [&str; 104] = [
     "updates",
+    // Promail: how much of the computer it takes (the profile's `performance`).
+    "performance",
     // Promail: the built-in AI (`{"enabled": false}` turns it off for everyone).
     "ai",
     "readingPane",
@@ -157,6 +159,8 @@ impl Session {
     /// go (their domains pick the profiles of several institutions).
     pub fn refresh_organisation(&mut self) {
         self.refresh_effective();
+        // Promail: the profile it may set.
+        self.performance_changed();
         // Its templates (issue #327), listed with the person's.
         self.templates_changed();
     }
@@ -174,6 +178,10 @@ impl Session {
         // Updates are a setting like the others: preset, or locked.
         if let Some((u, locked)) = e.updates {
             e.settings.insert("updates".into(), crate::policy::Given { value: serde_json::json!(u), locked });
+        }
+        // Promail: so is how much of the computer it takes.
+        if let Some(g) = e.performance.clone() {
+            e.settings.entry("performance".into()).or_insert(g);
         }
         let now = serde_json::to_value(&self.prefs).unwrap_or(Value::Null);
         let mut notes = Vec::new();

@@ -134,7 +134,7 @@ impl Category {
 /// The cards of a category that are settings, searched a setting at a time.
 fn cards(c: Category) -> &'static [Card] {
     match c {
-        Category::General => &[general::general],
+        Category::General => &[general::general, performance],
         Category::Appearance => &[general::appearance],
         Category::Notifications => &[|s, st, ui, acts| inbox::notifications(s, &st.tokens, ui, acts)],
         Category::Mail => &[
@@ -186,6 +186,34 @@ pub(super) fn chat(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action
             if done {
                 acts.push(Action::Run("chat.url", json!({"url": text.trim()})));
             }
+        });
+    });
+}
+
+/// How much of the computer Promail takes: by what the computer has (recommended), or chosen;
+/// what was found of the computer said under it. Promail's own words, in Portuguese.
+pub(super) fn performance(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
+    let t = st.tokens;
+    let locked = s.setting_locked("performance");
+    let now = mailcraft_engine::model::load::Tier::parse(&s.prefs.performance).map_or("auto", |t| t.code());
+    let found = match s.machine() {
+        Some(m) => format!("{}: modo {}", m.said(), m.tier().name()),
+        None => "Capacidade do PC ainda não detetada".to_string(),
+    };
+    let about = if locked { format!("{found} · {}", tl!("Set by your organisation")) } else { found };
+    card(ui, &t, "Desempenho", Some("Quanto do PC o Promail usa: em PCs modestos gasta menos memória e processador, para não atrasar os outros programas"), |ui| {
+        options::setting(ui, &t, true, "Desempenho", Some(&about), |ui| {
+            let choices = [("auto", "Automático (recomendado)"), ("low", "Leve"), ("normal", "Normal"), ("high", "Máximo")];
+            let shown = choices.iter().find(|(c, _)| *c == now).map_or(choices[0].1, |(_, l)| *l);
+            ui.add_enabled_ui(!locked, |ui| {
+                egui::ComboBox::from_id_salt("promail-performance").selected_text(shown).show_ui(ui, |ui| {
+                    for (code, label) in choices {
+                        if ui.selectable_label(code == now, label).clicked() && code != now {
+                            acts.push(Action::Run("view.performance", json!({"value": code})));
+                        }
+                    }
+                });
+            });
         });
     });
 }

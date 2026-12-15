@@ -44,6 +44,8 @@ impl PaneSizes {
 
 #[derive(Default)]
 pub struct UiState {
+    /// Promail: how long the last frames took (Help › Send diagnostics says).
+    pub(crate) frame_times: crate::promail_diagnostico::FrameTimes,
     /// Promail: what the network side sent that a frame had no time left to take in, taken in
     /// by the next (a burst of a sync's reports can't hold the typing back).
     pub(crate) events_waiting: std::collections::VecDeque<mailcraft_engine::model::job::Event>,

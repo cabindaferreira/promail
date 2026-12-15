@@ -497,7 +497,7 @@ pub use bodies::{CommitTimes, Filing, LongWrite, OutboxItem, Prepared, Timed, Wa
 pub use compacting::Shrunk;
 use files::{Files, Routed};
 use files::{atomic, leases};
-pub use folders::{FolderLoad, FolderState, ListTail, ListWriter, PAGE_MESSAGES, TAIL_PAGE_MAX, TAIL_PAGES_MAX};
+pub use folders::{FolderLoad, FolderState, ListPages, ListTail, ListWriter, PAGE_MESSAGES, TAIL_PAGE_MAX, TAIL_PAGES_MAX};
 use folders::{StateFile, no_uids_left};
 pub use mailcraft_model::job::DataFileHealth;
 pub use marking::{FolderMarks, MarksAfter};

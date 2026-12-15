@@ -367,6 +367,8 @@ impl MailApp {
     /// slow again, the log says whether this was why.
     fn take_in_events(&mut self) {
         let started = web_time::Instant::now();
+        // Less on a modest computer (`mailcraft_model::load`): its frames take longer already.
+        let budget = EVENTS_BUDGET.min(std::time::Duration::from_millis(self.session.performance_knobs().events_budget_ms));
         self.ui.events_waiting.extend(self.backend.poll());
         let mut taken = 0usize;
         while !self.ui.events_waiting.is_empty() {
@@ -374,7 +376,7 @@ impl MailApp {
             let chunk: Vec<_> = self.ui.events_waiting.drain(..n).collect();
             taken += n;
             self.session.apply_all(chunk);
-            if started.elapsed() >= EVENTS_BUDGET {
+            if started.elapsed() >= budget {
                 break;
             }
         }

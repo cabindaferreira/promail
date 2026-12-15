@@ -495,6 +495,18 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         }).setting("mark_read_on_open,read_after_secs,read_in_pane")
         .params(r#"{"markRead"?: bool (in the reading pane at all; opening a message in its own window always does), "when"?: "shown"|"left" (when it's shown, or once another is chosen), "after"?: number (seconds shown first, with "shown")}"#),
         toggle!("view.animations", "Play animations", "File › Options › General", animations, r#"{"on"?: bool (none: switch)}"#),
+        // Promail: how much of the computer it takes (Settings › General › Performance).
+        CommandSpec::new("view.performance", "Performance", "Settings › General", |s, v| {
+            let value = p::req_str(v, "value")?.trim().to_ascii_lowercase();
+            if value != "auto" && mailcraft_model::load::Tier::parse(&value).is_none() {
+                return Err(CmdError::Params(format!("`{value}` isn't auto, low, normal or high")));
+            }
+            s.prefs.performance = if value == "auto" { String::new() } else { value };
+            s.performance_changed();
+            Ok(json!({"value": if s.prefs.performance.is_empty() { "auto" } else { s.prefs.performance.as_str() }, "profile": s.performance_tier().code()}))
+        })
+        .params(r#"{"value": "auto"|"low"|"normal"|"high" (auto: by what the computer has)}"#)
+        .setting("performance"),
         toggle!(
             "view.remindersOnTop",
             "Reminders over other apps' windows",

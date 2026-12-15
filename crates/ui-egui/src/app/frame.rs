@@ -263,6 +263,7 @@ impl MailApp {
         let began = web_time::Instant::now();
         self.frame_ui(ui);
         let took = began.elapsed();
+        self.ui.frame_times.add(took);
         if took >= std::time::Duration::from_millis(400) {
             log::warn!(
                 "slow: a frame took {} ms (module {:?}, {} messages listed, writing: {})",
@@ -324,7 +325,7 @@ impl MailApp {
             return None;
         }
         self.apply_language(&ctx);
-        motion::set_enabled(&ctx, self.session.prefs.animations);
+        motion::set_enabled(&ctx, self.session.prefs.animations && self.session.performance_knobs().animations);
         // Ctrl+Q is Mark as read, as Outlook's: egui's own Ctrl+Q closed the window too. On a
         // Mac, Cmd+Q quits, as every Mac app does.
         if !cfg!(target_os = "macos") && ctx.options(|o| !o.quit_shortcuts.is_empty()) {
@@ -792,7 +793,8 @@ impl MailApp {
         self.after_drawing(&ctx, acts);
         self.tell_before_zooming(&ctx);
         let busy = self.session.accounts.iter().any(|a| matches!(a.status, SyncStatus::Connecting | SyncStatus::Syncing { .. }));
-        ctx.request_repaint_after(std::time::Duration::from_secs(if busy || self.ui.toast.is_some() { 1 } else { 20 }));
+        let k = self.session.performance_knobs();
+        ctx.request_repaint_after(std::time::Duration::from_secs(if busy || self.ui.toast.is_some() { k.busy_repaint_secs } else { k.idle_repaint_secs }));
         // A message shown waits to be marked read: woken at its time (issue #304), a moment
         // past it (the clock counts whole seconds).
         if let Some(secs) = self.session.read_due_in() {

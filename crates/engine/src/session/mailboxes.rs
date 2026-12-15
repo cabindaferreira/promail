@@ -191,8 +191,17 @@ impl Session {
                 let busy = std::io::Error::new(std::io::ErrorKind::WouldBlock, "its read marks are being saved; it's ready in a moment");
                 return Err(mailcraft_store::StoreError::Io { path: account.to_string(), source: busy });
             }
+            // Read before (and changed since, or let go of): the pages that changed alone.
             let st = match &self.store {
-                Some(s) => s.load_folder(account, folder)?,
+                Some(s) => {
+                    let was = self.list_pages.remove(&k);
+                    let (st, pages) = s.load_folder_again(account, folder, was)?;
+                    self.list_pages_read += pages.as_ref().map_or(1, |p| p.pages_read() as u64);
+                    if let Some(pages) = pages {
+                        self.list_pages.insert(k.clone(), pages);
+                    }
+                    st
+                }
                 None => FolderState::default(),
             };
             self.keep_cached(k, st);
@@ -216,6 +225,9 @@ impl Session {
     /// `keep`. Looking through a big mailbox (the address book, a search of everything) no
     /// longer leaves all of it in memory.
     pub(super) fn trim_cache(&mut self, keep: &(String, String)) {
+        // What the lists let go of were read from goes with them (it holds their summaries).
+        let cache = &self.cache;
+        self.list_pages.retain(|k, _| cache.contains_key(k));
         let mut total: usize = self.cache.values().map(|st| st.messages.len()).sum();
         if total <= self.cache_limit {
             return;
@@ -231,8 +243,20 @@ impl Session {
             if let Some(st) = self.cache.remove(&k) {
                 total = total.saturating_sub(st.messages.len());
             }
+            self.list_pages.remove(&k);
             self.cache_order.remove(i);
         }
+    }
+
+    /// How many folders' lists are held in memory, and how many summaries they hold.
+    pub fn cached_folders(&self) -> (usize, usize) {
+        (self.cache.len(), self.cache.values().map(|st| st.messages.len()).sum())
+    }
+
+    /// How many pages of folders' lists have been read from disk so far (a small list's head
+    /// counted as one): a sync's report of a big folder reads the pages that changed, not all.
+    pub fn list_pages_read(&self) -> u64 {
+        self.list_pages_read
     }
 
     /// Change how many summaries the cache keeps, letting go of what's past it now.

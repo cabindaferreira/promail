@@ -11,6 +11,7 @@ pub(crate) mod fonts;
 mod lanes;
 mod outlook;
 pub(crate) mod launch;
+pub(crate) mod machine;
 pub(crate) mod notified;
 pub(crate) mod organisation;
 pub(crate) mod start;
@@ -202,6 +203,9 @@ impl Services for Desktop {
     }
     fn data_folder(&self) -> Option<(PathBuf, bool)> {
         self.data.clone().map(|d| (d, self.base.is_some()))
+    }
+    fn log_file(&self) -> Option<PathBuf> {
+        crate::startup::logfile::path()
     }
     fn take_data_moved(&mut self) -> Option<Result<PathBuf, String>> {
         self.moved.take()

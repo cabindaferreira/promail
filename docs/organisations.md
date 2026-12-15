@@ -52,6 +52,7 @@ reason to refuse the rest.
   "organisation": "Contoso",
   "logo": "C:\\ProgramData\\Promail\\contoso.png",
   "contact": "IT help desk, extension 4000",
+  "supportEmail": "helpdesk@contoso.example",
   "theme": {"value": "system", "locked": false},
   "language": "de",
   "updates": {"value": "off", "locked": true},
@@ -101,6 +102,8 @@ reason to refuse the rest.
 | Key | What it sets |
 |---|---|
 | `organisation`, `logo`, `contact` | The name and logo (PNG, JPEG, GIF, WebP or BMP, 2 MB at most) in File › About, and who to ask in File › Info. |
+| `supportEmail` | Promail: the address Help › Send diagnostics writes to (one address, `name@domain`). Without it the message's To is left empty. |
+| `performance` | Promail: how much of the computer it takes: `auto` (from what the computer has), `low`, `normal` or `high`; a default, or `{"value": …, "locked": true}`. |
 | `theme` | `light`, `dark` or `system`. |
 | `language` | The interface language's code (`de`, `pt-br`…), or `auto`. |
 | `updates` | `on` (as the copy was installed), `stable` (releases only) or `off`. Locked off, File › About doesn't check either. |

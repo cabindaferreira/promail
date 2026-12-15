@@ -635,7 +635,11 @@ fn run(options: eframe::NativeOptions, started: Started) -> eframe::Result {
                 // into data files, none if opening failed altogether.
                 let desktop_data = store.as_ref().and_then(Store::data_files_dir);
                 let app_portable = made.portable;
-                let session = made_session.unwrap_or_else(|| desktop::start::session(None, made));
+                let mut session = made_session.unwrap_or_else(|| desktop::start::session(None, made));
+                // Promail: how much of the computer it takes, from what the computer has, before
+                // the network side's threads start.
+                session.set_machine(desktop::machine::detect(), true);
+                log::info!("performance: {}", session.performance_said().unwrap_or_default());
                 let backend: Box<dyn Backend> = match store {
                     Some(store) => {
                         // Portable: passwords and sign-ins in memory, and in this computer's keychain

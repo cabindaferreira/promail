@@ -50,7 +50,8 @@ const SETTLE_EVERY: Duration = Duration::from_secs(5);
 
 /// The threads that read a pass's messages: all but two of the machine's, from 1 to 8.
 pub(super) fn readers() -> usize {
-    std::thread::available_parallelism().map_or(1, |n| n.get().saturating_sub(2)).clamp(1, 8)
+    // Promail: fewer on a modest computer (`mailcraft_model::load`).
+    std::thread::available_parallelism().map_or(1, |n| n.get().saturating_sub(2)).clamp(1, mailcraft_model::load::knobs().index_readers.clamp(1, 8))
 }
 
 enum Ask {
@@ -132,7 +133,10 @@ impl Indexer {
                 None => {
                     let (tx, rx) = mpsc::channel();
                     let (store, sink, shared) = (store.clone(), sink.clone(), self.shared.clone());
-                    if let Err(e) = std::thread::Builder::new().name("mail-index".into()).spawn(move || run(&rx, &store, &sink, &shared)) {
+                    if let Err(e) = std::thread::Builder::new().name("mail-index".into()).spawn(move || {
+                        crate::background_thread();
+                        run(&rx, &store, &sink, &shared)
+                    }) {
                         log::warn!("the search index won't be kept up: {e}");
                         return;
                     }

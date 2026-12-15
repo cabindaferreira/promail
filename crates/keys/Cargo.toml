@@ -9,7 +9,7 @@ description = "MailCraft's private keys held where it can't read them: smart car
 
 # The workspace's lints, but `unsafe` denied rather than forbidden: the macOS Keychain's and
 # Windows CNG's decrypting have no safe binding, so `src/macos/sec.rs` and `src/windows/cng.rs`
-# (and only they) allow it, each block with its SAFETY: reasoning. Every other crate keeps
+# (and Promail's `src/windows/dpapi.rs` and `src/windows/priority.rs`) allow it, each block with its SAFETY: reasoning. Every other crate keeps
 # `unsafe_code = "forbid"`. As PhotoCraft's tablet crate does (the never-crash rule, AGENTS.md).
 [lints.rust]
 unsafe_code = "deny"
@@ -41,7 +41,7 @@ sha1 = "0.11"
 # wrap. Pinned exactly: review the diff before bumping.
 [target.'cfg(windows)'.dependencies]
 rustls-cng = { version = "=0.7.1", default-features = false }
-windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography"] }
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_Threading"] }
 sha2 = "0.11"
 
 [dev-dependencies]

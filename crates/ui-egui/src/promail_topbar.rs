@@ -122,6 +122,10 @@ pub fn help_button(ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
             ui.close();
         }
         ui.separator();
+        if ui.button(format!("📋  {}", tl!("Send diagnostics…"))).clicked() {
+            acts.push(Action::SendDiagnostics);
+            ui.close();
+        }
         if ui.button("💬  Comunicar um problema").clicked() {
             ui.ctx().open_url(egui::OpenUrl::new_tab("https://github.com/cabindaferreira/promail/issues/new"));
             ui.close();

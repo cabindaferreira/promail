@@ -334,7 +334,10 @@ impl Pool {
         }
         let handle = Handle::of(&w, tx);
         let name = format!("mail-{}", account.id);
-        let spawned = std::thread::Builder::new().name(name).spawn(move || if calendars_only { w.run_calendars(rx) } else { w.run(rx) });
+        let spawned = std::thread::Builder::new().name(name).spawn(move || {
+            crate::background_thread();
+            if calendars_only { w.run_calendars(rx) } else { w.run(rx) }
+        });
         match spawned {
             Ok(_) => {
                 self.workers.insert(account.id.clone(), handle);
@@ -639,7 +642,10 @@ impl Worker {
         let (qtx, qrx) = mpsc::channel();
         let name = format!("mail-{}-quick", self.acc.id);
         self.quick_start = Some(Box::new(move || {
-            if let Err(e) = std::thread::Builder::new().name(name).spawn(move || q.run_quick(qrx)) {
+            if let Err(e) = std::thread::Builder::new().name(name).spawn(move || {
+                crate::background_thread();
+                q.run_quick(qrx)
+            }) {
                 log::warn!("the account's second connection didn't start: {e}");
             }
         }));

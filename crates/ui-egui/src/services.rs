@@ -343,6 +343,11 @@ pub trait Services: Sendable {
     fn pick_mail_file(&mut self) -> Option<PathBuf> {
         None
     }
+    /// Promail: the log file this run writes, when there is one (Help › Send diagnostics reads
+    /// its last `slow:` lines).
+    fn log_file(&self) -> Option<PathBuf> {
+        None
+    }
     /// The folder MailCraft keeps its data in, and whether it can be moved from here (not when
     /// it was chosen at start, or in the browser).
     fn data_folder(&self) -> Option<(PathBuf, bool)> {

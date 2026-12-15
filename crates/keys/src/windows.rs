@@ -19,7 +19,9 @@ use crate::{Error, Found, KeyRef, hex};
 
 mod cng;
 mod dpapi;
+mod priority;
 pub use dpapi::unprotect;
+pub use priority::below_normal;
 
 /// The most certificates looked at in the store.
 const CERTS_MAX: usize = 512;

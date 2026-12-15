@@ -158,6 +158,11 @@ pub struct Profile {
     pub logo: Option<String>,
     /// Who to ask about a locked setting (a help desk's address or number).
     pub contact: Option<String>,
+    /// Promail: the address Help › Send diagnostics writes to (`supportEmail`).
+    pub support_email: Option<String>,
+    /// Promail: how much of the computer Promail takes (`performance`: `auto`, `low`,
+    /// `normal` or `high`).
+    pub performance: Option<Given>,
     /// Settings by their key in MailCraft's settings (`autoPictures`, `accent`…).
     pub settings: BTreeMap<String, Given>,
     /// `light`, `dark` or `system`.
@@ -201,6 +206,8 @@ pub struct Effective {
     pub organisation: Option<String>,
     pub logo: Option<String>,
     pub contact: Option<String>,
+    pub support_email: Option<String>,
+    pub performance: Option<Given>,
     pub settings: BTreeMap<String, Given>,
     pub theme: Option<Given>,
     pub language: Option<Given>,
@@ -311,10 +318,13 @@ impl Organisation {
             if p.contact.is_some() {
                 e.contact.clone_from(&p.contact);
             }
+            if p.support_email.is_some() {
+                e.support_email.clone_from(&p.support_email);
+            }
             for (k, g) in &p.settings {
                 e.settings.insert(k.clone(), g.clone());
             }
-            for (mine, theirs) in [(&mut e.theme, &p.theme), (&mut e.language, &p.language)] {
+            for (mine, theirs) in [(&mut e.theme, &p.theme), (&mut e.language, &p.language), (&mut e.performance, &p.performance)] {
                 if theirs.is_some() {
                     mine.clone_from(theirs);
                 }
@@ -334,7 +344,7 @@ impl Organisation {
                     e.settings.insert(k.clone(), g.clone());
                 }
             }
-            for (mine, theirs) in [(&mut e.theme, &p.theme), (&mut e.language, &p.language)] {
+            for (mine, theirs) in [(&mut e.theme, &p.theme), (&mut e.language, &p.language), (&mut e.performance, &p.performance)] {
                 if let Some(t) = theirs.as_ref().filter(|t| t.locked)
                     && !mine.as_ref().is_some_and(|m| m.locked)
                 {

@@ -134,3 +134,87 @@ fn a_list_of_shared_summaries_is_kept_as_it_was_before() {
     assert_eq!(written, serde_json::to_string(&old).unwrap());
     assert_eq!(serde_json::to_vec(&st.messages).unwrap(), serde_json::to_vec(&plain).unwrap());
 }
+
+/// A big folder's list read again after it changed: only the pages whose hash changed are read,
+/// the rest taken from the last read, and what comes back is what a whole read gives, whatever
+/// changed (new mail, a flag kept beside the pages, a message gone from the middle, another
+/// validity, a damaged page, a list grown from small). Summaries not changed are shared, not
+/// copied.
+#[test]
+fn a_big_list_read_again_reads_only_the_pages_that_changed() {
+    for packed in [false, true] {
+        let dir = scratch(&format!("again-{packed}"));
+        let s = if packed { Store::open_packed(dir.join("app"), dir.join("Files")).unwrap() } else { Store::open(&dir).unwrap() };
+        let n = PAGE_MESSAGES as u32 * 3 + 100;
+        let mut st = FolderState { validity: 3, uid_next: n + 1, messages: (1..=n).map(|u| msg(u, u % 3 == 0)).map(Into::into).collect(), ..Default::default() };
+        sort_newest_first(&mut st.messages);
+        s.save_folder("a1", "INBOX", &st).unwrap();
+        let (first, pages) = s.load_folder_again("a1", "INBOX", None).unwrap();
+        let pages = pages.expect("a big list is read in pages");
+        assert_eq!((first.clone(), pages.pages_read(), pages.pages()), (st.clone(), 4, 4), "{packed}: the first read reads them all");
+        // Nothing changed: no page read, the summaries the same ones.
+        let (again, pages) = s.load_folder_again("a1", "INBOX", Some(pages)).unwrap();
+        let pages = pages.unwrap();
+        assert_eq!((again.clone(), pages.pages_read()), (st.clone(), 0));
+        assert!(again.messages.iter().zip(&first.messages).all(|(a, b)| std::sync::Arc::ptr_eq(a, b)), "shared, not copied");
+        // New mail: the last page.
+        st.messages.insert(0, msg(n + 1, false).into());
+        st.uid_next = n + 2;
+        s.save_folder("a1", "INBOX", &st).unwrap();
+        let (again, pages) = s.load_folder_again("a1", "INBOX", Some(pages)).unwrap();
+        let pages = pages.unwrap();
+        assert_eq!((&again, pages.pages_read()), (&s.load_folder("a1", "INBOX").unwrap(), 1), "{packed}: new mail");
+        assert_eq!(again, st);
+        // A flag kept beside the pages: no page read, the flag on.
+        if let Some(m) = st.messages.iter_mut().find(|m| m.key.uid == 5000).map(std::sync::Arc::make_mut) {
+            m.flags.flagged = true;
+        }
+        let changed: std::collections::HashSet<u32> = [5000].into_iter().collect();
+        s.save_folder_changed("a1", "INBOX", &st, &changed).unwrap();
+        let (again, pages) = s.load_folder_again("a1", "INBOX", Some(pages)).unwrap();
+        let pages = pages.unwrap();
+        assert_eq!((&again, pages.pages_read()), (&st, 0), "{packed}: a mark");
+        assert!(again.find(5000).unwrap().flags.flagged);
+        // Unmarked again: the mark read is the one on disk, not the last read's.
+        if let Some(m) = st.messages.iter_mut().find(|m| m.key.uid == 5000).map(std::sync::Arc::make_mut) {
+            m.flags.flagged = false;
+        }
+        s.save_folder_changed("a1", "INBOX", &st, &changed).unwrap();
+        let (again, pages) = s.load_folder_again("a1", "INBOX", Some(pages)).unwrap();
+        assert!(!again.find(5000).unwrap().flags.flagged, "{packed}: unmarked");
+        // A message gone from the middle: the pages after it change, the ones before don't.
+        st.messages.retain(|m| m.key.uid != PAGE_MESSAGES as u32 * 2 + 7);
+        s.save_folder("a1", "INBOX", &st).unwrap();
+        let (again, pages) = s.load_folder_again("a1", "INBOX", pages).unwrap();
+        let pages = pages.unwrap();
+        assert_eq!((&again, pages.pages_read()), (&st, 2), "{packed}: one gone");
+        // Numbered again by the server: all of it read.
+        let renumbered = FolderState { validity: 4, ..st.clone() };
+        let mut renumbered = renumbered;
+        for m in renumbered.messages.iter_mut().map(std::sync::Arc::make_mut) {
+            m.key.validity = 4;
+        }
+        s.save_folder("a1", "INBOX", &renumbered).unwrap();
+        let (again, pages) = s.load_folder_again("a1", "INBOX", Some(pages)).unwrap();
+        let pages = pages.unwrap();
+        assert_eq!((&again, pages.pages_read()), (&renumbered, 4), "{packed}: another validity");
+        // A page damaged behind a head that didn't change: what was read of it stands.
+        let page = s.folder_dir("a1", "INBOX").join("state-1.json");
+        s.files.write(&page, b"{not json").unwrap();
+        let (again, _) = s.load_folder_again("a1", "INBOX", Some(pages)).unwrap();
+        assert_eq!(again, renumbered, "{packed}: damaged after it was read");
+        // Read for the first time damaged: empty, as a whole read has it, and never taken as
+        // unchanged: read again once it's written again.
+        s.files.write(&page, b"{not json").unwrap();
+        let (again, pages) = s.load_folder_again("a1", "INBOX", None).unwrap();
+        assert_eq!(again.messages.len(), renumbered.messages.len() - PAGE_MESSAGES, "{packed}: damaged page");
+        s.save_folder("a1", "INBOX", &renumbered).unwrap();
+        let (again, pages) = s.load_folder_again("a1", "INBOX", pages).unwrap();
+        assert_eq!((again, pages.unwrap().pages_read()), (renumbered.clone(), 1), "{packed}: written again, read again");
+        // Small: kept whole, nothing to keep for next time.
+        let small = FolderState { validity: 3, uid_next: 11, messages: (1..=10).map(|u| msg(u, true)).map(Into::into).collect(), ..Default::default() };
+        s.save_folder("a1", "Small", &small).unwrap();
+        let (back, pages) = s.load_folder_again("a1", "Small", None).unwrap();
+        assert_eq!((back.messages.len(), pages.is_none()), (10, true));
+    }
+}

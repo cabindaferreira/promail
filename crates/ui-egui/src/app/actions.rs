@@ -16,6 +16,9 @@ pub use printing::PrintWhat;
 /// Something a pane asks for; run after drawing so panes only borrow what they read.
 pub enum Action {
     Run(&'static str, Value),
+    /// Promail: Help › Send diagnostics: a new message to the support address with the facts of
+    /// this copy (never a message's content, subject or anyone's address).
+    SendDiagnostics,
     /// Close MailCraft though online-only accounts hold unsent mail or changes (issue #4).
     CloseAnyway,
     /// Close, install the downloaded version, and open it.
@@ -346,6 +349,7 @@ impl MailApp {
             }
             // Closing.
             Action::CloseAnyway => self.close_anyway(),
+            Action::SendDiagnostics => self.send_diagnostics(),
             Action::RestartToUpdate => self.restart_to_update(),
             Action::CheckUpdatesNow => {
                 if self.services.check_update_now() {
