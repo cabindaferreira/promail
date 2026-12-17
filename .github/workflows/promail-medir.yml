@@ -87,7 +87,7 @@ jobs:
               if ($p) { $h = $p.MainWindowHandle }
             }
             if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::$m no window"; Get-Process mailcraft -ErrorAction SilentlyContinue | Stop-Process -Force; continue }
-            Write-Output "$m: window from process $($p.Id) (first started $($first.Id))"
+            Write-Output "${m}: window from process $($p.Id) (first started $($first.Id))"
             Start-Sleep 3; $p.Refresh(); $h = $p.MainWindowHandle
             [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
             [W]::SetForegroundWindow($h) | Out-Null
