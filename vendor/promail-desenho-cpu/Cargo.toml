@@ -1,7 +1,7 @@
 [package]
 name = "promail-desenho-cpu"
 description = "Promail: egui drawn by the processor (from egui_software_backend 0.0.3 by Griffin, MIT OR Apache-2.0)"
-version = "0.0.3"
+version.workspace = true
 edition = "2024"
 license = "MIT OR Apache-2.0"
 publish = false
