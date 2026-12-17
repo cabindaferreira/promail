@@ -5,6 +5,7 @@
 mod clipboard;
 pub(super) mod display;
 pub(super) mod graphics;
+pub(super) mod renderer;
 #[cfg(any(test, all(unix, not(target_os = "macos"))))]
 pub(super) mod start_again;
 pub(super) mod work_areas;

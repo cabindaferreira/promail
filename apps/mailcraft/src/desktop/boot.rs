@@ -243,9 +243,9 @@ impl eframe::App for Window {
         }
     }
 
-    fn on_exit(&mut self) {
+    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
         match self {
-            Window::Running(app) => eframe::App::on_exit(app.as_mut()),
+            Window::Running(app) => eframe::App::on_exit(app.as_mut(), gl),
             // Closed before MailCraft was in it: the data files are left to the thread opening
             // them (a check stopped part-way is done again next time).
             Window::Booting(b) => {

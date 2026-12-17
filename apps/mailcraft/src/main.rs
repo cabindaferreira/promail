@@ -103,6 +103,9 @@ struct App {
     agents: desktop::agents::Channel,
     /// Promail: the Chat module's page over its pane (Windows).
     chat_web: desktop::chat_web::ChatWebView,
+    /// Promail: frames paced on a modest computer, memory given back while put away.
+    pace: desktop::fluidez::Pace,
+    trim: desktop::fluidez::Trim,
 }
 
 /// How often changed settings are written while MailCraft runs.
@@ -154,20 +157,33 @@ impl App {
 // than ending with the messages being written (`MailApp::frame_part_ended`).
 impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        use desktop::fluidez::{self, watch};
+        // Promail: on a modest computer, frames that only follow the pointer are paced.
+        let low = mailcraft_engine::model::load::tier() == mailcraft_engine::model::load::Tier::Low;
+        self.pace.before_frame(ctx, fluidez::gap(graphics::software_adapter(), low));
+        watch::enter(watch::LOCK);
         let shared = Arc::clone(&self.app);
         let mut app = MailApp::lock(&shared);
+        watch::enter(watch::LOGIC);
         app.frame_part_starts(FramePart::Logic);
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.logic_unguarded(&mut app, ctx)));
         app.frame_part_ended(ctx, FramePart::Logic, ran);
+        let away = app.in_tray() || ctx.input(|i| i.viewport().minimized.unwrap_or(false));
+        self.trim.follow(away, low);
+        watch::leave();
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        use desktop::fluidez::watch;
+        watch::enter(watch::LOCK);
         let shared = Arc::clone(&self.app);
         let mut app = MailApp::lock(&shared);
+        watch::enter(watch::UI);
         app.frame_part_starts(FramePart::Ui);
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.ui_unguarded(&mut app, ui, frame)));
         app.frame_part_ended(ui.ctx(), FramePart::Ui, ran);
+        watch::leave();
     }
-    fn on_exit(&mut self) {
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         let shared = Arc::clone(&self.app);
         self.exiting(&mut MailApp::lock(&shared));
     }
@@ -226,10 +242,17 @@ impl App {
         {
             graphics::log_errors(&device);
         }
+        // Promail: OpenGL drew the first frames: it works here.
+        if self.frames == graphics::STARTUP_FRAMES && window::renderer::chosen() == window::renderer::Choice::OpenGl {
+            window::renderer::opengl_works();
+        }
         self.look_at_monitors(ui.ctx(), frame);
         app.ui(ui);
         // Promail: the Chat module's page laid over its pane, or hidden.
+        desktop::fluidez::watch::enter(desktop::fluidez::watch::CHAT);
         self.chat_web.follow(app, frame, ui.ctx());
+        desktop::fluidez::watch::leave();
+        desktop::fluidez::watch::enter(desktop::fluidez::watch::UI);
         self.keep_state(app, Some(ui.ctx()), false);
         let dragged = app.take_drag_out();
         if !dragged.is_empty() {
@@ -429,6 +452,17 @@ fn main() -> eframe::Result {
     // Promail: on Windows a window that couldn't open with the graphics card is tried once more
     // with Windows' software renderer (WARP), before anything is said: a driver that fails is
     // the usual reason, and people can't be asked to set a variable.
+    // Promail: the card's OpenGL couldn't draw it: noted, and started again with DirectX 12 (or
+    // the processor), which later starts go straight to.
+    #[cfg(windows)]
+    if window::renderer::chosen() == window::renderer::Choice::OpenGl {
+        window::renderer::note_opengl_failed(&failed);
+        if warp_retry::start_again_with(window::renderer::VAR, window::renderer::after_opengl()) {
+            log::warn!("starting again without OpenGL");
+            log::logger().flush();
+            std::process::exit(0);
+        }
+    }
     #[cfg(windows)]
     if warp_retry::wanted(&failed) && warp_retry::start_again() {
         log::warn!("starting again with Windows' software renderer");
@@ -460,8 +494,14 @@ mod warp_retry {
     /// This program started again with what it was started with, drawing with WARP.
     #[cfg(windows)]
     pub fn start_again() -> bool {
+        start_again_with(VAR, "1")
+    }
+
+    /// This program started again with what it was started with, and `var` set to `value`.
+    #[cfg(windows)]
+    pub fn start_again_with(var: &str, value: &str) -> bool {
         let Ok(exe) = std::env::current_exe() else { return false };
-        std::process::Command::new(exe).args(std::env::args_os().skip(1)).env(VAR, "1").spawn().is_ok()
+        std::process::Command::new(exe).args(std::env::args_os().skip(1)).env(var, value).spawn().is_ok()
     }
 
     #[cfg(test)]
@@ -587,6 +627,8 @@ fn run(options: eframe::NativeOptions, started: Started) -> eframe::Result {
             // Its thread is never kept waiting by a compaction that has a data file to itself:
             // what it reads of that file fails at once ("being compacted") until it's given back.
             mailcraft_engine::store::no_waiting();
+            // Promail: a window stuck for long says where, in the log.
+            desktop::fluidez::watch::start();
             // The updater wakes the window as the update downloads and is ready.
             if let Some(u) = &updater {
                 let ctx = cc.egui_ctx.clone();
@@ -717,6 +759,8 @@ fn run(options: eframe::NativeOptions, started: Started) -> eframe::Result {
                     tray: desktop::tray::Tray::new(native_wayland),
                     agents: desktop::agents::Channel::new(root.clone()),
                     chat_web: desktop::chat_web::ChatWebView::new(root.clone()),
+                    pace: desktop::fluidez::Pace::default(),
+                    trim: desktop::fluidez::Trim::default(),
                 }
             });
             Ok(Box::new(desktop::boot::Window::Booting(Box::new(desktop::boot::Booting {

@@ -181,10 +181,20 @@ fn software_only() -> bool {
     std::env::var("WGPU_FORCE_FALLBACK_ADAPTER").is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"))
 }
 
+/// Whether `WGPU_FORCE_FALLBACK_ADAPTER` asks for Windows' software renderer.
+pub(crate) fn software_requested() -> bool {
+    software_only()
+}
+
+/// Promail: the window was told it draws on the processor (WARP, or Mesa's OpenGL).
+pub(crate) fn set_software_adapter() {
+    SOFTWARE_ADAPTER.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// Sets up the window's graphics as the module says.
-pub fn configure(options: &mut eframe::NativeOptions) {
+pub fn configure(options: &mut eframe::NativeOptions, processor: bool) {
     if cfg!(windows) {
-        windows_setup(options, wgpu::Backends::from_env(), wgpu::Dx12Compiler::from_env(), software_only());
+        windows_setup(options, wgpu::Backends::from_env(), wgpu::Dx12Compiler::from_env(), software_only() || processor);
     }
     common_setup(options, cfg!(target_os = "macos") && cfg!(target_arch = "x86_64"), cfg!(all(unix, not(target_os = "macos"))));
 }

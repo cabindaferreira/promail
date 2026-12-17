@@ -155,7 +155,10 @@ pub(crate) fn window(
     // Read here, before the window opens.
     let own_title_bar = own_title_bar(saved_ui);
     options.viewport = options.viewport.with_decorations(!own_title_bar);
-    graphics::configure(&mut options);
+    // Promail: what draws the window, the settings' choice (Settings › General) or the computer's.
+    let choice = crate::window::renderer::decide(prefs.and_then(|p| p.get("renderer")?.as_str()));
+    graphics::configure(&mut options, choice == crate::window::renderer::Choice::Processor);
+    crate::window::renderer::apply(&mut options, choice);
     // Cut, Copy and Paste keys are MailCraft's, in every window: Ctrl+V attaches files copied
     // in a file manager that puts no text with them (Explorer, PCManFM; issue #10). Not in a
     // Wayland window, where egui-winit reads the clipboard without waiting on the event loop.

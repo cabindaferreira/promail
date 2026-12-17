@@ -7,6 +7,7 @@ use super::*;
 pub(crate) mod agents;
 pub(crate) mod boot;
 pub(crate) mod chat_web;
+pub(crate) mod fluidez;
 pub(crate) mod fonts;
 mod lanes;
 mod outlook;

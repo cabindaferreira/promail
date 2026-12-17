@@ -8,7 +8,7 @@ use crate::policy::Organisation;
 use super::*;
 
 fn pc(cpus: usize, gb: u64) -> Machine {
-    Machine { cpus, memory_mb: Some(gb * 1024), free_mb: Some(gb * 512), software_graphics: false }
+    Machine { cpus, memory_mb: Some(gb * 1024), free_mb: Some(gb * 512), software_graphics: false, basic_graphics: false }
 }
 
 #[test]

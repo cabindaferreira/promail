@@ -8,7 +8,13 @@ use mailcraft_engine::model::load::Machine;
 pub(crate) fn detect() -> Machine {
     let cpus = std::thread::available_parallelism().map_or(0, std::num::NonZero::get);
     let (memory_mb, free_mb) = memory();
-    Machine { cpus, memory_mb, free_mb, software_graphics: software_graphics() }
+    Machine {
+        cpus,
+        memory_mb,
+        free_mb,
+        software_graphics: software_graphics(),
+        basic_graphics: crate::window::renderer::chosen() == crate::window::renderer::Choice::OpenGl,
+    }
 }
 
 /// Memory in all and free, in MB.

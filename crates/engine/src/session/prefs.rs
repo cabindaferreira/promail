@@ -221,6 +221,11 @@ pub struct Prefs {
     /// `performance`.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub performance: String,
+    /// Promail: what draws the window (Settings › General), from the next start: empty or
+    /// `auto` by the computer, else `dx12` (the graphics card's DirectX 12), `gl` (its
+    /// OpenGL) or `cpu` (the processor).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub renderer: String,
     /// In the dark theme, messages are still shown on a light background, with the colours they
     /// were written in (issue #109, as Outlook can keep them).
     pub light_messages: bool,
@@ -559,6 +564,7 @@ impl Default for Prefs {
             chat_url: String::new(),
             chat_service: String::new(),
             performance: String::new(),
+            renderer: String::new(),
             light_messages: false,
             system_title_bar: false,
             date_style: mailcraft_model::dates::DateStyle::default(),

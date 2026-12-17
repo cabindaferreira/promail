@@ -248,3 +248,39 @@ fn promail_peso_typing_while_a_sync_reports_changes() {
     let worst = applied.iter().zip(&frames).map(|(a, f)| *a + *f).max().unwrap_or_default();
     assert!(pct(&frames, 99) < FRAME_BUDGET && worst < FRAME_BUDGET * 2, "typing frames: p99 {:?}, worst with its report {worst:?}", pct(&frames, 99));
 }
+
+
+/// Promail: what a frame costs to turn into triangles (what a processor-drawn window pays on top
+/// of the frame itself), with egui's anti-aliasing edges (feathering) and without.
+#[test]
+#[ignore = "a measurement"]
+fn promail_peso_tessellation() {
+    for feather in [true, false] {
+        let ctx = egui::Context::default();
+        ctx.tessellation_options_mut(|o| o.feathering = feather);
+        let mut a = big_modern();
+        let mut t = 1.0;
+        for _ in 0..5 { timed(&ctx, &mut a, t, vec![]); t += 0.1; }
+        a.run("mail.new", json!({}));
+        a.run("compose.update", json!({"to": "ann@x.example", "subject": "Plan", "body": ""}));
+        timed(&ctx, &mut a, t, vec![]); t += 0.1;
+        let id = crate::rich_edit::body_id(a.session.compose.as_ref().unwrap());
+        ctx.memory_mut(|m| m.request_focus(id));
+        timed(&ctx, &mut a, t, vec![]); t += 0.1;
+        let size = windows::layout::SIZE.with(std::cell::Cell::get);
+        let (mut ui_t, mut tess_t, mut verts, mut prims) = (Vec::new(), Vec::new(), 0usize, 0usize);
+        for c in "Bom dia a todos, segue em anexo o relatorio.".chars() {
+            let input = RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), time: Some(t), events: vec![Event::Text(c.to_string())], focused: true, ..Default::default() };
+            let s0 = std::time::Instant::now();
+            let out = ctx.run_ui(input, |ui| a.ui(ui));
+            ui_t.push(s0.elapsed());
+            let s1 = std::time::Instant::now();
+            let p = ctx.tessellate(out.shapes, out.pixels_per_point);
+            tess_t.push(s1.elapsed());
+            prims = p.len();
+            verts = p.iter().map(|c| match &c.primitive { egui::epaint::Primitive::Mesh(m) => m.vertices.len(), _ => 0 }).sum();
+            t += 0.12;
+        }
+        eprintln!("TESS feathering={feather} size {size:?}: ui p50 {:?} tessellate p50 {:?} p99 {:?}; {prims} meshes {verts} vertices", pct(&ui_t, 50), pct(&tess_t, 50), pct(&tess_t, 99));
+    }
+}

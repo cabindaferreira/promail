@@ -215,6 +215,24 @@ pub(super) fn performance(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec
                 });
             });
         });
+        // What draws the window: from the next start.
+        let drawn = if s.prefs.renderer.is_empty() { "auto" } else { s.prefs.renderer.as_str() };
+        options::setting(ui, &t, false, "Desenho da janela", Some("Aplica-se quando o Promail for aberto de novo"), |ui| {
+            let choices = [
+                ("auto", "Automático (recomendado)"),
+                ("dx12", "Placa gráfica (DirectX 12)"),
+                ("gl", "Placa gráfica antiga (OpenGL)"),
+                ("cpu", "Processador (sem placa)"),
+            ];
+            let shown = choices.iter().find(|(c, _)| *c == drawn).map_or(choices[0].1, |(_, l)| *l);
+            egui::ComboBox::from_id_salt("promail-renderer").selected_text(shown).show_ui(ui, |ui| {
+                for (code, label) in choices {
+                    if ui.selectable_label(code == drawn, label).clicked() && code != drawn {
+                        acts.push(Action::Run("view.renderer", json!({"value": code})));
+                    }
+                }
+            });
+        });
     });
 }
 

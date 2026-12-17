@@ -57,6 +57,9 @@ pub struct Machine {
     /// The window draws on the processor (Windows' WARP, a fallback adapter, Mesa's software
     /// renderer).
     pub software_graphics: bool,
+    /// The graphics card has no DirectX 12 Promail can draw with: an older card, drawn through
+    /// its OpenGL.
+    pub basic_graphics: bool,
 }
 
 /// At most this much memory (MB), or this many processors: Low.
@@ -71,7 +74,7 @@ impl Machine {
     /// little under (what the firmware keeps): 15 GB counts as 16.
     pub fn tier(&self) -> Tier {
         let low_memory = self.memory_mb.is_some_and(|m| m <= LOW_MEMORY_MB);
-        if self.software_graphics || low_memory || (self.cpus > 0 && self.cpus <= LOW_CPUS) {
+        if self.software_graphics || self.basic_graphics || low_memory || (self.cpus > 0 && self.cpus <= LOW_CPUS) {
             return Tier::Low;
         }
         if self.memory_mb.is_some_and(|m| m >= HIGH_MEMORY_MB) && self.cpus >= HIGH_CPUS {
@@ -91,6 +94,8 @@ impl Machine {
         }
         if self.software_graphics {
             parts.push("gráficos por software".to_string());
+        } else if self.basic_graphics {
+            parts.push("placa gráfica antiga (OpenGL)".to_string());
         }
         if parts.is_empty() { "capacidade do PC desconhecida".to_string() } else { parts.join(", ") }
     }
@@ -188,7 +193,7 @@ mod tests {
     use super::*;
 
     fn pc(cpus: usize, gb: u64, software: bool) -> Machine {
-        Machine { cpus, memory_mb: Some(gb * 1024), free_mb: None, software_graphics: software }
+        Machine { cpus, memory_mb: Some(gb * 1024), free_mb: None, software_graphics: software, basic_graphics: false }
     }
 
     #[test]

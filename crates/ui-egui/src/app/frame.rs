@@ -326,6 +326,11 @@ impl MailApp {
         }
         self.apply_language(&ctx);
         motion::set_enabled(&ctx, self.session.prefs.animations && self.session.performance_knobs().animations);
+        // Promail: on a Low profile the text cursor doesn't blink (each blink is a whole frame).
+        let blink = self.session.performance_knobs().animations;
+        if ctx.global_style().visuals.text_cursor.blink != blink {
+            ctx.all_styles_mut(|s| s.visuals.text_cursor.blink = blink);
+        }
         // Ctrl+Q is Mark as read, as Outlook's: egui's own Ctrl+Q closed the window too. On a
         // Mac, Cmd+Q quits, as every Mac app does.
         if !cfg!(target_os = "macos") && ctx.options(|o| !o.quit_shortcuts.is_empty()) {
