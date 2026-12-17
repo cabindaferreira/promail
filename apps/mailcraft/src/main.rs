@@ -629,6 +629,10 @@ fn run(options: eframe::NativeOptions, started: Started) -> eframe::Result {
             mailcraft_engine::store::no_waiting();
             // Promail: a window stuck for long says where, in the log.
             desktop::fluidez::watch::start();
+            // Measurements (`promail-medir.yml`): shapes without their soft edges.
+            if std::env::var_os("PROMAIL_TESTE_SEM_AA").is_some() {
+                cc.egui_ctx.tessellation_options_mut(|o| o.feathering = false);
+            }
             // The updater wakes the window as the update downloads and is ready.
             if let Some(u) = &updater {
                 let ctx = cc.egui_ctx.clone();

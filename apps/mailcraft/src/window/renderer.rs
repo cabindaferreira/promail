@@ -95,6 +95,10 @@ pub fn apply(options: &mut eframe::NativeOptions, c: Choice) {
             super::graphics::set_software_adapter();
         }
     }
+    // Measurements (`promail-medir.yml`): what each part of drawing costs.
+    if std::env::var_os("PROMAIL_TESTE_SEM_DITHER").is_some() {
+        options.dithering = false;
+    }
 }
 
 /// The variable that chooses by hand.

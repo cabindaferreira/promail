@@ -67,15 +67,17 @@ jobs:
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           Write-Output "Screen: $($b.Width)x$($b.Height), $((Get-CimInstance Win32_Processor).Name), $([Environment]::ProcessorCount) logical CPUs"
           $modes = [ordered]@{
-            'warp'      = @{ exe = $exe;  env = @{ WGPU_FORCE_FALLBACK_ADAPTER = '1' } }
-            'auto'      = @{ exe = $exe;  env = @{} }
             'gl-mesa'   = @{ exe = (Join-Path $glDir 'mailcraft.exe'); env = @{ PROMAIL_RENDERER = 'gl' } }
+            'warp'      = @{ exe = $exe;  env = @{ WGPU_FORCE_FALLBACK_ADAPTER = '1' } }
+            'warp-sem-dither' = @{ exe = $exe;  env = @{ WGPU_FORCE_FALLBACK_ADAPTER = '1'; PROMAIL_TESTE_SEM_DITHER = '1' } }
+            'warp-sem-aa' = @{ exe = $exe;  env = @{ WGPU_FORCE_FALLBACK_ADAPTER = '1'; PROMAIL_TESTE_SEM_AA = '1' } }
+            'auto'      = @{ exe = $exe;  env = @{} }
           }
           New-Item -ItemType Directory -Force shots | Out-Null
           $text = 'Bom dia a todos, segue em anexo o relatorio mensal das vendas e das compras. Obrigado.'
           foreach ($m in $modes.Keys) {
             Get-ChildItem (Join-Path $env:APPDATA 'Promail') -Filter 'opengl-*' -ErrorAction SilentlyContinue | Remove-Item -Force
-            foreach ($k in @('WGPU_FORCE_FALLBACK_ADAPTER','PROMAIL_RENDERER')) { Remove-Item "env:$k" -ErrorAction SilentlyContinue }
+            foreach ($k in @('WGPU_FORCE_FALLBACK_ADAPTER','PROMAIL_RENDERER','PROMAIL_TESTE_SEM_DITHER','PROMAIL_TESTE_SEM_AA')) { Remove-Item "env:$k" -ErrorAction SilentlyContinue }
             foreach ($k in $modes[$m].env.Keys) { Set-Item "env:$k" $modes[$m].env[$k] }
             $data = Join-Path $env:RUNNER_TEMP "promail-$m"
             $first = Start-Process -FilePath $modes[$m].exe -ArgumentList @('--sample','--data',$data,'--light','--cmd','mail.new') -PassThru
@@ -86,7 +88,11 @@ jobs:
               $p = Get-Process mailcraft -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Sort-Object StartTime -Descending | Select-Object -First 1
               if ($p) { $h = $p.MainWindowHandle }
             }
-            if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::$m no window"; Get-Process mailcraft -ErrorAction SilentlyContinue | Stop-Process -Force; continue }
+            if ($h -eq [IntPtr]::Zero) {
+              Write-Output "::warning::$m no window"; Get-Process mailcraft -ErrorAction SilentlyContinue | Stop-Process -Force
+              Get-ChildItem $data -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "--- $m log"; Get-Content $_.FullName -Tail 30 }
+              continue
+            }
             Write-Output "${m}: window from process $($p.Id) (first started $($first.Id))"
             Start-Sleep 3; $p.Refresh(); $h = $p.MainWindowHandle
             [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
