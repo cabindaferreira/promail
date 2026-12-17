@@ -883,6 +883,13 @@ impl EguiSoftwareRender {
         }
     }
 
+    /// Promail: the textures changed by a frame, without drawing (a window that isn't drawn this
+    /// frame still keeps the textures in step). [`EguiSoftwareRender::render`] does this itself.
+    pub fn update_textures(&mut self, textures_delta: &egui::TexturesDelta) {
+        self.set_textures(textures_delta);
+        self.free_textures(textures_delta);
+    }
+
     fn set_textures(&mut self, textures_delta: &egui::TexturesDelta) {
         #[cfg(feature = "raster_stats")]
         let start = std::time::Instant::now();

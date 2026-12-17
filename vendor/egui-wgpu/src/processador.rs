@@ -44,10 +44,18 @@ struct Drawn {
 }
 
 /// Every window's drawing.
-#[derive(Default)]
 pub struct Processor {
     textures: SharedTextures,
+    /// Keeps the shared textures in step with each frame's changes.
+    keeper: EguiSoftwareRender,
     windows: ViewportIdMap<Drawn>,
+}
+
+impl Default for Processor {
+    fn default() -> Self {
+        let textures = SharedTextures::default();
+        Processor { keeper: EguiSoftwareRender::new_sharing(ColorFieldOrder::Bgra, Arc::clone(&textures)), textures, windows: ViewportIdMap::default() }
+    }
 }
 
 impl Processor {
@@ -76,10 +84,14 @@ impl Processor {
         pixels_per_point: f32,
         clear_color: [f32; 4],
         clipped_primitives: &[epaint::ClippedPrimitive],
-        textures_delta: &epaint::textures::TexturesDelta,
+        textures_delta: &mut epaint::textures::TexturesDelta,
         capture_data: Vec<egui::ScreenshotCallback>,
         window: &Arc<winit::window::Window>,
     ) {
+        // The frame's texture changes, whether or not the window is drawn now (minimized).
+        self.keeper.update_textures(textures_delta);
+        textures_delta.clear();
+        let unchanged = epaint::textures::TexturesDelta::default();
         let Some(d) = self.windows.get_mut(&viewport_id) else { return };
         let size = window.inner_size();
         let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) else { return };
@@ -98,7 +110,7 @@ impl Processor {
         d.pixels.resize(wu * hu, bg);
         {
             let mut target = BufferMutRef::new(&mut d.pixels, wu, hu);
-            d.render.render(&mut target, clipped_primitives, textures_delta, pixels_per_point);
+            d.render.render(&mut target, clipped_primitives, &unchanged, pixels_per_point);
         }
         let mut buffer = match d.surface.buffer_mut() {
             Ok(b) => b,

@@ -299,14 +299,17 @@ fn promail_peso_cpu_draw() {
     let (w, h) = (size.x as usize, size.y as usize);
     let mut buf = vec![[0u8; 4]; w * h];
     let mut sw = EguiSoftwareRender::new(ColorFieldOrder::Bgra);
-    let mut frame = |a: &mut MailApp, t: f64, events: Vec<Event>, sw: &mut EguiSoftwareRender, buf: &mut Vec<[u8; 4]>| {
+    let frame = |a: &mut MailApp, t: f64, events: Vec<Event>, sw: &mut EguiSoftwareRender, buf: &mut Vec<[u8; 4]>| {
         let input = RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), time: Some(t), events, focused: true, ..Default::default() };
         let out = ctx.run_ui(input, |ui| a.ui(ui));
-        let p = ctx.tessellate(out.shapes, out.pixels_per_point);
+        let p = ctx.tessellate(out.shapes.clone(), out.pixels_per_point);
         let s0 = std::time::Instant::now();
         let mut b = BufferMutRef::new(buf, w, h);
         sw.render(&mut b, &p, &out.textures_delta, out.pixels_per_point);
-        s0.elapsed()
+        let took = s0.elapsed();
+        let mut delta = out.textures_delta;
+        delta.clear();
+        took
     };
     let mut first = Vec::new();
     for _ in 0..5 { first.push(frame(&mut a, t, vec![], &mut sw, &mut buf)); t += 0.1; }
@@ -336,4 +339,46 @@ fn promail_peso_cpu_draw() {
         for p in &buf { ppm.extend_from_slice(&[p[2], p[1], p[0]]); }
         std::fs::write(path, ppm).unwrap();
     }
+}
+
+
+/// Promail: the gate before a release: typing drawn by the processor (PCs without a graphics
+/// card) stays far below a frame's time. Measured at about a millisecond; a change that makes it
+/// many times slower stops the release.
+#[test]
+fn promail_peso_cpu_draw_gate() {
+    use promail_desenho_cpu::{BufferMutRef, ColorFieldOrder, EguiSoftwareRender};
+    let ctx = egui::Context::default();
+    let mut a = big_modern();
+    let size = windows::layout::SIZE.with(std::cell::Cell::get);
+    let (w, h) = (size.x as usize, size.y as usize);
+    let mut buf = vec![[0u8; 4]; w * h];
+    let mut sw = EguiSoftwareRender::new(ColorFieldOrder::Bgra);
+    let mut t = 1.0;
+    let mut draw = |a: &mut MailApp, t: f64, events: Vec<Event>| {
+        let input = RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), time: Some(t), events, focused: true, ..Default::default() };
+        let out = ctx.run_ui(input, |ui| a.ui(ui));
+        let p = ctx.tessellate(out.shapes.clone(), out.pixels_per_point);
+        let s0 = std::time::Instant::now();
+        sw.render(&mut BufferMutRef::new(&mut buf, w, h), &p, &out.textures_delta, out.pixels_per_point);
+        let took = s0.elapsed();
+        let mut delta = out.textures_delta;
+        delta.clear();
+        took
+    };
+    for _ in 0..5 { draw(&mut a, t, vec![]); t += 0.1; }
+    a.run("mail.new", json!({}));
+    draw(&mut a, t, vec![]); t += 0.1;
+    let id = crate::rich_edit::body_id(a.session.compose.as_ref().unwrap());
+    ctx.memory_mut(|m| m.request_focus(id));
+    draw(&mut a, t, vec![]); t += 0.1;
+    let mut typing = Vec::new();
+    for c in "Bom dia a todos.".chars() {
+        typing.push(draw(&mut a, t, vec![Event::Text(c.to_string())])); t += 0.12;
+    }
+    let p50 = pct(&typing, 50);
+    eprintln!("CI CPU draw while typing: p50 {p50:?} max {:?}", typing.iter().max());
+    // An unoptimised build (the release's test step) is some ten times slower.
+    let limit = std::time::Duration::from_millis(if cfg!(debug_assertions) { 120 } else { 25 });
+    assert!(p50 < limit, "typing drawn by the processor took {p50:?} a character");
 }
