@@ -1,3 +1,11 @@
+## Novidades da 1.10.0
+
+- **Rápido em qualquer PC, com ou sem placa gráfica.** Medido num Windows sem placa gráfica: até agora cada tecla custava cerca de meio segundo ao processador (todos os núcleos ocupados) e mexer o rato ocupava três núcleos — era daí que vinha o atraso ao escrever nos PCs mais fracos. O Promail passa a ter o **seu próprio motor de desenho por processador**, feito para o tipo de janela que desenha: só volta a desenhar o que mudou, e uma tecla fica desenhada em cerca de **1 milésimo de segundo** (centenas de vezes menos). Não depende de drivers de placa gráfica.
+- **Escolhe sozinho como desenhar**: com uma placa gráfica que tenha DirectX 12, usa a placa; sem ela (placas Intel HD mais antigas, PCs sem placa, ambiente remoto), usa o motor por processador. Se alguma forma falhar, o Promail volta a abrir sozinho com a seguinte. Pode escolher-se à mão em Definições › Geral › **Desenho da janela** (Automático, Placa gráfica, Processador, OpenGL, ou o antigo do Windows).
+- **Menos atraso entre a tecla e o ecrã**: cada imagem é mostrada assim que está pronta (uma imagem em fila em vez de duas).
+- **Modo Leve mais leve**: o cursor de texto não pisca (cada piscar era uma imagem inteira), o rato a passar por cima da janela é desenhado no máximo 30 vezes por segundo (teclas e cliques nunca esperam), a janela tem prioridade sobre o trabalho em segundo plano, e a memória que não está em uso é devolvida ao Windows enquanto o Promail está minimizado ou na área de notificação.
+- **Diagnóstico**: se a janela ficar presa mais de um segundo, o registo diz onde ("slow: the window was stuck…"), e isso segue em Ajuda › Enviar diagnóstico.
+
 ## Novidades da 1.9.2
 
 - **Escrever sem esperas, mesmo com a caixa a sincronizar**: quando chega correio a uma pasta grande, o Promail lê só a parte da lista que mudou, em vez da pasta inteira. Cada aviso do servidor custa agora cerca de dez vezes menos, e a escrita deixa de ficar presa.
