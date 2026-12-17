@@ -52,8 +52,8 @@ jobs:
           $exe = (Resolve-Path target/x86_64-pc-windows-msvc/release/mailcraft.exe).Path
           $glDir = Join-Path $env:RUNNER_TEMP 'gl'
           New-Item -ItemType Directory -Force $glDir | Out-Null
-          Copy-Item (Split-Path $exe)/*.exe $glDir
-          Copy-Item mesa-gl/* $glDir -ErrorAction SilentlyContinue
+          Copy-Item -Path (Join-Path (Split-Path $exe) "*.exe") -Destination $glDir
+          Copy-Item -Path "mesa-gl/*" -Destination $glDir -ErrorAction SilentlyContinue
           Add-Type -AssemblyName System.Drawing, System.Windows.Forms
           Add-Type @'
           using System; using System.Runtime.InteropServices;

@@ -682,6 +682,11 @@ fn run(options: eframe::NativeOptions, started: Started) -> eframe::Result {
                 // the network side's threads start.
                 session.set_machine(desktop::machine::detect(), true);
                 log::info!("performance: {}", session.performance_said().unwrap_or_default());
+                // Promail: on a modest computer the window's thread comes before the mail's work.
+                #[cfg(windows)]
+                if session.performance_tier() == mailcraft_engine::model::load::Tier::Low && !mailcraft_keys::windows::above_normal() {
+                    log::debug!("the window's thread priority wasn't raised");
+                }
                 let backend: Box<dyn Backend> = match store {
                     Some(store) => {
                         // Portable: passwords and sign-ins in memory, and in this computer's keychain

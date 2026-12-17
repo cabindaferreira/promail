@@ -4,7 +4,7 @@
 //! wrapper; this is the one block, with its reasoning.
 #![allow(unsafe_code)]
 
-use windows_sys::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_BELOW_NORMAL};
+use windows_sys::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_ABOVE_NORMAL, THREAD_PRIORITY_BELOW_NORMAL};
 
 /// This thread below normal priority; whether Windows took it.
 pub fn below_normal() -> bool {
@@ -12,4 +12,11 @@ pub fn below_normal() -> bool {
     // calling thread's own calls and never to be closed; SetThreadPriority reads only it and the
     // priority value, a constant Windows defines.
     unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL) != 0 }
+}
+
+/// This thread above normal priority (the window's, on a modest computer: a key pressed is
+/// answered before the mail's work and the processor's drawing threads); whether Windows took it.
+pub fn above_normal() -> bool {
+    // SAFETY: as `below_normal`.
+    unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL) != 0 }
 }
