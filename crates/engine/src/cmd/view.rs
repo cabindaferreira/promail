@@ -510,13 +510,13 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         // Promail: what draws the window, from the next start (Settings › General › Performance).
         CommandSpec::new("view.renderer", "Drawing of the window", "Settings › General", |s, v| {
             let value = p::req_str(v, "value")?.trim().to_ascii_lowercase();
-            if !matches!(value.as_str(), "auto" | "dx12" | "gl" | "cpu") {
-                return Err(CmdError::Params(format!("`{value}` isn't auto, dx12, gl or cpu")));
+            if !matches!(value.as_str(), "auto" | "dx12" | "gl" | "cpu" | "warp") {
+                return Err(CmdError::Params(format!("`{value}` isn't auto, dx12, gl, cpu or warp")));
             }
             s.prefs.renderer = if value == "auto" { String::new() } else { value };
             Ok(json!({"value": if s.prefs.renderer.is_empty() { "auto" } else { s.prefs.renderer.as_str() }, "from": "the next start"}))
         })
-        .params(r#"{"value": "auto"|"dx12"|"gl"|"cpu" (auto: by the computer; dx12: the graphics card; gl: its OpenGL, for older cards; cpu: the processor)}"#),
+        .params(r#"{"value": "auto"|"dx12"|"gl"|"cpu" (auto: by the computer; dx12: the graphics card; cpu: the processor, Promail's renderer; gl: the card's OpenGL; warp: Windows' software renderer)}"#),
         toggle!(
             "view.remindersOnTop",
             "Reminders over other apps' windows",

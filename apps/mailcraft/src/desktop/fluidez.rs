@@ -16,8 +16,8 @@
 use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
 use std::time::{Duration, Instant};
 
-/// The least time between paced frames of a window drawn by the processor (15 a second).
-pub const SOFTWARE_GAP: Duration = Duration::from_millis(66);
+/// The least time between paced frames of a window drawn by the processor (30 a second).
+pub const SOFTWARE_GAP: Duration = Duration::from_millis(33);
 /// And on a Low profile with a graphics card (30 a second).
 pub const LOW_GAP: Duration = Duration::from_millis(33);
 
@@ -173,8 +173,8 @@ mod tests {
         let t = Instant::now();
         let gap = Some(SOFTWARE_GAP);
         assert_eq!(p.wait_for(t, gap, true), Duration::ZERO, "the first frame");
-        assert_eq!(p.wait_for(t + Duration::from_millis(16), gap, true), Duration::from_millis(50));
-        assert_eq!(p.wait_for(t + Duration::from_millis(70), gap, false), Duration::ZERO, "a key is never held");
+        assert_eq!(p.wait_for(t + Duration::from_millis(16), gap, true), Duration::from_millis(17));
+        assert_eq!(p.wait_for(t + Duration::from_millis(40), gap, false), Duration::ZERO, "a key is never held");
         assert_eq!(p.wait_for(t + Duration::from_millis(500), gap, true), Duration::ZERO, "long after");
         assert_eq!(p.wait_for(t + Duration::from_millis(501), None, true), Duration::ZERO, "a quick computer");
     }

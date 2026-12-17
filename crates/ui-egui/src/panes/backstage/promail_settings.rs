@@ -221,8 +221,9 @@ pub(super) fn performance(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec
             let choices = [
                 ("auto", "Automático (recomendado)"),
                 ("dx12", "Placa gráfica (DirectX 12)"),
+                ("cpu", "Processador (sem placa, rápido)"),
                 ("gl", "Placa gráfica antiga (OpenGL)"),
-                ("cpu", "Processador (sem placa)"),
+                ("warp", "Processador pelo Windows (WARP, lento)"),
             ];
             let shown = choices.iter().find(|(c, _)| *c == drawn).map_or(choices[0].1, |(_, l)| *l);
             egui::ComboBox::from_id_salt("promail-renderer").selected_text(shown).show_ui(ui, |ui| {

@@ -107,7 +107,12 @@ epaint = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e
 epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
 egui = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
 egui-winit = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
+# Promail: egui-wgpu with the window drawn by the processor (vendor/egui-wgpu/Cargo.toml says why).
+egui-wgpu = { path = "vendor/egui-wgpu" }
 egui_glow = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
 eframe = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
 winit = { git = "https://github.com/storytold/winit.git", rev = "0a5c099553bbfd2d0eb650eae817f2d7462a1e8d" }
+
+# eframe takes egui-wgpu from its own repository: that one is the vendored copy too.
+[patch."https://github.com/storytold/egui.git"]
+egui-wgpu = { path = "vendor/egui-wgpu" }

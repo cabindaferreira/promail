@@ -463,6 +463,16 @@ fn main() -> eframe::Result {
             std::process::exit(0);
         }
     }
+    // Drawn by the processor and that failed: started again with Windows' software renderer.
+    #[cfg(windows)]
+    if window::renderer::chosen() == window::renderer::Choice::Processor
+        && std::env::var(window::renderer::VAR).ok().as_deref() != Some("warp")
+        && warp_retry::start_again_with(window::renderer::VAR, "warp")
+    {
+        log::warn!("starting again drawn by WARP");
+        log::logger().flush();
+        std::process::exit(0);
+    }
     #[cfg(windows)]
     if warp_retry::wanted(&failed) && warp_retry::start_again() {
         log::warn!("starting again with Windows' software renderer");

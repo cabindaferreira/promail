@@ -284,3 +284,56 @@ fn promail_peso_tessellation() {
         eprintln!("TESS feathering={feather} size {size:?}: ui p50 {:?} tessellate p50 {:?} p99 {:?}; {prims} meshes {verts} vertices", pct(&ui_t, 50), pct(&tess_t, 50), pct(&tess_t, 99));
     }
 }
+
+
+/// Promail: what drawing a frame costs on the processor with a renderer made for egui (the
+/// window's 1280×800, whole frame and while typing, where only what changed is drawn again).
+#[test]
+#[ignore = "a measurement"]
+fn promail_peso_cpu_draw() {
+    use promail_desenho_cpu::{BufferMutRef, ColorFieldOrder, EguiSoftwareRender};
+    let ctx = egui::Context::default();
+    let mut a = big_modern();
+    let mut t = 1.0;
+    let size = windows::layout::SIZE.with(std::cell::Cell::get);
+    let (w, h) = (size.x as usize, size.y as usize);
+    let mut buf = vec![[0u8; 4]; w * h];
+    let mut sw = EguiSoftwareRender::new(ColorFieldOrder::Bgra);
+    let mut frame = |a: &mut MailApp, t: f64, events: Vec<Event>, sw: &mut EguiSoftwareRender, buf: &mut Vec<[u8; 4]>| {
+        let input = RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), time: Some(t), events, focused: true, ..Default::default() };
+        let out = ctx.run_ui(input, |ui| a.ui(ui));
+        let p = ctx.tessellate(out.shapes, out.pixels_per_point);
+        let s0 = std::time::Instant::now();
+        let mut b = BufferMutRef::new(buf, w, h);
+        sw.render(&mut b, &p, &out.textures_delta, out.pixels_per_point);
+        s0.elapsed()
+    };
+    let mut first = Vec::new();
+    for _ in 0..5 { first.push(frame(&mut a, t, vec![], &mut sw, &mut buf)); t += 0.1; }
+    eprintln!("CPU DRAW first frames: {:?}", first);
+    let mut idle = Vec::new();
+    for _ in 0..20 { idle.push(frame(&mut a, t, vec![], &mut sw, &mut buf)); t += 0.5; }
+    eprintln!("CPU DRAW unchanged frame: p50 {:?}", pct(&idle, 50));
+    a.run("mail.new", json!({}));
+    a.run("compose.update", json!({"to": "ann@x.example", "subject": "Plan", "body": ""}));
+    frame(&mut a, t, vec![], &mut sw, &mut buf); t += 0.1;
+    let id = crate::rich_edit::body_id(a.session.compose.as_ref().unwrap());
+    ctx.memory_mut(|m| m.request_focus(id));
+    frame(&mut a, t, vec![], &mut sw, &mut buf); t += 0.1;
+    let mut typing = Vec::new();
+    for c in "Bom dia a todos, segue em anexo o relatorio mensal.".chars() {
+        typing.push(frame(&mut a, t, vec![Event::Text(c.to_string())], &mut sw, &mut buf)); t += 0.12;
+    }
+    eprintln!("CPU DRAW typing: p50 {:?} p99 {:?} max {:?}", pct(&typing, 50), pct(&typing, 99), typing.iter().max());
+    let mut moving = Vec::new();
+    for i in 0..40 {
+        let p = egui::pos2(200.0 + 15.0 * i as f32, 300.0 + 3.0 * i as f32);
+        moving.push(frame(&mut a, t, vec![Event::PointerMoved(p)], &mut sw, &mut buf)); t += 0.03;
+    }
+    eprintln!("CPU DRAW pointer moving: p50 {:?} p99 {:?}", pct(&moving, 50), pct(&moving, 99));
+    if let Ok(path) = std::env::var("PROMAIL_PPM") {
+        let mut ppm = format!("P6 {w} {h} 255\n").into_bytes();
+        for p in &buf { ppm.extend_from_slice(&[p[2], p[1], p[0]]); }
+        std::fs::write(path, ppm).unwrap();
+    }
+}

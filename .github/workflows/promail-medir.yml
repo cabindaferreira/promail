@@ -67,11 +67,9 @@ jobs:
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           Write-Output "Screen: $($b.Width)x$($b.Height), $((Get-CimInstance Win32_Processor).Name), $([Environment]::ProcessorCount) logical CPUs"
           $modes = [ordered]@{
-            'gl-mesa'   = @{ exe = (Join-Path $glDir 'mailcraft.exe'); env = @{ PROMAIL_RENDERER = 'gl' } }
-            'warp'      = @{ exe = $exe;  env = @{ WGPU_FORCE_FALLBACK_ADAPTER = '1' } }
-            'warp-sem-dither' = @{ exe = $exe;  env = @{ WGPU_FORCE_FALLBACK_ADAPTER = '1'; PROMAIL_TESTE_SEM_DITHER = '1' } }
-            'warp-sem-aa' = @{ exe = $exe;  env = @{ WGPU_FORCE_FALLBACK_ADAPTER = '1'; PROMAIL_TESTE_SEM_AA = '1' } }
             'auto'      = @{ exe = $exe;  env = @{} }
+            'warp'      = @{ exe = $exe;  env = @{ PROMAIL_RENDERER = 'warp' } }
+            'gl-mesa'   = @{ exe = (Join-Path $glDir 'mailcraft.exe'); env = @{ PROMAIL_RENDERER = 'gl' } }
           }
           New-Item -ItemType Directory -Force shots | Out-Null
           $text = 'Bom dia a todos, segue em anexo o relatorio mensal das vendas e das compras. Obrigado.'

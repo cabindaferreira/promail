@@ -1,17 +1,13 @@
-//! Promail: what draws the window. A graphics card's DirectX 12 when it has one wgpu takes; else,
-//! on the many office PCs whose card has no such DirectX 12 (Intel HD of the 2nd to 4th
-//! generation, older AMD and NVIDIA), the card's own OpenGL through egui_glow; and only when
-//! neither can, Windows' software renderer (WARP), which keeps every core busy for each frame.
+//! Promail: what draws the window. A graphics card's DirectX 12 when it has one wgpu takes; else
+//! the processor, with Promail's own renderer (`vendor/egui-wgpu/src/processador.rs`): no
+//! graphics driver involved, a typed character drawn in about a millisecond. Windows' software
+//! renderer (WARP), which drew these PCs before, took about half a second of every core for each.
 //!
-//! OpenGL is tried once: a start with it that fails (no OpenGL 2 driver, Windows' own OpenGL 1.1,
-//! a driver that crashes before the first frames) is noted in the data folder's
-//! `opengl-falhou.txt`, and Promail starts again drawing with DirectX 12 (WARP); later starts go
-//! straight there. A start that dies with OpenGL without saying so leaves `opengl-a-testar.txt`
-//! behind, which counts as a failure the next time.
-//!
-//! `PROMAIL_RENDERER` chooses by hand: `gl` (OpenGL), `dx12` (DirectX 12, as before) or `cpu`
-//! (WARP); Settings › General saves the same choice (`renderer` in the settings), which the
-//! variable overrides.
+//! By hand (`PROMAIL_RENDERER`, or Settings › General, saved as `renderer`): `dx12`, `cpu`,
+//! `gl` (the card's OpenGL, through egui_glow) or `warp`. A start with OpenGL that fails is
+//! noted in `opengl-falhou.txt` and Promail starts again drawn by the processor; one that dies
+//! before its first frames leaves `opengl-a-testar.txt`, which counts as a failure next time. A
+//! start drawn by the processor that fails starts again with WARP.
 
 use std::path::PathBuf;
 
@@ -22,8 +18,10 @@ pub enum Choice {
     Gpu,
     /// The card's OpenGL, through egui_glow.
     OpenGl,
-    /// Windows' software renderer, WARP (wgpu with the fallback adapter).
+    /// The processor, with Promail's renderer.
     Processor,
+    /// Windows' software renderer, WARP (wgpu with the fallback adapter): the last resort.
+    Warp,
 }
 
 impl Choice {
@@ -31,7 +29,8 @@ impl Choice {
         match s.trim().to_ascii_lowercase().as_str() {
             "gl" | "opengl" | "glow" => Some(Choice::OpenGl),
             "dx12" | "directx" | "wgpu" | "gpu" | "placa" => Some(Choice::Gpu),
-            "cpu" | "warp" | "software" | "processador" => Some(Choice::Processor),
+            "cpu" | "software" | "processador" => Some(Choice::Processor),
+            "warp" => Some(Choice::Warp),
             _ => None,
         }
     }
@@ -41,18 +40,15 @@ impl Choice {
             Choice::Gpu => "dx12",
             Choice::OpenGl => "gl",
             Choice::Processor => "cpu",
+            Choice::Warp => "warp",
         }
     }
 }
 
-/// OpenGL was chosen by the computer (DirectX 12 had no card), not by hand.
-static OPENGL_FOR_NO_CARD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// What to start again with when OpenGL failed: the processor where DirectX 12 had no card,
-/// DirectX 12 where OpenGL was chosen by hand.
+/// What to start again with when OpenGL failed: the processor.
 #[cfg_attr(not(windows), allow(dead_code))]
 pub fn after_opengl() -> &'static str {
-    if OPENGL_FOR_NO_CARD.load(std::sync::atomic::Ordering::Relaxed) { Choice::Processor.code() } else { Choice::Gpu.code() }
+    Choice::Processor.code()
 }
 
 /// What draws the window this start, once [`apply`] chose.
@@ -62,6 +58,7 @@ pub fn chosen() -> Choice {
     match CHOSEN.load(std::sync::atomic::Ordering::Relaxed) {
         1 => Choice::OpenGl,
         2 => Choice::Processor,
+        3 => Choice::Warp,
         _ => Choice::Gpu,
     }
 }
@@ -75,6 +72,7 @@ pub fn apply(options: &mut eframe::NativeOptions, c: Choice) {
             Choice::Gpu => 0,
             Choice::OpenGl => 1,
             Choice::Processor => 2,
+            Choice::Warp => 3,
         },
         std::sync::atomic::Ordering::Relaxed,
     );
@@ -91,6 +89,10 @@ pub fn apply(options: &mut eframe::NativeOptions, c: Choice) {
             log::info!("graphics: drawing with the graphics card's OpenGL");
         }
         Choice::Processor => {
+            eframe::egui_wgpu::processador::draw_with_processor(true);
+            super::graphics::set_software_adapter();
+        }
+        Choice::Warp => {
             options.wgpu_options.surface.present_mode = eframe::wgpu::PresentMode::AutoNoVsync;
             super::graphics::set_software_adapter();
         }
@@ -123,25 +125,25 @@ pub fn asked(saved: Option<&str>) -> Option<Choice> {
 pub fn decide(saved: Option<&str>) -> Choice {
     if let Some(c) = asked(saved) {
         log::info!("graphics: {} chosen by hand", c.code());
+        // OpenGL from the settings that failed here: not again until it's chosen anew.
+        if c == Choice::OpenGl && std::env::var_os(VAR).is_none() && opengl_failed_before() {
+            log::warn!("graphics: OpenGL failed before here ({GL_FAILED}): drawn by the processor");
+            return Choice::Processor;
+        }
         return c;
     }
     if !cfg!(windows) || cfg!(target_pointer_width = "32") || std::env::var_os("WGPU_BACKEND").is_some() {
         return Choice::Gpu;
     }
     if super::graphics::software_requested() {
-        return Choice::Processor;
+        return Choice::Warp;
     }
     let (hardware, found) = dx12_adapters();
     if hardware {
         return Choice::Gpu;
     }
-    log::warn!("graphics: DirectX 12 has no graphics card to draw with ({found}); trying the card's OpenGL");
-    if opengl_failed_before() {
-        log::warn!("graphics: OpenGL failed before here ({GL_FAILED}): drawing with the processor");
-        return Choice::Processor;
-    }
-    OPENGL_FOR_NO_CARD.store(true, std::sync::atomic::Ordering::Relaxed);
-    Choice::OpenGl
+    log::warn!("graphics: DirectX 12 has no graphics card to draw with ({found}): drawn by the processor");
+    Choice::Processor
 }
 
 /// Whether OpenGL failed on this PC before, or a start with it died before its first frames.
