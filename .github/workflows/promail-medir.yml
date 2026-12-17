@@ -74,13 +74,20 @@ jobs:
           New-Item -ItemType Directory -Force shots | Out-Null
           $text = 'Bom dia a todos, segue em anexo o relatorio mensal das vendas e das compras. Obrigado.'
           foreach ($m in $modes.Keys) {
+            Get-ChildItem (Join-Path $env:APPDATA 'Promail') -Filter 'opengl-*' -ErrorAction SilentlyContinue | Remove-Item -Force
             foreach ($k in @('WGPU_FORCE_FALLBACK_ADAPTER','PROMAIL_RENDERER')) { Remove-Item "env:$k" -ErrorAction SilentlyContinue }
             foreach ($k in $modes[$m].env.Keys) { Set-Item "env:$k" $modes[$m].env[$k] }
             $data = Join-Path $env:RUNNER_TEMP "promail-$m"
-            $p = Start-Process -FilePath $modes[$m].exe -ArgumentList @('--sample','--data',$data,'--light','--cmd','mail.new') -PassThru
-            $h = [IntPtr]::Zero
-            for ($i = 0; $i -lt 60 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $p.Refresh(); $h = $p.MainWindowHandle }
-            if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::$m no window"; Stop-Process $p -Force -ErrorAction SilentlyContinue; continue }
+            $first = Start-Process -FilePath $modes[$m].exe -ArgumentList @('--sample','--data',$data,'--light','--cmd','mail.new') -PassThru
+            # It may start itself again (another way of drawing): the one with a window.
+            $p = $null; $h = [IntPtr]::Zero
+            for ($i = 0; $i -lt 90 -and $h -eq [IntPtr]::Zero; $i++) {
+              Start-Sleep 1
+              $p = Get-Process mailcraft -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Sort-Object StartTime -Descending | Select-Object -First 1
+              if ($p) { $h = $p.MainWindowHandle }
+            }
+            if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::$m no window"; Get-Process mailcraft -ErrorAction SilentlyContinue | Stop-Process -Force; continue }
+            Write-Output "$m: window from process $($p.Id) (first started $($first.Id))"
             Start-Sleep 3; $p.Refresh(); $h = $p.MainWindowHandle
             [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
             [W]::SetForegroundWindow($h) | Out-Null
@@ -107,15 +114,21 @@ jobs:
             do { Start-Sleep -Milliseconds 100; $p.Refresh(); $now = $p.TotalProcessorTime.TotalMilliseconds; $d = $now - $last; $last = $now } while ($d -gt 15 -and $sw.Elapsed.TotalSeconds -lt 120)
             $burst = $sw.Elapsed.TotalSeconds
             $p.Refresh(); $c4 = $p.TotalProcessorTime.TotalMilliseconds
+            # The mouse moving over the window for 10 s, as a person reading does.
+            $p.Refresh(); $c5 = $p.TotalProcessorTime.TotalMilliseconds
+            $sw = [Diagnostics.Stopwatch]::StartNew(); $k = 0
+            while ($sw.Elapsed.TotalSeconds -lt 10) { $k++; [W]::SetCursorPos([int]($b.Width * (0.2 + 0.6 * (($k % 100) / 100.0))), [int]($b.Height * (0.3 + 0.4 * ((($k * 7) % 100) / 100.0)))) | Out-Null; Start-Sleep -Milliseconds 8 }
+            $p.Refresh(); $c6 = $p.TotalProcessorTime.TotalMilliseconds
+            Write-Output ("RESULT {0}: mouse moving 10 s: {1:N0} ms CPU ({2:N0}% of one core)" -f $m, ($c6-$c5), (($c6-$c5)/100))
             $mem = [int]($p.PrivateMemorySize64 / 1MB); $ws = [int]($p.WorkingSet64 / 1MB)
             $n = $text.Length
             Write-Output ("RESULT {0}: idle {1:N0} ms CPU per 20 s; typing {2} chars in {3:N1} s: {4:N0} ms CPU ({5:N1} ms/char); burst of 198 settled in {6:N1} s, {7:N0} ms CPU; memory {8} MB private, {9} MB working set" -f $m, ($c1-$c0), $n, $typed, ($c2-$c1), (($c2-$c1)/$n), $burst, ($c4-$c3), $mem, $ws)
             $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
             $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
             $bmp.Save((Join-Path shots "$m.png"), [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose()
-            Stop-Process $p -Force -ErrorAction SilentlyContinue
+            Get-Process mailcraft -ErrorAction SilentlyContinue | Stop-Process -Force
             Start-Sleep 2
-            Get-ChildItem $data -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "--- $m log"; Get-Content $_.FullName | Select-String -Pattern 'graphics|slow|performance|frame|render|error|warn' | Select-Object -Last 40 }
+            Get-ChildItem $data -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "--- $m log"; Get-Content $_.FullName | Select-String -Pattern 'graphics|slow|performance|frame|render|error|warn|memory|OpenGL' | Select-Object -Last 40 }
           }
       - uses: actions/upload-artifact@v4
         if: always()
