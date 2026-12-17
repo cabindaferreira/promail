@@ -597,6 +597,10 @@ impl Painter {
         height_in_pixels: NonZeroU32,
     ) {
         profiling::function_scope!();
+        // Promail: drawn by the processor, each frame takes the window's size itself.
+        if self.processor.is_some() {
+            return;
+        }
 
         if self.surfaces.contains_key(&viewport_id) {
             self.resize_and_generate_depth_texture_view_and_msaa_view(
