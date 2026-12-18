@@ -1,0 +1,166 @@
+# Promail: builds Promail.msi for Windows x64, and two installation kits:
+#   Promail-instalacao.zip  free for anyone: any account, nothing locked;
+#   Promail-Procenter.zip   the same + the Procenter group's profile (promail/procenter/).
+# Run it by hand: Actions > "Promail Windows" > Run workflow.
+# Signed when the repository has the secrets WINDOWS_CERTIFICATE (base64 .pfx) +
+# WINDOWS_CERTIFICATE_PASSWORD, or Azure Trusted Signing's AZURE_* (see packaging/windows/sign.ps1);
+# otherwise unsigned (Windows shows "Editor desconhecido").
+# With "versao" given (e.g. promail-0.44.0-2) it also publishes a GitHub release with
+# both kits — as a PRE-release unless "publicar" is ticked: the PCs' automatic update
+# (atualizar-promail.ps1) only takes the latest full release.
+name: Promail Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão a publicar (ex.: promail-0.44.0-2); vazio = só compilar"
+        required: false
+        default: ""
+      publicar:
+        description: "Publicar como versão final (os PCs atualizam-se sozinhos)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Version
+        shell: bash
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          # The release's number must be the program's own (promail/VERSAO): About, the
+          # installer and the update check all read it.
+          num=$(cat promail/VERSAO | tr -d '[:space:]')
+          if [ -n "$VERSAO" ] && [ "${VERSAO#promail-}" != "$num" ]; then
+            echo "::error::versao $VERSAO differs from promail/VERSAO ($num)"; exit 1
+          fi
+          python promail/versao.py
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: promail-windows-x64
+      - name: Install WiX 5
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Performance tests (a slow build is never published)
+        shell: bash
+        run: |
+          # The typing and sync measurements of a big mailbox, and the checks that fail when a
+          # sync's report of a big folder reads its whole list again or typing misses its frame
+          # budget (promail_peso_typing_while_a_sync_reports_changes is among them).
+          cargo test -p promail-ui-egui --lib promail_peso -- --nocapture
+          cargo test -p promail-store --lib a_big_list_read_again -- --nocapture
+      - name: Build and package
+        shell: pwsh
+        env:
+          # A published version updates itself from this repository's releases (File › About,
+          # and the bar that says an update is ready); a build for testing doesn't.
+          PROMAIL_UPDATE_CHANNEL: ${{ inputs.versao != '' && 'stable' || '' }}
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
+        run: ./packaging/windows/package.ps1 -Arch x64
+      - name: Name it Promail
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem dist/release/*.msi | Select-Object -First 1
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item $msi.FullName out/Promail.msi
+          # The name the program's own updater looks for (promail-1.2.0-windows-x64.msi).
+          $num = (Get-Content promail/VERSAO -Raw).Trim()
+          Copy-Item $msi.FullName "out/promail-$num-windows-x64.msi"
+      - name: Check the installation scripts
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($f in Get-ChildItem promail/instalar/*.ps1) {
+            $t = $null; $e = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$t, [ref]$e) | Out-Null
+            foreach ($x in $e) { Write-Output "::error file=$($f.Name),line=$($x.Extent.StartLineNumber)::$($x.Message)"; $bad++ }
+          }
+          Get-Content promail/procenter/policies.json -Raw | ConvertFrom-Json | Out-Null
+          if ($bad) { exit 1 }
+      - name: Installation kit
+        shell: pwsh
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          $v = if ($env:VERSAO) { $env:VERSAO } else { 'promail-0.0.0-teste' }
+          New-Item -ItemType Directory -Force kit-livre, kit-procenter | Out-Null
+          Copy-Item out/Promail.msi, promail/instalar/* kit-livre/
+          Set-Content -Path kit-livre/versao.txt -Value $v -Encoding ASCII
+          Copy-Item kit-livre/* kit-procenter/
+          Copy-Item promail/procenter/* kit-procenter/
+          Compress-Archive -Path kit-livre/* -DestinationPath out/Promail-instalacao.zip
+          Compress-Archive -Path kit-procenter/* -DestinationPath out/Promail-Procenter.zip
+          Copy-Item promail/instalar/diagnostico-promail.ps1 out/
+      - name: Setup .exe (double-click installers)
+        shell: pwsh
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          choco install innosetup -y --no-progress | Out-Null
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $num = if ($env:VERSAO -match '(\d+\.\d+\.\d+)') { $Matches[1] } else { '0.0.0' }
+          foreach ($k in @(@{ kit = 'kit-livre'; out = 'Promail-Setup' }, @{ kit = 'kit-procenter'; out = 'Promail-Procenter-Setup' })) {
+            & $iscc /Q "/DKit=$((Resolve-Path $k.kit).Path)" "/DOut=$($k.out)" "/DVersao=$num" promail/setup/promail-setup.iss
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Move-Item "promail/setup/$($k.out).exe" out/
+          }
+          ./packaging/windows/sign.ps1 -Files (Get-ChildItem out/*.exe | ForEach-Object FullName) -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Promail-windows-x64
+          path: |
+            out/Promail.msi
+            out/promail-*-windows-x64.msi
+            out/Promail-instalacao.zip
+            out/Promail-Procenter.zip
+            out/*.exe
+            out/diagnostico-promail.ps1
+          if-no-files-found: error
+      - name: Sign the checksums (in-app updates only install signed releases)
+        if: ${{ inputs.versao != '' }}
+        shell: bash
+        env:
+          PROMAIL_UPDATE_KEY: ${{ secrets.PROMAIL_UPDATE_KEY }}
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          # Without the secret the release is signed afterwards from the maintainer's machine
+          # (promail/assinar_somas.py, then upload SHA256SUMS.txt{,.minisig}); until then Promail won't install it.
+          if [ -z "$PROMAIL_UPDATE_KEY" ]; then echo "::warning::PROMAIL_UPDATE_KEY not set: sign this release by hand before marking it latest"; exit 0; fi
+          python -m pip install --quiet cryptography
+          python promail/assinar_somas.py "$VERSAO" out out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi out/promail-*-windows-x64.msi out/diagnostico-promail.ps1
+      - name: Publish release
+        if: ${{ inputs.versao != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao }}
+          PUBLICAR: ${{ inputs.publicar }}
+        run: |
+          pre=--prerelease; latest=--latest=false
+          if [ "$PUBLICAR" = "true" ]; then pre=; latest=--latest; fi
+          gh release create "$VERSAO" out/Promail-Setup.exe out/Promail-Procenter-Setup.exe out/Promail-instalacao.zip out/Promail-Procenter.zip out/Promail.msi out/promail-*-windows-x64.msi out/diagnostico-promail.ps1 $(ls out/SHA256SUMS.txt out/SHA256SUMS.txt.minisig 2>/dev/null) \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Promail $VERSAO" $pre $latest \
+            --notes-file promail/NOTAS-VERSAO.md

@@ -1,0 +1,712 @@
+//! Search: a search run a bounded unit of work at a time ([`Session::search_step`]), so the
+//! window can run a little of it each frame and never wait on it.
+//!
+//! A unit is one of: a page of a folder's list read; up to [`UNIT_PAGES`] pages of an
+//! account's index looked through for a word; [`UNIT_MESSAGES`] summaries checked; a message's
+//! text read, or [`VERIFY_BYTES`](super::matching::VERIFY_BYTES) of it checked; (waiting only)
+//! a message's source read; a step of putting the list together at the end. What a step shows of
+//! what earlier ones found, at its start, takes a unit for each few thousand rows it shows (all
+//! the step's units but one at most). The folders a run reads are kept in the cache while it
+//! lasts. Nothing in it reads the clock or the network.
+//!
+//! Each folder in scope is read, its account's index opened and the query's words looked up in
+//! it, then its summaries checked: the summary settles flags, dates, senders and subjects; the
+//! index settles words; what neither can settle is checked against the message's text as the
+//! index keeps it. A message the index doesn't have yet "may be missing" (`missing`), or,
+//! waiting (the CLI, tests), is read from its source. What's found streams into the list as it
+//! is found; at the end the list is arranged and put into conversations.
+
+use std::collections::VecDeque;
+
+use promail_store::FolderLoad;
+use promail_store::search::Field;
+
+use super::finish::Finish;
+use super::folded::TextOf;
+use super::found::{Fresh, RunKey, folder_hashes};
+use super::look_up::Terms;
+use super::matching::{Answers, Candidate, Index, Recorder, Verdict, Verifying, classify, from_source};
+use super::merge::Shown;
+use super::work::SearchWork;
+use super::*;
+
+#[cfg(test)]
+mod tests;
+mod verify;
+
+/// Summaries checked in one unit.
+pub(crate) const UNIT_MESSAGES: usize = 512;
+/// Summaries' texts made in one unit, when they aren't kept yet (a search in a session just
+/// opened): making one takes several times as long as checking it.
+pub(crate) const UNIT_FOLDS: usize = 128;
+/// Index pages looked through for a word in one unit (at least one word's worth).
+pub(crate) const UNIT_PAGES: usize = 2;
+
+/// How a search is going.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SearchProgress {
+    /// Nothing is left to do (until mail changes).
+    pub done: bool,
+    /// Messages found so far.
+    pub found: usize,
+    /// Messages that may match but whose text isn't indexed yet.
+    pub missing: usize,
+    /// Messages that may match past where their text was cut short (too long to index whole):
+    /// not waiting for anything.
+    pub cut_short: usize,
+    /// The list changed in the last step.
+    pub changed: bool,
+}
+
+/// What searches have read, all told: what a step's budget is checked against.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SearchStats {
+    /// Pages of folders' lists read.
+    pub folder_pages: u64,
+    /// Pages of an index read (lexicon, postings, places, texts).
+    pub reader_pages: u64,
+    /// Of those, pages of the texts it keeps (a phrase its places can't settle checked).
+    pub text_pages: u64,
+    /// Summaries checked.
+    pub summaries: u64,
+    /// Units spent checking a message's text.
+    pub texts: u64,
+    /// Message sources read (waiting only).
+    pub sources: u64,
+    /// Units of work done.
+    pub units: u64,
+    /// Summaries' texts made (folded) for searches of the summaries' words.
+    pub summary_texts: u64,
+    /// Of those made ahead of searches, the ones made aside, on threads of their own.
+    pub summary_texts_aside: u64,
+}
+
+/// Where a run is in a folder.
+#[derive(Debug, Default)]
+struct Cursor {
+    fi: usize,
+    load: Option<FolderLoad>,
+    /// Its account's index was looked at.
+    indexed: bool,
+    at: usize,
+    /// Its first scan in this run: nothing of it is found, missing or cut short yet, so what
+    /// isn't found needs no looking up (each summary's key hashed three times was a third of
+    /// what checking a flag over 50,000 cost).
+    first: bool,
+}
+
+/// What a folder's list being had in the cache came to.
+enum Loaded {
+    /// It's there.
+    Ready,
+    /// A page was read (a unit).
+    Read,
+    /// Not read yet: read marks of it are still being written (a unit; a run that doesn't wait).
+    Waits,
+    /// It can't be read.
+    Failed,
+}
+
+/// A search, running or done.
+pub(crate) struct SearchRun {
+    pub(crate) q: String,
+    pub(crate) scope: SearchScope,
+    pub(crate) query: Query,
+    /// Settled in full before anything is shown: what isn't indexed is read from its source.
+    pub(crate) wait: bool,
+    needs_text: bool,
+    asks_files: bool,
+    /// It asks for words in the summaries (senders, subjects, previews).
+    summary_words: bool,
+    /// The words to look up in each index.
+    pub(super) words: Vec<(Field, String)>,
+    /// The phrases to settle from the index's places, once their words are looked up.
+    pub(super) phrases: Vec<(Field, Vec<String>)>,
+    pub(crate) folders: Vec<(String, String)>,
+    /// Each of `folders`' share of its messages' keys' hash (`mailboxes::folder_hash`).
+    pub(super) folder_hashes: Vec<u64>,
+    /// How many of `folders` (the first) are on view.
+    on_view: usize,
+    /// Folders still to scan (indices into `folders`), in order.
+    pending: VecDeque<usize>,
+    /// Those whose scan began, by index: scanned again, they may hold what was found.
+    begun: Vec<bool>,
+    cur: Option<Cursor>,
+    awaiting: Option<(AwaitingScan, Option<FolderLoad>, usize)>,
+    asks_awaiting: bool,
+    awaited: HashSet<MessageKey>,
+    pub(super) terms: HashMap<String, Terms>,
+    pub(crate) found: HashSet<RunKey>,
+    /// Found since last shown, and found before and no longer.
+    pub(crate) fresh: Vec<Fresh>,
+    pub(crate) gone: HashSet<RunKey>,
+    /// Steps since what was found was last shown.
+    pub(crate) unshown_steps: usize,
+    /// Something it found has been shown.
+    pub(crate) shown_any: bool,
+    /// Found before in a folder being scanned again: let go at its end unless found again.
+    recheck: HashSet<RunKey>,
+    verify: VecDeque<Candidate>,
+    /// `verify` is in the order of the docs: their texts read a page after another, each once.
+    verify_sorted: bool,
+    verifying: Option<Verifying>,
+    fallback: VecDeque<Candidate>,
+    /// What each message checked against its text said (flags never change it).
+    pub(crate) known: HashMap<RunKey, Answers>,
+    pub(crate) missing: HashSet<RunKey>,
+    /// Those whose text was cut short ([`Verdict::CutShort`]).
+    pub(crate) cut_short: HashSet<RunKey>,
+    /// The list shows this run's finds alone (`refresh_list` put it together for it), each
+    /// change since merged in: its end needs only what's left to show.
+    pub(crate) owns_list: bool,
+    pub(super) finish: Finish,
+    /// What it keeps of the list it showed, to merge into ([`merge`](super::merge)).
+    pub(super) shown: Shown,
+    /// What the unit under way is doing ([`SearchWork`]).
+    pub(super) work: SearchWork,
+}
+
+impl SearchRun {
+    pub(crate) fn new(q: &str, scope: SearchScope, query: Query, folders: Vec<(String, String)>, wait: bool) -> SearchRun {
+        use promail_model::search::Term;
+        fn summary_words(t: &Term) -> bool {
+            match t {
+                Term::Words(..) | Term::Phrase(..) => true,
+                Term::AnyOf(any) => any.iter().any(summary_words),
+                _ => false,
+            }
+        }
+        fn files(t: &Term) -> bool {
+            match t {
+                Term::HasAttachment(_) => true,
+                Term::AnyOf(any) => any.iter().any(files),
+                _ => false,
+            }
+        }
+        let mut words: Vec<(Field, String)> = Vec::new();
+        for (tf, w, _) in query.text_words() {
+            if w.is_empty() {
+                continue;
+            }
+            let address = w.contains(['@', '.']);
+            for f in [Some(Field::from(tf)), address.then_some(Field::Address)].into_iter().flatten() {
+                if !words.iter().any(|(g, x)| *g == f && *x == w) {
+                    words.push((f, w.clone()));
+                }
+            }
+        }
+        let phrases = query.text_phrases().into_iter().map(|(tf, words)| (Field::from(tf), words)).collect();
+        SearchRun {
+            q: q.to_string(),
+            scope,
+            phrases,
+            needs_text: query.needs_text(),
+            asks_files: query.clauses.iter().any(|c| files(&c.term)),
+            summary_words: query.clauses.iter().any(|c| summary_words(&c.term)),
+            awaiting: None,
+            asks_awaiting: false,
+            query,
+            wait,
+            words,
+            pending: (0..folders.len()).collect(),
+            begun: vec![false; folders.len()],
+            folder_hashes: folder_hashes(&folders),
+            folders,
+            cur: None,
+            awaited: HashSet::new(),
+            terms: HashMap::new(),
+            found: HashSet::new(),
+            fresh: Vec::new(),
+            gone: HashSet::new(),
+            unshown_steps: 0,
+            shown_any: false,
+            recheck: HashSet::new(),
+            verify: VecDeque::new(),
+            verify_sorted: true,
+            on_view: 0,
+            verifying: None,
+            fallback: VecDeque::new(),
+            known: HashMap::new(),
+            missing: HashSet::new(),
+            cut_short: HashSet::new(),
+            owns_list: false,
+            finish: Finish::Due,
+            shown: Shown::default(),
+            work: SearchWork::Summaries,
+        }
+    }
+
+    /// Whether the index is opened for it: it asks for words, or whether there are files.
+    pub(crate) fn uses_index(&self) -> bool {
+        self.needs_text || self.asks_files
+    }
+
+    /// The words looked up in `account`'s index so far.
+    pub(crate) fn terms_of(&self, account: &str) -> Option<&Terms> {
+        self.terms.get(account)
+    }
+
+    /// The mail waiting for a reply, when the query asks (all of it once worked out).
+    pub(crate) fn awaited(&self) -> Option<&HashSet<MessageKey>> {
+        self.asks_awaiting.then_some(&self.awaited)
+    }
+
+    /// Whether folder `fi` was scanned (and isn't to be again).
+    pub(crate) fn scanned(&self, fi: usize) -> bool {
+        self.awaiting.is_none() && !self.pending.contains(&fi) && self.cur.as_ref().is_none_or(|c| c.fi != fi)
+    }
+
+    /// Nothing is left to read: only the list to put together, if that.
+    pub(crate) fn idle(&self) -> bool {
+        self.awaiting.is_none()
+            && self.cur.is_none()
+            && self.pending.is_empty()
+            && self.verifying.is_none()
+            && self.verify.is_empty()
+            && self.fallback.is_empty()
+    }
+
+    pub(crate) fn done(&self) -> bool {
+        matches!(self.finish, Finish::Done)
+    }
+
+    /// The list being put together again from the start: what it gathered (copies of the
+    /// summaries) is no longer how the folders hold them.
+    pub(crate) fn gather_again(&mut self) {
+        if !self.done() {
+            self.finish = Finish::Due;
+        }
+    }
+
+    /// Whether the run reads anything of an account `asked` says yes to (its folders, and those
+    /// it reads for mail awaiting a reply).
+    pub(crate) fn reads_any(&self, asked: impl Fn(&str) -> bool) -> bool {
+        self.folders.iter().any(|(a, _)| asked(a)) || self.awaiting.as_ref().is_some_and(|(s, _, _)| s.folders.iter().any(|(a, _, _)| asked(a)))
+    }
+
+    pub(crate) fn progress(&self, changed: bool) -> SearchProgress {
+        SearchProgress { done: self.done(), found: self.found.len(), missing: self.missing.len(), cut_short: self.cut_short.len(), changed }
+    }
+
+    /// A run done with: what it holds of each message (waiting to be shown or checked, waiting
+    /// for a reply, what its text said) moved to `summaries`, `keys` and `answers`, to be let go
+    /// of a slice at a time; the rest goes now (its sets of found, missing and the like hold no
+    /// strings: a buffer each).
+    pub(crate) fn let_go_into(self, summaries: &mut Vec<SharedSummary>, keys: &mut Vec<MessageKey>, answers: &mut Vec<Answers>) {
+        let SearchRun { fresh, verify, fallback, known, awaited, .. } = self;
+        summaries.extend(fresh.into_iter().map(|f| f.m));
+        summaries.extend(verify.into_iter().chain(fallback).map(|c| c.m));
+        keys.extend(awaited);
+        // What each of a common phrase's 16,667 candidates said (its words, each a string), let
+        // go of at once, held the frame that searched again for 10-20 ms.
+        answers.extend(known.into_values());
+    }
+
+    /// Scan folder `fi` again (its list changed): what it found before stays found until the
+    /// scan says otherwise.
+    pub(crate) fn rescan(&mut self, fi: usize) {
+        if fi >= self.folders.len() {
+            return;
+        }
+        self.recheck.extend(self.found.iter().filter(|k| k.folder() == fi).copied());
+        // What a message's text said stays known: a message (its key) never changes its text.
+        self.missing.retain(|k| k.folder() != fi);
+        self.cut_short.retain(|k| k.folder() != fi);
+        self.verify.retain(|c| c.fi != fi);
+        self.fallback.retain(|c| c.fi != fi);
+        if self.verifying.as_ref().is_some_and(|v| v.c.fi == fi) {
+            self.verifying = None;
+        }
+        if self.cur.as_ref().is_some_and(|c| c.fi == fi) {
+            self.cur = None;
+        }
+        if !self.pending.contains(&fi) {
+            self.pending.push_back(fi);
+        }
+        self.finish = Finish::Due;
+    }
+
+    /// An account's index changed: its words are looked up again and its folders scanned again.
+    pub(crate) fn rescan_account(&mut self, account: &str) {
+        self.terms.remove(account);
+        for fi in 0..self.folders.len() {
+            if self.folders.get(fi).is_some_and(|(a, _)| a == account) {
+                self.rescan(fi);
+            }
+        }
+    }
+
+    /// Where `m`, of the run's folder `fi`, stands now, as `v` says (`last`: nothing more can be
+    /// read for it). Its summary shared, not copied, and its key in the sets without its strings
+    /// ([`RunKey`]): a word found in thousands of messages copied each summary twice, and its
+    /// key's two strings into each set it went into.
+    pub(crate) fn record(&mut self, fi: usize, m: SharedSummary, v: Verdict, awaiting: bool, last: bool) {
+        self.record_at(fi, m, v, awaiting, last, None);
+    }
+
+    /// [`SearchRun::record`] of the message at `at` in its folder's list.
+    fn record_at(&mut self, fi: usize, m: SharedSummary, v: Verdict, awaiting: bool, last: bool, at: Option<usize>) {
+        let key = RunKey::of(fi, &m.key);
+        forget(&mut self.recheck, key);
+        if !matches!(v, Verdict::CutShort) {
+            forget(&mut self.cut_short, key);
+        }
+        match v {
+            Verdict::Yes => {
+                forget(&mut self.missing, key);
+                forget(&mut self.gone, key);
+                if self.found.insert(key) {
+                    let fresh = self.fresh(fi, m);
+                    self.fresh.push(fresh);
+                }
+            }
+            Verdict::Verify(doc) if !last => {
+                self.verify.push_back(Candidate { fi, m, doc: Some(doc), awaiting, at });
+                self.verify_sorted = false;
+                self.finish = Finish::Due;
+            }
+            Verdict::Missing if self.wait && !last => {
+                self.fallback.push_back(Candidate { fi, m, doc: None, awaiting, at });
+                self.finish = Finish::Due;
+            }
+            Verdict::No | Verdict::Verify(_) | Verdict::Missing | Verdict::CutShort => {
+                if matches!(v, Verdict::No | Verdict::CutShort) {
+                    forget(&mut self.missing, key);
+                } else {
+                    self.missing.insert(key);
+                }
+                if matches!(v, Verdict::CutShort) {
+                    self.cut_short.insert(key);
+                }
+                if !self.found.is_empty() && self.found.remove(&key) {
+                    self.gone.insert(key);
+                }
+            }
+        }
+    }
+}
+
+/// `key` no longer in `set`: an empty set (most are, most of the time) isn't asked, which would
+/// hash the key.
+fn forget(set: &mut HashSet<RunKey>, key: RunKey) {
+    if !set.is_empty() {
+        set.remove(&key);
+    }
+}
+
+impl Session {
+    /// Start a search of `q` over `scope` (replacing any): run by [`Session::search_step`].
+    /// `wait`: settled in full before it's shown, what isn't indexed read from its source.
+    pub fn start_search(&mut self, q: &str, scope: SearchScope, wait: bool) {
+        let query = self.query_of(q);
+        let mut folders = self.search_run_folders(scope);
+        // The folders on view first: what's on screen is found first.
+        let shown = self.view_folders();
+        folders.sort_by_key(|k| !shown.contains(k));
+        let on_view = folders.iter().filter(|k| shown.contains(k)).count();
+        let mut run = SearchRun::new(q, scope, query, folders, wait);
+        run.on_view = on_view;
+        if run.query.is_empty() {
+            run.pending.clear();
+        } else if run.query.clauses.iter().any(|c| asks_awaiting(&c.term)) {
+            run.awaiting = Some((AwaitingScan::new(self), None, 0));
+            run.asks_awaiting = true;
+        }
+        self.search_state.pinned = run.folders.iter().cloned().collect();
+        self.search_state.folded.begin();
+        // An account that had no index (or one that couldn't be read) is looked at again; one a
+        // search stopped on, once its writer writes it again.
+        self.search_state.readers.retain(|_, slot| slot.reader.is_some() || slot.damaged);
+        if let Some(old) = self.search_state.run.replace(run) {
+            let state = &mut self.search_state;
+            old.let_go_into(&mut state.letting_go, &mut state.letting_go_keys, &mut state.letting_go_answers);
+        }
+    }
+
+    /// How the search is going (`None`: no search).
+    pub fn search_progress(&self) -> Option<SearchProgress> {
+        self.search_state.run.as_ref().map(|r| r.progress(false))
+    }
+
+    /// What searches have read so far.
+    pub fn search_stats(&self) -> SearchStats {
+        let texts = &self.search_state.texts;
+        SearchStats { summary_texts: texts.made(), summary_texts_aside: texts.made_aside(), ..self.search_state.stats }
+    }
+
+    /// Settle a waiting search still running: `true` when it did (and showed what it found).
+    pub(crate) fn settle_search(&mut self) -> bool {
+        if !self.search_state.run.as_ref().is_some_and(|r| r.wait && !r.done()) {
+            return false;
+        }
+        while self.search_state.run.as_ref().is_some_and(|r| !r.done()) {
+            self.search_step(u32::MAX);
+        }
+        true
+    }
+
+    /// At most `units` units, asking `more` after each whether to go on, and telling `done`
+    /// what each was ([`SearchWork`]): whether `more` stopped them (the frame's time was spent).
+    pub(super) fn run_units(&mut self, run: &mut SearchRun, units: u32, more: &mut dyn FnMut() -> bool, done: &mut dyn FnMut(SearchWork)) -> bool {
+        #[cfg(test)]
+        self.search_test_fault();
+        let mut left = units.max(1);
+        let mut ran = false;
+        while left > 0 {
+            let spent = if run.awaiting.is_some() {
+                run.work = SearchWork::Awaiting;
+                self.awaiting_unit(run)
+            } else if run.cur.is_some() || !run.pending.is_empty() {
+                // Which of its parts: said by the unit.
+                run.work = SearchWork::Summaries;
+                self.folder_unit(run)
+            } else if run.verifying.is_some() || !run.verify.is_empty() {
+                run.work = SearchWork::Verify;
+                self.verify_unit(run)
+            } else if !run.fallback.is_empty() {
+                run.work = SearchWork::Source;
+                self.fallback_unit(run)
+            } else if !run.done() && !ran {
+                run.work = SearchWork::Finish;
+                self.finish_unit(run)
+            } else {
+                // The list put together is a step's first unit: started after others, a search
+                // finding tens of thousands showed them past the end of the window's frame.
+                break;
+            };
+            done(run.work);
+            ran = true;
+            self.search_state.stats.units = self.search_state.stats.units.saturating_add(u64::from(spent));
+            left = left.saturating_sub(spent);
+            if !more() {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// A test's: the next step of the search stops part-way, as a bug would.
+    #[cfg(test)]
+    pub(crate) fn fail_next_search_step(&mut self) {
+        self.search_state.fault = true;
+    }
+
+    /// A test's: phrases are checked against the texts the index keeps, as where its places can't
+    /// tell.
+    #[cfg(test)]
+    pub(crate) fn search_without_places(&mut self) {
+        self.search_state.places_off = true;
+    }
+
+    #[cfg(test)]
+    fn search_test_fault(&mut self) {
+        if std::mem::take(&mut self.search_state.fault) {
+            panic!("a test's search fault");
+        }
+    }
+
+    /// Have a folder's list in the cache, a page a call (`load` holds the reading between calls).
+    /// `wait`: the run waits (the CLI's), and waits for the folder's read marks as reading it
+    /// does; told they were waited for, it went round, a unit at a time, until they were written.
+    fn load_unit(&mut self, k: &(String, String), load: &mut Option<FolderLoad>, wait: bool) -> Loaded {
+        let Some(store) = self.store.clone() else {
+            return match self.load_cached(&k.0, &k.1) {
+                Ok(()) => Loaded::Ready,
+                Err(_) => Loaded::Failed,
+            };
+        };
+        let step = match load {
+            None if self.cache.contains_key(k) => return Loaded::Ready,
+            // Read marks still being written: read once they are, not waited for here (the window's
+            // thread).
+            None if !wait && store.marks_waiting_for(&k.0, Some(&k.1)) => return Loaded::Waits,
+            None => store.folder_load(&k.0, &k.1).map(|l| {
+                let done = l.done();
+                *load = Some(l);
+                done
+            }),
+            Some(l) => l.step(&store),
+        };
+        self.search_state.stats.folder_pages = self.search_state.stats.folder_pages.saturating_add(1);
+        match step {
+            Ok(true) => {
+                if let Some(l) = load.take()
+                    && !self.cache.contains_key(k)
+                {
+                    self.keep_cached(k.clone(), l.finish());
+                }
+                Loaded::Read
+            }
+            Ok(false) => Loaded::Read,
+            Err(e) => {
+                log::warn!("a folder's list couldn't be read for search: {e}");
+                *load = None;
+                Loaded::Failed
+            }
+        }
+    }
+
+    /// One unit of working out which of the user's mail waits for a reply (`is:awaiting`).
+    fn awaiting_unit(&mut self, run: &mut SearchRun) -> u32 {
+        let Some((mut scan, mut load, mut at)) = run.awaiting.take() else { return 0 };
+        let Some((a, f, sent)) = scan.folders.first().cloned() else {
+            run.awaited = scan.finish();
+            return 1;
+        };
+        let k = (a, f);
+        match self.load_unit(&k, &mut load, run.wait) {
+            Loaded::Read | Loaded::Waits => {
+                run.awaiting = Some((scan, load, at));
+                return 1;
+            }
+            Loaded::Failed => {
+                scan.folders.remove(0);
+                run.awaiting = Some((scan, None, 0));
+                return 1;
+            }
+            Loaded::Ready => {}
+        }
+        let messages = self.cache.get(&k).map(|st| st.messages.as_slice()).unwrap_or_default();
+        let end = at.saturating_add(UNIT_MESSAGES).min(messages.len());
+        for m in messages.get(at..end).unwrap_or_default() {
+            scan.take(m, sent);
+        }
+        at = end;
+        if at >= messages.len() {
+            scan.folders.remove(0);
+            at = 0;
+        }
+        run.awaiting = Some((scan, None, at));
+        1
+    }
+
+    /// One unit of scanning the folders: a page of one read, its index opened, its words
+    /// looked up, or a slice of its summaries checked.
+    fn folder_unit(&mut self, run: &mut SearchRun) -> u32 {
+        let mut cur = match run.cur.take() {
+            Some(c) => c,
+            None => match run.pending.pop_front() {
+                Some(fi) => {
+                    let first = run.begun.get(fi).is_some_and(|b| !b);
+                    if let Some(b) = run.begun.get_mut(fi) {
+                        *b = true;
+                    }
+                    Cursor { fi, first, ..Default::default() }
+                }
+                None => return 0,
+            },
+        };
+        let Some(k) = run.folders.get(cur.fi).cloned() else { return 0 };
+        match self.load_unit(&k, &mut cur.load, run.wait) {
+            Loaded::Read => {
+                run.work = SearchWork::ListPage;
+                run.cur = Some(cur);
+                return 1;
+            }
+            // The other folders meanwhile, this one after them.
+            Loaded::Waits if !run.pending.is_empty() => {
+                run.work = SearchWork::ListPage;
+                run.pending.push_back(cur.fi);
+                return 1;
+            }
+            Loaded::Waits => {
+                run.work = SearchWork::ListPage;
+                run.cur = Some(cur);
+                return 1;
+            }
+            Loaded::Failed => {
+                self.folder_scanned(run, cur.fi);
+                return 1;
+            }
+            Loaded::Ready => {}
+        }
+        let account = k.0.clone();
+        if run.uses_index() && !cur.indexed {
+            cur.indexed = true;
+            if self.open_reader(&account) {
+                run.work = SearchWork::OpenIndex;
+                run.cur = Some(cur);
+                return 1;
+            }
+        }
+        if run.needs_text
+            && !run.terms.get(&account).is_some_and(Terms::ready)
+            && self.search_state.readers.get(&account).is_some_and(|s| s.reader.is_some())
+        {
+            run.work = SearchWork::LookUp;
+            self.terms_unit(run, &account);
+            run.cur = Some(cur);
+            return 1;
+        }
+        if run.summary_words {
+            self.texts_for_unit(&k, cur.at);
+        }
+        // A slice of the summaries.
+        let Some(st) = self.cache.get(&k) else {
+            self.folder_scanned(run, cur.fi);
+            return 1;
+        };
+        let len = st.messages.len();
+        let mut end = cur.at.saturating_add(UNIT_MESSAGES).min(len);
+        let texts: &[SummaryText] = if run.summary_words {
+            let texts = self.search_state.texts.texts(&k.0, &k.1, &st.messages, cur.at..end, UNIT_FOLDS);
+            // (At least one a unit, whatever: a text missing is searched as an empty one.)
+            end = end.min(cur.at.saturating_add(texts.len()).max(cur.at.saturating_add(1)));
+            texts
+        } else {
+            &[]
+        };
+        let reader = self.search_state.readers.get(&account).and_then(|s| s.reader.as_ref());
+        let index = reader.filter(|_| run.uses_index()).map(|reader| Index::of(reader, run.terms.get(&account), &k.1));
+        let none = SummaryText::default();
+        let mut verdicts = Vec::new();
+        for (i, m) in st.messages.get(cur.at..end).unwrap_or_default().iter().enumerate() {
+            if m.flags.deleted {
+                continue;
+            }
+            let text = texts.get(i).unwrap_or(&none);
+            let awaiting = !run.awaited.is_empty() && run.awaited.contains(&m.key);
+            let rk = RunKey::of(cur.fi, &m.key);
+            let known = if run.known.is_empty() { None } else { run.known.get(&rk) };
+            let v = classify(&run.query, m, text, awaiting, index, known);
+            // Unchanged and nothing to do: not recorded.
+            let same = match v {
+                Verdict::No if cur.first => true,
+                _ if cur.first => false,
+                Verdict::Yes => run.found.contains(&rk) && !run.recheck.contains(&rk),
+                Verdict::No => !run.found.contains(&rk) && !run.missing.contains(&rk) && !run.cut_short.contains(&rk),
+                Verdict::CutShort => !run.found.contains(&rk) && run.cut_short.contains(&rk),
+                _ => false,
+            };
+            if !same {
+                verdicts.push((SharedSummary::clone(m), v, awaiting, cur.at.saturating_add(i)));
+            }
+        }
+        let checked = u64::try_from(end.saturating_sub(cur.at)).unwrap_or(u64::MAX);
+        self.search_state.stats.summaries = self.search_state.stats.summaries.saturating_add(checked);
+        for (m, v, awaiting, at) in verdicts {
+            run.record_at(cur.fi, m, v, awaiting, false, Some(at));
+        }
+        cur.at = end;
+        if end >= len {
+            self.folder_scanned(run, cur.fi);
+        } else {
+            run.cur = Some(cur);
+        }
+        1
+    }
+
+    /// A folder scanned in full (`fi`): what was found there before and wasn't found again goes.
+    fn folder_scanned(&mut self, run: &mut SearchRun, fi: usize) {
+        if run.recheck.is_empty() {
+            return;
+        }
+        let left: Vec<RunKey> = run.recheck.iter().filter(|k| k.folder() == fi).copied().collect();
+        for key in left {
+            run.recheck.remove(&key);
+            if run.found.remove(&key) {
+                run.gone.insert(key);
+            }
+        }
+    }
+}

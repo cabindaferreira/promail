@@ -1,0 +1,43 @@
+[package]
+name = "promail-mime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Promail MIME: parse messages for the list and reading pane, build outgoing mail, reply and forward drafts"
+
+[lints]
+workspace = true
+
+[dependencies]
+promail-model = { workspace = true }
+mail-parser = { workspace = true }
+# Base64 and quoted-printable outside a parsed message (mail-parser 1.0 decodes with it too).
+encodify = "1.0"
+mail-builder = { workspace = true }
+html2text = { workspace = true }
+# HTML layout (tables and columns): its tokenizer (html2text uses the same version).
+html5ever = "0.40"
+serde = { workspace = true }
+# Office attachments (zip archives) for the reading pane's preview: pure Rust, wasm too.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+# OpenDocument attachments' packages, the Craft apps' shared reader: wasm too.
+craft-odf = { workspace = true }
+# Excel attachments, the Craft apps' shared reader (a sheet read as a stream, stopped at what a
+# preview shows), within the preview's limits: wasm too.
+craft-xlsx = { workspace = true }
+craft-opc = { workspace = true }
+craft-xml = { workspace = true }
+# Finding MIME boundaries for search without parsing (and decoding) every part: wasm too.
+memchr = "2"
+
+[features]
+# Outlook's RTF bodies for other crates' tests (`tnef_fixtures`).
+test-support = []
+
+[dev-dependencies]
+# The work of the passes over hostile mail counted, held in proportion to it (`work::linear`).
+promail-model = { workspace = true, features = ["count-work"] }
+# Property tests: several attachments from one parse are each one's own (tests/one_parse.rs).
+proptest = "1"

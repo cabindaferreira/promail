@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Promail
+GenericName=Email
+Comment=Read, write and organise your email
+Exec=promail %U
+TryExec=promail
+Icon=io.github.cabindaferreira.Promail
+Terminal=false
+# winit doesn't finish the desktop's start-up notification, which left a busy cursor until it
+# timed out (as PhotoCraft's entry).
+StartupNotify=false
+StartupWMClass=io.github.cabindaferreira.Promail
+# Promail's desktop entry until 0.36: a dock's favourite of it moves to this one.
+X-Flatpak-RenamedFrom=ai.storyteller.promail.desktop;
+Categories=Network;Email;Office;
+Keywords=email;mail;e-mail;imap;smtp;inbox;outlook;
+# Offered as the mail app (mailto: links) and for mail, calendar and contact files; the desktop's
+# settings make it the default. %U hands them over as links (apps/promail/src/startup/args.rs).
+MimeType=x-scheme-handler/mailto;message/rfc822;application/vnd.ms-outlook;text/calendar;text/vcard;text/x-vcard;text/directory;

@@ -1,0 +1,30 @@
+# The FileManager-Actions menu for files (PCManFM-Qt and LXQt; Caja with caja-actions): Send with
+# Promail, a new message with them attached (issue #96, `--attach` in
+# apps/promail/src/startup/args.rs). Installed as
+# /usr/share/file-manager/actions/io.github.cabindaferreira.Promail.desktop (packaging/linux/package.sh).
+# Kept out of packaging/linux/*.desktop: it's an action, not an app's desktop entry.
+# all/allfiles is every file, and no folder.
+[Desktop Entry]
+Type=Action
+Name=Send with Promail
+Name[ar]=إرسال عبر Promail
+Name[de]=Mit Promail senden
+Name[es]=Enviar con Promail
+Name[fr]=Envoyer avec Promail
+Name[he]=שליחה באמצעות Promail
+Name[it]=Invia con Promail
+Name[ja]=Promail で送信
+Name[ko]=Promail로 보내기
+Name[nl]=Verzenden met Promail
+Name[pt_BR]=Enviar com o Promail
+Name[ru]=Отправить через Promail
+Name[tr]=Promail ile gönder
+Name[zh_CN]=使用 Promail 发送
+Name[zh_TW]=使用 Promail 傳送
+Icon=io.github.cabindaferreira.Promail
+Profiles=files;
+
+[X-Action-Profile files]
+MimeTypes=all/allfiles;
+SelectionCount=>0
+Exec=promail --attach %F

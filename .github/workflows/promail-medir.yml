@@ -1,0 +1,140 @@
+# Promail: what typing costs on a Windows PC with no graphics card (the runner has none), as
+# the slow office PCs: the processor time a typed character and a minute left alone take, the
+# frames, and the log's slow lines. Pushed to a branch medir-*, or run by hand.
+name: Promail medir
+
+on:
+  push:
+    branches: ['medir-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  medir:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Version
+        shell: bash
+        run: |
+          python promail/versao.py
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: promail-windows-x64
+          save-if: false
+      - name: Build
+        shell: pwsh
+        run: cargo build --release --locked -p promail --target x86_64-pc-windows-msvc
+      - name: Mesa's OpenGL on the processor (llvmpipe), for the OpenGL path without a graphics card
+        shell: pwsh
+        run: |
+          $u = 'https://github.com/pal1000/mesa-dist-win/releases/download/25.2.7/mesa3d-25.2.7-release-msvc.7z'
+          Invoke-WebRequest $u -OutFile mesa.7z
+          7z x mesa.7z -omesa -y | Out-Null
+          New-Item -ItemType Directory -Force mesa-gl | Out-Null
+          Copy-Item mesa/x64/opengl32.dll, mesa/x64/libgallium_wgl.dll mesa-gl/ -ErrorAction SilentlyContinue
+          Get-ChildItem mesa-gl
+      - name: Measure
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path target/x86_64-pc-windows-msvc/release/promail.exe).Path
+          $glDir = Join-Path $env:RUNNER_TEMP 'gl'
+          New-Item -ItemType Directory -Force $glDir | Out-Null
+          Copy-Item -Path (Join-Path (Split-Path $exe) "*.exe") -Destination $glDir
+          Copy-Item -Path "mesa-gl/*" -Destination $glDir -ErrorAction SilentlyContinue
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type @'
+          using System; using System.Runtime.InteropServices;
+          public static class W {
+            [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool p);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, int e);
+          }
+          '@
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          Write-Output "Screen: $($b.Width)x$($b.Height), $((Get-CimInstance Win32_Processor).Name), $([Environment]::ProcessorCount) logical CPUs"
+          $modes = [ordered]@{
+            'auto'      = @{ exe = $exe;  env = @{} }
+            'warp'      = @{ exe = $exe;  env = @{ PROMAIL_RENDERER = 'warp' } }
+            'gl-mesa'   = @{ exe = (Join-Path $glDir 'promail.exe'); env = @{ PROMAIL_RENDERER = 'gl' } }
+          }
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $text = 'Bom dia a todos, segue em anexo o relatorio mensal das vendas e das compras. Obrigado.'
+          foreach ($m in $modes.Keys) {
+            Get-ChildItem (Join-Path $env:APPDATA 'Promail') -Filter 'opengl-*' -ErrorAction SilentlyContinue | Remove-Item -Force
+            foreach ($k in @('WGPU_FORCE_FALLBACK_ADAPTER','PROMAIL_RENDERER','PROMAIL_TESTE_SEM_DITHER','PROMAIL_TESTE_SEM_AA')) { Remove-Item "env:$k" -ErrorAction SilentlyContinue }
+            foreach ($k in $modes[$m].env.Keys) { Set-Item "env:$k" $modes[$m].env[$k] }
+            $data = Join-Path $env:RUNNER_TEMP "promail-$m"
+            $first = Start-Process -FilePath $modes[$m].exe -ArgumentList @('--sample','--data',$data,'--light','--cmd','mail.new') -PassThru
+            # It may start itself again (another way of drawing): the one with a window.
+            $p = $null; $h = [IntPtr]::Zero
+            for ($i = 0; $i -lt 90 -and $h -eq [IntPtr]::Zero; $i++) {
+              Start-Sleep 1
+              $p = Get-Process promail -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Sort-Object StartTime -Descending | Select-Object -First 1
+              if ($p) { $h = $p.MainWindowHandle }
+            }
+            if ($h -eq [IntPtr]::Zero) {
+              Write-Output "::warning::$m no window"; Get-Process promail -ErrorAction SilentlyContinue | Stop-Process -Force
+              Get-ChildItem $data -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "--- $m log"; Get-Content $_.FullName -Tail 30 }
+              continue
+            }
+            Write-Output "${m}: window from process $($p.Id) (first started $($first.Id))"
+            Start-Sleep 3; $p.Refresh(); $h = $p.MainWindowHandle
+            [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
+            [W]::SetForegroundWindow($h) | Out-Null
+            Start-Sleep 12
+            # Into the body of the message: the lower middle of the window.
+            [W]::SetCursorPos([int]($b.Width * 0.6), [int]($b.Height * 0.6)) | Out-Null
+            [W]::mouse_event(2,0,0,0,0); [W]::mouse_event(4,0,0,0,0)
+            Start-Sleep 2
+            $p.Refresh(); $c0 = $p.TotalProcessorTime.TotalMilliseconds
+            Start-Sleep 20
+            $p.Refresh(); $c1 = $p.TotalProcessorTime.TotalMilliseconds
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            foreach ($ch in $text.ToCharArray()) { [System.Windows.Forms.SendKeys]::SendWait([string]$ch); Start-Sleep -Milliseconds 110 }
+            $typed = $sw.Elapsed.TotalSeconds
+            $p.Refresh(); $c2 = $p.TotalProcessorTime.TotalMilliseconds
+            # Until it settles: its processor time stops growing.
+            $settle = [Diagnostics.Stopwatch]::StartNew(); $last = $c2
+            do { Start-Sleep -Milliseconds 250; $p.Refresh(); $now = $p.TotalProcessorTime.TotalMilliseconds; $d = $now - $last; $last = $now } while ($d -gt 30 -and $settle.Elapsed.TotalSeconds -lt 60)
+            # A burst: 200 characters at once, and how long until it has drawn them.
+            $p.Refresh(); $c3 = $p.TotalProcessorTime.TotalMilliseconds
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            [System.Windows.Forms.SendKeys]::SendWait(('abcdefghij ' * 18))
+            $last = $c3
+            do { Start-Sleep -Milliseconds 100; $p.Refresh(); $now = $p.TotalProcessorTime.TotalMilliseconds; $d = $now - $last; $last = $now } while ($d -gt 15 -and $sw.Elapsed.TotalSeconds -lt 120)
+            $burst = $sw.Elapsed.TotalSeconds
+            $p.Refresh(); $c4 = $p.TotalProcessorTime.TotalMilliseconds
+            # The mouse moving over the window for 10 s, as a person reading does.
+            $p.Refresh(); $c5 = $p.TotalProcessorTime.TotalMilliseconds
+            $sw = [Diagnostics.Stopwatch]::StartNew(); $k = 0
+            while ($sw.Elapsed.TotalSeconds -lt 10) { $k++; [W]::SetCursorPos([int]($b.Width * (0.2 + 0.6 * (($k % 100) / 100.0))), [int]($b.Height * (0.3 + 0.4 * ((($k * 7) % 100) / 100.0)))) | Out-Null; Start-Sleep -Milliseconds 8 }
+            $p.Refresh(); $c6 = $p.TotalProcessorTime.TotalMilliseconds
+            Write-Output ("RESULT {0}: mouse moving 10 s: {1:N0} ms CPU ({2:N0}% of one core)" -f $m, ($c6-$c5), (($c6-$c5)/100))
+            $mem = [int]($p.PrivateMemorySize64 / 1MB); $ws = [int]($p.WorkingSet64 / 1MB)
+            $n = $text.Length
+            Write-Output ("RESULT {0}: idle {1:N0} ms CPU per 20 s; typing {2} chars in {3:N1} s: {4:N0} ms CPU ({5:N1} ms/char); burst of 198 settled in {6:N1} s, {7:N0} ms CPU; memory {8} MB private, {9} MB working set" -f $m, ($c1-$c0), $n, $typed, ($c2-$c1), (($c2-$c1)/$n), $burst, ($c4-$c3), $mem, $ws)
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+            $bmp.Save((Join-Path shots "$m.png"), [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose()
+            Get-Process promail -ErrorAction SilentlyContinue | Stop-Process -Force
+            Start-Sleep 2
+            Get-ChildItem $data -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "--- $m log"; Get-Content $_.FullName | Select-String -Pattern 'graphics|slow|performance|frame|render|error|warn|memory|OpenGL' | Select-Object -Last 40 }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: promail-medir
+          path: shots/*.png

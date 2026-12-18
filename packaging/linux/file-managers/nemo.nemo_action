@@ -1,0 +1,25 @@
+# Nemo's (Cinnamon's) menu for files: Send with Promail, a new message with them attached
+# (issue #96, `--attach` in apps/promail/src/startup/args.rs). Installed as
+# /usr/share/nemo/actions/io.github.cabindaferreira.Promail.nemo_action (packaging/linux/package.sh).
+# Files only, never a folder; shown while promail is installed.
+[Nemo Action]
+Name=Send with Promail
+Name[ar]=إرسال عبر Promail
+Name[de]=Mit Promail senden
+Name[es]=Enviar con Promail
+Name[fr]=Envoyer avec Promail
+Name[he]=שליחה באמצעות Promail
+Name[it]=Invia con Promail
+Name[ja]=Promail で送信
+Name[ko]=Promail로 보내기
+Name[nl]=Verzenden met Promail
+Name[pt_BR]=Enviar com o Promail
+Name[ru]=Отправить через Promail
+Name[tr]=Promail ile gönder
+Name[zh_CN]=使用 Promail 发送
+Name[zh_TW]=使用 Promail 傳送
+Icon-Name=io.github.cabindaferreira.Promail
+Exec=promail --attach %F
+Selection=notnone
+Extensions=nodirs;
+Dependencies=promail;

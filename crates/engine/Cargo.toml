@@ -1,0 +1,56 @@
+[package]
+name = "promail-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Promail engine: the session, its command registry and the sans-I/O job/event loop (no network, wasm-safe)"
+
+[lints]
+workspace = true
+
+[dependencies]
+promail-model = { workspace = true }
+promail-mime = { workspace = true }
+promail-smime = { workspace = true }
+promail-pgp = { workspace = true }
+promail-store = { workspace = true }
+promail-print = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+thiserror = { workspace = true }
+# A backup of what the browser keeps (issue #83), packed and, with a password, locked: pure
+# Rust, wasm too; the generation the S/MIME crate builds already.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "alloc"] }
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+sha2 = "0.11"
+
+# An organisation's profile (issue #245): Group Policy's registry key, and a macOS configuration
+# profile (a property list).
+[target.'cfg(windows)'.dependencies]
+windows-registry = "0.100"
+[target.'cfg(target_os = "macos")'.dependencies]
+craft-plist = { workspace = true }
+# The property list reading is tested on Linux and the BSDs too.
+[target.'cfg(unix)'.dev-dependencies]
+craft-plist = { workspace = true }
+
+[features]
+# The big made-up mailbox (`sample::big`), for the tests of the crates over the engine: the
+# interface's, which turn it on. Not in the app.
+test-fixtures = []
+
+[dev-dependencies]
+# S/MIME tests read PEM and play the network layer's decrypting.
+der = { version = "0.8", features = ["pem"] }
+rand_core = "0.10"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+# Property tests of the list's index and arrangement (tests/mail/nav.rs).
+proptest = "1"
+# The sample's pictures, drawn in code, decoded (the version the PDF export uses already).
+image = { version = "0.25", default-features = false, features = ["png"] }
+# The store's test hooks: its thread for read marks held up (tests/mail/marks.rs).
+promail-store = { workspace = true, features = ["test-drive"] }

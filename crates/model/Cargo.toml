@@ -1,0 +1,29 @@
+[package]
+name = "promail-model"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Promail data model: accounts, folders, messages, threading, search queries, dates (pure, wasm-safe)"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+unicode-segmentation = { workspace = true }
+chrono = { workspace = true }
+chrono-tz = { workspace = true }
+# Thunderbird-style keywords for long category names (messages/organize/keywords.rs).
+sha2 = { version = "0.11", default-features = false }
+
+[features]
+# The work passes over hostile text do, counted (`work`): for the tests of the crates that read
+# it, which turn it on.
+count-work = []
+
+[dev-dependencies]
+# Property tests of the round trips (tests/properties.rs).
+proptest = "1"

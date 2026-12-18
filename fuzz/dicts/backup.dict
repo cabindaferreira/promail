@@ -1,0 +1,10 @@
+# A backup file of what the browser keeps: its first line, version and flags, and paths in it.
+"PROMAIL-BACKUP\x0A"
+"\x01\x00"
+"\x01\x01"
+"accounts.json"
+"/folders.json"
+"/outbox/"
+".eml"
+"smime-keep.bin"
+"../"

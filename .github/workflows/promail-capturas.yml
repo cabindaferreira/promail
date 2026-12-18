@@ -1,0 +1,139 @@
+# Promail: screenshots for the README (docs/images/promail/), taken from the real program on a
+# Windows machine with the sample mailbox, in Portuguese. Run it by hand: Actions > "Promail capturas".
+name: Promail capturas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capturas:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Version
+        shell: bash
+        run: |
+          python promail/versao.py
+          python promail/capturas/exemplo.py
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: promail-windows-x64
+          save-if: false
+      - name: Build
+        shell: pwsh
+        run: cargo build --release --locked -p promail --target x86_64-pc-windows-msvc
+      - name: Portuguese, as a free install would be set to (nothing locked)
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:ProgramData 'Promail'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Set-Content -Path (Join-Path $dir 'policies.json') -Encoding UTF8 -Value '{"language": "pt-pt"}'
+          # As instalar-promail.ps1 does: owner Administrators, only Administrators/SYSTEM may change it.
+          $admins = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')
+          $system = New-Object Security.Principal.SecurityIdentifier('S-1-5-18')
+          $users  = New-Object Security.Principal.SecurityIdentifier('S-1-5-32-545')
+          foreach ($item in @($dir) + (Get-ChildItem $dir | ForEach-Object FullName)) {
+            $isDir = (Get-Item $item).PSIsContainer
+            $acl = if ($isDir) { New-Object Security.AccessControl.DirectorySecurity } else { New-Object Security.AccessControl.FileSecurity }
+            $acl.SetAccessRuleProtection($true, $false)
+            $acl.SetOwner($admins)
+            $inh = if ($isDir) { 'ContainerInherit,ObjectInherit' } else { 'None' }
+            $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($admins, 'FullControl', $inh, 'None', 'Allow')))
+            $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($system, 'FullControl', $inh, 'None', 'Allow')))
+            $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($users, 'ReadAndExecute', $inh, 'None', 'Allow')))
+            Set-Acl -Path $item -AclObject $acl
+          }
+      - name: Screenshots
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path target/x86_64-pc-windows-msvc/release/promail.exe).Path
+          # A full-size screen: the runner starts at 1024x768.
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop } catch { Write-Output "::warning::resolution: $_" }
+          Start-Sleep 3
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type @'
+          using System; using System.Runtime.InteropServices;
+          public static class W {
+            [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Rt, B; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+            [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool p);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+          }
+          '@
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          Write-Output "Screen: $($b.Width)x$($b.Height)"
+          $ww = [Math]::Min(1600, $b.Width); $wh = [Math]::Min(1000, $b.Height)
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $scenes = [ordered]@{
+            'leitura'       = @('--light', '--cmd', 'list.open={"key":"sample:1:1:INBOX"}')
+            'responder'     = @('--light', '--cmd', 'list.open={"key":"sample:1:1:INBOX"}', '--cmd', 'mail.reply')
+            'modo-escuro'   = @('--dark', '--cmd', 'list.open={"key":"sample:1:1:INBOX"}')
+            'adicionar-conta' = @('--light', '--cmd', 'ui.addAccount')
+            'ficheiro'      = @('--light', '--cmd', 'ui.file')
+            'acerca'        = @('--light', '--cmd', 'ui.about')
+            'boas-vindas'   = @('--light')
+            'chat-escolha'  = @('--light', '--cmd', 'view.chat')
+            'chat-whatsapp' = @('--light', '--cmd', 'chat.service={"service":"whatsapp"}', '--cmd', 'view.chat')
+            'chat-telegram' = @('--dark', '--cmd', 'chat.service={"service":"telegram"}', '--cmd', 'view.chat')
+            'calendario'    = @('--light', '--cmd', 'view.calendar')
+            'contactos'     = @('--light', '--cmd', 'view.people')
+            'tarefas'       = @('--dark', '--cmd', 'view.tasks')
+          }
+          foreach ($name in $scenes.Keys) {
+            $data = Join-Path $env:RUNNER_TEMP "promail-$name"
+            # The welcome screen: a new data folder with no account in it.
+            $sample = if ($name -eq 'boas-vindas') { @() } else { @('--sample') }
+            $args_ = @($sample) + @('--data', $data) + @($scenes[$name])
+            $p = Start-Process -FilePath $exe -ArgumentList ($args_ | ForEach-Object { if ($_ -match '[\s"{]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -PassThru
+            $h = [IntPtr]::Zero
+            for ($i = 0; $i -lt 60 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $p.Refresh(); $h = $p.MainWindowHandle }
+            if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::${name}: no window"; Stop-Process $p -Force -ErrorAction SilentlyContinue; continue }
+            [W]::MoveWindow($h, 0, 0, $ww, $wh, $true) | Out-Null
+            [W]::SetForegroundWindow($h) | Out-Null
+            [W]::SetCursorPos($b.Width - 5, $b.Height - 5) | Out-Null
+            # The first handle may be a window of the start, gone by now: the real one, again.
+            Start-Sleep 3; $p.Refresh(); $h = $p.MainWindowHandle
+            [W]::MoveWindow($h, 0, 0, $ww, $wh, $true) | Out-Null
+            [W]::SetForegroundWindow($h) | Out-Null
+            Start-Sleep $(if ($name -like 'chat-*') { 30 } else { 10 })
+            $r = New-Object W+R; [W]::GetWindowRect($h, [ref]$r) | Out-Null
+            $x = [Math]::Max(0, $r.L); $y = [Math]::Max(0, $r.T)
+            $w = [Math]::Min($b.Width, $r.Rt) - $x; $hh = [Math]::Min($b.Height, $r.B) - $y
+            $bmp = New-Object System.Drawing.Bitmap $w, $hh
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($x, $y, 0, 0, $bmp.Size)
+            $bmp.Save((Join-Path shots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            Write-Output "${name}: window '$((Get-Process -Id $p.Id -ErrorAction SilentlyContinue).MainWindowTitle)', processes: $((Get-Process | Where-Object { $_.ProcessName -match 'promail|promail' } | ForEach-Object { "$($_.Id):$($_.MainWindowTitle)" }) -join ', ')"
+            $mb = { param($n) [int]((Get-Process $n -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB) }
+            Write-Output "${name}: memory $(& $mb 'promail') MB, web view $(& $mb 'msedgewebview2') MB"
+            # Closed as a person does: it must go by itself, its web view with it.
+            if ($name -like 'chat-*') {
+              $p.Refresh(); $p.CloseMainWindow() | Out-Null
+              $gone = $p.WaitForExit(20000)
+              Start-Sleep 3
+              Write-Output "${name}: closed by itself: $gone, exit code $(if ($gone) { $p.ExitCode }), web views left: $(@(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count)"
+            }
+            Stop-Process $p -Force -ErrorAction SilentlyContinue
+            Start-Sleep 2
+            Write-Output "$name.png: ${w}x${hh}"
+            Get-ChildItem $data -Recurse -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "--- $($_.FullName)"; Get-Content $_.FullName -Tail 40 }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: promail-capturas
+          path: shots/*.png
+          if-no-files-found: error

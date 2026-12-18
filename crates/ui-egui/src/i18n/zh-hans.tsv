@@ -1,0 +1,2450 @@
+# Promail interface strings: Simplified Chinese (简体中文).
+# context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
+# Written for Promail (clean room): no wording is taken from other mail clients.
+
+	  Loading folders…	  正在加载文件夹…
+	(Top level)	(顶层)
+	(no subject)	(无主题)
+	1 attachment	1 个附件
+	1. List	1. 列表
+	</>	</>
+	Accounts	帐户
+	Accounts and settings	帐户和设置
+	Add a subject	添加主题
+	Add account…	添加帐户…
+	Add an account	添加帐户
+	Add an email account	添加电子邮件帐户
+	Added to new messages, replies and forwards.	添加到新邮件、回复和转发中。
+	All	全部
+	All Inboxes	所有收件箱
+	All Sent	所有已发送
+	All caught up: nothing in this folder.	全部处理完毕: 此文件夹中没有内容。
+	All folders	所有文件夹
+	Always show from {sender}	始终显示来自 {sender} 的图片
+	Apr	4月
+	Archive	存档
+	Archive (Backspace)	存档 (Backspace)
+	Ask before deleting for good	永久删除前询问
+	At the top of {account}	位于 {account} 的顶层
+	Attach file	附加文件
+	Audio	音频
+	Aug	8月
+	B	B
+	Bcc	密送
+	Bold (Ctrl+B)	加粗 (Ctrl+B)
+	Bottom	底部
+	Bulleted list	项目符号列表
+	Cancel	取消
+	Categorize	分类
+	Category	类别
+	Cc	抄送
+	Cc / Bcc	抄送 / 密送
+	Cc: {names}	抄送: {names}
+	Choose…	选择…
+	Clear search	清除搜索
+	Close	关闭
+	Code	代码
+	Compact	紧凑
+	Single line	单行
+	Connect	连接
+	Connecting…	正在连接…
+	Conversations	对话
+	Create	创建
+	Create rule…	创建规则…
+	Dark	深色
+	Date	日期
+	Dec	12月
+	Delete	删除
+	Delete (Del)	删除 (Del)
+	Delete folder…	删除文件夹…
+	Delete permanently?	永久删除?
+	Delete “{folder}”?	删除“{folder}”?
+	Deleted Items	已删除邮件
+	Discard	放弃
+	Disconnected: {error}	已断开连接: {error}
+	Document	文档
+	Don't run later rules on mail this one matches	此规则匹配的邮件不再运行后续规则
+	Downloading the message…	正在下载邮件…
+	Downloading the attachments…	正在下载附件…
+	Draft saved	草稿已保存
+	[Draft]	[草稿]
+	Drafts	草稿
+	Edit	编辑
+	Edit rule	编辑规则
+	Email address	电子邮件地址
+	Enter the password for {email}.	请输入 {email} 的密码。
+	Enter the password for {email}, which signs in as {user}.	请输入 {email} 的密码，它以 {user} 登录。
+	Favorites	收藏夹
+	Feb	2月
+	File	文件
+	Flag	标记
+	Flag / Unflag (Insert)	标记 / 取消标记 (Insert)
+	Flagged	已标记
+	Focused	重点
+	Focused Inbox	重点收件箱
+	Focused Inbox: put newsletters and automatic mail in Other	重点收件箱: 将新闻通讯和自动邮件放入“其他”
+	Folder	文件夹
+	Folder name	文件夹名称
+	Forward	转发
+	Forward (Ctrl+F)	转发 (Ctrl+F)
+	Fri	周五
+	Friday	星期五
+	From	发件人
+	From contains	发件人包含
+	From {names}	来自 {names}
+	Group messages by conversation	按对话分组邮件
+	Has attachments	有附件
+	Has files	有文件
+	Heading	标题
+	Hidden from the other recipients	其他收件人看不到
+	Home	开始
+	I	I
+	If it {condition}: {action}	如果{condition}: {action}
+	Important	重要
+	Inbox	收件箱
+	Incoming mail (IMAP)	接收邮件 (IMAP)
+	Insert a picture (or paste one)	插入图片 (或粘贴)
+	Inside {folder} ({account})	在 {folder} 内 ({account})
+	Is a newsletter or list mail	是新闻通讯或邮件列表邮件
+	Italic (Ctrl+I)	倾斜 (Ctrl+I)
+	Items: {n}	项目: {n}
+	Jan	1月
+	Jul	7月
+	Jun	6月
+	Junk Email	垃圾邮件
+	Language	语言
+	Dates	日期
+	In the message list, the reading pane, the header of a reply, and the event and task forms	在邮件列表、阅读窗格、回复的标头以及事件和任务表单中
+	Time	时间
+	24-hour	24 小时制
+	12-hour	12 小时制
+	Whole date and time in the list	在列表中显示完整日期和时间
+	Earlier this month	本月早些时候
+	Last month	上个月
+	Last week	上周
+	Later	稍后
+	Later today	今天晚些时候
+	Light	浅色
+	Link	链接
+	Link (Ctrl+K)	链接 (Ctrl+K)
+	Links like {link} aren't opened	不会打开 {link} 这样的链接
+	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	本地优先: 邮件缓存在这台电脑上，可快速离线搜索。密码保存在系统钥匙串中。
+	Looking up the server settings…	正在查找服务器设置…
+	Mail from {sender}	来自 {sender} 的邮件
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · ArtCraft 应用 · MIT OR Apache-2.0
+	Mar	3月
+	Mark all as read	全部标记为已读
+	Mark as read	标记为已读
+	Mark as unread	标记为未读
+	Mark read	已读
+	Mark unread	未读
+	May	5月
+	Message preview	邮件预览
+	Message sent	邮件已发送
+	Messages waiting to be sent	等待发送的邮件
+	Messages without a subject are easy to overlook.	没有主题的邮件很容易被忽略。
+	Mon	周一
+	Monday	星期一
+	{time} AM	上午{time}
+	{time} PM	下午{time}
+	{hour} AM	上午{hour}点
+	{hour} PM	下午{hour}点
+	Move	移动
+	Move 1 message	移动 1 封邮件
+	Move folder…	移动文件夹…
+	Move to	移动到
+	Move to a folder (Ctrl+Shift+V)	移动到文件夹 (Ctrl+Shift+V)
+	Move to folder	移动到文件夹
+	Move to…	移动到…
+	Move {n} messages	移动 {n} 封邮件
+	Copy to folder	复制到文件夹
+	Copy to…	复制到…
+	Copy 1 message	复制 1 封邮件
+	Copy {n} messages	复制 {n} 封邮件
+	Move “{folder}” to	将“{folder}”移动到
+	Name	名称
+	New category	新建类别
+	New category…	新建类别…
+	New folder	新建文件夹
+	New folder…	新建文件夹…
+	New mail	新邮件
+	New mail (Ctrl+N)	新邮件 (Ctrl+N)
+	New rule	新建规则
+	New rule…	新建规则…
+	Next week	下周
+	No published settings: the usual server names are filled in. Check them under Server settings.	没有公开的设置: 已填入常用的服务器名称。请在“服务器设置”中检查。
+	No results. Try fewer words, or search all folders.	没有结果。请减少关键词，或搜索所有文件夹。
+	No rules yet.	还没有规则。
+	None (unsafe)	无 (不安全)
+	Not an email address: {address}	不是电子邮件地址: {address}
+	Not junk	非垃圾邮件
+	Not sent: {error}	未发送: {error}
+	Nothing matches this filter.	没有符合此筛选条件的内容。
+	Nov	11月
+	Numbered list	编号列表
+	Oct	10月
+	Off	关
+	Offline	脱机
+	Older	更早
+	On / off	开 / 关
+	Open	打开
+	Print, or open as a PDF to print from the viewer	打印，或以 PDF 打开以便从查看器打印
+	Open in {app}	在 {app} 中打开
+	Open it in the Craft app for this kind of file	在适用于此类文件的 Craft 应用中打开
+	Open with the system's app	用系统应用打开
+	Opened as a PDF: print it from the viewer	已以 PDF 打开: 请从查看器打印
+	Options	选项
+	Other	其他
+	Outbox	发件箱
+	Outbox: {n}	发件箱: {n}
+	Outgoing mail (SMTP)	发送邮件 (SMTP)
+	Password	密码
+	Password needed	需要密码
+	Password…	密码…
+	Personal	个人
+	Picture	图片
+	Pictures from the web are hidden to protect your privacy.	为保护你的隐私，已隐藏来自网络的图片。
+	Picture…	图片…
+	Pin	置顶
+	Pinned	已置顶
+	Plain text	纯文本
+	Preview	预览
+	Print	打印
+	Put newsletters and automatic mail in Other	将新闻通讯和自动邮件放入“其他”
+	Quote	引用
+	Reading pane	阅读窗格
+	Remove	移除
+	Remove account?	移除帐户?
+	Remove account…	移除帐户…
+	Remove from Favorites	从收藏夹中移除
+	Remove…	移除…
+	Rename	重命名
+	Rename folder	重命名文件夹
+	Rename folder…	重命名文件夹…
+	Reply	回复
+	Reply (Ctrl+R)	回复 (Ctrl+R)
+	Reply all	全部回复
+	Reply all (Ctrl+Shift+R)	全部回复 (Ctrl+Shift+R)
+	Report junk	报告垃圾邮件
+	Results for “{query}”	“{query}”的结果
+	Right	右侧
+	Rules	规则
+	Rules run in this order, on new mail as it arrives in an Inbox, and on mail you send as its copy reaches Sent.	规则按此顺序运行：新邮件到达收件箱时，以及你发送的邮件副本到达“已发送邮件”时。
+	Rules…	规则…
+	Run now	立即运行
+	Run on the folder on screen	在当前显示的文件夹上运行
+	S	S
+	Same as the system	与系统相同
+	Sample mailbox (offline)	示例邮箱 (脱机)
+	Sample mailbox, kept on this computer only	示例邮箱，仅保存在这台电脑上
+	Sat	周六
+	Saturday	星期六
+	Save	保存
+	Save all…	全部保存…
+	Save as PDF…	另存为 PDF…
+	Save as email (.eml)…	另存为邮件 (.eml)…
+	Save as…	另存为…
+	Save draft	保存草稿
+	Save draft (Ctrl+S)	保存草稿 (Ctrl+S)
+	Saved in the Outbox: it will be sent when you're back online	已保存到发件箱: 恢复联网后会发送
+	Saved {n} attachments in {folder}	已将 {n} 个附件保存到 {folder}
+	Saved {path}	已保存 {path}
+	Search folders	搜索文件夹
+	(the rest isn't shown: open the file to see it all)	（其余部分未显示：打开文件可查看全部）
+	Pick a category	请选择类别
+	Pick a folder	请选择文件夹
+	Say what to look for	请填写要查找的内容
+	Give the rule a name	请为规则命名
+	Search mail (from:, subject:, has:attachment…)	搜索邮件 (from:, subject:, has:attachment…)
+	Select a message first.	请先选择一封邮件。
+	Send	发送
+	Send (Ctrl+Enter)	发送 (Ctrl+Enter)
+	Send this message?	发送这封邮件吗?
+	Ctrl+Enter sends the message you're writing.	Ctrl+Enter 会发送你正在写的邮件。
+	Don't ask again	不再询问
+	Don't send	不发送
+	Ctrl+Enter in a message	邮件中的 Ctrl+Enter
+	Ask first	先询问
+	Do nothing	不执行任何操作
+	Send / Receive	发送/接收
+	Send / Receive all folders (F9)	发送/接收所有文件夹 (F9)
+	Send anyway	仍然发送
+	Send now	立即发送
+	Send without a subject?	不带主题发送?
+	Send without formatting	不带格式发送
+	Sender, recipients or subject contain	发件人、收件人或主题包含
+	Sending…	正在发送…
+	Sent Items	已发送邮件
+	Sep	9月
+	Server settings	服务器设置
+	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	服务器: {imap} (IMAP {imap_port})，{smtp} (SMTP {smtp_port})
+	Show a desktop notification when new mail arrives	收到新邮件时显示桌面通知
+	Keep Promail running when its window is closed	关闭窗口后让 Promail 继续运行
+	Start Promail in the notification area	在通知区域启动 Promail
+	Start Promail minimized	以最小化方式启动 Promail
+	Start Promail when you sign in	登录时启动 Promail
+	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	登录这台电脑时启动并检查邮件。除非设为关闭后继续运行并以收起方式启动（见下方），否则窗口也会打开。
+	Starting Promail at sign-in couldn't be changed: {error}	无法更改登录时启动 Promail：{error}
+	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	它会像关闭窗口时一样，在窗口收起的情况下检查并提示新邮件。为打开链接或文件而启动时，它会打开窗口。
+	Show the unread mail on its icon	在图标上显示未读邮件
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	收件箱中未读邮件的数量，显示在通知区域中 Promail 图标的角上
+	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	它会留在通知区域，检查邮件并在有新邮件时通知。在“文件”页或其图标菜单中选择“退出”可将其关闭。
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	窗口会最小化，Promail 会继续检查邮件并在有新邮件时通知。在“文件”页选择“退出”可将其关闭。
+	Open Promail	打开 Promail
+	Show as plain text	以纯文本显示
+	Show formatted	显示格式
+	Show in Favorites	在收藏夹中显示
+	Show pictures	显示图片
+	Shown as text.	以文本显示。
+	Shown on mail you send	显示在你发送的邮件中
+	Sign in	登录
+	Sign in again	重新登录
+	Sign in again…	重新登录…
+	Sign in with {provider}	使用 {provider} 登录
+	Signature	签名
+	Signature…	签名…
+	Snooze	暂停提醒
+	Stop showing pictures from this sender	不再显示此发件人的图片
+	Strikethrough	删除线
+	Subject	主题
+	Subject contains	主题包含
+	Sun	周日
+	Sunday	星期日
+
+# A weekday's letter over a small month's days, where it isn't the first of its short name.
+letter	Mon	一
+letter	Tue	二
+letter	Wed	三
+letter	Thu	四
+letter	Fri	五
+letter	Sat	六
+letter	Sun	日
+	System	系统
+	Text	文本
+	Text or address	文本或地址
+	The PDF couldn't be opened: {error}	无法打开 PDF: {error}
+	The folder, its subfolders and all the mail in them will be deleted for good. This can't be undone.	文件夹、其子文件夹及其中的所有邮件将被永久删除。此操作无法撤消。
+	The link couldn't be opened: {error}	无法打开链接: {error}
+	The sign-in page couldn't be opened: {error}	无法打开登录页面: {error}
+	Theme	主题
+	These {n} messages will be deleted for good. This can't be undone.	这 {n} 封邮件将被永久删除。此操作无法撤消。
+	This folder	此文件夹
+	This message couldn't be downloaded: {error}	无法下载此邮件: {error}
+	This message will be deleted for good. This can't be undone.	此邮件将被永久删除。此操作无法撤消。
+	This weekend	本周末
+	Three weeks ago	三周前
+	Thu	周四
+	Thursday	星期四
+	To	收件人
+	To do	待办
+	To or Cc contains	收件人或抄送包含
+	To: {names}	收件人: {names}
+	Today	今天
+	Tomorrow	明天
+	Try again	重试
+	Tue	周二
+	Tuesday	星期二
+	Two weeks ago	两周前
+	Unflag	取消标记
+	Unpin	取消置顶
+	Unread	未读
+	Unread: {n}	未读: {n}
+	Upcoming	即将到来
+	Update folder	更新文件夹
+	Updated {time}	已更新 {time}
+	Updating {folder}…	正在更新 {folder}…
+	User name	用户名
+	Usually the email address	通常是电子邮件地址
+	Video	视频
+	View	视图
+	Waiting in the Outbox. Last try: {error}	在发件箱中等待。上次尝试: {error}
+	Waiting in the Outbox: it will be sent when you're back online.	在发件箱中等待: 恢复联网后会发送。
+	Wed	周三
+	Wednesday	星期三
+	Welcome to Promail	欢迎使用 Promail
+	Without encryption your password travels in the clear. Use only for local test servers.	不加密时，你的密码会以明文传输。仅用于本地测试服务器。
+	Work	工作
+	Write your message…	撰写邮件…
+	Yesterday	昨天
+	Your mail, on your computer. Add any IMAP account: messages are kept on this device so they're fast to search and readable offline. Your password stays in the system keychain.	你的邮件，就在你的电脑上。添加任意 IMAP 帐户: 邮件保存在此设备上，搜索快速，离线也能阅读。你的密码保存在系统钥匙串中。
+	Your name	你的姓名
+	categorize {category}	归类为 {category}
+	folder	文件夹
+	from “{text}”	来自“{text}”
+	in your browser: no password stored	在浏览器中: 不存储密码
+	mentions “{text}”	提到“{text}”
+	move to {folder}	移动到 {folder}
+	subject has “{text}”	主题含有“{text}”
+	you@example.com	you@example.com
+	{app} couldn't open it: {error}	{app} 无法打开它: {error}
+	{a} and {b}	{a} 和 {b}
+	{a}, {b} and others	{a}、{b} 等人
+	{email} (sample)	{email} (示例)
+	{name} could not be opened: {error}	无法打开 {name}: {error}
+	{n} attachments	{n} 个附件
+	{n} messages in this conversation	此对话中有 {n} 封邮件
+	{n} new messages	{n} 封新邮件
+	• List	• 列表
+	Select a message to read it	选择一封邮件进行阅读
+	Promail – Sample mailbox	Promail – 示例邮箱
+	Mail server	邮件服务器
+	IMAP and SMTP	IMAP 和 SMTP
+	JMAP	JMAP
+	JMAP session address	JMAP 会话地址
+	Server: {url} (JMAP)	服务器: {url} (JMAP)
+	Open in new window	在新窗口中打开
+	{subject} – Message	{subject} – 邮件
+	About	关于
+	About Promail	关于 Promail
+	Account information	帐户信息
+	Account settings	帐户设置
+	Free and open source · MIT OR Apache-2.0	免费开源 · MIT OR Apache-2.0
+	Automatic replies	自动答复
+	Back	返回
+	Built in the open from the email standards: no code, icons or assets from other mail apps.	依据电子邮件标准公开构建: 不含其他邮件应用的代码、图标或素材。
+	Change this account's name, servers and sign-in, or its signature.	更改此帐户的名称、服务器和登录方式，或签名。
+	Checking with the server…	正在向服务器查询…
+	Compact list	紧凑列表
+	Single-line list	单行列表
+	Show category names in the list	在列表中显示类别名称
+	Tint messages in their category's colour	用类别颜色为邮件着色
+	The first category's, when a message has several	邮件有多个类别时，使用第一个类别的颜色
+	Shade every other message	隔行为邮件添加底色
+	One line a message: the sender, the subject and the time	每封邮件一行：发件人、主题和时间
+	Don't send automatic replies	不发送自动答复
+	Empty	清空
+	Empty Deleted Items…	清空已删除邮件…
+	Empty Junk Email…	清空垃圾邮件…
+	Empty “{folder}”?	清空“{folder}”?
+	Everything in it will be deleted for good, including mail not downloaded to this computer. This can't be undone.	其中所有内容将被永久删除，包括未下载到这台电脑的邮件。此操作无法撤消。
+	General	常规
+	Google (IMAP)	Google (IMAP)
+	I'm away until…	我将离开至…
+	Inbox and notifications	收件箱和通知
+	Info	信息
+	Kept on this computer: {size}	保存在这台电脑上: {size}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail 只通过加密连接与你自己的邮件服务器通信。来自网络的图片只在你要求时加载。
+	Promail {version}	Promail {version}
+	Mailbox	邮箱
+	Mailbox settings	邮箱设置
+	Manage rules	管理规则
+	Mark messages as read when opened	打开邮件时标记为已读
+	Microsoft 365 (IMAP)	Microsoft 365 (IMAP)
+	No senders yet.	还没有发件人。
+	Not available: this mailbox has no server.	不可用: 此邮箱没有服务器。
+	Not available: {error}	不可用: {error}
+	On	已开启
+	On from {from}	从 {from} 起开启
+	On from {from} until {until}	从 {from} 到 {until} 开启
+	On until {until}	开启至 {until}
+	Pictures from the web load only when you ask. These senders' pictures always load:	来自网络的图片只在你要求时加载。这些发件人的图片始终加载:
+	Privacy	隐私
+	Reading	阅读
+	Rules: {n}	规则: {n}
+	Sample mailbox	示例邮箱
+	See how much space your mail takes, and empty Deleted Items and Junk Email.	查看邮件占用的空间，并清空已删除邮件和垃圾邮件。
+	Send automatic replies	发送自动答复
+	Server settings…	服务器设置…
+	Read all mail as plain text	以纯文本阅读所有邮件
+	Formatting, colours and pictures are left out. Show formatted, above a message, shows that one as it was sent.	将省略格式、颜色和图片。邮件上方的“显示格式”可按原样显示该邮件。
+	Show mail without its formatting	显示邮件但不带格式
+	Show a line of each message in the list	在列表中显示每封邮件的一行内容
+	Sort mail as it arrives, or as you send it: move it, flag it, categorize it.	在邮件到达或发送时整理：移动、标记、分类。
+	Source code and issues	源代码和问题反馈
+	Subject (optional)	主题 (可选)
+	Tell people you're away: each sender gets one reply while they're on, even when this computer is off.	告知他人你不在: 开启期间每位发件人收到一次答复，即使这台电脑关机也有效。
+	The server doesn't say how much space is used.	服务器未提供已用空间信息。
+	Until	至
+	{free} free of {total}	共 {total}，可用 {free}
+	{used} used on the server	服务器上已用 {used}
+	this server doesn't offer automatic replies	此服务器不提供自动答复
+	this server doesn't offer automatic replies (no ManageSieve)	此服务器不提供自动答复 (没有 ManageSieve)
+	the account is offline	帐户处于脱机状态
+	Drag it to a folder or another app to copy it	拖到文件夹或其他应用中即可复制
+	Accept	接受
+	Accepted	已接受
+	Add a title	添加标题
+	All day	全天
+	April	4月
+	Attendees: {names}	与会者: {names}
+	August	8月
+	Calendar	日历
+	Calendars	日历
+	Changes apply to every occurrence.	更改将应用于每次重复。
+	Company	公司
+	Custom	自定义
+	Day	日
+	December	12月
+	Decline	拒绝
+	Declined	已拒绝
+	Delete the series	删除整个系列
+	Delete this occurrence	删除这一次
+	Edit contact	编辑联系人
+	Email	邮件
+	Ends	结束
+	Event	事件
+	Every day	每天
+	Every month	每月
+	Every week	每周
+	Every year	每年
+	February	2月
+	In the address book of {account}	在 {account} 的通讯录中
+	January	1月
+	Job title	职务
+	July	7月
+	June	6月
+	Location	地点
+	Mail	邮件
+	March	3月
+	Month	月
+	Never	从不
+	New contact	新建联系人
+	New event	新建事件
+	Next	下一个
+	Next month	下个月
+	No answer yet	尚未答复
+	No contacts yet.	还没有联系人。
+	No one matches.	没有匹配的人。
+	Notes	备注
+	November	11月
+	October	10月
+	One address per line	每行一个地址
+	Organizer: {name}	组织者: {name}
+	People	联系人
+	Phone	电话
+	Pick someone to see their details	选择一个人查看详细信息
+	Previous	上一个
+	Previous month	上个月
+	Repeat	重复
+	Search people	搜索联系人
+	September	9月
+	Starts	开始
+	Tentative	暂定
+	Week	周
+	Your answer:	你的答复:
+	{from} {month_from} – {to} {month} {year}	{year}年{month_from}{from}日 – {month}{to}日
+	{from} – {to} {month} {year}	{year}年{month}{from}日 – {to}日
+	{month} {year}	{year}年{month}
+	{n} more	另外 {n} 个
+	{weekday}, {day} {month} {year}	{year}年{month}{day}日 {weekday}
+
+# A month's full name, where it differs from its short form.
+month	May	5月
+	Add to contacts	添加到联系人
+	Invite	邀请
+	Record the answer	记录答复
+	Remove from calendar	从日历中移除
+	Show in calendar	在日历中显示
+	This event was cancelled.	此事件已取消。
+	{name} accepted.	{name} 已接受。
+	{name} answered.	{name} 已答复。
+	{name} declined.	{name} 已拒绝。
+	{name} said maybe.	{name} 暂定。
+	You accepted.	你已接受。
+	You said maybe.	你已暂定。
+	You declined.	你已拒绝。
+	Open & Export	打开和导出
+	Open data file	打开数据文件
+	Open Outlook data file	打开 Outlook 数据文件
+	Bring in the mail of an Outlook data file (.pst). It opens as a mailbox of its own, with its folders, kept on this computer.	导入 Outlook 数据文件 (.pst) 中的邮件。它会连同文件夹作为独立的邮箱打开，保存在这台电脑上。
+	Open now: {files}	已打开：{files}
+	Outlook data file	Outlook 数据文件
+	Opened from an Outlook data file, kept on this computer only	从 Outlook 数据文件打开，仅保存在这台电脑上
+	Not available: a data file has no server.	不可用：数据文件没有服务器。
+	Exchange (Microsoft 365)	Exchange (Microsoft 365)
+	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
+	Server: {url} (Microsoft Graph)	服务器：{url} (Microsoft Graph)
+	Signing in with Microsoft isn't set up in this copy of Promail.	此 Promail 副本未设置 Microsoft 登录。
+	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	通过 Microsoft Graph 同步，适用于关闭了 IMAP 的工作或学校帐户。在浏览器中使用 Microsoft 登录：不会保存密码。
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	在浏览器中，Promail 支持 JMAP 提供商。你的密码只保存在此标签页中，并且只会发送到你的邮件服务器。
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	在浏览器中收发邮件。添加一个 JMAP 帐户（例如 Fastmail）：Promail 直接与你的邮件服务器通信，你的密码只保存在此标签页中。
+	Pop out	弹出
+	Pop in	放回阅读窗格
+	Back to the reading pane	放回阅读窗格
+	Write it in a window of its own	在单独的窗口中撰写
+	Hide Bcc	隐藏密件抄送
+	Untitled	无标题
+	Write new messages in a window of their own	在单独的窗口中撰写新邮件
+	Saved in Drafts	已保存到草稿
+	Underline (Ctrl+U)	下划线 (Ctrl+U)
+	Text highlight color	以不同颜色突出显示文本
+	Font color	字体颜色
+	No color	无颜色
+	Automatic	自动
+	Bullets (Ctrl+Shift+L)	项目符号 (Ctrl+Shift+L)
+	Numbering	编号
+	Decrease indent (Ctrl+Shift+T)	减少缩进量 (Ctrl+Shift+T)
+	Increase indent (Ctrl+T)	增加缩进量 (Ctrl+T)
+	Align left (Ctrl+L)	左对齐 (Ctrl+L)
+	Center (Ctrl+E)	居中 (Ctrl+E)
+	Align right (Ctrl+R)	右对齐 (Ctrl+R)
+	Clear all formatting (Ctrl+Space)	清除所有格式 (Ctrl+空格)
+	Ctrl+Shift+B	Ctrl+Shift+B
+	Ctrl+K	Ctrl+K
+	Pictures	图片
+	Address	地址
+	Insert	插入
+	Remove link	删除链接
+	Select names	选择姓名
+	Search	搜索
+	Name or address	姓名或地址
+	All addresses	所有地址
+	Contacts	联系人
+	No one found.	未找到任何人。
+	To ->	收件人 ->
+	Cc ->	抄送 ->
+	Bcc ->	密件抄送 ->
+	OK	确定
+	Want to save your changes?	是否保存更改?
+	The message is kept in Drafts if you save it.	如果保存，邮件会留在草稿中。
+	Yes	是
+	No	否
+	Exporting to {file}…	正在导出到 {file}…
+	Export	导出
+	Export to Outlook data file	导出到 Outlook 数据文件
+	Write an account's mail, with its folders, to an Outlook data file (.pst) that Outlook and other mail apps can open.	将帐户的邮件连同文件夹写入 Outlook 和其他邮件应用可以打开的 Outlook 数据文件 (.pst)。
+	Exchange server (EWS)	Exchange 服务器 (EWS)
+	Exchange server	Exchange 服务器
+	Server: {url} (EWS)	服务器：{url} (EWS)
+	DOMAIN\\user, or the email address	域\\用户，或电子邮件地址
+	For Exchange servers run by your organisation, through Exchange Web Services. Signs in with your network user name and password.	用于你所在组织运行的 Exchange 服务器，通过 Exchange Web Services。使用你的网络用户名和密码登录。
+	Found automatically when left empty	留空时自动查找
+	Its contacts, calendar, notes and tasks go inside it too.	联系人、日历、备注和任务也保存在其中。
+	You can close this window.	可以关闭此窗口了。
+	Browse…	浏览…
+	Existing Outlook data file (optional)	现有的 Outlook 数据文件（可选）
+	Incoming mail (POP)	接收邮件 (POP)
+	Mail from an old .pst comes in first	先导入旧 .pst 中的邮件
+	POP and SMTP	POP 和 SMTP
+	Servers: {pop} (POP {pop_port}), {smtp} (SMTP {smtp_port})	服务器：{pop} (POP {pop_port})，{smtp} (SMTP {smtp_port})
+	Fonts	字体
+	Spelling dictionaries	拼写词典
+	Data files	数据文件
+	Open folder	打开文件夹
+	Move…	移动…
+	Save as an Outlook data file…	另存为 Outlook 数据文件…
+	Moves to {folder} the next time Promail starts.	下次启动 Promail 时移动到 {folder}。
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	这是启动 Promail 时指定的（--data 或 PROMAIL_DATA），因此不能在此移动。
+	Your mail couldn't be moved, so it stays where it was: {error}	无法移动邮件，邮件仍在原处：{error}
+	Your mail is now kept in {folder}	你的邮件现在保存在 {folder}
+	Your mail moves there the next time Promail starts.	下次启动 Promail 时邮件将移到那里。
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	每个帐户的邮件、联系人和日历都保存在此文件夹中的 Promail 数据文件 (.promail) 里，就像 Outlook 把每个帐户保存在 Outlook 文件中的 .pst 里一样。你打开的 Outlook 数据文件会在这里获得自己的 .promail 文件；Outlook 的文件保持原样。如需 .pst 副本，请在“信息”中使用“另存为 Outlook 数据文件”。
+	Keep a copy of downloaded mail on the server	在服务器上保留已下载邮件的副本
+	Remove it from the server after	在以下天数后从服务器删除：
+	days	天
+	Remove it from the server once it's deleted from Deleted Items	从“已删除邮件”中删除后，也从服务器删除
+	A copy on the server	服务器上的副本
+	None: mail is removed from the server once downloaded	无：邮件下载后即从服务器删除
+	Kept for {n} days	保留 {n} 天
+	Kept for {n} days, or until deleted from Deleted Items	保留 {n} 天，或直到从“已删除邮件”中删除
+	Kept until deleted from Deleted Items	保留到从“已删除邮件”中删除为止
+	Kept for good	一直保留
+	Arrange by: {field}	排列方式：{field}
+	By {field}	按{field}
+	Reverse sort	反向排序
+	Show in groups	按组显示
+	Size	大小
+	Flag status	标记状态
+	Attachments	附件
+	Under 10 KB	小于 10 KB
+	10 to 25 KB	10 至 25 KB
+	25 to 100 KB	25 至 100 KB
+	100 to 500 KB	100 至 500 KB
+	500 KB to 1 MB	500 KB 至 1 MB
+	1 to 5 MB	1 至 5 MB
+	Over 5 MB	大于 5 MB
+	Not flagged	未标记
+	With attachments	有附件
+	Without attachments	无附件
+	(nobody)	(无人)
+	Send / Receive all folders	发送/接收所有文件夹
+	Send all	全部发送
+	Send what's waiting in the Outbox	发送发件箱中等待的邮件
+	Work offline	脱机工作
+	Working offline	正在脱机工作
+	Close every connection: changes, mail you send and drafts wait on this computer	关闭所有连接：更改、要发送的邮件和草稿都在这台电脑上等待
+	Undo (Ctrl+Z)	撤消 (Ctrl+Z)
+	Filter	筛选
+	Categorized	已分类
+	To or Cc me	收件人或抄送是我
+	New items	新建项目
+	Email message	电子邮件
+	Contact	联系人
+	More delete options	更多删除选项
+	Ignore the conversation	忽略此对话
+	Stop ignoring the conversation	停止忽略此对话
+	Its messages, and replies that arrive later, go to Deleted Items	其中的邮件以及之后收到的回复都会进入“已删除邮件”
+	Folder pane	文件夹窗格
+	Minimize the folder pane	最小化文件夹窗格
+	Show the folder pane	显示文件夹窗格
+	Save attachments	保存附件
+	Exit	退出
+	High importance	重要性 - 高
+	Low importance	重要性 - 低
+	Read receipt	已读回执
+	Ask the recipients to confirm they've read it (their mail app may not, or may ask them)	请收件人确认已读（对方的邮件应用可能不发送，或会询问对方）
+	Works with IMAP, POP, JMAP and Exchange. Your password is kept in this computer's keychain and sent only to your mail server.	适用于 IMAP、POP、JMAP 和 Exchange。密码保存在这台电脑的钥匙串中，只会发送到你的邮件服务器。
+	Mail stays on the server and looks the same on every device.	邮件保留在服务器上，在每台设备上都一样。
+	Mail is downloaded to this computer. The server can keep a copy for a while.	邮件会下载到这台电脑。服务器可以保留一段时间的副本。
+	A newer way to reach your mail, offered by some providers such as Fastmail.	一种较新的收取邮件方式，部分提供商（如 Fastmail）提供。
+	Run it now on the mail already in the Inbox	立即对收件箱中已有的邮件运行
+	Run on the mail already in the Inbox	对收件箱中已有的邮件运行
+	More options	更多选项
+	Save all attachments…	保存所有附件…
+	This picture can't be shown.	无法显示此图片。
+	Close search	关闭搜索
+	Look in	搜索范围
+	Account	帐户
+	Account settings…	帐户设置…
+	Delete all…	全部删除…
+	Delete all	全部删除
+	Find related	查找相关
+	Messages in this conversation	此对话中的邮件
+	Messages from sender	来自发件人的邮件
+	Forward as attachment	作为附件转发
+	Reply with meeting	以会议答复
+	More actions	更多操作
+	Ignore	忽略
+	Messages	邮件
+	Open file location	打开文件位置
+	Properties…	属性…
+	{folder} properties	{folder} 属性
+	Size on this computer	在此电脑上的大小
+	Quick print	快速打印
+	Always move to Focused	始终移到“重点”
+	Always move to Other	始终移到“其他”
+	Follow up	后续标志
+	No date	无日期
+	Mark complete	标记为完成
+	Clear flag	清除标志
+	This week	本周
+	This message was sent with high importance.	此邮件以高重要性发送。
+	This message was sent with low importance.	此邮件以低重要性发送。
+	Delay delivery	延迟传递
+	Don't send before	在此之前不发送
+	Have replies sent to another address	将答复发送到其他地址
+	Held in the Outbox: it will be sent {when}.	保留在发件箱中:将于 {when} 发送。
+	Keep it in the Outbox and send it later (Promail has to be running then)	保留在发件箱中稍后发送(届时 Promail 需要在运行)
+	Replies to	答复发送至
+	Send right away	立即发送
+	Sends {when}	{when} 发送
+	Set	设置
+	Where replies go instead of to you	答复改为发送到的地址
+	In 1 hour	1 小时后
+	Tomorrow morning	明天上午
+	Monday morning	星期一上午
+	and	且
+	or	或
+	delete	删除
+	flag	标记
+	has attachments	带有附件
+	is list mail	是邮件列表邮件
+	mark read	标记为已读
+	pin	固定
+	to “{text}”	发往“{text}”
+	Add a place	添加地点
+	Add at least one name in To, Cc or Bcc before sending.	发送前,请在“收件人”、“抄送”或“密件抄送”中至少添加一个名字。
+	Edit link	编辑链接
+	Edit link…	编辑链接…
+	First and last name	姓名
+	Link to	链接到
+	One number per line	每行一个号码
+	Text to display	要显示的文字
+	The address itself	地址本身
+	Web page or file	网页或文件
+	Cut	剪切
+	Copy	复制
+	Paste	粘贴
+	Select all	全选
+	Link…	链接…
+	Open link	打开链接
+	Clear formatting	清除格式
+	Insert link	插入链接
+	The selected text	所选文字
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	Outlook.com、Hotmail 和 Live 地址只能通过“使用 Microsoft 登录”连接:Microsoft 不再接受邮件应用的密码。此 Promail 副本构建时未包含 Microsoft 登录,因此无法添加此帐户。
+	Back to message	返回邮件
+	Esc	Esc
+	Open it in its app, or save it.	在其应用中打开,或保存它。
+	Page {n}	第 {n} 页
+	Slide {n}	幻灯片 {n}
+	The document is empty.	文档为空。
+	The first {shown} of {total} pages: open it to read the rest.	共 {total} 页中的前 {shown} 页:打开它以阅读其余部分。
+	The sheet is empty.	工作表为空。
+	There's no preview for this file.	此文件没有预览。
+	{n} people	{n} 人
+	Cards	名片
+	Phone list	电话列表
+	Full name	全名
+	Search notes	搜索便笺
+	{n} notes	{n} 条便笺
+	No notes yet: New note starts one.	还没有便笺:点“新建便笺”开始一条。
+	No note matches.	没有匹配的便笺。
+	Write your note…	写下便笺…
+	Blue	蓝色
+	Green	绿色
+	Pink	粉色
+	Yellow	黄色
+	White	白色
+	Color	颜色
+	New note	新建便笺
+	Open a shared calendar	打开共享日历
+	Open shared calendar…	打开共享日历…
+	Remove this calendar	移除此日历
+	Shared with you, opened from {account}	已与你共享,从 {account} 打开
+	Whose calendar? It opens read-only beside yours, when they've shared it with you in Exchange.	谁的日历?如果对方已在 Exchange 中与你共享,它会以只读方式在你的日历旁打开。
+	read-only	只读
+	Public Folders	公用文件夹
+	Copy the whole message	复制整封邮件
+	Existing data file (optional)	现有数据文件(可选)
+	Mail from an old .pst or .promail file comes in first	先导入旧 .pst 或 .promail 文件中的邮件
+	Open a data file	打开数据文件
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	导入 Outlook 数据文件 (.pst) 或 Promail 文件 (.promail)。它会连同文件夹作为独立的邮箱打开,保存在此计算机上。
+	Move up	上移
+	Move down	下移
+	Updating…	正在更新…
+	All folders are up to date	所有文件夹都是最新的
+	1 account disconnected	1 个帐户已断开连接
+	{n} accounts disconnected	{n} 个帐户已断开连接
+	{account}: {status}	{account}:{status}
+	Sign in with Microsoft	使用 Microsoft 登录
+	Sign in with Microsoft…	使用 Microsoft 登录…
+	Mailbox won't open	邮箱无法打开
+	Trust this computer's mail server?	信任此电脑上的邮件服务器吗？
+	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} 位于此电脑上，出示的是它自己生成的证书，没有任何机构为其担保。把邮件服务连接到邮件应用的程序就是这样做的。只有当该程序是您自己设置的时，才信任它。
+	Certificate fingerprint (SHA-256)	证书指纹 (SHA-256)
+	Promail asks again if the server shows another certificate.	如果服务器出示其他证书，Promail 会再次询问。
+	Trust this certificate	信任此证书
+	Certificate not trusted yet	证书尚未受信任
+	The mailbox won't open	邮箱无法打开
+	Microsoft Graph reaches the mailbox without IMAP, and brings its calendar and contacts too. The account starts again through it: its mail comes down from the server.	Microsoft Graph 不经 IMAP 即可访问邮箱，还会同步日历和联系人。账户将通过它重新开始：邮件会从服务器下载。
+	Turned IMAP on, or picked another account in the browser? Sign in again	已开启 IMAP，或在浏览器中选了别的账户？重新登录
+	Use Microsoft Graph	使用 Microsoft Graph
+	A message opened in its own window (double-click) is always marked as read.	在单独窗口中打开的邮件（双击）总是标为已读。
+	Mark messages as read in the reading pane	在阅读窗格中将邮件标为已读
+	When I choose another message	当我选择其他邮件时
+	seconds	秒
+	Arrange by	排列方式
+	Last changed	最近更改
+	Title (A to Z)	标题（A 到 Z）
+	Insert signature	插入签名
+	Save and insert	保存并插入
+	Signatures…	签名…
+	Categories	类别
+	1 month	1 个月
+	{n} months	{n} 个月
+	Day and week show each calendar in a column of its own	日视图和周视图中每个日历各占一列
+	Drag down to show more months	向下拖动以显示更多月份
+	Hidden: click to show it	已隐藏：单击以显示
+	Shown: click to hide it	已显示：单击以隐藏
+	Side by side	并排
+	Mail kept on this computer	保存在此电脑上的邮件
+	New mail always comes in. Older mail past these stays on the server; the rest of each message is downloaded when it's opened.	新邮件总会收到。更早的邮件留在服务器上；每封邮件的其余部分在打开时下载。
+	the newest 1,000	最新 1,000 封
+	the newest 40	最新 40 封
+	all	全部
+	A different reply for them	为他们使用另一条回复
+	Inside my organization	组织内部
+	Outside my organization	组织外部
+	Anyone	任何人
+	My contacts only	仅我的联系人
+	No one	不回复任何人
+	In a shared address book: read-only	在共享通讯簿中：只读
+	Click a column to sort by it; right-click to choose the columns	单击列以排序；右键单击以选择列
+	Columns	列
+	List	列表
+	Business phone	商务电话
+	Mobile phone	移动电话
+	Home phone	住宅电话
+	Address book	通讯簿
+	Paste one from Outlook or Word and it keeps its look; Ctrl+B, Ctrl+I and Ctrl+U format it.	从 Outlook 或 Word 粘贴，格式会保留；Ctrl+B、Ctrl+I 和 Ctrl+U 可设置格式。
+	Formatted	带格式
+	HTML code	HTML 代码
+	From a file…	从文件…
+	Paste the HTML of a signature made elsewhere, or open one saved as a web page (Outlook's .htm). It's sent as written, and shown so while you write.	粘贴在别处制作的签名的 HTML，或打开另存为网页的签名（Outlook 的 .htm）。它按原样发送，撰写时也按原样显示。
+	Your signature as it will be sent. To change it, pick Signature above the message.	签名将按此样式发送。要更改它，请选择邮件上方的“签名”。
+	{name} can't be read as a signature	无法将 {name} 读取为签名
+	All contacts	所有联系人
+	Always open with this address book	始终用此通讯簿打开
+	Day and week show each calendar in a pane of its own	日视图和周视图中，每个日历显示在各自的窗格中
+	Every contact, in every address book	所有通讯簿中的每个联系人
+	Everyone you've written to or heard from, and your contacts	与你通过邮件的所有人，以及你的联系人
+	Hide {calendar}	隐藏 {calendar}
+	Write your signature, or paste it…	输入签名或粘贴…
+	Address books	通讯簿
+	Birthday	生日
+	Business	商务
+	City	城市
+	Fax	传真
+	Mobile	手机
+	Pager	寻呼机
+	Shared with you through {account}: read-only	通过 {account} 与你共享：只读
+	YYYY-MM-DD	YYYY-MM-DD
+	Email 2	电子邮件 2
+	Email 3	电子邮件 3
+	Business fax	商务传真
+	Other phone	其他电话
+	Street	街道
+	Postal code	邮政编码
+	State/Province	省/市/自治区
+	Country/Region	国家/地区
+	Business address	商务地址
+	Home address	住宅地址
+	Delete “{name}”?	删除“{name}”?
+	Delete this contact?	删除此联系人?
+	This contact will be deleted, along with everything kept about them. This can't be undone.	将删除此联系人及其保存的所有信息。此操作无法撤消。
+	Export…	导出…
+	{file} isn't a Promail backup.	{file} 不是 Promail 备份。
+	A backup is brought in where Promail runs in the browser.	备份需在 Promail 于浏览器中运行时载入。
+	Backup saved as {file}	备份已保存为 {file}
+	Restore…	还原…
+	Bring a backup file in. It takes the place of what's kept here now.	载入备份文件。它将替换这里目前保存的内容。
+	Back up…	备份…
+	Save what's kept here to a file, with a password if you like.	把这里保存的内容存入一个文件，可以选择设置密码。
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail 只在此浏览器中保存你的帐户、设置和邮件。清除此网站的浏览器数据会将其删除：备份文件可以在此浏览器或其他浏览器中把它们找回来。
+	Backup	备份与还原
+	The backup's password	备份的密码
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	这将替换 Promail 目前在此浏览器中保存的所有内容：帐户、其设置及邮件。每个帐户的密码都需要重新输入。
+	Restore from a backup…	从备份还原…
+	Restore from backup	从备份还原
+	The two passwords aren't the same.	两次输入的密码不一致。
+	Save backup	保存备份
+	The file can't be opened without this password: Promail can't recover it.	没有此密码就无法打开该文件：Promail 无法找回密码。
+	Without a password, anyone who has the file can read what's in it.	没有密码时，任何拿到该文件的人都能读取其中内容。
+	The password again	再次输入密码
+	Password for the file (optional)	文件密码（可选）
+	Include the mail downloaded to this browser	包含已下载到此浏览器的邮件
+	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	你的帐户及其设置、规则、签名、日历和联系人会存入一个文件。其中绝不包含密码。
+	Back up	备份
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	添加由 Promail 保存的文件中的规则。此计算机上没有的帐户的规则会以关闭状态添加。
+	Change…	更改…
+	Clean up	清理
+	Export rules	导出规则
+	Import rules	导入规则
+	Rules imported: {n}	已导入 {n} 条规则
+	Rules imported: {n} ({off} turned off, as their account isn't on this computer)	已导入 {n} 条规则；{off} 条因其帐户不在此计算机上而关闭
+	Import…	导入…
+	No data file is open.	没有打开的数据文件。
+	On the server	服务器上
+	On this computer	此计算机上
+	Open…	打开…
+	Remove account	删除帐户
+	Save your rules in a file, to keep them or to use them on another computer.	将规则保存到文件中，以便保留或在另一台计算机上使用。
+	Rules saved in {file}: {n}	已将 {n} 条规则保存到 {file}
+	Save {n} Selected…	保存所选的 {n} 个…
+	Run all	全部运行
+	Find a rule	查找规则
+	No rule matches.	没有匹配的规则。
+	 and {n} more	 等另外 {n} 人
+	Add to contacts…	添加到联系人…
+	Copy address	复制地址
+	Edit contact…	编辑联系人…
+	Send email	发送电子邮件
+	Add	添加
+	Add a shared mailbox	添加共享邮箱
+	Other addresses	其他地址
+	Key {key}: signs mail from {addresses}	密钥 {key}：为来自 {addresses} 的邮件签名
+	Valid until {date}: signs mail from {addresses}	有效期至 {date}：为来自 {addresses} 的邮件签名
+	Find on the server	在服务器上查找
+	Addresses of this same mailbox that you also send from.	同一邮箱中您也用来发信的地址。
+	Add an address	添加地址
+	Change an address	更改地址
+	Another address of this same mailbox, such as an alias, that mail can be sent from. Pick it in From when you write a message. Your mail server has to allow sending from it.	同一邮箱的另一个地址（例如别名），可以用它发送邮件。写邮件时在“发件人”中选择它。您的邮件服务器必须允许从该地址发送。
+	Name on mail from it	用此地址发信时显示的姓名
+	Replies go to	回复发送到
+	(the account's own)	（帐户自己的签名）
+	Write new mail from this address	用此地址写新邮件
+	A new message starts from this address, not from {email}. Pick another in From as ever.	新邮件从此地址开始，而不是 {email}。仍可在“发件人”中另选一个。
+	{address} (new mail)	{address}（新邮件）
+	Add…	添加…
+	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	其文件夹显示在此帐户下。你需要在 Exchange 服务器上拥有访问权限；拥有完全访问权限的邮箱会自动打开。
+	Mailboxes you have full access to open by themselves.	拥有完全访问权限的邮箱会自动打开。
+	Shared mailboxes	共享邮箱
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	将从 Promail 中删除 {email}。其数据文件 {file} 会保留在 Promail Files 文件夹中：从“文件 › 打开和导出”打开即可再次查看其邮件。服务器上的内容不会被删除。
+	{email} will be removed from Promail. Nothing is deleted on the server.	将从 Promail 中删除 {email}。服务器上的内容不会被删除。
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	将从 Promail 中删除 {email}。其数据文件 {file} 会保留在 Promail Files 文件夹中：从“文件 › 打开和导出”打开即可再次查看其邮件。
+	{email} will be removed from Promail.	将从 Promail 中删除 {email}。
+	Add shared mailbox…	添加共享邮箱…
+	Remove shared mailbox	删除共享邮箱
+	Opened by the server for your access to it	因你有访问权限，由服务器打开
+	Shared mailbox {address}, opened by {email}	共享邮箱 {address}，由 {email} 打开
+	The outgoing server has its own user name and password	发送服务器有自己的用户名和密码
+	Sign in with	登录方式
+	NTLM (Secure Password Authentication)	NTLM（安全密码身份验证）
+	No sign-in	不登录
+	There's no folder to put the attachment in for another app	没有文件夹可存放要交给其他应用的附件
+	Check for updates	检查更新
+	Checking…	正在检查…
+	Couldn't check for updates: {error}	无法检查更新：{error}
+	Download	下载
+	Join meeting	加入会议
+	Links:	链接：
+	Promail {version} is available.	Promail {version} 已推出。
+	What's new	新功能
+	You have the newest version.	你使用的是最新版本。
+	Online only: keep none of this account's mail on this computer	仅联机：不在此电脑上保留此帐户的任何邮件
+	Online only: none of this account's mail is kept on this computer.	仅联机：此帐户的邮件不会保留在此电脑上。
+	Online only: {email}	仅联机：{email}
+	New message	新邮件
+	Open Promail to read it.	打开 Promail 阅读。
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	便携版：所有内容都保存在 Promail 旁边的 PromailData 中，密码仅保留到关闭为止。
+	Close Promail?	关闭 Promail?
+	Close anyway	仍然关闭
+	Edit notes	编辑备注
+	Getting them from the server…	正在从服务器获取…
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	邮件在打开时下载，只保存在内存中：不会写入这台电脑。离线时所做的更改、尚待发送的邮件，以及只保存在 Promail 中的日历、联系人和笔记，会在它关闭时丢失（会先询问你）。
+	Mail older than what's kept here is only on the server.	比此处保留的更早的邮件仅在服务器上。
+	Search the server	搜索服务器
+	Searching the server…	正在搜索服务器…
+	Show more	显示更多
+	The account list (no passwords), the window's settings and the log	帐户列表（不含密码）、窗口设置和日志
+	The server found {n}	服务器找到 {n} 封
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	由于其帐户仅联机，这些内容仅保存在内存中，如果现在关闭 Promail 将会丢失：{what}。请先连接并发送（发送/接收），或仍然关闭。
+	{n} more on the server	服务器上还有 {n} 封
+	Changes not yet on the server: {n}	尚未同步到服务器的更改：{n}
+	Messages waiting to be sent: {n}	等待发送的邮件：{n}
+	{day} {month}	{month}{day}日
+	Restart to update	重新启动以更新
+	Promail {version} is downloaded. It installs when you close Promail.	已下载 Promail {version}。关闭 Promail 时将安装。
+	Reminder	提醒
+	None	无
+	1 minute	1 分钟
+	{n} minutes	{n} 分钟
+	1 hour	1 小时
+	{n} hours	{n} 小时
+	1 day	1 天
+	{n} days	{n} 天
+	1 week	1 周
+	{n} weeks	{n} 周
+	0 minutes before start	开始前 0 分钟
+	1 reminder	1 个提醒
+	{n} reminders	{n} 个提醒
+	Click Snooze to be reminded again in:	单击“暂停提醒”，在以下时间后再次提醒:
+	Dismiss	关闭
+	Dismiss all	全部关闭
+	Open item	打开项目
+	Overdue	已过期
+	Now	现在
+	In {n} minutes	{n} 分钟后
+	In {n} hours	{n} 小时后
+	In {n} days	{n} 天后
+	Junk	垃圾邮件
+	Junk options	垃圾邮件选项
+	Junk Email options…	垃圾邮件选项…
+	Block sender	阻止发件人
+	Never block sender	从不阻止发件人
+	Never block sender's domain	从不阻止发件人的域
+	Their mail goes to Junk Email from now on	今后其邮件将进入垃圾邮件
+	Their mail is never treated as junk	其邮件永远不会被视为垃圾邮件
+	Mail from anyone at their domain is never treated as junk	来自该域任何人的邮件永远不会被视为垃圾邮件
+	Blocked senders	阻止的发件人
+	Safe senders	安全发件人
+	Mail from these addresses and domains goes to Junk Email as it arrives.	来自这些地址和域的邮件在到达时进入垃圾邮件。
+	Mail from these addresses and domains is never treated as junk, and its pictures load.	来自这些地址和域的邮件永远不会被视为垃圾邮件，其图片会加载。
+	name@example.com or @example.com	name@example.com 或 @example.com
+	And {n} more	还有 {n} 个
+	Clean up conversation	清理对话
+	Clean up folder	清理文件夹
+	Messages quoted in full by a later reply go to Deleted Items	被后续答复完整引用的邮件将移至“已删除邮件”
+	Work week	工作周
+	No conversations to clean up	没有要清理的对话
+	Nothing to clean up: no message is quoted in full by a later reply	没有要清理的内容: 没有邮件被后续答复完整引用
+	Search Folders	搜索文件夹
+	New Search Folder…	新建搜索文件夹…
+	New Search Folder	新建搜索文件夹
+	Edit Search Folder	编辑搜索文件夹
+	Customize this Search Folder…	自定义此搜索文件夹…
+	Delete Search Folder	删除搜索文件夹
+	Shows the mail it finds in every folder, except Deleted Items and Junk Email.	显示在除“已删除邮件”和“垃圾邮件”以外的所有文件夹中找到的邮件。
+	Show	显示
+	From these people (addresses or names, separated by commas)	来自以下人员(地址或姓名，以逗号分隔)
+	Search for	搜索
+	Unread mail	未读邮件
+	Mail flagged for follow up	标记为待办的邮件
+	Important mail	重要邮件
+	Categorized mail	已分类的邮件
+	Mail with attachments	带附件的邮件
+	Large mail (over 100 KB)	大邮件(超过 100 KB)
+	Pinned mail	已固定的邮件
+	Mail from specific people	来自特定人员的邮件
+	Quick steps	快速步骤
+	No Quick Steps yet.	还没有快速步骤。
+	New Quick Step…	新建快速步骤…
+	New Quick Step	新建快速步骤
+	Edit a Quick Step	编辑快速步骤
+	Edit Quick Step	编辑快速步骤
+	Done to the selected mail in one click; the first nine also with Ctrl+Shift+1 to 9.	一键应用于所选邮件；前九个也可以使用 Ctrl+Shift+1 到 9。
+	Done	完成
+	Then move to	然后移动到
+	Don't move	不移动
+	Delete this Quick Step	删除此快速步骤
+	Date & time	日期和时间
+	Word count	字数统计
+	Words	字数
+	Characters (no spaces)	字符数(不计空格)
+	Characters (with spaces)	字符数(计空格)
+	Paragraphs	段落数
+	Lines	行数
+	Save the message you're writing?	保存正在撰写的邮件?
+	Save the messages you're writing?	保存正在撰写的邮件?
+	It's kept in Drafts if you save it.	保存后会保留在“草稿”中。
+	{n} messages are being written. They're kept in Drafts if you save them.	正在撰写 {n} 封邮件。保存后会保留在“草稿”中。
+	Don't save	不保存
+	Also being written:	其他正在撰写的邮件:
+	Play animations	播放动画
+	Hovers, selections and panes ease into place; off, everything changes at once	悬停、选择和窗格平滑过渡；关闭后一切立即变化
+	Current folder	当前文件夹
+	Subfolders	子文件夹
+	Current mailbox	当前邮箱
+	All mailboxes	所有邮箱
+	Recent searches	最近的搜索
+	Clear recent searches	清除最近的搜索
+	Advanced search	高级搜索
+	Message text	邮件正文
+	Other terms	其他条件
+	Clear	清除
+	No results. Try fewer words.	没有结果。请减少关键词。
+	This update wasn't sent by the meeting's organizer, so it can't change your calendar.	此更新并非会议组织者发送，因此不能更改你的日历。
+	This answer wasn't sent by the guest it's from, so it can't be recorded.	此答复并非由对应的来宾发送，因此无法记录。
+	This invitation is out of date: your calendar has a newer version.	此邀请已过时：你的日历中有更新的版本。
+	Left out because they couldn't be read: {n}	因无法读取而略过：{n}
+	Added to your calendar from {file}: {n}	已从 {file} 添加到日历：{n}
+	Added to your contacts from {file}: {n}	已从 {file} 添加到联系人：{n}
+	Add an account first: a new message needs an account to send from.	请先添加帐户：新邮件需要一个用于发送的帐户。
+	{folder} isn't attached: it's a folder	{folder} 未附加：它是文件夹
+	Add an account first: events and people are kept with an account.	请先添加帐户：事件和联系人保存在帐户中。
+	Couldn't open {file}: {error}	无法打开 {file}：{error}
+	Safety	安全
+	Send where photos were taken	发送照片的拍摄地点
+	Off, the place a phone writes into a photo is taken out of JPEG and PNG files as they're sent	关闭时，手机写入照片的地点会在发送 JPEG 和 PNG 文件时去掉
+	These photos say where they were taken, and go that way (File › Options › Safety)	这些照片带有拍摄地点，并会照此发送（文件 › 选项 › 安全）
+	Where these photos were taken is left out as they're sent	发送时会去掉这些照片的拍摄地点
+	Careful: this comes from {domain}, which looks like {like} but isn't it.	当心：这封邮件来自 {domain}，它看起来像 {like}，但并不是。
+	Careful: the sender's name shows {shown}, but this comes from {real}.	当心：发件人姓名显示为 {shown}，但这封邮件来自 {real}。
+	Don't open its links or attachments, or answer it, unless you're sure who sent it.	除非确定发件人是谁，否则不要打开其中的链接或附件，也不要回复。
+	Check before sending	发送前检查
+	{address} looks like an address at {like}, but isn't one. Is it the right one?	{address} 看起来像 {like} 的地址，但其实不是。地址正确吗？
+	{n} people who may not know each other will all see each other's addresses.	{n} 个可能互不相识的人都会看到彼此的地址。
+	Something about the recipients was found to look at, but it can't be shown. Look them over before sending.	在收件人中发现了需要查看的地方，但无法显示。发送前请检查收件人。
+	Put everyone in Bcc	把所有人放进密送
+	Each of them gets the message without seeing who else did; you're in To	每个人收到邮件时都看不到其他收件人；你在收件人栏
+	Open links without their tracking	打开链接时去掉跟踪
+	A link opens where it really goes: out of redirects that carry the real address, without the tags that say who clicked	链接会打开真正的目标：去掉包含真实地址的跳转，并去掉表明谁点击了的标记
+	Links open as they are (File › Options › Safety)	链接按原样打开（文件 › 选项 › 安全）
+	Links open without their tracking tags, and out of redirects that carry the real address	链接打开时会去掉跟踪标记，并去掉包含真实地址的跳转
+	Links that report clicks: {links}	会报告点击的链接：{links}
+	Tracking pictures, never loaded: {pictures}	跟踪图片，从不加载：{pictures}
+	Tracking pictures, never loaded: {pictures} · Links that report clicks: {links}	跟踪图片，从不加载：{pictures} · 会报告点击的链接：{links}
+	This message hides text from you ({n} words).	这封邮件向你隐藏了文字（{n} 个词）。
+	Hidden text is a way to slip past spam filters, or to give instructions to tools and assistants that read mail for you.	隐藏文字可用来绕过垃圾邮件过滤，或向替你读邮件的工具和助手下达指令。
+	Show the hidden text	显示隐藏的文字
+	Hide it again	再次隐藏
+	Sent mail waiting for a reply	等待回复的已发送邮件
+	Awaiting reply	等待回复
+	its certificate isn't from an authority this computer trusts	其证书不是由这台电脑信任的机构颁发的
+	its certificate ran out on {date}	其证书已于 {date} 过期
+	its certificate isn't valid until {date}	其证书要到 {date} 才生效
+	its certificate is for {addresses}, not for the sender	其证书属于 {addresses}，而不是发件人
+	its certificate isn't for signing email	其证书不能用于签名邮件
+	Encrypted. Decrypting it…	已加密。正在解密…
+	This message is encrypted, and it couldn't be decrypted: {error}	这封邮件已加密，无法解密：{error}
+	It isn't signed, so it could have been changed on the way: be careful with what it asks.	它没有签名，可能在途中被改动过：请谨慎对待其中的要求。
+	Encrypted: only you and its other recipients can read it.	已加密：只有你和其他收件人能读。
+	Issued by {issuer}, valid until {date}	由 {issuer} 颁发，有效期至 {date}
+	Signed {date}	签名时间：{date}
+	Signed with SHA-1, which no longer proves much.	使用 SHA-1 签名，已不太可靠。
+	Signed by {signer}: the signature holds (certificate from {issuer}).	由 {signer} 签名：签名有效（证书来自 {issuer}）。
+	Signed by {signer}, but {why}.	由 {signer} 签名，但{why}。
+	The signature doesn't hold: {why}.	签名无效：{why}。
+	Sign your messages so people can tell they're from you, and read and send encrypted mail, with a certificate (S/MIME).	用证书（S/MIME）为邮件签名，让别人知道是你发的，并读写加密邮件。
+	Security	安全
+	No certificate	没有证书
+	Import the .p12 or .pfx file your certificate came in.	导入证书所在的 .p12 或 .pfx 文件。
+	Import certificate…	导入证书…
+	It ran out on {date}: messages can't be signed with it any more.	已于 {date} 过期：不能再用它签名邮件。
+	Forget this certificate: its key goes from the keychain too	忘记此证书：其密钥也会从钥匙串中删除
+	Replace…	替换…
+	Sign new messages	为新邮件签名
+	Encrypt new messages	加密新邮件
+	Each recipient needs to have sent you a signed message first; replies to encrypted mail are always encrypted.	每个收件人都需要先给你发过一封签名邮件；对加密邮件的回复总是加密。
+	Certificates from signed mail: {n}	来自签名邮件的证书：{n}
+	Import certificate	导入证书
+	The password {file} was saved with:	保存 {file} 时使用的密码：
+	Its private key is kept in the system's keychain, not in Promail's files.	其私钥保存在系统钥匙串中，而不在 Promail 的文件里。
+	Import	导入
+	Sign	签名
+	Encrypt	加密
+	Signed with your certificate: the recipients can tell it's from you and unchanged	用你的证书签名：收件人能确认是你发的且未被改动
+	Only the recipients can read it: each needs to have sent you a signed message	只有收件人能读：每个人都需要给你发过签名邮件
+	the message was changed after it was signed, or the signature isn't the sender's	邮件在签名后被改动过，或签名不是发件人的
+	this account has no certificate to decrypt it with (File › Info › Security)	此帐户没有可用于解密的证书（文件 › 信息 › 安全）
+	it can't be decrypted with your certificate	无法用你的证书解密
+	its account is gone	其帐户已不存在
+	Hide the subject of encrypted mail	隐藏加密邮件的主题
+	On the way it reads [...]; the real one is inside, for its recipients (header protection).	途中显示为 [...]；真正的主题在里面，只给收件人看（标头保护）。
+	Its subject and addresses were protected inside it too.	它的主题和地址也在里面受到了保护。
+	Check whether certificates were withdrawn	检查证书是否已被吊销
+	As signed mail is shown, its certificate's authority is asked whether it withdrew it. Its authority then learns whose mail you're reading	显示签名邮件时，会询问证书的颁发机构是否已吊销该证书。颁发机构因此会知道你在读谁的邮件
+	Asking its authority whether the certificate was withdrawn…	正在询问颁发机构证书是否已被吊销…
+	Its authority says the certificate wasn't withdrawn.	颁发机构表示该证书未被吊销。
+	Whether the certificate was withdrawn couldn't be checked: {why}.	无法检查证书是否已被吊销：{why}。
+	its authority withdrew its certificate on {date}	颁发机构已于 {date} 吊销其证书
+	its certificate doesn't say where to ask	证书未注明向何处查询
+	its authority's responder didn't answer	颁发机构的应答服务没有回应
+	its authority's list of withdrawn certificates couldn't be had	无法获取颁发机构的吊销证书列表
+	the certificate's authority isn't known	证书的颁发机构未知
+	the list of withdrawn certificates can't be read	无法读取吊销证书列表
+	the list isn't from the certificate's authority	该列表不是证书颁发机构发布的
+	the list's signature doesn't hold	列表的签名无效
+	the list is from the future	列表的日期在未来
+	the list is out of date	列表已过期
+	a certificate can't be read	无法读取证书
+	the OCSP answer can't be read	无法读取 OCSP 应答
+	the OCSP responder didn't answer	OCSP 服务没有回应
+	the OCSP answer is of another kind	OCSP 应答属于其他类型
+	the OCSP answer isn't signed by the certificate's authority	OCSP 应答不是证书颁发机构签名的
+	the OCSP answer is about another certificate	OCSP 应答针对的是另一张证书
+	the OCSP answer is from the future	OCSP 应答的日期在未来
+	the OCSP answer is out of date	OCSP 应答已过期
+	the OCSP responder doesn't know the certificate	OCSP 服务不认识该证书
+	Use a smart card	使用智能卡
+	Use a smart card…	使用智能卡…
+	Find certificates	查找证书
+	Import the .p12 or .pfx file your certificate came in, or use one on a smart card.	导入证书附带的 .p12 或 .pfx 文件，或使用智能卡上的证书。
+	Look in the Keychain	在钥匙串中查找
+	Looking…	正在查找…
+	The key stays on the card; its PIN is kept in the system's keychain.	密钥留在卡上；PIN 码保存在系统钥匙串中。
+	Use	使用
+	no certificate with its key was found	未找到带有密钥的证书
+	the PIN is wrong, or the card is locked	PIN 码错误，或卡已被锁定
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	此系统的钥匙串无法为 Promail 签名：请使用智能卡的模块，或导入 .p12 文件
+	Unlock	解锁
+	Unlock…	解锁…
+	Unlock certificate	解锁证书
+	Your certificate's password, to use it in this browser until the page is closed:	证书的密码，用于在关闭页面之前在此浏览器中使用：
+	The browser keeps the file, locked with its password; the password itself isn't kept.	浏览器会保存该文件（用其密码锁定）；密码本身不会保存。
+	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	再次输入密码，以便在此页面中签名和解密（会打开使用此密码的所有证书）
+	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	你的证书在此浏览器中已锁定：请用其密码解锁（文件 › 信息 › 安全）
+	there's no certificate kept in this browser: import its .p12 file	此浏览器中没有保存证书：请导入其 .p12 文件
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	智能卡和系统钥匙串由 Promail 桌面应用使用，浏览器中不可用
+	the browser can't ask a certificate's authority	浏览器无法询问证书的颁发机构
+	A certificate this computer already has, its key staying where it is	这台电脑上已有的证书，其密钥保留在原处
+	Look in Windows	在 Windows 中查找
+	The certificates for email in your Keychain. The key stays there; macOS may ask before it's used.	你钥匙串中的电子邮件证书。密钥保留在那里；使用前 macOS 可能会询问。
+	The certificates for email in your Windows certificate store (Personal). The key stays in Windows; it may ask before it's used.	你的 Windows 证书存储（个人）中的电子邮件证书。密钥保留在 Windows 中；使用前可能会询问。
+	Use a certificate from Windows	使用 Windows 中的证书
+	Use a certificate from the Keychain	使用钥匙串中的证书
+	Use one from Windows…	使用 Windows 中的…
+	Use one from the Keychain…	使用钥匙串中的…
+	the certificate is in another computer's certificate store	该证书在另一台电脑的证书存储中
+	On a smart card, or kept by the system: the key stays where it is.	在智能卡上，或由系统保管：密钥保留在原处。
+	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows 无法用此 EC 密钥协商密钥（其提供程序可能仅将其用于签名）
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	这张卡剩余的 PIN 尝试次数不多，所以 Promail 不会尝试：请再次输入 PIN（文件 › 信息 › 安全 › 使用智能卡…）
+	the list holds only what changed since another one	该列表只包含自另一列表以来的更改
+	the list covers only some certificates or reasons	该列表只涵盖部分证书或原因
+	the list is for other certificates	该列表针对的是其他证书
+	the list has a part Promail can't read	该列表中有 Promail 无法读取的部分
+	the list's entry for the certificate can't be read	无法读取列表中该证书的条目
+	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	该证书没有密码，所以浏览器只在关闭页面前使用它，不会保存
+	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	这张卡需要 PIN（文件 › 信息 › 安全 › 使用智能卡…）
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	这张卡拒绝了 PIN，所以 Promail 已将其忘记：再次尝试会锁定卡（文件 › 信息 › 安全 › 使用智能卡…）
+	Close without updating	关闭但不更新
+	Downloading Promail {version}…	正在下载 Promail {version}…
+	Downloading Promail {version}… {percent}%	正在下载 Promail {version}… {percent}%
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	如果现在关闭 Promail，下载会暂停，并在你下次打开 Promail 时从中断处继续。
+	Install Promail {version} as it closes?	关闭时安装 Promail {version}？
+	It installs the next time you close Promail.	将在你下次关闭 Promail 时安装。
+	It installs when you close Promail.	关闭 Promail 时将安装。
+	Keep Promail open	保持 Promail 打开
+	Promail {version} is downloading.	正在下载 Promail {version}。
+	Promail {version} is ready	Promail {version} 已准备就绪
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} 已准备就绪。立即重新启动以安装，或在关闭 Promail 时安装。
+	Restart Promail to install it now, or it installs when you close Promail.	重新启动 Promail 即可立即安装，否则将在关闭 Promail 时安装。
+	Promail is updated to {version}.	Promail 已更新到 {version}。
+	Promail {version} didn't install. It's offered again.	Promail {version} 未能安装。它会再次提供。
+	Restart now	立即重新启动
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	更新已下载并通过校验。它现在会在 Promail 关闭时安装，需要片刻；完成后请再次打开 Promail。
+	Update and close	更新并关闭
+	Windows asks for an administrator's permission.	Windows 会请求管理员许可。
+	The system asks for your password to install it.	系统会要求输入密码以安装它。
+	Your software installer opens to install it.	将打开软件安装程序来安装它。
+	An update is still downloading	更新仍在下载
+	Promail {version} is downloading ({done} of {total}).	正在下载 Promail {version}（{done}/{total}）。
+	Add another…	添加另一个…
+	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	续期后的证书接管签名和加密；旧证书保留，用于阅读以前的邮件
+	Older certificate, valid until {date}: kept to read mail encrypted to it	旧证书，有效期至 {date}：保留用于阅读加密给它的邮件
+	Use for sending	用于发送
+	Sign and encrypt with this one again; the one in use is kept for reading	重新用此证书签名和加密；正在使用的证书保留用于阅读
+	Forget this certificate: mail encrypted to it can't be read any more	删除此证书：加密给它的邮件将无法再阅读
+	Calendars and contacts	日历和联系人
+	Calendar server…	日历服务器…
+	Calendar server (CalDAV)	日历服务器 (CalDAV)
+	Contacts server (CardDAV)	联系人服务器 (CardDAV)
+	Calendars at {url}	日历位于 {url}
+	Calendars come from a server of their own: give its address and sign-in	日历位于单独的服务器上：请填写其地址和登录信息
+	Looked for when the account syncs	账户同步时查找
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail 会在邮件服务商的服务器上查找你的日历和联系人。如果找不到，请填写服务商帮助页面中的地址；留空的项目会继续自动查找。
+	No calendars were found at the address given: check it, and its sign-in	在填写的地址上没有找到日历：请检查地址和登录信息
+	Some providers want an app password for calendars: make one in your account's settings there.	部分服务商要求日历使用应用专用密码：请在其账户设置中创建。
+	The calendar server has its own user name and password	日历服务器有自己的用户名和密码
+	Your provider's calendar server wasn't found: give its address	没有找到服务商的日历服务器：请填写其地址
+	Classic ribbon	经典功能区
+	Big buttons with their names under them, in named groups	按命名分组排列、名称显示在下方的大按钮
+	Hide the ribbon	隐藏功能区
+	Its tabs stay on the top bar: click one for its buttons, twice to keep them	选项卡仍留在顶部栏：单击显示其按钮，双击保持显示
+	New	新建
+	Respond	响应
+	Tags	标记
+	Find	查找
+	Send & Receive	发送和接收
+	Preferences	首选项
+	Scope	范围
+	Refine	优化
+	Layout	布局
+	Arrangement	排列
+	Appearance	外观
+	Expand	展开
+	Collapse	折叠
+	Sent to	发送给
+	To:	收件人:
+	Cc:	抄送:
+	Accent colour	强调色
+	Any colour	任意颜色
+	Buttons, links, the selection and the top bar	按钮、链接、选中项和顶部栏
+	Everyone in your organisation's directory, asked of the server	组织目录中的所有人（向服务器查询）
+	Global Address List	全局地址列表
+	Indigo	靛蓝
+	Left empty: Promail's own	留空：使用 Promail 自己的
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	仅当组织的服务器拒绝 Promail 时填写：它允许的邮件程序的名称。
+	Only letters, digits, spaces and punctuation, up to 256 characters.	只能包含字母、数字、空格和标点，最多 256 个字符。
+	Orange	橙色
+	Minimize	最小化
+	Maximize	最大化
+	Restore	还原
+	Use the system title bar	使用系统标题栏
+	Applies when Promail starts again	下次启动 Promail 时生效
+	Red	红色
+	Refresh: search the directory again and read the address books from the server	刷新：重新搜索目录，并从服务器重新读取通讯簿
+	Rose	玫红
+	Search the directory now	立即搜索目录
+	Searching your organisation's directory…	正在搜索组织目录…
+	Teal	蓝绿
+	The directory couldn't be searched: {error}	无法搜索目录：{error}
+	The top bar in the panes' colours instead of the accent colour	顶部栏使用窗格的颜色而不是强调色
+	Type a name to search your organisation's directory.	输入姓名以搜索组织目录。
+	User-Agent (optional)	User-Agent（可选）
+	Root folder path (optional)	根文件夹路径（可选）
+	Left empty: found by itself	留空：自动查找
+	Only if your folders show inside the Inbox: the folder your server keeps them in, such as INBOX.	仅当你的文件夹显示在收件箱里面时填写：服务器存放它们的文件夹，例如 INBOX。
+	Violet	紫罗兰
+	Allow searching the directory…	允许搜索目录…
+	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft 会在浏览器中询问；邮件的登录保持不变
+	Your organisation's directory needs your permission to be searched from Promail.	要从 Promail 搜索组织目录，需要你的许可。
+	Keep unlocked in this browser	在此浏览器中保持解锁
+	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	密码用此浏览器生成且从不外泄的密钥封存：使用此浏览器配置文件的任何人都能签名并阅读你的加密邮件，但没人能把密钥带到别处。
+	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	浏览器保存该文件（用其密码锁定），并用从不离开此浏览器的密钥封存密码。
+	Your certificate's password, to keep it unlocked in this browser:	证书的密码，用于在此浏览器中保持解锁：
+	Subscribe to a calendar	订阅日历
+	Subscribe to a calendar…	订阅日历…
+	Paste the calendar's link (iCal or webcal://). It shows beside yours, read-only, and is read again every few hours.	粘贴日历链接（iCal 或 webcal://）。它以只读方式显示在你的日历旁边，每隔几小时重新读取一次。
+	Name (optional)	名称（可选）
+	Subscribe	订阅
+	Couldn't be read: {error}	无法读取：{error}
+	Reading it…	正在读取…
+	Read {time}	读取于 {time}
+	couldn't be read	无法读取
+	Refresh	刷新
+	Drop to attach them to a new message	拖放到此处，附加到新邮件
+	{name} can't go in a signature: pictures of up to 1 MB, 10 at most (PNG, JPEG, GIF, WebP)	{name} 无法放入签名：图片不超过 1 MB，最多 10 张 (PNG, JPEG, GIF, WebP)
+	Original size	原始大小
+	Write replies and forwards in a window of their own	在单独的窗口中撰写回复和转发
+	Show Favorites at the top of the folder pane	在文件夹窗格顶部显示收藏夹
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	仍在发送的邮件：{n}。如果现在关闭 Promail，它们可能无法发出：请稍候，或仍然关闭。
+	Add meeting invitations to the calendar as tentative when they arrive	会议邀请到达时以暂定形式添加到日历
+	Before they're answered; nothing is sent until you answer	在答复之前添加；答复之前不会发送任何内容
+	View message source	查看邮件源文件
+	{n} messages selected	已选择 {n} 封邮件
+	Message source	邮件源文件
+	View the message as it came, headers and all	按收到时的原样查看邮件，包括所有邮件头
+	Message	邮件
+	{subject} – Message source	{subject} – 邮件源文件
+	Whole message	整封邮件
+	Header only	仅邮件头
+	Copy all	全部复制
+	Only the first {shown} of {size} are shown. Save as email (.eml) keeps all of it.	只显示了 {size} 中的前 {shown}。另存为电子邮件 (.eml) 可保留全部内容。
+	The source couldn't be downloaded: {error}	无法下载源文件：{error}
+	Always	始终
+	External	外部
+	Check who sent it	请核实发件人
+	Careful: you know {name} as {known}, but this comes from {real}.	当心：你认识的 {name} 地址是 {known}，但这封邮件来自 {real}。
+	This sender is outside your organisation.	此发件人不在你的组织内。
+	Sender addresses in the message list	邮件列表中的发件人地址
+	The address a message comes from, after the sender's name: a familiar name can come from anyone's address	在发件人姓名后显示邮件的来源地址：熟悉的名字可能来自任何人的地址
+	People you don't know	不认识的人
+	Tag mail from outside your organisation	标记来自组织外部的邮件
+	Messages from other domains are tagged External, in the list and above the message	来自其他域的邮件会在列表中和邮件上方标记为“外部”
+	Your organisation's domains	你组织的域
+	Separated by commas. Left empty, the domains of your accounts, mail services such as Gmail left out	用逗号分隔。留空：你的帐户所在的域，不含 Gmail 等邮件服务
+	None: nothing is tagged	无：不标记任何邮件
+	Signatures	签名
+	(none)	(无)
+	A signature needs a name, on one line.	签名需要一个单行名称。
+	Default signatures for {email}	{email} 的默认签名
+	New signature	新建签名
+	No signatures yet	还没有签名
+	Another signature has that name.	已有同名的签名。
+	Add to the list	添加到列表
+	All categories…	所有类别…
+	Categories imported: {n} new, {changed} changed	已导入类别：新增 {n} 个，更改 {changed} 个
+	Categories imported: {n} new, {changed} changed, {skipped} left out (their keyword is another category's here)	已导入类别：新增 {n} 个，更改 {changed} 个，略过 {skipped} 个（其关键字在此处属于另一个类别）
+	Categories saved in {file}: {n}	类别已保存到 {file}：{n} 个
+	Each category is kept with the mail on the server as a keyword, which other mail programs see too.	每个类别以关键字的形式随邮件保存在服务器上，其他邮件程序也能看到。
+	Edit category	编辑类别
+	Keyword on the server	服务器上的关键字
+	Mail that has the old keyword keeps it, shown as a category not in the list.	带有旧关键字的邮件会保留它，并显示为不在列表中的类别。
+	No categories yet.	还没有类别。
+	Not in the category list	不在类别列表中
+	Not in the category list: click to name it and choose its colour	不在类别列表中：单击以命名并选择颜色
+	On mail here, not in the list	此处邮件上有、但不在列表中
+	Other mail programs that set the same keyword show the same category.	设置相同关键字的其他邮件程序会显示相同的类别。
+	That keyword has another use.	该关键字另有用途。
+	Up to 50 letters, digits and symbols, without spaces, quotes, backslashes or ( ) { } ] % *	最多 50 个字母、数字和符号，不能有空格、引号、反斜杠或 ( ) { } ] % *
+	{name} has that keyword already.	{name} 已经有该关键字。
+	Messages: {n}	邮件：{n}
+	All calendars	所有日历
+	Busy	忙碌
+	Free	空闲
+	No events match.	没有匹配的事件。
+	Out of office	外出
+	Past	过去
+	Private	私人
+	Private appointment	私人约会
+	Search calendar (location:, organizer:, after:…)	搜索日历 (location:, organizer:, after:…)
+	Show as	显示为
+	Show time only	仅显示时间
+	Working elsewhere	在别处工作
+	After answering a meeting invitation	回复会议邀请后
+	Answered in the message or in the calendar, the invitation and its earlier versions leave the Inbox; a cancellation too, once it's taken in	无论在邮件中还是在日历中回复，邀请及其早先的版本都会离开收件箱；取消通知在应用后也会离开
+	Leave it	保留原处
+	A folder	某个文件夹
+	Folder for {email}	{email} 的文件夹
+	Choose a folder	选择文件夹
+	Guests' answers to my meetings go the same way, once recorded	来宾对我的会议的答复记录后也同样处理
+	default	默认
+	New events and invitations go to this calendar	新事件和邀请会放入此日历
+	Use as default calendar	设为默认日历
+	Events kept on this computer only: {count}	仅保存在这台电脑上的事件：{count}
+	Move them to {calendar}	移到 {calendar}
+	Keep them here	保留在这里
+	Online meeting	联机会议
+	Online meetings	联机会议
+	Join:	加入：
+	Access code:	访问码：
+	Remove online meeting	删除联机会议
+	Add online meeting	添加联机会议
+	Adds {room}: its link as the place, and how to join in the notes	添加 {room}:链接作为地点，备注中写明如何加入
+	Add your meeting rooms under File › Options › Online meetings	请在“文件 › 选项 › 联机会议”中添加你的会议室
+	Choose a room	选择会议室
+	Your own meeting rooms (a BigBlueButton, Jitsi or other room's link, and its access code). Add online meeting in an event adds one: its link as the place, and how to join in the notes.	你自己的会议室(BigBlueButton、Jitsi 或其他会议室的链接及其访问码)。在事件中点“添加联机会议”即可添加:链接作为地点，备注中写明如何加入。
+	Add an online meeting to all meetings with guests	为所有有来宾的会议添加联机会议
+	The first room's, as the meeting is made	创建会议时添加第一个会议室的会议
+	access code {code}	访问码 {code}
+	Make default	设为默认
+	Add online meeting adds this room unless another is chosen	除非选择其他会议室，“添加联机会议”会添加此会议室
+	Add room	添加会议室
+	Meeting hosts	会议服务器
+	Links to these servers join a meeting (Teams, Zoom, Google Meet, Webex, BigBlueButton rooms and your rooms' servers already do)	指向这些服务器的链接可加入会议(Teams、Zoom、Google Meet、Webex、BigBlueButton 会议室以及你的会议室所在的服务器已默认支持)
+	Dial-in numbers and other lines for the invitation (optional)	邀请中的拨入号码及其他内容（可选）
+	Calendar and contacts couldn't be read: changes to them won't be saved	无法读取日历和联系人：对它们的更改不会保存
+	Your rules couldn't be read: changes to them won't be saved	无法读取你的规则：对它们的更改不会保存
+	Snoozed mail couldn't be read: changes to it won't be saved	无法读取已暂停提醒的邮件：对它们的更改不会保存
+	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	无法读取发件箱中待发回复所答复的邮件：这些邮件可能不会标记为已答复
+	Checking your data file	正在检查数据文件
+	Opening your mail…	正在打开邮件…
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	{file} 上次未正常关闭。Promail 正在检查它；大文件可能需要一两分钟。
+	{percent}% checked	已检查 {percent}%
+	{done} of {total} data files	数据文件 {done}/{total}
+	Some of your mail couldn't be opened	部分邮件无法打开
+	Promail opens without them; each account says what's wrong when you use it.	Promail 将在没有它们的情况下打开；使用各个帐户时会说明问题所在。
+	Continue	继续
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail 无法打开其数据文件，因此本次将在没有邮件缓存的情况下运行。
+	Indexing {percent}%	正在编制索引 {percent}%
+	Indexing…	正在编制索引…
+	Making your mail searchable: {done} of {total} messages	正在让你的邮件可供搜索：{done}/{total} 封邮件
+	Searching…	正在搜索…
+	Some results may be missing: still indexing ({percent}%)	可能缺少部分结果：仍在编制索引 ({percent}%)
+	Some results may be missing: still indexing	可能缺少部分结果：仍在编制索引
+	Some long messages were searched only in part	部分长邮件只搜索了一部分
+	Couldn't read the date “{value}”	无法读取日期“{value}”
+	Couldn't read “{value}”	无法读取“{value}”
+	Part of a long search was left out	长搜索的一部分被略去了
+	Received after	接收日期晚于
+	Received before	接收日期早于
+	About {h} h {m} min left	大约还剩 {h} 小时 {m} 分钟
+	About {n} min left	大约还剩 {n} 分钟
+	Another program is using the data file.	另一个程序正在使用该数据文件。
+	Calendar items: {n}	日历项目: {n}
+	Close Promail	关闭 Promail
+	Contacts: {n}	联系人: {n}
+	Continue importing	继续导入
+	Counting items…	正在统计项目…
+	Data: {done} of {total}	数据: {done} / {total}
+	Folder: {folder} ({n} of {total})	文件夹: {folder} ({n} / {total})
+	Free there: {free}	那里的可用空间: {free}
+	Go to Inbox	转到收件箱
+	Go to it	转到该账户
+	Import another copy	再导入一份
+	Import paused	导入已暂停
+	Import paused: {done} of {total}	导入已暂停: {done} / {total}
+	Import paused: {file}	导入已暂停: {file}
+	Import report…	导入报告…
+	Import stopped	导入已停止
+	Import stopped: {done} of {total}	导入已停止: {done} / {total}
+	Import stopped: {file}	导入已停止: {file}
+	Imported {file}	已导入 {file}
+	Importing {file}…	正在导入 {file}…
+	Importing {file}… {percent}%	正在导入 {file}… {percent}%
+	Importing {folder}…	正在导入 {folder}…
+	Importing {folder}… {percent}%	正在导入 {folder}… {percent}%
+	Importing {percent}%	正在导入 {percent}%
+	Importing…	正在导入…
+	Keep importing	继续导入
+	Keep what's imported	保留已导入的内容
+	Not imported yet	尚未导入
+	Less than a minute left	还剩不到一分钟
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail 正在导入 {file} ({percent}%)。如果现在关闭，导入会在下次打开 Promail 时继续。
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail 正在导入 {file}。如果现在关闭，导入会在下次打开 Promail 时继续。
+	Promail makes its own copy, about {size}, in {folder}.	Promail 会在 {folder} 中创建自己的副本，大约 {size}。
+	Messages: {done} of {total}	邮件: {done} / {total}
+	Not brought in	未导入的内容
+	Not brought in so far: {n}	目前未导入: {n}
+	Notes: {n}	便笺: {n}
+	Open an Outlook data file…	打开 Outlook 数据文件…
+	Removing…	正在移除…
+	Saved in: {path}	保存位置: {path}
+	Show how the import is going	查看导入进度
+	Start again	重新开始
+	Stop	停止
+	Stop importing and remove {file}?	停止导入并移除 {file}?
+	Stop importing {file}?	停止导入 {file}?
+	Stop importing…	停止导入…
+	Stopping the import of {file}…	正在停止导入 {file}…
+	Stopping…	正在停止…
+	The data file changed after the import began.	导入开始后数据文件发生了变化。
+	The data file isn't where it was.	数据文件已不在原来的位置。
+	The file is damaged: reading stopped early ({n})	文件已损坏: 读取提前停止 ({n})
+	The part imported so far is deleted. The data file itself isn't changed.	已导入的部分将被删除。数据文件本身不会改变。
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	没有足够的空间存放副本。请释放空间，或移动 Promail 的数据文件夹 (文件 › 选项)。
+	There's too little room left on the drive ({free} free).	驱动器上剩余空间太少 (可用 {free})。
+	This data file is already open as {name}.	此数据文件已作为 {name} 打开。
+	This file couldn't be looked at: {error}	无法检查此文件: {error}
+	What came in goes, and the data file is read from its start.	已导入的内容将被移除，并从头读取数据文件。
+	What's imported so far is kept. You can continue later.	已导入的内容会保留。你可以稍后继续。
+	{h} h {m} min	{h} 小时 {m} 分钟
+	{items} items in {folders} folders	{folders} 个文件夹中的 {items} 个项目
+	{messages} messages in {folders} folders ({time})	{folders} 个文件夹中的 {messages} 封邮件 ({time})
+	{n} attached messages couldn't be read	{n} 封附带的邮件无法读取
+	{n} attached messages lost some of their files	{n} 封附带的邮件丢失了部分文件
+	{n} attachments couldn't be read	{n} 个附件无法读取
+	{n} attachments were only links to files elsewhere	{n} 个附件只是指向别处文件的链接
+	{n} attachments were too big to bring in	{n} 个附件太大，无法导入
+	{n} contacts, calendar items, tasks or notes couldn't be read	{n} 个联系人、日历项目、任务或便笺无法读取
+	{n} folders couldn't be read	{n} 个文件夹无法读取
+	{n} folders of a kind Promail has no place for	{n} 个 Promail 无处安放的文件夹
+	{n} folders were nested too deep	{n} 个文件夹嵌套过深
+	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	{n} 个文件夹的列表无法保存 (其邮件已保留，但未列出)
+	{n} items couldn't be used (such as an empty note)	{n} 个项目无法使用 (例如空白便笺)
+	{n} items for other reasons	{n} 个项目，因其他原因
+	{n} items in those folders	这些文件夹中的 {n} 个项目
+	{n} message texts couldn't be converted	{n} 封邮件的正文无法转换
+	{n} message texts were in a character set Promail can't read	{n} 封邮件的正文使用了 Promail 无法读取的字符集
+	{n} messages couldn't be put back together	{n} 封邮件无法重新组合
+	{n} messages couldn't be read	{n} 封邮件无法读取
+	{n} messages couldn't be saved	{n} 封邮件无法保存
+	{n} messages were attached too deep inside others	{n} 封邮件在其他邮件中附带得太深
+	{n} min	{n} 分钟
+	{n} recipients had no address	{n} 个收件人没有地址
+	{n} s	{n} 秒
+	{time} so far	已用时 {time}
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	有空间可释放的数据文件会在 Promail 关闭时缩小，前提是最多只需半分钟。否则会在 Promail 闲置时进行，或通过“信息”下的“立即压缩”进行。
+	Being compacted…	正在压缩…
+	Close now	立即关闭
+	Close without compacting	关闭但不压缩
+	Compact data files on close	关闭时压缩数据文件
+	Compact now	立即压缩
+	Compact {file} before closing?	关闭前压缩 {file}？
+	Compact, then close	压缩后关闭
+	Compacted: {before} → {after} ({saved} reclaimed) in {time}	已压缩：{before} → {after}（释放 {saved}），用时 {time}
+	Compacting was stopped; what was done is kept.	已停止压缩；已完成的部分会保留。
+	Compacting {file} before closing…	关闭前正在压缩 {file}…
+	Compacting {file}…	正在压缩 {file}…
+	Compacting {file}… {percent}%	正在压缩 {file}… {percent}%
+	Compressing mail again	正在重新压缩邮件
+	Copying it into a smaller file	正在复制到更小的文件
+	Finishing: about {n} s	即将完成：约 {n} 秒
+	Finishing…	即将完成…
+	Gives the room deleted mail took back to the drive. Your mail stays as it is.	将已删除邮件占用的空间还给驱动器。你的邮件保持不变。
+	Hide	隐藏
+	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	隐藏此窗口后会在后台继续。你的邮件保持不变，只是占用的空间会变化。
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	大约可释放 {size}，但需要 {time}，比 Promail 关闭时等待的时间更长。在此期间无法打开此帐户的任何内容。
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	大约可释放 {size}。这需要将它复制到新文件，大文件可能需要很多分钟；完成后 Promail 会关闭。
+	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	保持原样：压缩约需 {time}。“立即压缩”无论需要多久都会完成。
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	这一步 Promail 独占数据文件，因此无法停止。期间即使计算机关机也不会丢失任何内容：下次打开 Promail 时会检查该文件。
+	Making the data file smaller: the room deleted mail took goes back to the drive.	正在缩小数据文件：已删除邮件占用的空间会还给驱动器。
+	Measuring the data file…	正在测量数据文件…
+	Not compacted: {error}	未压缩：{error}
+	Nothing is lost if you close now: what's done is kept, and the rest is done another time.	现在关闭不会丢失任何内容：已完成的部分会保留，其余的下次再做。
+	Nothing to give back.	没有可释放的空间。
+	Stop compacting	停止压缩
+	Too big to compact here, and the drive has no room for a copy: importing the file again makes it as small.	文件太大，无法在此压缩，且驱动器没有空间存放副本：重新导入该文件可使它同样小。
+	You can also compact it later from File › Info, or turn this off in File › Options.	你也可以稍后在“文件 › 信息”中压缩它，或在“文件 › 选项”中关闭此功能。
+	about {n} min	约 {n} 分钟
+	about {n} s	约 {n} 秒
+	{size} can be reclaimed	可释放 {size}
+	Add an account to send mail.	添加帐户以发送邮件。
+	Mail can't be sent from an Outlook data file. Add an account to send mail.	无法从 Outlook 数据文件发送邮件。添加帐户以发送邮件。
+	Mail can't be sent from a mailbox kept only on this computer. Add an account to send mail.	无法从仅保存在这台计算机上的邮箱发送邮件。添加帐户以发送邮件。
+	This account has no outgoing (SMTP) server. Add one in its account settings to send mail.	此帐户没有发送 (SMTP) 服务器。请在帐户设置中添加一个以发送邮件。
+	Tasks	任务
+	Search tasks	搜索任务
+	New task	新建任务
+	Task	任务
+	All tasks	所有任务
+	Active tasks	未完成的任务
+	{n} tasks	{n} 个任务
+	{n} overdue	{n} 个已逾期
+	No tasks yet: New task adds one.	还没有任务:点“新建任务”添加一个。
+	No task matches.	没有匹配的任务。
+	Task subject	主题
+	Due date	截止日期
+	Status	状态
+	Priority	优先级
+	Mark not complete	标记为未完成
+	(no title)	(无标题)
+	Repeats	重复
+	Start date	开始日期
+	complete	已完成
+	Remind me	提醒我
+	Marked complete, it comes back on its next due date.	标记为完成后，它会在下一个截止日期再次出现。
+	Not started	未开始
+	In progress	进行中
+	Completed	已完成
+	Waiting on someone else	等待他人
+	Deferred	已推迟
+	Low	低
+	Normal	普通
+	High	高
+	Hide completed	隐藏已完成
+	Tasks: {n}	任务: {n}
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	Promail 对此文件的副本就在它旁边，包含在 Promail 中所做的更改: {file}
+	The file has changed since Promail read it.	自 Promail 读取以来，此文件已更改。
+	Promail has no note of what came in from this file before, so its changes can't be read in.	Promail 没有记录之前从此文件导入的内容，因此无法读入其更改。
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	无法写入此文件所在的文件夹: Promail 的副本 (大约 {size}) 将放在 {folder} 中。
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail 会在文件旁边 ({folder}) 保留自己的副本，大约 {size}。文件本身永远不会被更改。
+	There isn't room for the copy beside the file. Free up space on that drive.	文件旁边没有足够的空间存放副本。请释放该驱动器上的空间。
+	Read the changes in	读入更改
+	Open as it was	按原样打开
+	It's an account in another Promail data folder: {folder}	它是另一个 Promail 数据文件夹中的帐户：{folder}
+	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	请在那里打开，或在此接管：接管后它属于此数据文件夹，那里的帐户应予删除。
+	Take it over and read the changes in	接管并读入更改
+	Take it over	接管
+	Drop to add them to {folder}	放下即可添加到 {folder}
+	Added to {folder}: {n}	已添加到 {folder}：{n}
+	Couldn't add {file} to {folder}: {error}	无法将 {file} 添加到 {folder}：{error}
+	React	回应
+	Send a reaction to everyone it went to	向所有收件人发送回应
+	Reacted with {emoji}: {people}	以 {emoji} 回应：{people}
+	its key ran out on {date}	其密钥已于 {date} 过期
+	its key isn't valid until {date}	其密钥在 {date} 之前无效
+	its key is for {addresses}, not for the sender	其密钥属于 {addresses}，不属于发件人
+	its owner withdrew the key on {date}	其所有者已于 {date} 撤销该密钥
+	OpenPGP key {fingerprint}	OpenPGP 密钥 {fingerprint}
+	Signed by {signer}: the signature holds (OpenPGP key {key}).	由 {signer} 签名：签名有效（OpenPGP 密钥 {key}）。
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	用 Promail 没有的 OpenPGP 密钥 {key} 签名，因此无法验证签名。
+	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	对方的密钥随其邮件一起到达（Autocrypt），也可以在 文件 › 信息 › 安全 中导入。
+	Encryption available: every recipient can receive it (S/MIME)	可以加密：所有收件人都能接收（S/MIME）
+	Encryption available: every recipient can receive it (OpenPGP)	可以加密：所有收件人都能接收（OpenPGP）
+	Encryption not available for {names}: there's no certificate or OpenPGP key for them	无法为 {names} 加密：没有他们的证书或 OpenPGP 密钥
+	S/MIME	S/MIME
+	OpenPGP	OpenPGP
+	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	用 S/MIME 或 OpenPGP 签名和加密；自动会选择所有收件人都能接收的那一种
+	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	用你的证书或 OpenPGP 密钥签名：收件人能知道邮件来自你且未被更改
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	只有收件人能阅读：每位收件人都需要有 Promail 中的证书或 OpenPGP 密钥
+	Signing and encryption	签名与加密
+	Encrypt when every recipient can receive it	当所有收件人都能接收时加密
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	只要 Promail 有每位收件人的证书或 OpenPGP 密钥，新邮件就会自动加密。
+	Withdrawn on {date}	已于 {date} 撤销
+	It ran out on {date}	已于 {date} 过期
+	Valid until {date}	有效期至 {date}
+	No end date	无到期日
+	Sign and encrypt with OpenPGP, the way many people and mail programs do: with your own key, and the keys of the people you write to.	像许多人和邮件程序那样，用 OpenPGP 签名和加密：用你自己的密钥，以及你写信对象的密钥。
+	OpenPGP keys work in the desktop app	OpenPGP 密钥可在桌面应用中使用
+	No OpenPGP key	没有 OpenPGP 密钥
+	Import your secret key file (.asc or .gpg), with its passphrase.	导入你的私钥文件（.asc 或 .gpg）及其密码短语。
+	Import key…	导入密钥…
+	Forget this key: its secret part goes from the keychain too	忘记此密钥：其私密部分也会从钥匙串中删除
+	A new key takes over signing and decrypting; the one in use is kept to decrypt old mail	新密钥接手签名和解密；正在使用的密钥会保留，用于解密旧邮件
+	Older key {key}: kept to decrypt mail sent to it	旧密钥 {key}：保留用于解密发给它的邮件
+	Forget this key: mail encrypted to it can't be read any more	忘记此密钥：用它加密的邮件将无法再阅读
+	Sign and decrypt with this key again; the one in use is kept to decrypt	重新用此密钥签名和解密；正在使用的密钥会保留用于解密
+	Send your public key with your mail	随邮件发送你的公钥
+	Their mail programs can then encrypt their answers (Autocrypt).	这样对方的邮件程序就能加密回复（Autocrypt）。
+	Keys of the people you write to: {n}	你写信对象的密钥：{n}
+	They come with their mail, or from a key file they gave you.	它们随对方的邮件一起到达，或来自对方给你的密钥文件。
+	Import someone's key…	导入别人的密钥…
+	Import OpenPGP key	导入 OpenPGP 密钥
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	其私密部分保存在系统钥匙串中，而不在 Promail 的文件里；密码短语不会保存。
+	this account has no OpenPGP key to decrypt it with (File › Info › Security)	此帐户没有可用于解密的 OpenPGP 密钥（文件 › 信息 › 安全）
+	it can't be decrypted with your OpenPGP key	无法用你的 OpenPGP 密钥解密
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	你的 OpenPGP 密钥由 Promail 桌面应用使用，而不在浏览器中使用
+	Not sent yet: this is a draft.	尚未发送：这是草稿。
+	Show web pictures unless a message looks suspicious	除非邮件看起来可疑，否则显示网络图片
+	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	此邮件看起来可疑或无法确认发件人，因此其图片保持隐藏。
+	These senders' pictures always load, even when a message looks suspicious:	这些发件人的图片始终加载，即使邮件看起来可疑：
+	Open a mail file	打开邮件文件
+	See a saved message (.eml or Outlook's .msg) in a window of its own, without adding it to a folder. Its pictures from the web are loaded only if you ask, and nothing in it runs.	在单独的窗口中查看已保存的邮件（.eml 或 Outlook 的 .msg），不会将其添加到文件夹。只有在您要求时才会加载其中来自网络的图片，其中的任何内容也不会运行。
+	Nothing is kept: closing it leaves no trace in your mail.	不会保留任何内容：关闭后不会在邮件中留下痕迹。
+	and {n} more	另外 {n} 个
+	Checking for new mail	检查新邮件
+	Automatically gets new mail as soon as the server says there's some, where a server can, and otherwise looks every two minutes. With a set time, an account looks only then. Mail you send goes at once, and Send / Receive looks right away.	自动：服务器能通知时，新邮件一到就收取，否则每两分钟检查一次。设置时间后，帐户只在那时检查。发送的邮件会立即发出，“发送/接收”会马上检查。
+	Automatically	自动
+	Every {n} minutes	每 {n} 分钟
+	Only calendars and contacts, with no email?	只要日历和联系人，不用邮件？
+	Add a CalDAV and CardDAV account	添加 CalDAV 和 CardDAV 帐户
+	Calendar and contacts server	日历和联系人服务器
+	Add calendars and contacts	添加日历和联系人
+	For a CalDAV and CardDAV server with no email, such as Nextcloud, Baïkal, SOGo or Radicale. Your password is kept in this computer's keychain and sent only to that server.	适用于没有邮件的 CalDAV 和 CardDAV 服务器，例如 Nextcloud、Baïkal、SOGo 或 Radicale。密码保存在这台电脑的钥匙串中，只会发送到该服务器。
+	Add an email account instead	改为添加电子邮件帐户
+	Server: {url} (CalDAV and CardDAV)	服务器: {url} (CalDAV 和 CardDAV)
+	Not available: this account has no mail server.	不可用：此帐户没有邮件服务器。
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	邮件已从 Promail 之前的 Flatpak 迁移过来，旧版仍已安装。要删除它，请运行：flatpak uninstall --delete-data {id}
+	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	从 {file} 打开。它不在任何文件夹中，只有在您要求时才会加载其中来自网络的图片，关闭后不会留下痕迹。
+	To-Do Bar	待办事项栏
+	Appointments	约会
+	Type a new task	键入新任务
+	Nothing to do	没有待办事项
+	Nothing in the next 7 days	未来 7 天没有安排
+	Show the calendar, what's coming up and your tasks beside the mail	在邮件旁显示日历、即将到来的约会和任务
+	Read / Unread (Ctrl+Q / Ctrl+U)	已读 / 未读 (Ctrl+Q / Ctrl+U)
+	{name} couldn't be downloaded: {error}	无法下载 {name}: {error}
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	窗口出了问题，正在进行的操作已停止。Promail 可以继续使用；日志中记录了出错的位置。
+	Font size	字号
+	Repeats every	重复间隔
+	On these days	在这些日子
+	Which day	哪一天
+	Series ends	系列结束
+	After	次数
+	Pick a date	选择日期
+	On day {day}	每月{day}日
+	On {month} {day}	每年{month}{day}日
+	On the {nth} {weekday}	每月{nth}{weekday}
+	On the {nth} {weekday} of {month}	每年{month}{nth}{weekday}
+interval	days	天
+interval	weeks	周
+interval	months	个月
+interval	years	年
+nth	first	第一个
+nth	second	第二个
+nth	third	第三个
+nth	fourth	第四个
+nth	last	最后一个
+count	occurrences	次
+	Its pictures from the web aren't shown here. Go back to HTML code without changing it here, and they're kept.	此处不显示来自网络的图片。不在此处修改并切换回 HTML 代码，图片即会保留。
+	In the dark theme, messages keep the light page and colours they were written in	在深色主题下，邮件保留其撰写时的浅色页面和颜色
+	Show messages on a light background	在浅色背景上显示邮件
+	Show messages on the dark background	在深色背景上显示邮件
+	Copy picture	复制图片
+	Save picture as…	图片另存为…
+	The picture couldn't be copied	无法复制图片
+	The picture couldn't be saved	无法保存图片
+	Only when I ask	仅在我要求时
+	Send / Receive on the account looks; Send / Receive for all leaves it out	在该账户上“发送/接收”会检查它；对所有账户“发送/接收”时跳过它
+	There's no folder to put the PDF in for the viewer	没有可放置 PDF 供查看器使用的文件夹
+	Trust this mail server's certificate?	信任此邮件服务器的证书吗？
+	No authority this computer trusts vouches for the certificate {host} shows. A company's or a home mail server may make its own, but someone between you and the server could show one too. Trust it only if whoever runs the server confirms this fingerprint.	此电脑信任的任何颁发机构都没有为 {host} 出示的证书担保。公司或家庭的邮件服务器可能会自己制作证书，但你与服务器之间的人也可能出示这样的证书。只有在服务器管理员确认此指纹后才信任它。
+	Issued to	颁发给
+	Issued by	颁发者
+	Valid	有效期
+	{from} to {until}	{from} 至 {until}
+	Whoever runs it may give you its certificate as a file instead: Server settings › Trust a certificate file…	管理员也可以把证书作为文件交给你：服务器设置 › 信任证书文件…
+	Certificates	证书
+	Issued by {issuer}	颁发者：{issuer}
+	Trusted when asked	询问后已信任
+	Stop trusting	停止信任
+	An authority your organisation runs, or your mail server's own certificate (.pem, .crt, .cer)	你所在组织运营的颁发机构，或你的邮件服务器自己的证书 (.pem、.crt、.cer)
+	Trust a certificate file…	信任证书文件…
+	The certificate is trusted for this account	此帐户已信任该证书
+	Send / Receive failed	发送/接收失败
+	Sending: {n} of {total}	正在发送：{n}/{total}
+	Downloading: {n} of {total} ({done} of {all})	正在下载：{n}/{total}（{done}/{all}）
+	Downloading: {n} of {total}	正在下载：{n}/{total}
+	Updating {folder} ({n} of {total})	正在更新 {folder}（{n}/{total}）
+	Checking for new mail…	正在检查新邮件…
+	{account}: sending	{account}：发送
+	{account}: receiving	{account}：接收
+	Waiting	等待中
+	Failed	失败
+	Stopped	已停止
+	{done} of {total}	{done}/{total}
+	Under way	进行中
+	Messages: {n} ({size})	邮件：{n}（{size}）
+	Folders: {n}	文件夹：{n}
+	Send / Receive progress	发送/接收进度
+	Nothing has been sent or received yet	尚未发送或接收任何内容
+	{done} of {all} done	已完成 {done}/{all}
+	Cancel all	全部取消
+	Open this window when Send / Receive starts	开始发送/接收时打开此窗口
+	{task} failed: {error}	{task}失败：{error}
+	Show progress	显示进度
+	How each account's sending and receiving goes	各帐户的发送和接收进度
+	Stop sending and receiving	停止发送和接收
+	Sending	发送
+	Receiving	接收
+	On the server: {account}	服务器上：{account}
+	The server runs these on new mail, even while Promail is closed.	即使 Promail 已关闭，服务器也会对新邮件运行这些规则。
+	Reading the rules on the server…	正在读取服务器上的规则…
+	New rule on the server…	在服务器上新建规则…
+	Made in another program: it can be turned on or off, moved or deleted here	在其他程序中创建：此处可以将其打开或关闭、移动或删除
+	The server can't run this rule as it is	服务器无法按原样运行此规则
+	Undo send	撤消发送
+	A message you send waits this long in the Outbox, with Undo, before it goes.	发送的邮件会先在发件箱中等待这段时间，期间可以撤消，然后再发出。
+	Sending · {n} s	正在发送 · {n} 秒
+	Sending {count} messages · {n} s	正在发送 {count} 封邮件 · {n} 秒
+	Undo	撤消
+	free/busy	忙闲
+	Asking for its free/busy time…	正在获取忙闲信息…
+	Shared for its free/busy time alone	仅共享忙闲信息
+	Its free/busy time couldn't be had: {error}	无法获取忙闲信息：{error}
+	Schedule	日程安排
+	All together	全部合并
+	Tick a calendar to show it here	勾选一个日历以在此显示
+	Nothing on this day	这一天没有安排
+	Group name	组名称
+	Design team	设计团队
+	New calendar group	新建日历组
+	Add ->	添加 ->
+	Shown: click to hide them	已显示：单击以隐藏
+	Hidden: click to show them	已隐藏：单击以显示
+	Delete calendar group	删除日历组
+	New calendar group…	新建日历组…
+	Pick from the address book…	从通讯簿中选择…
+	Google doesn't let mail apps sign in with your Google password while 2-Step Verification is on. Make an app password at https://myaccount.google.com/apppasswords and enter it here instead.	开启两步验证后，Google 不允许邮件应用使用你的 Google 密码登录。请在 https://myaccount.google.com/apppasswords 创建应用专用密码，并在此处输入该密码。
+	With 2-Step Verification on, Google takes an app password here, not your Google password.	开启两步验证后，此处需要输入应用专用密码，而不是你的 Google 密码。
+	Make an app password	创建应用专用密码
+	Custom…	自定义…
+	Start in	启动时打开
+	What opens when Promail starts	Promail 启动时打开的位置
+	The first account's Inbox	第一个帐户的收件箱
+	The folder open last	上次打开的文件夹
+	Add reminder…	添加提醒…
+	No suggestions	无建议
+	Ignore all	全部忽略
+	Add to dictionary	添加到词典
+	Check spelling as you type	键入时检查拼写
+	Misspelled words are underlined in red. Right-click one for suggestions.	拼写错误的单词会以红色下划线标出。右键单击单词可查看建议。
+	There's no spelling dictionary for {language} on this computer.	此计算机上没有 {language} 的拼写词典。
+	Bold on	粗体 开
+	Bold off	粗体 关
+	Italic on	斜体 开
+	Italic off	斜体 关
+	Underline on	下划线 开
+	Underline off	下划线 关
+	{name}: on	{name}：开
+	{name}: off	{name}：关
+	Font	字体
+	Default font	默认字体
+	Font for new messages	新邮件的字体
+	New messages, replies and forwards are written in it. Text you set a font on keeps its own.	新邮件、回复和转发都使用此字体书写。你设置了字体的文字保留其自己的字体。
+	Font size for new messages	新邮件的字号
+	New messages, replies and forwards are written in it. Text you set a size on keeps its own.	新邮件、回复和转发都使用此字号书写。你设置了字号的文字保留其自己的字号。
+	Clean up old items	清理旧项目
+	Clean up old items…	清理旧项目…
+	Move old mail to an archive file on this computer, out of the mailbox.	将旧邮件从邮箱移到这台电脑上的存档文件中。
+	Old mail goes into an Outlook data file on this computer, into folders of the same names, and is then deleted from the mailbox, which gets its space back. The file shows in the folder list, where its mail can be read, searched and moved back.	旧邮件会移到这台电脑上 Outlook 数据文件中同名的文件夹里，然后从邮箱中删除，邮箱因此腾出空间。该文件会显示在文件夹列表中，可在其中阅读、搜索邮件，或将邮件移回。
+	Archive this folder and the folders in it	存档此文件夹及其中的文件夹
+	Archive mail received before	存档在此日期之前收到的邮件
+	Archive file	存档文件
+	That's not a date.	这不是日期。
+	Archive mail older than	存档早于以下时间的邮件
+	Move old mail to this file	将旧邮件移到此文件
+	Delete old mail for good	永久删除旧邮件
+	AutoArchive	自动存档
+	Every so many days, each folder's old mail is archived to a data file on this computer, or deleted, by the folder's own settings (in its Properties) or these.	每隔几天，各文件夹的旧邮件会按文件夹自己的设置（在其属性中）或这些设置，存档到这台电脑上的数据文件中，或被删除。
+	Run AutoArchive every	自动存档的运行间隔
+	Ask before AutoArchive runs	自动存档运行前询问
+	Show the archive file in the folder list	在文件夹列表中显示存档文件
+	For folders without settings of their own	用于没有自己设置的文件夹
+	Apply these settings to all folders now	立即将这些设置应用到所有文件夹
+	Folders with settings of their own follow these instead	有自己设置的文件夹也将改用这些设置
+	Archive now	立即存档
+	Off: old mail stays where it is until you clean it up.	关闭：旧邮件会留在原处，直到你自己清理。
+	Every {days} days, old mail is archived by each folder's settings.	每 {days} 天，按各文件夹的设置存档旧邮件。
+	AutoArchive settings…	自动存档设置…
+	Don't archive this folder	不存档此文件夹
+	Archive it by the default settings	按默认设置存档
+	Archive it by these settings	按这些设置存档
+	weeks	周
+	months	个月
+	Folder density	文件夹密度
+	How tightly the folder pane's folders sit	文件夹窗格中文件夹排列的疏密
+	Spacious	宽松
+	Medium	中等
+	Sort folders A to Z	按名称排列文件夹
+	Work days	工作日
+	The work week shows these days	工作周显示这些天
+	Work hours	工作时间
+	The calendar shades the hours outside them	日历以阴影显示工作时间以外的时段
+	Start time	开始时间
+	End time	结束时间
+	Meeting length	会议时长
+	How long a time free for everyone is looked for	要查找的所有人都空闲的时间长度
+	Previous free time	上一个空闲时间
+	Next free time	下一个空闲时间
+	The time before when everyone shown is free, within work hours	显示的所有人在工作时间内都空闲的上一个时间
+	The next time when everyone shown is free, within work hours	显示的所有人在工作时间内都空闲的下一个时间
+	Free for everyone	所有人都空闲
+	Free for everyone: click to make a meeting with them	所有人都空闲：单击以与他们创建会议
+	No time when everyone is free in the next six weeks	接下来六周内没有所有人都空闲的时间
+	No time when everyone is free as far as their free/busy times reach: Next looks further once they come	在他们的忙闲信息所及范围内没有所有人都空闲的时间：信息到达后，“下一个”会继续往后找
+	No earlier time when everyone is free	没有更早的所有人都空闲的时间
+	No earlier time when everyone is free as far as their free/busy times reach: Previous looks further once they come	在他们的忙闲信息所及范围内没有更早的所有人都空闲的时间：信息到达后，“上一个”会继续往前找
+	Their free/busy times haven't come yet: try again in a moment	他们的忙闲信息尚未到达：请稍后再试
+	Some people's free/busy times can't be had: they count as free	无法获取部分人员的忙闲信息：将其视为空闲
+	Collapse this group	折叠此组
+	Expand this group	展开此组
+	Collapse all groups	折叠所有组
+	Expand all groups	展开所有组
+	Show this group's mail	显示此组的邮件
+	Hide this group's mail	隐藏此组的邮件
+	{heading} ({count}), folded	{heading}（{count}），已折叠
+	Clashes with {event} on your calendar	与日历中的 {event} 冲突
+	Clashes with {n} events on your calendar	与日历中的 {n} 个活动冲突
+	In {n} min	{n} 分钟后
+	Line between the appointments and the tasks	约会与任务之间的分隔线
+	Mark all in {folder} as read	将 {folder} 中的全部标记为已读
+	Mark all shown as read	将显示的全部标记为已读
+	More ways to mark mail read	将邮件标记为已读的更多方式
+	Nothing else on your calendar then	那时日历中没有其他安排
+	Right after {event} on your calendar	紧接在日历中的 {event} 之后
+	Right before {event} on your calendar	紧接在日历中的 {event} 之前
+	{h} h	{h} 小时
+	Notify of mail in Other too	“其他”中的邮件也通知
+	Off, only mail that goes to Focused is announced	关闭时，只通知进入“重点”的邮件
+	Copy link	复制链接
+	Add people…	添加人员…
+	Add people to the group	将人员添加到组
+	Department	部门
+	Only work hours	仅工作时间
+	Add reminder	添加提醒
+	Remove reminder	移除提醒
+	Recorded in your calendar.	已记录到日历。
+	Record guests' answers to your meetings as they arrive	收到时记录来宾对你的会议的答复
+	One from someone not on the guest list, or to an earlier version, waits for Record the answer	来自来宾名单以外的人或针对早先版本的答复，等待“记录答复”
+	Check names	检查姓名
+	Ctrl+K in To, Cc or Bcc	在收件人、抄送或密送中按 Ctrl+K
+	No one found for {names}	找不到 {names}
+	Still looking up {names} in the directory	仍在目录中查找 {names}
+	More than one person could be “{typed}”. Pick the one you meant:	“{typed}”可能是多个人。请选择你要的那位：
+	Applies to	适用于
+	Mail that arrives	收到的邮件
+	Mail you send	你发送的邮件
+	Run it now on the mail already in Sent	立即对“已发送邮件”中的邮件运行
+	If mail you send {condition}: {action}	如果你发送的邮件{condition}: {action}
+	Run every rule that's on, on the mail already in the Inbox (and in Sent, for mail you send)	对收件箱中已有的邮件运行每条已开启的规则（对你发送的邮件，则在“已发送邮件”中）
+	Accept proposal	接受提议
+	Decline proposal	拒绝提议
+	Propose new time	提议新时间
+	Send proposal	发送提议
+	Start	开始
+	End	结束
+	The organizer declined your proposed time: the meeting stays as it was.	组织者拒绝了你提议的时间：会议保持不变。
+	Your answer	你的答复
+	{name} proposes a new time: {when}	{name} 提议了新时间：{when}
+	Forward meeting	转发会议
+	Forward meeting…	转发会议…
+	Invitations in the Inbox	收件箱中的邀请
+	Invitations in the Inbox…	收件箱中的邀请…
+	Meetings waiting for your answer that your calendar doesn't have yet. Those you tick go in unanswered.	等待你答复、日历中还没有的会议。勾选的会以未答复状态加入。
+	None: every invitation in the Inbox is in your calendar or answered.	没有：收件箱中的每个邀请都已在日历中或已答复。
+	Put in calendar	放入日历
+	Still reading {n} messages…	仍在读取 {n} 封邮件…
+	Sort by	排序方式
+	First name	名字
+	Last name	姓氏
+	Open a repeating event	打开定期事件
+	Open this occurrence	打开这一次
+	Open the series	打开整个系列
+	Changes apply to this occurrence alone.	更改仅应用于这一次。
+	Your other filters on the server (“{name}”) run first, and are left as they are.	你在服务器上的其他筛选器（“{name}”）会先运行，并保持原样。
+	Found: {url}	已找到：{url}
+	Task list	任务列表
+	Task lists	任务列表
+	All task lists	所有任务列表
+	This task is in a task list that can't be changed here.	此任务所在的任务列表无法在此处更改。
+	Occurrences of this task were changed on their own elsewhere: change it there.	此任务的某些重复已在别处单独更改：请在那里更改。
+	Everything with them…	与此人的所有内容…
+	Everything with sender…	与发件人的所有内容…
+	Everything with them	与此人的所有内容
+	Search within everything with them	在与此人的所有内容中搜索
+	Mail ({n})	邮件 ({n})
+	Files ({n})	附件 ({n})
+	Meetings ({n})	会议 ({n})
+	Links ({n})	链接 ({n})
+	People ({n})	联系人 ({n})
+	Nothing here.	这里没有内容。
+	Nothing here matches the search.	这里没有与搜索匹配的内容。
+	Files and links come from the mail on this computer: {n} of these messages aren't downloaded.	附件和链接来自这台电脑上的邮件：其中 {n} 封邮件尚未下载。
+	Only the newest of the mail with them is shown.	仅显示与此人的最新邮件。
+	In their signature	签名中的信息
+	Add to their contact…	添加到其联系人…
+	Open the newest	打开最新的
+	Open (they sent it)	打开 (此人发送)
+	They organise it	由此人组织
+	They're invited	此人已受邀
+	{n} messages	{n} 封邮件
+	One message	1 封邮件
+	Overview	概览
+	Show all	全部显示
+	Find someone by name or address	按姓名或地址查找联系人
+	Delegate	委托他人
+	Delegate meeting	委托他人参加会议
+	Delegate…	委托他人…
+	Delegated	已委托
+	Invite…	邀请…
+	Name <address>	姓名 <地址>
+	Pick guests from the address book	从通讯簿选择来宾
+	Someone else goes in your place: they get the invitation to answer, and the organizer is told.	由其他人代你参加：对方会收到邀请并可答复，组织者也会得到通知。
+	The whole series	整个系列
+	This occurrence	这一次
+	Who goes instead of you	由谁代你参加
+	Who is “{name}”?	“{name}”是谁？
+	You asked {name} to go in your place.	你已请 {name} 代你参加。
+	{name} asked you to go in their place.	{name} 请你代其参加。
+	{name} asked {delegate} to go in their place.	{name} 请 {delegate} 代其参加。
+	{name} (delegated to {delegate})	{name}（已委托 {delegate}）
+	AI agents	AI 代理
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	为它添加 Promail 的 MCP 服务器：命令 promail-cli，参数 mcp
+	Agents run this command from now on without asking	代理从现在起不经询问即运行此命令
+	Allow	允许
+	Always allow	始终允许
+	An AI agent asks	AI 代理请求
+	An AI agent wants to: {command}	AI 代理想要：{command}
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	这台电脑上的 AI 助手（Claude Desktop、Claude Code…）通过 Promail 的 MCP 服务器读取你的邮件、日历、任务和联系人，并在运行每个命令前先在这里询问。关闭后它无法访问任何内容。
+	Commands agents run without asking first	代理不经询问即运行的命令
+	Connect an assistant	连接助手
+	Deny	拒绝
+	Forget	忘记
+	Let AI agents use Promail	允许 AI 代理使用 Promail
+	Nothing yet	暂无
+	Run without asking	不经询问即运行
+	What AI agents did	AI 代理做过的事
+	{n} more waiting	还有 {n} 个在等待
+	Looked, changed nothing	已查看，未做更改
+	Ran	已运行
+	You didn't allow it	你未允许
+	Didn't run: {why}	未运行：{why}
+	Let AI agents ask to run commands	允许 AI 代理请求运行命令
+	Sending, moving, answering an invitation… each asked about here first, unless you always allow it. Off, agents only read.	发送、移动、答复邀请……每个命令都会先在这里询问，除非你始终允许它。关闭时，代理只能读取。
+	Always allow every command	始终允许所有命令
+	Still asked about first: sending to other people, accounts and security, the web, saving files, and deleting for good.	仍会先询问：向他人发送、帐户和安全、网络、保存文件以及永久删除。
+	Accounts AI agents read	AI 代理读取的帐户
+	One turned off is left out of all they read, and they can't take pictures of the window	关闭的帐户不在它们读取的任何内容中，它们也不能截取窗口的图片
+	… and {n} more characters	……还有 {n} 个字符
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	从 Promail 版本安装的副本会查找更新的版本，并在关闭时安装
+	A notice under every message sent	每封发出的邮件下方的声明
+	Accounts of {domains} only	仅限 {domains} 的帐户
+	Encrypted connections only	仅限加密连接
+	Locked	已锁定
+	No certificate trusted by hand	没有手动信任的证书
+	Not taken	未采用
+	Office	办公室
+	Questions	咨询
+	Read from	读取自
+	Releases only	仅正式版本
+	Set by your organisation	由你的组织设置
+	Set up for {organisation}	为 {organisation} 设置
+	Update Promail by itself	自动更新 Promail
+	Your details for its signature	用于其签名的你的信息
+	Your organisation	你的组织
+	Your organisation doesn't allow trusting a certificate by hand.	你的组织不允许手动信任证书。
+	Your organisation set up Promail on this computer. What it locked, you can't change.	你的组织在这台电脑上设置了 Promail。它锁定的内容你无法更改。
+	Text size	文字大小
+	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	窗口中的一切变大或变小。Ctrl 加 + 或 − 也可以更改，Ctrl+0 恢复原样。
+	Text size: {percent}%	文字大小：{percent}%
+	{percent}%	{percent}%
+	A table, as it will be sent. Backspace after it takes it out.	表格，按发送时的样子显示。在它后面按 Backspace 可将其删除。
+	Attach messages	附加邮件
+	Attach 1 message	附加 1 封邮件
+	Attach {n} messages	附加 {n} 封邮件
+	Move to To	移到收件人
+	Move to Cc	移到抄送
+	Move to Bcc	移到密送
+	Copy addresses	复制地址
+	Mailing list:	邮件列表：
+	Unsubscribe	退订
+	Show the message in its folder	在所在文件夹中显示邮件
+	Buttons on a message in the list	列表中邮件上的按钮
+	Shown when the pointer is over a message, up to {n}.	指针悬停在邮件上时显示，最多 {n} 个。
+	Mark read or unread	标记为已读或未读
+	Choose a date…	选择日期…
+	Pick a time in the future.	请选择将来的时间。
+	In 1 minute	1 分钟后
+	In 1 day	1 天后
+	Proposal accepted: the meeting is at {when} now.	已接受提议：会议现在改为 {when}。
+	Invitation: {summary}	邀请: {summary}
+	Updated: {summary}	已更新: {summary}
+	Cancelled: {summary}	已取消: {summary}
+	Cancelled: {summary} ({when})	已取消: {summary} ({when})
+	{summary} has been cancelled.	{summary} 已取消。
+	{summary} on {when} has been cancelled.	{when} 的 {summary} 已取消。
+	When: {when}	时间: {when}
+	Where: {place}	地点: {place}
+	Fwd: {summary}	转发: {summary}
+	{who} forwarded you this meeting, organized by {organizer}.	{who} 向你转发了此会议，组织者为 {organizer}。
+	{who} asked you to go to this meeting in their place. It's organized by {organizer}.	{who} 请你代其参加此会议，组织者为 {organizer}。
+	Accepted: {summary}	已接受: {summary}
+	Tentative: {summary}	暂定: {summary}
+	Declined: {summary}	已拒绝: {summary}
+	Delegated: {summary}	已委托: {summary}
+	{who} accepted the invitation to {summary}.	{who} 已接受 {summary} 的邀请。
+	{who} tentatively accepted the invitation to {summary}.	{who} 已暂定接受 {summary} 的邀请。
+	{who} declined the invitation to {summary}.	{who} 已拒绝 {summary} 的邀请。
+	{who} asked {delegate} to go to {summary} in their place.	{who} 已请 {delegate} 代其参加 {summary}。
+	New time proposed: {summary}	提议新时间: {summary}
+	{who} proposes a new time for {summary}: {when}.	{who} 为 {summary} 提议了新时间: {when}。
+	New time declined: {summary}	新时间被拒绝: {summary}
+	The proposed new time for {summary} was declined. The meeting stays as it was.	为 {summary} 提议的新时间已被拒绝。会议保持不变。
+	Cancel meeting	取消会议
+	Cancel this occurrence	取消这一次
+	Send cancellation	发送取消通知
+	Delete without sending	删除但不发送
+	Message to your guests	给与会者的消息
+	Your guests are sent a cancellation. Add a message to them, if you like.	与会者会收到取消通知。如有需要，可以给他们附上一条消息。
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	Promail 在服务器上的自动答复和规则没有运行：另一个程序让它自己的筛选器（“{name}”）成为运行的那组。
+	Off: another program's filters (“{name}”) run in place of Promail's	关闭：运行的是另一个程序的筛选器（“{name}”），而不是 Promail 的
+	On, sent by your other filters on the server (“{name}”)	开启，由你在服务器上的其他筛选器（“{name}”）发送
+	Run my rules again	重新运行我的规则
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	这些是你在服务器上的其他筛选器（“{name}”）发送的答复：请在创建它们的程序中更改。只有这些关闭时，Promail 的答复才能开启：服务器只发送一份答复。
+	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	这些规则没有运行：另一个程序让它自己的筛选器成为运行的那组。在这里重新运行它们，并与那个程序的筛选器一起运行。
+	Account: {email}	账户: {email}
+	Details	详细信息
+	Event: “{name}”, {when}	事件: “{name}”，{when}
+	Message: “{subject}”, from {from}	邮件: “{subject}”，发件人 {from}
+	Task: “{name}”	任务: “{name}”
+	This occurrence: {when}	这一次: {when}
+	To: {who}	收件人: {who}
+	Asking their server…	正在询问他们的服务器…
+	Click a time to move the meeting there	点击一个时间，把会议移到那里
+	Hide Scheduling Assistant	隐藏日程安排助理
+	Scheduling Assistant	日程安排助理
+	The next time you and your guests are all free	你和所有与会者都空闲的下一个时间
+	Their times can't be had: {why}	无法获得他们的时间: {why}
+	You	你
+	{free} of {all} free	{all} 人中 {free} 人空闲
+	Pictures from the web weren't loaded.	未加载来自网络的图片。
+	(The rest of the message didn't fit in this document.)	（邮件的其余部分未能放入此文档。）
+	Attach files	附加文件
+	Save as	另存为
+	Save attachments to	将附件保存到
+	Trust a certificate file	信任证书文件
+	Import categories	导入类别
+	Open mail file	打开邮件文件
+	Insert pictures	插入图片
+	All files	所有文件
+	Certificate with its key	含密钥的证书
+	Certificate	证书
+	Mail files	邮件文件
+	Promail categories	Promail 类别
+	Promail data files	Promail 数据文件
+	Promail rules	Promail 规则
+	OpenPGP key	OpenPGP 密钥
+	Outlook data files	Outlook 数据文件
+	PDF document	PDF 文档
+	Contact card	联系人名片
+	Web page	网页
+	{ext} file	{ext} 文件
+	Mailing list (List-Id) contains	邮件列表 (List-Id) 包含
+	is from the list “{text}”	来自邮件列表“{text}”
+	Create event	创建事件
+	Create task	创建任务
+	New task list	新建任务列表
+	Task list name	任务列表名称
+	New task list…	新建任务列表…
+	Reminders over other apps' windows	提醒显示在其他应用的窗口之上
+	The Reminders window comes up over the app you're working in, without taking the keyboard from it.	提醒窗口显示在你正在使用的应用之上，但不会抢走它的键盘输入。
+	Above a message: its tracking pictures, links that report clicks, and text it hides from you	邮件上方：其中的跟踪图片、报告点击的链接，以及对你隐藏的文本
+	Ask	询问
+	Notes about tracking and hidden text	关于跟踪和隐藏文本的提示
+	Show web pictures	显示网络图片
+	This message is in Junk Email or its sender is blocked, so its pictures stay hidden.	此邮件位于垃圾邮件中或其发件人已被阻止，因此其图片保持隐藏。
+	Unless suspicious	除非可疑
+	Unless suspicious: when your mail server confirmed who sent a message. Always: every message but those in Junk and from blocked senders. The server each picture is on can see your IP address and when you opened it; tracking pictures stay blocked	除非可疑：当你的邮件服务器确认了邮件的发件人时。始终：除垃圾邮件中的邮件和被阻止发件人的邮件外的所有邮件。每张图片所在的服务器可以看到你的 IP 地址以及你打开邮件的时间；跟踪图片仍被阻止
+	For mail to	适用于发送到
+	Every account	所有帐户
+	Mark as read in the reading pane	在阅读窗格中标为已读
+	Turned off for a folder it's in	已在包含它的文件夹上关闭
+	Not in {folders}: a folder's right-click menu turns it off and on.	不包括 {folders}：可在文件夹的右键菜单中关闭和开启。
+	“{name}” deleted.	已删除“{name}”。
+	Writing	撰写
+	Privacy and safety	隐私和安全
+	Find a setting	查找设置
+	No setting matches that.	没有匹配的设置。
+	Search mail	搜索邮件
+	Old mail is being archived already: wait until that's done.	已在归档旧邮件：请等待完成。
+	no access	无访问权限
+	already open	已经打开
+	1 message moved to Deleted Items	已将 1 封邮件移到已删除邮件
+	{n} messages moved to Deleted Items	已将 {n} 封邮件移到已删除邮件
+	“{folder}” moved to Deleted Items	已将“{folder}”移到已删除邮件
+	Found the server settings for {domain}.	已找到 {domain} 的服务器设置。
+	Outgoing server's user name	发送服务器的用户名
+	Outgoing server's password	发送服务器的密码
+	Saved: type to replace it	已保存：输入以替换
+	Show the password	显示密码
+	Hide the password	隐藏密码
+	Purple	紫色
+	Keyword on the server: {keyword}	服务器上的关键字：{keyword}
+	A rule files, flags or answers mail as it arrives. New rule… makes one.	规则会在邮件到达时将其归档、标记或回复。“新建规则…”可创建规则。
+	Use this address	使用此地址
+	Not now	以后再说
+	AutoArchive is due: archive old mail now, as it's set to?	到了自动存档的时间：要按设置立即存档旧邮件吗？
+	Passphrase	密码短语
+	Leave it empty if {file} has none.	如果 {file} 没有，请留空。
+	Card module	卡模块
+	Card PIN	卡 PIN
+	The one your card came with. OpenSC's works with most cards.	卡附带的模块。OpenSC 的模块适用于大多数卡。
+	No email certificates were found in Windows' Personal store.	在 Windows 的“个人”存储中未找到电子邮件证书。
+	No email certificates were found in the Keychain.	在钥匙串中未找到电子邮件证书。
+	Install the one your organisation or certificate authority gave you in Windows, or import its file under Security in File › Options.	在 Windows 中安装你的组织或证书颁发机构给你的证书，或在“文件 › 选项”的“安全”中导入其文件。
+	Add the one your organisation or certificate authority gave you to the Keychain, or import its file under Security in File › Options.	将你的组织或证书颁发机构给你的证书添加到钥匙串，或在“文件 › 选项”的“安全”中导入其文件。
+	No certificate with its key was found on the card.	卡上未找到带密钥的证书。
+	Check the card is in its reader and the module is the one it came with.	请检查卡是否在读卡器中，以及模块是否为卡附带的模块。
+	Choose the file old mail goes to, or to delete it.	请选择旧邮件要存入的文件，或选择删除旧邮件。
+	Find someone	查找某人
+	New messages	新邮件
+	Replies and forwards	答复和转发
+	More formatting	更多格式
+	Follow up · Due today	后续处理 · 今天到期
+	Follow up · Due {date}	后续处理 · {date} 到期
+	Follow up · Overdue: it was due {date}	后续处理 · 已过期:原定 {date} 到期
+	Completed on {date}	已于 {date} 完成
+	Add recipients	添加收件人
+	Add guests	添加来宾
+	Close the To-Do Bar	关闭待办事项栏
+	Take it off	移除
+	Name and work	姓名和工作
+	More	更多
+	Add email	添加电子邮件
+	Add phone	添加电话
+	Marked as read	标记为已读
+	As soon as it's shown	显示后立即
+	{n} seconds after it's shown	显示 {n} 秒后
+	Messages kept from each folder	每个文件夹保留的邮件
+	Messages downloaded in full to read offline	完整下载以供脱机阅读的邮件
+	Keep messages light in the dark theme	在深色主题中保持邮件为浅色
+	Top bar in the panes' colours	顶部栏使用窗格的颜色
+	Use a certificate on this computer	使用此计算机上的证书
+	How Promail works	Promail 的工作方式
+	No rules yet: make one in Rules, on the Home tab.	还没有规则：可在“开始”选项卡的“规则”中创建。
+	Open data file…	打开数据文件…
+	Open message file…	打开邮件文件…
+	Open on GitHub	在 GitHub 上打开
+	Outlook or Promail data file	Outlook 或 Promail 数据文件
+	Saved message (.eml or .msg)	保存的邮件(.eml 或 .msg)
+	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	签名和加密邮件：S/MIME 证书和 OpenPGP 密钥
+	Updates	更新
+	Access code (optional)	访问代码(可选)
+	Add a meeting room	添加会议室
+	Add a room	添加会议室
+	Add room…	添加会议室…
+	That isn't a meeting link: paste the room's https:// address.	这不是会议链接：请粘贴会议室的 https:// 地址。
+	That isn't a server's name, such as jitsi.example.org.	这不是服务器名称，例如 jitsi.example.org。
+	Type an address (name@example.com) or a domain (@example.com).	请输入地址(name@example.com)或域(@example.com)。
+	Activity	活动
+	Mail isn't sent or received until you go online	联网之前不会收发邮件
+	Go online	联网
+	Couldn't connect	无法连接
+	It installs when you close Promail, or now as it restarts	关闭 Promail 时安装，或立即重启安装
+	Exporting {account} to {file}	正在将 {account} 导出到 {file}
+	Deleting old mail	正在删除旧邮件
+	Archiving old mail to {file}	正在将旧邮件归档到 {file}
+	Making your mail searchable	正在为邮件建立搜索索引
+	{n} messages so far	目前已处理 {n} 封
+	Needs you	需要处理
+	Recent	最近
+	Nothing's going on in the background	后台没有正在进行的任务
+	Compose messages in HTML	以 HTML 格式撰写邮件
+	Messages go as HTML even with nothing formatted, so a signature your mail server adds keeps its formatting.	即使没有设置格式，邮件也以 HTML 发送，这样邮件服务器添加的签名能保留其格式。
+	Put a line above signatures	在签名上方加一行分隔线
+	Signatures start with the “-- ” line that tells mail programs where one begins.	签名以“-- ”一行开头，邮件程序据此识别签名从哪里开始。
+	Play a sound	播放声音
+	The system's new mail sound, which its sound settings can change	系统的新邮件提示音，可在声音设置中更改
+	It says inside that it's from {claimed}, but no signature confirms that.	邮件内部声称来自 {claimed}，但没有签名能证实这一点。
+	It's shown as from the address its mail server took it from. Be careful with what it asks.	显示的是邮件服务器接收它时的发件地址。请谨慎对待其中的要求。
+	Rules turned off in Outlook, or run only on its computer, are in Outlook's own copy of the rules, and aren't listed here.	在 Outlook 中关闭的规则，或仅在其计算机上运行的规则，保存在 Outlook 自己的规则副本中，不会在此列出。
+	Change the rules on the server?	要更改服务器上的规则吗?
+	Outlook keeps its own copy of these rules. Changing them here removes it, and with it the rules Outlook keeps turned off or runs only on its computer. This can't be undone.	Outlook 保存着这些规则自己的副本。在此更改它们会删除该副本，以及 Outlook 保持关闭或仅在其计算机上运行的规则。此操作无法撤消。
+	Change the rules	更改规则
+	Expand group	展开组
+	Group of {n} people	{n} 人的组
+	Don't answer	不答复
+	Colour	颜色
+	Next 7 days	未来 7 天
+	No category	无类别
+	{done} of {total} subtasks done	已完成 {done}/{total} 个子任务
+	Open the message	打开邮件
+	Flag it in Sent Items to follow up: a reply to it marks it complete	在已发送邮件中为其设置后续标志：收到回复即标记为完成
+	The mail sent to follow up couldn't be read: a reply to it won't mark it complete	无法读取设置了后续标志的已发送邮件：收到回复也不会标记为完成
+	Rooms…	会议室…
+	The meeting rooms and equipment your server lists	您的服务器列出的会议室和设备
+	Finding rooms…	正在查找会议室…
+	Rooms can't be listed: {why}	无法列出会议室：{why}
+	Your server lists no rooms	您的服务器未列出会议室
+	{name} (equipment)	{name}（设备）
+	It's formatted on your server: changing its words here saves it as plain text.	它在你的服务器上带有格式：在此更改文字会将其保存为纯文本。
+	Only between these times	仅在此时间段内
+	the replies stop before they start	答复的结束时间早于开始时间
+	Each sender gets one reply, not one for every message. They're kept on your mail server, so they work while this computer is off.	每位发件人只收到一次答复，而不是每封邮件都答复。答复保存在邮件服务器上，因此即使这台电脑关机也能工作。
+	Mailing lists, bulk mail and mail sent automatically get no reply.	邮件列表、群发邮件和自动发送的邮件不会收到答复。
+	Your other filters on the server (“{name}”) send an automatic reply too. The server sends one at a time: with both on, it may send none and run none of your rules. Turn one of them off.	服务器上的其他筛选器（“{name}”）也会发送自动答复。服务器一次只发送一个：两者都开启时，可能一个都不发送，也不运行你的任何规则。请关闭其中一个。
+	On, and your other filters on the server (“{name}”) send one too: turn one of them off	已开启，服务器上的其他筛选器（“{name}”）也在发送：请关闭其中一个
+	Automatic replies are on	自动答复已开启
+	Turn off	关闭
+	{account}: until {when}	{account}：至 {when}
+	Ended {when}	已于 {when} 结束
+	DD/MM/YYYY	DD/MM/YYYY
+	MM/DD/YYYY	MM/DD/YYYY
+	DD.MM.YYYY	DD.MM.YYYY
+	YYYY.MM.DD	YYYY.MM.DD
+	From:	发件人:
+	Sent:	发送时间:
+	Subject:	主题:
+	{n}% complete	已完成 {n}%
+	Sent to the printer	已发送到打印机
+	It couldn't be printed: {error}	无法打印：{error}
+	As shown	按显示样式
+	As a list	按列表
+	Importance	重要性
+	Received	接收时间
+	Reset column widths	重置列宽
+	{column}, sorted ascending	{column}，升序
+	{column}, sorted descending	{column}，降序
+	Saved {time}	已于 {time} 保存
+	Save drafts as you write	撰写时保存草稿
+	A message being written is saved in Drafts this often while it changes	正在撰写的邮件在有改动时按此频率保存到草稿
+	My templates	我的模板
+	No templates yet	还没有模板
+	New template…	新建模板…
+	New template from the selection…	从所选内容新建模板…
+	Edit templates…	编辑模板…
+	New template	新建模板
+	Template	模板
+	Title	标题
+	Another template has that title.	另一个模板已使用此标题。
+	Write the template's text, or paste it…	输入或粘贴模板正文…
+	Formatted as in a message: bold, colours, lists and links are kept, pictures aren't	格式与邮件中相同：保留粗体、颜色、列表和链接，不保留图片
+	Condition	条件
+	Action	操作
+	Remember on this computer	在这台电脑上记住
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	保存在这台电脑的系统钥匙串中，而不是 Promail 文件夹中: 在另一台电脑上会再次询问。
+	Nickname	昵称
+	Profession	职业
+	IM address	即时通讯地址
+	Anniversary	纪念日
+	Middle name	中间名
+	Prefix	前缀
+	Suffix	后缀
+	Add name details	添加姓名详细信息
+	Add web page	添加网页
+	Add IM address	添加即时通讯地址
+	Web and IM	网页和即时通讯
+	{key}, waiting for the next key	{key}，正在等待下一个键
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	无法读取 {file} 中你的键盘快捷方式，因此使用 Promail 自带的快捷方式：{error}
+	Some keys in {file} were left out: {keys}	{file} 中的部分按键已被略过：{keys}
+	Ctrl+X	Ctrl+X
+	Ctrl+C	Ctrl+C
+	Ctrl+V	Ctrl+V
+	Ctrl+A	Ctrl+A
+	Ctrl+Shift+{n}	Ctrl+Shift+{n}
+	Ctrl+Space	Ctrl+空格
+	Services	服务
+	Hide Promail	隐藏 Promail
+	Hide others	隐藏其他
+	Quit Promail	退出 Promail
+	Redo	重做
+	Move left	左移
+	Move right	右移
+	Reset column order	重置列顺序
+	Checkboxes	复选框
+	Select this message	选择此邮件
+	Select none	全部不选
+	New data file	新建数据文件
+	New data file…	新建数据文件…
+	Promail data file	Promail 数据文件
+	Promail data file (.promail)	Promail 数据文件 (.promail)
+	Make a data file	创建数据文件
+	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	此计算机上的一个空数据文件：一个独立的邮箱，没有服务器。移动或复制到其中的邮件保存在这里，而不在服务器上。
+	Add picture…	添加图片…
+	Change picture…	更改图片…
+	Remove picture	删除图片
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} 不能用作联系人的图片：它不是 Promail 能读取的图片
+	Use the modern look	切换到现代外观
+	Use the classic look	切换到经典外观
+	Also copy it to the other @{domain} accounts ({n})	同时复制到其他 @{domain} 账户（{n}）
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	每个账户都会获得与此处相同的签名及默认设置；之后可在该账户中修改。
+	It's kept in the Outbox, to try again, edit or delete.	已保留在发件箱中，可重试、编辑或删除。
+	Settings	设置
+	Notifications	通知
+	Writing and signatures	撰写和签名
+	AI and agents	AI 和代理
+	Data	数据
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	你的电子邮件帐户：登录、服务器、自动答复、存储、规则和安全
+	Dates and time, language, and how the app starts and closes	日期和时间、语言，以及应用如何启动和关闭
+	Theme, colours, text size and layout	主题、颜色、文字大小和布局
+	How new mail is announced	如何提醒新邮件
+	Reading, the message list, the Inbox and checking for new mail	阅读、邮件列表、收件箱和检查新邮件
+	Writing messages, spelling, fonts and signatures	撰写邮件、拼写、字体和签名
+	Work week and hours, reminders and online meetings	工作周和工作时间、提醒和联机会议
+	How the people you write to are shown	如何显示与你通信的人
+	Pictures from the web, links, blocked and safe senders	来自网络的图片、链接、已阻止和安全的发件人
+	The built-in assistant and the AI apps that can use your mail	内置助手以及可以使用你的邮件的 AI 应用
+	Backups, importing and exporting, data files and where they are kept	备份、导入和导出、数据文件及其保存位置
+	New versions of Promail, found and installed for you	为你查找并安装 Promail 的新版本
+	Each account has its own, added to the messages it sends	每个帐户都有自己的签名，添加到它发送的邮件中
+	Close settings	关闭设置
+	Contact photos	联系人照片
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	它会留在通知区域，检查邮件并提醒你。在 ☰ 菜单或其图标菜单中点“退出”即可关闭它。
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	其窗口会最小化，并继续检查邮件和提醒你。在 ☰ 菜单中点“退出”即可关闭它。
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	每个帐户的邮件、联系人和日历都保存在此文件夹中自己的数据文件里。打开的 .pst 文件也会在这里有一个，而 .pst 本身保持不变。若要 .pst 副本，请使用“帐户”下的“另存为 Outlook 数据文件”。
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	有可回收空间的数据文件会在应用关闭时缩小（如果最多需要半分钟）。否则会在应用闲置时进行，或使用“帐户”下的“立即压缩”。
+	Asked about every time: it sends, deletes or changes a setting	每次都会询问：发送、删除或更改设置
+	{agent} asks	{agent} 询问
+	{agent} wants to: {command}	{agent} 想要：{command}
+	Guests: {who}	来宾：{who}
+	… and {n} more	…… 另外 {n} 个
+	Cc: {who}	抄送：{who}
+	Bcc: {who}	密送：{who}
+	Subject: {subject}	主题：{subject}
+	Text: {text}	正文：{text}
+	Deleted for good: it can't be undone	永久删除：无法撤消
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	每次都会询问：发送、删除、设置、帐户和安全、网络以及保存文件。
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	将 Promail 添加到 Claude Desktop 的设置（{path}），其余内容保持不变。之后请重新启动 Claude Desktop。
+	Connect to Claude Desktop	连接到 Claude Desktop
+	Add Promail to Claude Desktop?	将 Promail 添加到 Claude Desktop？
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop 已连接：重新启动它即可使用 Promail
+	Claude Desktop's settings weren't changed: {why}	Claude Desktop 的设置未更改：{why}
+	Connected	已连接
+	Connect…	连接…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor、VS Code 等：将配置粘贴到它们的 MCP 设置中。Claude Code：运行该命令。
+	Other assistants	其他助手
+	Copy configuration	复制配置
+	Copy the Claude Code command	复制 Claude Code 命令
+	Copied	已复制
+	The program assistants start: {path} mcp	助手启动的程序：{path} mcp
+	Send a message	发送邮件
+	Write a message	撰写邮件
+# Promail: Chat (the organisation's chat, in the Chat module).
+	Chat	聊天
+	Search chats	搜索聊天
+	Open in the browser	在浏览器中打开
+	Send diagnostics…	发送诊断信息…

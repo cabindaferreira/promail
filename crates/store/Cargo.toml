@@ -1,0 +1,45 @@
+[package]
+name = "promail-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Promail local-first cache: accounts, folders, per-folder sync state, message sources and pending offline changes on disk"
+
+[lints]
+workspace = true
+
+[dependencies]
+promail-model = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+thiserror = { workspace = true }
+# Files replaced in one step, as the other Craft apps save theirs (`files/atomic.rs`); in the browser it
+# answers an error, and the cache there is in memory.
+craft-atomic = { workspace = true }
+
+# Native only (the browser keeps its cache in memory).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Each account's mail in one data file (`packed.rs`): a crash-safe, pure-Rust embedded database.
+redb = "=5.0.0"
+# What a data file keeps is compressed (deflate, pure Rust): mail and folder lists are text.
+# flate2 reads it back; miniz_oxide writes it, called directly, since in the app another crate
+# turns flate2's zlib-rs on, whose fast level hardly shrinks base64 (attachments) at all.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+miniz_oxide = "0.9"
+# The Documents folder (where "Promail Files" goes), wherever the system has put it.
+dirs = "7"
+
+[features]
+# The data files' caches count their use (`Store::cache_use`), for measuring: the import bench.
+cache-metrics = ["redb/cache_metrics"]
+# A drive tests can fill (`Store::fill_drive`), and the thread for read marks held up
+# (`Store::pause_marks`), for the tests of the crates over the store: net's and the engine's.
+# Not in the app.
+test-drive = []
+
+[dev-dependencies]
+# Model-based tests of the search index (src/search/tests/maint.rs).
+proptest = "1"

@@ -1,0 +1,2458 @@
+# Promail interface strings: Russian (русский).
+# context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
+# Written for Promail (clean room): no wording is taken from other mail clients.
+
+	  Loading folders…	  Загрузка папок…
+	(Top level)	(Верхний уровень)
+	(no subject)	(без темы)
+	1 attachment	1 вложение
+	1. List	1. Список
+	</>	</>
+	Accounts	Учётные записи
+	Accounts and settings	Учётные записи и настройки
+	Add a subject	Добавьте тему
+	Add account…	Добавить учётную запись…
+	Add an account	Добавить учётную запись
+	Add an email account	Добавить учётную запись почты
+	Added to new messages, replies and forwards.	Добавляется к новым письмам, ответам и пересылкам.
+	All	Все
+	All Inboxes	Все входящие
+	All Sent	Все отправленные
+	All caught up: nothing in this folder.	Всё прочитано: в этой папке ничего нет.
+	All folders	Все папки
+	Always show from {sender}	Всегда показывать от {sender}
+	Apr	апр
+	Archive	Архивировать
+	Archive (Backspace)	Архивировать (Backspace)
+	Ask before deleting for good	Спрашивать перед окончательным удалением
+	At the top of {account}	В начале {account}
+	Attach file	Вложить файл
+	Audio	Аудио
+	Aug	авг
+	B	Ж
+	Bcc	Скрытая копия
+	Bold (Ctrl+B)	Полужирный (Ctrl+B)
+	Bottom	Снизу
+	Bulleted list	Маркированный список
+	Cancel	Отмена
+	Categorize	Распределить по категориям
+	Category	Категория
+	Cc	Копия
+	Cc / Bcc	Копия / Скрытая копия
+	Cc: {names}	Копия: {names}
+	Choose…	Выбрать…
+	Clear search	Очистить поиск
+	Close	Закрыть
+	Code	Код
+	Compact	Компактно
+	Single line	Одна строка
+	Connect	Подключить
+	Connecting…	Подключение…
+	Conversations	Беседы
+	Create	Создать
+	Create rule…	Создать правило…
+	Dark	Тёмная
+	Date	Дата
+	Dec	дек
+	Delete	Удалить
+	Delete (Del)	Удалить (Del)
+	Delete folder…	Удалить папку…
+	Delete permanently?	Удалить окончательно?
+	Delete “{folder}”?	Удалить «{folder}»?
+	Deleted Items	Удалённые
+	Discard	Отменить
+	Disconnected: {error}	Нет связи: {error}
+	Document	Документ
+	Don't run later rules on mail this one matches	Не применять следующие правила к письмам, подходящим под это
+	Downloading the message…	Загрузка письма…
+	Downloading the attachments…	Загрузка вложений…
+	Draft saved	Черновик сохранён
+	[Draft]	[Черновик]
+	Drafts	Черновики
+	Edit	Изменить
+	Edit rule	Изменить правило
+	Email address	Адрес электронной почты
+	Enter the password for {email}.	Введите пароль для {email}.
+	Enter the password for {email}, which signs in as {user}.	Введите пароль для {email}: вход выполняется под именем {user}.
+	Favorites	Избранное
+	Feb	фев
+	File	Файл
+	Flag	Пометить
+	Flag / Unflag (Insert)	Пометить / Снять пометку (Insert)
+	Flagged	Помеченные
+	Focused	Важные
+	Focused Inbox	Важные во входящих
+	Focused Inbox: put newsletters and automatic mail in Other	Важные во входящих: рассылки и автоматические письма — в «Другие»
+	Folder	Папка
+	Folder name	Имя папки
+	Forward	Переслать
+	Forward (Ctrl+F)	Переслать (Ctrl+F)
+	Fri	пт
+	Friday	пятница
+	From	От
+	From contains	Отправитель содержит
+	From {names}	От {names}
+	Group messages by conversation	Группировать письма по беседам
+	Has attachments	С вложениями
+	Has files	С файлами
+	Heading	Заголовок
+	Hidden from the other recipients	Скрыто от других получателей
+	Home	Главная
+	I	К
+	If it {condition}: {action}	Если оно {condition}: {action}
+	Important	Важно
+	Inbox	Входящие
+	Incoming mail (IMAP)	Входящая почта (IMAP)
+	Insert a picture (or paste one)	Вставить изображение (или вставить из буфера)
+	Inside {folder} ({account})	Внутри {folder} ({account})
+	Is a newsletter or list mail	Рассылка или письмо из списка
+	Italic (Ctrl+I)	Курсив (Ctrl+I)
+	Items: {n}	Элементов: {n}
+	Jan	янв
+	Jul	июл
+	Jun	июн
+	Junk Email	Нежелательная почта
+	Language	Язык
+	Dates	Даты
+	In the message list, the reading pane, the header of a reply, and the event and task forms	В списке сообщений, в области чтения, в заголовке ответа и в формах событий и задач
+	Time	Время
+	24-hour	24-часовой
+	12-hour	12-часовой
+	Whole date and time in the list	Полные дата и время в списке
+	Earlier this month	Ранее в этом месяце
+	Last month	В прошлом месяце
+	Last week	На прошлой неделе
+	Later	Позже
+	Later today	Позже сегодня
+	Light	Светлая
+	Link	Ссылка
+	Link (Ctrl+K)	Ссылка (Ctrl+K)
+	Links like {link} aren't opened	Ссылки вида {link} не открываются
+	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	Сначала локально: почта хранится на этом компьютере для быстрого поиска без сети. Пароли остаются в системной связке ключей.
+	Looking up the server settings…	Поиск параметров сервера…
+	Mail from {sender}	Письма от {sender}
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · приложение ArtCraft · MIT OR Apache-2.0
+	Mar	мар
+	Mark all as read	Отметить всё как прочитанное
+	Mark as read	Отметить как прочитанное
+	Mark as unread	Отметить как непрочитанное
+	Mark read	Прочитано
+	Mark unread	Не прочитано
+	May	мая
+	Message preview	Просмотр письма
+	Message sent	Письмо отправлено
+	Messages waiting to be sent	Письма, ожидающие отправки
+	Messages without a subject are easy to overlook.	Письма без темы легко пропустить.
+	Mon	пн
+	Monday	понедельник
+	{time} AM	{time} AM
+	{time} PM	{time} PM
+	{hour} AM	{hour} AM
+	{hour} PM	{hour} PM
+	Move	Переместить
+	Move 1 message	Переместить 1 письмо
+	Move folder…	Переместить папку…
+	Move to	Переместить в
+	Move to a folder (Ctrl+Shift+V)	Переместить в папку (Ctrl+Shift+V)
+	Move to folder	Переместить в папку
+	Move to…	Переместить в…
+	Move {n} messages	Переместить письма: {n}
+	Copy to folder	Копировать в папку
+	Copy to…	Копировать в…
+	Copy 1 message	Копировать 1 письмо
+	Copy {n} messages	Копировать письма: {n}
+	Move “{folder}” to	Переместить «{folder}» в
+	Name	Имя
+	New category	Новая категория
+	New category…	Новая категория…
+	New folder	Новая папка
+	New folder…	Новая папка…
+	New mail	Новое письмо
+	New mail (Ctrl+N)	Новое письмо (Ctrl+N)
+	New rule	Новое правило
+	New rule…	Новое правило…
+	Next week	На следующей неделе
+	No published settings: the usual server names are filled in. Check them under Server settings.	Опубликованных параметров нет: подставлены обычные имена серверов. Проверьте их в разделе «Параметры сервера».
+	No results. Try fewer words, or search all folders.	Ничего не найдено. Попробуйте меньше слов или поиск во всех папках.
+	No rules yet.	Правил пока нет.
+	None (unsafe)	Нет (небезопасно)
+	Not an email address: {address}	Это не адрес электронной почты: {address}
+	Not junk	Не спам
+	Not sent: {error}	Не отправлено: {error}
+	Nothing matches this filter.	Ничего не подходит под этот фильтр.
+	Nov	ноя
+	Numbered list	Нумерованный список
+	Oct	окт
+	Off	Выкл.
+	Offline	Нет сети
+	Older	Раньше
+	On / off	Вкл. / выкл.
+	Open	Открыть
+	Print, or open as a PDF to print from the viewer	Напечатать или открыть как PDF для печати из программы просмотра
+	Open in {app}	Открыть в {app}
+	Open it in the Craft app for this kind of file	Открыть в приложении Craft для таких файлов
+	Open with the system's app	Открыть в системном приложении
+	Opened as a PDF: print it from the viewer	Открыто как PDF: печатайте из программы просмотра
+	Options	Параметры
+	Other	Другие
+	Outbox	Исходящие
+	Outbox: {n}	Исходящие: {n}
+	Outgoing mail (SMTP)	Исходящая почта (SMTP)
+	Password	Пароль
+	Password needed	Нужен пароль
+	Password…	Пароль…
+	Personal	Личное
+	Picture	Изображение
+	Pictures from the web are hidden to protect your privacy.	Изображения из интернета скрыты для защиты вашей конфиденциальности.
+	Picture…	Изображение…
+	Pin	Закрепить
+	Pinned	Закреплённые
+	Plain text	Обычный текст
+	Preview	Предпросмотр
+	Print	Печать
+	Put newsletters and automatic mail in Other	Помещать рассылки и автоматические письма в «Другие»
+	Quote	Цитата
+	Reading pane	Область чтения
+	Remove	Удалить
+	Remove account?	Удалить учётную запись?
+	Remove account…	Удалить учётную запись…
+	Remove from Favorites	Убрать из избранного
+	Remove…	Удалить…
+	Rename	Переименовать
+	Rename folder	Переименовать папку
+	Rename folder…	Переименовать папку…
+	Reply	Ответить
+	Reply (Ctrl+R)	Ответить (Ctrl+R)
+	Reply all	Ответить всем
+	Reply all (Ctrl+Shift+R)	Ответить всем (Ctrl+Shift+R)
+	Report junk	Это спам
+	Results for “{query}”	Результаты для «{query}»
+	Right	Справа
+	Rules	Правила
+	Rules run in this order, on new mail as it arrives in an Inbox, and on mail you send as its copy reaches Sent.	Правила применяются в этом порядке к новой почте, когда она приходит во «Входящие», и к отправляемой почте, когда её копия попадает в «Отправленные».
+	Rules…	Правила…
+	Run now	Выполнить сейчас
+	Run on the folder on screen	Выполнить для открытой папки
+	S	З
+	Same as the system	Как в системе
+	Sample mailbox (offline)	Пример почтового ящика (без сети)
+	Sample mailbox, kept on this computer only	Пример почтового ящика, хранится только на этом компьютере
+	Sat	сб
+	Saturday	суббота
+	Save	Сохранить
+	Save all…	Сохранить всё…
+	Save as PDF…	Сохранить как PDF…
+	Save as email (.eml)…	Сохранить как письмо (.eml)…
+	Save as…	Сохранить как…
+	Save draft	Сохранить черновик
+	Save draft (Ctrl+S)	Сохранить черновик (Ctrl+S)
+	Saved in the Outbox: it will be sent when you're back online	Сохранено в «Исходящих»: будет отправлено, когда появится сеть
+	Saved {n} attachments in {folder}	Вложений сохранено: {n}, в {folder}
+	Saved {path}	Сохранено: {path}
+	Search folders	Поиск папок
+	(the rest isn't shown: open the file to see it all)	(остальное не показано: откройте файл, чтобы увидеть всё)
+	Pick a category	Выберите категорию
+	Pick a folder	Выберите папку
+	Say what to look for	Укажите, что искать
+	Give the rule a name	Дайте правилу название
+	Search mail (from:, subject:, has:attachment…)	Поиск в почте (from:, subject:, has:attachment…)
+	Select a message first.	Сначала выберите письмо.
+	Send	Отправить
+	Send (Ctrl+Enter)	Отправить (Ctrl+Enter)
+	Send this message?	Отправить это письмо?
+	Ctrl+Enter sends the message you're writing.	Ctrl+Enter отправляет письмо, которое вы пишете.
+	Don't ask again	Больше не спрашивать
+	Don't send	Не отправлять
+	Ctrl+Enter in a message	Ctrl+Enter в письме
+	Ask first	Сначала спрашивать
+	Do nothing	Ничего не делать
+	Send / Receive	Отправить и получить
+	Send / Receive all folders (F9)	Отправить и получить во всех папках (F9)
+	Send anyway	Всё равно отправить
+	Send now	Отправить сейчас
+	Send without a subject?	Отправить без темы?
+	Send without formatting	Отправить без форматирования
+	Sender, recipients or subject contain	Отправитель, получатели или тема содержат
+	Sending…	Отправка…
+	Sent Items	Отправленные
+	Sep	сен
+	Server settings	Параметры сервера
+	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	Серверы: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})
+	Show a desktop notification when new mail arrives	Показывать уведомление на рабочем столе при новой почте
+	Keep Promail running when its window is closed	Не завершать Promail при закрытии окна
+	Start Promail in the notification area	Запускать Promail в области уведомлений
+	Start Promail minimized	Запускать Promail свёрнутым
+	Start Promail when you sign in	Запускать Promail при входе в систему
+	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	Запускается при входе в этот компьютер и проверяет почту. Окно тоже открывается, если только Promail не остаётся работать после закрытия и не запускается скрытым (ниже).
+	Starting Promail at sign-in couldn't be changed: {error}	Не удалось изменить запуск Promail при входе в систему: {error}
+	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	Он проверяет почту и сообщает о ней, пока окно убрано, как после закрытия. Запущенный, чтобы открыть ссылку или файл, он открывает окно.
+	Show the unread mail on its icon	Показывать непрочитанную почту на значке
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	Сколько непрочитанных писем во входящих — в углу значка Promail в области уведомлений
+	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	Он остаётся в области уведомлений, проверяет почту и сообщает о новой. «Выход» на странице «Файл» или в меню значка закрывает его.
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	Окно сворачивается, а Promail продолжает проверять почту и сообщать о новой. «Выход» на странице «Файл» закрывает его.
+	Open Promail	Открыть Promail
+	Show as plain text	Показать как обычный текст
+	Show formatted	Показать с форматированием
+	Show in Favorites	Показать в избранном
+	Show pictures	Показать изображения
+	Shown as text.	Показано как текст.
+	Shown on mail you send	Видно в отправляемых письмах
+	Sign in	Войти
+	Sign in again	Войти снова
+	Sign in again…	Войти снова…
+	Sign in with {provider}	Войти через {provider}
+	Signature	Подпись
+	Signature…	Подпись…
+	Snooze	Отложить
+	Stop showing pictures from this sender	Больше не показывать изображения от этого отправителя
+	Strikethrough	Зачёркнутый
+	Subject	Тема
+	Subject contains	Тема содержит
+	Sun	вс
+	Sunday	воскресенье
+	System	Система
+	Text	Текст
+	Text or address	Текст или адрес
+	The PDF couldn't be opened: {error}	Не удалось открыть PDF: {error}
+	The folder, its subfolders and all the mail in them will be deleted for good. This can't be undone.	Папка, её вложенные папки и вся почта в них будут удалены окончательно. Это нельзя отменить.
+	The link couldn't be opened: {error}	Не удалось открыть ссылку: {error}
+	The sign-in page couldn't be opened: {error}	Не удалось открыть страницу входа: {error}
+	Theme	Тема оформления
+	These {n} messages will be deleted for good. This can't be undone.	Эти письма ({n}) будут удалены окончательно. Это нельзя отменить.
+	This folder	Эта папка
+	This message couldn't be downloaded: {error}	Не удалось загрузить это письмо: {error}
+	This message will be deleted for good. This can't be undone.	Это письмо будет удалено окончательно. Это нельзя отменить.
+	This weekend	В эти выходные
+	Three weeks ago	Три недели назад
+	Thu	чт
+	Thursday	четверг
+	To	Кому
+	To do	Задачи
+	To or Cc contains	Кому или копия содержит
+	To: {names}	Кому: {names}
+	Today	Сегодня
+	Tomorrow	Завтра
+	Try again	Повторить
+	Tue	вт
+	Tuesday	вторник
+	Two weeks ago	Две недели назад
+	Unflag	Снять пометку
+	Unpin	Открепить
+	Unread	Непрочитанные
+	Unread: {n}	Непрочитанных: {n}
+	Upcoming	Предстоящие
+	Update folder	Обновить папку
+	Updated {time}	Обновлено {time}
+	Updating {folder}…	Обновление «{folder}»…
+	User name	Имя пользователя
+	Usually the email address	Обычно адрес электронной почты
+	Video	Видео
+	View	Вид
+	Waiting in the Outbox. Last try: {error}	Ждёт в «Исходящих». Последняя попытка: {error}
+	Waiting in the Outbox: it will be sent when you're back online.	Ждёт в «Исходящих»: будет отправлено, когда появится сеть.
+	Wed	ср
+	Wednesday	среда
+	Welcome to Promail	Добро пожаловать в Promail
+	Without encryption your password travels in the clear. Use only for local test servers.	Без шифрования пароль передаётся открытым текстом. Используйте только для локальных тестовых серверов.
+	Work	Работа
+	Write your message…	Напишите письмо…
+	Yesterday	Вчера
+	Your mail, on your computer. Add any IMAP account: messages are kept on this device so they're fast to search and readable offline. Your password stays in the system keychain.	Ваша почта — на вашем компьютере. Добавьте любую учётную запись IMAP: письма хранятся на этом устройстве, поэтому поиск быстрый, а читать можно без сети. Пароль остаётся в системной связке ключей.
+	Your name	Ваше имя
+	categorize {category}	отнести к категории {category}
+	folder	папка
+	from “{text}”	пришло от «{text}»
+	in your browser: no password stored	в браузере: пароль не сохраняется
+	mentions “{text}”	упоминает «{text}»
+	move to {folder}	переместить в {folder}
+	subject has “{text}”	содержит «{text}» в теме
+	you@example.com	vy@primer.ru
+	{app} couldn't open it: {error}	{app} не удалось открыть: {error}
+	{a} and {b}	{a} и {b}
+	{a}, {b} and others	{a}, {b} и другие
+	{email} (sample)	{email} (пример)
+	{name} could not be opened: {error}	Не удалось открыть {name}: {error}
+	{n} attachments	Вложений: {n}
+	{n} messages in this conversation	Писем в этой беседе: {n}
+	{n} new messages	Новых писем: {n}
+	• List	• Список
+	Select a message to read it	Выберите письмо, чтобы прочитать его
+	Promail – Sample mailbox	Promail – Пример почтового ящика
+	Mail server	Почтовый сервер
+	IMAP and SMTP	IMAP и SMTP
+	JMAP	JMAP
+	JMAP session address	Адрес сеанса JMAP
+	Server: {url} (JMAP)	Сервер: {url} (JMAP)
+	Open in new window	Открыть в новом окне
+	{subject} – Message	{subject} – Письмо
+	About	О программе
+	About Promail	О Promail
+	Account information	Сведения об учётной записи
+	Account settings	Параметры учётной записи
+	Free and open source · MIT OR Apache-2.0	Бесплатно и с открытым исходным кодом · MIT OR Apache-2.0
+	Automatic replies	Автоответы
+	Back	Назад
+	Built in the open from the email standards: no code, icons or assets from other mail apps.	Создано открыто на основе почтовых стандартов: без кода, значков и материалов других почтовых программ.
+	Change this account's name, servers and sign-in, or its signature.	Измените имя, серверы и вход этой учётной записи или её подпись.
+	Checking with the server…	Запрос к серверу…
+	Compact list	Компактный список
+	Single-line list	Список в одну строку
+	Show category names in the list	Показывать названия категорий в списке
+	Tint messages in their category's colour	Подкрашивать сообщения цветом их категории
+	The first category's, when a message has several	Цветом первой категории, если у сообщения их несколько
+	Shade every other message	Затенять каждое второе сообщение
+	One line a message: the sender, the subject and the time	Одна строка на сообщение: отправитель, тема и время
+	Don't send automatic replies	Не отправлять автоответы
+	Empty	Очистить
+	Empty Deleted Items…	Очистить «Удалённые»…
+	Empty Junk Email…	Очистить «Нежелательную почту»…
+	Empty “{folder}”?	Очистить «{folder}»?
+	Everything in it will be deleted for good, including mail not downloaded to this computer. This can't be undone.	Всё содержимое будет удалено окончательно, включая почту, не загруженную на этот компьютер. Это нельзя отменить.
+	General	Общие
+	Google (IMAP)	Google (IMAP)
+	I'm away until…	Меня не будет до…
+	Inbox and notifications	Входящие и уведомления
+	Info	Сведения
+	Kept on this computer: {size}	На этом компьютере: {size}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail связывается только с вашими почтовыми серверами по зашифрованным соединениям. Изображения из интернета загружаются только по вашей просьбе.
+	Promail {version}	Promail {version}
+	Mailbox	Почтовый ящик
+	Mailbox settings	Параметры почтового ящика
+	Manage rules	Управление правилами
+	Mark messages as read when opened	Отмечать письма прочитанными при открытии
+	Microsoft 365 (IMAP)	Microsoft 365 (IMAP)
+	No senders yet.	Отправителей пока нет.
+	Not available: this mailbox has no server.	Недоступно: у этого почтового ящика нет сервера.
+	Not available: {error}	Недоступно: {error}
+	On	Включены
+	On from {from}	Включены с {from}
+	On from {from} until {until}	Включены с {from} по {until}
+	On until {until}	Включены до {until}
+	Pictures from the web load only when you ask. These senders' pictures always load:	Изображения из интернета загружаются только по вашей просьбе. Изображения этих отправителей загружаются всегда:
+	Privacy	Конфиденциальность
+	Reading	Чтение
+	Rules: {n}	Правил: {n}
+	Sample mailbox	Пример почтового ящика
+	See how much space your mail takes, and empty Deleted Items and Junk Email.	Узнайте, сколько места занимает почта, и очистите «Удалённые» и «Нежелательную почту».
+	Send automatic replies	Отправлять автоответы
+	Server settings…	Параметры сервера…
+	Read all mail as plain text	Читать всю почту как обычный текст
+	Formatting, colours and pictures are left out. Show formatted, above a message, shows that one as it was sent.	Форматирование, цвета и рисунки опускаются. «Показать с форматированием» над письмом показывает это письмо таким, каким оно было отправлено.
+	Show mail without its formatting	Показывать письма без форматирования
+	Show a line of each message in the list	Показывать строку каждого письма в списке
+	Sort mail as it arrives, or as you send it: move it, flag it, categorize it.	Сортировать почту при получении или отправке: перемещать, помечать флажком, назначать категорию.
+	Source code and issues	Исходный код и сообщения об ошибках
+	Subject (optional)	Тема (необязательно)
+	Tell people you're away: each sender gets one reply while they're on, even when this computer is off.	Сообщите, что вас нет: каждый отправитель получит один ответ, пока они включены, даже если этот компьютер выключен.
+	The server doesn't say how much space is used.	Сервер не сообщает, сколько места занято.
+	Until	По
+	{free} free of {total}	Свободно {free} из {total}
+	{used} used on the server	На сервере занято {used}
+	this server doesn't offer automatic replies	этот сервер не поддерживает автоответы
+	this server doesn't offer automatic replies (no ManageSieve)	этот сервер не поддерживает автоответы (нет ManageSieve)
+	the account is offline	учётная запись не в сети
+	Drag it to a folder or another app to copy it	Перетащите в папку или другое приложение, чтобы скопировать
+	Accept	Принять
+	Accepted	Принято
+	Add a title	Добавьте название
+	All day	Весь день
+	April	Апрель
+	Attendees: {names}	Участники: {names}
+	August	Август
+	Calendar	Календарь
+	Calendars	Календари
+	Changes apply to every occurrence.	Изменения применяются ко всем повторениям.
+	Company	Организация
+	Custom	Особое
+	Day	День
+	December	Декабрь
+	Decline	Отклонить
+	Declined	Отклонено
+	Delete the series	Удалить всю серию
+	Delete this occurrence	Удалить это повторение
+	Edit contact	Изменить контакт
+	Email	Почта
+	Ends	Окончание
+	Event	Событие
+	Every day	Каждый день
+	Every month	Каждый месяц
+	Every week	Каждую неделю
+	Every year	Каждый год
+	February	Февраль
+	In the address book of {account}	В адресной книге {account}
+	January	Январь
+	Job title	Должность
+	July	Июль
+	June	Июнь
+	Location	Место
+	Mail	Почта
+	March	Март
+	Month	Месяц
+	Never	Никогда
+	New contact	Новый контакт
+	New event	Новое событие
+	Next	Вперёд
+	Next month	Следующий месяц
+	No answer yet	Ответа пока нет
+	No contacts yet.	Контактов пока нет.
+	No one matches.	Никто не найден.
+	Notes	Заметки
+	November	Ноябрь
+	October	Октябрь
+	One address per line	По одному адресу в строке
+	Organizer: {name}	Организатор: {name}
+	People	Люди
+	Phone	Телефон
+	Pick someone to see their details	Выберите человека, чтобы увидеть сведения
+	Previous	Назад
+	Previous month	Предыдущий месяц
+	Repeat	Повтор
+	Search people	Поиск людей
+	September	Сентябрь
+	Starts	Начало
+	Tentative	Под вопросом
+	Week	Неделя
+	Your answer:	Ваш ответ:
+	{from} {month_from} – {to} {month} {year}	{from} {month_from} – {to} {month} {year}
+	{from} – {to} {month} {year}	{from}–{to} {month} {year}
+	{month} {year}	{month} {year}
+	{n} more	ещё {n}
+	{weekday}, {day} {month} {year}	{weekday}, {day} {month} {year}
+	Add to contacts	Добавить в контакты
+	Invite	Пригласить
+	Record the answer	Записать ответ
+	Remove from calendar	Убрать из календаря
+	Show in calendar	Показать в календаре
+	This event was cancelled.	Это событие отменено.
+	{name} accepted.	{name}: принято.
+	{name} answered.	{name}: ответ получен.
+	{name} declined.	{name}: отклонено.
+	{name} said maybe.	{name}: возможно.
+	You accepted.	Вы приняли.
+	You said maybe.	Вы ответили «возможно».
+	You declined.	Вы отклонили.
+	Open & Export	Открыть и экспортировать
+	Open data file	Открыть файл данных
+	Open Outlook data file	Открыть файл данных Outlook
+	Bring in the mail of an Outlook data file (.pst). It opens as a mailbox of its own, with its folders, kept on this computer.	Перенесите почту из файла данных Outlook (.pst). Он откроется как отдельный почтовый ящик со своими папками и хранится на этом компьютере.
+	Open now: {files}	Сейчас открыты: {files}
+	Outlook data file	Файл данных Outlook
+	Opened from an Outlook data file, kept on this computer only	Открыт из файла данных Outlook, хранится только на этом компьютере
+	Not available: a data file has no server.	Недоступно: у файла данных нет сервера.
+	Exchange (Microsoft 365)	Exchange (Microsoft 365)
+	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
+	Server: {url} (Microsoft Graph)	Сервер: {url} (Microsoft Graph)
+	Signing in with Microsoft isn't set up in this copy of Promail.	Вход через Microsoft не настроен в этой копии Promail.
+	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	Синхронизация через Microsoft Graph — для рабочих и учебных учётных записей с отключённым IMAP. Вход выполняется через Microsoft в браузере: пароль не сохраняется.
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	В браузере Promail работает с провайдерами JMAP. Пароль хранится только в этой вкладке и отправляется только на ваш почтовый сервер.
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	Ваша почта в браузере. Добавьте учётную запись JMAP (например, Fastmail): Promail обращается напрямую к вашему почтовому серверу, а пароль хранится только в этой вкладке.
+	Pop out	В отдельном окне
+	Pop in	Вернуть в область чтения
+	Back to the reading pane	Вернуть в область чтения
+	Write it in a window of its own	Писать в отдельном окне
+	Hide Bcc	Скрыть скрытую копию
+	Untitled	Без названия
+	Write new messages in a window of their own	Писать новые сообщения в отдельном окне
+	Saved in Drafts	Сохранено в черновиках
+	Underline (Ctrl+U)	Подчёркнутый (Ctrl+U)
+	Text highlight color	Цвет выделения текста
+	Font color	Цвет шрифта
+	No color	Нет цвета
+	Automatic	Авто
+	Bullets (Ctrl+Shift+L)	Маркеры (Ctrl+Shift+L)
+	Numbering	Нумерация
+	Decrease indent (Ctrl+Shift+T)	Уменьшить отступ (Ctrl+Shift+T)
+	Increase indent (Ctrl+T)	Увеличить отступ (Ctrl+T)
+	Align left (Ctrl+L)	По левому краю (Ctrl+L)
+	Center (Ctrl+E)	По центру (Ctrl+E)
+	Align right (Ctrl+R)	По правому краю (Ctrl+R)
+	Clear all formatting (Ctrl+Space)	Очистить всё форматирование (Ctrl+Пробел)
+	Ctrl+Shift+B	Ctrl+Shift+B
+	Ctrl+K	Ctrl+K
+	Pictures	Рисунки
+	Address	Адрес
+	Insert	Вставить
+	Remove link	Удалить ссылку
+	Select names	Выбор имён
+	Search	Поиск
+	Name or address	Имя или адрес
+	All addresses	Все адреса
+	Contacts	Контакты
+	No one found.	Никого не найдено.
+	To ->	Кому ->
+	Cc ->	Копия ->
+	Bcc ->	Скрытая ->
+	OK	ОК
+	Want to save your changes?	Сохранить изменения?
+	The message is kept in Drafts if you save it.	Если сохранить, сообщение останется в черновиках.
+	Yes	Да
+	No	Нет
+	Exporting to {file}…	Экспорт в {file}…
+	Export	Экспорт
+	Export to Outlook data file	Экспорт в файл данных Outlook
+	Write an account's mail, with its folders, to an Outlook data file (.pst) that Outlook and other mail apps can open.	Записывает почту учётной записи вместе с папками в файл данных Outlook (.pst), который могут открыть Outlook и другие почтовые программы.
+	Exchange server (EWS)	Сервер Exchange (EWS)
+	Exchange server	Сервер Exchange
+	Server: {url} (EWS)	Сервер: {url} (EWS)
+	DOMAIN\\user, or the email address	ДОМЕН\\пользователь или адрес электронной почты
+	For Exchange servers run by your organisation, through Exchange Web Services. Signs in with your network user name and password.	Для серверов Exchange вашей организации через Exchange Web Services. Вход по сетевому имени пользователя и паролю.
+	Found automatically when left empty	Определяется автоматически, если оставить пустым
+	Its contacts, calendar, notes and tasks go inside it too.	Контакты, календарь, заметки и задачи тоже сохраняются внутри него.
+	You can close this window.	Это окно можно закрыть.
+	Browse…	Обзор…
+	Existing Outlook data file (optional)	Существующий файл данных Outlook (необязательно)
+	Incoming mail (POP)	Входящая почта (POP)
+	Mail from an old .pst comes in first	Сначала загружается почта из старого .pst
+	POP and SMTP	POP и SMTP
+	Servers: {pop} (POP {pop_port}), {smtp} (SMTP {smtp_port})	Серверы: {pop} (POP {pop_port}), {smtp} (SMTP {smtp_port})
+	Fonts	Шрифты
+	Spelling dictionaries	Орфографические словари
+	Data files	Файлы данных
+	Open folder	Открыть папку
+	Move…	Переместить…
+	Save as an Outlook data file…	Сохранить как файл данных Outlook…
+	Moves to {folder} the next time Promail starts.	Будет перемещено в {folder} при следующем запуске Promail.
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	Выбрано при запуске Promail (--data или PROMAIL_DATA), поэтому переместить отсюда нельзя.
+	Your mail couldn't be moved, so it stays where it was: {error}	Не удалось переместить почту, она осталась на месте: {error}
+	Your mail is now kept in {folder}	Теперь ваша почта хранится в {folder}
+	Your mail moves there the next time Promail starts.	Почта будет перемещена туда при следующем запуске Promail.
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	Почта, контакты и календарь каждой учётной записи хранятся в файле данных Promail (.promail) в этой папке — так же, как Outlook хранит каждую учётную запись в .pst в папке «Файлы Outlook». Открытый файл данных Outlook получает здесь собственный файл .promail; файл Outlook остаётся без изменений. Чтобы получить копию в .pst, используйте «Сохранить как файл данных Outlook» в разделе «Сведения».
+	Keep a copy of downloaded mail on the server	Оставлять копию загруженной почты на сервере
+	Remove it from the server after	Удалять её с сервера через
+	days	дн.
+	Remove it from the server once it's deleted from Deleted Items	Удалять её с сервера после удаления из папки «Удаленные»
+	A copy on the server	Копия на сервере
+	None: mail is removed from the server once downloaded	Нет: почта удаляется с сервера после загрузки
+	Kept for {n} days	Хранится {n} дн.
+	Kept for {n} days, or until deleted from Deleted Items	Хранится {n} дн. или до удаления из папки «Удаленные»
+	Kept until deleted from Deleted Items	Хранится до удаления из папки «Удаленные»
+	Kept for good	Хранится всегда
+	Arrange by: {field}	Упорядочить по: {field}
+	By {field}	По: {field}
+	Reverse sort	Обратный порядок
+	Show in groups	Показывать группами
+	Size	Размер
+	Flag status	Флажок
+	Attachments	Вложения
+	Under 10 KB	Меньше 10 КБ
+	10 to 25 KB	От 10 до 25 КБ
+	25 to 100 KB	От 25 до 100 КБ
+	100 to 500 KB	От 100 до 500 КБ
+	500 KB to 1 MB	От 500 КБ до 1 МБ
+	1 to 5 MB	От 1 до 5 МБ
+	Over 5 MB	Больше 5 МБ
+	Not flagged	Без флажка
+	With attachments	С вложениями
+	Without attachments	Без вложений
+	(nobody)	(никто)
+	Send / Receive all folders	Отправить и получить почту во всех папках
+	Send all	Отправить все
+	Send what's waiting in the Outbox	Отправить то, что ждёт в папке «Исходящие»
+	Work offline	Автономная работа
+	Working offline	Автономный режим
+	Close every connection: changes, mail you send and drafts wait on this computer	Закрыть все подключения: изменения, отправленная почта и черновики ждут на этом компьютере
+	Undo (Ctrl+Z)	Отменить (Ctrl+Z)
+	Filter	Фильтр
+	Categorized	С категорией
+	To or Cc me	Мне или копия мне
+	New items	Создать элемент
+	Email message	Сообщение
+	Contact	Контакт
+	More delete options	Другие варианты удаления
+	Ignore the conversation	Пропускать беседу
+	Stop ignoring the conversation	Больше не пропускать беседу
+	Its messages, and replies that arrive later, go to Deleted Items	Её сообщения и ответы, которые придут позже, попадают в «Удаленные»
+	Folder pane	Область папок
+	Minimize the folder pane	Свернуть область папок
+	Show the folder pane	Показать область папок
+	Save attachments	Сохранить вложения
+	Exit	Выход
+	High importance	Высокая важность
+	Low importance	Низкая важность
+	Read receipt	Уведомление о прочтении
+	Ask the recipients to confirm they've read it (their mail app may not, or may ask them)	Попросить получателей подтвердить прочтение (их почтовая программа может этого не сделать или спросить их)
+	Works with IMAP, POP, JMAP and Exchange. Your password is kept in this computer's keychain and sent only to your mail server.	Работает с IMAP, POP, JMAP и Exchange. Пароль хранится в связке ключей этого компьютера и отправляется только на ваш почтовый сервер.
+	Mail stays on the server and looks the same on every device.	Почта остаётся на сервере и выглядит одинаково на всех устройствах.
+	Mail is downloaded to this computer. The server can keep a copy for a while.	Почта загружается на этот компьютер. Сервер может некоторое время хранить копию.
+	A newer way to reach your mail, offered by some providers such as Fastmail.	Более новый способ доступа к почте, который предлагают некоторые поставщики, например Fastmail.
+	Run it now on the mail already in the Inbox	Применить сейчас к почте во «Входящих»
+	Run on the mail already in the Inbox	Применить к почте во «Входящих»
+	More options	Другие действия
+	Save all attachments…	Сохранить все вложения…
+	This picture can't be shown.	Не удаётся показать это изображение.
+	Close search	Закрыть поиск
+	Look in	Искать в
+	Account	Учетная запись
+	Account settings…	Настройки учетной записи…
+	Delete all…	Удалить все…
+	Delete all	Удалить все
+	Find related	Найти связанные
+	Messages in this conversation	Сообщения этой беседы
+	Messages from sender	Сообщения от отправителя
+	Forward as attachment	Переслать как вложение
+	Reply with meeting	Ответить приглашением на собрание
+	More actions	Другие действия
+	Ignore	Пропустить
+	Messages	Сообщения
+	Open file location	Открыть расположение файла
+	Properties…	Свойства…
+	{folder} properties	Свойства: {folder}
+	Size on this computer	Размер на этом компьютере
+	Quick print	Быстрая печать
+	Always move to Focused	Всегда перемещать в «Отсортированные»
+	Always move to Other	Всегда перемещать в «Другие»
+	Follow up	К исполнению
+	No date	Без даты
+	Mark complete	Отметить как выполненное
+	Clear flag	Снять флажок
+	This week	На этой неделе
+	This message was sent with high importance.	Это сообщение отправлено с высокой важностью.
+	This message was sent with low importance.	Это сообщение отправлено с низкой важностью.
+	Delay delivery	Задержать доставку
+	Don't send before	Не отправлять до
+	Have replies sent to another address	Отправлять ответы на другой адрес
+	Held in the Outbox: it will be sent {when}.	Задержано в папке «Исходящие»: будет отправлено {when}.
+	Keep it in the Outbox and send it later (Promail has to be running then)	Оставить в папке «Исходящие» и отправить позже (Promail должен быть запущен)
+	Replies to	Ответы на
+	Send right away	Отправить сразу
+	Sends {when}	Отправка {when}
+	Set	Задать
+	Where replies go instead of to you	Куда приходят ответы вместо вас
+	In 1 hour	Через 1 час
+	Tomorrow morning	Завтра утром
+	Monday morning	В понедельник утром
+	and	и
+	or	или
+	delete	удалить
+	flag	пометить флажком
+	has attachments	содержит вложения
+	is list mail	это рассылка
+	mark read	отметить как прочитанное
+	pin	закрепить
+	to “{text}”	кому «{text}»
+	Add a place	Добавить место
+	Add at least one name in To, Cc or Bcc before sending.	Перед отправкой добавьте хотя бы одно имя в поле «Кому», «Копия» или «СК».
+	Edit link	Изменить ссылку
+	Edit link…	Изменить ссылку…
+	First and last name	Имя и фамилия
+	Link to	Связать с
+	One number per line	По одному номеру в строке
+	Text to display	Текст
+	The address itself	Сам адрес
+	Web page or file	Веб-страница или файл
+	Cut	Вырезать
+	Copy	Копировать
+	Paste	Вставить
+	Select all	Выделить все
+	Link…	Ссылка…
+	Open link	Открыть ссылку
+	Clear formatting	Очистить формат
+	Insert link	Вставить ссылку
+	The selected text	Выделенный текст
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	Адреса Outlook.com, Hotmail и Live подключаются только через «Войти с Microsoft»: Microsoft больше не принимает пароли от почтовых приложений. Эта копия Promail собрана без входа Microsoft, поэтому не может добавить эту учетную запись.
+	Back to message	Назад к сообщению
+	Esc	Esc
+	Open it in its app, or save it.	Откройте его в программе или сохраните.
+	Page {n}	Страница {n}
+	Slide {n}	Слайд {n}
+	The document is empty.	Документ пуст.
+	The first {shown} of {total} pages: open it to read the rest.	Первые {shown} из {total} страниц: откройте файл, чтобы прочитать остальное.
+	The sheet is empty.	Лист пуст.
+	There's no preview for this file.	Для этого файла нет предварительного просмотра.
+	{n} people	Людей: {n}
+	Cards	Карточки
+	Phone list	Список телефонов
+	Full name	Полное имя
+	Search notes	Поиск заметок
+	{n} notes	Заметок: {n}
+	No notes yet: New note starts one.	Заметок пока нет: «Новая заметка» создаст первую.
+	No note matches.	Нет подходящих заметок.
+	Write your note…	Напишите заметку…
+	Blue	Синий
+	Green	Зеленый
+	Pink	Розовый
+	Yellow	Желтый
+	White	Белый
+	Color	Цвет
+	New note	Новая заметка
+	Open a shared calendar	Открыть общий календарь
+	Open shared calendar…	Открыть общий календарь…
+	Remove this calendar	Убрать этот календарь
+	Shared with you, opened from {account}	Открыт вам, через {account}
+	Whose calendar? It opens read-only beside yours, when they've shared it with you in Exchange.	Чей календарь? Он откроется только для чтения рядом с вашим, если им поделились с вами в Exchange.
+	read-only	только чтение
+	Public Folders	Общедоступные папки
+	Copy the whole message	Копировать всё сообщение
+	Existing data file (optional)	Существующий файл данных (необязательно)
+	Mail from an old .pst or .promail file comes in first	Сначала загружается почта из старого файла .pst или .promail
+	Open a data file	Открыть файл данных
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	Загрузите файл данных Outlook (.pst) или Promail (.promail). Он откроется как отдельный почтовый ящик со своими папками и будет храниться на этом компьютере.
+	Move up	Переместить вверх
+	Move down	Переместить вниз
+	Updating…	Обновление…
+	All folders are up to date	Все папки обновлены
+	1 account disconnected	1 учётная запись отключена
+	{n} accounts disconnected	Отключено учётных записей: {n}
+	{account}: {status}	{account}: {status}
+	Sign in with Microsoft	Войти через Microsoft
+	Sign in with Microsoft…	Войти через Microsoft…
+	Mailbox won't open	Почтовый ящик не открывается
+	Trust this computer's mail server?	Доверять почтовому серверу на этом компьютере?
+	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} находится на этом компьютере и предъявляет сертификат, который создал сам и за который не ручается ни один центр сертификации. Так работает программа, связывающая почтовую службу с почтовыми приложениями. Доверяйте ему, только если вы сами настроили эту программу.
+	Certificate fingerprint (SHA-256)	Отпечаток сертификата (SHA-256)
+	Promail asks again if the server shows another certificate.	Promail спросит снова, если сервер предъявит другой сертификат.
+	Trust this certificate	Доверять этому сертификату
+	Certificate not trusted yet	Сертификат пока не доверенный
+	The mailbox won't open	Почтовый ящик не открывается
+	Microsoft Graph reaches the mailbox without IMAP, and brings its calendar and contacts too. The account starts again through it: its mail comes down from the server.	Microsoft Graph открывает почтовый ящик без IMAP, а заодно календарь и контакты. Учётная запись начнётся заново через него: почта загрузится с сервера.
+	Turned IMAP on, or picked another account in the browser? Sign in again	Включили IMAP или выбрали в браузере другую учётную запись? Войдите снова
+	Use Microsoft Graph	Использовать Microsoft Graph
+	A message opened in its own window (double-click) is always marked as read.	Сообщение, открытое в отдельном окне (двойной щелчок), всегда помечается как прочитанное.
+	Mark messages as read in the reading pane	Помечать сообщения прочитанными в области чтения
+	When I choose another message	Когда я выбираю другое сообщение
+	seconds	с
+	Arrange by	Упорядочить по
+	Last changed	Последнее изменение
+	Title (A to Z)	Название (А–Я)
+	Insert signature	Вставить подпись
+	Save and insert	Сохранить и вставить
+	Signatures…	Подписи…
+	Categories	Категории
+	1 month	1 месяц
+	{n} months	Месяцев: {n}
+	Day and week show each calendar in a column of its own	В режимах «День» и «Неделя» каждый календарь в своём столбце
+	Drag down to show more months	Потяните вниз, чтобы показать больше месяцев
+	Hidden: click to show it	Скрыт: щёлкните, чтобы показать
+	Shown: click to hide it	Показан: щёлкните, чтобы скрыть
+	Side by side	Рядом
+	Mail kept on this computer	Почта на этом компьютере
+	New mail always comes in. Older mail past these stays on the server; the rest of each message is downloaded when it's opened.	Новая почта приходит всегда. Более старая остаётся на сервере; остальное в каждом письме загружается при открытии.
+	the newest 1,000	последние 1000
+	the newest 40	последние 40
+	all	все
+	A different reply for them	Другой ответ для них
+	Inside my organization	Внутри организации
+	Outside my organization	За пределами организации
+	Anyone	Все
+	My contacts only	Только мои контакты
+	No one	Никто
+	In a shared address book: read-only	В общей адресной книге: только чтение
+	Click a column to sort by it; right-click to choose the columns	Щёлкните столбец, чтобы сортировать по нему; правый щелчок — выбор столбцов
+	Columns	Столбцы
+	List	Список
+	Business phone	Рабочий телефон
+	Mobile phone	Мобильный телефон
+	Home phone	Домашний телефон
+	Address book	Адресная книга
+	Paste one from Outlook or Word and it keeps its look; Ctrl+B, Ctrl+I and Ctrl+U format it.	Вставьте подпись из Outlook или Word — оформление сохранится; Ctrl+B, Ctrl+I и Ctrl+U форматируют её.
+	Formatted	С форматированием
+	HTML code	HTML-код
+	From a file…	Из файла…
+	Paste the HTML of a signature made elsewhere, or open one saved as a web page (Outlook's .htm). It's sent as written, and shown so while you write.	Вставьте HTML подписи, созданной в другом месте, или откройте подпись, сохранённую как веб-страница (.htm из Outlook). Она отправляется в том виде, в каком написана, и так же выглядит, пока вы пишете.
+	Your signature as it will be sent. To change it, pick Signature above the message.	Ваша подпись в том виде, в каком она будет отправлена. Чтобы изменить её, выберите «Подпись» над письмом.
+	{name} can't be read as a signature	{name} не удаётся прочитать как подпись
+	All contacts	Все контакты
+	Always open with this address book	Всегда открывать эту адресную книгу
+	Day and week show each calendar in a pane of its own	День и неделя показывают каждый календарь в отдельной панели
+	Every contact, in every address book	Все контакты из всех адресных книг
+	Everyone you've written to or heard from, and your contacts	Все, кому вы писали или кто писал вам, и ваши контакты
+	Hide {calendar}	Скрыть {calendar}
+	Write your signature, or paste it…	Введите подпись или вставьте её…
+	Address books	Адресные книги
+	Birthday	День рождения
+	Business	Рабочий
+	City	Город
+	Fax	Факс
+	Mobile	Мобильный
+	Pager	Пейджер
+	Shared with you through {account}: read-only	Доступно вам через {account}: только чтение
+	YYYY-MM-DD	ГГГГ-ММ-ДД
+	Email 2	Эл. почта 2
+	Email 3	Эл. почта 3
+	Business fax	Рабочий факс
+	Other phone	Другой телефон
+	Street	Улица
+	Postal code	Почтовый индекс
+	State/Province	Область
+	Country/Region	Страна или регион
+	Business address	Рабочий адрес
+	Home address	Домашний адрес
+	Delete “{name}”?	Удалить «{name}»?
+	Delete this contact?	Удалить этот контакт?
+	This contact will be deleted, along with everything kept about them. This can't be undone.	Этот контакт будет удалён вместе со всеми сведениями о нём. Это действие нельзя отменить.
+	Export…	Экспорт…
+	{file} isn't a Promail backup.	{file} — не резервная копия Promail.
+	A backup is brought in where Promail runs in the browser.	Резервная копия загружается там, где Promail работает в браузере.
+	Backup saved as {file}	Резервная копия сохранена как {file}
+	Restore…	Восстановить…
+	Bring a backup file in. It takes the place of what's kept here now.	Загрузить файл резервной копии. Он заменит то, что хранится здесь сейчас.
+	Back up…	Создать копию…
+	Save what's kept here to a file, with a password if you like.	Сохраните то, что хранится здесь, в файл; при желании с паролем.
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail хранит ваши учётные записи, настройки и почту только в этом браузере. Очистка данных браузера для этого сайта удаляет их: файл резервной копии вернёт их, здесь или в другом браузере.
+	Backup	Резервная копия
+	The backup's password	Пароль резервной копии
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Это заменит всё, что Promail сейчас хранит в этом браузере: учётные записи, их настройки и почту. Пароль каждой учётной записи будет запрошен снова.
+	Restore from a backup…	Восстановить из резервной копии…
+	Restore from backup	Восстановление из резервной копии
+	The two passwords aren't the same.	Пароли не совпадают.
+	Save backup	Сохранить копию
+	The file can't be opened without this password: Promail can't recover it.	Без этого пароля файл не открыть: Promail не может его восстановить.
+	Without a password, anyone who has the file can read what's in it.	Без пароля любой, у кого есть файл, может прочитать его содержимое.
+	The password again	Пароль ещё раз
+	Password for the file (optional)	Пароль для файла (необязательно)
+	Include the mail downloaded to this browser	Включить почту, загруженную в этот браузер
+	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	Ваши учётные записи с их настройками, правила, подписи, календари и контакты сохраняются в один файл. Паролей в нём никогда нет.
+	Back up	Создать резервную копию
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	Добавляет правила из файла, сохранённого Promail. Правило для учётной записи, которой нет на этом компьютере, добавляется выключенным.
+	Change…	Изменить…
+	Clean up	Очистка
+	Export rules	Экспорт правил
+	Import rules	Импорт правил
+	Rules imported: {n}	Импортировано правил: {n}
+	Rules imported: {n} ({off} turned off, as their account isn't on this computer)	Импортировано правил: {n}; выключено: {off}, так как их учётной записи нет на этом компьютере
+	Import…	Импорт…
+	No data file is open.	Нет открытых файлов данных.
+	On the server	На сервере
+	On this computer	На этом компьютере
+	Open…	Открыть…
+	Remove account	Удалить учётную запись
+	Save your rules in a file, to keep them or to use them on another computer.	Сохраняет правила в файл, чтобы сохранить их или использовать на другом компьютере.
+	Rules saved in {file}: {n}	Правил сохранено в {file}: {n}
+	Save {n} Selected…	Сохранить выбранные ({n})…
+	Run all	Выполнить все
+	Find a rule	Найти правило
+	No rule matches.	Нет подходящих правил.
+	 and {n} more	 и ещё {n}
+	Add to contacts…	Добавить в контакты…
+	Copy address	Копировать адрес
+	Edit contact…	Изменить контакт…
+	Send email	Отправить письмо
+	Add	Добавить
+	Add a shared mailbox	Добавить общий почтовый ящик
+	Other addresses	Другие адреса
+	Key {key}: signs mail from {addresses}	Ключ {key}: подписывает письма с адреса {addresses}
+	Valid until {date}: signs mail from {addresses}	Действителен до {date}: подписывает письма с адреса {addresses}
+	Find on the server	Найти на сервере
+	Addresses of this same mailbox that you also send from.	Адреса этого же ящика, с которых вы тоже отправляете.
+	Add an address	Добавить адрес
+	Change an address	Изменить адрес
+	Another address of this same mailbox, such as an alias, that mail can be sent from. Pick it in From when you write a message. Your mail server has to allow sending from it.	Ещё один адрес этого же ящика, например псевдоним, с которого можно отправлять почту. Выберите его в поле «От» при написании письма. Почтовый сервер должен разрешать отправку с него.
+	Name on mail from it	Имя в письмах с этого адреса
+	Replies go to	Ответы приходят на
+	(the account's own)	(подпись учётной записи)
+	Write new mail from this address	Писать новые письма с этого адреса
+	A new message starts from this address, not from {email}. Pick another in From as ever.	Новое письмо начинается с этого адреса, а не с {email}. В поле «От» по-прежнему можно выбрать другой.
+	{address} (new mail)	{address} (новые письма)
+	Add…	Добавить…
+	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	Его папки появятся в этой учётной записи. Нужен доступ к нему на сервере Exchange; ящики с полным доступом открываются сами.
+	Mailboxes you have full access to open by themselves.	Ящики с полным доступом открываются сами.
+	Shared mailboxes	Общие почтовые ящики
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} будет удалена из Promail. Её файл данных {file} останется в папке Promail Files: откройте его через Файл › Открыть и экспортировать, чтобы снова увидеть почту. На сервере ничего не удаляется.
+	{email} will be removed from Promail. Nothing is deleted on the server.	{email} будет удалена из Promail. На сервере ничего не удаляется.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	{email} будет удалена из Promail. Её файл данных {file} останется в папке Promail Files: откройте его через Файл › Открыть и экспортировать, чтобы снова увидеть почту.
+	{email} will be removed from Promail.	{email} будет удалена из Promail.
+
+# The Archive folder, where the plain entry is the command.
+folder	Archive	Архив
+
+# A month's full name, where it differs from its short form.
+month	May	Май
+
+# A month's name in a date, after its day (17 December 2026), where that differs.
+date	January	января
+date	February	февраля
+date	March	марта
+date	April	апреля
+date	May	мая
+date	June	июня
+date	July	июля
+date	August	августа
+date	September	сентября
+date	October	октября
+date	November	ноября
+date	December	декабря
+	Add shared mailbox…	Добавить общий почтовый ящик…
+	Remove shared mailbox	Удалить общий почтовый ящик
+	Opened by the server for your access to it	Открыт сервером, так как у вас есть доступ
+	Shared mailbox {address}, opened by {email}	Общий почтовый ящик {address}, открыт через {email}
+	The outgoing server has its own user name and password	У сервера исходящей почты свои имя пользователя и пароль
+	Sign in with	Способ входа
+	NTLM (Secure Password Authentication)	NTLM (безопасная проверка пароля)
+	No sign-in	Без входа
+	There's no folder to put the attachment in for another app	Нет папки, куда положить вложение для другого приложения
+	Check for updates	Проверить обновления
+	Checking…	Проверка…
+	Couldn't check for updates: {error}	Не удалось проверить обновления: {error}
+	Download	Скачать
+	Join meeting	Присоединиться к собранию
+	Links:	Ссылки:
+	Promail {version} is available.	Доступна версия Promail {version}.
+	What's new	Что нового
+	You have the newest version.	У вас последняя версия.
+	Online only: keep none of this account's mail on this computer	Только в сети: не хранить почту этой учётной записи на этом компьютере
+	Online only: none of this account's mail is kept on this computer.	Только в сети: почта этой учётной записи не хранится на этом компьютере.
+	Online only: {email}	Только в сети: {email}
+	New message	Новое сообщение
+	Open Promail to read it.	Откройте Promail, чтобы прочитать.
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	Портативный режим: всё хранится в PromailData рядом с Promail, а пароли — только до его закрытия.
+	Close Promail?	Закрыть Promail?
+	Close anyway	Всё равно закрыть
+	Edit notes	Изменить заметки
+	Getting them from the server…	Загрузка с сервера…
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	Сообщения загружаются при открытии и хранятся только в памяти: на этот компьютер ничего не записывается. Изменения, сделанные без сети, ещё не отправленная почта, а также календари, контакты и заметки, которые есть только в Promail, теряются при его закрытии (сначала вас спросят).
+	Mail older than what's kept here is only on the server.	Письма старше хранящихся здесь есть только на сервере.
+	Search the server	Искать на сервере
+	Searching the server…	Поиск на сервере…
+	Show more	Показать ещё
+	The account list (no passwords), the window's settings and the log	Список учётных записей (без паролей), настройки окна и журнал
+	The server found {n}	Найдено на сервере: {n}
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	Они хранятся только в памяти, так как их учётные записи работают только в сети, и будут потеряны, если закрыть Promail сейчас: {what}. Сначала подключитесь и отправьте их (Отправка и получение) или всё равно закройте.
+	{n} more on the server	Ещё {n} на сервере
+	Changes not yet on the server: {n}	Изменения, ещё не на сервере: {n}
+	Messages waiting to be sent: {n}	Письма, ожидающие отправки: {n}
+	{day} {month}	{day} {month}
+	Restart to update	Перезапустить для обновления
+	Promail {version} is downloaded. It installs when you close Promail.	Promail {version} загружен. Он установится при закрытии Promail.
+	Reminder	Напоминание
+	None	Нет
+	1 minute	1 минута
+	{n} minutes	{n} мин.
+	1 hour	1 час
+	{n} hours	{n} ч.
+	1 day	1 день
+	{n} days	{n} дн.
+	1 week	1 неделя
+	{n} weeks	{n} нед.
+	0 minutes before start	За 0 мин. до начала
+	1 reminder	1 напоминание
+	{n} reminders	Напоминаний: {n}
+	Click Snooze to be reminded again in:	Нажмите «Отложить», чтобы получить напоминание через:
+	Dismiss	Закрыть
+	Dismiss all	Закрыть все
+	Open item	Открыть элемент
+	Overdue	Просрочено
+	Now	Сейчас
+	In {n} minutes	Через {n} мин.
+	In {n} hours	Через {n} ч.
+	In {n} days	Через {n} дн.
+	Junk	Нежелательная почта
+	Junk options	Параметры нежелательной почты
+	Junk Email options…	Параметры нежелательной почты…
+	Block sender	Заблокировать отправителя
+	Never block sender	Никогда не блокировать отправителя
+	Never block sender's domain	Никогда не блокировать домен отправителя
+	Their mail goes to Junk Email from now on	Их письма теперь будут попадать в нежелательную почту
+	Their mail is never treated as junk	Их письма никогда не считаются нежелательными
+	Mail from anyone at their domain is never treated as junk	Письма от любого адреса этого домена никогда не считаются нежелательными
+	Blocked senders	Заблокированные отправители
+	Safe senders	Надежные отправители
+	Mail from these addresses and domains goes to Junk Email as it arrives.	Письма с этих адресов и доменов при получении попадают в нежелательную почту.
+	Mail from these addresses and domains is never treated as junk, and its pictures load.	Письма с этих адресов и доменов никогда не считаются нежелательными, и их изображения загружаются.
+	name@example.com or @example.com	name@example.com или @example.com
+	And {n} more	И ещё {n}
+	Clean up conversation	Очистить беседу
+	Clean up folder	Очистить папку
+	Messages quoted in full by a later reply go to Deleted Items	Сообщения, полностью процитированные в более позднем ответе, перемещаются в «Удаленные»
+	Work week	Рабочая неделя
+	No conversations to clean up	Нет бесед для очистки
+	Nothing to clean up: no message is quoted in full by a later reply	Нечего очищать: ни одно сообщение не процитировано полностью в более позднем ответе
+	Search Folders	Папки поиска
+	New Search Folder…	Создать папку поиска…
+	New Search Folder	Новая папка поиска
+	Edit Search Folder	Изменить папку поиска
+	Customize this Search Folder…	Настроить эту папку поиска…
+	Delete Search Folder	Удалить папку поиска
+	Shows the mail it finds in every folder, except Deleted Items and Junk Email.	Показывает письма, найденные во всех папках, кроме «Удаленные» и «Нежелательная почта».
+	Show	Показать
+	From these people (addresses or names, separated by commas)	От этих людей (адреса или имена через запятую)
+	Search for	Искать
+	Unread mail	Непрочитанные письма
+	Mail flagged for follow up	Письма, помеченные к исполнению
+	Important mail	Важные письма
+	Categorized mail	Письма с категориями
+	Mail with attachments	Письма с вложениями
+	Large mail (over 100 KB)	Большие письма (более 100 КБ)
+	Pinned mail	Закрепленные письма
+	Mail from specific people	Письма от определенных людей
+	Quick steps	Быстрые действия
+	No Quick Steps yet.	Быстрых действий пока нет.
+	New Quick Step…	Новое быстрое действие…
+	New Quick Step	Новое быстрое действие
+	Edit a Quick Step	Изменить быстрое действие
+	Edit Quick Step	Изменить быстрое действие
+	Done to the selected mail in one click; the first nine also with Ctrl+Shift+1 to 9.	Применяется к выбранным письмам одним щелчком; первые девять — также сочетаниями Ctrl+Shift+1–9.
+	Done	Готово
+	Then move to	Затем переместить в
+	Don't move	Не перемещать
+	Delete this Quick Step	Удалить это быстрое действие
+	Date & time	Дата и время
+	Word count	Статистика
+	Words	Слова
+	Characters (no spaces)	Знаки (без пробелов)
+	Characters (with spaces)	Знаки (с пробелами)
+	Paragraphs	Абзацы
+	Lines	Строки
+	Save the message you're writing?	Сохранить сообщение, которое вы пишете?
+	Save the messages you're writing?	Сохранить сообщения, которые вы пишете?
+	It's kept in Drafts if you save it.	Если сохранить, оно останется в черновиках.
+	{n} messages are being written. They're kept in Drafts if you save them.	Пишется сообщений: {n}. Если сохранить, они останутся в черновиках.
+	Don't save	Не сохранять
+	Also being written:	Также пишется:
+	Play animations	Воспроизводить анимацию
+	Hovers, selections and panes ease into place; off, everything changes at once	Наведение, выделение и панели меняются плавно; если выключить, всё меняется сразу
+	Current folder	Текущая папка
+	Subfolders	Вложенные папки
+	Current mailbox	Текущий почтовый ящик
+	All mailboxes	Все почтовые ящики
+	Recent searches	Недавние поиски
+	Clear recent searches	Очистить недавние поиски
+	Advanced search	Расширенный поиск
+	Message text	Текст сообщения
+	Other terms	Другие условия
+	Clear	Очистить
+	No results. Try fewer words.	Ничего не найдено. Попробуйте меньше слов.
+	This update wasn't sent by the meeting's organizer, so it can't change your calendar.	Это обновление отправил не организатор встречи, поэтому оно не может изменить ваш календарь.
+	This answer wasn't sent by the guest it's from, so it can't be recorded.	Этот ответ отправил не тот гость, от имени которого он написан, поэтому его нельзя учесть.
+	This invitation is out of date: your calendar has a newer version.	Это приглашение устарело: в вашем календаре есть более новая версия.
+	Left out because they couldn't be read: {n}	Пропущено, так как не удалось прочитать: {n}
+	Added to your calendar from {file}: {n}	Добавлено в календарь из {file}: {n}
+	Added to your contacts from {file}: {n}	Добавлено в контакты из {file}: {n}
+	Add an account first: a new message needs an account to send from.	Сначала добавьте учётную запись: новому письму нужна учётная запись для отправки.
+	{folder} isn't attached: it's a folder	{folder} не прикрепляется: это папка
+	Add an account first: events and people are kept with an account.	Сначала добавьте учётную запись: события и люди хранятся в учётной записи.
+	Couldn't open {file}: {error}	Не удалось открыть {file}: {error}
+	Safety	Безопасность
+	Send where photos were taken	Отправлять место съёмки фотографий
+	Off, the place a phone writes into a photo is taken out of JPEG and PNG files as they're sent	Если выключено, место, которое телефон записывает в снимок, удаляется из файлов JPEG и PNG при отправке
+	These photos say where they were taken, and go that way (File › Options › Safety)	В этих фотографиях указано место съёмки, и они уйдут с ним (Файл › Параметры › Безопасность)
+	Where these photos were taken is left out as they're sent	Место съёмки этих фотографий при отправке убирается
+	Careful: this comes from {domain}, which looks like {like} but isn't it.	Осторожно: это пришло с {domain}, который похож на {like}, но им не является.
+	Careful: the sender's name shows {shown}, but this comes from {real}.	Осторожно: в имени отправителя указано {shown}, но письмо пришло с {real}.
+	Don't open its links or attachments, or answer it, unless you're sure who sent it.	Не открывайте ссылки и вложения и не отвечайте, если не уверены, кто это прислал.
+	Check before sending	Проверьте перед отправкой
+	{address} looks like an address at {like}, but isn't one. Is it the right one?	{address} похож на адрес в {like}, но им не является. Это правильный адрес?
+	{n} people who may not know each other will all see each other's addresses.	{n} человек, возможно незнакомых друг с другом, увидят адреса всех остальных.
+	Something about the recipients was found to look at, but it can't be shown. Look them over before sending.	Среди получателей найдено то, на что стоит взглянуть, но показать это нельзя. Проверьте их перед отправкой.
+	Put everyone in Bcc	Поместить всех в скрытую копию
+	Each of them gets the message without seeing who else did; you're in To	Каждый получит письмо, не видя остальных получателей; вы будете в поле «Кому»
+	Open links without their tracking	Открывать ссылки без отслеживания
+	A link opens where it really goes: out of redirects that carry the real address, without the tags that say who clicked	Ссылка открывается там, куда она на самом деле ведёт: без переадресаций, содержащих настоящий адрес, и без меток, сообщающих, кто нажал
+	Links open as they are (File › Options › Safety)	Ссылки открываются как есть (Файл › Параметры › Безопасность)
+	Links open without their tracking tags, and out of redirects that carry the real address	Ссылки открываются без меток отслеживания и без переадресаций, содержащих настоящий адрес
+	Links that report clicks: {links}	Ссылки, сообщающие о нажатиях: {links}
+	Tracking pictures, never loaded: {pictures}	Следящие изображения, не загружаются: {pictures}
+	Tracking pictures, never loaded: {pictures} · Links that report clicks: {links}	Следящие изображения, не загружаются: {pictures} · Ссылки, сообщающие о нажатиях: {links}
+	This message hides text from you ({n} words).	Это письмо скрывает от вас текст (слов: {n}).
+	Hidden text is a way to slip past spam filters, or to give instructions to tools and assistants that read mail for you.	Скрытый текст помогает обойти спам-фильтры или дать указания инструментам и помощникам, которые читают почту за вас.
+	Show the hidden text	Показать скрытый текст
+	Hide it again	Снова скрыть
+	Sent mail waiting for a reply	Отправленные письма, ждущие ответа
+	Awaiting reply	Ждёт ответа
+	its certificate isn't from an authority this computer trusts	его сертификат выдан не тем центром, которому доверяет этот компьютер
+	its certificate ran out on {date}	срок действия его сертификата истёк {date}
+	its certificate isn't valid until {date}	его сертификат действует только с {date}
+	its certificate is for {addresses}, not for the sender	его сертификат выдан для {addresses}, а не для отправителя
+	its certificate isn't for signing email	его сертификат не предназначен для подписи писем
+	Encrypted. Decrypting it…	Зашифровано. Расшифровка…
+	This message is encrypted, and it couldn't be decrypted: {error}	Это письмо зашифровано, и его не удалось расшифровать: {error}
+	It isn't signed, so it could have been changed on the way: be careful with what it asks.	Оно не подписано, поэтому могло быть изменено по пути: будьте осторожны с тем, о чём оно просит.
+	Encrypted: only you and its other recipients can read it.	Зашифровано: прочитать его можете только вы и другие получатели.
+	Issued by {issuer}, valid until {date}	Выдан: {issuer}, действует до {date}
+	Signed {date}	Подписано: {date}
+	Signed with SHA-1, which no longer proves much.	Подписано с SHA-1, который уже мало что доказывает.
+	Signed by {signer}: the signature holds (certificate from {issuer}).	Подписано: {signer}. Подпись верна (сертификат выдан: {issuer}).
+	Signed by {signer}, but {why}.	Подписано: {signer}, но {why}.
+	The signature doesn't hold: {why}.	Подпись неверна: {why}.
+	Sign your messages so people can tell they're from you, and read and send encrypted mail, with a certificate (S/MIME).	Подписывайте письма, чтобы было видно, что они от вас, и читайте и отправляйте зашифрованную почту с помощью сертификата (S/MIME).
+	Security	Безопасность
+	No certificate	Сертификата нет
+	Import the .p12 or .pfx file your certificate came in.	Импортируйте файл .p12 или .pfx, в котором пришёл ваш сертификат.
+	Import certificate…	Импортировать сертификат…
+	It ran out on {date}: messages can't be signed with it any more.	Срок действия истёк {date}: подписывать им письма больше нельзя.
+	Forget this certificate: its key goes from the keychain too	Забыть этот сертификат: его ключ тоже удаляется из связки ключей
+	Replace…	Заменить…
+	Sign new messages	Подписывать новые письма
+	Encrypt new messages	Шифровать новые письма
+	Each recipient needs to have sent you a signed message first; replies to encrypted mail are always encrypted.	Каждый получатель должен сначала прислать вам подписанное письмо; ответы на зашифрованные письма всегда шифруются.
+	Certificates from signed mail: {n}	Сертификаты из подписанных писем: {n}
+	Import certificate	Импорт сертификата
+	The password {file} was saved with:	Пароль, с которым сохранён {file}:
+	Its private key is kept in the system's keychain, not in Promail's files.	Закрытый ключ хранится в системной связке ключей, а не в файлах Promail.
+	Import	Импортировать
+	Sign	Подписать
+	Encrypt	Зашифровать
+	Signed with your certificate: the recipients can tell it's from you and unchanged	Подписывается вашим сертификатом: получатели увидят, что письмо от вас и не изменено
+	Only the recipients can read it: each needs to have sent you a signed message	Прочитать смогут только получатели: каждый должен был прислать вам подписанное письмо
+	the message was changed after it was signed, or the signature isn't the sender's	письмо изменено после подписи, или подпись не принадлежит отправителю
+	this account has no certificate to decrypt it with (File › Info › Security)	у этой учётной записи нет сертификата для расшифровки (Файл › Сведения › Безопасность)
+	it can't be decrypted with your certificate	его не удаётся расшифровать вашим сертификатом
+	its account is gone	его учётной записи больше нет
+	Hide the subject of encrypted mail	Скрывать тему зашифрованных писем
+	On the way it reads [...]; the real one is inside, for its recipients (header protection).	В пути видно [...]; настоящая тема внутри, для получателей (защита заголовков).
+	Its subject and addresses were protected inside it too.	Тема и адреса тоже были защищены внутри.
+	Check whether certificates were withdrawn	Проверять, не отозваны ли сертификаты
+	As signed mail is shown, its certificate's authority is asked whether it withdrew it. Its authority then learns whose mail you're reading	При показе подписанного письма у центра, выдавшего сертификат, спрашивается, не отозвал ли он его. Так центр узнаёт, чью почту вы читаете
+	Asking its authority whether the certificate was withdrawn…	Центр сертификации проверяет, не отозван ли сертификат…
+	Its authority says the certificate wasn't withdrawn.	Центр сертификации сообщает, что сертификат не отозван.
+	Whether the certificate was withdrawn couldn't be checked: {why}.	Не удалось проверить, отозван ли сертификат: {why}.
+	its authority withdrew its certificate on {date}	центр сертификации отозвал сертификат {date}
+	its certificate doesn't say where to ask	в сертификате не указано, где спросить
+	its authority's responder didn't answer	служба центра сертификации не ответила
+	its authority's list of withdrawn certificates couldn't be had	не удалось получить список отозванных сертификатов центра
+	the certificate's authority isn't known	центр, выдавший сертификат, неизвестен
+	the list of withdrawn certificates can't be read	список отозванных сертификатов не читается
+	the list isn't from the certificate's authority	список не от центра, выдавшего сертификат
+	the list's signature doesn't hold	подпись списка недействительна
+	the list is from the future	список датирован будущим
+	the list is out of date	список устарел
+	a certificate can't be read	сертификат не читается
+	the OCSP answer can't be read	ответ OCSP не читается
+	the OCSP responder didn't answer	служба OCSP не ответила
+	the OCSP answer is of another kind	ответ OCSP другого вида
+	the OCSP answer isn't signed by the certificate's authority	ответ OCSP не подписан центром, выдавшим сертификат
+	the OCSP answer is about another certificate	ответ OCSP относится к другому сертификату
+	the OCSP answer is from the future	ответ OCSP датирован будущим
+	the OCSP answer is out of date	ответ OCSP устарел
+	the OCSP responder doesn't know the certificate	служба OCSP не знает этот сертификат
+	Use a smart card	Использовать смарт-карту
+	Use a smart card…	Использовать смарт-карту…
+	Find certificates	Найти сертификаты
+	Import the .p12 or .pfx file your certificate came in, or use one on a smart card.	Импортируйте файл .p12 или .pfx, в котором пришёл сертификат, или используйте сертификат со смарт-карты.
+	Look in the Keychain	Искать в связке ключей
+	Looking…	Поиск…
+	The key stays on the card; its PIN is kept in the system's keychain.	Ключ остаётся на карте; PIN-код хранится в связке ключей системы.
+	Use	Использовать
+	no certificate with its key was found	сертификат с ключом не найден
+	the PIN is wrong, or the card is locked	неверный PIN-код или карта заблокирована
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	связка ключей этой системы не может подписывать для Promail: используйте модуль смарт-карты или импортируйте файл .p12
+	Unlock	Разблокировать
+	Unlock…	Разблокировать…
+	Unlock certificate	Разблокировать сертификат
+	Your certificate's password, to use it in this browser until the page is closed:	Пароль сертификата, чтобы пользоваться им в этом браузере, пока страница открыта:
+	The browser keeps the file, locked with its password; the password itself isn't kept.	Браузер хранит файл, закрытый паролем; сам пароль не хранится.
+	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	Введите пароль снова, чтобы подписывать и расшифровывать на этой странице (он открывает все сертификаты с этим паролем)
+	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	сертификат заблокирован в этом браузере: разблокируйте его паролем (Файл › Сведения › Безопасность)
+	there's no certificate kept in this browser: import its .p12 file	в этом браузере нет сохранённого сертификата: импортируйте его файл .p12
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	смарт-карты и связка ключей системы используются в настольном приложении Promail, а не в браузере
+	the browser can't ask a certificate's authority	браузер не может обратиться к центру сертификации
+	A certificate this computer already has, its key staying where it is	Сертификат, который уже есть на этом компьютере; ключ остаётся на месте
+	Look in Windows	Искать в Windows
+	The certificates for email in your Keychain. The key stays there; macOS may ask before it's used.	Сертификаты для почты в вашей связке ключей. Ключ остаётся там; macOS может спросить перед его использованием.
+	The certificates for email in your Windows certificate store (Personal). The key stays in Windows; it may ask before it's used.	Сертификаты для почты в вашем хранилище сертификатов Windows (Личное). Ключ остаётся в Windows; перед использованием может появиться запрос.
+	Use a certificate from Windows	Использовать сертификат из Windows
+	Use a certificate from the Keychain	Использовать сертификат из связки ключей
+	Use one from Windows…	Взять из Windows…
+	Use one from the Keychain…	Взять из связки ключей…
+	the certificate is in another computer's certificate store	сертификат находится в хранилище сертификатов другого компьютера
+	On a smart card, or kept by the system: the key stays where it is.	На смарт-карте или в хранилище системы: ключ остаётся на месте.
+	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows не может согласовать ключ с этим EC-ключом (возможно, поставщик держит его только для подписи)
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	у карты осталось мало попыток ввода PIN-кода, поэтому Promail не будет пробовать: введите PIN-код снова (Файл › Сведения › Безопасность › Использовать смарт-карту…)
+	the list holds only what changed since another one	в списке только изменения с момента другого списка
+	the list covers only some certificates or reasons	список охватывает лишь часть сертификатов или причин
+	the list is for other certificates	список относится к другим сертификатам
+	the list has a part Promail can't read	в списке есть часть, которую Promail не может прочитать
+	the list's entry for the certificate can't be read	запись списка об этом сертификате не читается
+	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	у сертификата нет пароля, поэтому браузер использует его, пока страница открыта, и не сохраняет
+	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	карте нужен PIN-код (введите его в Файл › Сведения › Безопасность › Использовать смарт-карту…)
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	карта отклонила PIN-код, поэтому Promail забыл его: при повторной попытке карта заблокируется (введите его снова в Файл › Сведения › Безопасность › Использовать смарт-карту…)
+	Close without updating	Закрыть без обновления
+	Downloading Promail {version}…	Загрузка Promail {version}…
+	Downloading Promail {version}… {percent}%	Загрузка Promail {version}… {percent}%
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	Если закрыть Promail сейчас, загрузка приостановится и продолжится с того же места при следующем открытии Promail.
+	Install Promail {version} as it closes?	Установить Promail {version} при закрытии?
+	It installs the next time you close Promail.	Он установится при следующем закрытии Promail.
+	It installs when you close Promail.	Он установится при закрытии Promail.
+	Keep Promail open	Оставить Promail открытым
+	Promail {version} is downloading.	Promail {version} загружается.
+	Promail {version} is ready	Promail {version} готов
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} готов. Перезапустите сейчас, чтобы установить его, или он установится при закрытии Promail.
+	Restart Promail to install it now, or it installs when you close Promail.	Перезапустите Promail, чтобы установить его сейчас, или он установится при закрытии Promail.
+	Promail is updated to {version}.	Promail обновлён до версии {version}.
+	Promail {version} didn't install. It's offered again.	Promail {version} не установлен. Он будет предложен снова.
+	Restart now	Перезапустить сейчас
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	Обновление загружено и проверено. Оно устанавливается сейчас, при закрытии Promail, это займёт немного времени; затем откройте Promail снова.
+	Update and close	Обновить и закрыть
+	Windows asks for an administrator's permission.	Windows запросит разрешение администратора.
+	The system asks for your password to install it.	Система запросит ваш пароль для установки.
+	Your software installer opens to install it.	Для установки откроется ваш установщик программ.
+	An update is still downloading	Обновление ещё загружается
+	Promail {version} is downloading ({done} of {total}).	Promail {version} загружается ({done} из {total}).
+	Add another…	Добавить ещё…
+	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	Обновлённый сертификат берёт на себя подпись и шифрование; старый остаётся, чтобы читать прежние письма
+	Older certificate, valid until {date}: kept to read mail encrypted to it	Прежний сертификат, действует до {date}: хранится, чтобы читать письма, зашифрованные для него
+	Use for sending	Использовать для отправки
+	Sign and encrypt with this one again; the one in use is kept for reading	Снова подписывать и шифровать этим; текущий останется для чтения
+	Forget this certificate: mail encrypted to it can't be read any more	Забыть этот сертификат: письма, зашифрованные для него, больше не прочитать
+	Calendars and contacts	Календари и контакты
+	Calendar server…	Сервер календаря…
+	Calendar server (CalDAV)	Сервер календаря (CalDAV)
+	Contacts server (CardDAV)	Сервер контактов (CardDAV)
+	Calendars at {url}	Календари: {url}
+	Calendars come from a server of their own: give its address and sign-in	Календари на отдельном сервере: укажите его адрес и данные для входа
+	Looked for when the account syncs	Ищется при синхронизации учётной записи
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail ищет ваши календари и контакты на сервере почтового провайдера. Если их не удаётся найти, укажите адреса из справки провайдера; оставьте поле пустым, чтобы поиск продолжался.
+	No calendars were found at the address given: check it, and its sign-in	По указанному адресу календари не найдены: проверьте адрес и данные для входа
+	Some providers want an app password for calendars: make one in your account's settings there.	Некоторые провайдеры требуют для календарей пароль приложения: создайте его в настройках учётной записи у провайдера.
+	The calendar server has its own user name and password	У сервера календаря свои имя пользователя и пароль
+	Your provider's calendar server wasn't found: give its address	Сервер календаря вашего провайдера не найден: укажите его адрес
+	Classic ribbon	Классическая лента
+	Big buttons with their names under them, in named groups	Крупные кнопки с подписями под ними, в именованных группах
+	Hide the ribbon	Скрыть ленту
+	Its tabs stay on the top bar: click one for its buttons, twice to keep them	Вкладки остаются на верхней панели: щелчок показывает кнопки, двойной щелчок оставляет их
+	New	Создать
+	Respond	Ответить
+	Tags	Пометки
+	Find	Найти
+	Send & Receive	Отправка и получение
+	Preferences	Параметры
+	Scope	Область
+	Refine	Уточнить
+	Layout	Макет
+	Arrangement	Упорядочение
+	Appearance	Оформление
+	Expand	Развернуть
+	Collapse	Свернуть
+	Sent to	Кому
+	To:	Кому:
+	Cc:	Копия:
+	Accent colour	Цвет акцента
+	Any colour	Любой цвет
+	Buttons, links, the selection and the top bar	Кнопки, ссылки, выделение и верхняя панель
+	Everyone in your organisation's directory, asked of the server	Все сотрудники из каталога вашей организации (запрос к серверу)
+	Global Address List	Глобальный список адресов
+	Indigo	Индиго
+	Left empty: Promail's own	Пусто — собственный от Promail
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	Только если сервер вашей организации не пускает Promail: название почтовой программы, которую он пропускает.
+	Only letters, digits, spaces and punctuation, up to 256 characters.	Только буквы, цифры, пробелы и знаки препинания, не более 256 символов.
+	Orange	Оранжевый
+	Minimize	Свернуть
+	Maximize	Развернуть
+	Restore	Восстановить
+	Use the system title bar	Использовать системную строку заголовка
+	Applies when Promail starts again	Применяется при следующем запуске Promail
+	Red	Красный
+	Refresh: search the directory again and read the address books from the server	Обновить: снова выполнить поиск в каталоге и заново загрузить адресные книги с сервера
+	Rose	Розовый
+	Search the directory now	Искать в каталоге сейчас
+	Searching your organisation's directory…	Поиск в каталоге вашей организации…
+	Teal	Бирюзовый
+	The directory couldn't be searched: {error}	Не удалось выполнить поиск в каталоге: {error}
+	The top bar in the panes' colours instead of the accent colour	Верхняя панель в цветах областей, а не в цвете акцента
+	Type a name to search your organisation's directory.	Введите имя для поиска в каталоге вашей организации.
+	User-Agent (optional)	User-Agent (необязательно)
+	Root folder path (optional)	Путь к корневой папке (необязательно)
+	Left empty: found by itself	Пусто — определяется само
+	Only if your folders show inside the Inbox: the folder your server keeps them in, such as INBOX.	Только если ваши папки показаны внутри папки «Входящие»: папка, в которой сервер их хранит, например INBOX.
+	Violet	Фиолетовый
+	Allow searching the directory…	Разрешить поиск в каталоге…
+	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft спросит в браузере; вход в почту останется прежним
+	Your organisation's directory needs your permission to be searched from Promail.	Чтобы искать в каталоге вашей организации из Promail, нужно ваше разрешение.
+	Keep unlocked in this browser	Не блокировать в этом браузере
+	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	Пароль хранится зашифрованным ключом, который этот браузер создаёт и никогда не выдаёт: любой, кто пользуется этим профилем браузера, может подписывать и читать вашу зашифрованную почту, но унести ключ никуда нельзя.
+	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	Браузер хранит файл, защищённый паролем, а сам пароль — запечатанным ключом, который никогда не покидает этот браузер.
+	Your certificate's password, to keep it unlocked in this browser:	Пароль вашего сертификата, чтобы не блокировать его в этом браузере:
+	Subscribe to a calendar	Подписаться на календарь
+	Subscribe to a calendar…	Подписаться на календарь…
+	Paste the calendar's link (iCal or webcal://). It shows beside yours, read-only, and is read again every few hours.	Вставьте ссылку на календарь (iCal или webcal://). Он появится рядом с вашим, только для чтения, и будет перечитываться каждые несколько часов.
+	Name (optional)	Название (необязательно)
+	Subscribe	Подписаться
+	Couldn't be read: {error}	Не удалось прочитать: {error}
+	Reading it…	Чтение…
+	Read {time}	Прочитан {time}
+	couldn't be read	не удалось прочитать
+	Refresh	Обновить
+	Drop to attach them to a new message	Отпустите, чтобы вложить их в новое письмо
+	{name} can't go in a signature: pictures of up to 1 MB, 10 at most (PNG, JPEG, GIF, WebP)	{name} нельзя добавить в подпись: изображения до 1 МБ, не больше 10 (PNG, JPEG, GIF, WebP)
+	Original size	Исходный размер
+	Write replies and forwards in a window of their own	Писать ответы и пересылки в отдельном окне
+	Show Favorites at the top of the folder pane	Показывать «Избранное» вверху области папок
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	Сообщения, которые ещё отправляются: {n}. Они могут не уйти, если закрыть Promail сейчас: подождите немного или всё равно закройте.
+	Add meeting invitations to the calendar as tentative when they arrive	Добавлять приглашения на встречи в календарь как предварительные при получении
+	Before they're answered; nothing is sent until you answer	До ответа на них; ничего не отправляется, пока вы не ответите
+	View message source	Показать исходный текст письма
+	{n} messages selected	Выбрано писем: {n}
+	Message source	Исходный текст
+	View the message as it came, headers and all	Показать письмо в том виде, в каком оно пришло, со всеми заголовками
+	Message	Письмо
+	{subject} – Message source	{subject} – Исходный текст письма
+	Whole message	Всё письмо
+	Header only	Только заголовки
+	Copy all	Копировать всё
+	Only the first {shown} of {size} are shown. Save as email (.eml) keeps all of it.	Показаны только первые {shown} из {size}. «Сохранить как письмо (.eml)» сохраняет его целиком.
+	The source couldn't be downloaded: {error}	Не удалось загрузить исходный текст: {error}
+	Always	Всегда
+	External	Внешний
+	Check who sent it	Проверьте, кто это отправил
+	Careful: you know {name} as {known}, but this comes from {real}.	Осторожно: вы знаете {name} по адресу {known}, но письмо пришло с {real}.
+	This sender is outside your organisation.	Этот отправитель не из вашей организации.
+	Sender addresses in the message list	Адреса отправителей в списке сообщений
+	The address a message comes from, after the sender's name: a familiar name can come from anyone's address	Адрес, с которого пришло письмо, после имени отправителя: знакомое имя может прийти с чьего угодно адреса
+	People you don't know	Незнакомым людям
+	Tag mail from outside your organisation	Помечать почту извне вашей организации
+	Messages from other domains are tagged External, in the list and above the message	Письма с других доменов помечаются как «Внешний» в списке и над письмом
+	Your organisation's domains	Домены вашей организации
+	Separated by commas. Left empty, the domains of your accounts, mail services such as Gmail left out	Через запятую. Если пусто — домены ваших учётных записей, кроме почтовых сервисов вроде Gmail
+	None: nothing is tagged	Нет: ничего не помечается
+	Signatures	Подписи
+	(none)	(нет)
+	A signature needs a name, on one line.	У подписи должно быть имя в одну строку.
+	Default signatures for {email}	Подписи по умолчанию для {email}
+	New signature	Новая подпись
+	No signatures yet	Подписей пока нет
+	Another signature has that name.	Подпись с таким именем уже есть.
+	Add to the list	Добавить в список
+	All categories…	Все категории…
+	Categories imported: {n} new, {changed} changed	Категории импортированы: новых {n}, изменено {changed}
+	Categories imported: {n} new, {changed} changed, {skipped} left out (their keyword is another category's here)	Категории импортированы: новых {n}, изменено {changed}, пропущено {skipped} (их ключевое слово здесь у другой категории)
+	Categories saved in {file}: {n}	Категории сохранены в {file}: {n}
+	Each category is kept with the mail on the server as a keyword, which other mail programs see too.	Каждая категория хранится вместе с письмом на сервере как ключевое слово, которое видят и другие почтовые программы.
+	Edit category	Изменить категорию
+	Keyword on the server	Ключевое слово на сервере
+	Mail that has the old keyword keeps it, shown as a category not in the list.	Письма со старым ключевым словом сохраняют его и показывают как категорию не из списка.
+	No categories yet.	Категорий пока нет.
+	Not in the category list	Нет в списке категорий
+	Not in the category list: click to name it and choose its colour	Нет в списке категорий: нажмите, чтобы дать имя и выбрать цвет
+	On mail here, not in the list	В письмах здесь, не в списке
+	Other mail programs that set the same keyword show the same category.	Другие почтовые программы с тем же ключевым словом показывают ту же категорию.
+	That keyword has another use.	Это ключевое слово используется для другого.
+	Up to 50 letters, digits and symbols, without spaces, quotes, backslashes or ( ) { } ] % *	До 50 букв, цифр и символов, без пробелов, кавычек, обратных косых черт и ( ) { } ] % *
+	{name} has that keyword already.	У категории {name} уже есть это ключевое слово.
+	Messages: {n}	Сообщений: {n}
+	All calendars	Все календари
+	Busy	Занят
+	Free	Свободен
+	No events match.	Подходящих событий нет.
+	Out of office	Нет на месте
+	Past	Прошедшие
+	Private	Личное
+	Private appointment	Личная встреча
+	Search calendar (location:, organizer:, after:…)	Поиск в календаре (location:, organizer:, after:…)
+	Show as	Показывать как
+	Show time only	Показывать только время
+	Working elsewhere	Работаю в другом месте
+	After answering a meeting invitation	После ответа на приглашение на собрание
+	Answered in the message or in the calendar, the invitation and its earlier versions leave the Inbox; a cancellation too, once it's taken in	Если ответ дан в письме или в календаре, приглашение и его прежние версии уходят из папки «Входящие»; отмена тоже, после того как она учтена
+	Leave it	Оставить
+	A folder	В папку
+	Folder for {email}	Папка для {email}
+	Choose a folder	Выберите папку
+	Guests' answers to my meetings go the same way, once recorded	Ответы гостей на мои собрания туда же, после того как они учтены
+	default	по умолчанию
+	New events and invitations go to this calendar	Новые события и приглашения попадают в этот календарь
+	Use as default calendar	Сделать календарём по умолчанию
+	Events kept on this computer only: {count}	События только на этом компьютере: {count}
+	Move them to {calendar}	Перенести в {calendar}
+	Keep them here	Оставить здесь
+	Online meeting	Онлайн-собрание
+	Online meetings	Онлайн-собрания
+	Join:	Присоединиться:
+	Access code:	Код доступа:
+	Remove online meeting	Убрать онлайн-собрание
+	Add online meeting	Добавить онлайн-собрание
+	Adds {room}: its link as the place, and how to join in the notes	Добавляет {room}: ссылку как место и в заметках — как присоединиться
+	Add your meeting rooms under File › Options › Online meetings	Добавьте свои комнаты для собраний в разделе Файл › Параметры › Онлайн-собрания
+	Choose a room	Выбрать комнату
+	Your own meeting rooms (a BigBlueButton, Jitsi or other room's link, and its access code). Add online meeting in an event adds one: its link as the place, and how to join in the notes.	Ваши собственные комнаты для собраний (ссылка на комнату BigBlueButton, Jitsi или другую и её код доступа). «Добавить онлайн-собрание» в событии добавляет одну: ссылку как место и в заметках — как присоединиться.
+	Add an online meeting to all meetings with guests	Добавлять онлайн-собрание во все собрания с гостями
+	The first room's, as the meeting is made	Первой комнаты, при создании собрания
+	access code {code}	код доступа {code}
+	Make default	Сделать основной
+	Add online meeting adds this room unless another is chosen	«Добавить онлайн-собрание» добавляет эту комнату, если не выбрана другая
+	Add room	Добавить комнату
+	Meeting hosts	Серверы собраний
+	Links to these servers join a meeting (Teams, Zoom, Google Meet, Webex, BigBlueButton rooms and your rooms' servers already do)	Ссылки на эти серверы открывают собрание (для Teams, Zoom, Google Meet, Webex, комнат BigBlueButton и серверов ваших комнат это уже так)
+	Dial-in numbers and other lines for the invitation (optional)	Номера для дозвона и другие строки для приглашения (необязательно)
+	Calendar and contacts couldn't be read: changes to them won't be saved	Не удалось прочитать календарь и контакты: изменения в них не будут сохранены
+	Your rules couldn't be read: changes to them won't be saved	Не удалось прочитать ваши правила: изменения в них не будут сохранены
+	Snoozed mail couldn't be read: changes to it won't be saved	Не удалось прочитать отложенную почту: изменения в ней не будут сохранены
+	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	Не удалось прочитать, на какие письма отвечают ответы, ожидающие в «Исходящих»: эти письма могут не быть помечены как отвеченные
+	Checking your data file	Проверка файла данных
+	Opening your mail…	Открытие почты…
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	Файл {file} в прошлый раз не был закрыт правильно. Promail проверяет его; для большого файла это может занять минуту-другую.
+	{percent}% checked	Проверено {percent}%
+	{done} of {total} data files	{done} из {total} файлов данных
+	Some of your mail couldn't be opened	Часть почты не удалось открыть
+	Promail opens without them; each account says what's wrong when you use it.	Promail откроется без них; каждая учётная запись сообщит о проблеме, когда вы её откроете.
+	Continue	Продолжить
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail не удалось открыть файлы данных, поэтому в этот раз он работает без кэша почты.
+	Indexing {percent}%	Индексация {percent}%
+	Indexing…	Индексация…
+	Making your mail searchable: {done} of {total} messages	Подготовка почты к поиску: {done} из {total} сообщений
+	Searching…	Поиск…
+	Some results may be missing: still indexing ({percent}%)	Некоторые результаты могут отсутствовать: индексация ещё идёт ({percent}%)
+	Some results may be missing: still indexing	Некоторые результаты могут отсутствовать: индексация ещё идёт
+	Some long messages were searched only in part	Некоторые длинные сообщения просмотрены не полностью
+	Couldn't read the date “{value}”	Не удалось прочитать дату «{value}»
+	Couldn't read “{value}”	Не удалось прочитать «{value}»
+	Part of a long search was left out	Часть длинного запроса не учтена
+	Received after	Получено после
+	Received before	Получено до
+	About {h} h {m} min left	Осталось около {h} ч {m} мин
+	About {n} min left	Осталось около {n} мин
+	Another program is using the data file.	Файл данных используется другой программой.
+	Calendar items: {n}	Элементов календаря: {n}
+	Close Promail	Закрыть Promail
+	Contacts: {n}	Контактов: {n}
+	Continue importing	Продолжить импорт
+	Counting items…	Подсчёт элементов…
+	Data: {done} of {total}	Данные: {done} из {total}
+	Folder: {folder} ({n} of {total})	Папка: {folder} ({n} из {total})
+	Free there: {free}	Свободно там: {free}
+	Go to Inbox	Перейти во «Входящие»
+	Go to it	Перейти к нему
+	Import another copy	Импортировать ещё одну копию
+	Import paused	Импорт приостановлен
+	Import paused: {done} of {total}	Импорт приостановлен: {done} из {total}
+	Import paused: {file}	Импорт приостановлен: {file}
+	Import report…	Отчёт об импорте…
+	Import stopped	Импорт остановлен
+	Import stopped: {done} of {total}	Импорт остановлен: {done} из {total}
+	Import stopped: {file}	Импорт остановлен: {file}
+	Imported {file}	Импортирован файл {file}
+	Importing {file}…	Импорт файла {file}…
+	Importing {file}… {percent}%	Импорт файла {file}… {percent}%
+	Importing {folder}…	Импорт папки {folder}…
+	Importing {folder}… {percent}%	Импорт папки {folder}… {percent}%
+	Importing {percent}%	Импорт {percent}%
+	Importing…	Импорт…
+	Keep importing	Продолжить импорт
+	Keep what's imported	Оставить импортированное
+	Not imported yet	Ещё не импортирована
+	Less than a minute left	Осталось меньше минуты
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail импортирует файл {file} ({percent}%). Если закрыть его сейчас, импорт продолжится при следующем запуске Promail.
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail импортирует файл {file}. Если закрыть его сейчас, импорт продолжится при следующем запуске Promail.
+	Promail makes its own copy, about {size}, in {folder}.	Promail создаст собственную копию размером около {size} в папке {folder}.
+	Messages: {done} of {total}	Сообщения: {done} из {total}
+	Not brought in	Не перенесено
+	Not brought in so far: {n}	Пока не перенесено: {n}
+	Notes: {n}	Заметок: {n}
+	Open an Outlook data file…	Открыть файл данных Outlook…
+	Removing…	Удаление…
+	Saved in: {path}	Сохраняется в: {path}
+	Show how the import is going	Показать ход импорта
+	Start again	Начать заново
+	Stop	Остановить
+	Stop importing and remove {file}?	Остановить импорт и удалить {file}?
+	Stop importing {file}?	Остановить импорт файла {file}?
+	Stop importing…	Остановить импорт…
+	Stopping the import of {file}…	Остановка импорта файла {file}…
+	Stopping…	Остановка…
+	The data file changed after the import began.	Файл данных изменился после начала импорта.
+	The data file isn't where it was.	Файла данных больше нет на прежнем месте.
+	The file is damaged: reading stopped early ({n})	Файл повреждён: чтение остановлено раньше времени ({n})
+	The part imported so far is deleted. The data file itself isn't changed.	Импортированная часть будет удалена. Сам файл данных не изменится.
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	Для копии не хватает места. Освободите место или перенесите папку данных Promail (Файл › Параметры).
+	There's too little room left on the drive ({free} free).	На диске осталось слишком мало места (свободно {free}).
+	This data file is already open as {name}.	Этот файл данных уже открыт как {name}.
+	This file couldn't be looked at: {error}	Не удалось проверить этот файл: {error}
+	What came in goes, and the data file is read from its start.	Импортированное удаляется, и файл данных читается с начала.
+	What's imported so far is kept. You can continue later.	Уже импортированное сохраняется. Продолжить можно позже.
+	{h} h {m} min	{h} ч {m} мин
+	{items} items in {folders} folders	Элементов: {items}, папок: {folders}
+	{messages} messages in {folders} folders ({time})	Сообщений: {messages}, папок: {folders} ({time})
+	{n} attached messages couldn't be read	Не удалось прочитать вложенные сообщения: {n}
+	{n} attached messages lost some of their files	Вложенные сообщения, потерявшие часть файлов: {n}
+	{n} attachments couldn't be read	Не удалось прочитать вложения: {n}
+	{n} attachments were only links to files elsewhere	Вложения, которые были лишь ссылками на файлы в другом месте: {n}
+	{n} attachments were too big to bring in	Слишком большие вложения: {n}
+	{n} contacts, calendar items, tasks or notes couldn't be read	Не удалось прочитать контакты, элементы календаря, задачи или заметки: {n}
+	{n} folders couldn't be read	Не удалось прочитать папки: {n}
+	{n} folders of a kind Promail has no place for	Папки того вида, которому нет места в Promail: {n}
+	{n} folders were nested too deep	Слишком глубоко вложенные папки: {n}
+	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	Не удалось сохранить списки папок: {n} (их почта сохранена, но не показана в списке)
+	{n} items couldn't be used (such as an empty note)	Непригодные элементы (например, пустая заметка): {n}
+	{n} items for other reasons	Элементы по другим причинам: {n}
+	{n} items in those folders	Элементы в этих папках: {n}
+	{n} message texts couldn't be converted	Не удалось преобразовать текст сообщений: {n}
+	{n} message texts were in a character set Promail can't read	Текст сообщений в кодировке, которую Promail не читает: {n}
+	{n} messages couldn't be put back together	Не удалось собрать сообщения заново: {n}
+	{n} messages couldn't be read	Не удалось прочитать сообщения: {n}
+	{n} messages couldn't be saved	Не удалось сохранить сообщения: {n}
+	{n} messages were attached too deep inside others	Сообщения, вложенные слишком глубоко в другие: {n}
+	{n} min	{n} мин
+	{n} recipients had no address	Получатели без адреса: {n}
+	{n} s	{n} с
+	{time} so far	Прошло {time}
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	Файл данных, в котором можно освободить место, сжимается при закрытии Promail, если это занимает не больше полминуты. Иначе это делается, пока Promail не используется, или кнопкой «Сжать сейчас» в разделе «Сведения».
+	Being compacted…	Сжимается…
+	Close now	Закрыть сейчас
+	Close without compacting	Закрыть без сжатия
+	Compact data files on close	Сжимать файлы данных при закрытии
+	Compact now	Сжать сейчас
+	Compact {file} before closing?	Сжать {file} перед закрытием?
+	Compact, then close	Сжать, затем закрыть
+	Compacted: {before} → {after} ({saved} reclaimed) in {time}	Сжато: {before} → {after} (освобождено {saved}) за {time}
+	Compacting was stopped; what was done is kept.	Сжатие остановлено; сделанное сохранено.
+	Compacting {file} before closing…	Сжатие {file} перед закрытием…
+	Compacting {file}…	Сжатие {file}…
+	Compacting {file}… {percent}%	Сжатие {file}… {percent}%
+	Compressing mail again	Повторное сжатие почты
+	Copying it into a smaller file	Копирование в файл меньшего размера
+	Finishing: about {n} s	Завершение: около {n} с
+	Finishing…	Завершение…
+	Gives the room deleted mail took back to the drive. Your mail stays as it is.	Возвращает диску место, которое занимала удалённая почта. Ваша почта остаётся как есть.
+	Hide	Скрыть
+	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	Если скрыть это окно, работа продолжится в фоне. Ваша почта остаётся как есть: меняется только занимаемое ею место.
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	Можно освободить около {size}, но это займёт {time} — дольше, чем Promail ждёт при закрытии. Тем временем ничего из этой учётной записи открыть нельзя.
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	Можно освободить около {size}. Для этого файл копируется в новый, что для большого файла может занять много минут; Promail закроется, когда это будет сделано.
+	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	Оставлено как есть: сжатие займёт около {time}. «Сжать сейчас» выполнит его, сколько бы оно ни длилось.
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	На этом этапе Promail работает с файлом данных монопольно, поэтому его нельзя остановить. Ничего не потеряется, если компьютер тем временем выключится: файл будет проверен при следующем запуске Promail.
+	Making the data file smaller: the room deleted mail took goes back to the drive.	Уменьшение файла данных: место, которое занимала удалённая почта, возвращается диску.
+	Measuring the data file…	Измерение файла данных…
+	Not compacted: {error}	Не сжато: {error}
+	Nothing is lost if you close now: what's done is kept, and the rest is done another time.	Ничего не потеряется, если закрыть сейчас: сделанное сохранится, а остальное будет сделано в другой раз.
+	Nothing to give back.	Освобождать нечего.
+	Stop compacting	Остановить сжатие
+	Too big to compact here, and the drive has no room for a copy: importing the file again makes it as small.	Файл слишком велик, чтобы сжать его здесь, а на диске нет места для копии: если импортировать файл заново, он станет таким же маленьким.
+	You can also compact it later from File › Info, or turn this off in File › Options.	Его также можно сжать позже в разделе Файл › Сведения или отключить это в Файл › Параметры.
+	about {n} min	около {n} мин
+	about {n} s	около {n} с
+	{size} can be reclaimed	Можно освободить {size}
+	Add an account to send mail.	Добавьте учётную запись, чтобы отправлять почту.
+	Mail can't be sent from an Outlook data file. Add an account to send mail.	Из файла данных Outlook нельзя отправлять почту. Добавьте учётную запись, чтобы отправлять почту.
+	Mail can't be sent from a mailbox kept only on this computer. Add an account to send mail.	Из почтового ящика, хранящегося только на этом компьютере, нельзя отправлять почту. Добавьте учётную запись, чтобы отправлять почту.
+	This account has no outgoing (SMTP) server. Add one in its account settings to send mail.	У этой учётной записи нет сервера исходящей почты (SMTP). Добавьте его в параметрах учётной записи, чтобы отправлять почту.
+	Tasks	Задачи
+	Search tasks	Поиск задач
+	New task	Новая задача
+	Task	Задача
+	All tasks	Все задачи
+	Active tasks	Активные задачи
+	{n} tasks	Задач: {n}
+	{n} overdue	Просрочено: {n}
+	No tasks yet: New task adds one.	Задач пока нет: «Новая задача» добавит первую.
+	No task matches.	Подходящих задач нет.
+	Task subject	Тема
+	Due date	Срок
+	Status	Состояние
+	Priority	Приоритет
+	Mark not complete	Отметить как невыполненное
+	(no title)	(без названия)
+	Repeats	Повторяется
+	Start date	Дата начала
+	complete	выполнено
+	Remind me	Напомнить
+	Marked complete, it comes back on its next due date.	Отмеченная как выполненная, задача вернётся к следующему сроку.
+	Not started	Не начата
+	In progress	Выполняется
+	Completed	Выполнена
+	Waiting on someone else	Ожидает другого человека
+	Deferred	Отложена
+	Low	Низкий
+	Normal	Обычный
+	High	Высокий
+	Hide completed	Скрыть выполненные
+	Tasks: {n}	Задач: {n}
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	Копия этого файла в Promail лежит рядом с ним, со всем, что было изменено в Promail: {file}
+	The file has changed since Promail read it.	Файл изменился с тех пор, как Promail его прочитал.
+	Promail has no note of what came in from this file before, so its changes can't be read in.	Promail не сохранил запись о том, что раньше пришло из этого файла, поэтому его изменения нельзя прочитать.
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	В папку этого файла нельзя записывать: копия Promail размером около {size} будет в папке {folder}.
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail хранит собственную копию рядом с файлом, размером около {size}, в папке {folder}. Сам файл никогда не изменяется.
+	There isn't room for the copy beside the file. Free up space on that drive.	Рядом с файлом не хватает места для копии. Освободите место на этом диске.
+	Read the changes in	Прочитать изменения
+	Open as it was	Открыть как было
+	It's an account in another Promail data folder: {folder}	Это учётная запись в другой папке данных Promail: {folder}
+	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	Откройте её там или заберите сюда: тогда она будет принадлежать этой папке данных, а её учётную запись там следует удалить.
+	Take it over and read the changes in	Забрать и прочитать изменения
+	Take it over	Забрать сюда
+	Drop to add them to {folder}	Отпустите, чтобы добавить их в {folder}
+	Added to {folder}: {n}	Добавлено в {folder}: {n}
+	Couldn't add {file} to {folder}: {error}	Не удалось добавить {file} в {folder}: {error}
+	React	Реакция
+	Send a reaction to everyone it went to	Отправить реакцию всем получателям
+	Reacted with {emoji}: {people}	Отреагировали {emoji}: {people}
+	its key ran out on {date}	срок действия его ключа истёк {date}
+	its key isn't valid until {date}	его ключ действует только с {date}
+	its key is for {addresses}, not for the sender	его ключ выдан для {addresses}, а не для отправителя
+	its owner withdrew the key on {date}	владелец отозвал ключ {date}
+	OpenPGP key {fingerprint}	Ключ OpenPGP {fingerprint}
+	Signed by {signer}: the signature holds (OpenPGP key {key}).	Подписано: {signer}. Подпись верна (ключ OpenPGP {key}).
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	Подписано ключом OpenPGP {key}, которого нет в Promail, поэтому подпись проверить нельзя.
+	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	Ключ приходит вместе с его письмами (Autocrypt), или его можно импортировать в разделе Файл › Сведения › Безопасность.
+	Encryption available: every recipient can receive it (S/MIME)	Шифрование доступно: все получатели могут его принять (S/MIME)
+	Encryption available: every recipient can receive it (OpenPGP)	Шифрование доступно: все получатели могут его принять (OpenPGP)
+	Encryption not available for {names}: there's no certificate or OpenPGP key for them	Шифрование недоступно для {names}: для них нет ни сертификата, ни ключа OpenPGP
+	S/MIME	S/MIME
+	OpenPGP	OpenPGP
+	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	Подписывать и шифровать с помощью S/MIME или OpenPGP; «Автоматически» выбирает то, что могут принять все получатели
+	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	Подписано вашим сертификатом или ключом OpenPGP: получатели видят, что письмо от вас и не изменено
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	Прочитать его смогут только получатели: для каждого нужен сертификат или ключ OpenPGP, который есть в Promail
+	Signing and encryption	Подпись и шифрование
+	Encrypt when every recipient can receive it	Шифровать, когда все получатели могут его принять
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	Новое письмо шифруется само, пока у Promail есть сертификат или ключ OpenPGP для каждого получателя.
+	Withdrawn on {date}	Отозван {date}
+	It ran out on {date}	Срок истёк {date}
+	Valid until {date}	Действует до {date}
+	No end date	Без срока действия
+	Sign and encrypt with OpenPGP, the way many people and mail programs do: with your own key, and the keys of the people you write to.	Подписывайте и шифруйте письма с помощью OpenPGP, как это делают многие люди и почтовые программы: своим ключом и ключами тех, кому пишете.
+	OpenPGP keys work in the desktop app	Ключи OpenPGP работают в настольном приложении
+	No OpenPGP key	Нет ключа OpenPGP
+	Import your secret key file (.asc or .gpg), with its passphrase.	Импортируйте файл своего секретного ключа (.asc или .gpg) вместе с его парольной фразой.
+	Import key…	Импортировать ключ…
+	Forget this key: its secret part goes from the keychain too	Забыть этот ключ: его секретная часть тоже удаляется из связки ключей
+	A new key takes over signing and decrypting; the one in use is kept to decrypt old mail	Новый ключ берёт на себя подпись и расшифровку; текущий остаётся, чтобы расшифровывать старые письма
+	Older key {key}: kept to decrypt mail sent to it	Прежний ключ {key}: хранится, чтобы расшифровывать отправленные на него письма
+	Forget this key: mail encrypted to it can't be read any more	Забыть этот ключ: зашифрованные для него письма больше нельзя будет прочитать
+	Sign and decrypt with this key again; the one in use is kept to decrypt	Снова подписывать и расшифровывать этим ключом; текущий остаётся для расшифровки
+	Send your public key with your mail	Отправлять свой открытый ключ вместе с письмами
+	Their mail programs can then encrypt their answers (Autocrypt).	Тогда их почтовые программы смогут шифровать ответы (Autocrypt).
+	Keys of the people you write to: {n}	Ключи тех, кому вы пишете: {n}
+	They come with their mail, or from a key file they gave you.	Они приходят вместе с их письмами или из файла ключа, который вам дали.
+	Import someone's key…	Импортировать чужой ключ…
+	Import OpenPGP key	Импортировать ключ OpenPGP
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	Секретная часть хранится в системной связке ключей, а не в файлах Promail; парольная фраза не сохраняется.
+	this account has no OpenPGP key to decrypt it with (File › Info › Security)	у этой учётной записи нет ключа OpenPGP для расшифровки (Файл › Сведения › Безопасность)
+	it can't be decrypted with your OpenPGP key	его нельзя расшифровать вашим ключом OpenPGP
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	ваши ключи OpenPGP используются настольным приложением Promail, а не в браузере
+	Not sent yet: this is a draft.	Ещё не отправлено: это черновик.
+	Show web pictures unless a message looks suspicious	Показывать картинки из интернета, если письмо не выглядит подозрительным
+	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	Это письмо выглядит подозрительным или его отправителя не удалось подтвердить, поэтому картинки скрыты.
+	These senders' pictures always load, even when a message looks suspicious:	Картинки от этих отправителей загружаются всегда, даже если письмо выглядит подозрительным:
+	Open a mail file	Открыть файл письма
+	See a saved message (.eml or Outlook's .msg) in a window of its own, without adding it to a folder. Its pictures from the web are loaded only if you ask, and nothing in it runs.	Посмотреть сохранённое письмо (.eml или .msg из Outlook) в отдельном окне, не добавляя его в папку. Картинки из интернета загружаются только по вашей просьбе, и ничего из письма не запускается.
+	Nothing is kept: closing it leaves no trace in your mail.	Ничего не сохраняется: после закрытия в вашей почте не останется следов.
+	and {n} more	и ещё {n}
+	Checking for new mail	Проверка новой почты
+	Automatically gets new mail as soon as the server says there's some, where a server can, and otherwise looks every two minutes. With a set time, an account looks only then. Mail you send goes at once, and Send / Receive looks right away.	Автоматически: новая почта приходит, как только сервер сообщит о ней, если он это умеет, иначе проверка идёт каждые две минуты. С заданным временем учётная запись проверяет почту только тогда. Отправленное уходит сразу, а «Отправить/получить» проверяет немедленно.
+	Automatically	Автоматически
+	Every {n} minutes	Каждые {n} мин.
+	Only calendars and contacts, with no email?	Только календари и контакты, без почты?
+	Add a CalDAV and CardDAV account	Добавить учётную запись CalDAV и CardDAV
+	Calendar and contacts server	Сервер календарей и контактов
+	Add calendars and contacts	Добавить календари и контакты
+	For a CalDAV and CardDAV server with no email, such as Nextcloud, Baïkal, SOGo or Radicale. Your password is kept in this computer's keychain and sent only to that server.	Для сервера CalDAV и CardDAV без почты, например Nextcloud, Baïkal, SOGo или Radicale. Пароль хранится в связке ключей этого компьютера и отправляется только на этот сервер.
+	Add an email account instead	Вместо этого добавить учётную запись почты
+	Server: {url} (CalDAV and CardDAV)	Сервер: {url} (CalDAV и CardDAV)
+	Not available: this account has no mail server.	Недоступно: у этой учётной записи нет почтового сервера.
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	Почта перенесена из прежнего Flatpak Promail, который всё ещё установлен. Чтобы удалить его, выполните: flatpak uninstall --delete-data {id}
+	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	Открыто из {file}. Письмо не лежит ни в одной папке, картинки из интернета загружаются только по вашей просьбе, а после закрытия не остаётся следов.
+	To-Do Bar	Панель дел
+	Appointments	Встречи
+	Type a new task	Введите новую задачу
+	Nothing to do	Дел нет
+	Nothing in the next 7 days	В ближайшие 7 дней ничего нет
+	Show the calendar, what's coming up and your tasks beside the mail	Показывать календарь, ближайшие встречи и задачи рядом с почтой
+	Read / Unread (Ctrl+Q / Ctrl+U)	Прочитано / Не прочитано (Ctrl+Q / Ctrl+U)
+	{name} couldn't be downloaded: {error}	Не удалось загрузить {name}: {error}
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	В окне что-то пошло не так, и то, что оно делало, остановлено. Promail продолжает работу; в журнале указано, где это произошло.
+	Font size	Размер шрифта
+	Repeats every	Повторять каждые
+	On these days	По этим дням
+	Which day	Какой день
+	Series ends	Конец серии
+	After	После
+	Pick a date	Выбрать дату
+	On day {day}	{day}-го числа
+	On {month} {day}	{month}, {day}-го
+	On the {nth} {weekday}	В {nth} {weekday}
+	On the {nth} {weekday} of {month}	В {nth} {weekday} ({month})
+interval	days	дн.
+interval	weeks	нед.
+interval	months	мес.
+interval	years	г.
+nth	first	первый
+nth	second	второй
+nth	third	третий
+nth	fourth	четвёртый
+nth	last	последний
+count	occurrences	повторений
+	Its pictures from the web aren't shown here. Go back to HTML code without changing it here, and they're kept.	Изображения из интернета здесь не показываются. Вернитесь к HTML-коду, ничего здесь не меняя, и они сохранятся.
+	In the dark theme, messages keep the light page and colours they were written in	В тёмной теме сообщения сохраняют светлую страницу и цвета, в которых их написали
+	Show messages on a light background	Показывать сообщения на светлом фоне
+	Show messages on the dark background	Показывать сообщения на тёмном фоне
+	Copy picture	Копировать изображение
+	Save picture as…	Сохранить изображение как…
+	The picture couldn't be copied	Не удалось скопировать изображение
+	The picture couldn't be saved	Не удалось сохранить изображение
+	Only when I ask	Только по запросу
+	Send / Receive on the account looks; Send / Receive for all leaves it out	«Отправить/получить» для учётной записи проверяет её; «Отправить/получить» для всех её пропускает
+	There's no folder to put the PDF in for the viewer	Нет папки, куда положить PDF для просмотра
+	Trust this mail server's certificate?	Доверять сертификату этого почтового сервера?
+	No authority this computer trusts vouches for the certificate {host} shows. A company's or a home mail server may make its own, but someone between you and the server could show one too. Trust it only if whoever runs the server confirms this fingerprint.	Ни один центр, которому доверяет этот компьютер, не ручается за сертификат, который показывает {host}. Почтовый сервер компании или домашний сервер может выпустить собственный, но и кто-то между вами и сервером может показать такой же. Доверяйте ему, только если тот, кто управляет сервером, подтвердит этот отпечаток.
+	Issued to	Кому выдан
+	Issued by	Кем выдан
+	Valid	Действителен
+	{from} to {until}	С {from} по {until}
+	Whoever runs it may give you its certificate as a file instead: Server settings › Trust a certificate file…	Администратор сервера может вместо этого дать вам его сертификат в виде файла: Параметры сервера › Доверять файлу сертификата…
+	Certificates	Сертификаты
+	Issued by {issuer}	Кем выдан: {issuer}
+	Trusted when asked	Доверен по запросу
+	Stop trusting	Больше не доверять
+	An authority your organisation runs, or your mail server's own certificate (.pem, .crt, .cer)	Центр сертификации вашей организации или собственный сертификат вашего почтового сервера (.pem, .crt, .cer)
+	Trust a certificate file…	Доверять файлу сертификата…
+	The certificate is trusted for this account	Сертификату доверяют для этой учётной записи
+	Send / Receive failed	Ошибка отправки и получения
+	Sending: {n} of {total}	Отправка: {n} из {total}
+	Downloading: {n} of {total} ({done} of {all})	Загрузка: {n} из {total} ({done} из {all})
+	Downloading: {n} of {total}	Загрузка: {n} из {total}
+	Updating {folder} ({n} of {total})	Обновление «{folder}» ({n} из {total})
+	Checking for new mail…	Проверка новой почты…
+	{account}: sending	{account}: отправка
+	{account}: receiving	{account}: получение
+	Waiting	Ожидание
+	Failed	Ошибка
+	Stopped	Остановлено
+	{done} of {total}	{done} из {total}
+	Under way	Выполняется
+	Messages: {n} ({size})	Сообщений: {n} ({size})
+	Folders: {n}	Папок: {n}
+	Send / Receive progress	Ход отправки и получения
+	Nothing has been sent or received yet	Пока ничего не отправлено и не получено
+	{done} of {all} done	Готово: {done} из {all}
+	Cancel all	Отменить все
+	Open this window when Send / Receive starts	Открывать это окно при отправке и получении
+	{task} failed: {error}	{task}: ошибка — {error}
+	Show progress	Показать ход
+	How each account's sending and receiving goes	Как идёт отправка и получение для каждой учётной записи
+	Stop sending and receiving	Остановить отправку и получение
+	Sending	Отправка
+	Receiving	Получение
+	On the server: {account}	На сервере: {account}
+	The server runs these on new mail, even while Promail is closed.	Сервер применяет их к новой почте, даже когда Promail закрыт.
+	Reading the rules on the server…	Чтение правил с сервера…
+	New rule on the server…	Новое правило на сервере…
+	Made in another program: it can be turned on or off, moved or deleted here	Создано в другой программе: здесь его можно включить или выключить, переместить или удалить
+	The server can't run this rule as it is	Сервер не может выполнить это правило в таком виде
+	Undo send	Отмена отправки
+	A message you send waits this long in the Outbox, with Undo, before it goes.	Отправленное письмо ждёт столько в папке «Исходящие», с кнопкой «Отменить», прежде чем уйти.
+	Sending · {n} s	Отправка · {n} с
+	Sending {count} messages · {n} s	Отправка писем: {count} · {n} с
+	Undo	Отменить
+	free/busy	занятость
+	Asking for its free/busy time…	Запрос сведений о занятости…
+	Shared for its free/busy time alone	Открыт только для сведений о занятости
+	Its free/busy time couldn't be had: {error}	Не удалось получить сведения о занятости: {error}
+	Schedule	Расписание
+	All together	Все вместе
+	Tick a calendar to show it here	Отметьте календарь, чтобы увидеть его здесь
+	Nothing on this day	В этот день ничего нет
+	Group name	Название группы
+	Design team	Команда дизайна
+	New calendar group	Новая группа календарей
+	Add ->	Добавить ->
+	Shown: click to hide them	Показаны: нажмите, чтобы скрыть
+	Hidden: click to show them	Скрыты: нажмите, чтобы показать
+	Delete calendar group	Удалить группу календарей
+	New calendar group…	Новая группа календарей…
+	Pick from the address book…	Выбрать из адресной книги…
+	Google doesn't let mail apps sign in with your Google password while 2-Step Verification is on. Make an app password at https://myaccount.google.com/apppasswords and enter it here instead.	Google не позволяет почтовым приложениям входить с паролем от аккаунта Google, пока включена двухэтапная аутентификация. Создайте пароль приложения на https://myaccount.google.com/apppasswords и введите здесь его.
+	With 2-Step Verification on, Google takes an app password here, not your Google password.	Если включена двухэтапная аутентификация, здесь Google принимает пароль приложения, а не пароль от аккаунта Google.
+	Make an app password	Создать пароль приложения
+	Custom…	Настраиваемый…
+	Start in	Открывать при запуске
+	What opens when Promail starts	Что открывается при запуске Promail
+	The first account's Inbox	Входящие первой учётной записи
+	The folder open last	Последняя открытая папка
+	Add reminder…	Добавить напоминание…
+	No suggestions	Нет вариантов
+	Ignore all	Пропустить все
+	Add to dictionary	Добавить в словарь
+	Check spelling as you type	Проверять орфографию при вводе
+	Misspelled words are underlined in red. Right-click one for suggestions.	Слова с ошибками подчёркиваются красной линией. Щёлкните слово правой кнопкой мыши, чтобы увидеть варианты.
+	There's no spelling dictionary for {language} on this computer.	На этом компьютере нет орфографического словаря для языка {language}.
+	Bold on	Полужирный включён
+	Bold off	Полужирный выключен
+	Italic on	Курсив включён
+	Italic off	Курсив выключен
+	Underline on	Подчёркивание включено
+	Underline off	Подчёркивание выключено
+	{name}: on	{name}: вкл.
+	{name}: off	{name}: выкл.
+	Font	Шрифт
+	Default font	Шрифт по умолчанию
+	Font for new messages	Шрифт новых сообщений
+	New messages, replies and forwards are written in it. Text you set a font on keeps its own.	Новые сообщения, ответы и пересылки пишутся этим шрифтом. Текст, которому вы задали шрифт, сохраняет свой.
+	Font size for new messages	Размер шрифта новых сообщений
+	New messages, replies and forwards are written in it. Text you set a size on keeps its own.	Новые сообщения, ответы и пересылки пишутся этим размером шрифта. Текст, которому вы задали размер, сохраняет свой.
+	Clean up old items	Очистить старые элементы
+	Clean up old items…	Очистить старые элементы…
+	Move old mail to an archive file on this computer, out of the mailbox.	Перенести старую почту из почтового ящика в файл архива на этом компьютере.
+	Old mail goes into an Outlook data file on this computer, into folders of the same names, and is then deleted from the mailbox, which gets its space back. The file shows in the folder list, where its mail can be read, searched and moved back.	Старая почта переносится в файл данных Outlook на этом компьютере, в папки с теми же именами, а затем удаляется из почтового ящика, где освобождается место. Файл появляется в списке папок: там его почту можно читать, искать и переносить обратно.
+	Archive this folder and the folders in it	Архивировать эту папку и вложенные в неё папки
+	Archive mail received before	Архивировать почту, полученную до
+	Archive file	Файл архива
+	That's not a date.	Это не дата.
+	Archive mail older than	Архивировать почту старше
+	Move old mail to this file	Перенести старую почту в этот файл
+	Delete old mail for good	Удалить старую почту навсегда
+	AutoArchive	Автоархивация
+	Every so many days, each folder's old mail is archived to a data file on this computer, or deleted, by the folder's own settings (in its Properties) or these.	Раз в несколько дней старая почта каждой папки архивируется в файл данных на этом компьютере или удаляется — по собственным параметрам папки (в её свойствах) или по этим.
+	Run AutoArchive every	Запускать автоархивацию каждые
+	Ask before AutoArchive runs	Спрашивать перед автоархивацией
+	Show the archive file in the folder list	Показывать файл архива в списке папок
+	For folders without settings of their own	Для папок без собственных параметров
+	Apply these settings to all folders now	Применить эти параметры ко всем папкам сейчас
+	Folders with settings of their own follow these instead	Папки с собственными параметрами будут следовать этим
+	Archive now	Архивировать сейчас
+	Off: old mail stays where it is until you clean it up.	Выключено: старая почта остаётся на месте, пока вы её не уберёте.
+	Every {days} days, old mail is archived by each folder's settings.	Каждые {days} дн. старая почта архивируется по параметрам каждой папки.
+	AutoArchive settings…	Параметры автоархивации…
+	Don't archive this folder	Не архивировать эту папку
+	Archive it by the default settings	Архивировать по параметрам по умолчанию
+	Archive it by these settings	Архивировать по этим параметрам
+	weeks	нед.
+	months	мес.
+	Folder density	Плотность папок
+	How tightly the folder pane's folders sit	Насколько плотно стоят папки в области папок
+	Spacious	Просторно
+	Medium	Средне
+	Sort folders A to Z	Сортировать папки от А до Я
+	Work days	Рабочие дни
+	The work week shows these days	Рабочая неделя показывает эти дни
+	Work hours	Рабочие часы
+	The calendar shades the hours outside them	Календарь затеняет часы вне их
+	Start time	Время начала
+	End time	Время окончания
+	Meeting length	Длительность собрания
+	How long a time free for everyone is looked for	Сколько должно длиться время, когда все свободны
+	Previous free time	Предыдущее свободное время
+	Next free time	Следующее свободное время
+	The time before when everyone shown is free, within work hours	Предыдущее время, когда все показанные свободны, в рабочие часы
+	The next time when everyone shown is free, within work hours	Следующее время, когда все показанные свободны, в рабочие часы
+	Free for everyone	Все свободны
+	Free for everyone: click to make a meeting with them	Все свободны: нажмите, чтобы создать с ними собрание
+	No time when everyone is free in the next six weeks	В ближайшие шесть недель нет времени, когда все свободны
+	No time when everyone is free as far as their free/busy times reach: Next looks further once they come	Нет времени, когда все свободны, в пределах их сведений о занятости: «Далее» поищет дальше, когда они придут
+	No earlier time when everyone is free	Нет более раннего времени, когда все свободны
+	No earlier time when everyone is free as far as their free/busy times reach: Previous looks further once they come	Нет более раннего времени, когда все свободны, в пределах их сведений о занятости: «Назад» поищет дальше, когда они придут
+	Their free/busy times haven't come yet: try again in a moment	Сведения об их занятости ещё не пришли: попробуйте снова через минуту
+	Some people's free/busy times can't be had: they count as free	Сведения о занятости некоторых людей недоступны: они считаются свободными
+	Collapse this group	Свернуть эту группу
+	Expand this group	Развернуть эту группу
+	Collapse all groups	Свернуть все группы
+	Expand all groups	Развернуть все группы
+	Show this group's mail	Показать почту этой группы
+	Hide this group's mail	Скрыть почту этой группы
+	{heading} ({count}), folded	{heading} ({count}), свёрнута
+	Clashes with {event} on your calendar	Пересекается с «{event}» в вашем календаре
+	Clashes with {n} events on your calendar	Пересекается с событиями в вашем календаре: {n}
+	In {n} min	Через {n} мин
+	Line between the appointments and the tasks	Линия между встречами и задачами
+	Mark all in {folder} as read	Отметить всё в папке «{folder}» как прочитанное
+	Mark all shown as read	Отметить всё показанное как прочитанное
+	More ways to mark mail read	Другие способы отметить почту как прочитанную
+	Nothing else on your calendar then	В это время в вашем календаре больше ничего нет
+	Right after {event} on your calendar	Сразу после «{event}» в вашем календаре
+	Right before {event} on your calendar	Сразу перед «{event}» в вашем календаре
+	{h} h	{h} ч
+	Notify of mail in Other too	Уведомлять и о почте в «Другие»
+	Off, only mail that goes to Focused is announced	Если выключено, уведомления только о почте, попадающей в «Важные»
+	Copy link	Копировать ссылку
+	Add people…	Добавить людей…
+	Add people to the group	Добавить людей в группу
+	Department	Отдел
+	Only work hours	Только рабочие часы
+	Add reminder	Добавить напоминание
+	Remove reminder	Удалить напоминание
+	Recorded in your calendar.	Записано в календарь.
+	Record guests' answers to your meetings as they arrive	Записывать ответы гостей на ваши встречи при получении
+	One from someone not on the guest list, or to an earlier version, waits for Record the answer	Ответ от того, кого нет в списке гостей, или на прежнюю версию ждёт кнопки «Записать ответ»
+	Check names	Проверить имена
+	Ctrl+K in To, Cc or Bcc	Ctrl+K в полях «Кому», «Копия» или «Скрытая копия»
+	No one found for {names}	Никто не найден для {names}
+	Still looking up {names} in the directory	{names} ещё ищется в каталоге
+	More than one person could be “{typed}”. Pick the one you meant:	«{typed}» может означать несколько человек. Выберите нужного:
+	Applies to	Применяется к
+	Mail that arrives	Входящей почте
+	Mail you send	Почте, которую вы отправляете
+	Run it now on the mail already in Sent	Применить сейчас к почте в «Отправленных»
+	If mail you send {condition}: {action}	Если отправляемое письмо {condition}: {action}
+	Run every rule that's on, on the mail already in the Inbox (and in Sent, for mail you send)	Выполняет все включённые правила для писем, которые уже во «Входящих» (и в «Отправленных» — для отправляемой почты)
+	Accept proposal	Принять предложение
+	Decline proposal	Отклонить предложение
+	Propose new time	Предложить новое время
+	Send proposal	Отправить предложение
+	Start	Начало
+	End	Окончание
+	The organizer declined your proposed time: the meeting stays as it was.	Организатор отклонил предложенное вами время: встреча остаётся как была.
+	Your answer	Ваш ответ
+	{name} proposes a new time: {when}	{name} предлагает новое время: {when}
+	Forward meeting	Переслать встречу
+	Forward meeting…	Переслать встречу…
+	Invitations in the Inbox	Приглашения во «Входящих»
+	Invitations in the Inbox…	Приглашения во «Входящих»…
+	Meetings waiting for your answer that your calendar doesn't have yet. Those you tick go in unanswered.	Встречи, ждущие вашего ответа, которых ещё нет в календаре. Отмеченные добавляются без ответа.
+	None: every invitation in the Inbox is in your calendar or answered.	Нет: каждое приглашение во «Входящих» есть в календаре или на него ответили.
+	Put in calendar	Добавить в календарь
+	Still reading {n} messages…	Ещё читается сообщений: {n}…
+	Sort by	Сортировка
+	First name	Имя
+	Last name	Фамилия
+	Open a repeating event	Открыть повторяющееся событие
+	Open this occurrence	Открыть это повторение
+	Open the series	Открыть всю серию
+	Changes apply to this occurrence alone.	Изменения применяются только к этому повторению.
+	Your other filters on the server (“{name}”) run first, and are left as they are.	Ваши другие фильтры на сервере («{name}») выполняются первыми и остаются как есть.
+	Found: {url}	Найдено: {url}
+	Task list	Список задач
+	Task lists	Списки задач
+	All task lists	Все списки задач
+	This task is in a task list that can't be changed here.	Эта задача находится в списке задач, который здесь изменить нельзя.
+	Occurrences of this task were changed on their own elsewhere: change it there.	Отдельные повторения этой задачи изменены в другом месте: измените её там.
+	Everything with them…	Всё с этим человеком…
+	Everything with sender…	Всё с отправителем…
+	Everything with them	Всё с этим человеком
+	Search within everything with them	Поиск во всём, что связано с этим человеком
+	Mail ({n})	Почта ({n})
+	Files ({n})	Вложения ({n})
+	Meetings ({n})	Встречи ({n})
+	Links ({n})	Ссылки ({n})
+	People ({n})	Люди ({n})
+	Nothing here.	Здесь ничего нет.
+	Nothing here matches the search.	Здесь ничего не соответствует поиску.
+	Files and links come from the mail on this computer: {n} of these messages aren't downloaded.	Вложения и ссылки взяты из почты на этом компьютере: не загружено сообщений: {n}.
+	Only the newest of the mail with them is shown.	Показана только самая новая почта с этим человеком.
+	In their signature	В подписи
+	Add to their contact…	Добавить в контакт…
+	Open the newest	Открыть самое новое
+	Open (they sent it)	Открыть (отправлено этим человеком)
+	They organise it	Организует этот человек
+	They're invited	Этот человек приглашён
+	{n} messages	Сообщений: {n}
+	One message	Одно сообщение
+	Overview	Обзор
+	Show all	Показать всё
+	Find someone by name or address	Найти человека по имени или адресу
+	Delegate	Делегировать
+	Delegate meeting	Делегировать встречу
+	Delegate…	Делегировать…
+	Delegated	Делегировано
+	Invite…	Пригласить…
+	Name <address>	Имя <адрес>
+	Pick guests from the address book	Выбрать гостей в адресной книге
+	Someone else goes in your place: they get the invitation to answer, and the organizer is told.	Вместо вас пойдёт другой человек: он получит приглашение, чтобы ответить на него, а организатор будет уведомлён.
+	The whole series	Всю серию
+	This occurrence	Это повторение
+	Who goes instead of you	Кто пойдёт вместо вас
+	Who is “{name}”?	Кто такой «{name}»?
+	You asked {name} to go in your place.	Вы попросили {name} пойти вместо вас.
+	{name} asked you to go in their place.	{name} просит вас пойти вместо него или неё.
+	{name} asked {delegate} to go in their place.	{name} просит {delegate} пойти вместо него или неё.
+	{name} (delegated to {delegate})	{name} (делегировано: {delegate})
+	AI agents	ИИ-агенты
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	Добавьте в него MCP-сервер Promail: команду promail-cli с аргументом mcp
+	Agents run this command from now on without asking	Агенты теперь выполняют эту команду без вопроса
+	Allow	Разрешить
+	Always allow	Разрешать всегда
+	An AI agent asks	ИИ-агент спрашивает
+	An AI agent wants to: {command}	ИИ-агент хочет: {command}
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	ИИ-помощник на этом компьютере (Claude Desktop, Claude Code…) читает вашу почту, календарь, задачи и контакты через MCP-сервер Promail и спрашивает здесь перед каждой командой, которую хочет выполнить. Когда выключено, он ни к чему не имеет доступа.
+	Commands agents run without asking first	Команды, которые агенты выполняют без вопроса
+	Connect an assistant	Подключить помощника
+	Deny	Запретить
+	Forget	Забыть
+	Let AI agents use Promail	Разрешить ИИ-агентам использовать Promail
+	Nothing yet	Пока ничего
+	Run without asking	Выполнять без вопроса
+	What AI agents did	Что сделали ИИ-агенты
+	{n} more waiting	Ещё ждут: {n}
+	Looked, changed nothing	Просмотрено, ничего не изменено
+	Ran	Выполнено
+	You didn't allow it	Вы не разрешили
+	Didn't run: {why}	Не выполнено: {why}
+	Let AI agents ask to run commands	Разрешить ИИ-агентам просить выполнить команды
+	Sending, moving, answering an invitation… each asked about here first, unless you always allow it. Off, agents only read.	Отправка, перемещение, ответ на приглашение… о каждой команде сначала спрашивают здесь, если вы не разрешили её всегда. Выключено — агенты только читают.
+	Always allow every command	Всегда разрешать все команды
+	Still asked about first: sending to other people, accounts and security, the web, saving files, and deleting for good.	По-прежнему сначала спрашивают: отправка другим людям, учётные записи и безопасность, интернет, сохранение файлов и удаление навсегда.
+	Accounts AI agents read	Учётные записи, которые читают ИИ-агенты
+	One turned off is left out of all they read, and they can't take pictures of the window	Выключенная учётная запись не попадает ни во что, что они читают, и они не могут делать снимки окна
+	… and {n} more characters	… и ещё {n} символов
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	Копия, установленная из выпусков Promail, ищет более новую и устанавливает её при закрытии
+	A notice under every message sent	Примечание под каждым отправленным сообщением
+	Accounts of {domains} only	Только учётные записи {domains}
+	Encrypted connections only	Только зашифрованные подключения
+	Locked	Заблокировано
+	No certificate trusted by hand	Никаких сертификатов, отмеченных как надёжные вручную
+	Not taken	Не принято
+	Office	Офис
+	Questions	Вопросы
+	Read from	Прочитано из
+	Releases only	Только выпуски
+	Set by your organisation	Задано вашей организацией
+	Set up for {organisation}	Настроено для {organisation}
+	Update Promail by itself	Обновлять Promail самостоятельно
+	Your details for its signature	Ваши данные для её подписи
+	Your organisation	Ваша организация
+	Your organisation doesn't allow trusting a certificate by hand.	Ваша организация не разрешает доверять сертификату вручную.
+	Your organisation set up Promail on this computer. What it locked, you can't change.	Ваша организация настроила Promail на этом компьютере. То, что она заблокировала, изменить нельзя.
+	Text size	Размер текста
+	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	Всё в окне крупнее или мельче. Его меняют и Ctrl с + или −, а Ctrl+0 возвращает прежний.
+	Text size: {percent}%	Размер текста: {percent}%
+	{percent}%	{percent}%
+	A table, as it will be sent. Backspace after it takes it out.	Таблица в том виде, в каком она будет отправлена. Backspace сразу после неё удаляет её.
+	Attach messages	Вложить письма
+	Attach 1 message	Вложить 1 письмо
+	Attach {n} messages	Вложить письма: {n}
+	Move to To	Переместить в «Кому»
+	Move to Cc	Переместить в «Копия»
+	Move to Bcc	Переместить в «Скрытая копия»
+	Copy addresses	Копировать адреса
+	Mailing list:	Список рассылки:
+	Unsubscribe	Отписаться
+	Show the message in its folder	Показать письмо в его папке
+	Buttons on a message in the list	Кнопки на письме в списке
+	Shown when the pointer is over a message, up to {n}.	Видны при наведении указателя на письмо, не больше {n}.
+	Mark read or unread	Отметить как прочитанное или непрочитанное
+	Choose a date…	Выбрать дату…
+	Pick a time in the future.	Выберите время в будущем.
+	In 1 minute	Через 1 минуту
+	In 1 day	Через 1 день
+	Proposal accepted: the meeting is at {when} now.	Предложение принято: встреча теперь {when}.
+	Invitation: {summary}	Приглашение: {summary}
+	Updated: {summary}	Обновлено: {summary}
+	Cancelled: {summary}	Отменено: {summary}
+	Cancelled: {summary} ({when})	Отменено: {summary} ({when})
+	{summary} has been cancelled.	Встреча «{summary}» отменена.
+	{summary} on {when} has been cancelled.	Встреча «{summary}» ({when}) отменена.
+	When: {when}	Когда: {when}
+	Where: {place}	Где: {place}
+	Fwd: {summary}	Пересл.: {summary}
+	{who} forwarded you this meeting, organized by {organizer}.	{who} пересылает вам эту встречу. Организатор: {organizer}.
+	{who} asked you to go to this meeting in their place. It's organized by {organizer}.	{who} просит вас пойти на эту встречу вместо себя. Организатор: {organizer}.
+	Accepted: {summary}	Принято: {summary}
+	Tentative: {summary}	Под вопросом: {summary}
+	Declined: {summary}	Отклонено: {summary}
+	Delegated: {summary}	Делегировано: {summary}
+	{who} accepted the invitation to {summary}.	{who}: приглашение на «{summary}» принято.
+	{who} tentatively accepted the invitation to {summary}.	{who}: приглашение на «{summary}» принято под вопросом.
+	{who} declined the invitation to {summary}.	{who}: приглашение на «{summary}» отклонено.
+	{who} asked {delegate} to go to {summary} in their place.	{who}: вместо себя на «{summary}» пойдёт {delegate}.
+	New time proposed: {summary}	Предложено новое время: {summary}
+	{who} proposes a new time for {summary}: {when}.	{who} предлагает новое время для «{summary}»: {when}.
+	New time declined: {summary}	Новое время отклонено: {summary}
+	The proposed new time for {summary} was declined. The meeting stays as it was.	Предложенное новое время для «{summary}» отклонено. Встреча остаётся без изменений.
+	Cancel meeting	Отменить встречу
+	Cancel this occurrence	Отменить это повторение
+	Send cancellation	Отправить отмену
+	Delete without sending	Удалить без отправки
+	Message to your guests	Сообщение участникам
+	Your guests are sent a cancellation. Add a message to them, if you like.	Участники получат уведомление об отмене. При желании добавьте для них сообщение.
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	Автоответы и правила Promail на сервере не выполняются: другая программа сделала выполняемыми свои фильтры («{name}»).
+	Off: another program's filters (“{name}”) run in place of Promail's	Выключены: вместо фильтров Promail выполняются фильтры другой программы («{name}»)
+	On, sent by your other filters on the server (“{name}”)	Включены, их отправляют ваши другие фильтры на сервере («{name}»)
+	Run my rules again	Снова запустить мои правила
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	Эти автоответы отправляют ваши другие фильтры на сервере («{name}»): измените их в программе, которая их создала. Автоответы Promail можно включить, только пока эти выключены: сервер отправляет один ответ.
+	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	Эти правила не выполняются: другая программа сделала выполняемыми свои фильтры. Запустите их здесь снова вместе с фильтрами той программы.
+	Account: {email}	Учётная запись: {email}
+	Details	Подробности
+	Event: “{name}”, {when}	Событие: «{name}», {when}
+	Message: “{subject}”, from {from}	Сообщение: «{subject}», от {from}
+	Task: “{name}”	Задача: «{name}»
+	This occurrence: {when}	Это повторение: {when}
+	To: {who}	Кому: {who}
+	Asking their server…	Запрос к их серверу…
+	Click a time to move the meeting there	Щёлкните время, чтобы перенести туда встречу
+	Hide Scheduling Assistant	Скрыть помощника планирования
+	Scheduling Assistant	Помощник планирования
+	The next time you and your guests are all free	Ближайшее время, когда вы и все участники свободны
+	Their times can't be had: {why}	Их время недоступно: {why}
+	You	Вы
+	{free} of {all} free	Свободны: {free} из {all}
+	Pictures from the web weren't loaded.	Изображения из интернета не загружены.
+	(The rest of the message didn't fit in this document.)	(Остальная часть сообщения не поместилась в этот документ.)
+	Attach files	Вложить файлы
+	Save as	Сохранить как
+	Save attachments to	Сохранить вложения в
+	Trust a certificate file	Доверять файлу сертификата
+	Import categories	Импорт категорий
+	Open mail file	Открыть файл письма
+	Insert pictures	Вставить изображения
+	All files	Все файлы
+	Certificate with its key	Сертификат с ключом
+	Certificate	Сертификат
+	Mail files	Файлы писем
+	Promail categories	Категории Promail
+	Promail data files	Файлы данных Promail
+	Promail rules	Правила Promail
+	OpenPGP key	Ключ OpenPGP
+	Outlook data files	Файлы данных Outlook
+	PDF document	Документ PDF
+	Contact card	Карточка контакта
+	Web page	Веб-страница
+	{ext} file	Файл {ext}
+	Mailing list (List-Id) contains	Список рассылки (List-Id) содержит
+	is from the list “{text}”	из рассылки «{text}»
+	Create event	Создать событие
+	Create task	Создать задачу
+	New task list	Новый список задач
+	Task list name	Название списка задач
+	New task list…	Новый список задач…
+	Reminders over other apps' windows	Напоминания поверх окон других приложений
+	The Reminders window comes up over the app you're working in, without taking the keyboard from it.	Окно напоминаний появляется поверх приложения, в котором вы работаете, не забирая у него клавиатуру.
+	Above a message: its tracking pictures, links that report clicks, and text it hides from you	Над сообщением: его следящие изображения, ссылки, сообщающие о переходах, и скрытый от вас текст
+	Ask	Спрашивать
+	Notes about tracking and hidden text	Заметки о слежении и скрытом тексте
+	Show web pictures	Показывать изображения из интернета
+	This message is in Junk Email or its sender is blocked, so its pictures stay hidden.	Это сообщение в папке «Нежелательная почта» или его отправитель заблокирован, поэтому изображения остаются скрытыми.
+	Unless suspicious	Если не подозрительное
+	Unless suspicious: when your mail server confirmed who sent a message. Always: every message but those in Junk and from blocked senders. The server each picture is on can see your IP address and when you opened it; tracking pictures stay blocked	Если не подозрительное: когда почтовый сервер подтвердил, кто отправил сообщение. Всегда: все сообщения, кроме находящихся в нежелательной почте и от заблокированных отправителей. Сервер, на котором лежит изображение, видит ваш IP-адрес и время открытия сообщения; следящие изображения по-прежнему блокируются
+	For mail to	Для почты на
+	Every account	Все учётные записи
+	Mark as read in the reading pane	Помечать прочитанным в области чтения
+	Turned off for a folder it's in	Отключено для папки, в которую она входит
+	Not in {folders}: a folder's right-click menu turns it off and on.	Кроме: {folders}. Это отключается и включается в контекстном меню папки.
+	“{name}” deleted.	«{name}» удалено.
+	Writing	Написание
+	Privacy and safety	Конфиденциальность и безопасность
+	Find a setting	Найти параметр
+	No setting matches that.	Нет подходящих параметров.
+	Search mail	Поиск в почте
+	Old mail is being archived already: wait until that's done.	Старая почта уже архивируется: дождитесь окончания.
+	no access	нет доступа
+	already open	уже открыто
+	1 message moved to Deleted Items	1 сообщение перемещено в «Удалённые»
+	{n} messages moved to Deleted Items	Перемещено в «Удалённые» сообщений: {n}
+	“{folder}” moved to Deleted Items	«{folder}» перемещена в «Удалённые»
+	Found the server settings for {domain}.	Найдены настройки сервера для {domain}.
+	Outgoing server's user name	Имя пользователя сервера исходящей почты
+	Outgoing server's password	Пароль сервера исходящей почты
+	Saved: type to replace it	Сохранён: введите новый, чтобы заменить
+	Show the password	Показать пароль
+	Hide the password	Скрыть пароль
+	Purple	Фиолетовый
+	Keyword on the server: {keyword}	Ключевое слово на сервере: {keyword}
+	A rule files, flags or answers mail as it arrives. New rule… makes one.	Правило раскладывает, помечает флажком или отвечает на почту при её получении. «Новое правило…» создаёт его.
+	Use this address	Использовать этот адрес
+	Not now	Не сейчас
+	AutoArchive is due: archive old mail now, as it's set to?	Пора выполнить автоархивацию: архивировать старую почту сейчас, как настроено?
+	Passphrase	Парольная фраза
+	Leave it empty if {file} has none.	Оставьте пустым, если у {file} её нет.
+	Card module	Модуль карты
+	Card PIN	PIN-код карты
+	The one your card came with. OpenSC's works with most cards.	Тот, что поставляется с картой. Модуль OpenSC работает с большинством карт.
+	No email certificates were found in Windows' Personal store.	В личном хранилище Windows нет сертификатов для почты.
+	No email certificates were found in the Keychain.	В связке ключей нет сертификатов для почты.
+	Install the one your organisation or certificate authority gave you in Windows, or import its file under Security in File › Options.	Установите в Windows сертификат от вашей организации или центра сертификации либо импортируйте его файл в разделе «Безопасность» в Файл › Параметры.
+	Add the one your organisation or certificate authority gave you to the Keychain, or import its file under Security in File › Options.	Добавьте в связку ключей сертификат от вашей организации или центра сертификации либо импортируйте его файл в разделе «Безопасность» в Файл › Параметры.
+	No certificate with its key was found on the card.	На карте нет сертификата с ключом.
+	Check the card is in its reader and the module is the one it came with.	Проверьте, что карта вставлена в считыватель и модуль тот, что шёл с ней.
+	Choose the file old mail goes to, or to delete it.	Выберите файл для старой почты или выберите её удаление.
+	Find someone	Найти человека
+	New messages	Новые сообщения
+	Replies and forwards	Ответы и пересылки
+	More formatting	Другое форматирование
+	Follow up · Due today	К исполнению · Срок — сегодня
+	Follow up · Due {date}	К исполнению · Срок — {date}
+	Follow up · Overdue: it was due {date}	К исполнению · Просрочено: срок был {date}
+	Completed on {date}	Выполнено {date}
+	Add recipients	Добавьте получателей
+	Add guests	Добавьте участников
+	Close the To-Do Bar	Закрыть панель дел
+	Take it off	Снять
+	Name and work	Имя и работа
+	More	Дополнительно
+	Add email	Добавить адрес почты
+	Add phone	Добавить телефон
+	Marked as read	Отмечать как прочитанное
+	As soon as it's shown	Сразу при показе
+	{n} seconds after it's shown	Через {n} с после показа
+	Messages kept from each folder	Сообщений хранить из каждой папки
+	Messages downloaded in full to read offline	Сообщений загружать полностью для чтения офлайн
+	Keep messages light in the dark theme	Оставлять сообщения светлыми в тёмной теме
+	Top bar in the panes' colours	Верхняя панель в цветах областей
+	Use a certificate on this computer	Использовать сертификат на этом компьютере
+	How Promail works	Как работает Promail
+	No rules yet: make one in Rules, on the Home tab.	Правил пока нет: создайте правило в разделе «Правила» на вкладке «Главная».
+	Open data file…	Открыть файл данных…
+	Open message file…	Открыть файл сообщения…
+	Open on GitHub	Открыть на GitHub
+	Outlook or Promail data file	Файл данных Outlook или Promail
+	Saved message (.eml or .msg)	Сохранённое сообщение (.eml или .msg)
+	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	Подпись и шифрование почты: сертификаты S/MIME и ключи OpenPGP
+	Updates	Обновления
+	Access code (optional)	Код доступа (необязательно)
+	Add a meeting room	Добавить комнату для встреч
+	Add a room	Добавить комнату
+	Add room…	Добавить комнату…
+	That isn't a meeting link: paste the room's https:// address.	Это не ссылка на встречу: вставьте адрес комнаты, начинающийся с https://.
+	That isn't a server's name, such as jitsi.example.org.	Это не имя сервера, например jitsi.example.org.
+	Type an address (name@example.com) or a domain (@example.com).	Введите адрес (name@example.com) или домен (@example.com).
+	Activity	Активность
+	Mail isn't sent or received until you go online	Почта не отправляется и не принимается, пока вы не подключитесь
+	Go online	Подключиться
+	Couldn't connect	Не удалось подключиться
+	It installs when you close Promail, or now as it restarts	Оно установится при закрытии Promail или сейчас, при перезапуске
+	Exporting {account} to {file}	Экспорт {account} в {file}
+	Deleting old mail	Удаление старой почты
+	Archiving old mail to {file}	Архивация старой почты в {file}
+	Making your mail searchable	Подготовка почты к поиску
+	{n} messages so far	Пока сообщений: {n}
+	Needs you	Требует внимания
+	Recent	Недавнее
+	Nothing's going on in the background	В фоне ничего не выполняется
+	Compose messages in HTML	Создавать сообщения в формате HTML
+	Messages go as HTML even with nothing formatted, so a signature your mail server adds keeps its formatting.	Сообщения отправляются в HTML даже без оформления, поэтому подпись, которую добавляет почтовый сервер, сохраняет своё оформление.
+	Put a line above signatures	Добавлять строку над подписью
+	Signatures start with the “-- ” line that tells mail programs where one begins.	Подпись начинается со строки «-- », по которой почтовые программы узнают, где она начинается.
+	Play a sound	Воспроизводить звук
+	The system's new mail sound, which its sound settings can change	Системный звук новой почты; его можно изменить в настройках звука
+	It says inside that it's from {claimed}, but no signature confirms that.	Внутри указано, что письмо от {claimed}, но ни одна подпись этого не подтверждает.
+	It's shown as from the address its mail server took it from. Be careful with what it asks.	Письмо показано как отправленное с адреса, с которого его принял почтовый сервер. Будьте осторожны с тем, о чём оно просит.
+	Rules turned off in Outlook, or run only on its computer, are in Outlook's own copy of the rules, and aren't listed here.	Правила, выключенные в Outlook или выполняемые только на его компьютере, хранятся в собственной копии правил Outlook и здесь не показаны.
+	Change the rules on the server?	Изменить правила на сервере?
+	Outlook keeps its own copy of these rules. Changing them here removes it, and with it the rules Outlook keeps turned off or runs only on its computer. This can't be undone.	Outlook хранит собственную копию этих правил. Если изменить их здесь, эта копия будет удалена, а вместе с ней и правила, которые в Outlook выключены или выполняются только на его компьютере. Это нельзя отменить.
+	Change the rules	Изменить правила
+	Expand group	Развернуть группу
+	Group of {n} people	Группа: {n} чел.
+	Don't answer	Не отвечать
+	Colour	Цвет
+	Next 7 days	Следующие 7 дней
+	No category	Без категории
+	{done} of {total} subtasks done	Выполнено подзадач: {done} из {total}
+	Open the message	Открыть письмо
+	Flag it in Sent Items to follow up: a reply to it marks it complete	Пометить в «Отправленных» к исполнению: ответ на него отмечает его как выполненное
+	The mail sent to follow up couldn't be read: a reply to it won't mark it complete	Не удалось прочитать отправленную почту к исполнению: ответ на неё не отметит её как выполненную
+	Rooms…	Помещения…
+	The meeting rooms and equipment your server lists	Переговорные комнаты и оборудование, которые предлагает ваш сервер
+	Finding rooms…	Поиск помещений…
+	Rooms can't be listed: {why}	Не удаётся получить список помещений: {why}
+	Your server lists no rooms	Ваш сервер не предлагает помещений
+	{name} (equipment)	{name} (оборудование)
+	It's formatted on your server: changing its words here saves it as plain text.	На сервере он отформатирован: если изменить здесь его текст, он сохранится как обычный текст.
+	Only between these times	Только в этот период
+	the replies stop before they start	ответы заканчиваются раньше, чем начинаются
+	Each sender gets one reply, not one for every message. They're kept on your mail server, so they work while this computer is off.	Каждый отправитель получает один ответ, а не по ответу на каждое письмо. Они хранятся на почтовом сервере и работают, даже когда этот компьютер выключен.
+	Mailing lists, bulk mail and mail sent automatically get no reply.	Рассылки, массовые письма и письма, отправленные автоматически, ответа не получают.
+	Your other filters on the server (“{name}”) send an automatic reply too. The server sends one at a time: with both on, it may send none and run none of your rules. Turn one of them off.	Ваши другие фильтры на сервере («{name}») тоже отправляют автоответ. Сервер отправляет только один: если включены оба, он может не отправить ни одного и не выполнить ни одного вашего правила. Отключите один из них.
+	On, and your other filters on the server (“{name}”) send one too: turn one of them off	Включены, и ваши другие фильтры на сервере («{name}») тоже отправляют ответ: отключите один из них
+	Automatic replies are on	Автоответы включены
+	Turn off	Отключить
+	{account}: until {when}	{account}: до {when}
+	Ended {when}	Закончились {when}
+	DD/MM/YYYY	ДД/ММ/ГГГГ
+	MM/DD/YYYY	ММ/ДД/ГГГГ
+	DD.MM.YYYY	ДД.ММ.ГГГГ
+	YYYY.MM.DD	ГГГГ.ММ.ДД
+	From:	От:
+	Sent:	Отправлено:
+	Subject:	Тема:
+	{n}% complete	Выполнено на {n}%
+	Sent to the printer	Отправлено на принтер
+	It couldn't be printed: {error}	Не удалось напечатать: {error}
+	As shown	Как на экране
+	As a list	Списком
+	Importance	Важность
+	Received	Получено
+	Reset column widths	Сбросить ширину столбцов
+	{column}, sorted ascending	{column}, по возрастанию
+	{column}, sorted descending	{column}, по убыванию
+	Saved {time}	Сохранено {time}
+	Save drafts as you write	Сохранять черновики во время написания
+	A message being written is saved in Drafts this often while it changes	Сообщение, которое вы пишете, сохраняется в «Черновики» с такой частотой, пока оно меняется
+	My templates	Мои шаблоны
+	No templates yet	Шаблонов пока нет
+	New template…	Новый шаблон…
+	New template from the selection…	Новый шаблон из выделенного…
+	Edit templates…	Изменить шаблоны…
+	New template	Новый шаблон
+	Template	Шаблон
+	Title	Название
+	Another template has that title.	Другой шаблон уже так называется.
+	Write the template's text, or paste it…	Напишите текст шаблона или вставьте его…
+	Formatted as in a message: bold, colours, lists and links are kept, pictures aren't	Форматируется как в сообщении: полужирный, цвета, списки и ссылки сохраняются, изображения — нет
+	Condition	Условие
+	Action	Действие
+	Remember on this computer	Запомнить на этом компьютере
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	Хранится в системной связке ключей этого компьютера, а не в папке Promail: на другом компьютере он будет запрошен снова.
+	Nickname	Прозвище
+	Profession	Профессия
+	IM address	Адрес мессенджера
+	Anniversary	Годовщина
+	Middle name	Второе имя
+	Prefix	Префикс
+	Suffix	Суффикс
+	Add name details	Добавить подробности имени
+	Add web page	Добавить веб-страницу
+	Add IM address	Добавить адрес мессенджера
+	Web and IM	Веб и мессенджеры
+	{key}, waiting for the next key	{key}, ожидание следующей клавиши
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	Не удалось прочитать ваши сочетания клавиш из {file}, поэтому действуют сочетания Promail: {error}
+	Some keys in {file} were left out: {keys}	Некоторые клавиши из {file} пропущены: {keys}
+	Ctrl+X	Ctrl+X
+	Ctrl+C	Ctrl+C
+	Ctrl+V	Ctrl+V
+	Ctrl+A	Ctrl+A
+	Ctrl+Shift+{n}	Ctrl+Shift+{n}
+	Ctrl+Space	Ctrl+Пробел
+	Services	Службы
+	Hide Promail	Скрыть Promail
+	Hide others	Скрыть остальные
+	Quit Promail	Завершить Promail
+	Redo	Повторить
+	Move left	Переместить влево
+	Move right	Переместить вправо
+	Reset column order	Сбросить порядок столбцов
+	Checkboxes	Флажки
+	Select this message	Выбрать это сообщение
+	Select none	Снять выделение
+	New data file	Новый файл данных
+	New data file…	Новый файл данных…
+	Promail data file	Файл данных Promail
+	Promail data file (.promail)	Файл данных Promail (.promail)
+	Make a data file	Создать файл данных
+	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	Пустой файл данных на этом компьютере: отдельный почтовый ящик без сервера. Письма, которые вы перемещаете или копируете в него, хранятся здесь, а не на сервере.
+	Add picture…	Добавить изображение…
+	Change picture…	Изменить изображение…
+	Remove picture	Удалить изображение
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} нельзя сделать изображением контакта: это не изображение, которое может прочитать Promail
+	Use the modern look	Перейти к современному виду
+	Use the classic look	Перейти к классическому виду
+	Also copy it to the other @{domain} accounts ({n})	Скопировать также в другие учётные записи @{domain} ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Каждая получит эту подпись в таком виде и с теми же настройками по умолчанию; потом её можно изменить в той учётной записи.
+	It's kept in the Outbox, to try again, edit or delete.	Сохранено в папке «Исходящие»: повторить, изменить или удалить.
+	Settings	Настройки
+	Notifications	Уведомления
+	Writing and signatures	Написание и подписи
+	AI and agents	ИИ и агенты
+	Data	Данные
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	Ваши учётные записи почты: вход, серверы, автоответы, хранилище, правила и безопасность
+	Dates and time, language, and how the app starts and closes	Дата и время, язык, запуск и закрытие приложения
+	Theme, colours, text size and layout	Тема, цвета, размер текста и макет
+	How new mail is announced	Как сообщается о новой почте
+	Reading, the message list, the Inbox and checking for new mail	Чтение, список сообщений, «Входящие» и проверка новой почты
+	Writing messages, spelling, fonts and signatures	Написание сообщений, орфография, шрифты и подписи
+	Work week and hours, reminders and online meetings	Рабочая неделя и часы, напоминания и онлайн-собрания
+	How the people you write to are shown	Как показываются люди, которым вы пишете
+	Pictures from the web, links, blocked and safe senders	Изображения из интернета, ссылки, заблокированные и надёжные отправители
+	The built-in assistant and the AI apps that can use your mail	Встроенный помощник и приложения ИИ, которые могут работать с вашей почтой
+	Backups, importing and exporting, data files and where they are kept	Резервные копии, импорт и экспорт, файлы данных и место их хранения
+	New versions of Promail, found and installed for you	Новые версии Promail, найденные и установленные за вас
+	Each account has its own, added to the messages it sends	У каждой учётной записи своя подпись, добавляемая к отправляемым сообщениям
+	Close settings	Закрыть настройки
+	Contact photos	Фото контактов
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	Приложение остаётся в области уведомлений, проверяет почту и сообщает о ней. «Выход» в меню ☰ или в меню его значка закрывает его.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Окно сворачивается, а приложение продолжает проверять почту и сообщать о ней. «Выход» в меню ☰ закрывает его.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	Почта, контакты и календарь каждой учётной записи хранятся в собственном файле данных в этой папке. Открытый файл .pst тоже получает здесь свой, а сам .pst остаётся как был. Чтобы получить копию в .pst, используйте «Сохранить как файл данных Outlook» в разделе «Учётные записи».
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Файл данных, в котором можно освободить место, уменьшается при закрытии приложения, если это занимает не более полминуты. Иначе это делается, пока приложение не используется, или кнопкой «Сжать сейчас» в разделе «Учётные записи».
+	Asked about every time: it sends, deletes or changes a setting	Спрашивается каждый раз: отправка, удаление или изменение настройки
+	{agent} asks	{agent} спрашивает
+	{agent} wants to: {command}	{agent} хочет: {command}
+	Guests: {who}	Гости: {who}
+	… and {n} more	… и ещё {n}
+	Cc: {who}	Копия: {who}
+	Bcc: {who}	Скрытая копия: {who}
+	Subject: {subject}	Тема: {subject}
+	Text: {text}	Текст: {text}
+	Deleted for good: it can't be undone	Удаляется навсегда: отменить нельзя
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Спрашивается каждый раз: отправка, удаление, настройки, учётные записи и безопасность, интернет и сохранение файлов.
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Добавляет Promail в настройки Claude Desktop ({path}), остальное сохраняется. После этого перезапустите Claude Desktop.
+	Connect to Claude Desktop	Подключить к Claude Desktop
+	Add Promail to Claude Desktop?	Добавить Promail в Claude Desktop?
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop подключён: перезапустите его, чтобы пользоваться Promail
+	Claude Desktop's settings weren't changed: {why}	Настройки Claude Desktop не изменены: {why}
+	Connected	Подключено
+	Connect…	Подключить…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code и другие: вставьте конфигурацию в их настройки MCP. Claude Code: выполните команду.
+	Other assistants	Другие ассистенты
+	Copy configuration	Скопировать конфигурацию
+	Copy the Claude Code command	Скопировать команду для Claude Code
+	Copied	Скопировано
+	The program assistants start: {path} mcp	Программа, которую запускают ассистенты: {path} mcp
+	Send a message	Отправить сообщение
+	Write a message	Написать сообщение
+# Promail: Chat (the organisation's chat, in the Chat module).
+	Chat	Чат
+	Search chats	Поиск в чатах
+	Open in the browser	Открыть в браузере
+	Send diagnostics…	Отправить диагностику…

@@ -1,0 +1,2445 @@
+# Promail interface strings: Turkish (Türkçe).
+# context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
+# Written for Promail (clean room): no wording is taken from other mail clients.
+
+	  Loading folders…	  Klasörler yükleniyor…
+	(Top level)	(En üst düzey)
+	(no subject)	(konu yok)
+	1 attachment	1 ek
+	1. List	1. Liste
+	</>	</>
+	Accounts	Hesaplar
+	Accounts and settings	Hesaplar ve ayarlar
+	Add a subject	Konu ekleyin
+	Add account…	Hesap ekle…
+	Add an account	Hesap ekle
+	Add an email account	E-posta hesabı ekle
+	Added to new messages, replies and forwards.	Yeni iletilere, yanıtlara ve iletmelere eklenir.
+	All	Tümü
+	All Inboxes	Tüm Gelen Kutuları
+	All Sent	Tüm Gönderilenler
+	All caught up: nothing in this folder.	Hepsi tamam: bu klasörde hiçbir şey yok.
+	All folders	Tüm klasörler
+	Always show from {sender}	Gönderen {sender} olduğunda her zaman göster
+	Apr	Nis
+	Archive	Arşivle
+	Archive (Backspace)	Arşivle (Backspace)
+	Ask before deleting for good	Kalıcı olarak silmeden önce sor
+	At the top of {account}	{account} hesabının en üstünde
+	Attach file	Dosya ekle
+	Audio	Ses
+	Aug	Ağu
+	B	K
+	Bcc	Bcc
+	Bold (Ctrl+B)	Kalın (Ctrl+B)
+	Bottom	Alt
+	Bulleted list	Madde işaretli liste
+	Cancel	İptal
+	Categorize	Kategori ata
+	Category	Kategori
+	Cc	Cc
+	Cc / Bcc	Cc / Bcc
+	Cc: {names}	Cc: {names}
+	Choose…	Seç…
+	Clear search	Aramayı temizle
+	Close	Kapat
+	Code	Kod
+	Compact	Sıkı
+	Single line	Tek satır
+	Connect	Bağlan
+	Connecting…	Bağlanılıyor…
+	Conversations	Konuşmalar
+	Create	Oluştur
+	Create rule…	Kural oluştur…
+	Dark	Koyu
+	Date	Tarih
+	Dec	Ara
+	Delete	Sil
+	Delete (Del)	Sil (Del)
+	Delete folder…	Klasörü sil…
+	Delete permanently?	Kalıcı olarak silinsin mi?
+	Delete “{folder}”?	“{folder}” silinsin mi?
+	Deleted Items	Silinmiş Öğeler
+	Discard	At
+	Disconnected: {error}	Bağlantı kesildi: {error}
+	Document	Belge
+	Don't run later rules on mail this one matches	Bu kuralın eşleştiği postalarda sonraki kuralları çalıştırma
+	Downloading the message…	İleti indiriliyor…
+	Downloading the attachments…	Ekler indiriliyor…
+	Draft saved	Taslak kaydedildi
+	[Draft]	[Taslak]
+	Drafts	Taslaklar
+	Edit	Düzenle
+	Edit rule	Kuralı düzenle
+	Email address	E-posta adresi
+	Enter the password for {email}.	{email} için parolayı girin.
+	Enter the password for {email}, which signs in as {user}.	{email} için parolayı girin; {user} olarak oturum açar.
+	Favorites	Sık Kullanılanlar
+	Feb	Şub
+	File	Dosya
+	Flag	Bayrakla
+	Flag / Unflag (Insert)	Bayrakla / Bayrağı kaldır (Insert)
+	Flagged	Bayraklı
+	Focused	Odaklanmış
+	Focused Inbox	Odaklanmış Gelen Kutusu
+	Focused Inbox: put newsletters and automatic mail in Other	Odaklanmış Gelen Kutusu: bültenleri ve otomatik postaları Diğer'e koy
+	Folder	Klasör
+	Folder name	Klasör adı
+	Forward	İlet
+	Forward (Ctrl+F)	İlet (Ctrl+F)
+	Fri	Cum
+	Friday	Cuma
+	From	Gönderen
+	From contains	Gönderen şunu içerir
+	From {names}	Gönderen: {names}
+	Group messages by conversation	İletileri konuşmaya göre grupla
+	Has attachments	Eki var
+	Has files	Dosyası var
+	Heading	Başlık
+	Hidden from the other recipients	Diğer alıcılardan gizli
+	Home	Giriş
+	I	İ
+	If it {condition}: {action}	Eğer {condition} ise: {action}
+	Important	Önemli
+	Inbox	Gelen Kutusu
+	Incoming mail (IMAP)	Gelen posta (IMAP)
+	Insert a picture (or paste one)	Resim ekle (veya yapıştır)
+	Inside {folder} ({account})	{folder} içinde ({account})
+	Is a newsletter or list mail	Bülten veya liste postası
+	Italic (Ctrl+I)	İtalik (Ctrl+I)
+	Items: {n}	Öğe: {n}
+	Jan	Oca
+	Jul	Tem
+	Jun	Haz
+	Junk Email	Gereksiz E-posta
+	Language	Dil
+	Dates	Tarihler
+	In the message list, the reading pane, the header of a reply, and the event and task forms	İleti listesinde, okuma bölmesinde, yanıt başlığında ve etkinlik ile görev formlarında
+	Time	Saat
+	24-hour	24 saat
+	12-hour	12 saat
+	Whole date and time in the list	Listede tam tarih ve saat
+	Earlier this month	Bu ayın başlarında
+	Last month	Geçen ay
+	Last week	Geçen hafta
+	Later	Daha sonra
+	Later today	Bugün daha sonra
+	Light	Açık
+	Link	Bağlantı
+	Link (Ctrl+K)	Bağlantı (Ctrl+K)
+	Links like {link} aren't opened	{link} gibi bağlantılar açılmaz
+	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	Önce yerel: posta, hızlı çevrimdışı arama için bu bilgisayarda önbelleğe alınır. Parolalar sistem anahtarlığında kalır.
+	Looking up the server settings…	Sunucu ayarları aranıyor…
+	Mail from {sender}	Gönderen {sender} olan posta
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · bir ArtCraft uygulaması · MIT OR Apache-2.0
+	Mar	Mar
+	Mark all as read	Tümünü okundu olarak işaretle
+	Mark as read	Okundu olarak işaretle
+	Mark as unread	Okunmadı olarak işaretle
+	Mark read	Okundu yap
+	Mark unread	Okunmadı yap
+	May	May
+	Message preview	İleti önizlemesi
+	Message sent	İleti gönderildi
+	Messages waiting to be sent	Gönderilmeyi bekleyen iletiler
+	Messages without a subject are easy to overlook.	Konusu olmayan iletiler kolayca gözden kaçabilir.
+	Mon	Pzt
+	Monday	Pazartesi
+	{time} AM	{time} ÖÖ
+	{time} PM	{time} ÖS
+	{hour} AM	{hour} ÖÖ
+	{hour} PM	{hour} ÖS
+	Move	Taşı
+	Move 1 message	1 iletiyi taşı
+	Move folder…	Klasörü taşı…
+	Move to	Şuraya taşı
+	Move to a folder (Ctrl+Shift+V)	Klasöre taşı (Ctrl+Shift+V)
+	Move to folder	Klasöre taşı
+	Move to…	Şuraya taşı…
+	Move {n} messages	{n} iletiyi taşı
+	Copy to folder	Klasöre kopyala
+	Copy to…	Şuraya kopyala…
+	Copy 1 message	1 iletiyi kopyala
+	Copy {n} messages	{n} iletiyi kopyala
+	Move “{folder}” to	“{folder}” klasörünü şuraya taşı
+	Name	Ad
+	New category	Yeni kategori
+	New category…	Yeni kategori…
+	New folder	Yeni klasör
+	New folder…	Yeni klasör…
+	New mail	Yeni posta
+	New mail (Ctrl+N)	Yeni posta (Ctrl+N)
+	New rule	Yeni kural
+	New rule…	Yeni kural…
+	Next week	Gelecek hafta
+	No published settings: the usual server names are filled in. Check them under Server settings.	Yayımlanmış ayar yok: olağan sunucu adları dolduruldu. Bunları Sunucu ayarları altında denetleyin.
+	No results. Try fewer words, or search all folders.	Sonuç yok. Daha az sözcük deneyin veya tüm klasörlerde arayın.
+	No rules yet.	Henüz kural yok.
+	None (unsafe)	Yok (güvensiz)
+	Not an email address: {address}	E-posta adresi değil: {address}
+	Not junk	Gereksiz değil
+	Not sent: {error}	Gönderilmedi: {error}
+	Nothing matches this filter.	Bu filtreyle eşleşen bir şey yok.
+	Nov	Kas
+	Numbered list	Numaralı liste
+	Oct	Eki
+	Off	Kapalı
+	Offline	Çevrimdışı
+	Older	Daha eski
+	On / off	Açık / kapalı
+	Open	Aç
+	Print, or open as a PDF to print from the viewer	Yazdır veya görüntüleyiciden yazdırmak için PDF olarak aç
+	Open in {app}	{app} ile aç
+	Open it in the Craft app for this kind of file	Bu tür dosyalar için olan Craft uygulamasında aç
+	Open with the system's app	Sistemin uygulamasıyla aç
+	Opened as a PDF: print it from the viewer	PDF olarak açıldı: görüntüleyiciden yazdırın
+	Options	Seçenekler
+	Other	Diğer
+	Outbox	Giden Kutusu
+	Outbox: {n}	Giden Kutusu: {n}
+	Outgoing mail (SMTP)	Giden posta (SMTP)
+	Password	Parola
+	Password needed	Parola gerekli
+	Password…	Parola…
+	Personal	Kişisel
+	Picture	Resim
+	Pictures from the web are hidden to protect your privacy.	Gizliliğinizi korumak için web'den gelen resimler gizlendi.
+	Picture…	Resim…
+	Pin	Sabitle
+	Pinned	Sabitlenenler
+	Plain text	Düz metin
+	Preview	Önizleme
+	Print	Yazdır
+	Put newsletters and automatic mail in Other	Bültenleri ve otomatik postaları Diğer'e koy
+	Quote	Alıntı
+	Reading pane	Okuma bölmesi
+	Remove	Kaldır
+	Remove account?	Hesap kaldırılsın mı?
+	Remove account…	Hesabı kaldır…
+	Remove from Favorites	Sık Kullanılanlardan kaldır
+	Remove…	Kaldır…
+	Rename	Yeniden adlandır
+	Rename folder	Klasörü yeniden adlandır
+	Rename folder…	Klasörü yeniden adlandır…
+	Reply	Yanıtla
+	Reply (Ctrl+R)	Yanıtla (Ctrl+R)
+	Reply all	Tümünü yanıtla
+	Reply all (Ctrl+Shift+R)	Tümünü yanıtla (Ctrl+Shift+R)
+	Report junk	Gereksiz olarak bildir
+	Results for “{query}”	“{query}” için sonuçlar
+	Right	Sağ
+	Rules	Kurallar
+	Rules run in this order, on new mail as it arrives in an Inbox, and on mail you send as its copy reaches Sent.	Kurallar bu sırayla, bir Gelen Kutusu'na gelen yeni postalara ve gönderdiğiniz postaların kopyası Gönderilmiş Öğeler'e ulaştığında onlara uygulanır.
+	Rules…	Kurallar…
+	Run now	Şimdi çalıştır
+	Run on the folder on screen	Ekrandaki klasörde çalıştır
+	S	Ü
+	Same as the system	Sistemle aynı
+	Sample mailbox (offline)	Örnek posta kutusu (çevrimdışı)
+	Sample mailbox, kept on this computer only	Örnek posta kutusu, yalnızca bu bilgisayarda tutulur
+	Sat	Cmt
+	Saturday	Cumartesi
+	Save	Kaydet
+	Save all…	Tümünü kaydet…
+	Save as PDF…	PDF olarak kaydet…
+	Save as email (.eml)…	E-posta olarak kaydet (.eml)…
+	Save as…	Farklı kaydet…
+	Save draft	Taslağı kaydet
+	Save draft (Ctrl+S)	Taslağı kaydet (Ctrl+S)
+	Saved in the Outbox: it will be sent when you're back online	Giden Kutusuna kaydedildi: yeniden çevrimiçi olduğunuzda gönderilecek
+	Saved {n} attachments in {folder}	{n} ek {folder} klasörüne kaydedildi
+	Saved {path}	Kaydedildi: {path}
+	Search folders	Klasörlerde ara
+	(the rest isn't shown: open the file to see it all)	(gerisi gösterilmiyor: tümünü görmek için dosyayı açın)
+	Pick a category	Bir kategori seçin
+	Pick a folder	Bir klasör seçin
+	Say what to look for	Neyin aranacağını belirtin
+	Give the rule a name	Kurala bir ad verin
+	Search mail (from:, subject:, has:attachment…)	Postada ara (from:, subject:, has:attachment…)
+	Select a message first.	Önce bir ileti seçin.
+	Send	Gönder
+	Send (Ctrl+Enter)	Gönder (Ctrl+Enter)
+	Send this message?	Bu ileti gönderilsin mi?
+	Ctrl+Enter sends the message you're writing.	Ctrl+Enter yazdığınız iletiyi gönderir.
+	Don't ask again	Bir daha sorma
+	Don't send	Gönderme
+	Ctrl+Enter in a message	İletide Ctrl+Enter
+	Ask first	Önce sor
+	Do nothing	Hiçbir şey yapma
+	Send / Receive	Gönder / Al
+	Send / Receive all folders (F9)	Tüm klasörleri gönder / al (F9)
+	Send anyway	Yine de gönder
+	Send now	Şimdi gönder
+	Send without a subject?	Konu olmadan gönderilsin mi?
+	Send without formatting	Biçimlendirme olmadan gönder
+	Sender, recipients or subject contain	Gönderen, alıcılar veya konu şunu içerir
+	Sending…	Gönderiliyor…
+	Sent Items	Gönderilmiş Öğeler
+	Sep	Eyl
+	Server settings	Sunucu ayarları
+	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	Sunucular: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})
+	Show a desktop notification when new mail arrives	Yeni posta geldiğinde masaüstü bildirimi göster
+	Keep Promail running when its window is closed	Penceresi kapatıldığında Promail çalışmaya devam etsin
+	Start Promail in the notification area	Promail'ı bildirim alanında başlat
+	Start Promail minimized	Promail'ı simge durumunda başlat
+	Start Promail when you sign in	Oturum açıldığında Promail'ı başlat
+	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	Bu bilgisayarda oturum açtığınızda başlar ve postaları denetler. Kapatıldıktan sonra çalışmaya devam edip gizli başlamadıkça (aşağıda) penceresi de açılır.
+	Starting Promail at sign-in couldn't be changed: {error}	Promail'ın oturum açılışında başlaması değiştirilemedi: {error}
+	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	Penceresi kapatıldığındaki gibi kaldırılmışken postayı denetler ve duyurur. Bir bağlantıyı veya dosyayı açmak için başlatıldığında pencereyi açar.
+	Show the unread mail on its icon	Okunmamış postayı simgesinde göster
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	Gelen Kutularındaki okunmamış ileti sayısı, bildirim alanındaki Promail simgesinin köşesinde
+	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	Bildirim alanında kalır, postayı denetler ve yeni postayı bildirir. Dosya sayfasındaki veya simgesinin menüsündeki “Çıkış” onu kapatır.
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	Penceresi simge durumuna küçültülür ve Promail postayı denetlemeyi ve yeni postayı bildirmeyi sürdürür. Dosya sayfasındaki “Çıkış” onu kapatır.
+	Open Promail	Promail’ı aç
+	Show as plain text	Düz metin olarak göster
+	Show formatted	Biçimli göster
+	Show in Favorites	Sık Kullanılanlarda göster
+	Show pictures	Resimleri göster
+	Shown as text.	Metin olarak gösteriliyor.
+	Shown on mail you send	Gönderdiğiniz postalarda gösterilir
+	Sign in	Oturum aç
+	Sign in again	Yeniden oturum aç
+	Sign in again…	Yeniden oturum aç…
+	Sign in with {provider}	{provider} ile oturum aç
+	Signature	İmza
+	Signature…	İmza…
+	Snooze	Ertele
+	Stop showing pictures from this sender	Bu göndericiden gelen resimleri göstermeyi bırak
+	Strikethrough	Üstü çizili
+	Subject	Konu
+	Subject contains	Konu şunu içerir
+	Sun	Paz
+	Sunday	Pazar
+	System	Sistem
+	Text	Metin
+	Text or address	Metin veya adres
+	The PDF couldn't be opened: {error}	PDF açılamadı: {error}
+	The folder, its subfolders and all the mail in them will be deleted for good. This can't be undone.	Klasör, alt klasörleri ve içlerindeki tüm postalar kalıcı olarak silinecek. Bu işlem geri alınamaz.
+	The link couldn't be opened: {error}	Bağlantı açılamadı: {error}
+	The sign-in page couldn't be opened: {error}	Oturum açma sayfası açılamadı: {error}
+	Theme	Tema
+	These {n} messages will be deleted for good. This can't be undone.	Bu {n} ileti kalıcı olarak silinecek. Bu işlem geri alınamaz.
+	This folder	Bu klasör
+	This message couldn't be downloaded: {error}	Bu ileti indirilemedi: {error}
+	This message will be deleted for good. This can't be undone.	Bu ileti kalıcı olarak silinecek. Bu işlem geri alınamaz.
+	This weekend	Bu hafta sonu
+	Three weeks ago	Üç hafta önce
+	Thu	Per
+	Thursday	Perşembe
+	To	Kime
+	To do	Yapılacak
+	To or Cc contains	Kime veya Cc şunu içerir
+	To: {names}	Kime: {names}
+	Today	Bugün
+	Tomorrow	Yarın
+	Try again	Yeniden dene
+	Tue	Sal
+	Tuesday	Salı
+	Two weeks ago	İki hafta önce
+	Unflag	Bayrağı kaldır
+	Unpin	Sabitlemeyi kaldır
+	Unread	Okunmamış
+	Unread: {n}	Okunmamış: {n}
+	Upcoming	Yaklaşan
+	Update folder	Klasörü güncelle
+	Updated {time}	Güncellendi: {time}
+	Updating {folder}…	{folder} güncelleniyor…
+	User name	Kullanıcı adı
+	Usually the email address	Genellikle e-posta adresi
+	Video	Video
+	View	Görünüm
+	Waiting in the Outbox. Last try: {error}	Giden Kutusunda bekliyor. Son deneme: {error}
+	Waiting in the Outbox: it will be sent when you're back online.	Giden Kutusunda bekliyor: yeniden çevrimiçi olduğunuzda gönderilecek.
+	Wed	Çar
+	Wednesday	Çarşamba
+	Welcome to Promail	Promail'a hoş geldiniz
+	Without encryption your password travels in the clear. Use only for local test servers.	Şifreleme olmadan parolanız açık olarak iletilir. Yalnızca yerel test sunucuları için kullanın.
+	Work	İş
+	Write your message…	İletinizi yazın…
+	Yesterday	Dün
+	Your mail, on your computer. Add any IMAP account: messages are kept on this device so they're fast to search and readable offline. Your password stays in the system keychain.	Postanız, bilgisayarınızda. Herhangi bir IMAP hesabı ekleyin: iletiler bu cihazda tutulur, böylece hızlı aranır ve çevrimdışı okunabilir. Parolanız sistem anahtarlığında kalır.
+	Your name	Adınız
+	categorize {category}	{category} kategorisini ata
+	folder	klasör
+	from “{text}”	gönderen “{text}”
+	in your browser: no password stored	tarayıcınızda: parola saklanmaz
+	mentions “{text}”	“{text}” geçiyor
+	move to {folder}	{folder} klasörüne taşı
+	subject has “{text}”	konuda “{text}” var
+	you@example.com	you@example.com
+	{app} couldn't open it: {error}	{app} bunu açamadı: {error}
+	{a} and {b}	{a} ve {b}
+	{a}, {b} and others	{a}, {b} ve diğerleri
+	{email} (sample)	{email} (örnek)
+	{name} could not be opened: {error}	{name} açılamadı: {error}
+	{n} attachments	{n} ek
+	{n} messages in this conversation	Bu konuşmada {n} ileti
+	{n} new messages	{n} yeni ileti
+	• List	• Liste
+	Select a message to read it	Okumak için bir ileti seçin
+	Promail – Sample mailbox	Promail – Örnek posta kutusu
+
+	Mail server	Posta sunucusu
+	IMAP and SMTP	IMAP ve SMTP
+	JMAP	JMAP
+	JMAP session address	JMAP oturum adresi
+	Server: {url} (JMAP)	Sunucu: {url} (JMAP)
+	Open in new window	Yeni pencerede aç
+	{subject} – Message	{subject} – İleti
+	About	Hakkında
+	About Promail	Promail hakkında
+	Account information	Hesap bilgileri
+	Account settings	Hesap ayarları
+	Free and open source · MIT OR Apache-2.0	Ücretsiz ve açık kaynak · MIT OR Apache-2.0
+	Automatic replies	Otomatik yanıtlar
+	Back	Geri
+	Built in the open from the email standards: no code, icons or assets from other mail apps.	E-posta standartlarından yola çıkılarak açık olarak geliştirildi: başka posta uygulamalarından kod, simge veya varlık yok.
+	Change this account's name, servers and sign-in, or its signature.	Bu hesabın adını, sunucularını ve oturum açma bilgilerini ya da imzasını değiştirin.
+	Checking with the server…	Sunucuyla denetleniyor…
+	Compact list	Sıkı liste
+	Single-line list	Tek satırlı liste
+	Show category names in the list	Listede kategori adlarını göster
+	Tint messages in their category's colour	İletileri kategorilerinin rengiyle renklendir
+	The first category's, when a message has several	Bir iletinin birden çok kategorisi varsa ilkinin rengi
+	Shade every other message	İletileri birer atlayarak gölgelendir
+	One line a message: the sender, the subject and the time	İleti başına tek satır: gönderen, konu ve saat
+	Don't send automatic replies	Otomatik yanıt gönderme
+	Empty	Boşalt
+	Empty Deleted Items…	Silinmiş Öğeler'i boşalt…
+	Empty Junk Email…	Gereksiz E-posta'yı boşalt…
+	Empty “{folder}”?	“{folder}” boşaltılsın mı?
+	Everything in it will be deleted for good, including mail not downloaded to this computer. This can't be undone.	İçindeki her şey, bu bilgisayara indirilmemiş postalar da dahil, kalıcı olarak silinecek. Bu işlem geri alınamaz.
+	General	Genel
+	Google (IMAP)	Google (IMAP)
+	I'm away until…	Şu tarihe kadar uzaktayım…
+	Inbox and notifications	Gelen Kutusu ve bildirimler
+	Info	Bilgi
+	Kept on this computer: {size}	Bu bilgisayarda tutulan: {size}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail yalnızca kendi posta sunucularınızla, şifreli bağlantılar üzerinden konuşur. Web'den gelen resimler yalnızca siz istediğinizde yüklenir.
+	Promail {version}	Promail {version}
+	Mailbox	Posta kutusu
+	Mailbox settings	Posta kutusu ayarları
+	Manage rules	Kuralları yönet
+	Mark messages as read when opened	Açılan iletileri okundu olarak işaretle
+	Microsoft 365 (IMAP)	Microsoft 365 (IMAP)
+	No senders yet.	Henüz gönderici yok.
+	Not available: this mailbox has no server.	Kullanılamıyor: bu posta kutusunun sunucusu yok.
+	Not available: {error}	Kullanılamıyor: {error}
+	On	Açık
+	On from {from}	{from} tarihinden itibaren açık
+	On from {from} until {until}	{from} – {until} arasında açık
+	On until {until}	{until} tarihine kadar açık
+	Pictures from the web load only when you ask. These senders' pictures always load:	Web'den gelen resimler yalnızca siz istediğinizde yüklenir. Bu göndericilerin resimleri her zaman yüklenir:
+	Privacy	Gizlilik
+	Reading	Okuma
+	Rules: {n}	Kurallar: {n}
+	Sample mailbox	Örnek posta kutusu
+	See how much space your mail takes, and empty Deleted Items and Junk Email.	Postanızın ne kadar yer kapladığını görün; Silinmiş Öğeler'i ve Gereksiz E-posta'yı boşaltın.
+	Send automatic replies	Otomatik yanıt gönder
+	Server settings…	Sunucu ayarları…
+	Read all mail as plain text	Tüm postaları düz metin olarak oku
+	Formatting, colours and pictures are left out. Show formatted, above a message, shows that one as it was sent.	Biçimlendirme, renkler ve resimler dışarıda bırakılır. Bir iletinin üstündeki Biçimli göster, o iletiyi gönderildiği gibi gösterir.
+	Show mail without its formatting	Postayı biçimlendirmesi olmadan göster
+	Show a line of each message in the list	Listede her iletiden bir satır göster
+	Sort mail as it arrives, or as you send it: move it, flag it, categorize it.	Postaları gelince veya gönderince sıralayın: taşıyın, bayrak koyun, kategorilere ayırın.
+	Source code and issues	Kaynak kodu ve sorunlar
+	Subject (optional)	Konu (isteğe bağlı)
+	Tell people you're away: each sender gets one reply while they're on, even when this computer is off.	İnsanlara uzakta olduğunuzu bildirin: açık oldukları sürece her gönderici bir yanıt alır, bu bilgisayar kapalıyken bile.
+	The server doesn't say how much space is used.	Sunucu ne kadar yer kullanıldığını bildirmiyor.
+	Until	Bitiş
+	{free} free of {total}	Boş: {free} / {total}
+	{used} used on the server	Sunucuda kullanılan: {used}
+	this server doesn't offer automatic replies	bu sunucu otomatik yanıt sunmuyor
+	this server doesn't offer automatic replies (no ManageSieve)	bu sunucu otomatik yanıt sunmuyor (ManageSieve yok)
+	the account is offline	hesap çevrimdışı
+	Drag it to a folder or another app to copy it	Kopyalamak için bir klasöre veya başka bir uygulamaya sürükleyin
+	Accept	Kabul et
+	Accepted	Kabul edildi
+	Add a title	Başlık ekleyin
+	All day	Tüm gün
+	April	Nisan
+	Attendees: {names}	Katılımcılar: {names}
+	August	Ağustos
+	Calendar	Takvim
+	Calendars	Takvimler
+	Changes apply to every occurrence.	Değişiklikler her yinelemeye uygulanır.
+	Company	Şirket
+	Custom	Özel
+	Day	Gün
+	December	Aralık
+	Decline	Reddet
+	Declined	Reddedildi
+	Delete the series	Seriyi sil
+	Delete this occurrence	Bu yinelemeyi sil
+	Edit contact	Kişiyi düzenle
+	Email	E-posta
+	Ends	Bitiş
+	Event	Etkinlik
+	Every day	Her gün
+	Every month	Her ay
+	Every week	Her hafta
+	Every year	Her yıl
+	February	Şubat
+	In the address book of {account}	{account} hesabının adres defterinde
+	January	Ocak
+	Job title	Unvan
+	July	Temmuz
+	June	Haziran
+	Location	Konum
+	Mail	Posta
+	March	Mart
+	Month	Ay
+	Never	Asla
+	New contact	Yeni kişi
+	New event	Yeni etkinlik
+	Next	Sonraki
+	Next month	Gelecek ay
+	No answer yet	Henüz yanıt yok
+	No contacts yet.	Henüz kişi yok.
+	No one matches.	Eşleşen kimse yok.
+	Notes	Notlar
+	November	Kasım
+	October	Ekim
+	One address per line	Her satıra bir adres
+	Organizer: {name}	Düzenleyen: {name}
+	People	Kişiler
+	Phone	Telefon
+	Pick someone to see their details	Ayrıntılarını görmek için birini seçin
+	Previous	Önceki
+	Previous month	Önceki ay
+	Repeat	Tekrarla
+	Search people	Kişilerde ara
+	September	Eylül
+	Starts	Başlangıç
+	Tentative	Belki
+	Week	Hafta
+	Your answer:	Yanıtınız:
+	{from} {month_from} – {to} {month} {year}	{from} {month_from} – {to} {month} {year}
+	{from} – {to} {month} {year}	{from} – {to} {month} {year}
+	{month} {year}	{month} {year}
+	{n} more	{n} tane daha
+	{weekday}, {day} {month} {year}	{day} {month} {year} {weekday}
+	Add to contacts	Kişilere ekle
+	Invite	Davet et
+	Record the answer	Yanıtı kaydet
+	Remove from calendar	Takvimden kaldır
+	Show in calendar	Takvimde göster
+	This event was cancelled.	Bu etkinlik iptal edildi.
+	{name} accepted.	{name} kabul etti.
+	{name} answered.	{name} yanıt verdi.
+	{name} declined.	{name} reddetti.
+	{name} said maybe.	{name} belki dedi.
+	You accepted.	Kabul ettiniz.
+	You said maybe.	Belki dediniz.
+	You declined.	Reddettiniz.
+	Open & Export	Aç ve Dışa Aktar
+	Open data file	Veri dosyası aç
+	Open Outlook data file	Outlook veri dosyası aç
+	Bring in the mail of an Outlook data file (.pst). It opens as a mailbox of its own, with its folders, kept on this computer.	Bir Outlook veri dosyasının (.pst) postalarını getirin. Klasörleriyle birlikte kendi posta kutusu olarak açılır ve bu bilgisayarda tutulur.
+	Open now: {files}	Şu anda açık: {files}
+	Outlook data file	Outlook veri dosyası
+	Opened from an Outlook data file, kept on this computer only	Bir Outlook veri dosyasından açıldı, yalnızca bu bilgisayarda tutulur
+	Not available: a data file has no server.	Kullanılamıyor: veri dosyasının sunucusu yok.
+	Exchange (Microsoft 365)	Exchange (Microsoft 365)
+	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
+	Server: {url} (Microsoft Graph)	Sunucu: {url} (Microsoft Graph)
+	Signing in with Microsoft isn't set up in this copy of Promail.	Promail'ın bu kopyasında Microsoft ile oturum açma ayarlanmamış.
+	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	IMAP'in kapalı olduğu iş ve okul hesapları için Microsoft Graph üzerinden eşitler. Tarayıcıda Microsoft ile oturum açarsınız: parola saklanmaz.
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	Tarayıcıda Promail, JMAP sağlayıcılarıyla çalışır. Parolanız yalnızca bu sekmede kalır ve yalnızca posta sunucunuza gönderilir.
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	Postanız tarayıcıda. Bir JMAP hesabı ekleyin (Fastmail gibi): Promail posta sunucunuzla doğrudan konuşur ve parolanız yalnızca bu sekmede kalır.
+	Pop out	Ayır
+	Pop in	Geri yerleştir
+	Back to the reading pane	Okuma bölmesine dön
+	Write it in a window of its own	Ayrı bir pencerede yaz
+	Hide Bcc	Bcc'yi gizle
+	Untitled	Adsız
+	Write new messages in a window of their own	Yeni iletileri ayrı bir pencerede yaz
+	Saved in Drafts	Taslaklar'a kaydedildi
+	Underline (Ctrl+U)	Altı çizili (Ctrl+U)
+	Text highlight color	Metin vurgu rengi
+	Font color	Yazı tipi rengi
+	No color	Renk yok
+	Automatic	Otomatik
+	Bullets (Ctrl+Shift+L)	Madde işaretleri (Ctrl+Shift+L)
+	Numbering	Numaralandırma
+	Decrease indent (Ctrl+Shift+T)	Girintiyi azalt (Ctrl+Shift+T)
+	Increase indent (Ctrl+T)	Girintiyi artır (Ctrl+T)
+	Align left (Ctrl+L)	Sola hizala (Ctrl+L)
+	Center (Ctrl+E)	Ortala (Ctrl+E)
+	Align right (Ctrl+R)	Sağa hizala (Ctrl+R)
+	Clear all formatting (Ctrl+Space)	Tüm biçimlendirmeyi temizle (Ctrl+Space)
+	Ctrl+Shift+B	Ctrl+Shift+B
+	Ctrl+K	Ctrl+K
+	Pictures	Resimler
+	Address	Adres
+	Insert	Ekle
+	Remove link	Bağlantıyı kaldır
+	Select names	Ad Seç
+	Search	Ara
+	Name or address	Ad veya adres
+	All addresses	Tüm adresler
+	Contacts	Kişiler
+	No one found.	Kimse bulunamadı.
+	To ->	Kime ->
+	Cc ->	Cc ->
+	Bcc ->	Bcc ->
+	OK	Tamam
+	Want to save your changes?	Değişikliklerinizi kaydetmek istiyor musunuz?
+	The message is kept in Drafts if you save it.	Kaydederseniz ileti Taslaklar'da tutulur.
+	Yes	Evet
+	No	Hayır
+	Exporting to {file}…	{file} dosyasına aktarılıyor…
+	Export	Dışa aktar
+	Export to Outlook data file	Outlook veri dosyasına aktar
+	Write an account's mail, with its folders, to an Outlook data file (.pst) that Outlook and other mail apps can open.	Bir hesabın postalarını klasörleriyle birlikte, Outlook'un ve diğer posta uygulamalarının açabileceği bir Outlook veri dosyasına (.pst) yazın.
+	Exchange server (EWS)	Exchange sunucusu (EWS)
+	Exchange server	Exchange sunucusu
+	Server: {url} (EWS)	Sunucu: {url} (EWS)
+	DOMAIN\\user, or the email address	DOMAIN\\kullanıcı veya e-posta adresi
+	For Exchange servers run by your organisation, through Exchange Web Services. Signs in with your network user name and password.	Kuruluşunuzun çalıştırdığı Exchange sunucuları için, Exchange Web Services üzerinden. Ağ kullanıcı adınız ve parolanızla oturum açar.
+	Found automatically when left empty	Boş bırakılırsa otomatik olarak bulunur
+	Its contacts, calendar, notes and tasks go inside it too.	Kişiler, takvim, notlar ve görevler de bunun içine yazılır.
+	You can close this window.	Bu pencereyi kapatabilirsiniz.
+	Browse…	Gözat…
+	Existing Outlook data file (optional)	Mevcut Outlook veri dosyası (isteğe bağlı)
+	Incoming mail (POP)	Gelen posta (POP)
+	Mail from an old .pst comes in first	Önce eski bir .pst dosyasındaki postalar alınır
+	POP and SMTP	POP ve SMTP
+	Servers: {pop} (POP {pop_port}), {smtp} (SMTP {smtp_port})	Sunucular: {pop} (POP {pop_port}), {smtp} (SMTP {smtp_port})
+	Fonts	Yazı tipleri
+	Spelling dictionaries	Yazım denetimi sözlükleri
+	Data files	Veri dosyaları
+	Open folder	Klasörü aç
+	Move…	Taşı…
+	Save as an Outlook data file…	Outlook veri dosyası olarak kaydet…
+	Moves to {folder} the next time Promail starts.	Bir sonraki Promail açılışında şuraya taşınacak: {folder}
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	Promail başlatılırken seçildi (--data veya PROMAIL_DATA), bu yüzden buradan taşınamaz.
+	Your mail couldn't be moved, so it stays where it was: {error}	Postanız taşınamadı, olduğu yerde kalıyor: {error}
+	Your mail is now kept in {folder}	Postanız artık şurada tutuluyor: {folder}
+	Your mail moves there the next time Promail starts.	Postanız Promail bir sonraki başlatılışında oraya taşınır.
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	Her hesabın postası, kişileri ve takvimi bu klasördeki bir Promail veri dosyasında (.promail) tutulur; tıpkı Outlook'un her hesabı Outlook Files içindeki bir .pst dosyasında tutması gibi. Açtığınız bir Outlook veri dosyası burada kendine ait bir .promail dosyası alır; Outlook'un dosyası olduğu gibi bırakılır. Bir .pst kopyası için Bilgi altındaki Outlook veri dosyası olarak kaydet'i kullanın.
+	Keep a copy of downloaded mail on the server	İndirilen postaların bir kopyasını sunucuda tut
+	Remove it from the server after	Şu süreden sonra sunucudan kaldır
+	days	gün
+	Remove it from the server once it's deleted from Deleted Items	Silinmiş Öğeler'den silindiğinde sunucudan kaldır
+	A copy on the server	Sunucudaki kopya
+	None: mail is removed from the server once downloaded	Yok: posta indirildikten sonra sunucudan kaldırılır
+	Kept for {n} days	{n} gün tutulur
+	Kept for {n} days, or until deleted from Deleted Items	{n} gün ya da Silinmiş Öğeler'den silinene kadar tutulur
+	Kept until deleted from Deleted Items	Silinmiş Öğeler'den silinene kadar tutulur
+	Kept for good	Hep tutulur
+	Arrange by: {field}	Sıralama: {field}
+	By {field}	Sıralama: {field}
+	Reverse sort	Sıralamayı ters çevir
+	Show in groups	Gruplar hâlinde göster
+	Size	Boyut
+	Flag status	Bayrak durumu
+	Attachments	Ekler
+	Under 10 KB	10 KB altı
+	10 to 25 KB	10–25 KB
+	25 to 100 KB	25–100 KB
+	100 to 500 KB	100–500 KB
+	500 KB to 1 MB	500 KB – 1 MB
+	1 to 5 MB	1–5 MB
+	Over 5 MB	5 MB üstü
+	Not flagged	Bayraksız
+	With attachments	Ekli
+	Without attachments	Eksiz
+	(nobody)	(kimse)
+	Send / Receive all folders	Tüm klasörleri gönder / al
+	Send all	Tümünü gönder
+	Send what's waiting in the Outbox	Giden Kutusunda bekleyenleri gönder
+	Work offline	Çevrimdışı çalış
+	Working offline	Çevrimdışı çalışılıyor
+	Close every connection: changes, mail you send and drafts wait on this computer	Tüm bağlantıları kapat: değişiklikler, gönderdiğiniz postalar ve taslaklar bu bilgisayarda bekler
+	Undo (Ctrl+Z)	Geri al (Ctrl+Z)
+	Filter	Filtre
+	Categorized	Kategorili
+	To or Cc me	Kime veya Cc'de ben
+	New items	Yeni öğeler
+	Email message	E-posta iletisi
+	Contact	Kişi
+	More delete options	Diğer silme seçenekleri
+	Ignore the conversation	Konuşmayı yoksay
+	Stop ignoring the conversation	Konuşmayı yoksaymayı bırak
+	Its messages, and replies that arrive later, go to Deleted Items	İletileri ve daha sonra gelen yanıtlar Silinmiş Öğeler'e gider
+	Folder pane	Klasör bölmesi
+	Minimize the folder pane	Klasör bölmesini daralt
+	Show the folder pane	Klasör bölmesini göster
+	Save attachments	Ekleri Kaydet
+	Exit	Çıkış
+	High importance	Yüksek önem
+	Low importance	Düşük önem
+	Read receipt	Okundu bilgisi
+	Ask the recipients to confirm they've read it (their mail app may not, or may ask them)	Alıcılardan okuduklarını onaylamalarını iste (posta uygulamaları bunu yapmayabilir veya onlara sorabilir)
+	Works with IMAP, POP, JMAP and Exchange. Your password is kept in this computer's keychain and sent only to your mail server.	IMAP, POP, JMAP ve Exchange ile çalışır. Parolanız bu bilgisayarın anahtarlığında tutulur ve yalnızca posta sunucunuza gönderilir.
+	Mail stays on the server and looks the same on every device.	Postalar sunucuda kalır ve her cihazda aynı görünür.
+	Mail is downloaded to this computer. The server can keep a copy for a while.	Postalar bu bilgisayara indirilir. Sunucu bir süre kopyasını tutabilir.
+	A newer way to reach your mail, offered by some providers such as Fastmail.	Postalarınıza ulaşmanın daha yeni bir yolu; Fastmail gibi bazı sağlayıcılar sunar.
+	Run it now on the mail already in the Inbox	Gelen Kutusundaki mevcut postalarda şimdi çalıştır
+	Run on the mail already in the Inbox	Gelen Kutusundaki mevcut postalarda çalıştır
+	More options	Diğer seçenekler
+	Save all attachments…	Tüm Ekleri Kaydet…
+	This picture can't be shown.	Bu resim gösterilemiyor.
+	Close search	Aramayı Kapat
+	Look in	Arama yeri
+	Account	Hesap
+	Account settings…	Hesap ayarları…
+	Delete all…	Tümünü sil…
+	Delete all	Tümünü sil
+	Find related	İlgilileri bul
+	Messages in this conversation	Bu konuşmadaki iletiler
+	Messages from sender	Göndericiden gelen iletiler
+	Forward as attachment	Ek olarak ilet
+	Reply with meeting	Toplantıyla yanıtla
+	More actions	Diğer eylemler
+	Ignore	Yoksay
+	Messages	İletiler
+	Open file location	Dosya konumunu aç
+	Properties…	Özellikler…
+	{folder} properties	{folder} Özellikleri
+	Size on this computer	Bu bilgisayardaki boyut
+	Quick print	Hızlı yazdır
+	Always move to Focused	Her zaman Odaklanmış'a taşı
+	Always move to Other	Her zaman Diğer'e taşı
+	Follow up	Takip et
+	No date	Tarih yok
+	Mark complete	Tamamlandı olarak işaretle
+	Clear flag	Bayrağı temizle
+	This week	Bu hafta
+	This message was sent with high importance.	Bu ileti yüksek önemle gönderildi.
+	This message was sent with low importance.	Bu ileti düşük önemle gönderildi.
+	Delay delivery	Teslimi geciktir
+	Don't send before	Şundan önce gönderme
+	Have replies sent to another address	Yanıtlar başka bir adrese gönderilsin
+	Held in the Outbox: it will be sent {when}.	Giden Kutusunda tutuluyor; gönderileceği zaman: {when}.
+	Keep it in the Outbox and send it later (Promail has to be running then)	Giden Kutusunda tut ve daha sonra gönder (o sırada Promail'ın çalışıyor olması gerekir)
+	Replies to	Yanıt adresi
+	Send right away	Hemen gönder
+	Sends {when}	Gönderim: {when}
+	Set	Ayarla
+	Where replies go instead of to you	Yanıtların size değil, gideceği adres
+	In 1 hour	1 saat içinde
+	Tomorrow morning	Yarın sabah
+	Monday morning	Pazartesi sabahı
+	and	ve
+	or	veya
+	delete	sil
+	flag	bayrakla
+	has attachments	ek var
+	is list mail	liste postası
+	mark read	okundu yap
+	pin	sabitle
+	to “{text}”	alıcı “{text}”
+	Add a place	Yer ekleyin
+	Add at least one name in To, Cc or Bcc before sending.	Göndermeden önce Kime, Cc veya Bcc alanına en az bir ad ekleyin.
+	Edit link	Bağlantıyı düzenle
+	Edit link…	Bağlantıyı düzenle…
+	First and last name	Ad ve soyadı
+	Link to	Bağlantı hedefi
+	One number per line	Her satıra bir numara
+	Text to display	Görüntülenecek metin
+	The address itself	Adresin kendisi
+	Web page or file	Web sayfası veya dosya
+	Cut	Kes
+	Copy	Kopyala
+	Paste	Yapıştır
+	Select all	Tümünü seç
+	Link…	Bağlantı…
+	Open link	Bağlantıyı aç
+	Clear formatting	Biçimlendirmeyi temizle
+	Insert link	Bağlantı ekle
+	The selected text	Seçili metin
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	Outlook.com, Hotmail ve Live adresleri yalnızca Microsoft ile oturum açarak bağlanır: Microsoft artık posta uygulamalarından parola kabul etmiyor. Promail'ın bu kopyası Microsoft oturum açma desteğiyle derlenmedi, bu yüzden bu hesabı ekleyemez.
+	Back to message	İletiye dön
+	Esc	Esc
+	Open it in its app, or save it.	Kendi uygulamasında açın veya kaydedin.
+	Page {n}	Sayfa {n}
+	Slide {n}	Slayt {n}
+	The document is empty.	Belge boş.
+	The first {shown} of {total} pages: open it to read the rest.	{total} sayfanın ilk {shown} sayfası: gerisini okumak için açın.
+	The sheet is empty.	Çalışma sayfası boş.
+	There's no preview for this file.	Bu dosya için önizleme yok.
+	{n} people	{n} kişi
+	Cards	Kartlar
+	Phone list	Telefon listesi
+	Full name	Tam ad
+	Search notes	Notlarda ara
+	{n} notes	{n} not
+	No notes yet: New note starts one.	Henüz not yok: Yeni not ile bir tane başlatın.
+	No note matches.	Eşleşen not yok.
+	Write your note…	Notunuzu yazın…
+	Blue	Mavi
+	Green	Yeşil
+	Pink	Pembe
+	Yellow	Sarı
+	White	Beyaz
+	Color	Renk
+	New note	Yeni not
+	Open a shared calendar	Paylaşılan bir takvim aç
+	Open shared calendar…	Paylaşılan takvimi aç…
+	Remove this calendar	Bu takvimi kaldır
+	Shared with you, opened from {account}	Sizinle paylaşıldı, {account} hesabından açıldı
+	Whose calendar? It opens read-only beside yours, when they've shared it with you in Exchange.	Kimin takvimi? Exchange'de sizinle paylaştıysa, sizinkinin yanında salt okunur olarak açılır.
+	read-only	salt okunur
+	Public Folders	Ortak Klasörler
+	Copy the whole message	İletinin tamamını kopyala
+	Existing data file (optional)	Mevcut veri dosyası (isteğe bağlı)
+	Mail from an old .pst or .promail file comes in first	Önce eski bir .pst veya .promail dosyasındaki postalar alınır
+	Open a data file	Bir veri dosyası aç
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	Bir Outlook veri dosyası (.pst) veya Promail veri dosyası (.promail) getirin. Klasörleriyle birlikte kendi posta kutusu olarak açılır ve bu bilgisayarda tutulur.
+	Move up	Yukarı taşı
+	Move down	Aşağı taşı
+	Updating…	Güncelleniyor…
+	All folders are up to date	Tüm klasörler güncel
+	1 account disconnected	1 hesabın bağlantısı kesildi
+	{n} accounts disconnected	{n} hesabın bağlantısı kesildi
+	{account}: {status}	{account}: {status}
+	Sign in with Microsoft	Microsoft ile oturum aç
+	Sign in with Microsoft…	Microsoft ile oturum aç…
+	Mailbox won't open	Posta kutusu açılmıyor
+	Trust this computer's mail server?	Bu bilgisayardaki posta sunucusuna güvenilsin mi?
+	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} bu bilgisayarda ve kendi oluşturduğu, hiçbir yetkilinin kefil olmadığı bir sertifika gösteriyor. Bir posta hizmetini posta uygulamalarına bağlayan bir program böyle yapar. Yalnızca o programı siz kurduysanız güvenin.
+	Certificate fingerprint (SHA-256)	Sertifika parmak izi (SHA-256)
+	Promail asks again if the server shows another certificate.	Sunucu başka bir sertifika gösterirse Promail yeniden sorar.
+	Trust this certificate	Bu sertifikaya güven
+	Certificate not trusted yet	Sertifikaya henüz güvenilmiyor
+	The mailbox won't open	Posta kutusu açılmıyor
+	Microsoft Graph reaches the mailbox without IMAP, and brings its calendar and contacts too. The account starts again through it: its mail comes down from the server.	Microsoft Graph, posta kutusuna IMAP olmadan erişir; takvimini ve kişilerini de getirir. Hesap onun üzerinden yeniden başlar: postaları sunucudan indirilir.
+	Turned IMAP on, or picked another account in the browser? Sign in again	IMAP'i açtınız mı ya da tarayıcıda başka bir hesap mı seçtiniz? Yeniden oturum açın
+	Use Microsoft Graph	Microsoft Graph kullan
+	A message opened in its own window (double-click) is always marked as read.	Kendi penceresinde açılan bir ileti (çift tıklama) her zaman okundu olarak işaretlenir.
+	Mark messages as read in the reading pane	Okuma bölmesindeki iletileri okundu olarak işaretle
+	When I choose another message	Başka bir ileti seçtiğimde
+	seconds	saniye
+	Arrange by	Sıralama
+	Last changed	Son değişiklik
+	Title (A to Z)	Başlık (A'dan Z'ye)
+	Insert signature	İmza ekle
+	Save and insert	Kaydet ve ekle
+	Signatures…	İmzalar…
+	Categories	Kategoriler
+	1 month	1 ay
+	{n} months	{n} ay
+	Day and week show each calendar in a column of its own	Gün ve hafta görünümleri her takvimi ayrı bir sütunda gösterir
+	Drag down to show more months	Daha fazla ay göstermek için aşağı sürükleyin
+	Hidden: click to show it	Gizli: göstermek için tıklayın
+	Shown: click to hide it	Görünür: gizlemek için tıklayın
+	Side by side	Yan yana
+	Mail kept on this computer	Bu bilgisayarda tutulan posta
+	New mail always comes in. Older mail past these stays on the server; the rest of each message is downloaded when it's opened.	Yeni postalar her zaman gelir. Bunların ötesindeki eski postalar sunucuda kalır; her iletinin geri kalanı açıldığında indirilir.
+	the newest 1,000	en yeni 1.000 ileti
+	the newest 40	en yeni 40 ileti
+	all	tümü
+	A different reply for them	Onlar için farklı bir yanıt
+	Inside my organization	Kuruluşumun içinde
+	Outside my organization	Kuruluşumun dışında
+	Anyone	Herkes
+	My contacts only	Yalnızca kişilerim
+	No one	Hiç kimse
+	In a shared address book: read-only	Paylaşılan bir adres defterinde: salt okunur
+	Click a column to sort by it; right-click to choose the columns	Sıralamak için bir sütuna tıklayın; sütunları seçmek için sağ tıklayın
+	Columns	Sütunlar
+	List	Liste
+	Business phone	İş telefonu
+	Mobile phone	Cep telefonu
+	Home phone	Ev telefonu
+	Address book	Adres defteri
+	Paste one from Outlook or Word and it keeps its look; Ctrl+B, Ctrl+I and Ctrl+U format it.	Outlook veya Word'den yapıştırdığınızda görünümünü korur; Ctrl+B, Ctrl+I ve Ctrl+U ile biçimlendirilir.
+	Formatted	Biçimli
+	HTML code	HTML kodu
+	From a file…	Dosyadan…
+	Paste the HTML of a signature made elsewhere, or open one saved as a web page (Outlook's .htm). It's sent as written, and shown so while you write.	Başka bir yerde hazırlanmış bir imzanın HTML'ini yapıştırın veya web sayfası olarak kaydedilmiş birini (Outlook'un .htm dosyası) açın. Yazıldığı gibi gönderilir ve siz yazarken de öyle görünür.
+	Your signature as it will be sent. To change it, pick Signature above the message.	İmzanız gönderileceği biçimde. Değiştirmek için iletinin üstündeki İmza'yı seçin.
+	{name} can't be read as a signature	{name} imza olarak okunamıyor
+	All contacts	Tüm kişiler
+	Always open with this address book	Her zaman bu adres defteriyle aç
+	Day and week show each calendar in a pane of its own	Gün ve hafta görünümleri her takvimi ayrı bir bölmede gösterir
+	Every contact, in every address book	Tüm adres defterlerindeki tüm kişiler
+	Everyone you've written to or heard from, and your contacts	Yazıştığınız herkes ve kişileriniz
+	Hide {calendar}	{calendar} takvimini gizle
+	Write your signature, or paste it…	İmzanızı yazın veya yapıştırın…
+	Address books	Adres defterleri
+	Birthday	Doğum günü
+	Business	İş
+	City	Şehir
+	Fax	Faks
+	Mobile	Cep
+	Pager	Çağrı cihazı
+	Shared with you through {account}: read-only	{account} üzerinden sizinle paylaşıldı: salt okunur
+	YYYY-MM-DD	YYYY-AA-GG
+	Email 2	E-posta 2
+	Email 3	E-posta 3
+	Business fax	İş faksı
+	Other phone	Diğer telefon
+	Street	Sokak
+	Postal code	Posta kodu
+	State/Province	Eyalet/İl
+	Country/Region	Ülke/Bölge
+	Business address	İş adresi
+	Home address	Ev adresi
+	Delete “{name}”?	“{name}” silinsin mi?
+	Delete this contact?	Bu kişi silinsin mi?
+	This contact will be deleted, along with everything kept about them. This can't be undone.	Bu kişi, hakkında tutulan her şeyle birlikte silinecek. Bu işlem geri alınamaz.
+	Export…	Dışa aktar…
+	{file} isn't a Promail backup.	{file} bir Promail yedeği değil.
+	A backup is brought in where Promail runs in the browser.	Yedek, Promail'ın tarayıcıda çalıştığı yerde yüklenir.
+	Backup saved as {file}	Yedek {file} olarak kaydedildi
+	Restore…	Geri yükle…
+	Bring a backup file in. It takes the place of what's kept here now.	Bir yedek dosyası yükleyin. Şu anda burada tutulanların yerini alır.
+	Back up…	Yedekle…
+	Save what's kept here to a file, with a password if you like.	Burada tutulanları bir dosyaya kaydedin; isterseniz parolayla.
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail hesaplarınızı, ayarlarınızı ve postanızı yalnızca bu tarayıcıda tutar. Bu site için tarayıcı verilerini temizlemek onları siler: bir yedek dosyası onları burada veya başka bir tarayıcıda geri getirir.
+	Backup	Yedekleme
+	The backup's password	Yedeğin parolası
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Bu, Promail'ın şu anda bu tarayıcıda tuttuğu her şeyin yerini alır: hesaplar, ayarları ve postaları. Her hesabın parolası yeniden sorulur.
+	Restore from a backup…	Bir yedekten geri yükle…
+	Restore from backup	Yedekten geri yükle
+	The two passwords aren't the same.	İki parola aynı değil.
+	Save backup	Yedeği kaydet
+	The file can't be opened without this password: Promail can't recover it.	Dosya bu parola olmadan açılamaz: Promail parolayı kurtaramaz.
+	Without a password, anyone who has the file can read what's in it.	Parola olmadan, dosyaya sahip olan herkes içindekileri okuyabilir.
+	The password again	Parola yeniden
+	Password for the file (optional)	Dosya için parola (isteğe bağlı)
+	Include the mail downloaded to this browser	Bu tarayıcıya indirilen postayı dahil et
+	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	Hesaplarınız ile ayarları, kurallar, imzalar, takvimler ve kişiler tek bir dosyaya girer. Parolalar hiçbir zaman içinde olmaz.
+	Back up	Yedekle
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	Promail'ın kaydettiği bir dosyadaki kuralları ekleyin. Bu bilgisayarda olmayan bir hesaba ait kural kapalı olarak gelir.
+	Change…	Değiştir…
+	Clean up	Toparla
+	Export rules	Kuralları dışa aktar
+	Import rules	Kuralları içe aktar
+	Rules imported: {n}	İçe aktarılan kural: {n}
+	Rules imported: {n} ({off} turned off, as their account isn't on this computer)	İçe aktarılan kural: {n} ({off} tanesi kapalı, çünkü hesapları bu bilgisayarda değil)
+	Import…	İçe aktar…
+	No data file is open.	Açık veri dosyası yok.
+	On the server	Sunucuda
+	On this computer	Bu bilgisayarda
+	Open…	Aç…
+	Remove account	Hesabı kaldır
+	Save your rules in a file, to keep them or to use them on another computer.	Kurallarınızı saklamak veya başka bir bilgisayarda kullanmak için bir dosyaya kaydedin.
+	Rules saved in {file}: {n}	{file} dosyasına kaydedilen kural: {n}
+	Save {n} Selected…	Seçili {n} Öğeyi Kaydet…
+	Run all	Tümünü çalıştır
+	Find a rule	Kural bul
+	No rule matches.	Eşleşen kural yok.
+	 and {n} more	 ve {n} tane daha
+	Add to contacts…	Kişilere ekle…
+	Copy address	Adresi kopyala
+	Edit contact…	Kişiyi düzenle…
+	Send email	E-posta gönder
+	Add	Ekle
+	Add a shared mailbox	Paylaşılan posta kutusu ekle
+	Other addresses	Diğer adresler
+	Key {key}: signs mail from {addresses}	Anahtar {key}: {addresses} adresinden giden postayı imzalar
+	Valid until {date}: signs mail from {addresses}	{date} tarihine kadar geçerli: {addresses} adresinden giden postayı imzalar
+	Find on the server	Sunucuda bul
+	Addresses of this same mailbox that you also send from.	Bu aynı posta kutusunun, ileti gönderdiğiniz diğer adresleri.
+	Add an address	Adres ekle
+	Change an address	Adresi değiştir
+	Another address of this same mailbox, such as an alias, that mail can be sent from. Pick it in From when you write a message. Your mail server has to allow sending from it.	Bu aynı posta kutusunun, takma ad gibi, posta gönderilebilen başka bir adresi. İleti yazarken “Kimden” alanında seçin. Posta sunucunuzun bu adresten göndermeye izin vermesi gerekir.
+	Name on mail from it	Bu adresten giden postadaki ad
+	Replies go to	Yanıtlar şuraya gider
+	(the account's own)	(hesabın imzası)
+	Write new mail from this address	Yeni iletileri bu adresten yaz
+	A new message starts from this address, not from {email}. Pick another in From as ever.	Yeni ileti {email} adresinden değil, bu adresten başlar. Kimden alanında her zamanki gibi başka birini seçebilirsiniz.
+	{address} (new mail)	{address} (yeni iletiler)
+	Add…	Ekle…
+	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	Klasörleri bu hesabın altında görünür. Exchange sunucusunda ona erişiminiz olmalıdır; tam erişiminiz olanlar kendiliğinden açılır.
+	Mailboxes you have full access to open by themselves.	Tam erişiminiz olan posta kutuları kendiliğinden açılır.
+	Shared mailboxes	Paylaşılan posta kutuları
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} Promail'tan kaldırılacak. Veri dosyası {file}, Promail Files klasörünüzde kalır: postalarını yeniden görmek için Dosya › Aç ve Dışa Aktar'dan açın. Sunucuda hiçbir şey silinmez.
+	{email} will be removed from Promail. Nothing is deleted on the server.	{email} Promail'tan kaldırılacak. Sunucuda hiçbir şey silinmez.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	{email} Promail'tan kaldırılacak. Veri dosyası {file}, Promail Files klasörünüzde kalır: postalarını yeniden görmek için Dosya › Aç ve Dışa Aktar'dan açın.
+	{email} will be removed from Promail.	{email} Promail'tan kaldırılacak.
+
+# The Archive folder, where the plain entry is the command.
+folder	Archive	Arşiv
+
+# A month's full name, where it differs from its short form.
+month	May	Mayıs
+	Add shared mailbox…	Paylaşılan posta kutusu ekle…
+	Remove shared mailbox	Paylaşılan posta kutusunu kaldır
+	Opened by the server for your access to it	Erişiminiz olduğu için sunucu tarafından açıldı
+	Shared mailbox {address}, opened by {email}	Paylaşılan posta kutusu {address}, {email} üzerinden açıldı
+	The outgoing server has its own user name and password	Giden sunucunun kendi kullanıcı adı ve parolası var
+	Sign in with	Oturum açma yöntemi
+	NTLM (Secure Password Authentication)	NTLM (Güvenli Parola Kimlik Doğrulaması)
+	No sign-in	Oturum açmadan
+	There's no folder to put the attachment in for another app	Eki başka bir uygulama için koyacak klasör yok
+	Check for updates	Güncellemeleri denetle
+	Checking…	Denetleniyor…
+	Couldn't check for updates: {error}	Güncellemeler denetlenemedi: {error}
+	Download	İndir
+	Join meeting	Toplantıya katıl
+	Links:	Bağlantılar:
+	Promail {version} is available.	Promail {version} kullanıma hazır.
+	What's new	Yenilikler
+	You have the newest version.	En yeni sürümü kullanıyorsunuz.
+	Online only: keep none of this account's mail on this computer	Yalnızca çevrimiçi: bu hesabın hiçbir postasını bu bilgisayarda tutma
+	Online only: none of this account's mail is kept on this computer.	Yalnızca çevrimiçi: bu hesabın hiçbir postası bu bilgisayarda tutulmaz.
+	Online only: {email}	Yalnızca çevrimiçi: {email}
+	New message	Yeni ileti
+	Open Promail to read it.	Okumak için Promail'ı açın.
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	Taşınabilir: her şey Promail'ın yanındaki PromailData klasöründe tutulur; parolalar ise yalnızca kapanana kadar.
+	Close Promail?	Promail kapatılsın mı?
+	Close anyway	Yine de kapat
+	Edit notes	Notları düzenle
+	Getting them from the server…	Sunucudan alınıyor…
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	İletiler açtığınızda indirilir ve yalnızca bellekte tutulur: bu bilgisayara hiçbir şey yazılmaz. Çevrimdışıyken yapılan değişiklikler, gönderilmeyi bekleyen postalar ve yalnızca Promail'ta duran takvimler, kişiler ve notlar kapatıldığında kaybolur (önce size sorulur).
+	Mail older than what's kept here is only on the server.	Burada tutulandan daha eski postalar yalnızca sunucudadır.
+	Search the server	Sunucuda ara
+	Searching the server…	Sunucuda aranıyor…
+	Show more	Daha fazla göster
+	The account list (no passwords), the window's settings and the log	Hesap listesi (parolalar olmadan), pencere ayarları ve günlük
+	The server found {n}	Sunucunun bulduğu: {n}
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	Hesapları yalnızca çevrimiçi olduğundan bunlar yalnızca bellekte tutuluyor ve Promail şimdi kapanırsa kaybolur: {what}. Önce bağlanıp gönderin (Gönder / Al) veya yine de kapatın.
+	{n} more on the server	Sunucuda {n} tane daha
+	Changes not yet on the server: {n}	Henüz sunucuda olmayan değişiklik: {n}
+	Messages waiting to be sent: {n}	Gönderilmeyi bekleyen ileti: {n}
+	{day} {month}	{day} {month}
+	Restart to update	Güncellemek için yeniden başlat
+	Promail {version} is downloaded. It installs when you close Promail.	Promail {version} indirildi. Promail'ı kapattığınızda yüklenir.
+	Reminder	Anımsatıcı
+	None	Yok
+	1 minute	1 dakika
+	{n} minutes	{n} dakika
+	1 hour	1 saat
+	{n} hours	{n} saat
+	1 day	1 gün
+	{n} days	{n} gün
+	1 week	1 hafta
+	{n} weeks	{n} hafta
+	0 minutes before start	Başlangıçtan 0 dakika önce
+	1 reminder	1 Anımsatıcı
+	{n} reminders	{n} Anımsatıcı
+	Click Snooze to be reminded again in:	Şu süre sonra yeniden anımsatılmak için Ertele'ye tıklayın:
+	Dismiss	Kapat
+	Dismiss all	Tümünü Kapat
+	Open item	Öğeyi Aç
+	Overdue	Gecikmiş
+	Now	Şimdi
+	In {n} minutes	{n} dakika içinde
+	In {n} hours	{n} saat içinde
+	In {n} days	{n} gün içinde
+	Junk	Gereksiz
+	Junk options	Gereksiz posta seçenekleri
+	Junk Email options…	Gereksiz E-posta seçenekleri…
+	Block sender	Göndericiyi engelle
+	Never block sender	Göndericiyi asla engelleme
+	Never block sender's domain	Göndericinin etki alanını asla engelleme
+	Their mail goes to Junk Email from now on	Bundan sonra postaları Gereksiz E-posta'ya gider
+	Their mail is never treated as junk	Postaları hiçbir zaman gereksiz sayılmaz
+	Mail from anyone at their domain is never treated as junk	Etki alanındaki herkesten gelen postalar hiçbir zaman gereksiz sayılmaz
+	Blocked senders	Engellenen göndericiler
+	Safe senders	Güvenilir göndericiler
+	Mail from these addresses and domains goes to Junk Email as it arrives.	Bu adreslerden ve etki alanlarından gelen postalar, gelir gelmez Gereksiz E-posta'ya gider.
+	Mail from these addresses and domains is never treated as junk, and its pictures load.	Bu adreslerden ve etki alanlarından gelen postalar hiçbir zaman gereksiz sayılmaz ve resimleri yüklenir.
+	name@example.com or @example.com	ad@example.com veya @example.com
+	And {n} more	Ve {n} tane daha
+	Clean up conversation	Konuşmayı toparla
+	Clean up folder	Klasörü toparla
+	Messages quoted in full by a later reply go to Deleted Items	Daha sonraki bir yanıtta tamamen alıntılanan iletiler Silinmiş Öğeler'e gider
+	Work week	Çalışma haftası
+	No conversations to clean up	Toparlanacak konuşma yok
+	Nothing to clean up: no message is quoted in full by a later reply	Toparlanacak bir şey yok: hiçbir ileti daha sonraki bir yanıtta tamamen alıntılanmamış
+	Search Folders	Arama Klasörleri
+	New Search Folder…	Yeni Arama Klasörü…
+	New Search Folder	Yeni Arama Klasörü
+	Edit Search Folder	Arama Klasörünü Düzenle
+	Customize this Search Folder…	Bu Arama Klasörünü özelleştir…
+	Delete Search Folder	Arama Klasörünü Sil
+	Shows the mail it finds in every folder, except Deleted Items and Junk Email.	Silinmiş Öğeler ve Gereksiz E-posta dışındaki her klasörde bulduğu postaları gösterir.
+	Show	Göster
+	From these people (addresses or names, separated by commas)	Şu kişilerden (adresler veya adlar, virgülle ayrılmış)
+	Search for	Aranacak
+	Unread mail	Okunmamış posta
+	Mail flagged for follow up	Takip için bayraklanan posta
+	Important mail	Önemli posta
+	Categorized mail	Kategorili posta
+	Mail with attachments	Ekli posta
+	Large mail (over 100 KB)	Büyük posta (100 KB üstü)
+	Pinned mail	Sabitlenmiş posta
+	Mail from specific people	Belirli kişilerden gelen posta
+	Quick steps	Hızlı adımlar
+	No Quick Steps yet.	Henüz Hızlı Adım yok.
+	New Quick Step…	Yeni Hızlı Adım…
+	New Quick Step	Yeni Hızlı Adım
+	Edit a Quick Step	Bir Hızlı Adımı düzenle
+	Edit Quick Step	Hızlı Adımı Düzenle
+	Done to the selected mail in one click; the first nine also with Ctrl+Shift+1 to 9.	Seçili postaya tek tıklamayla uygulanır; ilk dokuzu Ctrl+Shift+1–9 ile de.
+	Done	Bitti
+	Then move to	Sonra şuraya taşı
+	Don't move	Taşıma
+	Delete this Quick Step	Bu Hızlı Adımı sil
+	Date & time	Tarih ve saat
+	Word count	Sözcük sayısı
+	Words	Sözcük
+	Characters (no spaces)	Karakter (boşluksuz)
+	Characters (with spaces)	Karakter (boşluklu)
+	Paragraphs	Paragraf
+	Lines	Satır
+	Save the message you're writing?	Yazdığınız ileti kaydedilsin mi?
+	Save the messages you're writing?	Yazdığınız iletiler kaydedilsin mi?
+	It's kept in Drafts if you save it.	Kaydederseniz Taslaklar'da tutulur.
+	{n} messages are being written. They're kept in Drafts if you save them.	{n} ileti yazılıyor. Kaydederseniz Taslaklar'da tutulurlar.
+	Don't save	Kaydetme
+	Also being written:	Ayrıca yazılmakta olanlar:
+	Play animations	Animasyonları oynat
+	Hovers, selections and panes ease into place; off, everything changes at once	Üzerine gelmeler, seçimler ve bölmeler yumuşakça yerine oturur; kapalıyken her şey bir anda değişir
+	Current folder	Geçerli Klasör
+	Subfolders	Alt klasörler
+	Current mailbox	Geçerli Posta Kutusu
+	All mailboxes	Tüm Posta Kutuları
+	Recent searches	Son aramalar
+	Clear recent searches	Son aramaları temizle
+	Advanced search	Gelişmiş arama
+	Message text	İleti metni
+	Other terms	Diğer terimler
+	Clear	Temizle
+	No results. Try fewer words.	Sonuç yok. Daha az sözcük deneyin.
+	This update wasn't sent by the meeting's organizer, so it can't change your calendar.	Bu güncelleme toplantının düzenleyicisi tarafından gönderilmedi, bu yüzden takviminizi değiştiremez.
+	This answer wasn't sent by the guest it's from, so it can't be recorded.	Bu yanıt, ait olduğu konuk tarafından gönderilmedi, bu yüzden kaydedilemez.
+	This invitation is out of date: your calendar has a newer version.	Bu davet güncel değil: takviminizde daha yeni bir sürümü var.
+	Left out because they couldn't be read: {n}	Okunamadığı için dışarıda bırakılan: {n}
+	Added to your calendar from {file}: {n}	{file} dosyasından takviminize eklenen: {n}
+	Added to your contacts from {file}: {n}	{file} dosyasından kişilerinize eklenen: {n}
+	Add an account first: a new message needs an account to send from.	Önce bir hesap ekleyin: yeni bir iletinin gönderileceği bir hesap gerekir.
+	{folder} isn't attached: it's a folder	{folder} eklenmez: bu bir klasör
+	Add an account first: events and people are kept with an account.	Önce bir hesap ekleyin: etkinlikler ve kişiler bir hesapla birlikte tutulur.
+	Couldn't open {file}: {error}	{file} açılamadı: {error}
+	Safety	Güvenlik önlemleri
+	Send where photos were taken	Fotoğrafların çekildiği yeri gönder
+	Off, the place a phone writes into a photo is taken out of JPEG and PNG files as they're sent	Kapalıyken, bir telefonun fotoğrafa yazdığı konum JPEG ve PNG dosyaları gönderilirken çıkarılır
+	These photos say where they were taken, and go that way (File › Options › Safety)	Bu fotoğraflar çekildikleri yeri söylüyor ve öyle gidecekler (Dosya › Seçenekler › Güvenlik önlemleri)
+	Where these photos were taken is left out as they're sent	Bu fotoğrafların çekildiği yer gönderilirken çıkarılır
+	Careful: this comes from {domain}, which looks like {like} but isn't it.	Dikkat: bu ileti {domain} kaynaklı; {like} gibi görünüyor ama o değil.
+	Careful: the sender's name shows {shown}, but this comes from {real}.	Dikkat: göndericinin adı {shown} olarak görünüyor, ancak ileti {real} adresinden geliyor.
+	Don't open its links or attachments, or answer it, unless you're sure who sent it.	Kimin gönderdiğinden emin olmadıkça bağlantılarını veya eklerini açmayın, yanıt da vermeyin.
+	Check before sending	Göndermeden önce denetleyin
+	{address} looks like an address at {like}, but isn't one. Is it the right one?	{address}, {like} etki alanında bir adrese benziyor ama değil. Doğru adres mi?
+	{n} people who may not know each other will all see each other's addresses.	Birbirini tanımayabilecek {n} kişi, hepsi birbirinin adresini görecek.
+	Something about the recipients was found to look at, but it can't be shown. Look them over before sending.	Alıcılarda bakılması gereken bir şey bulundu ama gösterilemiyor. Göndermeden önce alıcıları gözden geçirin.
+	Put everyone in Bcc	Herkesi Bcc'ye koy
+	Each of them gets the message without seeing who else did; you're in To	Her biri iletiyi başka kimin aldığını görmeden alır; siz Kime alanındasınız
+	Open links without their tracking	Bağlantıları izleme olmadan aç
+	A link opens where it really goes: out of redirects that carry the real address, without the tags that say who clicked	Bağlantı gerçekte gittiği yerde açılır: gerçek adresi taşıyan yönlendirmelerden çıkarılır, kimin tıkladığını söyleyen etiketler olmadan
+	Links open as they are (File › Options › Safety)	Bağlantılar oldukları gibi açılır (Dosya › Seçenekler › Güvenlik önlemleri)
+	Links open without their tracking tags, and out of redirects that carry the real address	Bağlantılar izleme etiketleri olmadan ve gerçek adresi taşıyan yönlendirmelerden çıkarılarak açılır
+	Links that report clicks: {links}	Tıklamaları bildiren bağlantılar: {links}
+	Tracking pictures, never loaded: {pictures}	İzleme resimleri, hiç yüklenmedi: {pictures}
+	Tracking pictures, never loaded: {pictures} · Links that report clicks: {links}	İzleme resimleri, hiç yüklenmedi: {pictures} · Tıklamaları bildiren bağlantılar: {links}
+	This message hides text from you ({n} words).	Bu ileti sizden metin gizliyor ({n} sözcük).
+	Hidden text is a way to slip past spam filters, or to give instructions to tools and assistants that read mail for you.	Gizli metin, istenmeyen posta filtrelerini atlatmanın veya postanızı sizin yerinize okuyan araçlara ve asistanlara talimat vermenin bir yoludur.
+	Show the hidden text	Gizli metni göster
+	Hide it again	Yeniden gizle
+	Sent mail waiting for a reply	Yanıt bekleyen gönderilmiş posta
+	Awaiting reply	Yanıt bekleniyor
+	its certificate isn't from an authority this computer trusts	sertifikası bu bilgisayarın güvendiği bir yetkiliden değil
+	its certificate ran out on {date}	sertifikasının süresi {date} tarihinde doldu
+	its certificate isn't valid until {date}	sertifikası {date} tarihine kadar geçerli değil
+	its certificate is for {addresses}, not for the sender	sertifikası göndericiye değil, şu adreslere ait: {addresses}
+	its certificate isn't for signing email	sertifikası e-posta imzalamak için değil
+	Encrypted. Decrypting it…	Şifreli. Şifresi çözülüyor…
+	This message is encrypted, and it couldn't be decrypted: {error}	Bu ileti şifreli ve şifresi çözülemedi: {error}
+	It isn't signed, so it could have been changed on the way: be careful with what it asks.	İmzalı değil, bu yüzden yolda değiştirilmiş olabilir: istediklerine dikkat edin.
+	Encrypted: only you and its other recipients can read it.	Şifreli: yalnızca siz ve diğer alıcıları okuyabilir.
+	Issued by {issuer}, valid until {date}	Veren: {issuer}, geçerlilik sonu: {date}
+	Signed {date}	İmzalanma: {date}
+	Signed with SHA-1, which no longer proves much.	SHA-1 ile imzalanmış; bu artık pek bir şey kanıtlamaz.
+	Signed by {signer}: the signature holds (certificate from {issuer}).	İmzalayan: {signer}; imza geçerli (sertifikayı veren: {issuer}).
+	Signed by {signer}, but {why}.	İmzalayan: {signer}, ancak {why}.
+	The signature doesn't hold: {why}.	İmza geçerli değil: {why}.
+	Sign your messages so people can tell they're from you, and read and send encrypted mail, with a certificate (S/MIME).	Bir sertifikayla (S/MIME) iletilerinizi imzalayın ki insanlar sizden geldiğini anlayabilsin; şifreli posta okuyun ve gönderin.
+	Security	Güvenlik
+	No certificate	Sertifika yok
+	Import the .p12 or .pfx file your certificate came in.	Sertifikanızın geldiği .p12 veya .pfx dosyasını içe aktarın.
+	Import certificate…	Sertifikayı içe aktar…
+	It ran out on {date}: messages can't be signed with it any more.	Süresi {date} tarihinde doldu: artık iletiler onunla imzalanamaz.
+	Forget this certificate: its key goes from the keychain too	Bu sertifikayı unut: anahtarı da anahtarlıktan silinir
+	Replace…	Değiştir…
+	Sign new messages	Yeni iletileri imzala
+	Encrypt new messages	Yeni iletileri şifrele
+	Each recipient needs to have sent you a signed message first; replies to encrypted mail are always encrypted.	Her alıcının size önce imzalı bir ileti göndermiş olması gerekir; şifreli postalara verilen yanıtlar her zaman şifrelenir.
+	Certificates from signed mail: {n}	İmzalı postalardan gelen sertifika: {n}
+	Import certificate	Sertifikayı içe aktar
+	The password {file} was saved with:	{file} dosyasının kaydedildiği parola:
+	Its private key is kept in the system's keychain, not in Promail's files.	Özel anahtarı Promail'ın dosyalarında değil, sistemin anahtarlığında tutulur.
+	Import	İçe aktar
+	Sign	İmzala
+	Encrypt	Şifrele
+	Signed with your certificate: the recipients can tell it's from you and unchanged	Sertifikanızla imzalandı: alıcılar sizden geldiğini ve değiştirilmediğini anlayabilir
+	Only the recipients can read it: each needs to have sent you a signed message	Yalnızca alıcılar okuyabilir: her birinin size önce imzalı bir ileti göndermiş olması gerekir
+	the message was changed after it was signed, or the signature isn't the sender's	ileti imzalandıktan sonra değiştirildi veya imza göndericiye ait değil
+	this account has no certificate to decrypt it with (File › Info › Security)	bu hesabın şifreyi çözecek sertifikası yok (Dosya › Bilgi › Güvenlik)
+	it can't be decrypted with your certificate	sertifikanızla şifresi çözülemiyor
+	its account is gone	hesabı artık yok
+	Hide the subject of encrypted mail	Şifreli postaların konusunu gizle
+	On the way it reads [...]; the real one is inside, for its recipients (header protection).	Yolda [...] olarak görünür; gerçeği içeride, alıcıları içindir (üst bilgi koruması).
+	Its subject and addresses were protected inside it too.	Konusu ve adresleri de içeride korunuyordu.
+	Check whether certificates were withdrawn	Sertifikaların geri çekilip çekilmediğini denetle
+	As signed mail is shown, its certificate's authority is asked whether it withdrew it. Its authority then learns whose mail you're reading	İmzalı posta gösterildiğinde, sertifikanın yetkilisine onu geri çekip çekmediği sorulur. Bu durumda yetkili kimin postasını okuduğunuzu öğrenir
+	Asking its authority whether the certificate was withdrawn…	Sertifikanın geri çekilip çekilmediği yetkilisine soruluyor…
+	Its authority says the certificate wasn't withdrawn.	Yetkilisi sertifikanın geri çekilmediğini söylüyor.
+	Whether the certificate was withdrawn couldn't be checked: {why}.	Sertifikanın geri çekilip çekilmediği denetlenemedi: {why}.
+	its authority withdrew its certificate on {date}	yetkilisi sertifikasını {date} tarihinde geri çekti
+	its certificate doesn't say where to ask	sertifikası nereye sorulacağını belirtmiyor
+	its authority's responder didn't answer	yetkilisinin yanıtlayıcısı yanıt vermedi
+	its authority's list of withdrawn certificates couldn't be had	yetkilisinin geri çekilen sertifikalar listesi alınamadı
+	the certificate's authority isn't known	sertifikanın yetkilisi bilinmiyor
+	the list of withdrawn certificates can't be read	geri çekilen sertifikalar listesi okunamıyor
+	the list isn't from the certificate's authority	liste sertifikanın yetkilisinden değil
+	the list's signature doesn't hold	listenin imzası geçerli değil
+	the list is from the future	liste gelecekten
+	the list is out of date	liste güncel değil
+	a certificate can't be read	bir sertifika okunamıyor
+	the OCSP answer can't be read	OCSP yanıtı okunamıyor
+	the OCSP responder didn't answer	OCSP yanıtlayıcısı yanıt vermedi
+	the OCSP answer is of another kind	OCSP yanıtı başka türde
+	the OCSP answer isn't signed by the certificate's authority	OCSP yanıtı sertifikanın yetkilisi tarafından imzalanmamış
+	the OCSP answer is about another certificate	OCSP yanıtı başka bir sertifikayla ilgili
+	the OCSP answer is from the future	OCSP yanıtı gelecekten
+	the OCSP answer is out of date	OCSP yanıtı güncel değil
+	the OCSP responder doesn't know the certificate	OCSP yanıtlayıcısı sertifikayı tanımıyor
+	Use a smart card	Akıllı kart kullan
+	Use a smart card…	Akıllı kart kullan…
+	Find certificates	Sertifikaları bul
+	Import the .p12 or .pfx file your certificate came in, or use one on a smart card.	Sertifikanızın geldiği .p12 veya .pfx dosyasını içe aktarın ya da bir akıllı karttakini kullanın.
+	Look in the Keychain	Anahtar Zinciri'ne bak
+	Looking…	Aranıyor…
+	The key stays on the card; its PIN is kept in the system's keychain.	Anahtar kartta kalır; PIN'i sistemin anahtarlığında tutulur.
+	Use	Kullan
+	no certificate with its key was found	anahtarıyla birlikte sertifika bulunamadı
+	the PIN is wrong, or the card is locked	PIN yanlış veya kart kilitli
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	bu sistemin anahtarlığı Promail için imzalayamıyor: bir akıllı kart modülü kullanın veya bir .p12 dosyası içe aktarın
+	Unlock	Kilidi aç
+	Unlock…	Kilidi aç…
+	Unlock certificate	Sertifikanın kilidini aç
+	Your certificate's password, to use it in this browser until the page is closed:	Sayfa kapanana kadar bu tarayıcıda kullanmak için sertifikanızın parolası:
+	The browser keeps the file, locked with its password; the password itself isn't kept.	Tarayıcı dosyayı parolasıyla kilitli olarak tutar; parolanın kendisi tutulmaz.
+	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	Bu sayfada imzalamak ve şifre çözmek için parolasını yeniden girin (parolası bu olan her sertifikayı açar)
+	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	sertifikanız bu tarayıcıda kilitli: parolasıyla kilidini açın (Dosya › Bilgi › Güvenlik)
+	there's no certificate kept in this browser: import its .p12 file	bu tarayıcıda tutulan sertifika yok: .p12 dosyasını içe aktarın
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	akıllı kartlar ve sistemin anahtarlığı tarayıcıda değil, Promail masaüstü uygulamasında kullanılır
+	the browser can't ask a certificate's authority	tarayıcı bir sertifikanın yetkilisine soramaz
+	A certificate this computer already has, its key staying where it is	Bu bilgisayarda zaten olan bir sertifika; anahtarı olduğu yerde kalır
+	Look in Windows	Windows'a bak
+	The certificates for email in your Keychain. The key stays there; macOS may ask before it's used.	Anahtar Zinciri'nizdeki e-posta sertifikaları. Anahtar orada kalır; macOS kullanılmadan önce sorabilir.
+	The certificates for email in your Windows certificate store (Personal). The key stays in Windows; it may ask before it's used.	Windows sertifika deponuzdaki (Kişisel) e-posta sertifikaları. Anahtar Windows'ta kalır; kullanılmadan önce sorabilir.
+	Use a certificate from Windows	Windows'tan bir sertifika kullan
+	Use a certificate from the Keychain	Anahtar Zinciri'nden bir sertifika kullan
+	Use one from Windows…	Windows'tan birini kullan…
+	Use one from the Keychain…	Anahtar Zinciri'nden birini kullan…
+	the certificate is in another computer's certificate store	sertifika başka bir bilgisayarın sertifika deposunda
+	On a smart card, or kept by the system: the key stays where it is.	Akıllı kartta veya sistemde tutulan: anahtar olduğu yerde kalır.
+	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows bu EC anahtarıyla anahtar uzlaşması yapamıyor (sağlayıcısı onu yalnızca imzalama için tutuyor olabilir)
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	kartın az PIN deneme hakkı kaldı, bu yüzden Promail denemeyecek: PIN'i yeniden girin (Dosya › Bilgi › Güvenlik › Akıllı kart kullan…)
+	the list holds only what changed since another one	liste yalnızca başka bir listeden bu yana değişenleri içeriyor
+	the list covers only some certificates or reasons	liste yalnızca bazı sertifikaları veya nedenleri kapsıyor
+	the list is for other certificates	liste başka sertifikalar için
+	the list has a part Promail can't read	listede Promail'ın okuyamadığı bir bölüm var
+	the list's entry for the certificate can't be read	listenin bu sertifikaya ait kaydı okunamıyor
+	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	sertifikanın parolası yok, bu yüzden tarayıcı onu sayfa kapanana kadar kullanır ve saklamaz
+	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	kart PIN'ini istiyor (Dosya › Bilgi › Güvenlik › Akıllı kart kullan… bölümünde girin)
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	kart PIN'i reddetti, bu yüzden Promail onu unuttu: yeniden denenirse kart kilitlenir (Dosya › Bilgi › Güvenlik › Akıllı kart kullan… bölümünde yeniden girin)
+	Close without updating	Güncellemeden kapat
+	Downloading Promail {version}…	Promail {version} indiriliyor…
+	Downloading Promail {version}… {percent}%	Promail {version} indiriliyor… %{percent}
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	Promail'ı şimdi kapatırsanız indirme duraklar ve Promail'ı bir sonraki açışınızda kaldığı yerden devam eder.
+	Install Promail {version} as it closes?	Promail {version} kapanırken yüklensin mi?
+	It installs the next time you close Promail.	Promail'ı bir sonraki kapatışınızda yüklenir.
+	It installs when you close Promail.	Promail'ı kapattığınızda yüklenir.
+	Keep Promail open	Promail açık kalsın
+	Promail {version} is downloading.	Promail {version} indiriliyor.
+	Promail {version} is ready	Promail {version} hazır
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} hazır. Yüklemek için şimdi yeniden başlatın; yoksa Promail'ı kapattığınızda yüklenir.
+	Restart Promail to install it now, or it installs when you close Promail.	Şimdi yüklemek için Promail'ı yeniden başlatın; yoksa Promail'ı kapattığınızda yüklenir.
+	Promail is updated to {version}.	Promail {version} sürümüne güncellendi.
+	Promail {version} didn't install. It's offered again.	Promail {version} yüklenmedi. Yeniden önerilecek.
+	Restart now	Şimdi yeniden başlat
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	Güncelleme indirildi ve denetlendi. Promail kapanırken şimdi yüklenir, bu biraz sürer; bittiğinde Promail'ı yeniden açın.
+	Update and close	Güncelle ve kapat
+	Windows asks for an administrator's permission.	Windows bir yöneticinin iznini ister.
+	The system asks for your password to install it.	Sistem, yüklemek için parolanızı ister.
+	Your software installer opens to install it.	Yüklemek için yazılım yükleyiciniz açılır.
+	An update is still downloading	Bir güncelleme hâlâ indiriliyor
+	Promail {version} is downloading ({done} of {total}).	Promail {version} indiriliyor ({done} / {total}).
+	Add another…	Başka bir tane ekle…
+	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	Yenilenen bir sertifika imzalamayı ve şifrelemeyi devralır; eski sertifika eski postaları okumak için tutulur
+	Older certificate, valid until {date}: kept to read mail encrypted to it	Eski sertifika, geçerlilik sonu {date}: onunla şifrelenmiş postaları okumak için tutulur
+	Use for sending	Göndermek için kullan
+	Sign and encrypt with this one again; the one in use is kept for reading	Yeniden bununla imzala ve şifrele; kullanımdaki sertifika okumak için tutulur
+	Forget this certificate: mail encrypted to it can't be read any more	Bu sertifikayı unut: onunla şifrelenmiş postalar artık okunamaz
+	Calendars and contacts	Takvimler ve kişiler
+	Calendar server…	Takvim sunucusu…
+	Calendar server (CalDAV)	Takvim sunucusu (CalDAV)
+	Contacts server (CardDAV)	Kişi sunucusu (CardDAV)
+	Calendars at {url}	{url} adresindeki takvimler
+	Calendars come from a server of their own: give its address and sign-in	Takvimler kendi sunucularından gelir: adresini ve oturum açma bilgilerini girin
+	Looked for when the account syncs	Hesap eşitlenirken aranır
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail, takvimlerinizi ve kişilerinizi posta sağlayıcınızın sunucusunda arar. Bulamazsa, sağlayıcınızın yardım sayfalarındaki adresleri girin; aramaya devam etmesi için birini boş bırakın.
+	No calendars were found at the address given: check it, and its sign-in	Verilen adreste takvim bulunamadı: adresi ve oturum açma bilgilerini denetleyin
+	Some providers want an app password for calendars: make one in your account's settings there.	Bazı sağlayıcılar takvimler için bir uygulama parolası ister: oradaki hesap ayarlarınızdan bir tane oluşturun.
+	The calendar server has its own user name and password	Takvim sunucusunun kendi kullanıcı adı ve parolası var
+	Your provider's calendar server wasn't found: give its address	Sağlayıcınızın takvim sunucusu bulunamadı: adresini girin
+	Classic ribbon	Klasik şerit
+	Big buttons with their names under them, in named groups	Adlandırılmış gruplarda, adları altında yazan büyük düğmeler
+	Hide the ribbon	Şeridi gizle
+	Its tabs stay on the top bar: click one for its buttons, twice to keep them	Sekmeleri üst çubukta kalır: tek tıklama düğmelerini gösterir, çift tıklama onları açık tutar
+	New	Yeni
+	Respond	Yanıtla
+	Tags	Etiketler
+	Find	Bul
+	Send & Receive	Gönder ve Al
+	Preferences	Tercihler
+	Scope	Kapsam
+	Refine	Hassaslaştır
+	Layout	Düzen
+	Arrangement	Düzenleme
+	Appearance	Görünüm
+	Expand	Genişlet
+	Collapse	Daralt
+	Sent to	Gönderilen Kişi
+	To:	Kime:
+	Cc:	Cc:
+	Accent colour	Vurgu rengi
+	Any colour	Herhangi bir renk
+	Buttons, links, the selection and the top bar	Düğmeler, bağlantılar, seçim ve üst çubuk
+	Everyone in your organisation's directory, asked of the server	Kuruluşunuzun dizinindeki herkes, sunucuya sorularak
+	Global Address List	Genel Adres Listesi
+	Indigo	Çivit
+	Left empty: Promail's own	Boş bırakılırsa: Promail'ın kendisi
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	Yalnızca kuruluşunuzun sunucusu Promail'ı reddederse: izin verdiği bir posta programının adı.
+	Only letters, digits, spaces and punctuation, up to 256 characters.	Yalnızca harfler, rakamlar, boşluklar ve noktalama işaretleri; en fazla 256 karakter.
+	Orange	Turuncu
+	Minimize	Simge durumuna küçült
+	Maximize	Ekranı kapla
+	Restore	Önceki boyuta getir
+	Use the system title bar	Sistemin başlık çubuğunu kullan
+	Applies when Promail starts again	Promail yeniden başladığında uygulanır
+	Red	Kırmızı
+	Refresh: search the directory again and read the address books from the server	Yenile: dizinde yeniden ara ve adres defterlerini sunucudan oku
+	Rose	Gül
+	Search the directory now	Dizinde şimdi ara
+	Searching your organisation's directory…	Kuruluşunuzun dizininde aranıyor…
+	Teal	Camgöbeği
+	The directory couldn't be searched: {error}	Dizinde aranamadı: {error}
+	The top bar in the panes' colours instead of the accent colour	Üst çubuk, vurgu rengi yerine bölmelerin renklerinde
+	Type a name to search your organisation's directory.	Kuruluşunuzun dizininde aramak için bir ad yazın.
+	User-Agent (optional)	User-Agent (isteğe bağlı)
+	Root folder path (optional)	Kök klasör yolu (isteğe bağlı)
+	Left empty: found by itself	Boş bırakılırsa: kendiliğinden bulunur
+	Only if your folders show inside the Inbox: the folder your server keeps them in, such as INBOX.	Yalnızca klasörleriniz Gelen Kutusu'nun içinde görünüyorsa: sunucunuzun onları tuttuğu klasör, örneğin INBOX.
+	Violet	Mor
+	Allow searching the directory…	Dizinde aramaya izin ver…
+	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft tarayıcınızda sorar; postanızın oturum açma ayarı olduğu gibi kalır
+	Your organisation's directory needs your permission to be searched from Promail.	Kuruluşunuzun dizininde Promail'tan arama yapılması için izniniz gerekiyor.
+	Keep unlocked in this browser	Bu tarayıcıda kilidi açık tut
+	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	Parola, bu tarayıcının oluşturduğu ve asla dışarı vermediği bir anahtarla mühürlenerek tutulur: bu tarayıcı profilini kullanan herkes şifreli postanızı imzalayabilir ve okuyabilir, ama kimse anahtarı başka bir yere götüremez.
+	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	Tarayıcı dosyayı parolasıyla kilitli olarak, parolayı da bu tarayıcıdan hiç çıkmayan bir anahtarla mühürlenmiş olarak tutar.
+	Your certificate's password, to keep it unlocked in this browser:	Bu tarayıcıda kilidini açık tutmak için sertifikanızın parolası:
+	Subscribe to a calendar	Bir takvime abone ol
+	Subscribe to a calendar…	Bir takvime abone ol…
+	Paste the calendar's link (iCal or webcal://). It shows beside yours, read-only, and is read again every few hours.	Takvimin bağlantısını yapıştırın (iCal veya webcal://). Sizinkinin yanında salt okunur olarak görünür ve birkaç saatte bir yeniden okunur.
+	Name (optional)	Ad (isteğe bağlı)
+	Subscribe	Abone ol
+	Couldn't be read: {error}	Okunamadı: {error}
+	Reading it…	Okunuyor…
+	Read {time}	Okunma: {time}
+	couldn't be read	okunamadı
+	Refresh	Yenile
+	Drop to attach them to a new message	Yeni bir iletiye eklemek için bırakın
+	{name} can't go in a signature: pictures of up to 1 MB, 10 at most (PNG, JPEG, GIF, WebP)	{name} imzaya eklenemez: en fazla 1 MB'lık resimler, en çok 10 tane (PNG, JPEG, GIF, WebP)
+	Original size	Özgün boyut
+	Write replies and forwards in a window of their own	Yanıtları ve iletmeleri ayrı bir pencerede yaz
+	Show Favorites at the top of the folder pane	Sık Kullanılanları klasör bölmesinin en üstünde göster
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	Hâlâ gönderilmekte olan ileti: {n}. Promail şimdi kapanırsa gitmeyebilirler: biraz bekleyin veya yine de kapatın.
+	Add meeting invitations to the calendar as tentative when they arrive	Toplantı davetlerini geldiklerinde takvime belki olarak ekle
+	Before they're answered; nothing is sent until you answer	Yanıtlanmadan önce; siz yanıtlayana kadar hiçbir şey gönderilmez
+	View message source	İleti kaynağını görüntüle
+	{n} messages selected	{n} ileti seçildi
+	Message source	İleti kaynağı
+	View the message as it came, headers and all	İletiyi geldiği gibi, tüm üst bilgileriyle görüntüle
+	Message	İleti
+	{subject} – Message source	{subject} – İleti kaynağı
+	Whole message	Tüm ileti
+	Header only	Yalnızca üst bilgi
+	Copy all	Tümünü kopyala
+	Only the first {shown} of {size} are shown. Save as email (.eml) keeps all of it.	{size} boyutun yalnızca ilk {shown} kısmı gösteriliyor. E-posta olarak kaydet (.eml) tamamını korur.
+	The source couldn't be downloaded: {error}	Kaynak indirilemedi: {error}
+	Always	Her zaman
+	External	Dış
+	Check who sent it	Kimin gönderdiğini denetleyin
+	Careful: you know {name} as {known}, but this comes from {real}.	Dikkat: {name} kişisini {known} olarak tanıyorsunuz, ancak bu ileti {real} adresinden geliyor.
+	This sender is outside your organisation.	Bu gönderici kuruluşunuzun dışında.
+	Sender addresses in the message list	İleti listesinde gönderici adresleri
+	The address a message comes from, after the sender's name: a familiar name can come from anyone's address	İletinin geldiği adres, göndericinin adından sonra: tanıdık bir ad herhangi birinin adresinden gelebilir
+	People you don't know	Tanımadığınız kişiler
+	Tag mail from outside your organisation	Kuruluşunuzun dışından gelen postaları etiketle
+	Messages from other domains are tagged External, in the list and above the message	Başka etki alanlarından gelen iletiler, listede ve iletinin üstünde Dış olarak etiketlenir
+	Your organisation's domains	Kuruluşunuzun etki alanları
+	Separated by commas. Left empty, the domains of your accounts, mail services such as Gmail left out	Virgülle ayrılmış. Boş bırakılırsa hesaplarınızın etki alanları kullanılır; Gmail gibi posta hizmetleri hariç
+	None: nothing is tagged	Hiçbiri: hiçbir şey etiketlenmez
+	Signatures	İmzalar
+	(none)	(yok)
+	A signature needs a name, on one line.	Bir imzanın tek satırlık bir adı olmalıdır.
+	Default signatures for {email}	{email} için varsayılan imzalar
+	New signature	Yeni imza
+	No signatures yet	Henüz imza yok
+	Another signature has that name.	Başka bir imza bu ada sahip.
+	Add to the list	Listeye ekle
+	All categories…	Tüm kategoriler…
+	Categories imported: {n} new, {changed} changed	İçe aktarılan kategoriler: {n} yeni, {changed} değişen
+	Categories imported: {n} new, {changed} changed, {skipped} left out (their keyword is another category's here)	İçe aktarılan kategoriler: {n} yeni, {changed} değişen, {skipped} dışarıda bırakılan (anahtar sözcükleri burada başka bir kategoriye ait)
+	Categories saved in {file}: {n}	{file} dosyasına kaydedilen kategori: {n}
+	Each category is kept with the mail on the server as a keyword, which other mail programs see too.	Her kategori, sunucudaki postayla birlikte bir anahtar sözcük olarak tutulur; diğer posta programları da bunu görür.
+	Edit category	Kategoriyi düzenle
+	Keyword on the server	Sunucudaki anahtar sözcük
+	Mail that has the old keyword keeps it, shown as a category not in the list.	Eski anahtar sözcüğe sahip postalar onu korur; listede olmayan bir kategori olarak gösterilir.
+	No categories yet.	Henüz kategori yok.
+	Not in the category list	Kategori listesinde yok
+	Not in the category list: click to name it and choose its colour	Kategori listesinde yok: adlandırmak ve rengini seçmek için tıklayın
+	On mail here, not in the list	Buradaki postalarda var, listede yok
+	Other mail programs that set the same keyword show the same category.	Aynı anahtar sözcüğü ayarlayan diğer posta programları aynı kategoriyi gösterir.
+	That keyword has another use.	Bu anahtar sözcüğün başka bir kullanımı var.
+	Up to 50 letters, digits and symbols, without spaces, quotes, backslashes or ( ) { } ] % *	Boşluk, tırnak, ters eğik çizgi veya ( ) { } ] % * olmadan en fazla 50 harf, rakam ve simge
+	{name} has that keyword already.	{name} zaten bu anahtar sözcüğe sahip.
+	Messages: {n}	İletiler: {n}
+	All calendars	Tüm takvimler
+	Busy	Meşgul
+	Free	Boş
+	No events match.	Eşleşen etkinlik yok.
+	Out of office	Ofis dışında
+	Past	Geçmiş
+	Private	Özel
+	Private appointment	Özel randevu
+	Search calendar (location:, organizer:, after:…)	Takvimde ara (location:, organizer:, after:…)
+	Show as	Şöyle göster
+	Show time only	Yalnızca saati göster
+	Working elsewhere	Başka yerde çalışıyor
+	After answering a meeting invitation	Bir toplantı davetini yanıtladıktan sonra
+	Answered in the message or in the calendar, the invitation and its earlier versions leave the Inbox; a cancellation too, once it's taken in	İletide veya takvimde yanıtlandığında, davet ve önceki sürümleri Gelen Kutusundan çıkar; bir iptal de, işlendikten sonra
+	Leave it	Bırak
+	A folder	Bir klasör
+	Folder for {email}	{email} için klasör
+	Choose a folder	Bir klasör seçin
+	Guests' answers to my meetings go the same way, once recorded	Toplantılarıma gelen konuk yanıtları da kaydedildikten sonra aynı yere gider
+	default	varsayılan
+	New events and invitations go to this calendar	Yeni etkinlikler ve davetler bu takvime gider
+	Use as default calendar	Varsayılan takvim olarak kullan
+	Events kept on this computer only: {count}	Yalnızca bu bilgisayarda tutulan etkinlik: {count}
+	Move them to {calendar}	Bunları {calendar} takvimine taşı
+	Keep them here	Burada tut
+	Online meeting	Çevrimiçi toplantı
+	Online meetings	Çevrimiçi toplantılar
+	Join:	Katıl:
+	Access code:	Erişim kodu:
+	Remove online meeting	Çevrimiçi toplantıyı kaldır
+	Add online meeting	Çevrimiçi toplantı ekle
+	Adds {room}: its link as the place, and how to join in the notes	{room} ekler: bağlantısını yer olarak, nasıl katılınacağını notlara
+	Add your meeting rooms under File › Options › Online meetings	Toplantı odalarınızı Dosya › Seçenekler › Çevrimiçi toplantılar altında ekleyin
+	Choose a room	Bir oda seçin
+	Your own meeting rooms (a BigBlueButton, Jitsi or other room's link, and its access code). Add online meeting in an event adds one: its link as the place, and how to join in the notes.	Kendi toplantı odalarınız (bir BigBlueButton, Jitsi veya başka bir odanın bağlantısı ve erişim kodu). Bir etkinlikteki Çevrimiçi toplantı ekle bir tane ekler: bağlantısını yer olarak, nasıl katılınacağını notlara.
+	Add an online meeting to all meetings with guests	Konuklu tüm toplantılara çevrimiçi toplantı ekle
+	The first room's, as the meeting is made	Toplantı oluşturulurken ilk odanınki
+	access code {code}	erişim kodu {code}
+	Make default	Varsayılan yap
+	Add online meeting adds this room unless another is chosen	Başka biri seçilmedikçe Çevrimiçi toplantı ekle bu odayı ekler
+	Add room	Oda ekle
+	Meeting hosts	Toplantı sağlayıcıları
+	Links to these servers join a meeting (Teams, Zoom, Google Meet, Webex, BigBlueButton rooms and your rooms' servers already do)	Bu sunuculara giden bağlantılar bir toplantıya katılır (Teams, Zoom, Google Meet, Webex, BigBlueButton odaları ve odalarınızın sunucuları zaten öyledir)
+	Dial-in numbers and other lines for the invitation (optional)	Davet için çevirmeli bağlantı numaraları ve diğer satırlar (isteğe bağlı)
+	Calendar and contacts couldn't be read: changes to them won't be saved	Takvim ve kişiler okunamadı: bunlarda yapılan değişiklikler kaydedilmeyecek
+	Your rules couldn't be read: changes to them won't be saved	Kurallarınız okunamadı: bunlarda yapılan değişiklikler kaydedilmeyecek
+	Snoozed mail couldn't be read: changes to it won't be saved	Ertelenen postalar okunamadı: bunlarda yapılan değişiklikler kaydedilmeyecek
+	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	Giden Kutusunda bekleyen yanıtların hangi postaları yanıtladığı okunamadı: bu postalar yanıtlandı olarak işaretlenmeyebilir
+	Checking your data file	Veri dosyanız denetleniyor
+	Opening your mail…	Postanız açılıyor…
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	{file} geçen sefer düzgün kapatılmadı. Promail onu denetliyor; büyük bir dosya bir iki dakika sürebilir.
+	{percent}% checked	%{percent} denetlendi
+	{done} of {total} data files	{done} / {total} veri dosyası
+	Some of your mail couldn't be opened	Postalarınızın bir kısmı açılamadı
+	Promail opens without them; each account says what's wrong when you use it.	Promail onlar olmadan açılır; her hesap, kullandığınızda neyin yanlış olduğunu söyler.
+	Continue	Devam et
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail veri dosyalarını açamadı, bu yüzden bu sefer posta önbelleği olmadan çalışıyor.
+	Indexing {percent}%	Dizinleniyor %{percent}
+	Indexing…	Dizinleniyor…
+	Making your mail searchable: {done} of {total} messages	Postanız aranabilir hâle getiriliyor: {done} / {total} ileti
+	Searching…	Aranıyor…
+	Some results may be missing: still indexing ({percent}%)	Bazı sonuçlar eksik olabilir: dizinleme sürüyor (%{percent})
+	Some results may be missing: still indexing	Bazı sonuçlar eksik olabilir: dizinleme sürüyor
+	Some long messages were searched only in part	Bazı uzun iletilerde yalnızca bir kısmı arandı
+	Couldn't read the date “{value}”	“{value}” tarihi okunamadı
+	Couldn't read “{value}”	“{value}” okunamadı
+	Part of a long search was left out	Uzun bir aramanın bir kısmı dışarıda bırakıldı
+	Received after	Şundan sonra alınan
+	Received before	Şundan önce alınan
+	About {h} h {m} min left	Yaklaşık {h} sa {m} dk kaldı
+	About {n} min left	Yaklaşık {n} dk kaldı
+	Another program is using the data file.	Veri dosyasını başka bir program kullanıyor.
+	Calendar items: {n}	Takvim öğeleri: {n}
+	Close Promail	Promail'ı kapat
+	Contacts: {n}	Kişiler: {n}
+	Continue importing	İçe aktarmaya devam et
+	Counting items…	Öğeler sayılıyor…
+	Data: {done} of {total}	Veri: {done} / {total}
+	Folder: {folder} ({n} of {total})	Klasör: {folder} ({n} / {total})
+	Free there: {free}	Oradaki boş alan: {free}
+	Go to Inbox	Gelen Kutusuna git
+	Go to it	Ona git
+	Import another copy	Başka bir kopya içe aktar
+	Import paused	İçe aktarma duraklatıldı
+	Import paused: {done} of {total}	İçe aktarma duraklatıldı: {done} / {total}
+	Import paused: {file}	İçe aktarma duraklatıldı: {file}
+	Import report…	İçe aktarma raporu…
+	Import stopped	İçe aktarma durduruldu
+	Import stopped: {done} of {total}	İçe aktarma durduruldu: {done} / {total}
+	Import stopped: {file}	İçe aktarma durduruldu: {file}
+	Imported {file}	İçe aktarıldı: {file}
+	Importing {file}…	İçe aktarılıyor: {file}…
+	Importing {file}… {percent}%	İçe aktarılıyor: {file}… %{percent}
+	Importing {folder}…	İçe aktarılıyor: {folder}…
+	Importing {folder}… {percent}%	İçe aktarılıyor: {folder}… %{percent}
+	Importing {percent}%	İçe aktarılıyor %{percent}
+	Importing…	İçe aktarılıyor…
+	Keep importing	İçe aktarmayı sürdür
+	Keep what's imported	İçe aktarılanları tut
+	Not imported yet	Henüz içe aktarılmadı
+	Less than a minute left	Bir dakikadan az kaldı
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail {file} dosyasını içe aktarıyor (%{percent}). Şimdi kapatırsanız içe aktarma, Promail'ı bir sonraki açışınızda sürer.
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail {file} dosyasını içe aktarıyor. Şimdi kapatırsanız içe aktarma, Promail'ı bir sonraki açışınızda sürer.
+	Promail makes its own copy, about {size}, in {folder}.	Promail yaklaşık {size} boyutunda kendi kopyasını şurada oluşturur: {folder}.
+	Messages: {done} of {total}	İletiler: {done} / {total}
+	Not brought in	Alınmadı
+	Not brought in so far: {n}	Şimdiye kadar alınmayan: {n}
+	Notes: {n}	Notlar: {n}
+	Open an Outlook data file…	Bir Outlook veri dosyası aç…
+	Removing…	Kaldırılıyor…
+	Saved in: {path}	Kaydedildiği yer: {path}
+	Show how the import is going	İçe aktarmanın nasıl gittiğini göster
+	Start again	Yeniden başla
+	Stop	Durdur
+	Stop importing and remove {file}?	İçe aktarma durdurulup {file} kaldırılsın mı?
+	Stop importing {file}?	{file} içe aktarması durdurulsun mu?
+	Stop importing…	İçe aktarmayı durdur…
+	Stopping the import of {file}…	{file} içe aktarması durduruluyor…
+	Stopping…	Durduruluyor…
+	The data file changed after the import began.	Veri dosyası içe aktarma başladıktan sonra değişti.
+	The data file isn't where it was.	Veri dosyası bulunduğu yerde değil.
+	The file is damaged: reading stopped early ({n})	Dosya hasarlı: okuma erken durdu ({n})
+	The part imported so far is deleted. The data file itself isn't changed.	Şimdiye kadar içe aktarılan kısım silinir. Veri dosyasının kendisi değişmez.
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	Kopya için yer yok. Yer açın veya Promail'ın veri klasörünü taşıyın (Dosya › Seçenekler).
+	There's too little room left on the drive ({free} free).	Sürücüde çok az yer kaldı ({free} boş).
+	This data file is already open as {name}.	Bu veri dosyası zaten {name} olarak açık.
+	This file couldn't be looked at: {error}	Bu dosyaya bakılamadı: {error}
+	What came in goes, and the data file is read from its start.	Gelenler silinir ve veri dosyası baştan okunur.
+	What's imported so far is kept. You can continue later.	Şimdiye kadar içe aktarılanlar tutulur. Daha sonra devam edebilirsiniz.
+	{h} h {m} min	{h} sa {m} dk
+	{items} items in {folders} folders	{folders} klasörde {items} öğe
+	{messages} messages in {folders} folders ({time})	{folders} klasörde {messages} ileti ({time})
+	{n} attached messages couldn't be read	{n} ekli ileti okunamadı
+	{n} attached messages lost some of their files	{n} ekli ileti dosyalarının bir kısmını kaybetti
+	{n} attachments couldn't be read	{n} ek okunamadı
+	{n} attachments were only links to files elsewhere	{n} ek yalnızca başka yerdeki dosyalara bağlantıydı
+	{n} attachments were too big to bring in	{n} ek getirilemeyecek kadar büyüktü
+	{n} contacts, calendar items, tasks or notes couldn't be read	{n} kişi, takvim öğesi, görev veya not okunamadı
+	{n} folders couldn't be read	{n} klasör okunamadı
+	{n} folders of a kind Promail has no place for	Promail'ta yeri olmayan türden {n} klasör
+	{n} folders were nested too deep	{n} klasör çok derin iç içeydi
+	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	{n} klasörün listesi kaydedilemedi (postaları listelenmeden tutuluyor)
+	{n} items couldn't be used (such as an empty note)	{n} öğe kullanılamadı (boş bir not gibi)
+	{n} items for other reasons	Başka nedenlerle {n} öğe
+	{n} items in those folders	Bu klasörlerde {n} öğe
+	{n} message texts couldn't be converted	{n} ileti metni dönüştürülemedi
+	{n} message texts were in a character set Promail can't read	{n} ileti metni Promail'ın okuyamadığı bir karakter kümesindeydi
+	{n} messages couldn't be put back together	{n} ileti yeniden birleştirilemedi
+	{n} messages couldn't be read	{n} ileti okunamadı
+	{n} messages couldn't be saved	{n} ileti kaydedilemedi
+	{n} messages were attached too deep inside others	{n} ileti, başka iletilerin içine çok derin eklenmişti
+	{n} min	{n} dk
+	{n} recipients had no address	{n} alıcının adresi yoktu
+	{n} s	{n} sn
+	{time} so far	Şimdiye kadar {time}
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	Geri verilecek alanı olan bir veri dosyası, en fazla yarım dakika sürecekse Promail kapanırken küçültülür. Aksi hâlde Promail boşta bırakıldığında ya da Bilgi altındaki Şimdi sıkıştır ile yapılır.
+	Being compacted…	Sıkıştırılıyor…
+	Close now	Şimdi kapat
+	Close without compacting	Sıkıştırmadan kapat
+	Compact data files on close	Kapanışta veri dosyalarını sıkıştır
+	Compact now	Şimdi sıkıştır
+	Compact {file} before closing?	Kapatmadan önce {file} sıkıştırılsın mı?
+	Compact, then close	Sıkıştır, sonra kapat
+	Compacted: {before} → {after} ({saved} reclaimed) in {time}	Sıkıştırıldı: {before} → {after} ({saved} geri kazanıldı), süre {time}
+	Compacting was stopped; what was done is kept.	Sıkıştırma durduruldu; yapılanlar korunuyor.
+	Compacting {file} before closing…	Kapatmadan önce {file} sıkıştırılıyor…
+	Compacting {file}…	{file} sıkıştırılıyor…
+	Compacting {file}… {percent}%	{file} sıkıştırılıyor… %{percent}
+	Compressing mail again	Posta yeniden sıkıştırılıyor
+	Copying it into a smaller file	Daha küçük bir dosyaya kopyalanıyor
+	Finishing: about {n} s	Bitiriliyor: yaklaşık {n} sn
+	Finishing…	Bitiriliyor…
+	Gives the room deleted mail took back to the drive. Your mail stays as it is.	Silinen postaların kapladığı alanı sürücüye geri verir. Postanız olduğu gibi kalır.
+	Hide	Gizle
+	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	Bunu gizlerseniz arka planda sürer. Postanız olduğu gibi kalır: yalnızca kapladığı alan değişir.
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	Geri verilecek yaklaşık {size} alanı var, ancak bu {time} sürer; Promail'ın kapanırken beklediğinden uzun. Bu sırada bu hesabın hiçbir şeyi açılamaz.
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	Geri verilecek yaklaşık {size} alanı var. Bu, yeni bir dosyaya kopyalanarak yapılır; büyük bir dosyada dakikalar sürebilir. Bittiğinde Promail kapanır.
+	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	Olduğu gibi bırakıldı: sıkıştırma yaklaşık {time} sürer. Şimdi sıkıştır, ne kadar sürerse sürsün bunu yapar.
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	Promail bu bölümde veri dosyasını yalnız kendisi kullanır, bu yüzden durdurulamaz. Bu sırada bilgisayar kapanırsa hiçbir şey kaybolmaz: dosya Promail'ın bir sonraki açılışında denetlenir.
+	Making the data file smaller: the room deleted mail took goes back to the drive.	Veri dosyası küçültülüyor: silinen postaların kapladığı alan sürücüye geri veriliyor.
+	Measuring the data file…	Veri dosyası ölçülüyor…
+	Not compacted: {error}	Sıkıştırılmadı: {error}
+	Nothing is lost if you close now: what's done is kept, and the rest is done another time.	Şimdi kapatırsanız hiçbir şey kaybolmaz: yapılanlar korunur, gerisi başka bir zaman yapılır.
+	Nothing to give back.	Geri verilecek bir şey yok.
+	Stop compacting	Sıkıştırmayı durdur
+	Too big to compact here, and the drive has no room for a copy: importing the file again makes it as small.	Burada sıkıştırılamayacak kadar büyük ve sürücüde kopya için yer yok: dosyayı yeniden içe aktarmak onu aynı ölçüde küçültür.
+	You can also compact it later from File › Info, or turn this off in File › Options.	Bunu daha sonra Dosya › Bilgi bölümünden de sıkıştırabilir veya Dosya › Seçenekler bölümünden kapatabilirsiniz.
+	about {n} min	yaklaşık {n} dk
+	about {n} s	yaklaşık {n} sn
+	{size} can be reclaimed	{size} geri kazanılabilir
+	Add an account to send mail.	Posta göndermek için bir hesap ekleyin.
+	Mail can't be sent from an Outlook data file. Add an account to send mail.	Bir Outlook veri dosyasından posta gönderilemez. Posta göndermek için bir hesap ekleyin.
+	Mail can't be sent from a mailbox kept only on this computer. Add an account to send mail.	Yalnızca bu bilgisayarda tutulan bir posta kutusundan posta gönderilemez. Posta göndermek için bir hesap ekleyin.
+	This account has no outgoing (SMTP) server. Add one in its account settings to send mail.	Bu hesabın giden (SMTP) sunucusu yok. Posta göndermek için hesap ayarlarından bir tane ekleyin.
+	Tasks	Görevler
+	Search tasks	Görevlerde ara
+	New task	Yeni görev
+	Task	Görev
+	All tasks	Tüm görevler
+	Active tasks	Etkin görevler
+	{n} tasks	{n} görev
+	{n} overdue	{n} gecikmiş
+	No tasks yet: New task adds one.	Henüz görev yok: Yeni görev ile bir tane ekleyin.
+	No task matches.	Eşleşen görev yok.
+	Task subject	Görev konusu
+	Due date	Son tarih
+	Status	Durum
+	Priority	Öncelik
+	Mark not complete	Tamamlanmadı olarak işaretle
+	(no title)	(başlık yok)
+	Repeats	Yineleme
+	Start date	Başlangıç tarihi
+	complete	tamamlandı
+	Remind me	Bana anımsat
+	Marked complete, it comes back on its next due date.	Tamamlandı olarak işaretlendiğinde, bir sonraki son tarihinde geri gelir.
+	Not started	Başlamadı
+	In progress	Sürüyor
+	Completed	Tamamlandı
+	Waiting on someone else	Başkasını bekliyor
+	Deferred	Ertelendi
+	Low	Düşük
+	Normal	Normal
+	High	Yüksek
+	Hide completed	Tamamlananları gizle
+	Tasks: {n}	Görevler: {n}
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	Promail'ın bu dosyanın kopyası, Promail'ta değiştirilenlerle birlikte yanında duruyor: {file}
+	The file has changed since Promail read it.	Dosya, Promail okuduğundan beri değişti.
+	Promail has no note of what came in from this file before, so its changes can't be read in.	Promail'ın bu dosyadan daha önce neyin geldiğine dair kaydı yok, bu yüzden değişiklikleri okunamıyor.
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	Bu dosyanın klasörüne yazılamıyor: Promail'ın yaklaşık {size} boyutundaki kopyası şuraya gider: {folder}
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail, dosyanın yanında yaklaşık {size} boyutunda kendi kopyasını tutar, şurada: {folder}. Dosyanın kendisi asla değiştirilmez.
+	There isn't room for the copy beside the file. Free up space on that drive.	Dosyanın yanında kopya için yer yok. O sürücüde yer açın.
+	Read the changes in	Değişiklikleri oku
+	Open as it was	Olduğu gibi aç
+	It's an account in another Promail data folder: {folder}	Başka bir Promail veri klasöründeki bir hesap: {folder}
+	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	Orada açın ya da burada devralın: o zaman bu veri klasörüne ait olur ve oradaki hesabı kaldırılmalıdır.
+	Take it over and read the changes in	Devral ve değişiklikleri oku
+	Take it over	Devral
+	Drop to add them to {folder}	{folder} klasörüne eklemek için bırakın
+	Added to {folder}: {n}	{folder} klasörüne eklendi: {n}
+	Couldn't add {file} to {folder}: {error}	{file}, {folder} klasörüne eklenemedi: {error}
+	React	Tepki ver
+	Send a reaction to everyone it went to	Gönderildiği herkese bir tepki gönder
+	Reacted with {emoji}: {people}	{emoji} ile tepki verenler: {people}
+	its key ran out on {date}	anahtarının süresi {date} tarihinde doldu
+	its key isn't valid until {date}	anahtarı {date} tarihinden önce geçerli değil
+	its key is for {addresses}, not for the sender	anahtarı göndericinin değil, {addresses} adresinin
+	its owner withdrew the key on {date}	sahibi anahtarı {date} tarihinde geri çekti
+	OpenPGP key {fingerprint}	OpenPGP anahtarı {fingerprint}
+	Signed by {signer}: the signature holds (OpenPGP key {key}).	İmzalayan: {signer}; imza geçerli (OpenPGP anahtarı {key}).
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	Promail'ta olmayan {key} OpenPGP anahtarıyla imzalanmış, bu yüzden imza denetlenemiyor.
+	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	Anahtarları postalarıyla birlikte gelir (Autocrypt) ya da Dosya › Bilgi › Güvenlik bölümünden içe aktarılabilir.
+	Encryption available: every recipient can receive it (S/MIME)	Şifreleme kullanılabilir: tüm alıcılar alabilir (S/MIME)
+	Encryption available: every recipient can receive it (OpenPGP)	Şifreleme kullanılabilir: tüm alıcılar alabilir (OpenPGP)
+	Encryption not available for {names}: there's no certificate or OpenPGP key for them	{names} için şifreleme kullanılamıyor: onlar için sertifika ya da OpenPGP anahtarı yok
+	S/MIME	S/MIME
+	OpenPGP	OpenPGP
+	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	S/MIME ya da OpenPGP ile imzala ve şifrele; Otomatik, tüm alıcıların alabileceğini seçer
+	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	Sertifikanızla ya da OpenPGP anahtarınızla imzalanır: alıcılar sizden geldiğini ve değişmediğini anlar
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	Yalnızca alıcılar okuyabilir: her biri için Promail'ta bir sertifika ya da OpenPGP anahtarı olmalı
+	Signing and encryption	İmzalama ve şifreleme
+	Encrypt when every recipient can receive it	Tüm alıcılar alabildiğinde şifrele
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	Promail'ta içindeki herkes için bir sertifika ya da OpenPGP anahtarı olduğu sürece yeni ileti kendiliğinden şifrelenir.
+	Withdrawn on {date}	{date} tarihinde geri çekildi
+	It ran out on {date}	Süresi {date} tarihinde doldu
+	Valid until {date}	{date} tarihine kadar geçerli
+	No end date	Bitiş tarihi yok
+	Sign and encrypt with OpenPGP, the way many people and mail programs do: with your own key, and the keys of the people you write to.	Pek çok kişinin ve posta programının yaptığı gibi OpenPGP ile imzalayın ve şifreleyin: kendi anahtarınızla ve yazıştığınız kişilerin anahtarlarıyla.
+	OpenPGP keys work in the desktop app	OpenPGP anahtarları masaüstü uygulamasında çalışır
+	No OpenPGP key	OpenPGP anahtarı yok
+	Import your secret key file (.asc or .gpg), with its passphrase.	Gizli anahtar dosyanızı (.asc ya da .gpg) parolasıyla birlikte içe aktarın.
+	Import key…	Anahtarı içe aktar…
+	Forget this key: its secret part goes from the keychain too	Bu anahtarı unut: gizli bölümü de anahtarlıktan silinir
+	A new key takes over signing and decrypting; the one in use is kept to decrypt old mail	Yeni bir anahtar imzalamayı ve şifre çözmeyi üstlenir; kullanılan anahtar eski postaların şifresini çözmek için saklanır
+	Older key {key}: kept to decrypt mail sent to it	Eski anahtar {key}: ona gönderilen postaların şifresini çözmek için saklanır
+	Forget this key: mail encrypted to it can't be read any more	Bu anahtarı unut: onunla şifrelenen postalar artık okunamaz
+	Sign and decrypt with this key again; the one in use is kept to decrypt	Bu anahtarla yeniden imzala ve şifre çöz; kullanılan anahtar şifre çözmek için saklanır
+	Send your public key with your mail	Ortak anahtarınızı postalarınızla gönder
+	Their mail programs can then encrypt their answers (Autocrypt).	Böylece posta programları yanıtlarını şifreleyebilir (Autocrypt).
+	Keys of the people you write to: {n}	Yazıştığınız kişilerin anahtarları: {n}
+	They come with their mail, or from a key file they gave you.	Postalarıyla birlikte gelirler ya da size verdikleri bir anahtar dosyasından alınırlar.
+	Import someone's key…	Birinin anahtarını içe aktar…
+	Import OpenPGP key	OpenPGP anahtarını içe aktar
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	Gizli bölümü Promail'ın dosyalarında değil, sistemin anahtarlığında tutulur; parola saklanmaz.
+	this account has no OpenPGP key to decrypt it with (File › Info › Security)	bu hesabın şifreyi çözecek OpenPGP anahtarı yok (Dosya › Bilgi › Güvenlik)
+	it can't be decrypted with your OpenPGP key	OpenPGP anahtarınızla şifresi çözülemiyor
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	OpenPGP anahtarlarınızı tarayıcı değil, Promail masaüstü uygulaması kullanır
+	Not sent yet: this is a draft.	Henüz gönderilmedi: bu bir taslak.
+	Show web pictures unless a message looks suspicious	İleti şüpheli görünmedikçe web resimlerini göster
+	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	Bu ileti şüpheli görünüyor veya göndereni doğrulanamadı, bu yüzden resimleri gizli kalıyor.
+	These senders' pictures always load, even when a message looks suspicious:	Bu gönderenlerin resimleri, ileti şüpheli görünse bile her zaman yüklenir:
+	Open a mail file	Bir posta dosyası aç
+	See a saved message (.eml or Outlook's .msg) in a window of its own, without adding it to a folder. Its pictures from the web are loaded only if you ask, and nothing in it runs.	Kaydedilmiş bir iletiyi (.eml veya Outlook .msg) bir klasöre eklemeden kendi penceresinde görün. Web'deki resimleri yalnızca siz isterseniz yüklenir ve içindeki hiçbir şey çalışmaz.
+	Nothing is kept: closing it leaves no trace in your mail.	Hiçbir şey saklanmaz: kapattığınızda postanızda iz kalmaz.
+	and {n} more	ve {n} tane daha
+	Checking for new mail	Yeni posta denetimi
+	Automatically gets new mail as soon as the server says there's some, where a server can, and otherwise looks every two minutes. With a set time, an account looks only then. Mail you send goes at once, and Send / Receive looks right away.	Otomatik: sunucu bildirebiliyorsa yeni posta bildirildiği anda gelir, aksi halde iki dakikada bir bakılır. Belirli bir süre seçildiğinde hesap yalnızca o zaman bakar. Gönderdikleriniz hemen gider, Gönder/Al ise hemen bakar.
+	Automatically	Otomatik
+	Every {n} minutes	Her {n} dakikada
+	Only calendars and contacts, with no email?	Yalnızca takvimler ve kişiler mi, e-posta olmadan?
+	Add a CalDAV and CardDAV account	CalDAV ve CardDAV hesabı ekle
+	Calendar and contacts server	Takvim ve kişi sunucusu
+	Add calendars and contacts	Takvim ve kişi ekle
+	For a CalDAV and CardDAV server with no email, such as Nextcloud, Baïkal, SOGo or Radicale. Your password is kept in this computer's keychain and sent only to that server.	E-postası olmayan bir CalDAV ve CardDAV sunucusu için; örneğin Nextcloud, Baïkal, SOGo veya Radicale. Parolanız bu bilgisayarın anahtarlığında tutulur ve yalnızca o sunucuya gönderilir.
+	Add an email account instead	Bunun yerine e-posta hesabı ekle
+	Server: {url} (CalDAV and CardDAV)	Sunucu: {url} (CalDAV ve CardDAV)
+	Not available: this account has no mail server.	Kullanılamıyor: bu hesabın posta sunucusu yok.
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	Postanız Promail'ın önceki Flatpak'ından taşındı; o hâlâ yüklü. Kaldırmak için şunu çalıştırın: flatpak uninstall --delete-data {id}
+	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	{file} dosyasından açıldı. Hiçbir klasörde değil, web'deki resimleri yalnızca siz isterseniz yüklenir ve kapattığınızda iz kalmaz.
+	To-Do Bar	Yapılacaklar Çubuğu
+	Appointments	Randevular
+	Type a new task	Yeni bir görev yazın
+	Nothing to do	Yapılacak bir şey yok
+	Nothing in the next 7 days	Önümüzdeki 7 günde bir şey yok
+	Show the calendar, what's coming up and your tasks beside the mail	Takvimi, yaklaşanları ve görevlerinizi postanın yanında gösterin
+	Read / Unread (Ctrl+Q / Ctrl+U)	Okundu / Okunmadı (Ctrl+Q / Ctrl+U)
+	{name} couldn't be downloaded: {error}	{name} indirilemedi: {error}
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	Pencerede bir şeyler ters gitti ve yaptığı iş durduruldu. Promail çalışmaya devam ediyor; nerede olduğu günlükte yazıyor.
+	Font size	Yazı tipi boyutu
+	Repeats every	Tekrar aralığı: her
+	On these days	Bu günlerde
+	Which day	Hangi gün
+	Series ends	Seri biter
+	After	Toplam
+	Pick a date	Tarih seç
+	On day {day}	Ayın {day}. günü
+	On {month} {day}	{day} {month}
+	On the {nth} {weekday}	Ayın {nth} {weekday} günü
+	On the {nth} {weekday} of {month}	{month} ayının {nth} {weekday} günü
+interval	days	gün
+interval	weeks	hafta
+interval	months	ay
+interval	years	yıl
+nth	first	birinci
+nth	second	ikinci
+nth	third	üçüncü
+nth	fourth	dördüncü
+nth	last	son
+count	occurrences	kez
+	Its pictures from the web aren't shown here. Go back to HTML code without changing it here, and they're kept.	Web'deki resimleri burada gösterilmez. Burada değiştirmeden HTML koduna dönerseniz korunurlar.
+	In the dark theme, messages keep the light page and colours they were written in	Koyu temada iletiler, yazıldıkları açık sayfayı ve renkleri korur
+	Show messages on a light background	İletileri açık arka planda göster
+	Show messages on the dark background	İletileri koyu arka planda göster
+	Copy picture	Resmi kopyala
+	Save picture as…	Resmi farklı kaydet…
+	The picture couldn't be copied	Resim kopyalanamadı
+	The picture couldn't be saved	Resim kaydedilemedi
+	Only when I ask	Yalnızca istediğimde
+	Send / Receive on the account looks; Send / Receive for all leaves it out	Hesapta Gönder/Al denetler; tümü için Gönder/Al onu atlar
+	There's no folder to put the PDF in for the viewer	PDF'yi görüntüleyici için koyacak bir klasör yok
+	Trust this mail server's certificate?	Bu posta sunucusunun sertifikasına güvenilsin mi?
+	No authority this computer trusts vouches for the certificate {host} shows. A company's or a home mail server may make its own, but someone between you and the server could show one too. Trust it only if whoever runs the server confirms this fingerprint.	Bu bilgisayarın güvendiği hiçbir yetkili, {host} sunucusunun gösterdiği sertifikaya kefil değil. Bir şirketin ya da evdeki bir posta sunucusu kendi sertifikasını oluşturabilir, ancak sizinle sunucu arasındaki biri de böyle bir sertifika gösterebilir. Yalnızca sunucuyu yöneten kişi bu parmak izini onaylarsa güvenin.
+	Issued to	Verildiği
+	Issued by	Veren
+	Valid	Geçerlilik
+	{from} to {until}	{from} – {until}
+	Whoever runs it may give you its certificate as a file instead: Server settings › Trust a certificate file…	Sunucuyu yöneten kişi sertifikayı bunun yerine dosya olarak da verebilir: Sunucu ayarları › Bir sertifika dosyasına güven…
+	Certificates	Sertifikalar
+	Issued by {issuer}	Veren: {issuer}
+	Trusted when asked	Sorulunca güvenildi
+	Stop trusting	Güvenmeyi bırak
+	An authority your organisation runs, or your mail server's own certificate (.pem, .crt, .cer)	Kuruluşunuzun yetkilisi ya da posta sunucunuzun kendi sertifikası (.pem, .crt, .cer)
+	Trust a certificate file…	Bir sertifika dosyasına güven…
+	The certificate is trusted for this account	Bu hesap için sertifikaya güveniliyor
+	Send / Receive failed	Gönderme/alma başarısız
+	Sending: {n} of {total}	Gönderiliyor: {n} / {total}
+	Downloading: {n} of {total} ({done} of {all})	İndiriliyor: {n} / {total} ({done} / {all})
+	Downloading: {n} of {total}	İndiriliyor: {n} / {total}
+	Updating {folder} ({n} of {total})	{folder} güncelleniyor ({n} / {total})
+	Checking for new mail…	Yeni posta denetleniyor…
+	{account}: sending	{account}: gönderme
+	{account}: receiving	{account}: alma
+	Waiting	Bekliyor
+	Failed	Başarısız
+	Stopped	Durduruldu
+	{done} of {total}	{done} / {total}
+	Under way	Sürüyor
+	Messages: {n} ({size})	İleti: {n} ({size})
+	Folders: {n}	Klasör: {n}
+	Send / Receive progress	Gönderme/alma ilerlemesi
+	Nothing has been sent or received yet	Henüz hiçbir şey gönderilmedi veya alınmadı
+	{done} of {all} done	{done} / {all} bitti
+	Cancel all	Tümünü iptal et
+	Open this window when Send / Receive starts	Gönderme/alma başladığında bu pencereyi aç
+	{task} failed: {error}	{task} başarısız: {error}
+	Show progress	İlerlemeyi göster
+	How each account's sending and receiving goes	Her hesabın gönderme ve alma durumu
+	Stop sending and receiving	Göndermeyi ve almayı durdur
+	Sending	Gönderme
+	Receiving	Alma
+	On the server: {account}	Sunucuda: {account}
+	The server runs these on new mail, even while Promail is closed.	Sunucu bunları, Promail kapalıyken bile yeni postalara uygular.
+	Reading the rules on the server…	Sunucudaki kurallar okunuyor…
+	New rule on the server…	Sunucuda yeni kural…
+	Made in another program: it can be turned on or off, moved or deleted here	Başka bir programda oluşturuldu: burada açılıp kapatılabilir, taşınabilir ya da silinebilir
+	The server can't run this rule as it is	Sunucu bu kuralı bu hâliyle çalıştıramıyor
+	Undo send	Göndermeyi geri al
+	A message you send waits this long in the Outbox, with Undo, before it goes.	Gönderdiğiniz ileti, gitmeden önce bu süre boyunca Giden Kutusu'nda Geri al ile bekler.
+	Sending · {n} s	Gönderiliyor · {n} sn
+	Sending {count} messages · {n} s	{count} ileti gönderiliyor · {n} sn
+	Undo	Geri al
+	free/busy	boş/meşgul
+	Asking for its free/busy time…	Boş/meşgul zamanları isteniyor…
+	Shared for its free/busy time alone	Yalnızca boş/meşgul zamanları paylaşılıyor
+	Its free/busy time couldn't be had: {error}	Boş/meşgul zamanları alınamadı: {error}
+	Schedule	Zamanlama
+	All together	Hepsi birlikte
+	Tick a calendar to show it here	Burada görmek için bir takvimi işaretleyin
+	Nothing on this day	Bu günde bir şey yok
+	Group name	Grup adı
+	Design team	Tasarım ekibi
+	New calendar group	Yeni takvim grubu
+	Add ->	Ekle ->
+	Shown: click to hide them	Gösteriliyor: gizlemek için tıklayın
+	Hidden: click to show them	Gizli: göstermek için tıklayın
+	Delete calendar group	Takvim grubunu sil
+	New calendar group…	Yeni takvim grubu…
+	Pick from the address book…	Adres defterinden seç…
+	Google doesn't let mail apps sign in with your Google password while 2-Step Verification is on. Make an app password at https://myaccount.google.com/apppasswords and enter it here instead.	2 Adımlı Doğrulama açıkken Google, e-posta uygulamalarının Google şifrenizle oturum açmasına izin vermez. https://myaccount.google.com/apppasswords adresinde bir uygulama şifresi oluşturun ve onun yerine buraya girin.
+	With 2-Step Verification on, Google takes an app password here, not your Google password.	2 Adımlı Doğrulama açıkken Google burada Google şifrenizi değil, bir uygulama şifresini kabul eder.
+	Make an app password	Uygulama şifresi oluştur
+	Custom…	Özel…
+	Start in	Şurada başlat
+	What opens when Promail starts	Promail başladığında açılan yer
+	The first account's Inbox	İlk hesabın Gelen Kutusu
+	The folder open last	En son açılan klasör
+	Add reminder…	Anımsatıcı ekle…
+	No suggestions	Öneri yok
+	Ignore all	Tümünü yoksay
+	Add to dictionary	Sözlüğe ekle
+	Check spelling as you type	Yazarken yazımı denetle
+	Misspelled words are underlined in red. Right-click one for suggestions.	Yanlış yazılan sözcüklerin altı kırmızıyla çizilir. Öneriler için birine sağ tıklayın.
+	There's no spelling dictionary for {language} on this computer.	Bu bilgisayarda {language} için yazım sözlüğü yok.
+	Bold on	Kalın açık
+	Bold off	Kalın kapalı
+	Italic on	İtalik açık
+	Italic off	İtalik kapalı
+	Underline on	Altı çizili açık
+	Underline off	Altı çizili kapalı
+	{name}: on	{name}: açık
+	{name}: off	{name}: kapalı
+	Font	Yazı tipi
+	Default font	Varsayılan yazı tipi
+	Font for new messages	Yeni iletilerin yazı tipi
+	New messages, replies and forwards are written in it. Text you set a font on keeps its own.	Yeni iletiler, yanıtlar ve iletmeler bu yazı tipiyle yazılır. Yazı tipi belirlediğiniz metin kendi yazı tipini korur.
+	Font size for new messages	Yeni iletilerin yazı tipi boyutu
+	New messages, replies and forwards are written in it. Text you set a size on keeps its own.	Yeni iletiler, yanıtlar ve iletmeler bu boyutta yazılır. Boyut belirlediğiniz metin kendi boyutunu korur.
+	Clean up old items	Eski öğeleri temizle
+	Clean up old items…	Eski öğeleri temizle…
+	Move old mail to an archive file on this computer, out of the mailbox.	Eski postaları posta kutusundan bu bilgisayardaki bir arşiv dosyasına taşı.
+	Old mail goes into an Outlook data file on this computer, into folders of the same names, and is then deleted from the mailbox, which gets its space back. The file shows in the folder list, where its mail can be read, searched and moved back.	Eski postalar bu bilgisayardaki bir Outlook veri dosyasına, aynı adlı klasörlere taşınır ve ardından posta kutusundan silinir; böylece posta kutusunda yer açılır. Dosya klasör listesinde görünür; postaları orada okunabilir, aranabilir ve geri taşınabilir.
+	Archive this folder and the folders in it	Bu klasörü ve içindeki klasörleri arşivle
+	Archive mail received before	Şu tarihten önce alınan postaları arşivle
+	Archive file	Arşiv dosyası
+	That's not a date.	Bu bir tarih değil.
+	Archive mail older than	Şundan eski postaları arşivle:
+	Move old mail to this file	Eski postaları bu dosyaya taşı
+	Delete old mail for good	Eski postaları kalıcı olarak sil
+	AutoArchive	Otomatik Arşivleme
+	Every so many days, each folder's old mail is archived to a data file on this computer, or deleted, by the folder's own settings (in its Properties) or these.	Birkaç günde bir, her klasörün eski postaları klasörün kendi ayarlarına (Özellikler'de) ya da bu ayarlara göre bu bilgisayardaki bir veri dosyasına arşivlenir veya silinir.
+	Run AutoArchive every	Otomatik Arşivlemeyi şu aralıkla çalıştır:
+	Ask before AutoArchive runs	Otomatik Arşivleme çalışmadan önce sor
+	Show the archive file in the folder list	Arşiv dosyasını klasör listesinde göster
+	For folders without settings of their own	Kendi ayarları olmayan klasörler için
+	Apply these settings to all folders now	Bu ayarları şimdi tüm klasörlere uygula
+	Folders with settings of their own follow these instead	Kendi ayarları olan klasörler de bunun yerine bu ayarları izler
+	Archive now	Şimdi arşivle
+	Off: old mail stays where it is until you clean it up.	Kapalı: eski postalar siz temizleyene kadar yerinde kalır.
+	Every {days} days, old mail is archived by each folder's settings.	Her {days} günde bir, eski postalar her klasörün ayarlarına göre arşivlenir.
+	AutoArchive settings…	Otomatik Arşivleme ayarları…
+	Don't archive this folder	Bu klasörü arşivleme
+	Archive it by the default settings	Varsayılan ayarlarla arşivle
+	Archive it by these settings	Bu ayarlarla arşivle
+	weeks	hafta
+	months	ay
+	Folder density	Klasör yoğunluğu
+	How tightly the folder pane's folders sit	Klasör bölmesinde klasörlerin ne kadar sık durduğu
+	Spacious	Geniş
+	Medium	Orta
+	Sort folders A to Z	Klasörleri A'dan Z'ye sırala
+	Work days	Çalışma günleri
+	The work week shows these days	Çalışma haftası bu günleri gösterir
+	Work hours	Çalışma saatleri
+	The calendar shades the hours outside them	Takvim bunların dışındaki saatleri gölgeler
+	Start time	Başlangıç saati
+	End time	Bitiş saati
+	Meeting length	Toplantı süresi
+	How long a time free for everyone is looked for	Herkesin boş olduğu ne kadar uzun bir zaman aranacağı
+	Previous free time	Önceki boş zaman
+	Next free time	Sonraki boş zaman
+	The time before when everyone shown is free, within work hours	Gösterilen herkesin çalışma saatleri içinde boş olduğu önceki zaman
+	The next time when everyone shown is free, within work hours	Gösterilen herkesin çalışma saatleri içinde boş olduğu sonraki zaman
+	Free for everyone	Herkes boş
+	Free for everyone: click to make a meeting with them	Herkes boş: onlarla toplantı oluşturmak için tıklayın
+	No time when everyone is free in the next six weeks	Önümüzdeki altı haftada herkesin boş olduğu bir zaman yok
+	No time when everyone is free as far as their free/busy times reach: Next looks further once they come	Uygunluk bilgilerinin ulaştığı yere kadar herkesin boş olduğu bir zaman yok: bilgiler gelince Sonraki daha ileriye bakar
+	No earlier time when everyone is free	Herkesin boş olduğu daha erken bir zaman yok
+	No earlier time when everyone is free as far as their free/busy times reach: Previous looks further once they come	Uygunluk bilgilerinin ulaştığı yere kadar herkesin boş olduğu daha erken bir zaman yok: bilgiler gelince Önceki daha geriye bakar
+	Their free/busy times haven't come yet: try again in a moment	Uygunluk bilgileri henüz gelmedi: biraz sonra yeniden deneyin
+	Some people's free/busy times can't be had: they count as free	Bazı kişilerin uygunluk bilgileri alınamıyor: boş sayılırlar
+	Collapse this group	Bu grubu daralt
+	Expand this group	Bu grubu genişlet
+	Collapse all groups	Tüm grupları daralt
+	Expand all groups	Tüm grupları genişlet
+	Show this group's mail	Bu grubun postalarını göster
+	Hide this group's mail	Bu grubun postalarını gizle
+	{heading} ({count}), folded	{heading} ({count}), daraltılmış
+	Clashes with {event} on your calendar	Takviminizdeki {event} ile çakışıyor
+	Clashes with {n} events on your calendar	Takviminizdeki {n} etkinlikle çakışıyor
+	In {n} min	{n} dk içinde
+	Line between the appointments and the tasks	Randevular ile görevler arasındaki çizgi
+	Mark all in {folder} as read	{folder} içindeki her şeyi okundu olarak işaretle
+	Mark all shown as read	Gösterilen her şeyi okundu olarak işaretle
+	More ways to mark mail read	Postayı okundu olarak işaretlemenin diğer yolları
+	Nothing else on your calendar then	O saatte takviminizde başka bir şey yok
+	Right after {event} on your calendar	Takviminizdeki {event} etkinliğinin hemen ardından
+	Right before {event} on your calendar	Takviminizdeki {event} etkinliğinden hemen önce
+	{h} h	{h} sa
+	Notify of mail in Other too	Diğer'deki postalar için de bildir
+	Off, only mail that goes to Focused is announced	Kapalıyken yalnızca Odaklanmış'a giden postalar bildirilir
+	Copy link	Bağlantıyı kopyala
+	Add people…	Kişi ekle…
+	Add people to the group	Gruba kişi ekle
+	Department	Departman
+	Only work hours	Yalnızca çalışma saatleri
+	Add reminder	Anımsatıcı ekle
+	Remove reminder	Anımsatıcıyı kaldır
+	Recorded in your calendar.	Takviminize kaydedildi.
+	Record guests' answers to your meetings as they arrive	Toplantılarınıza konukların yanıtlarını geldiklerinde kaydet
+	One from someone not on the guest list, or to an earlier version, waits for Record the answer	Konuk listesinde olmayan birinden ya da önceki bir sürüme gelen yanıt «Yanıtı kaydet»i bekler
+	Check names	Adları Denetle
+	Ctrl+K in To, Cc or Bcc	Kime, Bilgi veya Gizli alanında Ctrl+K
+	No one found for {names}	{names} için kimse bulunamadı
+	Still looking up {names} in the directory	{names} dizinde hâlâ aranıyor
+	More than one person could be “{typed}”. Pick the one you meant:	“{typed}” birden fazla kişi olabilir. Kastettiğiniz kişiyi seçin:
+	Applies to	Uygulandığı
+	Mail that arrives	Gelen postalar
+	Mail you send	Gönderdiğiniz postalar
+	Run it now on the mail already in Sent	Şimdi Gönderilmiş Öğeler'deki postalara uygula
+	If mail you send {condition}: {action}	Gönderdiğiniz posta {condition}: {action}
+	Run every rule that's on, on the mail already in the Inbox (and in Sent, for mail you send)	Açık olan her kuralı Gelen Kutusu'ndaki postalara (gönderdiğiniz postalar için Gönderilmiş Öğeler'dekilere) uygular
+	Accept proposal	Öneriyi kabul et
+	Decline proposal	Öneriyi reddet
+	Propose new time	Yeni zaman öner
+	Send proposal	Öneriyi gönder
+	Start	Başlangıç
+	End	Bitiş
+	The organizer declined your proposed time: the meeting stays as it was.	Düzenleyici önerdiğiniz zamanı reddetti: toplantı olduğu gibi kalıyor.
+	Your answer	Yanıtınız
+	{name} proposes a new time: {when}	{name} yeni bir zaman öneriyor: {when}
+	Forward meeting	Toplantıyı ilet
+	Forward meeting…	Toplantıyı ilet…
+	Invitations in the Inbox	Gelen Kutusu'ndaki davetler
+	Invitations in the Inbox…	Gelen Kutusu'ndaki davetler…
+	Meetings waiting for your answer that your calendar doesn't have yet. Those you tick go in unanswered.	Yanıtınızı bekleyen ve takviminizde henüz olmayan toplantılar. İşaretledikleriniz yanıtsız eklenir.
+	None: every invitation in the Inbox is in your calendar or answered.	Yok: Gelen Kutusu'ndaki her davet takviminizde ya da yanıtlanmış.
+	Put in calendar	Takvime ekle
+	Still reading {n} messages…	Hâlâ {n} ileti okunuyor…
+	Sort by	Sıralama ölçütü
+	First name	Ad
+	Last name	Soyadı
+	Open a repeating event	Yinelenen etkinliği aç
+	Open this occurrence	Bu yinelemeyi aç
+	Open the series	Seriyi aç
+	Changes apply to this occurrence alone.	Değişiklikler yalnızca bu yinelemeye uygulanır.
+	Your other filters on the server (“{name}”) run first, and are left as they are.	Sunucudaki diğer filtreleriniz (“{name}”) önce çalışır ve olduğu gibi kalır.
+	Found: {url}	Bulundu: {url}
+	Task list	Görev listesi
+	Task lists	Görev listeleri
+	All task lists	Tüm görev listeleri
+	This task is in a task list that can't be changed here.	Bu görev, burada değiştirilemeyen bir görev listesinde.
+	Occurrences of this task were changed on their own elsewhere: change it there.	Bu görevin bazı yinelemeleri başka bir yerde ayrı ayrı değiştirildi: orada değiştirin.
+	Everything with them…	Bu kişiyle ilgili her şey…
+	Everything with sender…	Gönderenle ilgili her şey…
+	Everything with them	Bu kişiyle ilgili her şey
+	Search within everything with them	Bu kişiyle ilgili her şeyde ara
+	Mail ({n})	Posta ({n})
+	Files ({n})	Ekler ({n})
+	Meetings ({n})	Toplantılar ({n})
+	Links ({n})	Bağlantılar ({n})
+	People ({n})	Kişiler ({n})
+	Nothing here.	Burada bir şey yok.
+	Nothing here matches the search.	Burada aramayla eşleşen bir şey yok.
+	Files and links come from the mail on this computer: {n} of these messages aren't downloaded.	Ekler ve bağlantılar bu bilgisayardaki postadan gelir: bu iletilerin {n} tanesi indirilmedi.
+	Only the newest of the mail with them is shown.	Bu kişiyle yalnızca en yeni posta gösteriliyor.
+	In their signature	İmzasında
+	Add to their contact…	Kişi kaydına ekle…
+	Open the newest	En yenisini aç
+	Open (they sent it)	Aç (bu kişi gönderdi)
+	They organise it	Bu kişi düzenliyor
+	They're invited	Bu kişi davetli
+	{n} messages	{n} ileti
+	One message	Bir ileti
+	Overview	Genel bakış
+	Show all	Tümünü göster
+	Find someone by name or address	Ad veya adrese göre birini bul
+	Delegate	Yetki devret
+	Delegate meeting	Toplantıyı devret
+	Delegate…	Yetki devret…
+	Delegated	Devredildi
+	Invite…	Davet et…
+	Name <address>	Ad <adres>
+	Pick guests from the address book	Konukları adres defterinden seç
+	Someone else goes in your place: they get the invitation to answer, and the organizer is told.	Sizin yerinize başka biri gider: yanıtlaması için daveti alır ve düzenleyiciye bildirilir.
+	The whole series	Tüm seri
+	This occurrence	Bu yineleme
+	Who goes instead of you	Sizin yerinize kim gidecek
+	Who is “{name}”?	“{name}” kim?
+	You asked {name} to go in your place.	{name} kişisinden yerinize gitmesini istediniz.
+	{name} asked you to go in their place.	{name} sizden kendi yerine gitmenizi istedi.
+	{name} asked {delegate} to go in their place.	{name}, {delegate} kişisinden kendi yerine gitmesini istedi.
+	{name} (delegated to {delegate})	{name} ({delegate} kişisine devretti)
+	AI agents	Yapay zekâ aracıları
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	Promail'ın MCP sunucusunu ekleyin: promail-cli komutu ve mcp bağımsız değişkeni
+	Agents run this command from now on without asking	Aracılar bu komutu artık sormadan çalıştırır
+	Allow	İzin ver
+	Always allow	Her zaman izin ver
+	An AI agent asks	Bir yapay zekâ aracısı soruyor
+	An AI agent wants to: {command}	Bir yapay zekâ aracısı şunu istiyor: {command}
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	Bu bilgisayardaki bir yapay zekâ yardımcısı (Claude Desktop, Claude Code…) Promail'ın MCP sunucusu üzerinden postanızı, takviminizi, görevlerinizi ve kişilerinizi okur ve çalıştırmak istediği her komuttan önce burada sorar. Kapalıyken hiçbir şeye ulaşamaz.
+	Commands agents run without asking first	Aracıların önce sormadan çalıştırdığı komutlar
+	Connect an assistant	Bir yardımcı bağla
+	Deny	Reddet
+	Forget	Unut
+	Let AI agents use Promail	Yapay zekâ aracılarının Promail'ı kullanmasına izin ver
+	Nothing yet	Henüz bir şey yok
+	Run without asking	Sormadan çalıştır
+	What AI agents did	Yapay zekâ aracılarının yaptıkları
+	{n} more waiting	{n} tane daha bekliyor
+	Looked, changed nothing	Baktı, hiçbir şey değiştirmedi
+	Ran	Çalıştırıldı
+	You didn't allow it	İzin vermediniz
+	Didn't run: {why}	Çalıştırılmadı: {why}
+	Let AI agents ask to run commands	Yapay zekâ ajanlarının komut çalıştırmayı istemesine izin ver
+	Sending, moving, answering an invitation… each asked about here first, unless you always allow it. Off, agents only read.	Gönderme, taşıma, bir daveti yanıtlama… her biri önce burada sorulur, her zaman izin vermediyseniz. Kapalıyken ajanlar yalnızca okur.
+	Always allow every command	Her komuta her zaman izin ver
+	Still asked about first: sending to other people, accounts and security, the web, saving files, and deleting for good.	Yine de önce sorulur: başkalarına gönderme, hesaplar ve güvenlik, web, dosya kaydetme ve kalıcı silme.
+	Accounts AI agents read	Yapay zekâ ajanlarının okuduğu hesaplar
+	One turned off is left out of all they read, and they can't take pictures of the window	Kapatılan hesap okudukları her şeyin dışında kalır ve pencerenin resmini alamazlar
+	… and {n} more characters	… ve {n} karakter daha
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	Promail sürümlerinden kurulan kopya daha yenisini arar ve kapanırken kurar
+	A notice under every message sent	Gönderilen her iletinin altında bir not
+	Accounts of {domains} only	Yalnızca {domains} hesapları
+	Encrypted connections only	Yalnızca şifreli bağlantılar
+	Locked	Kilitli
+	No certificate trusted by hand	Elle güvenilen sertifika yok
+	Not taken	Alınmadı
+	Office	Ofis
+	Questions	Sorular için
+	Read from	Okunduğu yer
+	Releases only	Yalnızca sürümler
+	Set by your organisation	Kuruluşunuz tarafından ayarlandı
+	Set up for {organisation}	{organisation} için ayarlandı
+	Update Promail by itself	Promail kendini güncellesin
+	Your details for its signature	İmzası için bilgileriniz
+	Your organisation	Kuruluşunuz
+	Your organisation doesn't allow trusting a certificate by hand.	Kuruluşunuz bir sertifikaya elle güvenmeye izin vermiyor.
+	Your organisation set up Promail on this computer. What it locked, you can't change.	Bu bilgisayardaki Promail'ı kuruluşunuz ayarladı. Kilitlediklerini değiştiremezsiniz.
+	Text size	Metin boyutu
+	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	Penceredeki her şey, daha büyük ya da daha küçük. Ctrl ile + veya − de değiştirir, Ctrl+0 geri alır.
+	Text size: {percent}%	Metin boyutu: %{percent}
+	{percent}%	%{percent}
+	A table, as it will be sent. Backspace after it takes it out.	Gönderileceği haliyle bir tablo. Hemen ardından Geri tuşu onu kaldırır.
+	Attach messages	İletileri ekle
+	Attach 1 message	1 iletiyi ekle
+	Attach {n} messages	{n} iletiyi ekle
+	Move to To	Kime alanına taşı
+	Move to Cc	Cc alanına taşı
+	Move to Bcc	Bcc alanına taşı
+	Copy addresses	Adresleri kopyala
+	Mailing list:	Posta listesi:
+	Unsubscribe	Abonelikten çık
+	Show the message in its folder	İletiyi klasöründe göster
+	Buttons on a message in the list	Listedeki iletinin düğmeleri
+	Shown when the pointer is over a message, up to {n}.	İşaretçi bir iletinin üzerindeyken görünür, en fazla {n}.
+	Mark read or unread	Okundu veya okunmadı olarak işaretle
+	Choose a date…	Tarih seç…
+	Pick a time in the future.	Gelecekte bir zaman seçin.
+	In 1 minute	1 dakika içinde
+	In 1 day	1 gün içinde
+	Proposal accepted: the meeting is at {when} now.	Öneri kabul edildi: toplantı artık {when}.
+	Invitation: {summary}	Davet: {summary}
+	Updated: {summary}	Güncellendi: {summary}
+	Cancelled: {summary}	İptal edildi: {summary}
+	Cancelled: {summary} ({when})	İptal edildi: {summary} ({when})
+	{summary} has been cancelled.	{summary} iptal edildi.
+	{summary} on {when} has been cancelled.	{summary} ({when}) iptal edildi.
+	When: {when}	Ne zaman: {when}
+	Where: {place}	Nerede: {place}
+	Fwd: {summary}	İlt: {summary}
+	{who} forwarded you this meeting, organized by {organizer}.	{who} bu toplantıyı size iletti. Düzenleyen: {organizer}.
+	{who} asked you to go to this meeting in their place. It's organized by {organizer}.	{who} bu toplantıya kendi yerine sizin gitmenizi istiyor. Düzenleyen: {organizer}.
+	Accepted: {summary}	Kabul edildi: {summary}
+	Tentative: {summary}	Belki: {summary}
+	Declined: {summary}	Reddedildi: {summary}
+	Delegated: {summary}	Devredildi: {summary}
+	{who} accepted the invitation to {summary}.	{who}, {summary} davetini kabul etti.
+	{who} tentatively accepted the invitation to {summary}.	{who}, {summary} davetini belki olarak yanıtladı.
+	{who} declined the invitation to {summary}.	{who}, {summary} davetini reddetti.
+	{who} asked {delegate} to go to {summary} in their place.	{who}, {summary} toplantısına kendi yerine {delegate} kişisinin gitmesini istedi.
+	New time proposed: {summary}	Yeni saat önerildi: {summary}
+	{who} proposes a new time for {summary}: {when}.	{who}, {summary} için yeni bir saat öneriyor: {when}.
+	New time declined: {summary}	Yeni saat reddedildi: {summary}
+	The proposed new time for {summary} was declined. The meeting stays as it was.	{summary} için önerilen yeni saat reddedildi. Toplantı olduğu gibi kalıyor.
+	Cancel meeting	Toplantıyı iptal et
+	Cancel this occurrence	Bu yinelemeyi iptal et
+	Send cancellation	İptal bildirimi gönder
+	Delete without sending	Göndermeden sil
+	Message to your guests	Katılımcılara mesaj
+	Your guests are sent a cancellation. Add a message to them, if you like.	Katılımcılara bir iptal bildirimi gönderilir. İsterseniz onlara bir mesaj ekleyin.
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	Promail'ın sunucudaki otomatik yanıtları ve kuralları çalışmıyor: başka bir program kendi filtrelerini (“{name}”) çalışan filtreler yaptı.
+	Off: another program's filters (“{name}”) run in place of Promail's	Kapalı: Promail'ınkilerin yerine başka bir programın filtreleri (“{name}”) çalışıyor
+	On, sent by your other filters on the server (“{name}”)	Açık, sunucudaki diğer filtreleriniz (“{name}”) tarafından gönderiliyor
+	Run my rules again	Kurallarımı yeniden çalıştır
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	Bunlar sunucudaki diğer filtrelerinizin (“{name}”) gönderdiği yanıtlar: onları oluşturan programda değiştirin. Promail'ınkiler yalnızca bunlar kapalıyken açık olabilir: sunucu tek bir yanıt gönderir.
+	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	Bu kurallar çalışmıyor: başka bir program kendi filtrelerini çalışan filtreler yaptı. Onları burada, o programınkilerle birlikte yeniden çalıştırın.
+	Account: {email}	Hesap: {email}
+	Details	Ayrıntılar
+	Event: “{name}”, {when}	Etkinlik: “{name}”, {when}
+	Message: “{subject}”, from {from}	İleti: “{subject}”, gönderen: {from}
+	Task: “{name}”	Görev: “{name}”
+	This occurrence: {when}	Bu yineleme: {when}
+	To: {who}	Kime: {who}
+	Asking their server…	Sunucularına soruluyor…
+	Click a time to move the meeting there	Toplantıyı oraya taşımak için bir saate tıklayın
+	Hide Scheduling Assistant	Zamanlama Yardımcısını gizle
+	Scheduling Assistant	Zamanlama Yardımcısı
+	The next time you and your guests are all free	Sizin ve katılımcılarınızın hepsinin boş olduğu bir sonraki zaman
+	Their times can't be had: {why}	Zamanlarına ulaşılamıyor: {why}
+	You	Siz
+	{free} of {all} free	{all} kişiden {free} kişi boş
+	Pictures from the web weren't loaded.	Web'den gelen resimler yüklenmedi.
+	(The rest of the message didn't fit in this document.)	(İletinin geri kalanı bu belgeye sığmadı.)
+	Attach files	Dosya ekle
+	Save as	Farklı kaydet
+	Save attachments to	Ekleri şuraya kaydet
+	Trust a certificate file	Bir sertifika dosyasına güven
+	Import categories	Kategorileri içe aktar
+	Open mail file	Posta dosyası aç
+	Insert pictures	Resim ekle
+	All files	Tüm dosyalar
+	Certificate with its key	Anahtarıyla sertifika
+	Certificate	Sertifika
+	Mail files	Posta dosyaları
+	Promail categories	Promail kategorileri
+	Promail data files	Promail veri dosyaları
+	Promail rules	Promail kuralları
+	OpenPGP key	OpenPGP anahtarı
+	Outlook data files	Outlook veri dosyaları
+	PDF document	PDF belgesi
+	Contact card	Kişi kartı
+	Web page	Web sayfası
+	{ext} file	{ext} dosyası
+	Mailing list (List-Id) contains	Posta listesi (List-Id) şunu içerir
+	is from the list “{text}”	“{text}” listesinden
+	Create event	Etkinlik oluştur
+	Create task	Görev oluştur
+	New task list	Yeni görev listesi
+	Task list name	Görev listesinin adı
+	New task list…	Yeni görev listesi…
+	Reminders over other apps' windows	Anımsatıcılar diğer uygulamaların pencerelerinin üstünde
+	The Reminders window comes up over the app you're working in, without taking the keyboard from it.	Anımsatıcılar penceresi, klavyeyi ondan almadan, çalıştığınız uygulamanın üstünde açılır.
+	Above a message: its tracking pictures, links that report clicks, and text it hides from you	İletinin üstünde: izleme resimleri, tıklamaları bildiren bağlantılar ve sizden gizlediği metin
+	Ask	Sor
+	Notes about tracking and hidden text	İzleme ve gizli metin notları
+	Show web pictures	Web resimlerini göster
+	This message is in Junk Email or its sender is blocked, so its pictures stay hidden.	Bu ileti Gereksiz E-posta klasöründe ya da göndericisi engellenmiş, bu yüzden resimleri gizli kalır.
+	Unless suspicious	Şüpheli değilse
+	Unless suspicious: when your mail server confirmed who sent a message. Always: every message but those in Junk and from blocked senders. The server each picture is on can see your IP address and when you opened it; tracking pictures stay blocked	Şüpheli değilse: posta sunucunuz iletiyi kimin gönderdiğini doğruladığında. Her zaman: Gereksiz E-posta'dakiler ve engellenen göndericilerden gelenler dışında her ileti. Her resmin bulunduğu sunucu IP adresinizi ve iletiyi ne zaman açtığınızı görebilir; izleme resimleri engelli kalır
+	For mail to	Şu hesabın postası
+	Every account	Tüm hesaplar
+	Mark as read in the reading pane	Okuma bölmesinde okundu olarak işaretle
+	Turned off for a folder it's in	İçinde bulunduğu bir klasör için kapalı
+	Not in {folders}: a folder's right-click menu turns it off and on.	Şunlarda değil: {folders}. Bir klasörün sağ tık menüsü bunu kapatıp açar.
+	“{name}” deleted.	“{name}” silindi.
+	Writing	Yazma
+	Privacy and safety	Gizlilik ve güvenlik
+	Find a setting	Ayar bul
+	No setting matches that.	Eşleşen ayar yok.
+	Search mail	Postada ara
+	Old mail is being archived already: wait until that's done.	Eski postalar zaten arşivleniyor: bitmesini bekleyin.
+	no access	erişim yok
+	already open	zaten açık
+	1 message moved to Deleted Items	1 ileti Silinmiş Öğeler klasörüne taşındı
+	{n} messages moved to Deleted Items	{n} ileti Silinmiş Öğeler klasörüne taşındı
+	“{folder}” moved to Deleted Items	"{folder}" Silinmiş Öğeler klasörüne taşındı
+	Found the server settings for {domain}.	{domain} için sunucu ayarları bulundu.
+	Outgoing server's user name	Giden sunucunun kullanıcı adı
+	Outgoing server's password	Giden sunucunun parolası
+	Saved: type to replace it	Kaydedildi: değiştirmek için yazın
+	Show the password	Parolayı göster
+	Hide the password	Parolayı gizle
+	Purple	Mor
+	Keyword on the server: {keyword}	Sunucudaki anahtar sözcük: {keyword}
+	A rule files, flags or answers mail as it arrives. New rule… makes one.	Bir kural postayı geldiğinde dosyalar, bayraklar veya yanıtlar. "Yeni kural…" bir kural oluşturur.
+	Use this address	Bu adresi kullan
+	Not now	Şimdi değil
+	AutoArchive is due: archive old mail now, as it's set to?	Otomatik arşivleme zamanı geldi: eski postalar ayarlandığı gibi şimdi arşivlensin mi?
+	Passphrase	Parola ifadesi
+	Leave it empty if {file} has none.	{file} dosyasında yoksa boş bırakın.
+	Card module	Kart modülü
+	Card PIN	Kart PIN'i
+	The one your card came with. OpenSC's works with most cards.	Kartınızla birlikte gelen modül. OpenSC'ninki çoğu kartla çalışır.
+	No email certificates were found in Windows' Personal store.	Windows'un Kişisel deposunda e-posta sertifikası bulunamadı.
+	No email certificates were found in the Keychain.	Anahtar Zinciri'nde e-posta sertifikası bulunamadı.
+	Install the one your organisation or certificate authority gave you in Windows, or import its file under Security in File › Options.	Kuruluşunuzun veya sertifika yetkilinizin verdiğini Windows'a yükleyin ya da dosyasını Dosya › Seçenekler'deki Güvenlik bölümünden içe aktarın.
+	Add the one your organisation or certificate authority gave you to the Keychain, or import its file under Security in File › Options.	Kuruluşunuzun veya sertifika yetkilinizin verdiğini Anahtar Zinciri'ne ekleyin ya da dosyasını Dosya › Seçenekler'deki Güvenlik bölümünden içe aktarın.
+	No certificate with its key was found on the card.	Kartta anahtarıyla birlikte bir sertifika bulunamadı.
+	Check the card is in its reader and the module is the one it came with.	Kartın okuyucuda olduğunu ve modülün kartla gelen modül olduğunu denetleyin.
+	Choose the file old mail goes to, or to delete it.	Eski postaların gideceği dosyayı seçin ya da silinmelerini seçin.
+	Find someone	Birini bul
+	New messages	Yeni iletiler
+	Replies and forwards	Yanıtlar ve iletmeler
+	More formatting	Diğer biçimlendirme
+	Follow up · Due today	Takip edin · Bugün bitiyor
+	Follow up · Due {date}	Takip edin · Son tarih: {date}
+	Follow up · Overdue: it was due {date}	Takip edin · Gecikti: son tarih {date} idi
+	Completed on {date}	Tamamlanma: {date}
+	Add recipients	Alıcı ekleyin
+	Add guests	Konuk ekleyin
+	Close the To-Do Bar	Yapılacaklar Çubuğu'nu kapat
+	Take it off	Kaldır
+	Name and work	Ad ve iş
+	More	Diğer
+	Add email	E-posta ekle
+	Add phone	Telefon ekle
+	Marked as read	Okundu olarak işaretleme
+	As soon as it's shown	Gösterilir gösterilmez
+	{n} seconds after it's shown	Gösterildikten {n} saniye sonra
+	Messages kept from each folder	Her klasörden saklanan iletiler
+	Messages downloaded in full to read offline	Çevrimdışı okumak için tamamen indirilen iletiler
+	Keep messages light in the dark theme	Koyu temada iletileri açık tut
+	Top bar in the panes' colours	Bölmelerin renklerinde üst çubuk
+	Use a certificate on this computer	Bu bilgisayardaki bir sertifikayı kullan
+	How Promail works	Promail nasıl çalışır
+	No rules yet: make one in Rules, on the Home tab.	Henüz kural yok: Giriş sekmesindeki Kurallar'dan bir kural oluşturun.
+	Open data file…	Veri dosyası aç…
+	Open message file…	İleti dosyası aç…
+	Open on GitHub	GitHub'da aç
+	Outlook or Promail data file	Outlook veya Promail veri dosyası
+	Saved message (.eml or .msg)	Kaydedilmiş ileti (.eml veya .msg)
+	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	Postaları imzalama ve şifreleme: S/MIME sertifikaları ve OpenPGP anahtarları
+	Updates	Güncellemeler
+	Access code (optional)	Erişim kodu (isteğe bağlı)
+	Add a meeting room	Toplantı odası ekle
+	Add a room	Oda ekle
+	Add room…	Oda ekle…
+	That isn't a meeting link: paste the room's https:// address.	Bu bir toplantı bağlantısı değil: odanın https:// adresini yapıştırın.
+	That isn't a server's name, such as jitsi.example.org.	Bu bir sunucu adı değil (ör. jitsi.example.org).
+	Type an address (name@example.com) or a domain (@example.com).	Bir adres (ad@example.com) veya etki alanı (@example.com) yazın.
+	Activity	Etkinlik
+	Mail isn't sent or received until you go online	Çevrimiçi olana kadar posta gönderilmez ve alınmaz
+	Go online	Çevrimiçi ol
+	Couldn't connect	Bağlanılamadı
+	It installs when you close Promail, or now as it restarts	Promail'ı kapattığınızda ya da şimdi yeniden başlatırken yüklenir
+	Exporting {account} to {file}	{account}, {file} dosyasına dışa aktarılıyor
+	Deleting old mail	Eski postalar siliniyor
+	Archiving old mail to {file}	Eski postalar {file} dosyasına arşivleniyor
+	Making your mail searchable	Postalarınız aranabilir hale getiriliyor
+	{n} messages so far	Şu ana kadar {n} ileti
+	Needs you	İlginiz gerekiyor
+	Recent	Son
+	Nothing's going on in the background	Arka planda devam eden bir işlem yok
+	Compose messages in HTML	İletileri HTML olarak oluştur
+	Messages go as HTML even with nothing formatted, so a signature your mail server adds keeps its formatting.	İletiler biçimlendirme olmasa da HTML olarak gönderilir; böylece posta sunucunuzun eklediği imza biçimini korur.
+	Put a line above signatures	İmzaların üstüne çizgi koy
+	Signatures start with the “-- ” line that tells mail programs where one begins.	İmzalar, e-posta programlarına imzanın nerede başladığını gösteren “-- ” satırıyla başlar.
+	Play a sound	Ses çal
+	The system's new mail sound, which its sound settings can change	Sistemin yeni posta sesi; ses ayarlarından değiştirilebilir
+	It says inside that it's from {claimed}, but no signature confirms that.	İçinde {claimed} tarafından gönderildiği yazıyor, ancak bunu doğrulayan bir imza yok.
+	It's shown as from the address its mail server took it from. Be careful with what it asks.	Posta sunucusunun onu aldığı adresten gelmiş gibi gösterilir. İstediklerine karşı dikkatli olun.
+	Rules turned off in Outlook, or run only on its computer, are in Outlook's own copy of the rules, and aren't listed here.	Outlook'ta kapatılan ya da yalnızca onun bilgisayarında çalışan kurallar, Outlook'un kendi kural kopyasındadır ve burada listelenmez.
+	Change the rules on the server?	Sunucudaki kurallar değiştirilsin mi?
+	Outlook keeps its own copy of these rules. Changing them here removes it, and with it the rules Outlook keeps turned off or runs only on its computer. This can't be undone.	Outlook bu kuralların kendi kopyasını tutar. Onları burada değiştirmek bu kopyayı ve onunla birlikte Outlook'un kapalı tuttuğu ya da yalnızca kendi bilgisayarında çalıştırdığı kuralları kaldırır. Bu geri alınamaz.
+	Change the rules	Kuralları değiştir
+	Expand group	Grubu genişlet
+	Group of {n} people	{n} kişilik grup
+	Don't answer	Yanıt verme
+	Colour	Renk
+	Next 7 days	Sonraki 7 gün
+	No category	Kategori yok
+	{done} of {total} subtasks done	{total} alt görevden {done} tanesi tamamlandı
+	Open the message	İletiyi aç
+	Flag it in Sent Items to follow up: a reply to it marks it complete	Takip için Gönderilmiş Öğeler'de bayrakla: buna gelen bir yanıt onu tamamlandı olarak işaretler
+	The mail sent to follow up couldn't be read: a reply to it won't mark it complete	Takip için gönderilen postalar okunamadı: bunlara gelen bir yanıt onları tamamlandı olarak işaretlemeyecek
+	Rooms…	Odalar…
+	The meeting rooms and equipment your server lists	Sunucunuzun sunduğu toplantı odaları ve ekipmanlar
+	Finding rooms…	Odalar aranıyor…
+	Rooms can't be listed: {why}	Odalar listelenemiyor: {why}
+	Your server lists no rooms	Sunucunuz hiç oda sunmuyor
+	{name} (equipment)	{name} (ekipman)
+	It's formatted on your server: changing its words here saves it as plain text.	Sunucunuzda biçimlendirilmiş: metnini burada değiştirirseniz düz metin olarak kaydedilir.
+	Only between these times	Yalnızca bu zamanlar arasında
+	the replies stop before they start	yanıtlar başlamadan bitiyor
+	Each sender gets one reply, not one for every message. They're kept on your mail server, so they work while this computer is off.	Her gönderici her ileti için değil, bir kez yanıt alır. Posta sunucunuzda tutulurlar, bu yüzden bu bilgisayar kapalıyken de çalışırlar.
+	Mailing lists, bulk mail and mail sent automatically get no reply.	E-posta listeleri, toplu postalar ve otomatik gönderilen postalar yanıt almaz.
+	Your other filters on the server (“{name}”) send an automatic reply too. The server sends one at a time: with both on, it may send none and run none of your rules. Turn one of them off.	Sunucudaki diğer filtreleriniz (“{name}”) de otomatik yanıt gönderiyor. Sunucu tek seferde bir yanıt gönderir: ikisi de açıkken hiçbirini göndermeyebilir ve kurallarınızın hiçbirini çalıştırmayabilir. Birini kapatın.
+	On, and your other filters on the server (“{name}”) send one too: turn one of them off	Açık ve sunucudaki diğer filtreleriniz (“{name}”) de gönderiyor: birini kapatın
+	Automatic replies are on	Otomatik yanıtlar açık
+	Turn off	Kapat
+	{account}: until {when}	{account}: {when} tarihine kadar
+	Ended {when}	{when} tarihinde bitti
+	DD/MM/YYYY	GG/AA/YYYY
+	MM/DD/YYYY	AA/GG/YYYY
+	DD.MM.YYYY	GG.AA.YYYY
+	YYYY.MM.DD	YYYY.AA.GG
+	From:	Kimden:
+	Sent:	Gönderildi:
+	Subject:	Konu:
+	{n}% complete	%{n} tamamlandı
+	Sent to the printer	Yazıcıya gönderildi
+	It couldn't be printed: {error}	Yazdırılamadı: {error}
+	As shown	Göründüğü gibi
+	As a list	Liste olarak
+	Importance	Önem
+	Received	Alındı
+	Reset column widths	Sütun genişliklerini sıfırla
+	{column}, sorted ascending	{column}, artan sırada
+	{column}, sorted descending	{column}, azalan sırada
+	Saved {time}	Kaydedildi {time}
+	Save drafts as you write	Yazarken taslakları kaydet
+	A message being written is saved in Drafts this often while it changes	Yazılmakta olan ileti, değiştiği sürece bu sıklıkta Taslaklar'a kaydedilir
+	My templates	Şablonlarım
+	No templates yet	Henüz şablon yok
+	New template…	Yeni şablon…
+	New template from the selection…	Seçimden yeni şablon…
+	Edit templates…	Şablonları düzenle…
+	New template	Yeni şablon
+	Template	Şablon
+	Title	Başlık
+	Another template has that title.	Başka bir şablonun başlığı bu.
+	Write the template's text, or paste it…	Şablonun metnini yazın veya yapıştırın…
+	Formatted as in a message: bold, colours, lists and links are kept, pictures aren't	Bir iletideki gibi biçimlendirilir: kalın yazı, renkler, listeler ve bağlantılar korunur, resimler korunmaz
+	Condition	Koşul
+	Action	Eylem
+	Remember on this computer	Bu bilgisayarda hatırla
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	Bu bilgisayarın sistem anahtarlığında tutulur, Promail klasöründe değil: başka bir bilgisayarda yeniden sorulur.
+	Nickname	Takma ad
+	Profession	Meslek
+	IM address	Sohbet adresi
+	Anniversary	Yıl dönümü
+	Middle name	İkinci ad
+	Prefix	Ön ek
+	Suffix	Son ek
+	Add name details	Ad ayrıntıları ekle
+	Add web page	Web sayfası ekle
+	Add IM address	Sohbet adresi ekle
+	Web and IM	Web ve sohbet
+	{key}, waiting for the next key	{key}, sonraki tuş bekleniyor
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	{file} içindeki klavye kısayollarınız okunamadı, bu yüzden Promail'ın kendi kısayolları kullanılıyor: {error}
+	Some keys in {file} were left out: {keys}	{file} içindeki bazı tuşlar atlandı: {keys}
+	Ctrl+X	Ctrl+X
+	Ctrl+C	Ctrl+C
+	Ctrl+V	Ctrl+V
+	Ctrl+A	Ctrl+A
+	Ctrl+Shift+{n}	Ctrl+Shift+{n}
+	Ctrl+Space	Ctrl+Space
+	Services	Servisler
+	Hide Promail	Promail’ı gizle
+	Hide others	Diğerlerini gizle
+	Quit Promail	Promail’tan çık
+	Redo	Yinele
+	Move left	Sola taşı
+	Move right	Sağa taşı
+	Reset column order	Sütun sırasını sıfırla
+	Checkboxes	Onay kutuları
+	Select this message	Bu iletiyi seç
+	Select none	Hiçbirini seçme
+	New data file	Yeni veri dosyası
+	New data file…	Yeni veri dosyası…
+	Promail data file	Promail veri dosyası
+	Promail data file (.promail)	Promail veri dosyası (.promail)
+	Make a data file	Veri dosyası oluştur
+	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	Bu bilgisayarda boş bir veri dosyası: sunucusu olmayan ayrı bir posta kutusu. İçine taşıdığınız veya kopyaladığınız postalar sunucuda değil, burada saklanır.
+	Add picture…	Resim ekle…
+	Change picture…	Resmi değiştir…
+	Remove picture	Resmi kaldır
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} bir kişinin resmi olamaz: Promail'ın okuyabildiği bir resim değil
+	Use the modern look	Modern görünüme geç
+	Use the classic look	Klasik görünüme geç
+	Also copy it to the other @{domain} accounts ({n})	Diğer @{domain} hesaplarına da kopyala ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	Her biri bu imzayı buradaki haliyle ve varsayılanlarıyla alır; sonra o hesapta değiştirilebilir.
+	It's kept in the Outbox, to try again, edit or delete.	Giden Kutusu’nda tutuluyor: yeniden deneyin, düzenleyin veya silin.
+	Settings	Ayarlar
+	Notifications	Bildirimler
+	Writing and signatures	Yazma ve imzalar
+	AI and agents	Yapay zekâ ve aracılar
+	Data	Veriler
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	E-posta hesaplarınız: oturum açma, sunucular, otomatik yanıtlar, depolama, kurallar ve güvenlik
+	Dates and time, language, and how the app starts and closes	Tarih ve saat, dil ve uygulamanın nasıl açılıp kapandığı
+	Theme, colours, text size and layout	Tema, renkler, metin boyutu ve düzen
+	How new mail is announced	Yeni postanın nasıl bildirildiği
+	Reading, the message list, the Inbox and checking for new mail	Okuma, ileti listesi, Gelen Kutusu ve yeni posta denetimi
+	Writing messages, spelling, fonts and signatures	İleti yazma, yazım denetimi, yazı tipleri ve imzalar
+	Work week and hours, reminders and online meetings	Çalışma haftası ve saatleri, anımsatıcılar ve çevrimiçi toplantılar
+	How the people you write to are shown	Yazdığınız kişilerin nasıl gösterildiği
+	Pictures from the web, links, blocked and safe senders	Web'den resimler, bağlantılar, engellenen ve güvenilir gönderenler
+	The built-in assistant and the AI apps that can use your mail	Yerleşik yardımcı ve postanızı kullanabilen yapay zekâ uygulamaları
+	Backups, importing and exporting, data files and where they are kept	Yedekler, içe ve dışa aktarma, veri dosyaları ve nerede tutuldukları
+	New versions of Promail, found and installed for you	Promail'in yeni sürümleri, sizin için bulunur ve yüklenir
+	Each account has its own, added to the messages it sends	Her hesabın kendi imzası vardır, gönderdiği iletilere eklenir
+	Close settings	Ayarları kapat
+	Contact photos	Kişi fotoğrafları
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	Bildirim alanında kalır, postayı denetler ve bildirir. ☰ menüsündeki veya simgesinin menüsündeki Çıkış onu kapatır.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	Penceresi simge durumuna küçültülür; postayı denetlemeye ve bildirmeye devam eder. ☰ menüsündeki Çıkış onu kapatır.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	Her hesabın postası, kişileri ve takvimi bu klasörde kendine ait bir veri dosyasında tutulur. Açtığınız bir .pst dosyası da burada bir tane alır ve .pst olduğu gibi kalır. .pst kopyası için Hesaplar altındaki Outlook veri dosyası olarak kaydet'i kullanın.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	Geri verilecek alanı olan bir veri dosyası, en fazla yarım dakika sürecekse uygulama kapanırken küçültülür. Aksi halde uygulama kullanılmazken ya da Hesaplar altındaki Şimdi sıkıştır ile yapılır.
+	Asked about every time: it sends, deletes or changes a setting	Her seferinde sorulur: gönderir, siler veya bir ayarı değiştirir
+	{agent} asks	{agent} soruyor
+	{agent} wants to: {command}	{agent} şunu istiyor: {command}
+	Guests: {who}	Konuklar: {who}
+	… and {n} more	… ve {n} tane daha
+	Cc: {who}	Bilgi: {who}
+	Bcc: {who}	Gizli: {who}
+	Subject: {subject}	Konu: {subject}
+	Text: {text}	Metin: {text}
+	Deleted for good: it can't be undone	Kalıcı olarak silinir: geri alınamaz
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Her seferinde sorulur: gönderme, silme, ayarlar, hesaplar ve güvenlik, web ve dosya kaydetme.
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Promail'ı Claude Desktop ayarlarına ekler ({path}), geri kalan her şeyi korur. Ardından Claude Desktop'ı yeniden başlatın.
+	Connect to Claude Desktop	Claude Desktop'a bağlan
+	Add Promail to Claude Desktop?	Promail Claude Desktop'a eklensin mi?
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop bağlandı: Promail'ı kullanmak için yeniden başlatın
+	Claude Desktop's settings weren't changed: {why}	Claude Desktop ayarları değiştirilmedi: {why}
+	Connected	Bağlandı
+	Connect…	Bağlan…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code ve diğerleri: yapılandırmayı MCP ayarlarına yapıştırın. Claude Code: komutu çalıştırın.
+	Other assistants	Diğer asistanlar
+	Copy configuration	Yapılandırmayı kopyala
+	Copy the Claude Code command	Claude Code komutunu kopyala
+	Copied	Kopyalandı
+	The program assistants start: {path} mcp	Asistanların başlattığı program: {path} mcp
+	Send a message	Bir ileti gönder
+	Write a message	Bir ileti yaz
+# Promail: Chat (the organisation's chat, in the Chat module).
+	Chat	Sohbet
+	Search chats	Sohbetlerde ara
+	Open in the browser	Tarayıcıda aç
+	Send diagnostics…	Tanılama gönder…

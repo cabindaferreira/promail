@@ -1,0 +1,2440 @@
+# Promail interface strings: Hebrew (עברית).
+# context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
+# Written for Promail (clean room): no wording is taken from other mail clients.
+
+	  Loading folders…	  טוען תיקיות…
+	(Top level)	(רמה עליונה)
+	(no subject)	(ללא נושא)
+	1 attachment	קובץ מצורף אחד
+	1. List	1. רשימה
+	</>	</>
+	Accounts	חשבונות
+	Accounts and settings	חשבונות והגדרות
+	Add a subject	הוסף נושא
+	Add account…	הוסף חשבון…
+	Add an account	הוסף חשבון
+	Add an email account	הוספת חשבון דואר אלקטרוני
+	Added to new messages, replies and forwards.	מתווספת להודעות חדשות, לתשובות ולהעברות.
+	All	הכול
+	All Inboxes	כל תיבות הדואר הנכנס
+	All Sent	כל הנשלחים
+	All caught up: nothing in this folder.	הכול מעודכן: אין כלום בתיקייה הזו.
+	All folders	כל התיקיות
+	Always show from {sender}	הצג תמיד מ-{sender}
+	Apr	אפר׳
+	Archive	ארכיון
+	Archive (Backspace)	העבר לארכיון (Backspace)
+	Ask before deleting for good	שאל לפני מחיקה לצמיתות
+	At the top of {account}	בראש {account}
+	Attach file	צירוף קובץ
+	Audio	שמע
+	Aug	אוג׳
+	B	B
+	Bcc	עותק מוסתר
+	Bold (Ctrl+B)	מודגש (Ctrl+B)
+	Bottom	למטה
+	Bulleted list	רשימת תבליטים
+	Cancel	ביטול
+	Categorize	סיווג
+	Category	קטגוריה
+	Cc	עותק
+	Cc / Bcc	עותק / עותק מוסתר
+	Cc: {names}	עותק: {names}
+	Choose…	בחר…
+	Clear search	נקה חיפוש
+	Close	סגור
+	Code	קוד
+	Compact	צפוף
+	Single line	שורה אחת
+	Connect	התחבר
+	Connecting…	מתחבר…
+	Conversations	שיחות
+	Create	צור
+	Create rule…	צור כלל…
+	Dark	כהה
+	Date	תאריך
+	Dec	דצמ׳
+	Delete	מחק
+	Delete (Del)	מחק (Del)
+	Delete folder…	מחק תיקייה…
+	Delete permanently?	למחוק לצמיתות?
+	Delete “{folder}”?	למחוק את „{folder}”?
+	Deleted Items	פריטים שנמחקו
+	Discard	בטל
+	Disconnected: {error}	החיבור נותק: {error}
+	Document	מסמך
+	Don't run later rules on mail this one matches	אל תפעיל כללים נוספים על דואר שהכלל הזה תואם
+	Downloading the message…	מוריד את ההודעה…
+	Downloading the attachments…	מוריד את הקבצים המצורפים…
+	Draft saved	הטיוטה נשמרה
+	[Draft]	[טיוטה]
+	Drafts	טיוטות
+	Edit	עריכה
+	Edit rule	עריכת כלל
+	Email address	כתובת דואר אלקטרוני
+	Enter the password for {email}.	הזן את הסיסמה של {email}.
+	Enter the password for {email}, which signs in as {user}.	הזינו את הסיסמה של {email}, שנכנס בשם {user}.
+	Favorites	מועדפים
+	Feb	פבר׳
+	File	קובץ
+	Flag	סימון
+	Flag / Unflag (Insert)	סמן / בטל סימון (Insert)
+	Flagged	מסומנים
+	Focused	ממוקד
+	Focused Inbox	תיבת דואר נכנס ממוקדת
+	Focused Inbox: put newsletters and automatic mail in Other	תיבת דואר נכנס ממוקדת: העבר ידיעונים ודואר אוטומטי ל„אחר”
+	Folder	תיקייה
+	Folder name	שם התיקייה
+	Forward	העבר
+	Forward (Ctrl+F)	העבר (Ctrl+F)
+	Fri	ו׳
+	Friday	יום שישי
+	From	מאת
+	From contains	השולח מכיל
+	From {names}	מאת {names}
+	Group messages by conversation	קבץ הודעות לפי שיחה
+	Has attachments	עם קבצים מצורפים
+	Has files	עם קבצים
+	Heading	כותרת
+	Hidden from the other recipients	מוסתר משאר הנמענים
+	Home	בית
+	I	I
+	If it {condition}: {action}	אם היא {condition}: {action}
+	Important	חשוב
+	Inbox	דואר נכנס
+	Incoming mail (IMAP)	דואר נכנס (IMAP)
+	Insert a picture (or paste one)	הוספת תמונה (או הדבק תמונה)
+	Inside {folder} ({account})	בתוך {folder} ({account})
+	Is a newsletter or list mail	ידיעון או דואר רשימה
+	Italic (Ctrl+I)	נטוי (Ctrl+I)
+	Items: {n}	פריטים: {n}
+	Jan	ינו׳
+	Jul	יולי
+	Jun	יוני
+	Junk Email	דואר זבל
+	Language	שפה
+	Dates	תאריכים
+	In the message list, the reading pane, the header of a reply, and the event and task forms	ברשימת ההודעות, בחלונית הקריאה, בכותרת של תשובה ובטפסי האירוע והמשימה
+	Time	שעה
+	24-hour	24 שעות
+	12-hour	12 שעות
+	Whole date and time in the list	תאריך ושעה מלאים ברשימה
+	Earlier this month	מוקדם יותר החודש
+	Last month	החודש שעבר
+	Last week	השבוע שעבר
+	Later	מאוחר יותר
+	Later today	מאוחר יותר היום
+	Light	בהיר
+	Link	קישור
+	Link (Ctrl+K)	קישור (Ctrl+K)
+	Links like {link} aren't opened	קישורים כמו {link} לא נפתחים
+	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	מקומי קודם: הדואר נשמר במחשב הזה לחיפוש מהיר גם ללא חיבור. הסיסמאות נשארות במחזיק המפתחות של המערכת.
+	Looking up the server settings…	מחפש את הגדרות השרת…
+	Mail from {sender}	דואר מ-{sender}
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · אפליקציה של ArtCraft · MIT OR Apache-2.0
+	Mar	מרץ
+	Mark all as read	סמן הכול כנקרא
+	Mark as read	סמן כנקרא
+	Mark as unread	סמן כלא נקרא
+	Mark read	נקרא
+	Mark unread	לא נקרא
+	May	מאי
+	Message preview	תצוגה מקדימה של ההודעה
+	Message sent	ההודעה נשלחה
+	Messages waiting to be sent	הודעות שממתינות לשליחה
+	Messages without a subject are easy to overlook.	קל לפספס הודעות בלי נושא.
+	Mon	ב׳
+	Monday	יום שני
+	{time} AM	{time} לפנה״צ
+	{time} PM	{time} אחה״צ
+	{hour} AM	{hour} לפנה״צ
+	{hour} PM	{hour} אחה״צ
+	Move	העבר
+	Move 1 message	העבר הודעה אחת
+	Move folder…	העבר תיקייה…
+	Move to	העבר אל
+	Move to a folder (Ctrl+Shift+V)	העבר לתיקייה (Ctrl+Shift+V)
+	Move to folder	העבר לתיקייה
+	Move to…	העבר אל…
+	Move {n} messages	העבר {n} הודעות
+	Copy to folder	העתק לתיקייה
+	Copy to…	העתק אל…
+	Copy 1 message	העתק הודעה אחת
+	Copy {n} messages	העתק {n} הודעות
+	Move “{folder}” to	העבר את „{folder}” אל
+	Name	שם
+	New category	קטגוריה חדשה
+	New category…	קטגוריה חדשה…
+	New folder	תיקייה חדשה
+	New folder…	תיקייה חדשה…
+	New mail	דואר חדש
+	New mail (Ctrl+N)	דואר חדש (Ctrl+N)
+	New rule	כלל חדש
+	New rule…	כלל חדש…
+	Next week	השבוע הבא
+	No published settings: the usual server names are filled in. Check them under Server settings.	אין הגדרות מפורסמות: מולאו שמות השרתים הרגילים. בדוק אותם בהגדרות השרת.
+	No results. Try fewer words, or search all folders.	אין תוצאות. נסה פחות מילים, או חפש בכל התיקיות.
+	No rules yet.	אין עדיין כללים.
+	None (unsafe)	ללא (לא מאובטח)
+	Not an email address: {address}	לא כתובת דואר אלקטרוני: {address}
+	Not junk	לא זבל
+	Not sent: {error}	לא נשלח: {error}
+	Nothing matches this filter.	שום דבר לא תואם את המסנן.
+	Nov	נוב׳
+	Numbered list	רשימה ממוספרת
+	Oct	אוק׳
+	Off	כבוי
+	Offline	לא מחובר
+	Older	ישנים יותר
+	On / off	הפעלה / כיבוי
+	Open	פתח
+	Print, or open as a PDF to print from the viewer	הדפס, או פתח כ-PDF להדפסה מהמציג
+	Open in {app}	פתח ב-{app}
+	Open it in the Craft app for this kind of file	פתח באפליקציית Craft לסוג הקובץ הזה
+	Open with the system's app	פתח באפליקציה של המערכת
+	Opened as a PDF: print it from the viewer	נפתח כ-PDF: הדפס אותו מהמציג
+	Options	אפשרויות
+	Other	אחר
+	Outbox	דואר יוצא
+	Outbox: {n}	דואר יוצא: {n}
+	Outgoing mail (SMTP)	דואר יוצא (SMTP)
+	Password	סיסמה
+	Password needed	נדרשת סיסמה
+	Password…	סיסמה…
+	Personal	אישי
+	Picture	תמונה
+	Pictures from the web are hidden to protect your privacy.	תמונות מהאינטרנט מוסתרות כדי להגן על הפרטיות שלך.
+	Picture…	תמונה…
+	Pin	הצמד
+	Pinned	מוצמדים
+	Plain text	טקסט רגיל
+	Preview	תצוגה מקדימה
+	Print	הדפס
+	Put newsletters and automatic mail in Other	העבר ידיעונים ודואר אוטומטי ל„אחר”
+	Quote	ציטוט
+	Reading pane	חלונית קריאה
+	Remove	הסר
+	Remove account?	להסיר את החשבון?
+	Remove account…	הסר חשבון…
+	Remove from Favorites	הסר ממועדפים
+	Remove…	הסר…
+	Rename	שנה שם
+	Rename folder	שינוי שם תיקייה
+	Rename folder…	שנה שם תיקייה…
+	Reply	השב
+	Reply (Ctrl+R)	השב (Ctrl+R)
+	Reply all	השב לכולם
+	Reply all (Ctrl+Shift+R)	השב לכולם (Ctrl+Shift+R)
+	Report junk	דווח כזבל
+	Results for “{query}”	תוצאות עבור „{query}”
+	Right	ימין
+	Rules	כללים
+	Rules run in this order, on new mail as it arrives in an Inbox, and on mail you send as its copy reaches Sent.	הכללים פועלים בסדר הזה על דואר חדש כשהוא מגיע לתיבת דואר נכנס, ועל דואר שאתם שולחים כשהעותק שלו מגיע לפריטים שנשלחו.
+	Rules…	כללים…
+	Run now	הפעל עכשיו
+	Run on the folder on screen	הפעל על התיקייה המוצגת
+	S	S
+	Same as the system	כמו המערכת
+	Sample mailbox (offline)	תיבת דואר לדוגמה (לא מחובר)
+	Sample mailbox, kept on this computer only	תיבת דואר לדוגמה, שמורה רק במחשב הזה
+	Sat	ש׳
+	Saturday	שבת
+	Save	שמור
+	Save all…	שמור הכול…
+	Save as PDF…	שמור כ-PDF…
+	Save as email (.eml)…	שמור כהודעה (.eml)…
+	Save as…	שמור בשם…
+	Save draft	שמור טיוטה
+	Save draft (Ctrl+S)	שמור טיוטה (Ctrl+S)
+	Saved in the Outbox: it will be sent when you're back online	נשמר בדואר היוצא: יישלח כשתחזור להיות מחובר
+	Saved {n} attachments in {folder}	נשמרו {n} קבצים מצורפים ב-{folder}
+	Saved {path}	נשמר {path}
+	Search folders	חפש תיקיות
+	(the rest isn't shown: open the file to see it all)	(השאר אינו מוצג: פתח את הקובץ כדי לראות הכול)
+	Pick a category	בחר קטגוריה
+	Pick a folder	בחר תיקייה
+	Say what to look for	ציין מה לחפש
+	Give the rule a name	תן שם לכלל
+	Search mail (from:, subject:, has:attachment…)	חפש בדואר (from:, subject:, has:attachment…)
+	Select a message first.	בחר הודעה קודם.
+	Send	שלח
+	Send (Ctrl+Enter)	שלח (Ctrl+Enter)
+	Send this message?	לשלוח את ההודעה הזו?
+	Ctrl+Enter sends the message you're writing.	Ctrl+Enter שולח את ההודעה שאתה כותב.
+	Don't ask again	אל תשאל שוב
+	Don't send	אל תשלח
+	Ctrl+Enter in a message	Ctrl+Enter בהודעה
+	Ask first	לשאול קודם
+	Do nothing	לא לעשות דבר
+	Send / Receive	שלח / קבל
+	Send / Receive all folders (F9)	שלח וקבל בכל התיקיות (F9)
+	Send anyway	שלח בכל זאת
+	Send now	שלח עכשיו
+	Send without a subject?	לשלוח בלי נושא?
+	Send without formatting	שלח בלי עיצוב
+	Sender, recipients or subject contain	השולח, הנמענים או הנושא מכילים
+	Sending…	שולח…
+	Sent Items	פריטים שנשלחו
+	Sep	ספט׳
+	Server settings	הגדרות שרת
+	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	שרתים: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})
+	Show a desktop notification when new mail arrives	הצג התראה בשולחן העבודה כשמגיע דואר חדש
+	Keep Promail running when its window is closed	להשאיר את Promail פועל כשהחלון שלו נסגר
+	Start Promail in the notification area	הפעלת Promail באזור ההודעות
+	Start Promail minimized	הפעלת Promail ממוזער
+	Start Promail when you sign in	הפעלת Promail בעת הכניסה למחשב
+	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	הוא מופעל כשנכנסים למחשב הזה ובודק דואר. גם החלון שלו נפתח, אלא אם הוא נשאר פועל אחרי הסגירה ומופעל כשהוא מוסתר (למטה).
+	Starting Promail at sign-in couldn't be changed: {error}	לא ניתן היה לשנות את הפעלת Promail בעת הכניסה: {error}
+	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	הוא בודק דואר ומודיע עליו כשהחלון שלו מוסתר, כמו כשהוא סגור. כשהוא מופעל כדי לפתוח קישור או קובץ, הוא פותח את החלון.
+	Show the unread mail on its icon	הצגת הדואר שלא נקרא על הסמל שלו
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	כמה הודעות שלא נקראו יש בתיבות הדואר הנכנס, בפינת הסמל של Promail באזור ההודעות
+	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	הוא נשאר באזור ההודעות, בודק דואר ומודיע עליו. ”יציאה“ בדף ”קובץ“, או בתפריט של הסמל שלו, סוגרת אותו.
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	החלון שלו ממוזער, ו־Promail ממשיך לבדוק דואר ולהודיע עליו. ”יציאה“ בדף ”קובץ“ סוגרת אותו.
+	Open Promail	פתיחת Promail
+	Show as plain text	הצג כטקסט רגיל
+	Show formatted	הצג מעוצב
+	Show in Favorites	הצג במועדפים
+	Show pictures	הצג תמונות
+	Shown as text.	מוצג כטקסט.
+	Shown on mail you send	מוצג בדואר שאתה שולח
+	Sign in	היכנס
+	Sign in again	היכנס שוב
+	Sign in again…	היכנס שוב…
+	Sign in with {provider}	היכנס באמצעות {provider}
+	Signature	חתימה
+	Signature…	חתימה…
+	Snooze	נודניק
+	Stop showing pictures from this sender	הפסק להציג תמונות מהשולח הזה
+	Strikethrough	קו חוצה
+	Subject	נושא
+	Subject contains	הנושא מכיל
+	Sun	א׳
+	Sunday	יום ראשון
+	System	מערכת
+	Text	טקסט
+	Text or address	טקסט או כתובת
+	The PDF couldn't be opened: {error}	לא ניתן היה לפתוח את ה-PDF: {error}
+	The folder, its subfolders and all the mail in them will be deleted for good. This can't be undone.	התיקייה, תיקיות המשנה שלה וכל הדואר שבהן יימחקו לצמיתות. אי אפשר לבטל את זה.
+	The link couldn't be opened: {error}	לא ניתן היה לפתוח את הקישור: {error}
+	The sign-in page couldn't be opened: {error}	לא ניתן היה לפתוח את דף הכניסה: {error}
+	Theme	ערכת נושא
+	These {n} messages will be deleted for good. This can't be undone.	{n} ההודעות האלה יימחקו לצמיתות. אי אפשר לבטל את זה.
+	This folder	התיקייה הזו
+	This message couldn't be downloaded: {error}	לא ניתן היה להוריד את ההודעה: {error}
+	This message will be deleted for good. This can't be undone.	ההודעה הזו תימחק לצמיתות. אי אפשר לבטל את זה.
+	This weekend	בסוף השבוע הזה
+	Three weeks ago	לפני שלושה שבועות
+	Thu	ה׳
+	Thursday	יום חמישי
+	To	אל
+	To do	לביצוע
+	To or Cc contains	אל או עותק מכילים
+	To: {names}	אל: {names}
+	Today	היום
+	Tomorrow	מחר
+	Try again	נסה שוב
+	Tue	ג׳
+	Tuesday	יום שלישי
+	Two weeks ago	לפני שבועיים
+	Unflag	בטל סימון
+	Unpin	בטל הצמדה
+	Unread	לא נקראו
+	Unread: {n}	לא נקראו: {n}
+	Upcoming	בקרוב
+	Update folder	עדכן תיקייה
+	Updated {time}	עודכן {time}
+	Updating {folder}…	מעדכן את {folder}…
+	User name	שם משתמש
+	Usually the email address	בדרך כלל כתובת הדואר האלקטרוני
+	Video	וידאו
+	View	תצוגה
+	Waiting in the Outbox. Last try: {error}	ממתין בדואר היוצא. ניסיון אחרון: {error}
+	Waiting in the Outbox: it will be sent when you're back online.	ממתין בדואר היוצא: יישלח כשתחזור להיות מחובר.
+	Wed	ד׳
+	Wednesday	יום רביעי
+	Welcome to Promail	ברוך הבא ל-Promail
+	Without encryption your password travels in the clear. Use only for local test servers.	בלי הצפנה הסיסמה עוברת גלויה. השתמש בזה רק בשרתי בדיקה מקומיים.
+	Work	עבודה
+	Write your message…	כתוב את ההודעה שלך…
+	Yesterday	אתמול
+	Your mail, on your computer. Add any IMAP account: messages are kept on this device so they're fast to search and readable offline. Your password stays in the system keychain.	הדואר שלך, במחשב שלך. הוסף כל חשבון IMAP: ההודעות נשמרות במכשיר הזה, כך שקל לחפש בהן ולקרוא אותן גם ללא חיבור. הסיסמה נשארת במחזיק המפתחות של המערכת.
+	Your name	השם שלך
+	categorize {category}	סווג {category}
+	folder	תיקייה
+	from “{text}”	מאת „{text}”
+	in your browser: no password stored	בדפדפן שלך: לא נשמרת סיסמה
+	mentions “{text}”	מזכיר „{text}”
+	move to {folder}	העבר אל {folder}
+	subject has “{text}”	בנושא יש „{text}”
+	you@example.com	you@example.com
+	{app} couldn't open it: {error}	{app} לא הצליח לפתוח אותו: {error}
+	{a} and {b}	{a} ו-{b}
+	{a}, {b} and others	{a}, {b} ואחרים
+	{email} (sample)	{email} (לדוגמה)
+	{name} could not be opened: {error}	לא ניתן היה לפתוח את {name}: {error}
+	{n} attachments	{n} קבצים מצורפים
+	{n} messages in this conversation	{n} הודעות בשיחה הזו
+	{n} new messages	{n} הודעות חדשות
+	• List	• רשימה
+	Select a message to read it	בחר הודעה כדי לקרוא אותה
+	Promail – Sample mailbox	Promail – תיבת דואר לדוגמה
+	Mail server	שרת דואר
+	IMAP and SMTP	IMAP ו-SMTP
+	JMAP	JMAP
+	JMAP session address	כתובת הפעלת JMAP
+	Server: {url} (JMAP)	שרת: {url} (JMAP)
+	Open in new window	פתח בחלון חדש
+	{subject} – Message	{subject} – הודעה
+	About	אודות
+	About Promail	אודות Promail
+	Account information	פרטי החשבון
+	Account settings	הגדרות חשבון
+	Free and open source · MIT OR Apache-2.0	חינמי וקוד פתוח · MIT OR Apache-2.0
+	Automatic replies	תשובות אוטומטיות
+	Back	חזרה
+	Built in the open from the email standards: no code, icons or assets from other mail apps.	נבנה בגלוי מתקני הדואר האלקטרוני: בלי קוד, סמלים או משאבים מאפליקציות דואר אחרות.
+	Change this account's name, servers and sign-in, or its signature.	שנה את שם החשבון, השרתים והכניסה שלו, או את החתימה שלו.
+	Checking with the server…	בודק מול השרת…
+	Compact list	רשימה צפופה
+	Single-line list	רשימה בשורה אחת
+	Show category names in the list	הצגת שמות הקטגוריות ברשימה
+	Tint messages in their category's colour	צביעת הודעות בצבע הקטגוריה שלהן
+	The first category's, when a message has several	צבע הקטגוריה הראשונה, כשלהודעה יש כמה
+	Shade every other message	הצללת כל הודעה שנייה
+	One line a message: the sender, the subject and the time	שורה אחת לכל הודעה: השולח, הנושא והשעה
+	Don't send automatic replies	אל תשלח תשובות אוטומטיות
+	Empty	רוקן
+	Empty Deleted Items…	רוקן פריטים שנמחקו…
+	Empty Junk Email…	רוקן דואר זבל…
+	Empty “{folder}”?	לרוקן את „{folder}”?
+	Everything in it will be deleted for good, including mail not downloaded to this computer. This can't be undone.	כל מה שבה יימחק לצמיתות, כולל דואר שלא הורד למחשב הזה. אי אפשר לבטל את זה.
+	General	כללי
+	Google (IMAP)	Google (IMAP)
+	I'm away until…	אני לא זמין עד…
+	Inbox and notifications	דואר נכנס והתראות
+	Info	מידע
+	Kept on this computer: {size}	שמור במחשב הזה: {size}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail מתחבר רק לשרתי הדואר שלך, בחיבורים מוצפנים. תמונות מהאינטרנט נטענות רק כשאתה מבקש.
+	Promail {version}	Promail {version}
+	Mailbox	תיבת דואר
+	Mailbox settings	הגדרות תיבת דואר
+	Manage rules	ניהול כללים
+	Mark messages as read when opened	סמן הודעות כנקראו כשהן נפתחות
+	Microsoft 365 (IMAP)	Microsoft 365 (IMAP)
+	No senders yet.	אין עדיין שולחים.
+	Not available: this mailbox has no server.	לא זמין: לתיבת דואר זו אין שרת.
+	Not available: {error}	לא זמין: {error}
+	On	פועל
+	On from {from}	פועל מ-{from}
+	On from {from} until {until}	פועל מ-{from} עד {until}
+	On until {until}	פועל עד {until}
+	Pictures from the web load only when you ask. These senders' pictures always load:	תמונות מהאינטרנט נטענות רק כשאתה מבקש. התמונות של השולחים האלה נטענות תמיד:
+	Privacy	פרטיות
+	Reading	קריאה
+	Rules: {n}	כללים: {n}
+	Sample mailbox	תיבת דואר לדוגמה
+	See how much space your mail takes, and empty Deleted Items and Junk Email.	ראה כמה מקום הדואר שלך תופס, ורוקן את הפריטים שנמחקו ואת דואר הזבל.
+	Send automatic replies	שלח תשובות אוטומטיות
+	Server settings…	הגדרות שרת…
+	Read all mail as plain text	קרא את כל הדואר כטקסט רגיל
+	Formatting, colours and pictures are left out. Show formatted, above a message, shows that one as it was sent.	העיצוב, הצבעים והתמונות מושמטים. „הצג מעוצב”, מעל הודעה, מציג אותה כפי שנשלחה.
+	Show mail without its formatting	הצג דואר ללא העיצוב שלו
+	Show a line of each message in the list	הצג שורה מכל הודעה ברשימה
+	Sort mail as it arrives, or as you send it: move it, flag it, categorize it.	מיון דואר כשהוא מגיע או כשאתם שולחים אותו: העברה, סימון בדגל, סיווג.
+	Source code and issues	קוד מקור ובעיות
+	Subject (optional)	נושא (לא חובה)
+	Tell people you're away: each sender gets one reply while they're on, even when this computer is off.	ספר לאנשים שאתה לא זמין: כל שולח מקבל תשובה אחת כל עוד הן פעילות, גם כשהמחשב כבוי.
+	The server doesn't say how much space is used.	השרת לא מציין כמה מקום בשימוש.
+	Until	עד
+	{free} free of {total}	{free} פנויים מתוך {total}
+	{used} used on the server	{used} בשימוש בשרת
+	this server doesn't offer automatic replies	השרת הזה לא מציע תשובות אוטומטיות
+	this server doesn't offer automatic replies (no ManageSieve)	השרת הזה לא מציע תשובות אוטומטיות (אין ManageSieve)
+	the account is offline	החשבון לא מחובר
+	Drag it to a folder or another app to copy it	גרור אותו לתיקייה או לאפליקציה אחרת כדי להעתיק אותו
+	Accept	קבל
+	Accepted	התקבל
+	Add a title	הוסף כותרת
+	All day	כל היום
+	April	אפריל
+	Attendees: {names}	משתתפים: {names}
+	August	אוגוסט
+	Calendar	לוח שנה
+	Calendars	לוחות שנה
+	Changes apply to every occurrence.	השינויים חלים על כל המופעים.
+	Company	חברה
+	Custom	מותאם אישית
+	Day	יום
+	December	דצמבר
+	Decline	דחה
+	Declined	נדחה
+	Delete the series	מחק את הסדרה
+	Delete this occurrence	מחק את המופע הזה
+	Edit contact	עריכת איש קשר
+	Email	דואר אלקטרוני
+	Ends	מסתיים
+	Event	אירוע
+	Every day	כל יום
+	Every month	כל חודש
+	Every week	כל שבוע
+	Every year	כל שנה
+	February	פברואר
+	In the address book of {account}	בפנקס הכתובות של {account}
+	January	ינואר
+	Job title	תפקיד
+	July	יולי
+	June	יוני
+	Location	מיקום
+	Mail	דואר
+	March	מרץ
+	Month	חודש
+	Never	אף פעם
+	New contact	איש קשר חדש
+	New event	אירוע חדש
+	Next	הבא
+	Next month	החודש הבא
+	No answer yet	עדיין אין תשובה
+	No contacts yet.	אין עדיין אנשי קשר.
+	No one matches.	אף אחד לא תואם.
+	Notes	הערות
+	November	נובמבר
+	October	אוקטובר
+	One address per line	כתובת אחת בכל שורה
+	Organizer: {name}	מארגן: {name}
+	People	אנשים
+	Phone	טלפון
+	Pick someone to see their details	בחר מישהו כדי לראות את הפרטים שלו
+	Previous	הקודם
+	Previous month	החודש הקודם
+	Repeat	חזרה על
+	Search people	חפש אנשים
+	September	ספטמבר
+	Starts	מתחיל
+	Tentative	אולי
+	Week	שבוע
+	Your answer:	התשובה שלך:
+	{from} {month_from} – {to} {month} {year}	{from} {month_from} – {to} {month} {year}
+	{from} – {to} {month} {year}	{from} – {to} {month} {year}
+	{month} {year}	{month} {year}
+	{n} more	עוד {n}
+	{weekday}, {day} {month} {year}	{weekday}, {day} {month} {year}
+	Add to contacts	הוסף לאנשי הקשר
+	Invite	הזמן
+	Record the answer	רשום את התשובה
+	Remove from calendar	הסר מלוח השנה
+	Show in calendar	הצג בלוח השנה
+	This event was cancelled.	האירוע הזה בוטל.
+	{name} accepted.	{name} קיבל/ה.
+	{name} answered.	{name} השיב/ה.
+	{name} declined.	{name} דחה/תה.
+	{name} said maybe.	{name} אמר/ה אולי.
+	You accepted.	קיבלת.
+	You said maybe.	אמרת אולי.
+	You declined.	דחית.
+	Open & Export	פתיחה וייצוא
+	Open data file	פתח קובץ נתונים
+	Open Outlook data file	פתח קובץ נתונים של Outlook
+	Bring in the mail of an Outlook data file (.pst). It opens as a mailbox of its own, with its folders, kept on this computer.	הבא את הדואר מקובץ נתונים של Outlook ‏(.pst). הוא נפתח כתיבת דואר נפרדת, עם התיקיות שלו, ונשמר במחשב הזה.
+	Open now: {files}	פתוח עכשיו: {files}
+	Outlook data file	קובץ נתונים של Outlook
+	Opened from an Outlook data file, kept on this computer only	נפתח מקובץ נתונים של Outlook, שמור רק במחשב הזה
+	Not available: a data file has no server.	לא זמין: לקובץ נתונים אין שרת.
+	Exchange (Microsoft 365)	Exchange (Microsoft 365)
+	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
+	Server: {url} (Microsoft Graph)	שרת: {url} (Microsoft Graph)
+	Signing in with Microsoft isn't set up in this copy of Promail.	כניסה עם Microsoft לא הוגדרה בעותק הזה של Promail.
+	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	מסתנכרן דרך Microsoft Graph, לחשבונות עבודה ולימודים שבהם IMAP כבוי. נכנסים עם Microsoft בדפדפן: לא נשמרת סיסמה.
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	בדפדפן, Promail עובד עם ספקי JMAP. הסיסמה נשארת רק בכרטיסייה הזו ונשלחת רק לשרת הדואר שלך.
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	הדואר שלך בדפדפן. הוסף חשבון JMAP (כמו Fastmail): ‏Promail מתחבר ישירות לשרת הדואר שלך, והסיסמה נשארת רק בכרטיסייה הזו.
+	Pop out	פתח בחלון
+	Pop in	החזר לחלונית
+	Back to the reading pane	חזרה לחלונית הקריאה
+	Write it in a window of its own	כתוב אותה בחלון נפרד
+	Hide Bcc	הסתר עותק מוסתר
+	Untitled	ללא כותרת
+	Write new messages in a window of their own	כתוב הודעות חדשות בחלון נפרד
+	Saved in Drafts	נשמר בטיוטות
+	Underline (Ctrl+U)	קו תחתון (Ctrl+U)
+	Text highlight color	צבע הדגשת טקסט
+	Font color	צבע גופן
+	No color	ללא צבע
+	Automatic	אוטומטי
+	Bullets (Ctrl+Shift+L)	תבליטים (Ctrl+Shift+L)
+	Numbering	מספור
+	Decrease indent (Ctrl+Shift+T)	הקטן כניסה (Ctrl+Shift+T)
+	Increase indent (Ctrl+T)	הגדל כניסה (Ctrl+T)
+	Align left (Ctrl+L)	יישור לשמאל (Ctrl+L)
+	Center (Ctrl+E)	מרכז (Ctrl+E)
+	Align right (Ctrl+R)	יישור לימין (Ctrl+R)
+	Clear all formatting (Ctrl+Space)	נקה את כל העיצוב (Ctrl+Space)
+	Ctrl+Shift+B	Ctrl+Shift+B
+	Ctrl+K	Ctrl+K
+	Pictures	תמונות
+	Address	כתובת
+	Insert	הוסף
+	Remove link	הסר קישור
+	Select names	בחירת שמות
+	Search	חיפוש
+	Name or address	שם או כתובת
+	All addresses	כל הכתובות
+	Contacts	אנשי קשר
+	No one found.	לא נמצא אף אחד.
+	To ->	אל ->
+	Cc ->	עותק ->
+	Bcc ->	עותק מוסתר ->
+	OK	אישור
+	Want to save your changes?	לשמור את השינויים?
+	The message is kept in Drafts if you save it.	ההודעה נשמרת בטיוטות אם תשמור אותה.
+	Yes	כן
+	No	לא
+	Exporting to {file}…	מייצא אל {file}…
+	Export	ייצוא
+	Export to Outlook data file	ייצוא לקובץ נתונים של Outlook
+	Write an account's mail, with its folders, to an Outlook data file (.pst) that Outlook and other mail apps can open.	כתוב את הדואר של חשבון, עם התיקיות שלו, לקובץ נתונים של Outlook ‏(.pst) ש-Outlook ואפליקציות דואר אחרות יכולות לפתוח.
+folder	Archive	ארכיון
+month	May	מאי
+	Exchange server (EWS)	שרת Exchange ‏(EWS)
+	Exchange server	שרת Exchange
+	Server: {url} (EWS)	שרת: {url} (EWS)
+	DOMAIN\\user, or the email address	DOMAIN\\user, או כתובת הדואר האלקטרוני
+	For Exchange servers run by your organisation, through Exchange Web Services. Signs in with your network user name and password.	לשרתי Exchange שהארגון שלך מפעיל, דרך Exchange Web Services. נכנסים עם שם המשתמש והסיסמה ברשת.
+	Found automatically when left empty	יימצא אוטומטית אם יישאר ריק
+	Its contacts, calendar, notes and tasks go inside it too.	גם אנשי הקשר, לוח השנה, ההערות והמשימות נשמרים בתוכו.
+	You can close this window.	אפשר לסגור את החלון הזה.
+	Browse…	עיון…
+	Existing Outlook data file (optional)	קובץ נתונים קיים של Outlook (אופציונלי)
+	Incoming mail (POP)	דואר נכנס (POP)
+	Mail from an old .pst comes in first	הדואר מקובץ ‎.pst‏ ישן מגיע קודם
+	POP and SMTP	POP ו-SMTP
+	Servers: {pop} (POP {pop_port}), {smtp} (SMTP {smtp_port})	שרתים: {pop} (POP {pop_port}), {smtp} (SMTP {smtp_port})
+	Fonts	גופנים
+	Spelling dictionaries	מילוני איות
+	Data files	קובצי נתונים
+	Open folder	פתח תיקייה
+	Move…	העבר…
+	Save as an Outlook data file…	שמור כקובץ נתונים של Outlook…
+	Moves to {folder} the next time Promail starts.	יועבר אל {folder} בפעם הבאה ש-Promail יופעל.
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	נבחר כש-Promail הופעל (‎--data או PROMAIL_DATA), ולכן אי אפשר להעביר אותו מכאן.
+	Your mail couldn't be moved, so it stays where it was: {error}	לא ניתן היה להעביר את הדואר, ולכן הוא נשאר במקומו: {error}
+	Your mail is now kept in {folder}	הדואר שלך נשמר עכשיו ב-{folder}
+	Your mail moves there the next time Promail starts.	הדואר יועבר לשם בפעם הבאה ש-Promail יופעל.
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	הדואר, אנשי הקשר ולוח השנה של כל חשבון נשמרים בקובץ נתונים של Promail ‏(.promail) בתיקייה הזו, כמו ש-Outlook שומר כל חשבון בקובץ ‎.pst‏ בתיקייה 'קובצי Outlook'. קובץ נתונים של Outlook שאתה פותח מקבל כאן קובץ ‎.promail‏ משלו; הקובץ של Outlook נשאר כפי שהיה. כדי לקבל עותק כ-‎.pst‏, השתמש ב'שמור כקובץ נתונים של Outlook' תחת 'מידע'.
+	Keep a copy of downloaded mail on the server	השאר עותק של הדואר שהורד בשרת
+	Remove it from the server after	הסר אותו מהשרת אחרי
+	days	ימים
+	Remove it from the server once it's deleted from Deleted Items	הסר אותו מהשרת כשהוא נמחק מ'פריטים שנמחקו'
+	A copy on the server	עותק בשרת
+	None: mail is removed from the server once downloaded	ללא: הדואר מוסר מהשרת לאחר ההורדה
+	Kept for {n} days	נשמר למשך {n} ימים
+	Kept for {n} days, or until deleted from Deleted Items	נשמר למשך {n} ימים, או עד שנמחק מ'פריטים שנמחקו'
+	Kept until deleted from Deleted Items	נשמר עד שנמחק מ'פריטים שנמחקו'
+	Kept for good	נשמר לצמיתות
+	Arrange by: {field}	סדר לפי: {field}
+	By {field}	לפי {field}
+	Reverse sort	הפוך מיון
+	Show in groups	הצגה בקבוצות
+	Size	גודל
+	Flag status	מצב סימון
+	Attachments	קבצים מצורפים
+	Under 10 KB	פחות מ-10 KB
+	10 to 25 KB	10 עד 25 KB
+	25 to 100 KB	25 עד 100 KB
+	100 to 500 KB	100 עד 500 KB
+	500 KB to 1 MB	500 KB עד 1 MB
+	1 to 5 MB	1 עד 5 MB
+	Over 5 MB	יותר מ-5 MB
+	Not flagged	לא מסומן
+	With attachments	עם קבצים מצורפים
+	Without attachments	ללא קבצים מצורפים
+	(nobody)	(אף אחד)
+	Send / Receive all folders	שלח וקבל בכל התיקיות
+	Send all	שלח הכול
+	Send what's waiting in the Outbox	שלח את מה שממתין בתיבת הדואר היוצא
+	Work offline	עבוד במצב לא מקוון
+	Working offline	עובד במצב לא מקוון
+	Close every connection: changes, mail you send and drafts wait on this computer	סגור את כל החיבורים: שינויים, דואר שאתה שולח וטיוטות ממתינים במחשב הזה
+	Undo (Ctrl+Z)	בטל (Ctrl+Z)
+	Filter	סינון
+	Categorized	מסווג
+	To or Cc me	אליי או עותק אליי
+	New items	פריטים חדשים
+	Email message	הודעת דואר
+	Contact	איש קשר
+	More delete options	אפשרויות מחיקה נוספות
+	Ignore the conversation	התעלם מהשיחה
+	Stop ignoring the conversation	הפסק להתעלם מהשיחה
+	Its messages, and replies that arrive later, go to Deleted Items	ההודעות שלה, ותשובות שיגיעו אחר כך, עוברות ל'פריטים שנמחקו'
+	Folder pane	חלונית תיקיות
+	Minimize the folder pane	מזער את חלונית התיקיות
+	Show the folder pane	הצג את חלונית התיקיות
+	Save attachments	שמור קבצים מצורפים
+	Exit	יציאה
+	High importance	חשיבות גבוהה
+	Low importance	חשיבות נמוכה
+	Read receipt	אישור קריאה
+	Ask the recipients to confirm they've read it (their mail app may not, or may ask them)	בקש מהנמענים לאשר שקראו (ייתכן שתוכנת הדואר שלהם לא תעשה זאת, או שתשאל אותם)
+	Works with IMAP, POP, JMAP and Exchange. Your password is kept in this computer's keychain and sent only to your mail server.	עובד עם IMAP, ‏POP, ‏JMAP ו־Exchange. הסיסמה נשמרת במחזיק המפתחות של המחשב הזה ונשלחת רק לשרת הדואר שלך.
+	Mail stays on the server and looks the same on every device.	הדואר נשאר בשרת ונראה אותו דבר בכל מכשיר.
+	Mail is downloaded to this computer. The server can keep a copy for a while.	הדואר מורד למחשב הזה. השרת יכול לשמור עותק לזמן מה.
+	A newer way to reach your mail, offered by some providers such as Fastmail.	דרך חדשה יותר להגיע לדואר שלך, שחלק מהספקים מציעים, כמו Fastmail.
+	Run it now on the mail already in the Inbox	הפעל אותו עכשיו על הדואר שכבר בתיבת הדואר הנכנס
+	Run on the mail already in the Inbox	הפעל על הדואר שכבר בתיבת הדואר הנכנס
+	More options	אפשרויות נוספות
+	Save all attachments…	שמור את כל הקבצים המצורפים…
+	This picture can't be shown.	לא ניתן להציג את התמונה.
+	Close search	סגור חיפוש
+	Look in	חפש ב
+	Account	חשבון
+	Account settings…	הגדרות חשבון…
+	Delete all…	מחק הכול…
+	Delete all	מחק הכול
+	Find related	חפש הודעות קשורות
+	Messages in this conversation	הודעות בשיחה זו
+	Messages from sender	הודעות מהשולח
+	Forward as attachment	העבר כקובץ מצורף
+	Reply with meeting	השב עם פגישה
+	More actions	פעולות נוספות
+	Ignore	התעלם
+	Messages	הודעות
+	Open file location	פתח מיקום קובץ
+	Properties…	מאפיינים…
+	{folder} properties	מאפייני {folder}
+	Size on this computer	גודל במחשב זה
+	Quick print	הדפסה מהירה
+	Always move to Focused	העבר תמיד למיקוד
+	Always move to Other	העבר תמיד לאחר
+	Follow up	מעקב
+	No date	ללא תאריך
+	Mark complete	סמן כהושלם
+	Clear flag	נקה דגל
+	This week	השבוע
+	This message was sent with high importance.	הודעה זו נשלחה בחשיבות גבוהה.
+	This message was sent with low importance.	הודעה זו נשלחה בחשיבות נמוכה.
+	Delay delivery	השהה מסירה
+	Don't send before	אל תשלח לפני
+	Have replies sent to another address	שלח תשובות לכתובת אחרת
+	Held in the Outbox: it will be sent {when}.	מוחזקת בתיבת הדואר היוצא: תישלח ב-{when}.
+	Keep it in the Outbox and send it later (Promail has to be running then)	השאר בתיבת הדואר היוצא ושלח מאוחר יותר (Promail צריך לפעול אז)
+	Replies to	תשובות אל
+	Send right away	שלח מיד
+	Sends {when}	נשלחת ב-{when}
+	Set	הגדר
+	Where replies go instead of to you	לאן יגיעו התשובות במקומך
+	In 1 hour	בעוד שעה
+	Tomorrow morning	מחר בבוקר
+	Monday morning	יום שני בבוקר
+	and	וגם
+	or	או
+	delete	מחק
+	flag	סמן בדגל
+	has attachments	יש בו קבצים מצורפים
+	is list mail	הוא דואר רשימת תפוצה
+	mark read	סמן כנקרא
+	pin	הצמד
+	to “{text}”	אל „{text}”
+	Add a place	הוסף מקום
+	Add at least one name in To, Cc or Bcc before sending.	הוסף לפחות שם אחד בשדה 'אל', 'עותק' או 'עותק מוסתר' לפני השליחה.
+	Edit link	ערוך קישור
+	Edit link…	ערוך קישור…
+	First and last name	שם פרטי ושם משפחה
+	Link to	קשר אל
+	One number per line	מספר אחד בכל שורה
+	Text to display	טקסט לתצוגה
+	The address itself	הכתובת עצמה
+	Web page or file	דף אינטרנט או קובץ
+	Cut	גזור
+	Copy	העתק
+	Paste	הדבק
+	Select all	בחר הכול
+	Link…	קישור…
+	Open link	פתח קישור
+	Clear formatting	נקה עיצוב
+	Insert link	הוסף קישור
+	The selected text	הטקסט שנבחר
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	כתובות Outlook.com, Hotmail ו-Live מתחברות רק באמצעות 'כניסה עם Microsoft': Microsoft כבר לא מקבלת סיסמאות מאפליקציות דואר. עותק זה של Promail נבנה בלי כניסה של Microsoft, ולכן אינו יכול להוסיף את החשבון.
+	Back to message	חזרה להודעה
+	Esc	Esc
+	Open it in its app, or save it.	פתח אותו ביישום שלו או שמור אותו.
+	Page {n}	עמוד {n}
+	Slide {n}	שקופית {n}
+	The document is empty.	המסמך ריק.
+	The first {shown} of {total} pages: open it to read the rest.	{shown} העמודים הראשונים מתוך {total}: פתח אותו כדי לקרוא את השאר.
+	The sheet is empty.	הגיליון ריק.
+	There's no preview for this file.	אין תצוגה מקדימה לקובץ זה.
+	{n} people	{n} אנשים
+	Cards	כרטיסים
+	Phone list	רשימת טלפונים
+	Full name	שם מלא
+	Search notes	חפש פתקים
+	{n} notes	{n} פתקים
+	No notes yet: New note starts one.	אין עדיין פתקים: 'פתק חדש' מתחיל אחד.
+	No note matches.	אין פתק תואם.
+	Write your note…	כתוב את הפתק…
+	Blue	כחול
+	Green	ירוק
+	Pink	ורוד
+	Yellow	צהוב
+	White	לבן
+	Color	צבע
+	New note	פתק חדש
+	Open a shared calendar	פתח לוח שנה משותף
+	Open shared calendar…	פתח לוח שנה משותף…
+	Remove this calendar	הסר לוח שנה זה
+	Shared with you, opened from {account}	שותף איתך, נפתח מ-{account}
+	Whose calendar? It opens read-only beside yours, when they've shared it with you in Exchange.	של מי לוח השנה? הוא ייפתח לקריאה בלבד לצד שלך, אם שיתפו אותו איתך ב-Exchange.
+	read-only	קריאה בלבד
+	Public Folders	תיקיות ציבוריות
+	Copy the whole message	העתק את כל ההודעה
+	Existing data file (optional)	קובץ נתונים קיים (אופציונלי)
+	Mail from an old .pst or .promail file comes in first	הדואר מקובץ ‎.pst או ‎.promail ישן נכנס קודם
+	Open a data file	פתח קובץ נתונים
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	ייבא קובץ נתונים של Outlook ‏(.pst) או של Promail ‏(.promail). הוא נפתח כתיבת דואר נפרדת עם התיקיות שלה, ונשמר במחשב זה.
+	Move up	העבר למעלה
+	Move down	העבר למטה
+	Updating…	מעדכן…
+	All folders are up to date	כל התיקיות מעודכנות
+	1 account disconnected	חשבון אחד מנותק
+	{n} accounts disconnected	{n} חשבונות מנותקים
+	{account}: {status}	{account}: {status}
+	Sign in with Microsoft	כניסה עם Microsoft
+	Sign in with Microsoft…	כניסה עם Microsoft…
+	Mailbox won't open	תיבת הדואר לא נפתחת
+	Trust this computer's mail server?	לתת אמון בשרת הדואר שבמחשב זה?
+	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} נמצא במחשב זה ומציג אישור שיצר בעצמו, ששום רשות אינה ערבה לו. כך פועלת תוכנה שמחברת שירות דואר ליישומי דואר. יש לתת בו אמון רק אם התקנת את התוכנה הזאת.
+	Certificate fingerprint (SHA-256)	טביעת האצבע של האישור (SHA-256)
+	Promail asks again if the server shows another certificate.	Promail ישאל שוב אם השרת יציג אישור אחר.
+	Trust this certificate	לתת אמון באישור זה
+	Certificate not trusted yet	האישור עדיין אינו מהימן
+	The mailbox won't open	תיבת הדואר לא נפתחת
+	Microsoft Graph reaches the mailbox without IMAP, and brings its calendar and contacts too. The account starts again through it: its mail comes down from the server.	Microsoft Graph מגיע לתיבת הדואר בלי IMAP, ומביא גם את לוח השנה ואנשי הקשר. החשבון מתחיל מחדש דרכו: הדואר שלו יורד מהשרת.
+	Turned IMAP on, or picked another account in the browser? Sign in again	הפעלת IMAP, או בחרת חשבון אחר בדפדפן? היכנס שוב
+	Use Microsoft Graph	שימוש ב-Microsoft Graph
+	A message opened in its own window (double-click) is always marked as read.	הודעה שנפתחת בחלון משלה (לחיצה כפולה) תמיד מסומנת כנקראה.
+	Mark messages as read in the reading pane	סימון הודעות כנקראו בחלונית הקריאה
+	When I choose another message	כשאני בוחר הודעה אחרת
+	seconds	שניות
+	Arrange by	סדר לפי
+	Last changed	שינוי אחרון
+	Title (A to Z)	כותרת (א עד ת)
+	Insert signature	הוספת חתימה
+	Save and insert	שמירה והוספה
+	Signatures…	חתימות…
+	Categories	קטגוריות
+	1 month	חודש אחד
+	{n} months	{n} חודשים
+	Day and week show each calendar in a column of its own	תצוגת יום ושבוע מציגה כל לוח שנה בעמודה משלו
+	Drag down to show more months	גרור למטה כדי להציג חודשים נוספים
+	Hidden: click to show it	מוסתר: לחץ כדי להציג
+	Shown: click to hide it	מוצג: לחץ כדי להסתיר
+	Side by side	זה לצד זה
+	Mail kept on this computer	דואר שנשמר במחשב זה
+	New mail always comes in. Older mail past these stays on the server; the rest of each message is downloaded when it's opened.	דואר חדש תמיד מגיע. דואר ישן יותר נשאר בשרת; שאר כל הודעה יורד כשהיא נפתחת.
+	the newest 1,000	1,000 האחרונים
+	the newest 40	40 האחרונים
+	all	הכול
+	A different reply for them	תשובה אחרת עבורם
+	Inside my organization	בתוך הארגון שלי
+	Outside my organization	מחוץ לארגון שלי
+	Anyone	כולם
+	My contacts only	אנשי הקשר שלי בלבד
+	No one	אף אחד
+	In a shared address book: read-only	בפנקס כתובות משותף: לקריאה בלבד
+	Click a column to sort by it; right-click to choose the columns	לחץ על עמודה כדי למיין לפיה; לחיצה ימנית לבחירת העמודות
+	Columns	עמודות
+	List	רשימה
+	Business phone	טלפון בעבודה
+	Mobile phone	טלפון נייד
+	Home phone	טלפון בבית
+	Address book	פנקס כתובות
+	Paste one from Outlook or Word and it keeps its look; Ctrl+B, Ctrl+I and Ctrl+U format it.	הדביקו חתימה מ-Outlook או מ-Word והעיצוב שלה יישמר; Ctrl+B,‏ Ctrl+I ו-Ctrl+U מעצבים אותה.
+	Formatted	מעוצב
+	HTML code	קוד HTML
+	From a file…	מקובץ…
+	Paste the HTML of a signature made elsewhere, or open one saved as a web page (Outlook's .htm). It's sent as written, and shown so while you write.	הדביקו את ה-HTML של חתימה שנוצרה במקום אחר, או פתחו חתימה ששמורה כדף אינטרנט (‎.htm של Outlook). היא נשלחת כפי שנכתבה, וכך היא מוצגת גם בזמן הכתיבה.
+	Your signature as it will be sent. To change it, pick Signature above the message.	החתימה שלכם כפי שתישלח. כדי לשנות אותה, בחרו 'חתימה' מעל ההודעה.
+	{name} can't be read as a signature	אי אפשר לקרוא את {name} כחתימה
+	All contacts	כל אנשי הקשר
+	Always open with this address book	לפתוח תמיד עם פנקס כתובות זה
+	Day and week show each calendar in a pane of its own	יום ושבוע מציגים כל לוח שנה בחלונית משלו
+	Every contact, in every address book	כל איש קשר, בכל פנקסי הכתובות
+	Everyone you've written to or heard from, and your contacts	כל מי שכתבת לו או שכתב לך, ואנשי הקשר שלך
+	Hide {calendar}	הסתר את {calendar}
+	Write your signature, or paste it…	כתבו את החתימה או הדביקו אותה…
+	Address books	פנקסי כתובות
+	Birthday	יום הולדת
+	Business	עבודה
+	City	עיר
+	Fax	פקס
+	Mobile	נייד
+	Pager	זימונית
+	Shared with you through {account}: read-only	שותף איתך דרך {account}: לקריאה בלבד
+	YYYY-MM-DD	YYYY-MM-DD
+	Email 2	דואר אלקטרוני 2
+	Email 3	דואר אלקטרוני 3
+	Business fax	פקס בעבודה
+	Other phone	טלפון אחר
+	Street	רחוב
+	Postal code	מיקוד
+	State/Province	מדינה/מחוז
+	Country/Region	מדינה/אזור
+	Business address	כתובת בעבודה
+	Home address	כתובת בבית
+	Delete “{name}”?	למחוק את „{name}”?
+	Delete this contact?	למחוק את איש הקשר הזה?
+	This contact will be deleted, along with everything kept about them. This can't be undone.	איש הקשר יימחק, יחד עם כל מה שנשמר עליו. אי אפשר לבטל זאת.
+	Export…	ייצוא…
+	{file} isn't a Promail backup.	{file} אינו גיבוי של Promail.
+	A backup is brought in where Promail runs in the browser.	גיבוי נטען במקום שבו Promail פועל בדפדפן.
+	Backup saved as {file}	הגיבוי נשמר בשם {file}
+	Restore…	שחזור…
+	Bring a backup file in. It takes the place of what's kept here now.	טען קובץ גיבוי. הוא מחליף את מה שנשמר כאן כעת.
+	Back up…	גיבוי…
+	Save what's kept here to a file, with a password if you like.	שמור בקובץ את מה שנשמר כאן, עם סיסמה אם תרצה.
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail שומר את החשבונות, ההגדרות והדואר שלך בדפדפן זה בלבד. ניקוי נתוני הדפדפן עבור אתר זה מסיר אותם: קובץ גיבוי מחזיר אותם, כאן או בדפדפן אחר.
+	Backup	גיבויים
+	The backup's password	סיסמת הגיבוי
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	פעולה זו מחליפה את כל מה ש־Promail שומר כעת בדפדפן זה: החשבונות, ההגדרות שלהם והדואר שלהם. הסיסמה של כל חשבון תתבקש שוב.
+	Restore from a backup…	שחזור מגיבוי…
+	Restore from backup	שחזור מגיבוי
+	The two passwords aren't the same.	שתי הסיסמאות אינן זהות.
+	Save backup	שמור גיבוי
+	The file can't be opened without this password: Promail can't recover it.	אי אפשר לפתוח את הקובץ בלי הסיסמה הזו: Promail אינו יכול לשחזר אותה.
+	Without a password, anyone who has the file can read what's in it.	בלי סיסמה, כל מי שמחזיק בקובץ יכול לקרוא את תוכנו.
+	The password again	הסיסמה שוב
+	Password for the file (optional)	סיסמה לקובץ (לא חובה)
+	Include the mail downloaded to this browser	כלול את הדואר שהורד לדפדפן זה
+	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	החשבונות שלך וההגדרות שלהם, הכללים, החתימות, לוחות השנה ואנשי הקשר נשמרים בקובץ אחד. סיסמאות אף פעם אינן בו.
+	Back up	גיבוי
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	מוסיף את הכללים מקובץ ש-Promail שמר. כלל של חשבון שאינו במחשב הזה נוסף כשהוא כבוי.
+	Change…	שינוי…
+	Clean up	ניקוי
+	Export rules	ייצוא כללים
+	Import rules	ייבוא כללים
+	Rules imported: {n}	יובאו כללים: {n}
+	Rules imported: {n} ({off} turned off, as their account isn't on this computer)	יובאו כללים: {n}; {off} כבויים, כי החשבון שלהם אינו במחשב הזה
+	Import…	ייבוא…
+	No data file is open.	אין קובץ נתונים פתוח.
+	On the server	בשרת
+	On this computer	במחשב הזה
+	Open…	פתיחה…
+	Remove account	הסרת חשבון
+	Save your rules in a file, to keep them or to use them on another computer.	שומר את הכללים שלך בקובץ, כדי לשמור אותם או להשתמש בהם במחשב אחר.
+	Rules saved in {file}: {n}	כללים נשמרו ב-{file}: {n}
+	Save {n} Selected…	שמירת {n} שנבחרו…
+	Run all	הפעלת הכול
+	Find a rule	חיפוש כלל
+	No rule matches.	אין כלל תואם.
+	 and {n} more	 ועוד {n}
+	Add to contacts…	הוספה לאנשי הקשר…
+	Copy address	העתקת הכתובת
+	Edit contact…	ערוך איש קשר…
+	Send email	שליחת דואר
+	Add	הוספה
+	Add a shared mailbox	הוספת תיבת דואר משותפת
+	Other addresses	כתובות נוספות
+	Key {key}: signs mail from {addresses}	המפתח {key}: חותם על דואר מ־{addresses}
+	Valid until {date}: signs mail from {addresses}	בתוקף עד {date}: חותמת על דואר מ־{addresses}
+	Find on the server	חיפוש בשרת
+	Addresses of this same mailbox that you also send from.	כתובות של אותה תיבה שגם מהן אתם שולחים.
+	Add an address	הוספת כתובת
+	Change an address	שינוי כתובת
+	Another address of this same mailbox, such as an alias, that mail can be sent from. Pick it in From when you write a message. Your mail server has to allow sending from it.	כתובת נוספת של אותה תיבה, למשל כינוי, שאפשר לשלוח ממנה דואר. בחרו בה בשדה ״מאת״ בעת כתיבת הודעה. שרת הדואר צריך לאפשר שליחה ממנה.
+	Name on mail from it	השם על דואר שנשלח ממנה
+	Replies go to	תשובות נשלחות אל
+	(the account's own)	(זו של החשבון)
+	Write new mail from this address	כתיבת הודעות חדשות מכתובת זו
+	A new message starts from this address, not from {email}. Pick another in From as ever.	הודעה חדשה מתחילה מכתובת זו, ולא מ-{email}. אפשר לבחור אחרת ב'מאת', כתמיד.
+	{address} (new mail)	{address} (הודעות חדשות)
+	Add…	הוספה…
+	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	התיקיות שלה יופיעו תחת החשבון הזה. נדרשת לך גישה אליה בשרת Exchange; תיבות שיש לך אליהן גישה מלאה נפתחות מעצמן.
+	Mailboxes you have full access to open by themselves.	תיבות שיש לך אליהן גישה מלאה נפתחות מעצמן.
+	Shared mailboxes	תיבות דואר משותפות
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} יוסר מ-Promail. קובץ הנתונים שלו, {file}, נשאר בתיקייה Promail Files: פתח אותו מקובץ › פתיחה וייצוא כדי לראות שוב את הדואר שלו. דבר אינו נמחק בשרת.
+	{email} will be removed from Promail. Nothing is deleted on the server.	{email} יוסר מ-Promail. דבר אינו נמחק בשרת.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	{email} יוסר מ-Promail. קובץ הנתונים שלו, {file}, נשאר בתיקייה Promail Files: פתח אותו מקובץ › פתיחה וייצוא כדי לראות שוב את הדואר שלו.
+	{email} will be removed from Promail.	{email} יוסר מ-Promail.
+	Add shared mailbox…	הוסף תיבת דואר משותפת…
+	Remove shared mailbox	הסרת תיבת הדואר המשותפת
+	Opened by the server for your access to it	נפתחה על ידי השרת כי יש לך גישה אליה
+	Shared mailbox {address}, opened by {email}	תיבת דואר משותפת {address}, נפתחת על ידי {email}
+	The outgoing server has its own user name and password	לשרת הדואר היוצא יש שם משתמש וסיסמה משלו
+	Sign in with	כניסה באמצעות
+	NTLM (Secure Password Authentication)	NTLM (אימות סיסמה מאובטח)
+	No sign-in	ללא כניסה
+	There's no folder to put the attachment in for another app	אין תיקייה שבה אפשר לשים את הקובץ המצורף עבור יישום אחר
+	Check for updates	חיפוש עדכונים
+	Checking…	בודק…
+	Couldn't check for updates: {error}	לא ניתן היה לחפש עדכונים: {error}
+	Download	הורדה
+	Join meeting	הצטרפות לפגישה
+	Links:	קישורים:
+	Promail {version} is available.	Promail {version} זמין.
+	What's new	מה חדש
+	You have the newest version.	יש לך את הגרסה החדשה ביותר.
+	Online only: keep none of this account's mail on this computer	מקוון בלבד: לא לשמור דואר של חשבון זה במחשב הזה
+	Online only: none of this account's mail is kept on this computer.	מקוון בלבד: שום דואר של חשבון זה אינו נשמר במחשב הזה.
+	Online only: {email}	מקוון בלבד: {email}
+	New message	הודעה חדשה
+	Open Promail to read it.	פתח את Promail כדי לקרוא.
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	נייד: הכול נשמר ב-PromailData לצד Promail, והסיסמאות רק עד שהוא נסגר.
+	Close Promail?	לסגור את Promail?
+	Close anyway	לסגור בכל זאת
+	Edit notes	עריכת הערות
+	Getting them from the server…	מביא אותן מהשרת…
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	ההודעות מורדות כשפותחים אותן ונשמרות בזיכרון בלבד: שום דבר לא נכתב למחשב הזה. שינויים שנעשו במצב לא מקוון, דואר שעדיין ממתין לשליחה ולוחות שנה, אנשי קשר ופתקים שנשמרו רק ב־Promail אובדים כשהוא נסגר (תתבקש לאשר קודם).
+	Mail older than what's kept here is only on the server.	דואר ישן יותר ממה שנשמר כאן נמצא רק בשרת.
+	Search the server	חיפוש בשרת
+	Searching the server…	מחפש בשרת…
+	Show more	הצג עוד
+	The account list (no passwords), the window's settings and the log	רשימת החשבונות (ללא סיסמאות), הגדרות החלון והיומן
+	The server found {n}	השרת מצא {n}
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	אלה נשמרים בזיכרון בלבד, כי החשבונות שלהם מקוונים בלבד, ויאבדו אם Promail ייסגר עכשיו: {what}. התחבר ושלח אותם קודם (שליחה / קבלה), או סגור בכל זאת.
+	{n} more on the server	{n} נוספות בשרת
+	Changes not yet on the server: {n}	שינויים שעדיין לא בשרת: {n}
+	Messages waiting to be sent: {n}	הודעות שממתינות לשליחה: {n}
+	{day} {month}	{day} ב{month}
+	Restart to update	הפעל מחדש לעדכון
+	Promail {version} is downloaded. It installs when you close Promail.	Promail {version} הורד. הוא יותקן כשתסגור את Promail.
+	Reminder	תזכורת
+	None	ללא
+	1 minute	דקה אחת
+	{n} minutes	{n} דקות
+	1 hour	שעה אחת
+	{n} hours	{n} שעות
+	1 day	יום אחד
+	{n} days	{n} ימים
+	1 week	שבוע אחד
+	{n} weeks	{n} שבועות
+	0 minutes before start	0 דקות לפני ההתחלה
+	1 reminder	תזכורת אחת
+	{n} reminders	{n} תזכורות
+	Click Snooze to be reminded again in:	לחץ על 'נודניק' כדי לקבל תזכורת שוב בעוד:
+	Dismiss	בטל
+	Dismiss all	בטל הכל
+	Open item	פתח פריט
+	Overdue	באיחור
+	Now	עכשיו
+	In {n} minutes	בעוד {n} דקות
+	In {n} hours	בעוד {n} שעות
+	In {n} days	בעוד {n} ימים
+	Junk	דואר זבל
+	Junk options	אפשרויות דואר זבל
+	Junk Email options…	אפשרויות דואר זבל…
+	Block sender	חסום שולח
+	Never block sender	לעולם אל תחסום את השולח
+	Never block sender's domain	לעולם אל תחסום את תחום השולח
+	Their mail goes to Junk Email from now on	הדואר שלו יעבור לדואר זבל מעכשיו
+	Their mail is never treated as junk	הדואר שלו לעולם לא ייחשב כזבל
+	Mail from anyone at their domain is never treated as junk	דואר מכל אחד בתחום שלו לעולם לא ייחשב כזבל
+	Blocked senders	שולחים חסומים
+	Safe senders	שולחים בטוחים
+	Mail from these addresses and domains goes to Junk Email as it arrives.	דואר מכתובות ותחומים אלה עובר לדואר זבל עם הגעתו.
+	Mail from these addresses and domains is never treated as junk, and its pictures load.	דואר מכתובות ותחומים אלה לעולם לא ייחשב כזבל, והתמונות שלו נטענות.
+	name@example.com or @example.com	name@example.com או ‎@example.com
+	And {n} more	ועוד {n}
+	Clean up conversation	נקה שיחה
+	Clean up folder	נקה תיקיה
+	Messages quoted in full by a later reply go to Deleted Items	הודעות שמצוטטות במלואן בתשובה מאוחרת יותר עוברות לפריטים שנמחקו
+	Work week	שבוע עבודה
+	No conversations to clean up	אין שיחות לניקוי
+	Nothing to clean up: no message is quoted in full by a later reply	אין מה לנקות: אף הודעה אינה מצוטטת במלואה בתשובה מאוחרת יותר
+	Search Folders	תיקיות חיפוש
+	New Search Folder…	תיקיית חיפוש חדשה…
+	New Search Folder	תיקיית חיפוש חדשה
+	Edit Search Folder	ערוך תיקיית חיפוש
+	Customize this Search Folder…	התאם אישית תיקיית חיפוש זו…
+	Delete Search Folder	מחק תיקיית חיפוש
+	Shows the mail it finds in every folder, except Deleted Items and Junk Email.	מציג את הדואר שנמצא בכל תיקיה, למעט פריטים שנמחקו ודואר זבל.
+	Show	הצג
+	From these people (addresses or names, separated by commas)	מאנשים אלה (כתובות או שמות, מופרדים בפסיקים)
+	Search for	חפש
+	Unread mail	דואר שלא נקרא
+	Mail flagged for follow up	דואר שסומן לטיפול
+	Important mail	דואר חשוב
+	Categorized mail	דואר מסווג
+	Mail with attachments	דואר עם קבצים מצורפים
+	Large mail (over 100 KB)	דואר גדול (מעל 100 KB)
+	Pinned mail	דואר מוצמד
+	Mail from specific people	דואר מאנשים מסוימים
+	Quick steps	צעדים מהירים
+	No Quick Steps yet.	אין עדיין צעדים מהירים.
+	New Quick Step…	צעד מהיר חדש…
+	New Quick Step	צעד מהיר חדש
+	Edit a Quick Step	ערוך צעד מהיר
+	Edit Quick Step	ערוך צעד מהיר
+	Done to the selected mail in one click; the first nine also with Ctrl+Shift+1 to 9.	מתבצע על הדואר הנבחר בלחיצה אחת; תשעת הראשונים גם עם Ctrl+Shift+1 עד 9.
+	Done	בוצע
+	Then move to	ואז העבר אל
+	Don't move	אל תעביר
+	Delete this Quick Step	מחק צעד מהיר זה
+	Date & time	תאריך ושעה
+	Word count	ספירת מילים
+	Words	מילים
+	Characters (no spaces)	תווים (ללא רווחים)
+	Characters (with spaces)	תווים (כולל רווחים)
+	Paragraphs	פסקאות
+	Lines	שורות
+	Save the message you're writing?	לשמור את ההודעה שאתה כותב?
+	Save the messages you're writing?	לשמור את ההודעות שאתה כותב?
+	It's kept in Drafts if you save it.	היא נשמרת בטיוטות אם תשמור אותה.
+	{n} messages are being written. They're kept in Drafts if you save them.	{n} הודעות נמצאות בכתיבה. הן נשמרות בטיוטות אם תשמור אותן.
+	Don't save	אל תשמור
+	Also being written:	בכתיבה גם:
+	Play animations	הפעל הנפשות
+	Hovers, selections and panes ease into place; off, everything changes at once	ריחוף, בחירות וחלוניות נכנסים למקומם בהדרגה; כשכבוי, הכול משתנה מיד
+	Current folder	התיקייה הנוכחית
+	Subfolders	תיקיות משנה
+	Current mailbox	תיבת הדואר הנוכחית
+	All mailboxes	כל תיבות הדואר
+	Recent searches	חיפושים אחרונים
+	Clear recent searches	ניקוי החיפושים האחרונים
+	Advanced search	חיפוש מתקדם
+	Message text	גוף ההודעה
+	Other terms	תנאים נוספים
+	Clear	ניקוי
+	No results. Try fewer words.	אין תוצאות. נסה פחות מילים.
+	This update wasn't sent by the meeting's organizer, so it can't change your calendar.	העדכון הזה לא נשלח על ידי מארגן הפגישה, ולכן אינו יכול לשנות את לוח השנה שלך.
+	This answer wasn't sent by the guest it's from, so it can't be recorded.	התשובה הזו לא נשלחה על ידי המוזמן שבשמו היא נכתבה, ולכן לא ניתן לרשום אותה.
+	This invitation is out of date: your calendar has a newer version.	ההזמנה הזו אינה עדכנית: בלוח השנה שלך יש גרסה חדשה יותר.
+	Left out because they couldn't be read: {n}	הושמטו כי לא ניתן היה לקרוא אותם: {n}
+	Added to your calendar from {file}: {n}	נוספו ללוח השנה מתוך {file}: {n}
+	Added to your contacts from {file}: {n}	נוספו לאנשי הקשר מתוך {file}: {n}
+	Add an account first: a new message needs an account to send from.	יש להוסיף חשבון קודם: הודעה חדשה צריכה חשבון לשליחה.
+	{folder} isn't attached: it's a folder	{folder} לא צורף: זו תיקייה
+	Add an account first: events and people are kept with an account.	יש להוסיף חשבון קודם: אירועים ואנשים נשמרים בחשבון.
+	Couldn't open {file}: {error}	לא ניתן לפתוח את {file}: {error}
+	Safety	בטיחות
+	Send where photos were taken	לשלוח את המקום שבו צולמו התמונות
+	Off, the place a phone writes into a photo is taken out of JPEG and PNG files as they're sent	כשכבוי, המקום שהטלפון כותב בתמונה מוסר מקובצי JPEG ו־PNG בעת שליחתם
+	These photos say where they were taken, and go that way (File › Options › Safety)	התמונות האלה מציינות היכן צולמו, וכך הן יישלחו (קובץ › אפשרויות › בטיחות)
+	Where these photos were taken is left out as they're sent	המקום שבו צולמו התמונות האלה יושמט בשליחה
+	Careful: this comes from {domain}, which looks like {like} but isn't it.	זהירות: ההודעה הגיעה מ־{domain}, שנראה כמו {like} אבל אינו הוא.
+	Careful: the sender's name shows {shown}, but this comes from {real}.	זהירות: שם השולח מציג {shown}, אבל ההודעה הגיעה מ־{real}.
+	Don't open its links or attachments, or answer it, unless you're sure who sent it.	אל תפתחו את הקישורים או הקבצים המצורפים ואל תשיבו, אלא אם אתם בטוחים מי שלח.
+	Check before sending	בדיקה לפני שליחה
+	{address} looks like an address at {like}, but isn't one. Is it the right one?	{address} נראית כמו כתובת ב־{like}, אבל היא לא. האם זו הכתובת הנכונה?
+	{n} people who may not know each other will all see each other's addresses.	{n} אנשים שאולי אינם מכירים זה את זה יראו כולם את הכתובות של כולם.
+	Something about the recipients was found to look at, but it can't be shown. Look them over before sending.	נמצא בנמענים משהו שכדאי לבדוק, אך אי אפשר להציג אותו. עברו עליהם לפני השליחה.
+	Put everyone in Bcc	להעביר את כולם ל־Bcc
+	Each of them gets the message without seeing who else did; you're in To	כל אחד מקבל את ההודעה בלי לראות מי עוד קיבל; אתם בשדה אל
+	Open links without their tracking	לפתוח קישורים בלי המעקב שלהם
+	A link opens where it really goes: out of redirects that carry the real address, without the tags that say who clicked	קישור נפתח במקום שאליו הוא באמת מוביל: מחוץ להפניות שמכילות את הכתובת האמיתית, בלי התגים שמגלים מי לחץ
+	Links open as they are (File › Options › Safety)	קישורים נפתחים כפי שהם (קובץ › אפשרויות › בטיחות)
+	Links open without their tracking tags, and out of redirects that carry the real address	קישורים נפתחים בלי תגי המעקב, ומחוץ להפניות שמכילות את הכתובת האמיתית
+	Links that report clicks: {links}	קישורים שמדווחים על לחיצות: {links}
+	Tracking pictures, never loaded: {pictures}	תמונות מעקב, לעולם לא נטענות: {pictures}
+	Tracking pictures, never loaded: {pictures} · Links that report clicks: {links}	תמונות מעקב, לעולם לא נטענות: {pictures} · קישורים שמדווחים על לחיצות: {links}
+	This message hides text from you ({n} words).	ההודעה הזו מסתירה ממך טקסט ({n} מילים).
+	Hidden text is a way to slip past spam filters, or to give instructions to tools and assistants that read mail for you.	טקסט מוסתר הוא דרך לעקוף מסנני דואר זבל, או לתת הוראות לכלים ולעוזרים שקוראים דואר בשבילך.
+	Show the hidden text	הצגת הטקסט המוסתר
+	Hide it again	להסתיר שוב
+	Sent mail waiting for a reply	דואר שנשלח וממתין לתשובה
+	Awaiting reply	ממתין לתשובה
+	its certificate isn't from an authority this computer trusts	התעודה שלו אינה מרשות שהמחשב הזה סומך עליה
+	its certificate ran out on {date}	תוקף התעודה שלו פג ב־{date}
+	its certificate isn't valid until {date}	התעודה שלו אינה בתוקף עד {date}
+	its certificate is for {addresses}, not for the sender	התעודה שלו מיועדת ל־{addresses}, לא לשולח
+	its certificate isn't for signing email	התעודה שלו אינה מיועדת לחתימת דואר
+	Encrypted. Decrypting it…	מוצפנת. מפענחים אותה…
+	This message is encrypted, and it couldn't be decrypted: {error}	ההודעה הזו מוצפנת, ולא ניתן היה לפענח אותה: {error}
+	It isn't signed, so it could have been changed on the way: be careful with what it asks.	היא אינה חתומה, ולכן ייתכן ששונתה בדרך: היזהרו במה שהיא מבקשת.
+	Encrypted: only you and its other recipients can read it.	מוצפנת: רק אתם ושאר הנמענים יכולים לקרוא אותה.
+	Issued by {issuer}, valid until {date}	הונפקה על ידי {issuer}, בתוקף עד {date}
+	Signed {date}	נחתמה: {date}
+	Signed with SHA-1, which no longer proves much.	נחתמה ב־SHA-1, שכבר אינו מוכיח הרבה.
+	Signed by {signer}: the signature holds (certificate from {issuer}).	נחתמה על ידי {signer}: החתימה תקפה (תעודה מ־{issuer}).
+	Signed by {signer}, but {why}.	נחתמה על ידי {signer}, אבל {why}.
+	The signature doesn't hold: {why}.	החתימה אינה תקפה: {why}.
+	Sign your messages so people can tell they're from you, and read and send encrypted mail, with a certificate (S/MIME).	חתמו על ההודעות כדי שידעו שהן מכם, וקראו ושלחו דואר מוצפן, בעזרת תעודה (S/MIME).
+	Security	אבטחה
+	No certificate	אין תעודה
+	Import the .p12 or .pfx file your certificate came in.	ייבאו את קובץ ה־‎.p12 או ה־‎.pfx שבו הגיעה התעודה.
+	Import certificate…	ייבוא תעודה…
+	It ran out on {date}: messages can't be signed with it any more.	תוקפה פג ב־{date}: אי אפשר עוד לחתום בה על הודעות.
+	Forget this certificate: its key goes from the keychain too	לשכוח את התעודה הזו: גם המפתח שלה יימחק ממחזיק המפתחות
+	Replace…	החלפה…
+	Sign new messages	לחתום על הודעות חדשות
+	Encrypt new messages	להצפין הודעות חדשות
+	Each recipient needs to have sent you a signed message first; replies to encrypted mail are always encrypted.	כל נמען צריך לשלוח לכם קודם הודעה חתומה; תשובות לדואר מוצפן תמיד מוצפנות.
+	Certificates from signed mail: {n}	תעודות מדואר חתום: {n}
+	Import certificate	ייבוא תעודה
+	The password {file} was saved with:	הסיסמה שבה נשמר {file}:
+	Its private key is kept in the system's keychain, not in Promail's files.	המפתח הפרטי שלה נשמר במחזיק המפתחות של המערכת, לא בקבצים של Promail.
+	Import	ייבוא
+	Sign	חתימה
+	Encrypt	הצפנה
+	Signed with your certificate: the recipients can tell it's from you and unchanged	חתומה בתעודה שלכם: הנמענים יידעו שהיא מכם ושלא שונתה
+	Only the recipients can read it: each needs to have sent you a signed message	רק הנמענים יכולים לקרוא אותה: כל אחד צריך לשלוח לכם הודעה חתומה
+	the message was changed after it was signed, or the signature isn't the sender's	ההודעה שונתה אחרי שנחתמה, או שהחתימה אינה של השולח
+	this account has no certificate to decrypt it with (File › Info › Security)	לחשבון הזה אין תעודה לפענוח (קובץ › מידע › אבטחה)
+	it can't be decrypted with your certificate	לא ניתן לפענח אותה בתעודה שלכם
+	its account is gone	החשבון שלה כבר לא קיים
+	Hide the subject of encrypted mail	להסתיר את הנושא של דואר מוצפן
+	On the way it reads [...]; the real one is inside, for its recipients (header protection).	בדרך כתוב [...]; הנושא האמיתי נמצא בפנים, לנמענים (הגנת כותרות).
+	Its subject and addresses were protected inside it too.	גם הנושא והכתובות שלה היו מוגנים בתוכה.
+	Check whether certificates were withdrawn	לבדוק אם תעודות נשללו
+	As signed mail is shown, its certificate's authority is asked whether it withdrew it. Its authority then learns whose mail you're reading	כשמוצג דואר חתום, נשאלת הרשות שהנפיקה את התעודה אם שללה אותה. כך הרשות יודעת של מי הדואר שאתה קורא
+	Asking its authority whether the certificate was withdrawn…	שואלים את הרשות אם התעודה נשללה…
+	Its authority says the certificate wasn't withdrawn.	הרשות אומרת שהתעודה לא נשללה.
+	Whether the certificate was withdrawn couldn't be checked: {why}.	לא ניתן היה לבדוק אם התעודה נשללה: {why}.
+	its authority withdrew its certificate on {date}	הרשות שללה את התעודה שלו ב־{date}
+	its certificate doesn't say where to ask	התעודה לא מציינת איפה לשאול
+	its authority's responder didn't answer	שירות הרשות לא ענה
+	its authority's list of withdrawn certificates couldn't be had	לא ניתן היה לקבל את רשימת התעודות שנשללו מהרשות
+	the certificate's authority isn't known	הרשות של התעודה אינה ידועה
+	the list of withdrawn certificates can't be read	לא ניתן לקרוא את רשימת התעודות שנשללו
+	the list isn't from the certificate's authority	הרשימה אינה מהרשות של התעודה
+	the list's signature doesn't hold	החתימה של הרשימה אינה תקפה
+	the list is from the future	הרשימה מתוארכת לעתיד
+	the list is out of date	הרשימה אינה עדכנית
+	a certificate can't be read	לא ניתן לקרוא תעודה
+	the OCSP answer can't be read	לא ניתן לקרוא את תשובת ה־OCSP
+	the OCSP responder didn't answer	שירות ה־OCSP לא ענה
+	the OCSP answer is of another kind	תשובת ה־OCSP מסוג אחר
+	the OCSP answer isn't signed by the certificate's authority	תשובת ה־OCSP אינה חתומה על ידי הרשות של התעודה
+	the OCSP answer is about another certificate	תשובת ה־OCSP עוסקת בתעודה אחרת
+	the OCSP answer is from the future	תשובת ה־OCSP מתוארכת לעתיד
+	the OCSP answer is out of date	תשובת ה־OCSP אינה עדכנית
+	the OCSP responder doesn't know the certificate	שירות ה־OCSP אינו מכיר את התעודה
+	Use a smart card	שימוש בכרטיס חכם
+	Use a smart card…	שימוש בכרטיס חכם…
+	Find certificates	חיפוש תעודות
+	Import the .p12 or .pfx file your certificate came in, or use one on a smart card.	ייבא את קובץ ה־‎.p12 או ה־‎.pfx שבו הגיעה התעודה שלך, או השתמש בתעודה שעל כרטיס חכם.
+	Look in the Keychain	חיפוש במחזיק המפתחות
+	Looking…	מחפשים…
+	The key stays on the card; its PIN is kept in the system's keychain.	המפתח נשאר על הכרטיס; קוד ה־PIN נשמר במחזיק המפתחות של המערכת.
+	Use	שימוש
+	no certificate with its key was found	לא נמצאה תעודה עם המפתח שלה
+	the PIN is wrong, or the card is locked	קוד ה־PIN שגוי, או שהכרטיס נעול
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	מחזיק המפתחות של מערכת זו אינו יכול לחתום עבור Promail: השתמש במודול של כרטיס חכם, או ייבא קובץ ‎.p12
+	Unlock	ביטול נעילה
+	Unlock…	ביטול נעילה…
+	Unlock certificate	ביטול נעילת התעודה
+	Your certificate's password, to use it in this browser until the page is closed:	הסיסמה של התעודה שלך, כדי להשתמש בה בדפדפן הזה עד שהדף ייסגר:
+	The browser keeps the file, locked with its password; the password itself isn't kept.	הדפדפן שומר את הקובץ, נעול בסיסמה שלו; הסיסמה עצמה לא נשמרת.
+	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	הזן שוב את הסיסמה כדי לחתום ולפענח בדף הזה (היא פותחת כל אישור שזו הסיסמה שלו)
+	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	התעודה שלך נעולה בדפדפן הזה: בטל את הנעילה עם הסיסמה שלה (קובץ › מידע › אבטחה)
+	there's no certificate kept in this browser: import its .p12 file	אין תעודה שמורה בדפדפן הזה: ייבא את קובץ ה־‎.p12 שלה
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	כרטיסים חכמים ומחזיק המפתחות של המערכת משמשים באפליקציית Promail לשולחן העבודה, לא בדפדפן
+	the browser can't ask a certificate's authority	הדפדפן אינו יכול לשאול את הרשות של תעודה
+	A certificate this computer already has, its key staying where it is	תעודה שכבר יש במחשב הזה; המפתח שלה נשאר במקומו
+	Look in Windows	חיפוש ב־Windows
+	The certificates for email in your Keychain. The key stays there; macOS may ask before it's used.	התעודות לדואר במחזיק המפתחות שלך. המפתח נשאר שם; ‏macOS עשויה לשאול לפני השימוש בו.
+	The certificates for email in your Windows certificate store (Personal). The key stays in Windows; it may ask before it's used.	התעודות לדואר במאגר התעודות של Windows שלך (אישי). המפתח נשאר ב־Windows; ייתכן שתופיע שאלה לפני השימוש בו.
+	Use a certificate from Windows	שימוש בתעודה מ־Windows
+	Use a certificate from the Keychain	שימוש בתעודה ממחזיק המפתחות
+	Use one from Windows…	שימוש בתעודה מ־Windows…
+	Use one from the Keychain…	שימוש בתעודה ממחזיק המפתחות…
+	the certificate is in another computer's certificate store	התעודה נמצאת במאגר התעודות של מחשב אחר
+	On a smart card, or kept by the system: the key stays where it is.	על כרטיס חכם, או שמור במערכת: המפתח נשאר במקומו.
+	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows אינו יכול להסכים על מפתח עם מפתח ה־EC הזה (ייתכן שהספק שלו שומר אותו לחתימה בלבד)
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	נותרו לכרטיס מעט ניסיונות PIN, ולכן Promail לא ינסה: הזן שוב את ה־PIN (קובץ › מידע › אבטחה › שימוש בכרטיס חכם…)
+	the list holds only what changed since another one	הרשימה מכילה רק את מה שהשתנה מאז רשימה אחרת
+	the list covers only some certificates or reasons	הרשימה מכסה רק חלק מהתעודות או מהסיבות
+	the list is for other certificates	הרשימה מיועדת לתעודות אחרות
+	the list has a part Promail can't read	ברשימה יש חלק ש־Promail אינו יכול לקרוא
+	the list's entry for the certificate can't be read	לא ניתן לקרוא את רשומת הרשימה עבור התעודה
+	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	לתעודה אין סיסמה, ולכן הדפדפן משתמש בה עד שהדף ייסגר ואינו שומר אותה
+	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	הכרטיס צריך את ה־PIN שלו (הזן אותו בקובץ › מידע › אבטחה › שימוש בכרטיס חכם…)
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	הכרטיס דחה את ה־PIN, ולכן Promail שכח אותו: הכרטיס היה ננעל אילו נוסה שוב (הזן אותו שוב בקובץ › מידע › אבטחה › שימוש בכרטיס חכם…)
+	Close without updating	לסגור בלי לעדכן
+	Downloading Promail {version}…	מוריד את Promail {version}…
+	Downloading Promail {version}… {percent}%	מוריד את Promail {version}… {percent}%
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	אם תסגור את Promail עכשיו, ההורדה תושהה ותמשיך מהמקום שבו נעצרה בפעם הבאה שתפתח את Promail.
+	Install Promail {version} as it closes?	להתקין את Promail {version} בזמן הסגירה?
+	It installs the next time you close Promail.	הוא יותקן בפעם הבאה שתסגור את Promail.
+	It installs when you close Promail.	הוא יותקן כשתסגור את Promail.
+	Keep Promail open	להשאיר את Promail פתוח
+	Promail {version} is downloading.	Promail {version} מורד.
+	Promail {version} is ready	Promail {version} מוכן
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} מוכן. הפעל מחדש עכשיו כדי להתקין אותו, או שהוא יותקן כשתסגור את Promail.
+	Restart Promail to install it now, or it installs when you close Promail.	הפעל מחדש את Promail כדי להתקין אותו עכשיו, או שהוא יותקן כשתסגור את Promail.
+	Promail is updated to {version}.	Promail עודכן לגרסה {version}.
+	Promail {version} didn't install. It's offered again.	Promail {version} לא הותקן. הוא יוצע שוב.
+	Restart now	להפעיל מחדש עכשיו
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	העדכון הורד ונבדק. הוא מותקן עכשיו, בזמן ש-Promail נסגר, וזה לוקח רגע; פתח את Promail שוב כשזה יסתיים.
+	Update and close	לעדכן ולסגור
+	Windows asks for an administrator's permission.	Windows יבקש אישור של מנהל מערכת.
+	The system asks for your password to install it.	המערכת תבקש את הסיסמה שלך כדי להתקין אותו.
+	Your software installer opens to install it.	מתקין התוכנות שלך ייפתח כדי להתקין אותו.
+	An update is still downloading	עדכון עדיין בהורדה
+	Promail {version} is downloading ({done} of {total}).	Promail {version} מורד ({done} מתוך {total}).
+	Add another…	הוסף עוד…
+	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	אישור מחודש מקבל את החתימה וההצפנה; הישן נשמר לקריאת דואר קודם
+	Older certificate, valid until {date}: kept to read mail encrypted to it	אישור קודם, בתוקף עד {date}: נשמר לקריאת דואר שהוצפן עבורו
+	Use for sending	שימוש לשליחה
+	Sign and encrypt with this one again; the one in use is kept for reading	לחתום ולהצפין שוב עם אישור זה; האישור שבשימוש נשמר לקריאה
+	Forget this certificate: mail encrypted to it can't be read any more	שכחת אישור זה: לא ניתן יהיה עוד לקרוא דואר שהוצפן עבורו
+	Calendars and contacts	לוחות שנה ואנשי קשר
+	Calendar server…	שרת לוח שנה…
+	Calendar server (CalDAV)	שרת לוח שנה (CalDAV)
+	Contacts server (CardDAV)	שרת אנשי קשר (CardDAV)
+	Calendars at {url}	לוחות שנה בכתובת {url}
+	Calendars come from a server of their own: give its address and sign-in	לוחות השנה נמצאים בשרת נפרד: יש להזין את כתובתו ואת פרטי הכניסה
+	Looked for when the account syncs	יחופש כשהחשבון מסתנכרן
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail מחפש את לוחות השנה ואנשי הקשר שלך בשרת של ספק הדואר. אם הם לא נמצאים, יש להזין את הכתובות מדפי העזרה של הספק; שדה שיישאר ריק ימשיך להיות מחופש.
+	No calendars were found at the address given: check it, and its sign-in	לא נמצאו לוחות שנה בכתובת שהוזנה: יש לבדוק אותה ואת פרטי הכניסה
+	Some providers want an app password for calendars: make one in your account's settings there.	יש ספקים שדורשים סיסמת אפליקציה ללוחות שנה: אפשר ליצור אחת בהגדרות החשבון אצלם.
+	The calendar server has its own user name and password	לשרת לוח השנה יש שם משתמש וסיסמה משלו
+	Your provider's calendar server wasn't found: give its address	שרת לוח השנה של הספק לא נמצא: יש להזין את כתובתו
+	Classic ribbon	רצועת כלים קלאסית
+	Big buttons with their names under them, in named groups	לחצנים גדולים ושמם מתחתם, בקבוצות בעלות שם
+	Hide the ribbon	הסתרת רצועת הכלים
+	Its tabs stay on the top bar: click one for its buttons, twice to keep them	הלשוניות נשארות בסרגל העליון: לחיצה מציגה את הלחצנים, לחיצה כפולה משאירה אותם
+	New	חדש
+	Respond	מענה
+	Tags	תגיות
+	Find	חיפוש
+	Send & Receive	שליחה וקבלה
+	Preferences	העדפות
+	Scope	היקף
+	Refine	צמצום
+	Layout	פריסה
+	Arrangement	סידור
+	Appearance	מראה
+	Expand	הרחבה
+	Collapse	כיווץ
+	Sent to	נשלח אל
+	To:	אל:
+	Cc:	עותק:
+	Accent colour	צבע הדגשה
+	Any colour	כל צבע
+	Buttons, links, the selection and the top bar	לחצנים, קישורים, הבחירה והסרגל העליון
+	Everyone in your organisation's directory, asked of the server	כל מי שבספרייה של הארגון שלך, בשאילתה לשרת
+	Global Address List	רשימת הכתובות הכללית
+	Indigo	אינדיגו
+	Left empty: Promail's own	ריק: זה של Promail
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	רק אם השרת של הארגון שלך דוחה את Promail: שם של תוכנת דואר שהוא מקבל.
+	Only letters, digits, spaces and punctuation, up to 256 characters.	רק אותיות, ספרות, רווחים וסימני פיסוק, עד 256 תווים.
+	Orange	כתום
+	Minimize	מזעור
+	Maximize	הגדלה
+	Restore	שחזור
+	Use the system title bar	שימוש בשורת הכותרת של המערכת
+	Applies when Promail starts again	יחול בפעם הבאה ש-Promail יופעל
+	Red	אדום
+	Refresh: search the directory again and read the address books from the server	רענון: חיפוש חוזר בספרייה וקריאה מחדש של פנקסי הכתובות מהשרת
+	Rose	ורוד
+	Search the directory now	חיפוש בספרייה עכשיו
+	Searching your organisation's directory…	מחפש בספרייה של הארגון שלך…
+	Teal	טורקיז
+	The directory couldn't be searched: {error}	לא ניתן היה לחפש בספרייה: {error}
+	The top bar in the panes' colours instead of the accent colour	הסרגל העליון בצבעי החלוניות במקום בצבע ההדגשה
+	Type a name to search your organisation's directory.	הקלד שם כדי לחפש בספרייה של הארגון שלך.
+	User-Agent (optional)	User-Agent (אופציונלי)
+	Root folder path (optional)	נתיב תיקיית השורש (אופציונלי)
+	Left empty: found by itself	ריק: נמצא אוטומטית
+	Only if your folders show inside the Inbox: the folder your server keeps them in, such as INBOX.	רק אם התיקיות שלך מופיעות בתוך הדואר הנכנס: התיקייה שבה השרת שומר אותן, למשל INBOX.
+	Violet	סגול
+	Allow searching the directory…	לאפשר חיפוש בספרייה…
+	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft תשאל בדפדפן; הכניסה לדואר שלך נשארת כמו שהיא
+	Your organisation's directory needs your permission to be searched from Promail.	כדי לחפש בספרייה של הארגון שלך מ-Promail נדרשת ההרשאה שלך.
+	Keep unlocked in this browser	להשאיר פתוח בדפדפן הזה
+	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	הסיסמה נשמרת חתומה במפתח שהדפדפן הזה יוצר ולעולם אינו מוציא: כל מי שמשתמש בפרופיל הדפדפן הזה יכול לחתום ולקרוא את הדואר המוצפן שלך, ואף אחד לא יכול לקחת את המפתח למקום אחר.
+	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	הדפדפן שומר את הקובץ, נעול בסיסמה שלו, ואת הסיסמה חתומה במפתח שלעולם אינו עוזב את הדפדפן הזה.
+	Your certificate's password, to keep it unlocked in this browser:	הסיסמה של האישור שלך, כדי להשאיר אותו פתוח בדפדפן הזה:
+	Subscribe to a calendar	הרשמה ללוח שנה
+	Subscribe to a calendar…	הרשמה ללוח שנה…
+	Paste the calendar's link (iCal or webcal://). It shows beside yours, read-only, and is read again every few hours.	הדביקו את הקישור ללוח השנה (iCal או webcal://). הוא יוצג לצד שלכם, לקריאה בלבד, וייקרא מחדש כל כמה שעות.
+	Name (optional)	שם (לא חובה)
+	Subscribe	הרשמה
+	Couldn't be read: {error}	לא ניתן לקרוא: {error}
+	Reading it…	קורא…
+	Read {time}	נקרא {time}
+	couldn't be read	לא ניתן לקרוא
+	Refresh	רענון
+	Drop to attach them to a new message	שחררו כאן כדי לצרף אותם להודעה חדשה
+	{name} can't go in a signature: pictures of up to 1 MB, 10 at most (PNG, JPEG, GIF, WebP)	לא ניתן להכניס את {name} לחתימה: תמונות עד 1 MB, 10 לכל היותר (PNG, JPEG, GIF, WebP)
+	Original size	גודל מקורי
+	Write replies and forwards in a window of their own	כתיבת תשובות והעברות בחלון משלהן
+	Show Favorites at the top of the folder pane	הצגת מועדפים בראש חלונית התיקיות
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	הודעות שעדיין נשלחות: {n}. ייתכן שלא יישלחו אם Promail ייסגר עכשיו: המתן רגע, או סגור בכל זאת.
+	Add meeting invitations to the calendar as tentative when they arrive	הוספת הזמנות לפגישות ללוח השנה כטנטטיביות כשהן מגיעות
+	Before they're answered; nothing is sent until you answer	לפני שעונים עליהן; דבר אינו נשלח עד שתענה
+	View message source	הצג את מקור ההודעה
+	{n} messages selected	הודעות שנבחרו: {n}
+	Message source	מקור ההודעה
+	View the message as it came, headers and all	הצג את ההודעה כפי שהגיעה, עם כל הכותרות
+	Message	הודעה
+	{subject} – Message source	{subject} – מקור ההודעה
+	Whole message	ההודעה כולה
+	Header only	כותרות בלבד
+	Copy all	העתק הכול
+	Only the first {shown} of {size} are shown. Save as email (.eml) keeps all of it.	מוצגים רק {shown} הראשונים מתוך {size}. שמירה כדואר אלקטרוני (.eml) שומרת את כולה.
+	The source couldn't be downloaded: {error}	לא ניתן היה להוריד את המקור: {error}
+	Always	תמיד
+	External	חיצוני
+	Check who sent it	בדקו מי שלח את זה
+	Careful: you know {name} as {known}, but this comes from {real}.	זהירות: אתם מכירים את {name} בכתובת {known}, אבל ההודעה הגיעה מ־{real}.
+	This sender is outside your organisation.	השולח הזה מחוץ לארגון שלכם.
+	Sender addresses in the message list	כתובות השולחים ברשימת ההודעות
+	The address a message comes from, after the sender's name: a familiar name can come from anyone's address	הכתובת שממנה הגיעה ההודעה, אחרי שם השולח: שם מוכר יכול להגיע מכתובת של כל אחד
+	People you don't know	אנשים שאינכם מכירים
+	Tag mail from outside your organisation	סימון דואר מחוץ לארגון שלכם
+	Messages from other domains are tagged External, in the list and above the message	הודעות מדומיינים אחרים מסומנות כחיצוניות, ברשימה ומעל ההודעה
+	Your organisation's domains	הדומיינים של הארגון שלכם
+	Separated by commas. Left empty, the domains of your accounts, mail services such as Gmail left out	מופרדים בפסיקים. ריק: הדומיינים של החשבונות שלכם, בלי שירותי דואר כמו Gmail
+	None: nothing is tagged	אין: שום דבר לא מסומן
+	Signatures	חתימות
+	(none)	(ללא)
+	A signature needs a name, on one line.	לחתימה נדרש שם בשורה אחת.
+	Default signatures for {email}	חתימות ברירת מחדל עבור {email}
+	New signature	חתימה חדשה
+	No signatures yet	אין עדיין חתימות
+	Another signature has that name.	לחתימה אחרת יש כבר את השם הזה.
+	Add to the list	הוספה לרשימה
+	All categories…	כל הקטגוריות…
+	Categories imported: {n} new, {changed} changed	קטגוריות יובאו: {n} חדשות, {changed} שונו
+	Categories imported: {n} new, {changed} changed, {skipped} left out (their keyword is another category's here)	קטגוריות יובאו: {n} חדשות, {changed} שונו, {skipped} הושמטו (מילת המפתח שלהן שייכת כאן לקטגוריה אחרת)
+	Categories saved in {file}: {n}	הקטגוריות נשמרו ב־{file}: {n}
+	Each category is kept with the mail on the server as a keyword, which other mail programs see too.	כל קטגוריה נשמרת עם הדואר בשרת כמילת מפתח, שגם תוכנות דואר אחרות רואות.
+	Edit category	עריכת קטגוריה
+	Keyword on the server	מילת מפתח בשרת
+	Mail that has the old keyword keeps it, shown as a category not in the list.	דואר עם מילת המפתח הישנה שומר עליה, והיא מוצגת כקטגוריה שאינה ברשימה.
+	No categories yet.	אין עדיין קטגוריות.
+	Not in the category list	לא ברשימת הקטגוריות
+	Not in the category list: click to name it and choose its colour	לא ברשימת הקטגוריות: יש ללחוץ כדי לתת לה שם ולבחור צבע
+	On mail here, not in the list	בדואר כאן, לא ברשימה
+	Other mail programs that set the same keyword show the same category.	תוכנות דואר אחרות שמציבות את אותה מילת מפתח מציגות את אותה קטגוריה.
+	That keyword has another use.	למילת המפתח הזו יש שימוש אחר.
+	Up to 50 letters, digits and symbols, without spaces, quotes, backslashes or ( ) { } ] % *	עד 50 אותיות, ספרות וסימנים, בלי רווחים, מירכאות, לוכסנים הפוכים או ( ) { } ] % *
+	{name} has that keyword already.	ל־{name} כבר יש את מילת המפתח הזו.
+	Messages: {n}	הודעות: {n}
+	All calendars	כל לוחות השנה
+	Busy	עסוק
+	Free	פנוי
+	No events match.	אין אירועים מתאימים.
+	Out of office	מחוץ למשרד
+	Past	שעברו
+	Private	פרטי
+	Private appointment	פגישה פרטית
+	Search calendar (location:, organizer:, after:…)	חפש בלוח השנה (location:, organizer:, after:…)
+	Show as	הצג כ
+	Show time only	הצג רק את השעה
+	Working elsewhere	עובד ממקום אחר
+	After answering a meeting invitation	לאחר מענה להזמנה לפגישה
+	Answered in the message or in the calendar, the invitation and its earlier versions leave the Inbox; a cancellation too, once it's taken in	בין אם המענה ניתן בהודעה או בלוח השנה, ההזמנה והגרסאות הקודמות שלה יוצאות מתיבת הדואר הנכנס; גם ביטול, לאחר שהוחל
+	Leave it	להשאיר
+	A folder	תיקייה
+	Folder for {email}	תיקייה עבור {email}
+	Choose a folder	בחירת תיקייה
+	Guests' answers to my meetings go the same way, once recorded	תשובות האורחים לפגישות שלי עוברות באותה דרך, לאחר שנרשמו
+	default	ברירת מחדל
+	New events and invitations go to this calendar	אירועים והזמנות חדשים נכנסים ללוח שנה זה
+	Use as default calendar	שימוש כלוח שנה המוגדר כברירת מחדל
+	Events kept on this computer only: {count}	אירועים שנשמרו רק במחשב זה: {count}
+	Move them to {calendar}	העברה אל {calendar}
+	Keep them here	להשאיר כאן
+	Online meeting	פגישה מקוונת
+	Online meetings	פגישות מקוונות
+	Join:	הצטרפות:
+	Access code:	קוד גישה:
+	Remove online meeting	הסרת הפגישה המקוונת
+	Add online meeting	הוסף פגישה מקוונת
+	Adds {room}: its link as the place, and how to join in the notes	מוסיף את {room}: הקישור שלו כמיקום, ובהערות איך מצטרפים
+	Add your meeting rooms under File › Options › Online meetings	הוסף את חדרי הפגישות שלך בקובץ › אפשרויות › פגישות מקוונות
+	Choose a room	בחירת חדר
+	Your own meeting rooms (a BigBlueButton, Jitsi or other room's link, and its access code). Add online meeting in an event adds one: its link as the place, and how to join in the notes.	חדרי הפגישות שלך (קישור לחדר BigBlueButton,‏ Jitsi או אחר, וקוד הגישה שלו). „הוספת פגישה מקוונת” באירוע מוסיפה פגישה: הקישור כמיקום, ובהערות איך מצטרפים.
+	Add an online meeting to all meetings with guests	הוספת פגישה מקוונת לכל הפגישות עם אורחים
+	The first room's, as the meeting is made	של החדר הראשון, כשהפגישה נוצרת
+	access code {code}	קוד גישה {code}
+	Make default	קבע כברירת מחדל
+	Add online meeting adds this room unless another is chosen	„הוספת פגישה מקוונת” מוסיפה את החדר הזה אם לא נבחר אחר
+	Add room	הוסף חדר
+	Meeting hosts	שרתי פגישות
+	Links to these servers join a meeting (Teams, Zoom, Google Meet, Webex, BigBlueButton rooms and your rooms' servers already do)	קישורים לשרתים האלה פותחים פגישה (קישורי Teams,‏ Zoom,‏ Google Meet,‏ Webex, חדרי BigBlueButton והשרתים של החדרים שלך כבר עושים זאת)
+	Dial-in numbers and other lines for the invitation (optional)	מספרי חיוג ושורות נוספות להזמנה (אופציונלי)
+	Calendar and contacts couldn't be read: changes to them won't be saved	לא ניתן היה לקרוא את לוח השנה ואנשי הקשר: שינויים בהם לא יישמרו
+	Your rules couldn't be read: changes to them won't be saved	לא ניתן היה לקרוא את הכללים שלך: שינויים בהם לא יישמרו
+	Snoozed mail couldn't be read: changes to it won't be saved	לא ניתן היה לקרוא את הדואר שנדחה: שינויים בו לא יישמרו
+	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	לא ניתן היה לקרוא לאילו הודעות עונות התשובות הממתינות בדואר היוצא: ייתכן שהדואר הזה לא יסומן כנענה
+	Checking your data file	בודק את קובץ הנתונים
+	Opening your mail…	פותח את הדואר…
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	{file} לא נסגר כראוי בפעם הקודמת. Promail בודק אותו; בקובץ גדול זה עשוי להימשך דקה או שתיים.
+	{percent}% checked	נבדקו {percent}%
+	{done} of {total} data files	{done} מתוך {total} קובצי נתונים
+	Some of your mail couldn't be opened	לא ניתן היה לפתוח חלק מהדואר שלך
+	Promail opens without them; each account says what's wrong when you use it.	Promail נפתח בלעדיהם; כל חשבון יציין מה הבעיה כשתשתמש בו.
+	Continue	המשך
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail לא הצליח לפתוח את קובצי הנתונים, ולכן הפעם הוא פועל ללא מטמון הדואר.
+	Indexing {percent}%	אינדוקס {percent}%
+	Indexing…	מאנדקס…
+	Making your mail searchable: {done} of {total} messages	הדואר שלך מוכן לחיפוש: {done} מתוך {total} הודעות
+	Searching…	מחפש…
+	Some results may be missing: still indexing ({percent}%)	ייתכן שחסרות תוצאות: האינדוקס עדיין מתבצע ({percent}%)
+	Some results may be missing: still indexing	ייתכן שחסרות תוצאות: האינדוקס עדיין מתבצע
+	Some long messages were searched only in part	חלק מההודעות הארוכות נבדקו רק בחלקן
+	Couldn't read the date “{value}”	לא ניתן לקרוא את התאריך „{value}”
+	Couldn't read “{value}”	לא ניתן לקרוא את „{value}”
+	Part of a long search was left out	חלק מחיפוש ארוך הושמט
+	Received after	התקבל אחרי
+	Received before	התקבל לפני
+	About {h} h {m} min left	נותרו כ־{h} שע׳ {m} דק׳
+	About {n} min left	נותרו כ־{n} דק׳
+	Another program is using the data file.	תוכנה אחרת משתמשת בקובץ הנתונים.
+	Calendar items: {n}	פריטי לוח שנה: {n}
+	Close Promail	לסגור את Promail
+	Contacts: {n}	אנשי קשר: {n}
+	Continue importing	להמשיך בייבוא
+	Counting items…	סופרים פריטים…
+	Data: {done} of {total}	נתונים: {done} מתוך {total}
+	Folder: {folder} ({n} of {total})	תיקייה: {folder} ({n} מתוך {total})
+	Free there: {free}	פנוי שם: {free}
+	Go to Inbox	מעבר לדואר הנכנס
+	Go to it	מעבר אליו
+	Import another copy	לייבא עותק נוסף
+	Import paused	הייבוא מושהה
+	Import paused: {done} of {total}	הייבוא מושהה: {done} מתוך {total}
+	Import paused: {file}	הייבוא מושהה: {file}
+	Import report…	דוח ייבוא…
+	Import stopped	הייבוא נעצר
+	Import stopped: {done} of {total}	הייבוא נעצר: {done} מתוך {total}
+	Import stopped: {file}	הייבוא נעצר: {file}
+	Imported {file}	{file} יובא
+	Importing {file}…	מייבאים את {file}…
+	Importing {file}… {percent}%	מייבאים את {file}… {percent}%
+	Importing {folder}…	מייבאים את {folder}…
+	Importing {folder}… {percent}%	מייבאים את {folder}… {percent}%
+	Importing {percent}%	ייבוא {percent}%
+	Importing…	מייבאים…
+	Keep importing	להמשיך לייבא
+	Keep what's imported	לשמור את מה שיובא
+	Not imported yet	עדיין לא יובא
+	Less than a minute left	נותרה פחות מדקה
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail מייבא את {file} ‏({percent}%). אם תסגרו אותו עכשיו, הייבוא ימשיך בפעם הבאה שתפתחו את Promail.
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail מייבא את {file}. אם תסגרו אותו עכשיו, הייבוא ימשיך בפעם הבאה שתפתחו את Promail.
+	Promail makes its own copy, about {size}, in {folder}.	Promail יוצר עותק משלו, בגודל של כ־{size}, ב־{folder}.
+	Messages: {done} of {total}	הודעות: {done} מתוך {total}
+	Not brought in	מה שלא יובא
+	Not brought in so far: {n}	לא יובאו עד כה: {n}
+	Notes: {n}	פתקים: {n}
+	Open an Outlook data file…	פתח קובץ נתונים של Outlook…
+	Removing…	מסירים…
+	Saved in: {path}	נשמר ב: {path}
+	Show how the import is going	להציג את התקדמות הייבוא
+	Start again	להתחיל מחדש
+	Stop	לעצור
+	Stop importing and remove {file}?	לעצור את הייבוא ולהסיר את {file}?
+	Stop importing {file}?	לעצור את הייבוא של {file}?
+	Stop importing…	לעצור את הייבוא…
+	Stopping the import of {file}…	עוצרים את הייבוא של {file}…
+	Stopping…	עוצרים…
+	The data file changed after the import began.	קובץ הנתונים השתנה אחרי שהייבוא התחיל.
+	The data file isn't where it was.	קובץ הנתונים כבר לא נמצא במקומו.
+	The file is damaged: reading stopped early ({n})	הקובץ פגום: הקריאה נעצרה מוקדם ({n})
+	The part imported so far is deleted. The data file itself isn't changed.	החלק שיובא עד כה יימחק. קובץ הנתונים עצמו לא משתנה.
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	אין מקום לעותק. פנו מקום, או העבירו את תיקיית הנתונים של Promail (קובץ › אפשרויות).
+	There's too little room left on the drive ({free} free).	נשאר מעט מדי מקום בכונן (‏{free} פנויים).
+	This data file is already open as {name}.	קובץ הנתונים הזה כבר פתוח בשם {name}.
+	This file couldn't be looked at: {error}	לא ניתן היה לבדוק את הקובץ: {error}
+	What came in goes, and the data file is read from its start.	מה שיובא יוסר, וקובץ הנתונים ייקרא מההתחלה.
+	What's imported so far is kept. You can continue later.	מה שיובא עד כה נשמר. אפשר להמשיך אחר כך.
+	{h} h {m} min	{h} שע׳ {m} דק׳
+	{items} items in {folders} folders	{items} פריטים ב־{folders} תיקיות
+	{messages} messages in {folders} folders ({time})	{messages} הודעות ב־{folders} תיקיות ({time})
+	{n} attached messages couldn't be read	לא ניתן היה לקרוא {n} הודעות מצורפות
+	{n} attached messages lost some of their files	{n} הודעות מצורפות איבדו חלק מהקבצים שלהן
+	{n} attachments couldn't be read	לא ניתן היה לקרוא {n} קבצים מצורפים
+	{n} attachments were only links to files elsewhere	{n} קבצים מצורפים היו רק קישורים לקבצים במקום אחר
+	{n} attachments were too big to bring in	{n} קבצים מצורפים היו גדולים מכדי לייבא אותם
+	{n} contacts, calendar items, tasks or notes couldn't be read	לא ניתן היה לקרוא {n} אנשי קשר, פריטי לוח שנה, משימות או פתקים
+	{n} folders couldn't be read	לא ניתן היה לקרוא {n} תיקיות
+	{n} folders of a kind Promail has no place for	{n} תיקיות מסוג שאין לו מקום ב־Promail
+	{n} folders were nested too deep	{n} תיקיות היו מקוננות עמוק מדי
+	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	לא ניתן היה לשמור את הרשימות של {n} תיקיות (הדואר שלהן נשמר, בלי רשימה)
+	{n} items couldn't be used (such as an empty note)	לא ניתן היה להשתמש ב־{n} פריטים (כמו פתק ריק)
+	{n} items for other reasons	{n} פריטים מסיבות אחרות
+	{n} items in those folders	{n} פריטים בתיקיות האלה
+	{n} message texts couldn't be converted	לא ניתן היה להמיר את הטקסט של {n} הודעות
+	{n} message texts were in a character set Promail can't read	הטקסט של {n} הודעות היה בקידוד ש־Promail לא יודע לקרוא
+	{n} messages couldn't be put back together	לא ניתן היה להרכיב מחדש {n} הודעות
+	{n} messages couldn't be read	לא ניתן היה לקרוא {n} הודעות
+	{n} messages couldn't be saved	לא ניתן היה לשמור {n} הודעות
+	{n} messages were attached too deep inside others	{n} הודעות היו מצורפות עמוק מדי בתוך הודעות אחרות
+	{n} min	{n} דק׳
+	{n} recipients had no address	ל־{n} נמענים לא הייתה כתובת
+	{n} s	{n} שנ׳
+	{time} so far	{time} עד כה
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	קובץ נתונים שיש בו מקום לפנות מוקטן כש-Promail נסגר, אם זה לוקח חצי דקה לכל היותר. אחרת זה נעשה כש-Promail לא בשימוש, או בלחצן „לדחוס עכשיו” במידע.
+	Being compacted…	בדחיסה…
+	Close now	לסגור עכשיו
+	Close without compacting	לסגור בלי לדחוס
+	Compact data files on close	לדחוס קובצי נתונים בסגירה
+	Compact now	לדחוס עכשיו
+	Compact {file} before closing?	לדחוס את {file} לפני הסגירה?
+	Compact, then close	לדחוס ואז לסגור
+	Compacted: {before} → {after} ({saved} reclaimed) in {time}	נדחס: {before} ← {after} (פונו {saved}) תוך {time}
+	Compacting was stopped; what was done is kept.	הדחיסה נעצרה; מה שנעשה נשמר.
+	Compacting {file} before closing…	דוחס את {file} לפני הסגירה…
+	Compacting {file}…	דוחס את {file}…
+	Compacting {file}… {percent}%	דוחס את {file}… {percent}%
+	Compressing mail again	דוחס שוב את הדואר
+	Copying it into a smaller file	מעתיק לקובץ קטן יותר
+	Finishing: about {n} s	מסיים: עוד כ-{n} שנ׳
+	Finishing…	מסיים…
+	Gives the room deleted mail took back to the drive. Your mail stays as it is.	מחזיר לכונן את המקום שתפס דואר שנמחק. הדואר שלך נשאר כמו שהוא.
+	Hide	להסתיר
+	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	זה ממשיך ברקע אם מסתירים את החלון. הדואר שלך נשאר כמו שהוא: רק המקום שהוא תופס משתנה.
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	אפשר לפנות כ-{size}, אבל זה לוקח {time}, יותר ממה ש-Promail ממתין בסגירה. בינתיים אי אפשר לפתוח שום דבר מהחשבון הזה.
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	אפשר לפנות כ-{size}. זה נעשה בהעתקה לקובץ חדש, וזה יכול לקחת דקות רבות לקובץ גדול; Promail ייסגר כשזה יסתיים.
+	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	הושאר כמו שהיה: הדחיסה לוקחת כ-{time}. „לדחוס עכשיו” עושה זאת, כמה זמן שזה ייקח.
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	בחלק הזה Promail משתמש בקובץ הנתונים לבדו, ולכן אי אפשר לעצור אותו. שום דבר לא אובד אם המחשב נכבה בינתיים: הקובץ ייבדק בפעם הבאה ש-Promail ייפתח.
+	Making the data file smaller: the room deleted mail took goes back to the drive.	מקטין את קובץ הנתונים: המקום שתפס דואר שנמחק חוזר לכונן.
+	Measuring the data file…	מודד את קובץ הנתונים…
+	Not compacted: {error}	לא נדחס: {error}
+	Nothing is lost if you close now: what's done is kept, and the rest is done another time.	שום דבר לא אובד אם סוגרים עכשיו: מה שנעשה נשמר, והשאר ייעשה בפעם אחרת.
+	Nothing to give back.	אין מקום לפנות.
+	Stop compacting	לעצור את הדחיסה
+	Too big to compact here, and the drive has no room for a copy: importing the file again makes it as small.	גדול מכדי לדחוס כאן, ואין בכונן מקום להעתק: ייבוא הקובץ מחדש יקטין אותו באותה מידה.
+	You can also compact it later from File › Info, or turn this off in File › Options.	אפשר גם לדחוס אותו מאוחר יותר דרך קובץ › מידע, או לכבות את זה דרך קובץ › אפשרויות.
+	about {n} min	כ-{n} דק׳
+	about {n} s	כ-{n} שנ׳
+	{size} can be reclaimed	אפשר לפנות {size}
+	Add an account to send mail.	הוסף חשבון כדי לשלוח דואר.
+	Mail can't be sent from an Outlook data file. Add an account to send mail.	לא ניתן לשלוח דואר מקובץ נתונים של Outlook. הוסף חשבון כדי לשלוח דואר.
+	Mail can't be sent from a mailbox kept only on this computer. Add an account to send mail.	לא ניתן לשלוח דואר מתיבת דואר שנשמרת רק במחשב זה. הוסף חשבון כדי לשלוח דואר.
+	This account has no outgoing (SMTP) server. Add one in its account settings to send mail.	לחשבון זה אין שרת דואר יוצא (SMTP). הוסף שרת בהגדרות החשבון כדי לשלוח דואר.
+	Tasks	משימות
+	Search tasks	חיפוש במשימות
+	New task	משימה חדשה
+	Task	משימה
+	All tasks	כל המשימות
+	Active tasks	משימות פתוחות
+	{n} tasks	{n} משימות
+	{n} overdue	{n} באיחור
+	No tasks yet: New task adds one.	אין עדיין משימות: 'משימה חדשה' מוסיפה אחת.
+	No task matches.	אין משימה תואמת.
+	Task subject	נושא
+	Due date	תאריך יעד
+	Status	מצב
+	Priority	עדיפות
+	Mark not complete	סמן כלא הושלם
+	(no title)	(ללא כותרת)
+	Repeats	חוזרת
+	Start date	תאריך התחלה
+	complete	הושלם
+	Remind me	הזכר לי
+	Marked complete, it comes back on its next due date.	לאחר סימון כהושלמה, היא חוזרת בתאריך היעד הבא.
+	Not started	לא התחילה
+	In progress	בתהליך
+	Completed	הושלמה
+	Waiting on someone else	ממתינה למישהו אחר
+	Deferred	נדחתה
+	Low	נמוכה
+	Normal	רגילה
+	High	גבוהה
+	Hide completed	הסתר שהושלמו
+	Tasks: {n}	משימות: {n}
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	העותק של Promail מהקובץ הזה נמצא לצדו, עם מה שהשתנה ב־Promail: {file}
+	The file has changed since Promail read it.	הקובץ השתנה מאז ש־Promail קרא אותו.
+	Promail has no note of what came in from this file before, so its changes can't be read in.	ל-Promail אין רישום של מה שהגיע מהקובץ הזה קודם, ולכן אי אפשר לקרוא את השינויים שבו.
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	אי אפשר לכתוב לתיקייה של הקובץ הזה: העותק של Promail, בגודל של כ־{size}, יישמר ב־{folder}.
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail שומר עותק משלו לצד הקובץ, בגודל של כ־{size}, ב־{folder}. הקובץ עצמו לעולם אינו משתנה.
+	There isn't room for the copy beside the file. Free up space on that drive.	אין מקום לעותק לצד הקובץ. פנו מקום בכונן הזה.
+	Read the changes in	לקרוא את השינויים
+	Open as it was	לפתוח כפי שהיה
+	It's an account in another Promail data folder: {folder}	זה חשבון בתיקיית נתונים אחרת של Promail: {folder}
+	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	פתחו אותו שם, או קחו אותו לכאן: הוא יהיה אז של תיקיית הנתונים הזו, ויש להסיר את החשבון שלו שם.
+	Take it over and read the changes in	לקחת ולקרוא את השינויים
+	Take it over	לקחת לכאן
+	Drop to add them to {folder}	שחררו כדי להוסיף אותם אל {folder}
+	Added to {folder}: {n}	נוספו אל {folder}: {n}
+	Couldn't add {file} to {folder}: {error}	לא ניתן להוסיף את {file} אל {folder}: {error}
+	React	תגובה
+	Send a reaction to everyone it went to	שליחת תגובה לכל מי שקיבל אותה
+	Reacted with {emoji}: {people}	הגיבו ב-{emoji}: {people}
+	its key ran out on {date}	תוקף המפתח שלו פג ב־{date}
+	its key isn't valid until {date}	המפתח שלו אינו תקף לפני {date}
+	its key is for {addresses}, not for the sender	המפתח שלו מיועד ל־{addresses}, לא לשולח
+	its owner withdrew the key on {date}	הבעלים משך את המפתח ב־{date}
+	OpenPGP key {fingerprint}	מפתח OpenPGP {fingerprint}
+	Signed by {signer}: the signature holds (OpenPGP key {key}).	נחתמה על ידי {signer}: החתימה תקפה (מפתח OpenPGP {key}).
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	נחתמה במפתח OpenPGP {key}, שאין ל־Promail, ולכן אי אפשר לבדוק את החתימה.
+	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	המפתח שלהם מגיע עם הדואר שלהם (Autocrypt), או שאפשר לייבא אותו בקובץ › מידע › אבטחה.
+	Encryption available: every recipient can receive it (S/MIME)	הצפנה זמינה: כל הנמענים יכולים לקבל אותה (S/MIME)
+	Encryption available: every recipient can receive it (OpenPGP)	הצפנה זמינה: כל הנמענים יכולים לקבל אותה (OpenPGP)
+	Encryption not available for {names}: there's no certificate or OpenPGP key for them	הצפנה לא זמינה עבור {names}: אין להם תעודה או מפתח OpenPGP
+	S/MIME	S/MIME
+	OpenPGP	OpenPGP
+	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	חתימה והצפנה ב־S/MIME או ב־OpenPGP; ״אוטומטי״ בוחר את מה שכל הנמענים יכולים לקבל
+	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	נחתמה בתעודה או במפתח OpenPGP שלך: הנמענים יודעים שהיא ממך ושלא שונתה
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	רק הנמענים יכולים לקרוא אותה: לכל אחד מהם צריכים להיות תעודה או מפתח OpenPGP ב־Promail
+	Signing and encryption	חתימה והצפנה
+	Encrypt when every recipient can receive it	להצפין כשכל הנמענים יכולים לקבל אותה
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	הודעה חדשה מוצפנת מעצמה כל עוד יש ל־Promail תעודה או מפתח OpenPGP לכל מי שבה.
+	Withdrawn on {date}	נמשך ב־{date}
+	It ran out on {date}	פג ב־{date}
+	Valid until {date}	בתוקף עד {date}
+	No end date	ללא תאריך תפוגה
+	Sign and encrypt with OpenPGP, the way many people and mail programs do: with your own key, and the keys of the people you write to.	חתמו והצפינו ב־OpenPGP, כמו שעושים אנשים ותוכנות דואר רבים: במפתח שלכם ובמפתחות של מי שאתם כותבים אליהם.
+	OpenPGP keys work in the desktop app	מפתחות OpenPGP עובדים באפליקציה לשולחן העבודה
+	No OpenPGP key	אין מפתח OpenPGP
+	Import your secret key file (.asc or .gpg), with its passphrase.	ייבאו את קובץ המפתח הסודי שלכם (asc. או gpg.), עם משפט הסיסמה שלו.
+	Import key…	ייבוא מפתח…
+	Forget this key: its secret part goes from the keychain too	לשכוח את המפתח הזה: החלק הסודי שלו יוסר גם ממחזיק המפתחות
+	A new key takes over signing and decrypting; the one in use is kept to decrypt old mail	מפתח חדש לוקח על עצמו את החתימה והפענוח; המפתח שבשימוש נשמר לפענוח דואר ישן
+	Older key {key}: kept to decrypt mail sent to it	מפתח ישן {key}: נשמר לפענוח דואר שנשלח אליו
+	Forget this key: mail encrypted to it can't be read any more	לשכוח את המפתח הזה: לא תהיה עוד אפשרות לקרוא דואר שהוצפן אליו
+	Sign and decrypt with this key again; the one in use is kept to decrypt	לחתום ולפענח שוב במפתח הזה; המפתח שבשימוש נשמר לפענוח
+	Send your public key with your mail	לשלוח את המפתח הציבורי שלך עם הדואר שלך
+	Their mail programs can then encrypt their answers (Autocrypt).	כך תוכנות הדואר שלהם יוכלו להצפין את התשובות (Autocrypt).
+	Keys of the people you write to: {n}	מפתחות של מי שאתם כותבים אליהם: {n}
+	They come with their mail, or from a key file they gave you.	הם מגיעים עם הדואר שלהם, או מקובץ מפתח שהם נתנו לכם.
+	Import someone's key…	ייבוא מפתח של מישהו…
+	Import OpenPGP key	ייבוא מפתח OpenPGP
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	החלק הסודי שלו נשמר במחזיק המפתחות של המערכת, לא בקבצים של Promail; משפט הסיסמה לא נשמר.
+	this account has no OpenPGP key to decrypt it with (File › Info › Security)	לחשבון הזה אין מפתח OpenPGP לפענוח (קובץ › מידע › אבטחה)
+	it can't be decrypted with your OpenPGP key	אי אפשר לפענח אותה במפתח OpenPGP שלך
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	מפתחות OpenPGP שלך משמשים באפליקציה של Promail לשולחן העבודה, לא בדפדפן
+	Not sent yet: this is a draft.	עדיין לא נשלח: זוהי טיוטה.
+	Show web pictures unless a message looks suspicious	הצג תמונות מהאינטרנט אלא אם ההודעה נראית חשודה
+	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	ההודעה נראית חשודה או שלא ניתן היה לאשר את השולח, ולכן התמונות נשארות מוסתרות.
+	These senders' pictures always load, even when a message looks suspicious:	תמונות משולחים אלה נטענות תמיד, גם כשההודעה נראית חשודה:
+	Open a mail file	פתח קובץ דואר
+	See a saved message (.eml or Outlook's .msg) in a window of its own, without adding it to a folder. Its pictures from the web are loaded only if you ask, and nothing in it runs.	הצגת הודעה שמורה (.eml או .msg של Outlook) בחלון משלה, בלי להוסיף אותה לתיקייה. התמונות שלה מהרשת נטענות רק אם תבקש, ושום דבר בתוכה לא מופעל.
+	Nothing is kept: closing it leaves no trace in your mail.	שום דבר לא נשמר: אחרי הסגירה לא נשאר זכר בדואר שלך.
+	and {n} more	ועוד {n}
+	Checking for new mail	בדיקת דואר חדש
+	Automatically gets new mail as soon as the server says there's some, where a server can, and otherwise looks every two minutes. With a set time, an account looks only then. Mail you send goes at once, and Send / Receive looks right away.	אוטומטית: דואר חדש מגיע ברגע שהשרת מודיע עליו, אם הוא יכול, ואחרת הבדיקה נעשית כל שתי דקות. עם זמן קבוע, החשבון בודק רק אז. מה ששולחים יוצא מיד, ו"שליחה/קבלה" בודק מיד.
+	Automatically	אוטומטית
+	Every {n} minutes	כל {n} דקות
+	Only calendars and contacts, with no email?	רק לוחות שנה ואנשי קשר, בלי דואר?
+	Add a CalDAV and CardDAV account	הוספת חשבון CalDAV ו־CardDAV
+	Calendar and contacts server	שרת לוחות שנה ואנשי קשר
+	Add calendars and contacts	הוספת לוחות שנה ואנשי קשר
+	For a CalDAV and CardDAV server with no email, such as Nextcloud, Baïkal, SOGo or Radicale. Your password is kept in this computer's keychain and sent only to that server.	לשרת CalDAV ו־CardDAV בלי דואר, כמו Nextcloud, ‏Baïkal, ‏SOGo או Radicale. הסיסמה נשמרת במחזיק המפתחות של המחשב הזה ונשלחת רק לשרת הזה.
+	Add an email account instead	הוספת חשבון דואר אלקטרוני במקום זאת
+	Server: {url} (CalDAV and CardDAV)	שרת: {url} (CalDAV ו־CardDAV)
+	Not available: this account has no mail server.	לא זמין: לחשבון הזה אין שרת דואר.
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	הדואר שלך הועבר מה-Flatpak הקודם של Promail, שעדיין מותקן. כדי להסיר אותו, הרץ: flatpak uninstall --delete-data {id}
+	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	נפתחה מתוך {file}. היא לא נמצאת באף תיקייה, התמונות שלה מהרשת נטענות רק אם תבקש, ואחרי הסגירה לא נשאר זכר.
+	To-Do Bar	סרגל המטלות
+	Appointments	פגישות
+	Type a new task	הקלד משימה חדשה
+	Nothing to do	אין מה לעשות
+	Nothing in the next 7 days	אין דבר ב-7 הימים הקרובים
+	Show the calendar, what's coming up and your tasks beside the mail	הצג את לוח השנה, את מה שמתקרב ואת המשימות שלך לצד הדואר
+	Read / Unread (Ctrl+Q / Ctrl+U)	נקרא / לא נקרא (Ctrl+Q / Ctrl+U)
+	{name} couldn't be downloaded: {error}	לא ניתן היה להוריד את {name}: {error}
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	משהו השתבש בחלון, ומה שעשה הופסק. Promail ממשיך לפעול; היומן מציין היכן זה קרה.
+	Font size	גודל גופן
+	Repeats every	חזרה כל
+	On these days	בימים אלה
+	Which day	איזה יום
+	Series ends	סיום הסדרה
+	After	אחרי
+	Pick a date	בחירת תאריך
+	On day {day}	ביום {day} בחודש
+	On {month} {day}	ב-{day} {month}
+	On the {nth} {weekday}	{weekday} ה{nth} בחודש
+	On the {nth} {weekday} of {month}	{weekday} ה{nth} ב{month}
+interval	days	ימים
+interval	weeks	שבועות
+interval	months	חודשים
+interval	years	שנים
+nth	first	ראשון
+nth	second	שני
+nth	third	שלישי
+nth	fourth	רביעי
+nth	last	אחרון
+count	occurrences	פעמים
+	Its pictures from the web aren't shown here. Go back to HTML code without changing it here, and they're kept.	התמונות שלו מהאינטרנט אינן מוצגות כאן. חזרה לקוד ה-HTML בלי לשנות כאן שומרת עליהן.
+	In the dark theme, messages keep the light page and colours they were written in	בערכת הנושא הכהה, ההודעות שומרות על הדף הבהיר והצבעים שבהם נכתבו
+	Show messages on a light background	הצגת הודעות על רקע בהיר
+	Show messages on the dark background	הצגת הודעות על הרקע הכהה
+	Copy picture	העתקת התמונה
+	Save picture as…	שמירת התמונה בשם…
+	The picture couldn't be copied	לא ניתן היה להעתיק את התמונה
+	The picture couldn't be saved	לא ניתן היה לשמור את התמונה
+	Only when I ask	רק כשאבקש
+	Send / Receive on the account looks; Send / Receive for all leaves it out	שליחה/קבלה בחשבון בודקת אותו; שליחה/קבלה לכולם מדלגת עליו
+	There's no folder to put the PDF in for the viewer	אין תיקייה לשים בה את ה-PDF עבור המציג
+	Trust this mail server's certificate?	לתת אמון באישור של שרת הדואר הזה?
+	No authority this computer trusts vouches for the certificate {host} shows. A company's or a home mail server may make its own, but someone between you and the server could show one too. Trust it only if whoever runs the server confirms this fingerprint.	אף רשות שהמחשב הזה נותן בה אמון אינה עומדת מאחורי האישור ש-{host} מציג. שרת דואר של חברה או שרת ביתי עשוי ליצור אישור משלו, אבל גם מישהו שנמצא בינך לבין השרת יכול להציג אישור כזה. תן בו אמון רק אם מי שמפעיל את השרת מאשר את טביעת האצבע הזו.
+	Issued to	הונפק עבור
+	Issued by	הונפק על ידי
+	Valid	בתוקף
+	{from} to {until}	{from} עד {until}
+	Whoever runs it may give you its certificate as a file instead: Server settings › Trust a certificate file…	מי שמפעיל אותו יכול לתת לך את האישור שלו כקובץ במקום: הגדרות שרת › לתת אמון בקובץ אישור…
+	Certificates	אישורים
+	Issued by {issuer}	הונפק על ידי {issuer}
+	Trusted when asked	קיבל אמון כשנשאלת
+	Stop trusting	להפסיק לתת אמון
+	An authority your organisation runs, or your mail server's own certificate (.pem, .crt, .cer)	רשות שהארגון שלך מפעיל, או האישור של שרת הדואר שלך עצמו (.pem, .crt, .cer)
+	Trust a certificate file…	לתת אמון בקובץ אישור…
+	The certificate is trusted for this account	לאישור ניתן אמון עבור החשבון הזה
+	Send / Receive failed	השליחה והקבלה נכשלו
+	Sending: {n} of {total}	שולח: {n} מתוך {total}
+	Downloading: {n} of {total} ({done} of {all})	מוריד: {n} מתוך {total} ({done} מתוך {all})
+	Downloading: {n} of {total}	מוריד: {n} מתוך {total}
+	Updating {folder} ({n} of {total})	מעדכן את {folder} ({n} מתוך {total})
+	Checking for new mail…	בודק אם יש דואר חדש…
+	{account}: sending	{account}: שליחה
+	{account}: receiving	{account}: קבלה
+	Waiting	ממתין
+	Failed	נכשל
+	Stopped	נעצר
+	{done} of {total}	{done} מתוך {total}
+	Under way	בתהליך
+	Messages: {n} ({size})	הודעות: {n} ({size})
+	Folders: {n}	תיקיות: {n}
+	Send / Receive progress	התקדמות שליחה וקבלה
+	Nothing has been sent or received yet	עדיין לא נשלח או התקבל דבר
+	{done} of {all} done	הושלמו {done} מתוך {all}
+	Cancel all	בטל הכול
+	Open this window when Send / Receive starts	פתח חלון זה כששליחה וקבלה מתחילות
+	{task} failed: {error}	{task} נכשל: {error}
+	Show progress	הצג התקדמות
+	How each account's sending and receiving goes	כיצד מתקדמות השליחה והקבלה בכל חשבון
+	Stop sending and receiving	עצור שליחה וקבלה
+	Sending	שליחה
+	Receiving	קבלה
+	On the server: {account}	בשרת: {account}
+	The server runs these on new mail, even while Promail is closed.	השרת מפעיל אותם על דואר חדש, גם כש-Promail סגור.
+	Reading the rules on the server…	קורא את הכללים מהשרת…
+	New rule on the server…	כלל חדש בשרת…
+	Made in another program: it can be turned on or off, moved or deleted here	נוצר בתוכנה אחרת: כאן אפשר להפעיל או לכבות, להזיז או למחוק אותו
+	The server can't run this rule as it is	השרת לא יכול להפעיל את הכלל הזה כפי שהוא
+	Undo send	ביטול שליחה
+	A message you send waits this long in the Outbox, with Undo, before it goes.	הודעה שנשלחה ממתינה זמן זה בתיבת הדואר היוצא, עם אפשרות ביטול, לפני שהיא יוצאת.
+	Sending · {n} s	שולח · {n} ש׳
+	Sending {count} messages · {n} s	שולח {count} הודעות · {n} ש׳
+	Undo	ביטול
+	free/busy	פנוי/עסוק
+	Asking for its free/busy time…	מבקש את זמני הפנוי/עסוק…
+	Shared for its free/busy time alone	משותף לזמני פנוי/עסוק בלבד
+	Its free/busy time couldn't be had: {error}	לא ניתן היה לקבל את זמני הפנוי/עסוק: {error}
+	Schedule	לוח זמנים
+	All together	כולם יחד
+	Tick a calendar to show it here	סמנו לוח שנה כדי להציג אותו כאן
+	Nothing on this day	אין דבר ביום הזה
+	Group name	שם הקבוצה
+	Design team	צוות העיצוב
+	New calendar group	קבוצת לוחות שנה חדשה
+	Add ->	הוסף ->
+	Shown: click to hide them	מוצגים: לחצו כדי להסתיר אותם
+	Hidden: click to show them	מוסתרים: לחצו כדי להציג אותם
+	Delete calendar group	מחיקת קבוצת לוחות השנה
+	New calendar group…	קבוצת לוחות שנה חדשה…
+	Pick from the address book…	בחירה מפנקס הכתובות…
+	Google doesn't let mail apps sign in with your Google password while 2-Step Verification is on. Make an app password at https://myaccount.google.com/apppasswords and enter it here instead.	Google לא מאפשרת לאפליקציות דואר להתחבר עם סיסמת Google שלך כשאימות דו-שלבי מופעל. צרו סיסמה לאפליקציה בכתובת https://myaccount.google.com/apppasswords והזינו אותה כאן במקום.
+	With 2-Step Verification on, Google takes an app password here, not your Google password.	כשאימות דו-שלבי מופעל, Google מקבלת כאן סיסמה לאפליקציה, לא את סיסמת Google שלך.
+	Make an app password	יצירת סיסמה לאפליקציה
+	Custom…	מותאם אישית…
+	Start in	התחל ב
+	What opens when Promail starts	מה שנפתח כש-Promail מתחיל
+	The first account's Inbox	תיבת הדואר הנכנס של החשבון הראשון
+	The folder open last	התיקייה שנפתחה לאחרונה
+	Add reminder…	הוספת תזכורת…
+	No suggestions	אין הצעות
+	Ignore all	התעלם מהכול
+	Add to dictionary	הוסף למילון
+	Check spelling as you type	בדוק איות בזמן ההקלדה
+	Misspelled words are underlined in red. Right-click one for suggestions.	מילים עם שגיאות כתיב מסומנות בקו תחתון אדום. לחץ לחיצה ימנית על אחת מהן לקבלת הצעות.
+	There's no spelling dictionary for {language} on this computer.	אין במחשב זה מילון איות עבור {language}.
+	Bold on	מודגש פעיל
+	Bold off	מודגש כבוי
+	Italic on	נטוי פעיל
+	Italic off	נטוי כבוי
+	Underline on	קו תחתון פעיל
+	Underline off	קו תחתון כבוי
+	{name}: on	{name}: פעיל
+	{name}: off	{name}: כבוי
+	Font	גופן
+	Default font	גופן ברירת מחדל
+	Font for new messages	גופן להודעות חדשות
+	New messages, replies and forwards are written in it. Text you set a font on keeps its own.	הודעות חדשות, תשובות והעברות נכתבות בו. טקסט שקבעת לו גופן שומר על הגופן שלו.
+	Font size for new messages	גודל גופן להודעות חדשות
+	New messages, replies and forwards are written in it. Text you set a size on keeps its own.	הודעות חדשות, תשובות והעברות נכתבות בגודל זה. טקסט שקבעת לו גודל שומר על הגודל שלו.
+	Clean up old items	ניקוי פריטים ישנים
+	Clean up old items…	ניקוי פריטים ישנים…
+	Move old mail to an archive file on this computer, out of the mailbox.	העברת דואר ישן מתיבת הדואר לקובץ ארכיון במחשב הזה.
+	Old mail goes into an Outlook data file on this computer, into folders of the same names, and is then deleted from the mailbox, which gets its space back. The file shows in the folder list, where its mail can be read, searched and moved back.	דואר ישן עובר לקובץ נתונים של Outlook במחשב הזה, לתיקיות באותם שמות, ואז נמחק מתיבת הדואר, שמקבלת בחזרה את המקום. הקובץ מופיע ברשימת התיקיות, ושם אפשר לקרוא את הדואר שבו, לחפש בו ולהחזיר אותו.
+	Archive this folder and the folders in it	העברה לארכיון של התיקייה הזו והתיקיות שבתוכה
+	Archive mail received before	העברה לארכיון של דואר שהתקבל לפני
+	Archive file	קובץ ארכיון
+	That's not a date.	זה לא תאריך.
+	Archive mail older than	העברה לארכיון של דואר ישן מ
+	Move old mail to this file	העברת דואר ישן לקובץ הזה
+	Delete old mail for good	מחיקת דואר ישן לצמיתות
+	AutoArchive	העברה אוטומטית לארכיון
+	Every so many days, each folder's old mail is archived to a data file on this computer, or deleted, by the folder's own settings (in its Properties) or these.	כל כמה ימים, הדואר הישן של כל תיקייה עובר לקובץ נתונים במחשב הזה, או נמחק, לפי ההגדרות של התיקייה עצמה (במאפיינים שלה) או לפי ההגדרות האלה.
+	Run AutoArchive every	הפעלת העברה אוטומטית לארכיון כל
+	Ask before AutoArchive runs	לשאול לפני העברה אוטומטית לארכיון
+	Show the archive file in the folder list	הצגת קובץ הארכיון ברשימת התיקיות
+	For folders without settings of their own	לתיקיות בלי הגדרות משלהן
+	Apply these settings to all folders now	החלת ההגדרות האלה על כל התיקיות עכשיו
+	Folders with settings of their own follow these instead	תיקיות עם הגדרות משלהן יפעלו לפי ההגדרות האלה במקומן
+	Archive now	העברה לארכיון עכשיו
+	Off: old mail stays where it is until you clean it up.	כבוי: הדואר הישן נשאר במקומו עד שתנקו אותו.
+	Every {days} days, old mail is archived by each folder's settings.	כל {days} ימים, דואר ישן עובר לארכיון לפי ההגדרות של כל תיקייה.
+	AutoArchive settings…	הגדרות העברה אוטומטית לארכיון…
+	Don't archive this folder	לא להעביר את התיקייה הזו לארכיון
+	Archive it by the default settings	להעביר לארכיון לפי הגדרות ברירת המחדל
+	Archive it by these settings	להעביר לארכיון לפי ההגדרות האלה
+	weeks	שבועות
+	months	חודשים
+	Folder density	צפיפות תיקיות
+	How tightly the folder pane's folders sit	עד כמה התיקיות צפופות בחלונית התיקיות
+	Spacious	מרווח
+	Medium	בינוני
+	Sort folders A to Z	מיון התיקיות מא' עד ת'
+	Work days	ימי עבודה
+	The work week shows these days	שבוע העבודה מציג את הימים האלה
+	Work hours	שעות עבודה
+	The calendar shades the hours outside them	לוח השנה מצליל את השעות שמחוץ להן
+	Start time	שעת התחלה
+	End time	שעת סיום
+	Meeting length	משך הפגישה
+	How long a time free for everyone is looked for	כמה זמן פנוי לכולם מחפשים
+	Previous free time	הזמן הפנוי הקודם
+	Next free time	הזמן הפנוי הבא
+	The time before when everyone shown is free, within work hours	הזמן הקודם שבו כל המוצגים פנויים, בשעות העבודה
+	The next time when everyone shown is free, within work hours	הזמן הבא שבו כל המוצגים פנויים, בשעות העבודה
+	Free for everyone	כולם פנויים
+	Free for everyone: click to make a meeting with them	כולם פנויים: לחצו כדי לקבוע איתם פגישה
+	No time when everyone is free in the next six weeks	אין זמן שבו כולם פנויים בשישה השבועות הבאים
+	No time when everyone is free as far as their free/busy times reach: Next looks further once they come	אין זמן שבו כולם פנויים עד היכן שזמני הזמינות שלהם מגיעים: 'הבא' יחפש הלאה כשיגיעו
+	No earlier time when everyone is free	אין זמן מוקדם יותר שבו כולם פנויים
+	No earlier time when everyone is free as far as their free/busy times reach: Previous looks further once they come	אין זמן מוקדם יותר שבו כולם פנויים עד היכן שזמני הזמינות שלהם מגיעים: 'הקודם' יחפש הלאה כשיגיעו
+	Their free/busy times haven't come yet: try again in a moment	זמני הזמינות שלהם עוד לא הגיעו: נסו שוב בעוד רגע
+	Some people's free/busy times can't be had: they count as free	לא ניתן לקבל את זמני הזמינות של חלק מהאנשים: הם נחשבים פנויים
+	Collapse this group	כיווץ הקבוצה הזו
+	Expand this group	הרחבת הקבוצה הזו
+	Collapse all groups	כיווץ כל הקבוצות
+	Expand all groups	הרחבת כל הקבוצות
+	Show this group's mail	הצגת הדואר של הקבוצה הזו
+	Hide this group's mail	הסתרת הדואר של הקבוצה הזו
+	{heading} ({count}), folded	{heading} ({count}), מכווצת
+	Clashes with {event} on your calendar	מתנגש עם {event} ביומן שלך
+	Clashes with {n} events on your calendar	מתנגש עם {n} אירועים ביומן שלך
+	In {n} min	בעוד {n} דק׳
+	Line between the appointments and the tasks	הקו בין הפגישות למשימות
+	Mark all in {folder} as read	סימון כל מה שב{folder} כנקרא
+	Mark all shown as read	סימון כל המוצג כנקרא
+	More ways to mark mail read	דרכים נוספות לסמן דואר כנקרא
+	Nothing else on your calendar then	אין שום דבר אחר ביומן שלך באותה שעה
+	Right after {event} on your calendar	מיד אחרי {event} ביומן שלך
+	Right before {event} on your calendar	מיד לפני {event} ביומן שלך
+	{h} h	{h} שע׳
+	Notify of mail in Other too	להודיע גם על דואר ב'אחר'
+	Off, only mail that goes to Focused is announced	כשכבוי, מודיעים רק על דואר שעובר ל'ממוקד'
+	Copy link	העתקת הקישור
+	Add people…	הוספת אנשים…
+	Add people to the group	הוספת אנשים לקבוצה
+	Department	מחלקה
+	Only work hours	שעות עבודה בלבד
+	Add reminder	הוסף תזכורת
+	Remove reminder	הסר תזכורת
+	Recorded in your calendar.	נרשם בלוח השנה שלך.
+	Record guests' answers to your meetings as they arrive	רישום תשובות המוזמנים לפגישות שלך כשהן מגיעות
+	One from someone not on the guest list, or to an earlier version, waits for Record the answer	תשובה ממי שאינו ברשימת המוזמנים, או לגרסה קודמת, ממתינה ל„רשום את התשובה”
+	Check names	בדיקת שמות
+	Ctrl+K in To, Cc or Bcc	Ctrl+K בשדה אל, עותק או עותק מוסתר
+	No one found for {names}	לא נמצא אף אחד עבור {names}
+	Still looking up {names} in the directory	עדיין מחפשים את {names} בספרייה
+	More than one person could be “{typed}”. Pick the one you meant:	״{typed}״ יכול להיות יותר מאדם אחד. בחרו את מי שהתכוונתם אליו:
+	Applies to	חל על
+	Mail that arrives	דואר שמגיע
+	Mail you send	דואר שאתם שולחים
+	Run it now on the mail already in Sent	להפעיל אותו עכשיו על הדואר שכבר נמצא בפריטים שנשלחו
+	If mail you send {condition}: {action}	אם דואר שאתם שולחים {condition}: {action}
+	Run every rule that's on, on the mail already in the Inbox (and in Sent, for mail you send)	מפעיל כל כלל פעיל על הדואר שכבר נמצא בתיבת הדואר הנכנס (ובפריטים שנשלחו, עבור דואר שאתם שולחים)
+	Accept proposal	קבלת ההצעה
+	Decline proposal	דחיית ההצעה
+	Propose new time	הצעת מועד חדש
+	Send proposal	שליחת ההצעה
+	Start	התחלה
+	End	סיום
+	The organizer declined your proposed time: the meeting stays as it was.	המארגן דחה את המועד שהצעתם: הפגישה נשארת כפי שהייתה.
+	Your answer	התשובה שלכם
+	{name} proposes a new time: {when}	{name} מציע/ה מועד חדש: {when}
+	Forward meeting	העברת הפגישה
+	Forward meeting…	העברת הפגישה…
+	Invitations in the Inbox	הזמנות בתיבת הדואר הנכנס
+	Invitations in the Inbox…	הזמנות בתיבת הדואר הנכנס…
+	Meetings waiting for your answer that your calendar doesn't have yet. Those you tick go in unanswered.	פגישות שמחכות לתשובתכם ועדיין אינן ביומן. אלה שתסמנו ייכנסו בלי תשובה.
+	None: every invitation in the Inbox is in your calendar or answered.	אין: כל הזמנה בתיבת הדואר הנכנס נמצאת ביומן או שנענתה.
+	Put in calendar	הוספה ליומן
+	Still reading {n} messages…	עדיין קוראים {n} הודעות…
+	Sort by	מיון לפי
+	First name	שם פרטי
+	Last name	שם משפחה
+	Open a repeating event	פתיחת אירוע חוזר
+	Open this occurrence	פתח את המופע הזה
+	Open the series	פתח את הסדרה
+	Changes apply to this occurrence alone.	השינויים חלים על המופע הזה בלבד.
+	Your other filters on the server (“{name}”) run first, and are left as they are.	המסננים האחרים שלך בשרת („{name}”) פועלים קודם, ונשארים כמו שהם.
+	Found: {url}	נמצא: {url}
+	Task list	רשימת משימות
+	Task lists	רשימות משימות
+	All task lists	כל רשימות המשימות
+	This task is in a task list that can't be changed here.	משימה זו נמצאת ברשימת משימות שאי אפשר לשנות כאן.
+	Occurrences of this task were changed on their own elsewhere: change it there.	מופעים של משימה זו שונו כל אחד בנפרד במקום אחר: יש לשנות אותה שם.
+	Everything with them…	הכול עם האדם הזה…
+	Everything with sender…	הכול עם השולח…
+	Everything with them	הכול עם האדם הזה
+	Search within everything with them	חיפוש בכל מה שקשור לאדם הזה
+	Mail ({n})	דואר ({n})
+	Files ({n})	קבצים מצורפים ({n})
+	Meetings ({n})	פגישות ({n})
+	Links ({n})	קישורים ({n})
+	People ({n})	אנשים ({n})
+	Nothing here.	אין כאן כלום.
+	Nothing here matches the search.	שום דבר כאן לא תואם לחיפוש.
+	Files and links come from the mail on this computer: {n} of these messages aren't downloaded.	הקבצים המצורפים והקישורים לקוחים מהדואר שבמחשב הזה: {n} מההודעות האלה לא הורדו.
+	Only the newest of the mail with them is shown.	מוצג רק הדואר החדש ביותר עם האדם הזה.
+	In their signature	בחתימה שלו
+	Add to their contact…	הוספה לאיש הקשר שלו…
+	Open the newest	פתיחת החדשה ביותר
+	Open (they sent it)	פתיחה (האדם הזה שלח)
+	They organise it	האדם הזה מארגן
+	They're invited	האדם הזה מוזמן
+	{n} messages	{n} הודעות
+	One message	הודעה אחת
+	Overview	סקירה
+	Show all	הצגת הכול
+	Find someone by name or address	חיפוש אדם לפי שם או כתובת
+	Delegate	האצלה
+	Delegate meeting	האצלת הפגישה
+	Delegate…	האצלה…
+	Delegated	הואצל
+	Invite…	הזמנה…
+	Name <address>	שם <כתובת>
+	Pick guests from the address book	בחירת אורחים מפנקס הכתובות
+	Someone else goes in your place: they get the invitation to answer, and the organizer is told.	מישהו אחר ילך במקומך: הוא יקבל את ההזמנה כדי להשיב עליה, והמארגן יעודכן.
+	The whole series	כל הסדרה
+	This occurrence	המופע הזה
+	Who goes instead of you	מי ילך במקומך
+	Who is “{name}”?	מי זה „{name}”?
+	You asked {name} to go in your place.	ביקשת מ-{name} ללכת במקומך.
+	{name} asked you to go in their place.	{name} ביקש/ה ממך ללכת במקומו/ה.
+	{name} asked {delegate} to go in their place.	{name} ביקש/ה מ-{delegate} ללכת במקומו/ה.
+	{name} (delegated to {delegate})	{name} (הואצל ל-{delegate})
+	AI agents	סוכני בינה מלאכותית
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	הוסיפו לו את שרת ה-MCP של Promail: הפקודה promail-cli עם הארגומנט mcp
+	Agents run this command from now on without asking	סוכנים מריצים את הפקודה הזו מעכשיו בלי לשאול
+	Allow	אפשר
+	Always allow	אפשר תמיד
+	An AI agent asks	סוכן בינה מלאכותית מבקש
+	An AI agent wants to: {command}	סוכן בינה מלאכותית רוצה: {command}
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	עוזר בינה מלאכותית במחשב הזה (Claude Desktop, ‏Claude Code…) קורא את הדואר, היומן, המשימות ואנשי הקשר שלך דרך שרת ה-MCP של Promail, ושואל כאן לפני כל פקודה שהוא רוצה להריץ. כשזה כבוי, הוא לא מגיע לשום דבר.
+	Commands agents run without asking first	פקודות שסוכנים מריצים בלי לשאול קודם
+	Connect an assistant	חיבור עוזר
+	Deny	דחה
+	Forget	שכח
+	Let AI agents use Promail	לאפשר לסוכני בינה מלאכותית להשתמש ב-Promail
+	Nothing yet	עדיין כלום
+	Run without asking	הרצה בלי לשאול
+	What AI agents did	מה סוכני הבינה המלאכותית עשו
+	{n} more waiting	עוד {n} ממתינות
+	Looked, changed nothing	צפה, לא שינה דבר
+	Ran	בוצע
+	You didn't allow it	לא אישרת זאת
+	Didn't run: {why}	לא בוצע: {why}
+	Let AI agents ask to run commands	לאפשר לסוכני בינה מלאכותית לבקש להריץ פקודות
+	Sending, moving, answering an invitation… each asked about here first, unless you always allow it. Off, agents only read.	שליחה, העברה, מענה להזמנה… כל אחת נשאלת כאן קודם, אלא אם תמיד תאפשר אותה. כשכבוי, הסוכנים רק קוראים.
+	Always allow every command	לאפשר תמיד כל פקודה
+	Still asked about first: sending to other people, accounts and security, the web, saving files, and deleting for good.	עדיין נשאל קודם: שליחה לאנשים אחרים, חשבונות ואבטחה, הרשת, שמירת קבצים ומחיקה לצמיתות.
+	Accounts AI agents read	חשבונות שסוכני בינה מלאכותית קוראים
+	One turned off is left out of all they read, and they can't take pictures of the window	חשבון כבוי מושמט מכל מה שהם קוראים, והם לא יכולים לצלם את החלון
+	… and {n} more characters	… ועוד {n} תווים
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	עותק שהותקן מהגרסאות של Promail מחפש גרסה חדשה יותר ומתקין אותה כשהוא נסגר
+	A notice under every message sent	הודעה מתחת לכל הודעה שנשלחת
+	Accounts of {domains} only	רק חשבונות של {domains}
+	Encrypted connections only	רק חיבורים מוצפנים
+	Locked	נעול
+	No certificate trusted by hand	אין אישור שסומך עליו ידנית
+	Not taken	לא נלקח
+	Office	משרד
+	Questions	שאלות
+	Read from	נקרא מתוך
+	Releases only	רק גרסאות רשמיות
+	Set by your organisation	נקבע על ידי הארגון שלך
+	Set up for {organisation}	הוגדר עבור {organisation}
+	Update Promail by itself	לעדכן את Promail מעצמו
+	Your details for its signature	הפרטים שלך עבור החתימה שלו
+	Your organisation	הארגון שלך
+	Your organisation doesn't allow trusting a certificate by hand.	הארגון שלך אינו מאפשר לסמוך על אישור ידנית.
+	Your organisation set up Promail on this computer. What it locked, you can't change.	הארגון שלך הגדיר את Promail במחשב זה. את מה שנעל אין באפשרותך לשנות.
+	Text size	גודל הטקסט
+	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	כל מה שבחלון, גדול או קטן יותר. גם Ctrl עם + או − משנים אותו, ו-Ctrl+0 מחזיר אותו.
+	Text size: {percent}%	גודל הטקסט: {percent}%
+	{percent}%	{percent}%
+	A table, as it will be sent. Backspace after it takes it out.	טבלה, כפי שתישלח. Backspace אחריה מוחק אותה.
+	Attach messages	צירוף הודעות
+	Attach 1 message	צרף הודעה אחת
+	Attach {n} messages	צרף {n} הודעות
+	Move to To	העבר אל "אל"
+	Move to Cc	העבר אל "עותק"
+	Move to Bcc	העבר אל "עותק מוסתר"
+	Copy addresses	העתק כתובות
+	Mailing list:	רשימת תפוצה:
+	Unsubscribe	ביטול הרשמה
+	Show the message in its folder	הצג את ההודעה בתיקייה שלה
+	Buttons on a message in the list	לחצנים על הודעה ברשימה
+	Shown when the pointer is over a message, up to {n}.	מוצגים כשהמצביע מעל הודעה, עד {n}.
+	Mark read or unread	סימון כנקראה או כלא נקראה
+	Choose a date…	בחירת תאריך…
+	Pick a time in the future.	בחר מועד עתידי.
+	In 1 minute	בעוד דקה
+	In 1 day	בעוד יום
+	Proposal accepted: the meeting is at {when} now.	ההצעה התקבלה: הפגישה נקבעה כעת ל-{when}.
+	Invitation: {summary}	הזמנה: {summary}
+	Updated: {summary}	עודכן: {summary}
+	Cancelled: {summary}	בוטל: {summary}
+	Cancelled: {summary} ({when})	בוטל: {summary} ({when})
+	{summary} has been cancelled.	הפגישה {summary} בוטלה.
+	{summary} on {when} has been cancelled.	הפגישה {summary} ב-{when} בוטלה.
+	When: {when}	מתי: {when}
+	Where: {place}	איפה: {place}
+	Fwd: {summary}	הועבר: {summary}
+	{who} forwarded you this meeting, organized by {organizer}.	הפגישה הזו הועברה אליך מאת {who}. מארגן: {organizer}.
+	{who} asked you to go to this meeting in their place. It's organized by {organizer}.	התבקשת להשתתף בפגישה הזו במקום {who}. מארגן: {organizer}.
+	Accepted: {summary}	התקבל: {summary}
+	Tentative: {summary}	אולי: {summary}
+	Declined: {summary}	נדחה: {summary}
+	Delegated: {summary}	הואצל: {summary}
+	{who} accepted the invitation to {summary}.	{who}: ההזמנה ל-{summary} התקבלה.
+	{who} tentatively accepted the invitation to {summary}.	{who}: ההזמנה ל-{summary} התקבלה באופן מותנה.
+	{who} declined the invitation to {summary}.	{who}: ההזמנה ל-{summary} נדחתה.
+	{who} asked {delegate} to go to {summary} in their place.	{who}: ההשתתפות ב-{summary} הואצלה אל {delegate}.
+	New time proposed: {summary}	הוצע מועד חדש: {summary}
+	{who} proposes a new time for {summary}: {when}.	{who}: הצעה למועד חדש ל-{summary}: {when}.
+	New time declined: {summary}	המועד החדש נדחה: {summary}
+	The proposed new time for {summary} was declined. The meeting stays as it was.	המועד החדש שהוצע ל-{summary} נדחה. הפגישה נשארת כפי שהייתה.
+	Cancel meeting	ביטול הפגישה
+	Cancel this occurrence	ביטול המופע הזה
+	Send cancellation	שליחת הודעת ביטול
+	Delete without sending	מחיקה בלי לשלוח
+	Message to your guests	הודעה למשתתפים
+	Your guests are sent a cancellation. Add a message to them, if you like.	המשתתפים יקבלו הודעת ביטול. אפשר להוסיף להם הודעה.
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	התשובות האוטומטיות והכללים של Promail בשרת לא פועלים: תוכנה אחרת הפכה את המסננים שלה („{name}”) לאלה שפועלים.
+	Off: another program's filters (“{name}”) run in place of Promail's	כבוי: במקום המסננים של Promail פועלים המסננים של תוכנה אחרת („{name}”)
+	On, sent by your other filters on the server (“{name}”)	פועל, נשלח על ידי המסננים האחרים שלך בשרת („{name}”)
+	Run my rules again	הפעלת הכללים שלי מחדש
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	אלה התשובות שהמסננים האחרים שלך בשרת („{name}”) שולחים: אפשר לשנות אותן בתוכנה שיצרה אותם. התשובות של Promail יכולות לפעול רק כשאלה כבויות: השרת שולח תשובה אחת.
+	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	הכללים האלה לא פועלים: תוכנה אחרת הפכה את המסננים שלה לאלה שפועלים. אפשר להפעיל אותם כאן מחדש, יחד עם אלה של התוכנה ההיא.
+	Account: {email}	חשבון: {email}
+	Details	פרטים
+	Event: “{name}”, {when}	אירוע: „{name}”, {when}
+	Message: “{subject}”, from {from}	הודעה: „{subject}”, מאת {from}
+	Task: “{name}”	משימה: „{name}”
+	This occurrence: {when}	המופע הזה: {when}
+	To: {who}	אל: {who}
+	Asking their server…	שואלים את השרת שלהם…
+	Click a time to move the meeting there	לחיצה על שעה מעבירה אליה את הפגישה
+	Hide Scheduling Assistant	הסתרת עוזר התזמון
+	Scheduling Assistant	עוזר התזמון
+	The next time you and your guests are all free	הזמן הבא שבו את/ה וכל המשתתפים פנויים
+	Their times can't be had: {why}	אי אפשר לקבל את הזמנים שלהם: {why}
+	You	את/ה
+	{free} of {all} free	{free} מתוך {all} פנויים
+	Pictures from the web weren't loaded.	תמונות מהאינטרנט לא נטענו.
+	(The rest of the message didn't fit in this document.)	(שאר ההודעה לא נכנס למסמך הזה.)
+	Attach files	צירוף קבצים
+	Save as	שמירה בשם
+	Save attachments to	שמירת הקבצים המצורפים בתיקייה
+	Trust a certificate file	מתן אמון בקובץ תעודה
+	Import categories	ייבוא קטגוריות
+	Open mail file	פתיחת קובץ דואר
+	Insert pictures	הוספת תמונות
+	All files	כל הקבצים
+	Certificate with its key	תעודה עם המפתח שלה
+	Certificate	תעודה
+	Mail files	קובצי דואר
+	Promail categories	קטגוריות של Promail
+	Promail data files	קובצי נתונים של Promail
+	Promail rules	כללים של Promail
+	OpenPGP key	מפתח OpenPGP
+	Outlook data files	קובצי נתונים של Outlook
+	PDF document	מסמך PDF
+	Contact card	כרטיס איש קשר
+	Web page	דף אינטרנט
+	{ext} file	קובץ {ext}
+	Mailing list (List-Id) contains	רשימת התפוצה (List-Id) מכילה
+	is from the list “{text}”	מרשימת התפוצה „{text}”
+	Create event	יצירת אירוע
+	Create task	יצירת משימה
+	New task list	רשימת משימות חדשה
+	Task list name	שם רשימת המשימות
+	New task list…	רשימת משימות חדשה…
+	Reminders over other apps' windows	תזכורות מעל חלונות של אפליקציות אחרות
+	The Reminders window comes up over the app you're working in, without taking the keyboard from it.	חלון התזכורות מופיע מעל האפליקציה שבה אתם עובדים, בלי לקחת ממנה את המקלדת.
+	Above a message: its tracking pictures, links that report clicks, and text it hides from you	מעל ההודעה: תמונות המעקב שבה, קישורים שמדווחים על לחיצות, וטקסט שהיא מסתירה ממך
+	Ask	לשאול
+	Notes about tracking and hidden text	הערות על מעקב וטקסט מוסתר
+	Show web pictures	הצגת תמונות מהאינטרנט
+	This message is in Junk Email or its sender is blocked, so its pictures stay hidden.	ההודעה הזו בדואר זבל או שהשולח שלה חסום, ולכן התמונות שלה נשארות מוסתרות.
+	Unless suspicious	אלא אם היא חשודה
+	Unless suspicious: when your mail server confirmed who sent a message. Always: every message but those in Junk and from blocked senders. The server each picture is on can see your IP address and when you opened it; tracking pictures stay blocked	אלא אם היא חשודה: כששרת הדואר שלך אישר מי שלח את ההודעה. תמיד: כל הודעה מלבד אלה שבדואר זבל ואלה משולחים חסומים. השרת שעליו נמצאת כל תמונה יכול לראות את כתובת ה-IP שלך ומתי פתחת את ההודעה; תמונות מעקב נשארות חסומות
+	For mail to	לדואר אל
+	Every account	כל החשבונות
+	Mark as read in the reading pane	סימון כנקרא בחלונית הקריאה
+	Turned off for a folder it's in	כבוי עבור תיקייה שהיא נמצאת בה
+	Not in {folders}: a folder's right-click menu turns it off and on.	לא בתיקיות {folders}: תפריט הלחיצה הימנית של תיקייה מכבה ומפעיל זאת.
+	“{name}” deleted.	„{name}” נמחק.
+	Writing	כתיבה
+	Privacy and safety	פרטיות ובטיחות
+	Find a setting	חיפוש הגדרה
+	No setting matches that.	אין הגדרה שתואמת.
+	Search mail	חפש בדואר
+	Old mail is being archived already: wait until that's done.	דואר ישן כבר מועבר לארכיון: יש להמתין עד שזה יסתיים.
+	no access	אין גישה
+	already open	כבר פתוח
+	1 message moved to Deleted Items	הודעה אחת הועברה אל פריטים שנמחקו
+	{n} messages moved to Deleted Items	{n} הודעות הועברו אל פריטים שנמחקו
+	“{folder}” moved to Deleted Items	"{folder}" הועבר אל פריטים שנמחקו
+	Found the server settings for {domain}.	נמצאו הגדרות השרת עבור {domain}.
+	Outgoing server's user name	שם המשתמש של השרת היוצא
+	Outgoing server's password	הסיסמה של השרת היוצא
+	Saved: type to replace it	נשמרה: יש להקליד כדי להחליף
+	Show the password	הצגת הסיסמה
+	Hide the password	הסתרת הסיסמה
+	Purple	סגול
+	Keyword on the server: {keyword}	מילת מפתח בשרת: {keyword}
+	A rule files, flags or answers mail as it arrives. New rule… makes one.	כלל מתייק, מסמן או עונה לדואר כשהוא מגיע. "כלל חדש…" יוצר כלל.
+	Use this address	שימוש בכתובת זו
+	Not now	לא עכשיו
+	AutoArchive is due: archive old mail now, as it's set to?	הגיע זמן הארכוב האוטומטי: להעביר עכשיו דואר ישן לארכיון, כפי שהוגדר?
+	Passphrase	ביטוי סיסמה
+	Leave it empty if {file} has none.	יש להשאיר ריק אם ל-{file} אין.
+	Card module	מודול הכרטיס
+	Card PIN	קוד PIN של הכרטיס
+	The one your card came with. OpenSC's works with most cards.	המודול שהגיע עם הכרטיס. המודול של OpenSC עובד עם רוב הכרטיסים.
+	No email certificates were found in Windows' Personal store.	לא נמצאו אישורי דואר אלקטרוני במאגר האישי של Windows.
+	No email certificates were found in the Keychain.	לא נמצאו אישורי דואר אלקטרוני במחזיק המפתחות.
+	Install the one your organisation or certificate authority gave you in Windows, or import its file under Security in File › Options.	יש להתקין ב-Windows את האישור שקיבלת מהארגון או מרשות האישורים, או לייבא את הקובץ שלו באבטחה בקובץ › אפשרויות.
+	Add the one your organisation or certificate authority gave you to the Keychain, or import its file under Security in File › Options.	יש להוסיף למחזיק המפתחות את האישור שקיבלת מהארגון או מרשות האישורים, או לייבא את הקובץ שלו באבטחה בקובץ › אפשרויות.
+	No certificate with its key was found on the card.	לא נמצא בכרטיס אישור עם המפתח שלו.
+	Check the card is in its reader and the module is the one it came with.	יש לוודא שהכרטיס נמצא בקורא ושהמודול הוא זה שהגיע איתו.
+	Choose the file old mail goes to, or to delete it.	יש לבחור את הקובץ שאליו יעבור הדואר הישן, או לבחור למחוק אותו.
+	Find someone	חיפוש אדם
+	New messages	הודעות חדשות
+	Replies and forwards	תשובות והעברות
+	More formatting	עוד עיצוב
+	Follow up · Due today	מעקב · היעד היום
+	Follow up · Due {date}	מעקב · היעד: {date}
+	Follow up · Overdue: it was due {date}	מעקב · באיחור: היעד היה {date}
+	Completed on {date}	הושלם ב-{date}
+	Add recipients	הוספת נמענים
+	Add guests	הוספת אורחים
+	Close the To-Do Bar	סגירת סרגל המטלות
+	Take it off	הסרה
+	Name and work	שם ועבודה
+	More	עוד
+	Add email	הוספת דואר אלקטרוני
+	Add phone	הוספת טלפון
+	Marked as read	סימון כנקרא
+	As soon as it's shown	ברגע שהיא מוצגת
+	{n} seconds after it's shown	{n} שניות אחרי שהיא מוצגת
+	Messages kept from each folder	הודעות שנשמרות מכל תיקייה
+	Messages downloaded in full to read offline	הודעות שמורדות במלואן לקריאה ללא חיבור
+	Keep messages light in the dark theme	השארת הודעות בהירות בערכת הנושא הכהה
+	Top bar in the panes' colours	הסרגל העליון בצבעי החלוניות
+	Use a certificate on this computer	שימוש באישור במחשב זה
+	How Promail works	איך Promail עובד
+	No rules yet: make one in Rules, on the Home tab.	אין כללים עדיין: אפשר ליצור כלל בכללים, בכרטיסייה בית.
+	Open data file…	פתיחת קובץ נתונים…
+	Open message file…	פתיחת קובץ הודעה…
+	Open on GitHub	פתיחה ב-GitHub
+	Outlook or Promail data file	קובץ נתונים של Outlook או Promail
+	Saved message (.eml or .msg)	הודעה שמורה (‎.eml או ‎.msg)
+	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	חתימה והצפנה של דואר: אישורי S/MIME ומפתחות OpenPGP
+	Updates	עדכונים
+	Access code (optional)	קוד גישה (אופציונלי)
+	Add a meeting room	הוספת חדר ישיבות
+	Add a room	הוספת חדר
+	Add room…	הוספת חדר…
+	That isn't a meeting link: paste the room's https:// address.	זה לא קישור לישיבה: יש להדביק את כתובת ה-https:// של החדר.
+	That isn't a server's name, such as jitsi.example.org.	זה לא שם של שרת, כמו jitsi.example.org.
+	Type an address (name@example.com) or a domain (@example.com).	יש להקליד כתובת (name@example.com) או דומיין (‎@example.com).
+	Activity	פעילות
+	Mail isn't sent or received until you go online	דואר לא נשלח ולא מתקבל עד שתתחבר
+	Go online	התחבר
+	Couldn't connect	לא ניתן היה להתחבר
+	It installs when you close Promail, or now as it restarts	העדכון יותקן כשתסגור את Promail, או עכשיו בהפעלה מחדש
+	Exporting {account} to {file}	מייצא את {account} אל {file}
+	Deleting old mail	מוחק דואר ישן
+	Archiving old mail to {file}	מעביר דואר ישן לארכיון ב-{file}
+	Making your mail searchable	מכין את הדואר שלך לחיפוש
+	{n} messages so far	{n} הודעות עד כה
+	Needs you	דורש את תשומת לבך
+	Recent	אחרונים
+	Nothing's going on in the background	לא מתבצע דבר ברקע
+	Compose messages in HTML	כתיבת הודעות ב-HTML
+	Messages go as HTML even with nothing formatted, so a signature your mail server adds keeps its formatting.	ההודעות נשלחות כ-HTML גם ללא עיצוב, כך שחתימה ששרת הדואר מוסיף שומרת על העיצוב שלה.
+	Put a line above signatures	הוסף קו מעל החתימות
+	Signatures start with the “-- ” line that tells mail programs where one begins.	חתימות מתחילות בשורה “-- ”, שלפיה תוכנות דואר יודעות היכן מתחילה חתימה.
+	Play a sound	השמע צליל
+	The system's new mail sound, which its sound settings can change	צליל הדואר החדש של המערכת, שאפשר לשנות בהגדרות הצליל
+	It says inside that it's from {claimed}, but no signature confirms that.	בתוכה כתוב שהיא מאת {claimed}, אבל שום חתימה לא מאשרת זאת.
+	It's shown as from the address its mail server took it from. Be careful with what it asks.	היא מוצגת כאילו נשלחה מהכתובת שממנה שרת הדואר קיבל אותה. היזהרו במה שהיא מבקשת.
+	Rules turned off in Outlook, or run only on its computer, are in Outlook's own copy of the rules, and aren't listed here.	כללים שכובו ב-Outlook, או שפועלים רק במחשב שלו, נמצאים בעותק הכללים של Outlook עצמו, ואינם מוצגים כאן.
+	Change the rules on the server?	לשנות את הכללים בשרת?
+	Outlook keeps its own copy of these rules. Changing them here removes it, and with it the rules Outlook keeps turned off or runs only on its computer. This can't be undone.	Outlook שומר עותק משלו של הכללים האלה. שינוי שלהם כאן מסיר אותו, ואיתו את הכללים ש-Outlook שומר כבויים או מריץ רק במחשב שלו. לא ניתן לבטל פעולה זו.
+	Change the rules	שינוי הכללים
+	Expand group	הרחבת הקבוצה
+	Group of {n} people	קבוצה של {n} אנשים
+	Don't answer	ללא תשובה
+	Colour	צבע
+	Next 7 days	7 הימים הבאים
+	No category	ללא קטגוריה
+	{done} of {total} subtasks done	{done} מתוך {total} תתי־משימות הושלמו
+	Open the message	פתח את ההודעה
+	Flag it in Sent Items to follow up: a reply to it marks it complete	סמן אותו בפריטים שנשלחו למעקב: תשובה אליו מסמנת אותו כהושלם
+	The mail sent to follow up couldn't be read: a reply to it won't mark it complete	לא ניתן היה לקרוא את הדואר שנשלח למעקב: תשובה אליו לא תסמן אותו כהושלם
+	Rooms…	חדרים…
+	The meeting rooms and equipment your server lists	חדרי הישיבות והציוד שהשרת שלך מציע
+	Finding rooms…	מחפשים חדרים…
+	Rooms can't be listed: {why}	אי אפשר להציג את החדרים: {why}
+	Your server lists no rooms	השרת שלך לא מציע חדרים
+	{name} (equipment)	{name} (ציוד)
+	It's formatted on your server: changing its words here saves it as plain text.	היא מעוצבת בשרת שלך: שינוי המילים שלה כאן ישמור אותה כטקסט רגיל.
+	Only between these times	רק בין המועדים האלה
+	the replies stop before they start	התשובות נעצרות לפני שהן מתחילות
+	Each sender gets one reply, not one for every message. They're kept on your mail server, so they work while this computer is off.	כל שולח מקבל תשובה אחת, לא תשובה לכל הודעה. הן נשמרות בשרת הדואר שלך, כך שהן פועלות גם כשהמחשב כבוי.
+	Mailing lists, bulk mail and mail sent automatically get no reply.	רשימות תפוצה, דואר המוני ודואר שנשלח אוטומטית אינם מקבלים תשובה.
+	Your other filters on the server (“{name}”) send an automatic reply too. The server sends one at a time: with both on, it may send none and run none of your rules. Turn one of them off.	גם המסננים האחרים שלך בשרת („{name}“) שולחים תשובה אוטומטית. השרת שולח תשובה אחת בכל פעם: כששתיהן פעילות הוא עלול לא לשלוח אף אחת ולא להפעיל אף אחד מהכללים שלך. כבה אחת מהן.
+	On, and your other filters on the server (“{name}”) send one too: turn one of them off	פעילות, וגם המסננים האחרים שלך בשרת („{name}“) שולחים תשובה: כבה אחת מהן
+	Automatic replies are on	התשובות האוטומטיות פעילות
+	Turn off	כיבוי
+	{account}: until {when}	{account}: עד {when}
+	Ended {when}	הסתיימו ב-{when}
+	DD/MM/YYYY	DD/MM/YYYY
+	MM/DD/YYYY	MM/DD/YYYY
+	DD.MM.YYYY	DD.MM.YYYY
+	YYYY.MM.DD	YYYY.MM.DD
+	From:	מאת:
+	Sent:	נשלח:
+	Subject:	נושא:
+	{n}% complete	{n}% הושלם
+	Sent to the printer	נשלח למדפסת
+	It couldn't be printed: {error}	לא ניתן היה להדפיס: {error}
+	As shown	כפי שמוצג
+	As a list	כרשימה
+	Importance	חשיבות
+	Received	התקבל
+	Reset column widths	איפוס רוחב העמודות
+	{column}, sorted ascending	{column}, ממוין בסדר עולה
+	{column}, sorted descending	{column}, ממוין בסדר יורד
+	Saved {time}	נשמר {time}
+	Save drafts as you write	שמירת טיוטות בזמן הכתיבה
+	A message being written is saved in Drafts this often while it changes	הודעה שנכתבת נשמרת בטיוטות בתדירות זו כל עוד היא משתנה
+	My templates	התבניות שלי
+	No templates yet	אין עדיין תבניות
+	New template…	תבנית חדשה…
+	New template from the selection…	תבנית חדשה מהבחירה…
+	Edit templates…	עריכת תבניות…
+	New template	תבנית חדשה
+	Template	תבנית
+	Title	כותרת
+	Another template has that title.	לתבנית אחרת יש כותרת זו.
+	Write the template's text, or paste it…	כתבו את טקסט התבנית או הדביקו אותו…
+	Formatted as in a message: bold, colours, lists and links are kept, pictures aren't	מעוצב כמו בהודעה: הדגשה, צבעים, רשימות וקישורים נשמרים, תמונות לא
+	Condition	תנאי
+	Action	פעולה
+	Remember on this computer	לזכור במחשב הזה
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	נשמרת במחזיק המפתחות של המערכת במחשב הזה, לא בתיקייה של Promail: במחשב אחר היא תתבקש שוב.
+	Nickname	כינוי
+	Profession	מקצוע
+	IM address	כתובת צ'אט
+	Anniversary	יום נישואין
+	Middle name	שם אמצעי
+	Prefix	קידומת
+	Suffix	סיומת
+	Add name details	הוספת פרטי שם
+	Add web page	הוספת דף אינטרנט
+	Add IM address	הוספת כתובת צ'אט
+	Web and IM	אינטרנט וצ'אט
+	{key}, waiting for the next key	{key}, ממתין למקש הבא
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	לא ניתן היה לקרוא את קיצורי המקלדת שלך ב-{file}, ולכן נעשה שימוש בקיצורים של Promail: {error}
+	Some keys in {file} were left out: {keys}	חלק מהמקשים ב-{file} הושמטו: {keys}
+	Ctrl+X	Ctrl+X
+	Ctrl+C	Ctrl+C
+	Ctrl+V	Ctrl+V
+	Ctrl+A	Ctrl+A
+	Ctrl+Shift+{n}	Ctrl+Shift+{n}
+	Ctrl+Space	Ctrl+Space
+	Services	שירותים
+	Hide Promail	הסתר את Promail
+	Hide others	הסתר אחרים
+	Quit Promail	צא מ-Promail
+	Redo	בצע שוב
+	Move left	הזז שמאלה
+	Move right	הזז ימינה
+	Reset column order	איפוס סדר העמודות
+	Checkboxes	תיבות סימון
+	Select this message	בחר הודעה זו
+	Select none	בטל את כל הבחירות
+	New data file	קובץ נתונים חדש
+	New data file…	קובץ נתונים חדש…
+	Promail data file	קובץ נתונים של Promail
+	Promail data file (.promail)	קובץ נתונים של Promail (.promail)
+	Make a data file	יצירת קובץ נתונים
+	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	קובץ נתונים ריק במחשב זה: תיבת דואר נפרדת, ללא שרת. דואר שתעביר או תעתיק אליו נשמר כאן, מחוץ לשרת.
+	Add picture…	הוספת תמונה…
+	Change picture…	שינוי תמונה…
+	Remove picture	הסרת תמונה
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} לא יכול לשמש כתמונה של איש קשר: זו לא תמונה ש-Promail יכול לקרוא
+	Use the modern look	מעבר למראה המודרני
+	Use the classic look	מעבר למראה הקלאסי
+	Also copy it to the other @{domain} accounts ({n})	להעתיק גם לשאר החשבונות של ‎@{domain}‏ ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	כל חשבון יקבל חתימה זו כפי שהיא כאן, עם ברירות המחדל; אפשר לשנות אותה אחר כך בחשבון ההוא.
+	It's kept in the Outbox, to try again, edit or delete.	נשמרה בתיבת הדואר היוצא: לנסות שוב, לערוך או למחוק.
+	Settings	הגדרות
+	Notifications	התראות
+	Writing and signatures	כתיבה וחתימות
+	AI and agents	בינה מלאכותית וסוכנים
+	Data	נתונים
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	חשבונות הדואר שלך: כניסה, שרתים, תשובות אוטומטיות, אחסון, כללים ואבטחה
+	Dates and time, language, and how the app starts and closes	תאריך ושעה, שפה, ואופן הפתיחה והסגירה של האפליקציה
+	Theme, colours, text size and layout	ערכת נושא, צבעים, גודל טקסט ופריסה
+	How new mail is announced	איך מודיעים על דואר חדש
+	Reading, the message list, the Inbox and checking for new mail	קריאה, רשימת ההודעות, תיבת הדואר הנכנס ובדיקת דואר חדש
+	Writing messages, spelling, fonts and signatures	כתיבת הודעות, איות, גופנים וחתימות
+	Work week and hours, reminders and online meetings	שבוע ושעות עבודה, תזכורות ופגישות מקוונות
+	How the people you write to are shown	איך מוצגים האנשים שאתה כותב אליהם
+	Pictures from the web, links, blocked and safe senders	תמונות מהאינטרנט, קישורים, שולחים חסומים ובטוחים
+	The built-in assistant and the AI apps that can use your mail	העוזר המובנה ואפליקציות הבינה המלאכותית שיכולות להשתמש בדואר שלך
+	Backups, importing and exporting, data files and where they are kept	גיבויים, ייבוא וייצוא, קובצי נתונים והמקום שבו הם נשמרים
+	New versions of Promail, found and installed for you	גרסאות חדשות של Promail, נמצאות ומותקנות עבורך
+	Each account has its own, added to the messages it sends	לכל חשבון חתימה משלו, שמתווספת להודעות שהוא שולח
+	Close settings	סגירת ההגדרות
+	Contact photos	תמונות אנשי קשר
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	היא נשארת באזור ההודעות, בודקת דואר ומודיעה עליו. „יציאה” בתפריט ☰ או בתפריט הסמל שלה סוגרת אותה.
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	החלון שלה ממוזער, והיא ממשיכה לבדוק דואר ולהודיע עליו. „יציאה” בתפריט ☰ סוגרת אותה.
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	הדואר, אנשי הקשר ולוח השנה של כל חשבון נשמרים בקובץ נתונים משלו בתיקייה זו. גם קובץ .pst שתפתח יקבל כאן קובץ משלו, וה-.pst יישאר כמו שהיה. כדי לקבל עותק כ-.pst, השתמש ב„שמור כקובץ נתונים של Outlook” בחשבונות.
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	קובץ נתונים שיש בו מקום לפנות מוקטן כשהאפליקציה נסגרת, אם זה לוקח חצי דקה לכל היותר. אחרת זה נעשה כשלא משתמשים באפליקציה, או עם „לדחוס עכשיו” בחשבונות.
+	Asked about every time: it sends, deletes or changes a setting	נשאל בכל פעם: שולח, מוחק או משנה הגדרה
+	{agent} asks	{agent} שואל
+	{agent} wants to: {command}	{agent} רוצה: {command}
+	Guests: {who}	אורחים: {who}
+	… and {n} more	… ועוד {n}
+	Cc: {who}	עותק: {who}
+	Bcc: {who}	עותק מוסתר: {who}
+	Subject: {subject}	נושא: {subject}
+	Text: {text}	טקסט: {text}
+	Deleted for good: it can't be undone	נמחק לצמיתות: אי אפשר לבטל
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	נשאל בכל פעם: שליחה, מחיקה, הגדרות, חשבונות ואבטחה, האינטרנט ושמירת קבצים.
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	מוסיף את Promail להגדרות של Claude Desktop ({path}) ושומר על כל השאר. לאחר מכן הפעילו מחדש את Claude Desktop.
+	Connect to Claude Desktop	חיבור ל-Claude Desktop
+	Add Promail to Claude Desktop?	להוסיף את Promail ל-Claude Desktop?
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop מחובר: הפעילו אותו מחדש כדי להשתמש ב-Promail
+	Claude Desktop's settings weren't changed: {why}	ההגדרות של Claude Desktop לא שונו: {why}
+	Connected	מחובר
+	Connect…	חיבור…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor, VS Code ואחרים: הדביקו את התצורה בהגדרות ה-MCP שלהם. Claude Code: הריצו את הפקודה.
+	Other assistants	עוזרים אחרים
+	Copy configuration	העתקת התצורה
+	Copy the Claude Code command	העתקת הפקודה של Claude Code
+	Copied	הועתק
+	The program assistants start: {path} mcp	התוכנית שהעוזרים מפעילים: {path} mcp
+	Send a message	שליחת הודעה
+	Write a message	כתיבת הודעה
+# Promail: Chat (the organisation's chat, in the Chat module).
+	Chat	צ׳אט
+	Search chats	חיפוש בצ׳אטים
+	Open in the browser	פתיחה בדפדפן
+	Send diagnostics…	שליחת אבחון…

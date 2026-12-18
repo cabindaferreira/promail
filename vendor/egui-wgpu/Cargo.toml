@@ -1,0 +1,50 @@
+# Promail: egui-wgpu of storytold's egui fork (rev 07c20531, 0.37.0), kept here with one addition:
+# the window drawn by the processor (`src/processador.rs`), with Promail's CPU renderer
+# (`vendor/promail-desenho-cpu`) and presented with the system's own 2D drawing (softbuffer:
+# GDI on Windows), for computers whose graphics have no DirectX 12 and no OpenGL Promail can use.
+# Everything else is as in the fork; bump it with the fork (`git diff` against its crates/egui-wgpu).
+[package]
+name = "egui-wgpu"
+version = "0.37.0"
+description = "Bindings for using egui natively using the wgpu library"
+authors = [
+  "Nils Hasenbanck <nils@hasenbanck.de>",
+  "embotech <opensource@embotech.com>",
+  "Emil Ernerfeldt <emil.ernerfeldt@gmail.com>",
+]
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/emilk/egui/tree/main/crates/egui-wgpu"
+publish = false
+
+[features]
+default = [
+  "fragile-send-sync-non-atomic-wasm",
+  "macos-window-resize-jitter-fix",
+  "wgpu/default",
+  "wgpu/webgl",
+]
+capture = ["dep:egui"]
+winit = ["dep:winit", "winit/rwh_06", "dep:egui", "capture", "dep:softbuffer", "dep:promail-desenho-cpu"]
+wayland = ["winit?/wayland"]
+x11 = ["winit?/x11"]
+fragile-send-sync-non-atomic-wasm = ["wgpu/fragile-send-sync-non-atomic-wasm"]
+macos-window-resize-jitter-fix = ["wgpu/metal"]
+
+[dependencies]
+epaint = { version = "0.37.0", default-features = false, features = ["bytemuck"] }
+ahash = { version = "0.8.12", default-features = false, features = ["no-rng", "std"] }
+bytemuck = "1.25"
+document-features = "0.2.12"
+log = { version = "0.4.34", features = ["std"] }
+profiling = { version = "1.0", default-features = false }
+thiserror = "2.0"
+type-map = "0.5.1"
+web-time = "1.1"
+wgpu = { version = "30.0", default-features = false, features = ["std", "wgsl"] }
+egui = { version = "0.37.0", optional = true, default-features = false }
+winit = { version = "0.30.13", optional = true, default-features = false }
+softbuffer = { version = "0.4", optional = true }
+promail-desenho-cpu = { path = "../promail-desenho-cpu", optional = true }

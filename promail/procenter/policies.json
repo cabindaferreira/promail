@@ -1,0 +1,197 @@
+{
+  "organisation": "Procenter",
+  "logo": "C:\\ProgramData\\Promail\\promail-logo.png",
+  "contact": "Departamento de TI da Procenter — +244 941 001 111",
+  "supportEmail": "i.t@procenter.co.ao",
+  "language": "pt-pt",
+  "theme": {
+    "value": "light",
+    "locked": false
+  },
+  "updates": {
+    "value": "stable",
+    "locked": true
+  },
+  "settings": {
+    "accent": "#f91b28",
+    "autoPictures": {
+      "value": false,
+      "locked": true
+    }
+  },
+  "requireEncryption": true,
+  "accounts": {
+    "onlyOrganisationDomains": false,
+    "domains": [
+      "procenter.co.ao",
+      "braleza.com",
+      "angoprocurement.com",
+      "tercasa.ao"
+    ],
+    "servers": {
+      "procenter.co.ao": {
+        "imap": "mail.procenter.co.ao:993:tls",
+        "smtp": "mail.procenter.co.ao:465:tls",
+        "caldav": "https://mail.procenter.co.ao:2080/",
+        "carddav": "https://mail.procenter.co.ao:2080/"
+      },
+      "braleza.com": {
+        "imap": "mail.braleza.com:993:tls",
+        "smtp": "mail.braleza.com:465:tls",
+        "caldav": "https://mail.braleza.com:2080/",
+        "carddav": "https://mail.braleza.com:2080/"
+      },
+      "angoprocurement.com": {
+        "imap": "mail.angoprocurement.com:993:tls",
+        "smtp": "mail.angoprocurement.com:465:tls",
+        "caldav": "https://mail.angoprocurement.com:2080/",
+        "carddav": "https://mail.angoprocurement.com:2080/"
+      },
+      "tercasa.ao": {
+        "imap": "mail.tercasa.ao:993:tls",
+        "smtp": "mail.tercasa.ao:465:tls"
+      }
+    }
+  },
+  "signature": {
+    "name": "Procenter",
+    "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#1f3864;line-height:1.45\"><p style=\"margin:0 0 6px\">Melhores Cumprimentos / Best Regards</p><p style=\"margin:0\"><b>{name}</b><br>{title}<br>{department}<br><b>PROCENTER – CENTRO DE PROJECTOS E PUBLICIDADE (SU), LDA</b><br><span style=\"color:#2f5496\">Telefone:</span> {phone}<br>Bairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda<br><span style=\"color:#2f5496\">Email:</span> <a href=\"mailto:{email}\" style=\"color:#0645ad\">{email}</a> · <span style=\"color:#2f5496\">Website:</span> <a href=\"https://www.procenter.co.ao\" style=\"color:#0645ad\">www.procenter.co.ao</a></p><p style=\"margin:8px 0 0\"><img src=\"https://correio.procenter.co.ao/assinaturas/procenter.png\" alt=\"Procenter\" width=\"567\" height=\"141\" style=\"width:567px;max-width:100%;height:auto;border:0\"></p></div>",
+    "text": "Melhores Cumprimentos / Best Regards\n{name}\n{title}\n{department}\nPROCENTER – CENTRO DE PROJECTOS E PUBLICIDADE (SU), LDA\nTelefone: {phone}\nBairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda\nEmail: {email} · Website: www.procenter.co.ao",
+    "locked": false,
+    "newMessages": true,
+    "replies": true
+  },
+  "disclaimer": {
+    "html": "<p style=\"margin:10px 0 0;font-family:Tahoma,Arial,sans-serif;font-size:7.5pt;color:#808080;line-height:1.35\"><b><u>AVISO</u>.</b> Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa PROCENTER não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.<br><i><b><u>WARNING</u>.</b> If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said PROCENTER accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail.</i></p>",
+    "text": "AVISO. Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa PROCENTER não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.\nWARNING. If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said PROCENTER accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail."
+  },
+  "profiles": [
+    {
+      "domains": [
+        "procenter.co.ao"
+      ],
+      "default": true,
+      "organisation": "Procenter"
+    },
+    {
+      "domains": [
+        "braleza.com"
+      ],
+      "organisation": "Braleza",
+      "signature": {
+        "name": "Braleza",
+        "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#1f3864;line-height:1.45\"><p style=\"margin:0 0 6px\">Melhores Cumprimentos / Best Regards</p><p style=\"margin:0\"><b>{name}</b><br>{title}<br>{department}<br><b>BRALEZA</b><br><span style=\"color:#2f5496\">Telefone:</span> {phone}<br>Bairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda<br><span style=\"color:#2f5496\">Email:</span> <a href=\"mailto:{email}\" style=\"color:#0645ad\">{email}</a> · <span style=\"color:#2f5496\">Website:</span> <a href=\"https://www.braleza.com\" style=\"color:#0645ad\">www.braleza.com</a></p></div>",
+        "text": "Melhores Cumprimentos / Best Regards\n{name}\n{title}\n{department}\nBRALEZA\nTelefone: {phone}\nBairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda\nEmail: {email} · Website: www.braleza.com",
+        "locked": false,
+        "newMessages": true,
+        "replies": true
+      },
+      "disclaimer": {
+        "html": "<p style=\"margin:10px 0 0;font-family:Tahoma,Arial,sans-serif;font-size:7.5pt;color:#808080;line-height:1.35\"><b><u>AVISO</u>.</b> Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa BRALEZA não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.<br><i><b><u>WARNING</u>.</b> If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said BRALEZA accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail.</i></p>",
+        "text": "AVISO. Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa BRALEZA não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.\nWARNING. If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said BRALEZA accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail."
+      },
+      "templates": [
+        {
+          "title": "Pedido de cotação de viagem recebido",
+          "text": "Bom dia,\n\nRecebemos o seu pedido de cotação. Para lhe enviarmos a melhor proposta, indique por favor: destino, datas de ida e volta, número de passageiros e se pretende hotel e/ou rent a car.",
+          "html": "<p>Bom dia,</p><p>Recebemos o seu pedido de cotação. Para lhe enviarmos a melhor proposta, indique por favor: destino, datas de ida e volta, número de passageiros e se pretende hotel e/ou rent a car.</p>"
+        },
+        {
+          "title": "Confirmação de reserva",
+          "text": "Bom dia,\n\nA sua reserva está confirmada. Seguem em anexo os documentos da viagem. Desejamos-lhe uma excelente viagem!",
+          "html": "<p>Bom dia,</p><p>A sua reserva está confirmada. Seguem em anexo os documentos da viagem. Desejamos-lhe uma excelente viagem!</p>"
+        }
+      ]
+    },
+    {
+      "domains": [
+        "angoprocurement.com"
+      ],
+      "organisation": "AngoProcurement",
+      "signature": {
+        "name": "AngoProcurement",
+        "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#1f3864;line-height:1.45\"><p style=\"margin:0 0 6px\">Melhores Cumprimentos / Best Regards</p><p style=\"margin:0\"><b>{name}</b><br>{title}<br>{department}<br><b>AngoProcurement</b><br><span style=\"color:#2f5496\">Telefone:</span> {phone}<br>Bairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda<br><span style=\"color:#2f5496\">Email:</span> <a href=\"mailto:{email}\" style=\"color:#0645ad\">{email}</a> · <span style=\"color:#2f5496\">Website:</span> <a href=\"https://www.angoprocurement.com\" style=\"color:#0645ad\">www.angoprocurement.com</a></p><p style=\"margin:8px 0 0\"><img src=\"https://correio.procenter.co.ao/assinaturas/angoprocurement-logo.png\" alt=\"AngoProcurement\" width=\"200\" height=\"57\" style=\"width:200px;height:auto;border:0\"></p></div>",
+        "text": "Melhores Cumprimentos / Best Regards\n{name}\n{title}\n{department}\nAngoProcurement\nTelefone: {phone}\nBairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda\nEmail: {email} · Website: www.angoprocurement.com",
+        "locked": false,
+        "newMessages": true,
+        "replies": true
+      },
+      "disclaimer": {
+        "html": "<p style=\"margin:10px 0 0;font-family:Tahoma,Arial,sans-serif;font-size:7.5pt;color:#808080;line-height:1.35\"><b><u>AVISO</u>.</b> Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa ANGOPROCUREMENT não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.<br><i><b><u>WARNING</u>.</b> If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said ANGOPROCUREMENT accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail.</i></p>",
+        "text": "AVISO. Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa ANGOPROCUREMENT não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.\nWARNING. If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said ANGOPROCUREMENT accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail."
+      },
+      "templates": [
+        {
+          "title": "Pedido de cotação recebido",
+          "text": "Bom dia,\n\nRecebemos o seu pedido de cotação. Estamos a consultar os nossos fornecedores e enviaremos a proposta logo que possível.",
+          "html": "<p>Bom dia,</p><p>Recebemos o seu pedido de cotação. Estamos a consultar os nossos fornecedores e enviaremos a proposta logo que possível.</p>"
+        },
+        {
+          "title": "Pedido de cotação a fornecedor",
+          "text": "Bom dia,\n\nSolicitamos a vossa melhor cotação para os artigos abaixo, com indicação de preço unitário, prazo de entrega e validade da proposta:\n\n…",
+          "html": "<p>Bom dia,</p><p>Solicitamos a vossa melhor cotação para os artigos abaixo, com indicação de preço unitário, prazo de entrega e validade da proposta:</p><p>…</p>"
+        }
+      ]
+    },
+    {
+      "domains": [
+        "tercasa.ao"
+      ],
+      "organisation": "Tercasa",
+      "signature": {
+        "name": "Tercasa",
+        "html": "<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#1f3864;line-height:1.45\"><p style=\"margin:0 0 6px\">Melhores Cumprimentos / Best Regards</p><p style=\"margin:0\"><b>{name}</b><br>{title}<br>{department}<br><b>TERCASA</b><br><span style=\"color:#2f5496\">Telefone:</span> {phone}<br>Bairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda<br><span style=\"color:#2f5496\">Email:</span> <a href=\"mailto:{email}\" style=\"color:#0645ad\">{email}</a> · <span style=\"color:#2f5496\">Website:</span> <a href=\"https://www.tercasa.ao\" style=\"color:#0645ad\">www.tercasa.ao</a></p><p style=\"margin:8px 0 0\"><img src=\"https://correio.procenter.co.ao/assinaturas/tercasa-logo.jpg\" alt=\"Tercasa Real Estate\" width=\"183\" height=\"55\" style=\"width:183px;height:auto;border:0\"></p></div>",
+        "text": "Melhores Cumprimentos / Best Regards\n{name}\n{title}\n{department}\nTERCASA\nTelefone: {phone}\nBairro Cassequel, Av. 21 de Janeiro (lado oposto ao Banco BIC), Maianga – Luanda\nEmail: {email} · Website: www.tercasa.ao",
+        "locked": false,
+        "newMessages": true,
+        "replies": true
+      },
+      "disclaimer": {
+        "html": "<p style=\"margin:10px 0 0;font-family:Tahoma,Arial,sans-serif;font-size:7.5pt;color:#808080;line-height:1.35\"><b><u>AVISO</u>.</b> Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa TERCASA não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.<br><i><b><u>WARNING</u>.</b> If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said TERCASA accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail.</i></p>",
+        "text": "AVISO. Se receber um e-mail por engano, agradecemos devolução e aviso ao remetente e a sua eliminação sem reprodução. A mensagem e eventuais anexos são susceptíveis de conter informação sujeita a sigilo profissional, ao regime legal de protecção de dados pessoais, de direitos de autor ou outro, pelo que a sua divulgação depende de autorização do remetente. A mensagem foi filtrada por um detector de vírus, pelo que o remetente e a empresa TERCASA não se responsabiliza por danos provocados por terceiros no sistema de informação do destinatário.\nWARNING. If you believe that you received a misaddressed e-mail transmission, please return it to sender, notifying him/her of the miss delivery or inform accordingly, and delete, do not use, disclose or keep its contents. The message or attachments, if any, may be subject to professional confidentiality, personal data protection, copyright or other legal disclosure restrictions, and, therefore, access by anyone else is subject to the senders authorization. A virus checker sweeps outgoing e-mail. Therefore, neither the sender nor the companies of the said TERCASA accept any responsibility or liability whatsoever for any adverse effects on your systems or data arising from intercepted, corrupted or virus-infected e-mail."
+      }
+    }
+  ],
+  "templates": [
+    {
+      "title": "Pedido recebido",
+      "text": "Bom dia,\n\nConfirmamos a receção do seu pedido. Estamos a analisá-lo e voltaremos ao seu contacto com a maior brevidade possível.",
+      "html": "<p>Bom dia,</p><p>Confirmamos a receção do seu pedido. Estamos a analisá-lo e voltaremos ao seu contacto com a maior brevidade possível.</p>"
+    },
+    {
+      "title": "Envio de proforma",
+      "text": "Bom dia,\n\nConforme solicitado, segue em anexo a fatura proforma. Ficamos ao dispor para qualquer esclarecimento.",
+      "html": "<p>Bom dia,</p><p>Conforme solicitado, segue em anexo a fatura proforma. Ficamos ao dispor para qualquer esclarecimento.</p>"
+    },
+    {
+      "title": "Envio de fatura",
+      "text": "Bom dia,\n\nSegue em anexo a fatura referente ao serviço prestado. Agradecemos a confirmação da receção e a indicação da data prevista de pagamento.",
+      "html": "<p>Bom dia,</p><p>Segue em anexo a fatura referente ao serviço prestado. Agradecemos a confirmação da receção e a indicação da data prevista de pagamento.</p>"
+    },
+    {
+      "title": "Pedido de informação",
+      "text": "Bom dia,\n\nPara darmos seguimento ao seu pedido, agradecemos que nos envie as seguintes informações:\n\n…",
+      "html": "<p>Bom dia,</p><p>Para darmos seguimento ao seu pedido, agradecemos que nos envie as seguintes informações:</p><p>…</p>"
+    },
+    {
+      "title": "Comprovativo de pagamento recebido",
+      "text": "Bom dia,\n\nConfirmamos a receção do comprovativo de pagamento. Muito obrigado.",
+      "html": "<p>Bom dia,</p><p>Confirmamos a receção do comprovativo de pagamento. Muito obrigado.</p>"
+    },
+    {
+      "title": "Agradecimento",
+      "text": "Bom dia,\n\nAgradecemos o seu contacto e a confiança depositada nos nossos serviços.",
+      "html": "<p>Bom dia,</p><p>Agradecemos o seu contacto e a confiança depositada nos nossos serviços.</p>"
+    },
+    {
+      "title": "Proposta de reunião",
+      "text": "Bom dia,\n\nGostaríamos de agendar uma reunião para conversarmos sobre este assunto. Que dia e hora lhe são mais convenientes?",
+      "html": "<p>Bom dia,</p><p>Gostaríamos de agendar uma reunião para conversarmos sobre este assunto. Que dia e hora lhe são mais convenientes?</p>"
+    },
+    {
+      "title": "Seguimento",
+      "text": "Bom dia,\n\nVenho por este meio dar seguimento ao email anterior. Agradecemos uma resposta quando lhe for possível.",
+      "html": "<p>Bom dia,</p><p>Venho por este meio dar seguimento ao email anterior. Agradecemos uma resposta quando lhe for possível.</p>"
+    }
+  ]
+}

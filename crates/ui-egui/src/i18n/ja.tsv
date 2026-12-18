@@ -1,0 +1,2441 @@
+# Promail interface strings: Japanese (日本語).
+# context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
+# Written for Promail (clean room): no wording is taken from other mail clients.
+
+	  Loading folders…	  フォルダーを読み込んでいます…
+	(Top level)	(最上位)
+	(no subject)	(件名なし)
+	1 attachment	添付ファイル 1 個
+	1. List	1. リスト
+	</>	</>
+	Accounts	アカウント
+	Accounts and settings	アカウントと設定
+	Add a subject	件名を追加
+	Add account…	アカウントを追加…
+	Add an account	アカウントを追加
+	Add an email account	メール アカウントを追加
+	Added to new messages, replies and forwards.	新しいメッセージ、返信、転送に追加されます。
+	All	すべて
+	All Inboxes	すべての受信トレイ
+	All Sent	すべての送信済み
+	All caught up: nothing in this folder.	すべて確認済み: このフォルダーには何もありません。
+	All folders	すべてのフォルダー
+	Always show from {sender}	{sender} からは常に表示
+	Apr	4月
+	Archive	アーカイブ
+	Archive (Backspace)	アーカイブ (Backspace)
+	Ask before deleting for good	完全に削除する前に確認する
+	At the top of {account}	{account} の最上位
+	Attach file	ファイルを添付
+	Audio	オーディオ
+	Aug	8月
+	B	B
+	Bcc	BCC
+	Bold (Ctrl+B)	太字 (Ctrl+B)
+	Bottom	下
+	Bulleted list	箇条書き
+	Cancel	キャンセル
+	Categorize	分類
+	Category	分類項目
+	Cc	CC
+	Cc / Bcc	CC / BCC
+	Cc: {names}	CC: {names}
+	Choose…	選択…
+	Clear search	検索をクリア
+	Close	閉じる
+	Code	コード
+	Compact	コンパクト
+	Single line	1 行
+	Connect	接続
+	Connecting…	接続しています…
+	Conversations	スレッド
+	Create	作成
+	Create rule…	ルールを作成…
+	Dark	ダーク
+	Date	日付
+	Dec	12月
+	Delete	削除
+	Delete (Del)	削除 (Del)
+	Delete folder…	フォルダーを削除…
+	Delete permanently?	完全に削除しますか?
+	Delete “{folder}”?	「{folder}」を削除しますか?
+	Deleted Items	削除済みアイテム
+	Discard	破棄
+	Disconnected: {error}	切断されました: {error}
+	Document	ドキュメント
+	Don't run later rules on mail this one matches	このルールに一致したメールには以降のルールを適用しない
+	Downloading the message…	メッセージをダウンロードしています…
+	Downloading the attachments…	添付ファイルをダウンロードしています…
+	Draft saved	下書きを保存しました
+	[Draft]	[下書き]
+	Drafts	下書き
+	Edit	編集
+	Edit rule	ルールを編集
+	Email address	メール アドレス
+	Enter the password for {email}.	{email} のパスワードを入力してください。
+	Enter the password for {email}, which signs in as {user}.	{email} のパスワードを入力してください。サインインには {user} を使います。
+	Favorites	お気に入り
+	Feb	2月
+	File	ファイル
+	Flag	フラグ
+	Flag / Unflag (Insert)	フラグの設定 / 解除 (Insert)
+	Flagged	フラグ付き
+	Focused	優先
+	Focused Inbox	優先受信トレイ
+	Focused Inbox: put newsletters and automatic mail in Other	優先受信トレイ: ニュースレターと自動送信メールを「その他」に入れる
+	Folder	フォルダー
+	Folder name	フォルダー名
+	Forward	転送
+	Forward (Ctrl+F)	転送 (Ctrl+F)
+	Fri	金
+	Friday	金曜日
+	From	差出人
+	From contains	差出人に次を含む
+	From {names}	{names} から
+	Group messages by conversation	メッセージをスレッドでまとめる
+	Has attachments	添付ファイルあり
+	Has files	ファイルあり
+	Heading	見出し
+	Hidden from the other recipients	他の受信者には表示されません
+	Home	ホーム
+	I	I
+	If it {condition}: {action}	{condition}場合: {action}
+	Important	重要
+	Inbox	受信トレイ
+	Incoming mail (IMAP)	受信メール (IMAP)
+	Insert a picture (or paste one)	画像を挿入 (または貼り付け)
+	Inside {folder} ({account})	{folder} の中 ({account})
+	Is a newsletter or list mail	ニュースレターまたはメーリング リストのメール
+	Italic (Ctrl+I)	斜体 (Ctrl+I)
+	Items: {n}	アイテム数: {n}
+	Jan	1月
+	Jul	7月
+	Jun	6月
+	Junk Email	迷惑メール
+	Language	言語
+	Dates	日付
+	In the message list, the reading pane, the header of a reply, and the event and task forms	メッセージ一覧、閲覧ウィンドウ、返信のヘッダー、予定とタスクのフォーム
+	Time	時刻
+	24-hour	24 時間制
+	12-hour	12 時間制
+	Whole date and time in the list	一覧に日付と時刻をすべて表示
+	Earlier this month	今月（それ以前）
+	Last month	先月
+	Last week	先週
+	Later	後で
+	Later today	今日の後ほど
+	Light	ライト
+	Link	リンク
+	Link (Ctrl+K)	リンク (Ctrl+K)
+	Links like {link} aren't opened	{link} のようなリンクは開きません
+	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	ローカル優先: メールはこのコンピューターに保存され、オフラインでもすばやく検索できます。パスワードはシステムのキーチェーンに保管されます。
+	Looking up the server settings…	サーバー設定を調べています…
+	Mail from {sender}	{sender} からのメール
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · ArtCraft アプリ · MIT OR Apache-2.0
+	Mar	3月
+	Mark all as read	すべて既読にする
+	Mark as read	既読にする
+	Mark as unread	未読にする
+	Mark read	既読
+	Mark unread	未読
+	May	5月
+	Message preview	メッセージのプレビュー
+	Message sent	メッセージを送信しました
+	Messages waiting to be sent	送信待ちのメッセージ
+	Messages without a subject are easy to overlook.	件名のないメッセージは見落とされがちです。
+	Mon	月
+	Monday	月曜日
+	{time} AM	午前{time}
+	{time} PM	午後{time}
+	{hour} AM	午前{hour}時
+	{hour} PM	午後{hour}時
+	Move	移動
+	Move 1 message	1 件のメッセージを移動
+	Move folder…	フォルダーを移動…
+	Move to	移動先
+	Move to a folder (Ctrl+Shift+V)	フォルダーへ移動 (Ctrl+Shift+V)
+	Move to folder	フォルダーへ移動
+	Move to…	移動先…
+	Move {n} messages	{n} 件のメッセージを移動
+	Copy to folder	フォルダーへコピー
+	Copy to…	コピー先…
+	Copy 1 message	1 件のメッセージをコピー
+	Copy {n} messages	{n} 件のメッセージをコピー
+	Move “{folder}” to	「{folder}」の移動先
+	Name	名前
+	New category	新しい分類項目
+	New category…	新しい分類項目…
+	New folder	新しいフォルダー
+	New folder…	新しいフォルダー…
+	New mail	新しいメール
+	New mail (Ctrl+N)	新しいメール (Ctrl+N)
+	New rule	新しいルール
+	New rule…	新しいルール…
+	Next week	来週
+	No published settings: the usual server names are filled in. Check them under Server settings.	公開された設定がありません: 一般的なサーバー名を入力しました。「サーバー設定」で確認してください。
+	No results. Try fewer words, or search all folders.	結果がありません。語数を減らすか、すべてのフォルダーを検索してください。
+	No rules yet.	ルールはまだありません。
+	None (unsafe)	なし (安全ではありません)
+	Not an email address: {address}	メール アドレスではありません: {address}
+	Not junk	迷惑メールではない
+	Not sent: {error}	送信されませんでした: {error}
+	Nothing matches this filter.	このフィルターに一致するものはありません。
+	Nov	11月
+	Numbered list	番号付きリスト
+	Oct	10月
+	Off	オフ
+	Offline	オフライン
+	Older	それ以前
+	On / off	オン / オフ
+	Open	開く
+	Print, or open as a PDF to print from the viewer	印刷します。またはビューアーから印刷できるよう PDF で開きます
+	Open in {app}	{app} で開く
+	Open it in the Craft app for this kind of file	この種類のファイル用の Craft アプリで開く
+	Open with the system's app	システムのアプリで開く
+	Opened as a PDF: print it from the viewer	PDF で開きました: ビューアーから印刷してください
+	Options	オプション
+	Other	その他
+	Outbox	送信トレイ
+	Outbox: {n}	送信トレイ: {n}
+	Outgoing mail (SMTP)	送信メール (SMTP)
+	Password	パスワード
+	Password needed	パスワードが必要です
+	Password…	パスワード…
+	Personal	個人
+	Picture	画像
+	Pictures from the web are hidden to protect your privacy.	プライバシー保護のため、Web 上の画像は表示されません。
+	Picture…	画像…
+	Pin	ピン留め
+	Pinned	ピン留め済み
+	Plain text	プレーン テキスト
+	Preview	プレビュー
+	Print	印刷
+	Put newsletters and automatic mail in Other	ニュースレターと自動送信メールを「その他」に入れる
+	Quote	引用
+	Reading pane	閲覧ウィンドウ
+	Remove	削除
+	Remove account?	アカウントを削除しますか?
+	Remove account…	アカウントを削除…
+	Remove from Favorites	お気に入りから削除
+	Remove…	削除…
+	Rename	名前の変更
+	Rename folder	フォルダー名の変更
+	Rename folder…	フォルダー名の変更…
+	Reply	返信
+	Reply (Ctrl+R)	返信 (Ctrl+R)
+	Reply all	全員に返信
+	Reply all (Ctrl+Shift+R)	全員に返信 (Ctrl+Shift+R)
+	Report junk	迷惑メールとして報告
+	Results for “{query}”	「{query}」の検索結果
+	Right	右
+	Rules	ルール
+	Rules run in this order, on new mail as it arrives in an Inbox, and on mail you send as its copy reaches Sent.	ルールはこの順番で、受信トレイに届いた新しいメールと、送信したメールのコピーが送信済みアイテムに入ったときに適用されます。
+	Rules…	ルール…
+	Run now	今すぐ実行
+	Run on the folder on screen	表示中のフォルダーで実行
+	S	S
+	Same as the system	システムと同じ
+	Sample mailbox (offline)	サンプル メールボックス (オフライン)
+	Sample mailbox, kept on this computer only	このコンピューターだけに保存されるサンプル メールボックス
+	Sat	土
+	Saturday	土曜日
+	Save	保存
+	Save all…	すべて保存…
+	Save as PDF…	PDF として保存…
+	Save as email (.eml)…	メール (.eml) として保存…
+	Save as…	名前を付けて保存…
+	Save draft	下書きを保存
+	Save draft (Ctrl+S)	下書きを保存 (Ctrl+S)
+	Saved in the Outbox: it will be sent when you're back online	送信トレイに保存しました: オンラインに戻ると送信されます
+	Saved {n} attachments in {folder}	{n} 個の添付ファイルを {folder} に保存しました
+	Saved {path}	{path} を保存しました
+	Search folders	フォルダーを検索
+	(the rest isn't shown: open the file to see it all)	(残りは表示されていません。すべて見るにはファイルを開いてください)
+	Pick a category	分類を選んでください
+	Pick a folder	フォルダーを選んでください
+	Say what to look for	探す内容を入力してください
+	Give the rule a name	ルールに名前を付けてください
+	Search mail (from:, subject:, has:attachment…)	メールを検索 (from:, subject:, has:attachment…)
+	Select a message first.	先にメッセージを選択してください。
+	Send	送信
+	Send (Ctrl+Enter)	送信 (Ctrl+Enter)
+	Send this message?	このメッセージを送信しますか?
+	Ctrl+Enter sends the message you're writing.	Ctrl+Enter を押すと、作成中のメッセージが送信されます。
+	Don't ask again	今後は確認しない
+	Don't send	送信しない
+	Ctrl+Enter in a message	メッセージでの Ctrl+Enter
+	Ask first	先に確認する
+	Do nothing	何もしない
+	Send / Receive	送受信
+	Send / Receive all folders (F9)	すべてのフォルダーを送受信 (F9)
+	Send anyway	このまま送信
+	Send now	今すぐ送信
+	Send without a subject?	件名なしで送信しますか?
+	Send without formatting	書式なしで送信
+	Sender, recipients or subject contain	差出人、宛先、件名に次を含む
+	Sending…	送信しています…
+	Sent Items	送信済みアイテム
+	Sep	9月
+	Server settings	サーバー設定
+	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	サーバー: {imap} (IMAP {imap_port})、{smtp} (SMTP {smtp_port})
+	Show a desktop notification when new mail arrives	新しいメールが届いたらデスクトップ通知を表示する
+	Keep Promail running when its window is closed	ウィンドウを閉じても Promail を実行したままにする
+	Start Promail in the notification area	Promail を通知領域で起動する
+	Start Promail minimized	Promail を最小化して起動する
+	Start Promail when you sign in	サインイン時に Promail を起動する
+	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	このコンピューターにサインインすると起動し、メールを確認します。閉じても実行したままにし、しまった状態で起動する設定 (下) にしない限り、ウィンドウも表示されます。
+	Starting Promail at sign-in couldn't be changed: {error}	サインイン時の Promail の起動を変更できませんでした: {error}
+	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	ウィンドウを閉じたときと同じく、ウィンドウをしまったままメールを確認して通知します。リンクやファイルを開くために起動したときはウィンドウを開きます。
+	Show the unread mail on its icon	アイコンに未読メールを表示する
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	受信トレイの未読メッセージの数を、通知領域の Promail アイコンの隅に表示します
+	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	通知領域に残り、メールを確認して新着を知らせます。「ファイル」ページ、またはアイコンのメニューの「終了」で閉じます。
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	ウィンドウは最小化され、Promail はメールの確認と新着の通知を続けます。「ファイル」ページの「終了」で閉じます。
+	Open Promail	Promail を開く
+	Show as plain text	プレーン テキストで表示
+	Show formatted	書式付きで表示
+	Show in Favorites	お気に入りに表示
+	Show pictures	画像を表示
+	Shown as text.	テキストとして表示しています。
+	Shown on mail you send	送信するメールに表示されます
+	Sign in	サインイン
+	Sign in again	もう一度サインイン
+	Sign in again…	もう一度サインイン…
+	Sign in with {provider}	{provider} でサインイン
+	Signature	署名
+	Signature…	署名…
+	Snooze	再通知
+	Stop showing pictures from this sender	この差出人の画像の表示をやめる
+	Strikethrough	取り消し線
+	Subject	件名
+	Subject contains	件名に次を含む
+	Sun	日
+	Sunday	日曜日
+	System	システム
+	Text	テキスト
+	Text or address	テキストまたはアドレス
+	The PDF couldn't be opened: {error}	PDF を開けませんでした: {error}
+	The folder, its subfolders and all the mail in them will be deleted for good. This can't be undone.	フォルダー、そのサブフォルダー、その中のすべてのメールが完全に削除されます。元に戻すことはできません。
+	The link couldn't be opened: {error}	リンクを開けませんでした: {error}
+	The sign-in page couldn't be opened: {error}	サインイン ページを開けませんでした: {error}
+	Theme	テーマ
+	These {n} messages will be deleted for good. This can't be undone.	これら {n} 件のメッセージは完全に削除されます。元に戻すことはできません。
+	This folder	このフォルダー
+	This message couldn't be downloaded: {error}	このメッセージをダウンロードできませんでした: {error}
+	This message will be deleted for good. This can't be undone.	このメッセージは完全に削除されます。元に戻すことはできません。
+	This weekend	今週末
+	Three weeks ago	3 週間前
+	Thu	木
+	Thursday	木曜日
+	To	宛先
+	To do	To Do
+	To or Cc contains	宛先または CC に次を含む
+	To: {names}	宛先: {names}
+	Today	今日
+	Tomorrow	明日
+	Try again	再試行
+	Tue	火
+	Tuesday	火曜日
+	Two weeks ago	2 週間前
+	Unflag	フラグを解除
+	Unpin	ピン留めを外す
+	Unread	未読
+	Unread: {n}	未読: {n}
+	Upcoming	今後
+	Update folder	フォルダーを更新
+	Updated {time}	{time} に更新
+	Updating {folder}…	{folder} を更新しています…
+	User name	ユーザー名
+	Usually the email address	通常はメール アドレス
+	Video	ビデオ
+	View	表示
+	Waiting in the Outbox. Last try: {error}	送信トレイで待機中。前回の試行: {error}
+	Waiting in the Outbox: it will be sent when you're back online.	送信トレイで待機中: オンラインに戻ると送信されます。
+	Wed	水
+	Wednesday	水曜日
+	Welcome to Promail	Promail へようこそ
+	Without encryption your password travels in the clear. Use only for local test servers.	暗号化しないと、パスワードが平文で送られます。ローカルのテスト サーバーにのみ使用してください。
+	Work	仕事
+	Write your message…	メッセージを入力…
+	Yesterday	昨日
+	Your mail, on your computer. Add any IMAP account: messages are kept on this device so they're fast to search and readable offline. Your password stays in the system keychain.	あなたのメールを、あなたのコンピューターに。IMAP アカウントを追加すると、メッセージはこのデバイスに保存され、すばやく検索でき、オフラインでも読めます。パスワードはシステムのキーチェーンに保管されます。
+	Your name	名前
+	categorize {category}	{category} に分類する
+	folder	フォルダー
+	from “{text}”	差出人が「{text}」の
+	in your browser: no password stored	ブラウザーで: パスワードは保存されません
+	mentions “{text}”	「{text}」を含む
+	move to {folder}	{folder} に移動する
+	subject has “{text}”	件名に「{text}」を含む
+	you@example.com	you@example.com
+	{app} couldn't open it: {error}	{app} で開けませんでした: {error}
+	{a} and {b}	{a}、{b}
+	{a}, {b} and others	{a}、{b} ほか
+	{email} (sample)	{email} (サンプル)
+	{name} could not be opened: {error}	{name} を開けませんでした: {error}
+	{n} attachments	添付ファイル {n} 個
+	{n} messages in this conversation	このスレッドのメッセージ {n} 件
+	{n} new messages	{n} 件の新着メッセージ
+	• List	• リスト
+	Select a message to read it	メッセージを選択すると、ここに表示されます
+	Promail – Sample mailbox	Promail – サンプル メールボックス
+	Mail server	メール サーバー
+	IMAP and SMTP	IMAP と SMTP
+	JMAP	JMAP
+	JMAP session address	JMAP セッションのアドレス
+	Server: {url} (JMAP)	サーバー: {url} (JMAP)
+	Open in new window	新しいウィンドウで開く
+	{subject} – Message	{subject} – メッセージ
+	About	バージョン情報
+	About Promail	Promail について
+	Account information	アカウント情報
+	Account settings	アカウント設定
+	Free and open source · MIT OR Apache-2.0	無料のオープンソース · MIT OR Apache-2.0
+	Automatic replies	自動応答
+	Back	戻る
+	Built in the open from the email standards: no code, icons or assets from other mail apps.	メールの標準規格をもとにオープンに開発: 他のメール アプリのコード、アイコン、素材は使っていません。
+	Change this account's name, servers and sign-in, or its signature.	このアカウントの名前、サーバー、サインイン、署名を変更します。
+	Checking with the server…	サーバーに確認しています…
+	Compact list	コンパクトな一覧
+	Single-line list	1 行の一覧
+	Show category names in the list	一覧にカテゴリ名を表示
+	Tint messages in their category's colour	メッセージをカテゴリの色で色付け
+	The first category's, when a message has several	複数ある場合は最初のカテゴリの色
+	Shade every other message	メッセージを1行おきに網掛け
+	One line a message: the sender, the subject and the time	メッセージごとに 1 行: 差出人、件名、時刻
+	Don't send automatic replies	自動応答を送信しない
+	Empty	空にする
+	Empty Deleted Items…	削除済みアイテムを空にする…
+	Empty Junk Email…	迷惑メールを空にする…
+	Empty “{folder}”?	「{folder}」を空にしますか?
+	Everything in it will be deleted for good, including mail not downloaded to this computer. This can't be undone.	このコンピューターにダウンロードされていないメールも含め、中身はすべて完全に削除されます。元に戻すことはできません。
+	General	全般
+	Google (IMAP)	Google (IMAP)
+	I'm away until…	不在にしています…
+	Inbox and notifications	受信トレイと通知
+	Info	情報
+	Kept on this computer: {size}	このコンピューターに保存: {size}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail は暗号化された接続であなたのメール サーバーとだけ通信します。Web 上の画像は指示したときだけ読み込まれます。
+	Promail {version}	Promail {version}
+	Mailbox	メールボックス
+	Mailbox settings	メールボックスの設定
+	Manage rules	ルールの管理
+	Mark messages as read when opened	開いたメッセージを既読にする
+	Microsoft 365 (IMAP)	Microsoft 365 (IMAP)
+	No senders yet.	送信者はまだいません。
+	Not available: this mailbox has no server.	利用できません: このメールボックスにはサーバーがありません。
+	Not available: {error}	利用できません: {error}
+	On	オン
+	On from {from}	{from} からオン
+	On from {from} until {until}	{from} から {until} までオン
+	On until {until}	{until} までオン
+	Pictures from the web load only when you ask. These senders' pictures always load:	Web 上の画像は指示したときだけ読み込まれます。次の送信者の画像は常に読み込まれます:
+	Privacy	プライバシー
+	Reading	閲覧
+	Rules: {n}	ルール: {n}
+	Sample mailbox	サンプル メールボックス
+	See how much space your mail takes, and empty Deleted Items and Junk Email.	メールが使っている容量を確認し、削除済みアイテムと迷惑メールを空にします。
+	Send automatic replies	自動応答を送信する
+	Server settings…	サーバー設定…
+	Read all mail as plain text	すべてのメールをプレーン テキストで読む
+	Formatting, colours and pictures are left out. Show formatted, above a message, shows that one as it was sent.	書式、色、画像は省かれます。メッセージの上の [書式付きで表示] で、そのメッセージを送信されたとおりに表示できます。
+	Show mail without its formatting	メールを書式なしで表示
+	Show a line of each message in the list	一覧に各メッセージの 1 行目を表示
+	Sort mail as it arrives, or as you send it: move it, flag it, categorize it.	届いたときや送信したときにメールを整理: 移動、フラグ、分類。
+	Source code and issues	ソース コードと問題報告
+	Subject (optional)	件名 (省略可)
+	Tell people you're away: each sender gets one reply while they're on, even when this computer is off.	不在を知らせます: オンの間は送信者ごとに 1 回返信し、このコンピューターの電源が切れていても動作します。
+	The server doesn't say how much space is used.	サーバーは使用容量を公開していません。
+	Until	終了
+	{free} free of {total}	{total} 中 {free} 空き
+	{used} used on the server	サーバーで {used} 使用中
+	this server doesn't offer automatic replies	このサーバーは自動応答に対応していません
+	this server doesn't offer automatic replies (no ManageSieve)	このサーバーは自動応答に対応していません (ManageSieve なし)
+	the account is offline	アカウントはオフラインです
+	Drag it to a folder or another app to copy it	フォルダーや他のアプリにドラッグしてコピー
+	Accept	承諾
+	Accepted	承諾済み
+	Add a title	タイトルを追加
+	All day	終日
+	April	4月
+	Attendees: {names}	出席者: {names}
+	August	8月
+	Calendar	予定表
+	Calendars	予定表
+	Changes apply to every occurrence.	変更はすべての回に適用されます。
+	Company	会社
+	Custom	カスタム
+	Day	日
+	December	12月
+	Decline	辞退
+	Declined	辞退済み
+	Delete the series	定期的な予定をすべて削除
+	Delete this occurrence	この回を削除
+	Edit contact	連絡先を編集
+	Email	メール
+	Ends	終了
+	Event	予定
+	Every day	毎日
+	Every month	毎月
+	Every week	毎週
+	Every year	毎年
+	February	2月
+	In the address book of {account}	{account} のアドレス帳
+	January	1月
+	Job title	役職
+	July	7月
+	June	6月
+	Location	場所
+	Mail	メール
+	March	3月
+	Month	月
+	Never	なし
+	New contact	新しい連絡先
+	New event	新しい予定
+	Next	次へ
+	Next month	翌月
+	No answer yet	未回答
+	No contacts yet.	連絡先はまだありません。
+	No one matches.	一致する人はいません。
+	Notes	メモ
+	November	11月
+	October	10月
+	One address per line	1 行に 1 アドレス
+	Organizer: {name}	開催者: {name}
+	People	連絡先
+	Phone	電話
+	Pick someone to see their details	人を選ぶと詳細が表示されます
+	Previous	前へ
+	Previous month	前月
+	Repeat	繰り返し
+	Search people	連絡先を検索
+	September	9月
+	Starts	開始
+	Tentative	仮承諾
+	Week	週
+	Your answer:	回答:
+	{from} {month_from} – {to} {month} {year}	{year}年{month_from}{from}日～{month}{to}日
+	{from} – {to} {month} {year}	{year}年{month}{from}日～{to}日
+	{month} {year}	{year}年{month}
+	{n} more	他 {n} 件
+	{weekday}, {day} {month} {year}	{year}年{month}{day}日 ({weekday})
+
+# A month's full name, where it differs from its short form.
+month	May	5月
+	Add to contacts	連絡先に追加
+	Invite	招待
+	Record the answer	回答を反映
+	Remove from calendar	予定表から削除
+	Show in calendar	予定表で表示
+	This event was cancelled.	この予定はキャンセルされました。
+	{name} accepted.	{name} が承諾しました。
+	{name} answered.	{name} が回答しました。
+	{name} declined.	{name} が辞退しました。
+	{name} said maybe.	{name} が仮承諾しました。
+	You accepted.	承諾済みです。
+	You said maybe.	仮承諾済みです。
+	You declined.	辞退済みです。
+	Open & Export	開く/エクスポート
+	Open data file	データ ファイルを開く
+	Open Outlook data file	Outlook データ ファイルを開く
+	Bring in the mail of an Outlook data file (.pst). It opens as a mailbox of its own, with its folders, kept on this computer.	Outlook データ ファイル (.pst) のメールを取り込みます。フォルダーごと独立したメールボックスとして開き、このコンピューターに保存されます。
+	Open now: {files}	開いているファイル: {files}
+	Outlook data file	Outlook データ ファイル
+	Opened from an Outlook data file, kept on this computer only	Outlook データ ファイルから開いたもので、このコンピューターにのみ保存されています
+	Not available: a data file has no server.	利用できません: データ ファイルにはサーバーがありません。
+	Exchange (Microsoft 365)	Exchange (Microsoft 365)
+	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
+	Server: {url} (Microsoft Graph)	サーバー: {url} (Microsoft Graph)
+	Signing in with Microsoft isn't set up in this copy of Promail.	この Promail では Microsoft でのサインインが設定されていません。
+	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	IMAP が無効になっている職場や学校のアカウント向けに、Microsoft Graph で同期します。ブラウザーで Microsoft にサインインするため、パスワードは保存されません。
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	ブラウザーでは、Promail は JMAP プロバイダーで動作します。パスワードはこのタブの中だけに保持され、メール サーバーにのみ送信されます。
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	ブラウザーでメールを。JMAP アカウント (Fastmail など) を追加してください。Promail はメール サーバーと直接通信し、パスワードはこのタブの中だけに保持されます。
+	Pop out	ポップアウト
+	Pop in	閲覧ウィンドウに戻す
+	Back to the reading pane	閲覧ウィンドウに戻します
+	Write it in a window of its own	別のウィンドウで書きます
+	Hide Bcc	BCC を隠す
+	Untitled	無題
+	Write new messages in a window of their own	新しいメッセージを別のウィンドウで書く
+	Saved in Drafts	下書きに保存しました
+	Underline (Ctrl+U)	下線 (Ctrl+U)
+	Text highlight color	蛍光ペンの色
+	Font color	フォントの色
+	No color	色なし
+	Automatic	自動
+	Bullets (Ctrl+Shift+L)	箇条書き (Ctrl+Shift+L)
+	Numbering	段落番号
+	Decrease indent (Ctrl+Shift+T)	インデントを減らす (Ctrl+Shift+T)
+	Increase indent (Ctrl+T)	インデントを増やす (Ctrl+T)
+	Align left (Ctrl+L)	左揃え (Ctrl+L)
+	Center (Ctrl+E)	中央揃え (Ctrl+E)
+	Align right (Ctrl+R)	右揃え (Ctrl+R)
+	Clear all formatting (Ctrl+Space)	すべての書式をクリア (Ctrl+Space)
+	Ctrl+Shift+B	Ctrl+Shift+B
+	Ctrl+K	Ctrl+K
+	Pictures	画像
+	Address	アドレス
+	Insert	挿入
+	Remove link	リンクの削除
+	Select names	名前の選択
+	Search	検索
+	Name or address	名前またはアドレス
+	All addresses	すべてのアドレス
+	Contacts	連絡先
+	No one found.	見つかりませんでした。
+	To ->	宛先 ->
+	Cc ->	CC ->
+	Bcc ->	BCC ->
+	OK	OK
+	Want to save your changes?	変更を保存しますか?
+	The message is kept in Drafts if you save it.	保存すると、メッセージは下書きに残ります。
+	Yes	はい
+	No	いいえ
+	Exporting to {file}…	{file} にエクスポートしています…
+	Export	エクスポート
+	Export to Outlook data file	Outlook データ ファイルにエクスポート
+	Write an account's mail, with its folders, to an Outlook data file (.pst) that Outlook and other mail apps can open.	アカウントのメールをフォルダーごと、Outlook や他のメール アプリで開ける Outlook データ ファイル (.pst) に書き出します。
+	Exchange server (EWS)	Exchange サーバー (EWS)
+	Exchange server	Exchange サーバー
+	Server: {url} (EWS)	サーバー: {url} (EWS)
+	DOMAIN\\user, or the email address	ドメイン\\ユーザー、またはメール アドレス
+	For Exchange servers run by your organisation, through Exchange Web Services. Signs in with your network user name and password.	組織が運用する Exchange サーバー向け (Exchange Web Services 経由)。ネットワークのユーザー名とパスワードでサインインします。
+	Found automatically when left empty	空欄の場合は自動的に検出されます
+	Its contacts, calendar, notes and tasks go inside it too.	連絡先、予定表、メモ、タスクもその中に保存されます。
+	You can close this window.	このウィンドウは閉じてかまいません。
+	Browse…	参照…
+	Existing Outlook data file (optional)	既存の Outlook データ ファイル (省略可)
+	Incoming mail (POP)	受信メール (POP)
+	Mail from an old .pst comes in first	古い .pst のメールを最初に取り込みます
+	POP and SMTP	POP と SMTP
+	Servers: {pop} (POP {pop_port}), {smtp} (SMTP {smtp_port})	サーバー: {pop} (POP {pop_port})、{smtp} (SMTP {smtp_port})
+	Fonts	フォント
+	Spelling dictionaries	スペルチェック辞書
+	Data files	データ ファイル
+	Open folder	フォルダーを開く
+	Move…	移動…
+	Save as an Outlook data file…	Outlook データ ファイルとして保存…
+	Moves to {folder} the next time Promail starts.	次回 Promail の起動時に {folder} へ移動します。
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	Promail の起動時に指定されたため (--data または PROMAIL_DATA)、ここでは移動できません。
+	Your mail couldn't be moved, so it stays where it was: {error}	メールを移動できなかったため、元の場所のままです: {error}
+	Your mail is now kept in {folder}	メールは {folder} に保存されるようになりました
+	Your mail moves there the next time Promail starts.	次回 Promail の起動時にメールがそこへ移動します。
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	各アカウントのメール、連絡先、予定表は、このフォルダーの Promail データ ファイル (.promail) に保存されます。Outlook が各アカウントを Outlook ファイルの .pst に保存するのと同じです。開いた Outlook データ ファイルにはここに専用の .promail ファイルが作られ、Outlook のファイルはそのまま残ります。.pst としてコピーが必要な場合は、[情報] の [Outlook データ ファイルとして保存] を使います。
+	Keep a copy of downloaded mail on the server	ダウンロードしたメールのコピーをサーバーに残す
+	Remove it from the server after	次の期間後にサーバーから削除:
+	days	日
+	Remove it from the server once it's deleted from Deleted Items	[削除済みアイテム] から削除したらサーバーからも削除する
+	A copy on the server	サーバー上のコピー
+	None: mail is removed from the server once downloaded	なし: ダウンロードしたメールはサーバーから削除されます
+	Kept for {n} days	{n} 日間保存
+	Kept for {n} days, or until deleted from Deleted Items	{n} 日間、または [削除済みアイテム] から削除するまで保存
+	Kept until deleted from Deleted Items	[削除済みアイテム] から削除するまで保存
+	Kept for good	無期限に保存
+	Arrange by: {field}	並べ替え: {field}
+	By {field}	{field} 順
+	Reverse sort	逆順に並べ替え
+	Show in groups	グループで表示
+	Size	サイズ
+	Flag status	フラグの状態
+	Attachments	添付ファイル
+	Under 10 KB	10 KB 未満
+	10 to 25 KB	10～25 KB
+	25 to 100 KB	25～100 KB
+	100 to 500 KB	100～500 KB
+	500 KB to 1 MB	500 KB～1 MB
+	1 to 5 MB	1～5 MB
+	Over 5 MB	5 MB 超
+	Not flagged	フラグなし
+	With attachments	添付ファイルあり
+	Without attachments	添付ファイルなし
+	(nobody)	(なし)
+	Send / Receive all folders	すべてのフォルダーを送受信
+	Send all	すべて送信
+	Send what's waiting in the Outbox	送信トレイで待機中のメールを送信
+	Work offline	オフライン作業
+	Working offline	オフライン作業中
+	Close every connection: changes, mail you send and drafts wait on this computer	すべての接続を閉じます。変更、送信するメール、下書きはこのコンピューターで待機します
+	Undo (Ctrl+Z)	元に戻す (Ctrl+Z)
+	Filter	フィルター
+	Categorized	分類済み
+	To or Cc me	宛先または CC が自分
+	New items	新しいアイテム
+	Email message	電子メール メッセージ
+	Contact	連絡先
+	More delete options	その他の削除オプション
+	Ignore the conversation	スレッドを無視
+	Stop ignoring the conversation	スレッドの無視をやめる
+	Its messages, and replies that arrive later, go to Deleted Items	そのメッセージと後から届く返信は [削除済みアイテム] に移動します
+	Folder pane	フォルダー ウィンドウ
+	Minimize the folder pane	フォルダー ウィンドウを最小化
+	Show the folder pane	フォルダー ウィンドウを表示
+	Save attachments	添付ファイルの保存
+	Exit	終了
+	High importance	重要度 - 高
+	Low importance	重要度 - 低
+	Read receipt	開封確認
+	Ask the recipients to confirm they've read it (their mail app may not, or may ask them)	受信者に開封の確認を求めます (受信者のメール アプリが応答しない場合や、確認を求める場合があります)
+	Works with IMAP, POP, JMAP and Exchange. Your password is kept in this computer's keychain and sent only to your mail server.	IMAP、POP、JMAP、Exchange に対応しています。パスワードはこのコンピューターのキーチェーンに保存され、メール サーバーにのみ送信されます。
+	Mail stays on the server and looks the same on every device.	メールはサーバーに残り、どのデバイスでも同じように表示されます。
+	Mail is downloaded to this computer. The server can keep a copy for a while.	メールはこのコンピューターにダウンロードされます。サーバーにしばらくコピーを残すこともできます。
+	A newer way to reach your mail, offered by some providers such as Fastmail.	メールにアクセスする新しい方法で、Fastmail など一部のプロバイダーが提供しています。
+	Run it now on the mail already in the Inbox	受信トレイにあるメールに今すぐ実行する
+	Run on the mail already in the Inbox	受信トレイにあるメールに実行
+	More options	その他のオプション
+	Save all attachments…	すべての添付ファイルを保存…
+	This picture can't be shown.	この画像は表示できません。
+	Close search	検索を閉じる
+	Look in	検索場所
+	Account	アカウント
+	Account settings…	アカウント設定…
+	Delete all…	すべて削除…
+	Delete all	すべて削除
+	Find related	関連アイテムの検索
+	Messages in this conversation	このスレッドのメッセージ
+	Messages from sender	差出人からのメッセージ
+	Forward as attachment	添付ファイルとして転送
+	Reply with meeting	会議で返信
+	More actions	その他の操作
+	Ignore	無視
+	Messages	メッセージ
+	Open file location	ファイルの場所を開く
+	Properties…	プロパティ…
+	{folder} properties	{folder} のプロパティ
+	Size on this computer	このコンピューター上のサイズ
+	Quick print	クイック印刷
+	Always move to Focused	常に [優先] に移動
+	Always move to Other	常に [その他] に移動
+	Follow up	フラグの設定
+	No date	日付なし
+	Mark complete	完了にする
+	Clear flag	フラグをクリア
+	This week	今週
+	This message was sent with high importance.	このメッセージは重要度 - 高で送信されました。
+	This message was sent with low importance.	このメッセージは重要度 - 低で送信されました。
+	Delay delivery	配信タイミング
+	Don't send before	次の日時以降に送信
+	Have replies sent to another address	返信を別のアドレスに送信する
+	Held in the Outbox: it will be sent {when}.	送信トレイで保留中: {when} に送信されます。
+	Keep it in the Outbox and send it later (Promail has to be running then)	送信トレイに保留して後で送信します (その時点で Promail が起動している必要があります)
+	Replies to	返信先
+	Send right away	すぐに送信
+	Sends {when}	{when} に送信
+	Set	設定
+	Where replies go instead of to you	あなたの代わりに返信が届くアドレス
+	In 1 hour	1 時間後
+	Tomorrow morning	明日の朝
+	Monday morning	月曜日の朝
+	and	かつ
+	or	または
+	delete	削除
+	flag	フラグを設定
+	has attachments	添付ファイルがある
+	is list mail	メーリング リストのメール
+	mark read	開封済みにする
+	pin	ピン留め
+	to “{text}”	宛先「{text}」
+	Add a place	場所を追加
+	Add at least one name in To, Cc or Bcc before sending.	送信する前に、宛先、CC、BCC のいずれかに名前を 1 つ以上追加してください。
+	Edit link	リンクの編集
+	Edit link…	リンクの編集…
+	First and last name	姓名
+	Link to	リンク先
+	One number per line	1 行に 1 つの番号
+	Text to display	表示文字列
+	The address itself	アドレスそのもの
+	Web page or file	Web ページまたはファイル
+	Cut	切り取り
+	Copy	コピー
+	Paste	貼り付け
+	Select all	すべて選択
+	Link…	リンク…
+	Open link	リンクを開く
+	Clear formatting	書式のクリア
+	Insert link	リンクの挿入
+	The selected text	選択した文字列
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	Outlook.com、Hotmail、Live のアドレスは「Microsoft でサインイン」でのみ接続できます。Microsoft はメール アプリからのパスワードを受け付けなくなりました。この Promail は Microsoft サインインなしでビルドされているため、このアカウントは追加できません。
+	Back to message	メッセージに戻る
+	Esc	Esc
+	Open it in its app, or save it.	対応するアプリで開くか、保存してください。
+	Page {n}	{n} ページ
+	Slide {n}	スライド {n}
+	The document is empty.	文書は空です。
+	The first {shown} of {total} pages: open it to read the rest.	{total} ページ中の最初の {shown} ページ: 残りは開いて読んでください。
+	The sheet is empty.	シートは空です。
+	There's no preview for this file.	このファイルのプレビューはありません。
+	{n} people	{n} 人
+	Cards	カード
+	Phone list	電話番号リスト
+	Full name	氏名
+	Search notes	メモを検索
+	{n} notes	{n} 件のメモ
+	No notes yet: New note starts one.	メモはまだありません。[新しいメモ] で作成できます。
+	No note matches.	一致するメモはありません。
+	Write your note…	メモを書く…
+	Blue	青
+	Green	緑
+	Pink	ピンク
+	Yellow	黄
+	White	白
+	Color	色
+	New note	新しいメモ
+	Open a shared calendar	共有の予定表を開く
+	Open shared calendar…	共有の予定表を開く…
+	Remove this calendar	この予定表を削除
+	Shared with you, opened from {account}	共有されています ({account} から開きました)
+	Whose calendar? It opens read-only beside yours, when they've shared it with you in Exchange.	どなたの予定表ですか? Exchange で共有されていれば、自分の予定表の隣に読み取り専用で開きます。
+	read-only	読み取り専用
+	Public Folders	パブリック フォルダー
+	Copy the whole message	メッセージ全体をコピー
+	Existing data file (optional)	既存のデータ ファイル (省略可)
+	Mail from an old .pst or .promail file comes in first	古い .pst または .promail ファイルのメールを最初に取り込みます
+	Open a data file	データ ファイルを開く
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	Outlook のデータ ファイル (.pst) または Promail のファイル (.promail) を取り込みます。フォルダーごと独立したメールボックスとして開き、このコンピューターに保存されます。
+	Move up	上へ移動
+	Move down	下へ移動
+	Updating…	更新しています…
+	All folders are up to date	すべてのフォルダーが最新です
+	1 account disconnected	1 個のアカウントが切断されています
+	{n} accounts disconnected	{n} 個のアカウントが切断されています
+	{account}: {status}	{account}: {status}
+	Sign in with Microsoft	Microsoft でサインイン
+	Sign in with Microsoft…	Microsoft でサインイン…
+	Mailbox won't open	メールボックスを開けません
+	Trust this computer's mail server?	このコンピューター上のメールサーバーを信頼しますか？
+	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} はこのコンピューター上にあり、自分で作成した証明書を提示しています。この証明書を保証する認証局はありません。メールサービスをメールアプリにつなぐプログラムはこのように動作します。そのプログラムをご自身で設定した場合にのみ信頼してください。
+	Certificate fingerprint (SHA-256)	証明書のフィンガープリント (SHA-256)
+	Promail asks again if the server shows another certificate.	サーバーが別の証明書を提示した場合、Promail はもう一度確認します。
+	Trust this certificate	この証明書を信頼する
+	Certificate not trusted yet	証明書はまだ信頼されていません
+	The mailbox won't open	メールボックスを開けません
+	Microsoft Graph reaches the mailbox without IMAP, and brings its calendar and contacts too. The account starts again through it: its mail comes down from the server.	Microsoft Graph は IMAP を使わずにメールボックスにアクセスし、予定表と連絡先も取り込みます。アカウントは Graph 経由で最初から始まり、メールはサーバーからダウンロードされます。
+	Turned IMAP on, or picked another account in the browser? Sign in again	IMAP をオンにした、またはブラウザーで別のアカウントを選んだ場合は、もう一度サインイン
+	Use Microsoft Graph	Microsoft Graph を使う
+	A message opened in its own window (double-click) is always marked as read.	別のウィンドウで開いたメッセージ (ダブルクリック) は常に既読になります。
+	Mark messages as read in the reading pane	閲覧ウィンドウでメッセージを既読にする
+	When I choose another message	別のメッセージを選んだとき
+	seconds	秒後
+	Arrange by	並べ替え
+	Last changed	最終更新
+	Title (A to Z)	タイトル (A→Z)
+	Insert signature	署名を挿入
+	Save and insert	保存して挿入
+	Signatures…	署名…
+	Categories	分類
+	1 month	1 か月
+	{n} months	{n} か月
+	Day and week show each calendar in a column of its own	日と週の表示で予定表ごとに列を分けます
+	Drag down to show more months	下にドラッグすると月が増えます
+	Hidden: click to show it	非表示: クリックで表示
+	Shown: click to hide it	表示中: クリックで非表示
+	Side by side	並べて表示
+	Mail kept on this computer	このコンピューターに保持するメール
+	New mail always comes in. Older mail past these stays on the server; the rest of each message is downloaded when it's opened.	新着メールは常に届きます。これより古いメールはサーバーに残り、各メッセージの残りは開いたときにダウンロードされます。
+	the newest 1,000	最新 1,000 件
+	the newest 40	最新 40 件
+	all	すべて
+	A different reply for them	別の返信を送る
+	Inside my organization	組織内
+	Outside my organization	組織外
+	Anyone	全員
+	My contacts only	連絡先のみ
+	No one	なし
+	In a shared address book: read-only	共有アドレス帳: 読み取り専用
+	Click a column to sort by it; right-click to choose the columns	列をクリックで並べ替え、右クリックで列を選択
+	Columns	列
+	List	一覧
+	Business phone	勤務先電話
+	Mobile phone	携帯電話
+	Home phone	自宅電話
+	Address book	アドレス帳
+	Paste one from Outlook or Word and it keeps its look; Ctrl+B, Ctrl+I and Ctrl+U format it.	Outlook や Word から貼り付けると書式が保たれます。Ctrl+B、Ctrl+I、Ctrl+U で書式を設定できます。
+	Formatted	書式あり
+	HTML code	HTML コード
+	From a file…	ファイルから…
+	Paste the HTML of a signature made elsewhere, or open one saved as a web page (Outlook's .htm). It's sent as written, and shown so while you write.	ほかで作った署名の HTML を貼り付けるか、Web ページとして保存した署名 (Outlook の .htm) を開きます。書かれたとおりに送信され、作成中もそのとおりに表示されます。
+	Your signature as it will be sent. To change it, pick Signature above the message.	送信されるとおりの署名です。変更するには、メッセージの上にある［署名］を選びます。
+	{name} can't be read as a signature	{name} は署名として読み込めません
+	All contacts	すべての連絡先
+	Always open with this address book	常にこのアドレス帳で開く
+	Day and week show each calendar in a pane of its own	日と週の表示で、各予定表をそれぞれのウィンドウに表示します
+	Every contact, in every address book	すべてのアドレス帳のすべての連絡先
+	Everyone you've written to or heard from, and your contacts	メールをやり取りしたすべての人と連絡先
+	Hide {calendar}	{calendar} を非表示
+	Write your signature, or paste it…	署名を入力するか貼り付けます…
+	Address books	アドレス帳
+	Birthday	誕生日
+	Business	勤務先
+	City	市区町村
+	Fax	FAX
+	Mobile	携帯
+	Pager	ポケットベル
+	Shared with you through {account}: read-only	{account} を通じて共有: 読み取り専用
+	YYYY-MM-DD	YYYY-MM-DD
+	Email 2	電子メール 2
+	Email 3	電子メール 3
+	Business fax	勤務先 FAX
+	Other phone	その他の電話
+	Street	番地
+	Postal code	郵便番号
+	State/Province	都道府県
+	Country/Region	国/地域
+	Business address	勤務先住所
+	Home address	自宅住所
+	Delete “{name}”?	「{name}」を削除しますか?
+	Delete this contact?	この連絡先を削除しますか?
+	This contact will be deleted, along with everything kept about them. This can't be undone.	この連絡先と、保存されているすべての情報が削除されます。元に戻すことはできません。
+	Export…	エクスポート…
+	{file} isn't a Promail backup.	{file} は Promail のバックアップではありません。
+	A backup is brought in where Promail runs in the browser.	バックアップは、Promail がブラウザーで動作しているところで読み込めます。
+	Backup saved as {file}	バックアップを {file} として保存しました
+	Restore…	復元…
+	Bring a backup file in. It takes the place of what's kept here now.	バックアップ ファイルを読み込みます。現在ここに保持されているものと置き換わります。
+	Back up…	バックアップ…
+	Save what's kept here to a file, with a password if you like.	ここに保持されているものをファイルに保存します。必要ならパスワードを付けられます。
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail はアカウント、設定、メールをこのブラウザーにのみ保持します。このサイトのブラウザー データを消去するとそれらは失われます。バックアップ ファイルがあれば、このブラウザーでも別のブラウザーでも元に戻せます。
+	Backup	バックアップ
+	The backup's password	バックアップのパスワード
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Promail が現在このブラウザーに保持しているすべて (アカウント、その設定、メール) がこれに置き換わります。各アカウントのパスワードをもう一度求められます。
+	Restore from a backup…	バックアップから復元…
+	Restore from backup	バックアップから復元
+	The two passwords aren't the same.	2 つのパスワードが一致しません。
+	Save backup	バックアップを保存
+	The file can't be opened without this password: Promail can't recover it.	このパスワードがないとファイルは開けません。Promail では復元できません。
+	Without a password, anyone who has the file can read what's in it.	パスワードがないと、ファイルを持っている人は誰でも中身を読めます。
+	The password again	パスワードをもう一度
+	Password for the file (optional)	ファイルのパスワード (省略可)
+	Include the mail downloaded to this browser	このブラウザーにダウンロードしたメールを含める
+	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	アカウントとその設定、ルール、署名、予定表、連絡先が 1 つのファイルに入ります。パスワードは決して含まれません。
+	Back up	バックアップする
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	Promail で保存したファイルからルールを追加します。このコンピューターにないアカウントのルールはオフの状態で追加されます。
+	Change…	変更…
+	Clean up	クリーンアップ
+	Export rules	ルールのエクスポート
+	Import rules	ルールのインポート
+	Rules imported: {n}	{n} 件のルールをインポートしました
+	Rules imported: {n} ({off} turned off, as their account isn't on this computer)	{n} 件のルールをインポートしました。{off} 件はアカウントがこのコンピューターにないためオフです
+	Import…	インポート…
+	No data file is open.	開いているデータ ファイルはありません。
+	On the server	サーバー上
+	On this computer	このコンピューター上
+	Open…	開く…
+	Remove account	アカウントの削除
+	Save your rules in a file, to keep them or to use them on another computer.	ルールをファイルに保存して、保管したり別のコンピューターで使ったりできます。
+	Rules saved in {file}: {n}	{n} 件のルールを {file} に保存しました
+	Save {n} Selected…	選択した {n} 件を保存…
+	Run all	すべて実行
+	Find a rule	ルールを検索
+	No rule matches.	一致するルールはありません。
+	 and {n} more	 ほか {n} 名
+	Add to contacts…	連絡先に追加…
+	Copy address	アドレスをコピー
+	Edit contact…	連絡先を編集…
+	Send email	メールを送信
+	Add	追加
+	Add a shared mailbox	共有メールボックスを追加
+	Other addresses	その他のアドレス
+	Key {key}: signs mail from {addresses}	キー {key}: {addresses} からのメールに署名します
+	Valid until {date}: signs mail from {addresses}	有効期限 {date}: {addresses} からのメールに署名します
+	Find on the server	サーバーで探す
+	Addresses of this same mailbox that you also send from.	同じメールボックスの、送信にも使うアドレスです。
+	Add an address	アドレスを追加
+	Change an address	アドレスを変更
+	Another address of this same mailbox, such as an alias, that mail can be sent from. Pick it in From when you write a message. Your mail server has to allow sending from it.	エイリアスなど、同じメールボックスの別のアドレスで、そこからメールを送信できます。メッセージを書くときに「差出人」で選びます。メール サーバーがそのアドレスからの送信を許可している必要があります。
+	Name on mail from it	このアドレスから送るメールの名前
+	Replies go to	返信先
+	(the account's own)	(アカウントの署名)
+	Write new mail from this address	新しいメールをこのアドレスから書く
+	A new message starts from this address, not from {email}. Pick another in From as ever.	新しいメッセージは {email} ではなく、このアドレスから始まります。これまでどおり［差出人］で別のアドレスを選べます。
+	{address} (new mail)	{address}（新しいメール）
+	Add…	追加…
+	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	フォルダーはこのアカウントの下に表示されます。Exchange サーバーでのアクセス権が必要です。フル アクセス権のあるメールボックスは自動的に開きます。
+	Mailboxes you have full access to open by themselves.	フル アクセス権のあるメールボックスは自動的に開きます。
+	Shared mailboxes	共有メールボックス
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} を Promail から削除します。データ ファイル {file} は Promail Files フォルダーに残ります。[ファイル] › [開く/エクスポート] から開くと、メールをまた見られます。サーバー上では何も削除されません。
+	{email} will be removed from Promail. Nothing is deleted on the server.	{email} を Promail から削除します。サーバー上では何も削除されません。
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	{email} を Promail から削除します。データ ファイル {file} は Promail Files フォルダーに残ります。[ファイル] › [開く/エクスポート] から開くと、メールをまた見られます。
+	{email} will be removed from Promail.	{email} を Promail から削除します。
+	Add shared mailbox…	共有メールボックスを追加…
+	Remove shared mailbox	共有メールボックスを削除
+	Opened by the server for your access to it	アクセス権があるため、サーバーが開いています
+	Shared mailbox {address}, opened by {email}	共有メールボックス {address} ({email} で開いています)
+	The outgoing server has its own user name and password	送信サーバーには独自のユーザー名とパスワードがある
+	Sign in with	サインイン方法
+	NTLM (Secure Password Authentication)	NTLM (セキュリティで保護されたパスワード認証)
+	No sign-in	サインインしない
+	There's no folder to put the attachment in for another app	別のアプリに渡す添付ファイルを置くフォルダーがありません
+	Check for updates	更新プログラムの確認
+	Checking…	確認しています…
+	Couldn't check for updates: {error}	更新プログラムを確認できませんでした: {error}
+	Download	ダウンロード
+	Join meeting	会議に参加
+	Links:	リンク:
+	Promail {version} is available.	Promail {version} を利用できます。
+	What's new	新機能
+	You have the newest version.	最新バージョンを使用しています。
+	Online only: keep none of this account's mail on this computer	オンラインのみ: このアカウントのメールをこのコンピューターに保存しない
+	Online only: none of this account's mail is kept on this computer.	オンラインのみ: このアカウントのメールはこのコンピューターに保存されません。
+	Online only: {email}	オンラインのみ: {email}
+	New message	新しいメッセージ
+	Open Promail to read it.	Promail を開いて読んでください。
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	ポータブル: すべて Promail の横の PromailData に保存され、パスワードは閉じるまでだけ保持されます。
+	Close Promail?	Promail を閉じますか?
+	Close anyway	閉じる
+	Edit notes	メモを編集
+	Getting them from the server…	サーバーから取得しています…
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	メッセージは開いたときにダウンロードされ、メモリにのみ保持されます。このコンピューターには何も書き込まれません。オフライン中の変更、送信待ちのメール、Promail にのみある予定表、連絡先、メモは、終了時に失われます (先に確認されます)。
+	Mail older than what's kept here is only on the server.	ここに保存されているより古いメールはサーバーにのみあります。
+	Search the server	サーバーを検索
+	Searching the server…	サーバーを検索しています…
+	Show more	さらに表示
+	The account list (no passwords), the window's settings and the log	アカウントの一覧 (パスワードなし)、ウィンドウの設定、ログ
+	The server found {n}	サーバーで {n} 件見つかりました
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	これらはアカウントがオンラインのみのためメモリにのみ保持されており、今 Promail を閉じると失われます: {what}。先に接続して送信する (送受信) か、このまま閉じてください。
+	{n} more on the server	サーバーにさらに {n} 件
+	Changes not yet on the server: {n}	サーバーに未反映の変更: {n}
+	Messages waiting to be sent: {n}	送信待ちのメッセージ: {n}
+	{day} {month}	{month}{day}日
+	Restart to update	再起動して更新
+	Promail {version} is downloaded. It installs when you close Promail.	Promail {version} をダウンロードしました。Promail を閉じるとインストールされます。
+	Reminder	アラーム
+	None	なし
+	1 minute	1 分
+	{n} minutes	{n} 分
+	1 hour	1 時間
+	{n} hours	{n} 時間
+	1 day	1 日
+	{n} days	{n} 日
+	1 week	1 週間
+	{n} weeks	{n} 週間
+	0 minutes before start	開始の 0 分前
+	1 reminder	1 件のアラーム
+	{n} reminders	{n} 件のアラーム
+	Click Snooze to be reminded again in:	[再通知] をクリックすると、次の時間後に再度通知します:
+	Dismiss	アラームを消す
+	Dismiss all	すべてのアラームを消す
+	Open item	アイテムを開く
+	Overdue	期限切れ
+	Now	今
+	In {n} minutes	{n} 分後
+	In {n} hours	{n} 時間後
+	In {n} days	{n} 日後
+	Junk	迷惑メール
+	Junk options	迷惑メールのオプション
+	Junk Email options…	迷惑メールのオプション…
+	Block sender	受信拒否リストに追加
+	Never block sender	差出人を受信拒否しない
+	Never block sender's domain	差出人のドメインを受信拒否しない
+	Their mail goes to Junk Email from now on	今後、この差出人のメールは迷惑メールに移動します
+	Their mail is never treated as junk	この差出人のメールは迷惑メールとして扱いません
+	Mail from anyone at their domain is never treated as junk	このドメインの誰からのメールも迷惑メールとして扱いません
+	Blocked senders	受信拒否リスト
+	Safe senders	差出人セーフ リスト
+	Mail from these addresses and domains goes to Junk Email as it arrives.	これらのアドレスとドメインからのメールは、受信時に迷惑メールに移動します。
+	Mail from these addresses and domains is never treated as junk, and its pictures load.	これらのアドレスとドメインからのメールは迷惑メールとして扱わず、画像も読み込みます。
+	name@example.com or @example.com	name@example.com または @example.com
+	And {n} more	他 {n} 件
+	Clean up conversation	スレッドのクリーンアップ
+	Clean up folder	フォルダーのクリーンアップ
+	Messages quoted in full by a later reply go to Deleted Items	後の返信に全文が引用されているメッセージを削除済みアイテムに移動します
+	Work week	稼働日
+	No conversations to clean up	クリーンアップするスレッドはありません
+	Nothing to clean up: no message is quoted in full by a later reply	クリーンアップするものはありません: 後の返信に全文が引用されたメッセージはありません
+	Search Folders	検索フォルダー
+	New Search Folder…	新しい検索フォルダー…
+	New Search Folder	新しい検索フォルダー
+	Edit Search Folder	検索フォルダーの編集
+	Customize this Search Folder…	この検索フォルダーのカスタマイズ…
+	Delete Search Folder	検索フォルダーの削除
+	Shows the mail it finds in every folder, except Deleted Items and Junk Email.	削除済みアイテムと迷惑メールを除く、すべてのフォルダーで見つかったメールを表示します。
+	Show	表示
+	From these people (addresses or names, separated by commas)	次の人から (アドレスまたは名前をコンマで区切って入力)
+	Search for	検索する内容
+	Unread mail	未読メール
+	Mail flagged for follow up	フラグの付いたメール
+	Important mail	重要なメール
+	Categorized mail	分類されたメール
+	Mail with attachments	添付ファイル付きのメール
+	Large mail (over 100 KB)	サイズの大きいメール (100 KB 超)
+	Pinned mail	ピン留めしたメール
+	Mail from specific people	特定の人からのメール
+	Quick steps	クイック操作
+	No Quick Steps yet.	クイック操作はまだありません。
+	New Quick Step…	新しいクイック操作…
+	New Quick Step	新しいクイック操作
+	Edit a Quick Step	クイック操作の編集
+	Edit Quick Step	クイック操作の編集
+	Done to the selected mail in one click; the first nine also with Ctrl+Shift+1 to 9.	選択したメールにワンクリックで実行します。最初の 9 個は Ctrl+Shift+1～9 でも実行できます。
+	Done	完了
+	Then move to	その後の移動先
+	Don't move	移動しない
+	Delete this Quick Step	このクイック操作を削除
+	Date & time	日付と時刻
+	Word count	文字カウント
+	Words	単語数
+	Characters (no spaces)	文字数 (スペースを含めない)
+	Characters (with spaces)	文字数 (スペースを含める)
+	Paragraphs	段落数
+	Lines	行数
+	Save the message you're writing?	作成中のメッセージを保存しますか?
+	Save the messages you're writing?	作成中のメッセージを保存しますか?
+	It's kept in Drafts if you save it.	保存すると下書きに保管されます。
+	{n} messages are being written. They're kept in Drafts if you save them.	{n} 件のメッセージを作成中です。保存すると下書きに保管されます。
+	Don't save	保存しない
+	Also being written:	ほかに作成中:
+	Play animations	アニメーションを再生する
+	Hovers, selections and panes ease into place; off, everything changes at once	ホバー、選択、ウィンドウ枠がなめらかに切り替わります。オフにするとすぐに切り替わります
+	Current folder	現在のフォルダー
+	Subfolders	サブフォルダー
+	Current mailbox	現在のメールボックス
+	All mailboxes	すべてのメールボックス
+	Recent searches	最近の検索
+	Clear recent searches	最近の検索をクリア
+	Advanced search	詳細検索
+	Message text	メッセージ本文
+	Other terms	その他の条件
+	Clear	クリア
+	No results. Try fewer words.	結果がありません。語数を減らしてください。
+	This update wasn't sent by the meeting's organizer, so it can't change your calendar.	この更新は会議の開催者から送られたものではないため、予定表を変更できません。
+	This answer wasn't sent by the guest it's from, so it can't be recorded.	この回答は本人の出席者から送られたものではないため、反映できません。
+	This invitation is out of date: your calendar has a newer version.	この招待は古くなっています。予定表にはより新しい版があります。
+	Left out because they couldn't be read: {n}	読み取れなかったため除外: {n}
+	Added to your calendar from {file}: {n}	{file} から予定表に追加: {n}
+	Added to your contacts from {file}: {n}	{file} から連絡先に追加: {n}
+	Add an account first: a new message needs an account to send from.	先にアカウントを追加してください。新しいメッセージの送信にはアカウントが必要です。
+	{folder} isn't attached: it's a folder	{folder} は添付されません: フォルダーです
+	Add an account first: events and people are kept with an account.	先にアカウントを追加してください。予定と連絡先はアカウントに保存されます。
+	Couldn't open {file}: {error}	{file} を開けませんでした: {error}
+	Safety	安全
+	Send where photos were taken	写真の撮影場所も送信する
+	Off, the place a phone writes into a photo is taken out of JPEG and PNG files as they're sent	オフにすると、スマートフォンが写真に書き込む場所は、送信時に JPEG と PNG ファイルから取り除かれます
+	These photos say where they were taken, and go that way (File › Options › Safety)	これらの写真には撮影場所が含まれ、そのまま送信されます (ファイル › オプション › 安全)
+	Where these photos were taken is left out as they're sent	これらの写真の撮影場所は送信時に取り除かれます
+	Careful: this comes from {domain}, which looks like {like} but isn't it.	注意: これは {domain} から届いています。{like} に似ていますが、別のものです。
+	Careful: the sender's name shows {shown}, but this comes from {real}.	注意: 差出人の名前には {shown} と表示されていますが、実際は {real} から届いています。
+	Don't open its links or attachments, or answer it, unless you're sure who sent it.	送信者が確かでない限り、リンクや添付ファイルを開いたり、返信したりしないでください。
+	Check before sending	送信前の確認
+	{address} looks like an address at {like}, but isn't one. Is it the right one?	{address} は {like} のアドレスに見えますが、そうではありません。正しいアドレスですか?
+	{n} people who may not know each other will all see each other's addresses.	互いに知らないかもしれない {n} 人全員に、ほかの人のアドレスが見えます。
+	Something about the recipients was found to look at, but it can't be shown. Look them over before sending.	宛先に確認すべき点が見つかりましたが、表示できません。送信する前に宛先を確認してください。
+	Put everyone in Bcc	全員を BCC に入れる
+	Each of them gets the message without seeing who else did; you're in To	各自がほかに誰が受け取ったかを見ずにメッセージを受け取ります。あなたは宛先に入ります
+	Open links without their tracking	追跡を外してリンクを開く
+	A link opens where it really goes: out of redirects that carry the real address, without the tags that say who clicked	リンクは本当の行き先で開きます。本当のアドレスを含むリダイレクトを外し、誰がクリックしたかを示すタグを取り除きます
+	Links open as they are (File › Options › Safety)	リンクはそのまま開きます (ファイル › オプション › 安全)
+	Links open without their tracking tags, and out of redirects that carry the real address	リンクは追跡タグを外し、本当のアドレスを含むリダイレクトを外して開きます
+	Links that report clicks: {links}	クリックを報告するリンク: {links}
+	Tracking pictures, never loaded: {pictures}	追跡画像 (読み込みません): {pictures}
+	Tracking pictures, never loaded: {pictures} · Links that report clicks: {links}	追跡画像 (読み込みません): {pictures} · クリックを報告するリンク: {links}
+	This message hides text from you ({n} words).	このメッセージには隠されたテキストがあります ({n} 語)。
+	Hidden text is a way to slip past spam filters, or to give instructions to tools and assistants that read mail for you.	隠しテキストは、迷惑メール フィルターをすり抜けたり、あなたの代わりにメールを読むツールやアシスタントに指示を与えたりするために使われます。
+	Show the hidden text	隠しテキストを表示
+	Hide it again	もう一度隠す
+	Sent mail waiting for a reply	返信待ちの送信済みメール
+	Awaiting reply	返信待ち
+	its certificate isn't from an authority this computer trusts	証明書がこのコンピューターの信頼する発行元のものではありません
+	its certificate ran out on {date}	証明書は {date} に期限切れになりました
+	its certificate isn't valid until {date}	証明書は {date} まで有効になりません
+	its certificate is for {addresses}, not for the sender	証明書は {addresses} のもので、差出人のものではありません
+	its certificate isn't for signing email	証明書はメールの署名用ではありません
+	Encrypted. Decrypting it…	暗号化されています。復号しています…
+	This message is encrypted, and it couldn't be decrypted: {error}	このメッセージは暗号化されており、復号できませんでした: {error}
+	It isn't signed, so it could have been changed on the way: be careful with what it asks.	署名されていないため、途中で変更された可能性があります。求められている内容に注意してください。
+	Encrypted: only you and its other recipients can read it.	暗号化: あなたとほかの受信者だけが読めます。
+	Issued by {issuer}, valid until {date}	発行元 {issuer}、{date} まで有効
+	Signed {date}	署名日時: {date}
+	Signed with SHA-1, which no longer proves much.	SHA-1 で署名されており、今ではあまり証明になりません。
+	Signed by {signer}: the signature holds (certificate from {issuer}).	{signer} による署名: 署名は有効です (証明書の発行元 {issuer})。
+	Signed by {signer}, but {why}.	{signer} による署名ですが、{why}。
+	The signature doesn't hold: {why}.	署名が有効ではありません: {why}。
+	Sign your messages so people can tell they're from you, and read and send encrypted mail, with a certificate (S/MIME).	証明書 (S/MIME) を使って、メッセージに署名してあなたからだとわかるようにしたり、暗号化メールを読み書きしたりします。
+	Security	セキュリティ
+	No certificate	証明書なし
+	Import the .p12 or .pfx file your certificate came in.	証明書が入っている .p12 または .pfx ファイルを取り込みます。
+	Import certificate…	証明書を取り込む…
+	It ran out on {date}: messages can't be signed with it any more.	{date} に期限切れになりました。これ以上メッセージに署名できません。
+	Forget this certificate: its key goes from the keychain too	この証明書を削除します。キーもキーチェーンから削除されます
+	Replace…	置き換える…
+	Sign new messages	新しいメッセージに署名する
+	Encrypt new messages	新しいメッセージを暗号化する
+	Each recipient needs to have sent you a signed message first; replies to encrypted mail are always encrypted.	各受信者から先に署名付きメッセージを受け取っている必要があります。暗号化メールへの返信は常に暗号化されます。
+	Certificates from signed mail: {n}	署名付きメールの証明書: {n}
+	Import certificate	証明書の取り込み
+	The password {file} was saved with:	{file} の保存時のパスワード:
+	Its private key is kept in the system's keychain, not in Promail's files.	秘密鍵は Promail のファイルではなく、システムのキーチェーンに保管されます。
+	Import	取り込む
+	Sign	署名
+	Encrypt	暗号化
+	Signed with your certificate: the recipients can tell it's from you and unchanged	あなたの証明書で署名します。受信者はあなたからのもので変更されていないとわかります
+	Only the recipients can read it: each needs to have sent you a signed message	受信者だけが読めます。各受信者から署名付きメッセージを受け取っている必要があります
+	the message was changed after it was signed, or the signature isn't the sender's	署名後にメッセージが変更されたか、署名が差出人のものではありません
+	this account has no certificate to decrypt it with (File › Info › Security)	このアカウントには復号に使う証明書がありません (ファイル › 情報 › セキュリティ)
+	it can't be decrypted with your certificate	あなたの証明書では復号できません
+	its account is gone	そのアカウントはもうありません
+	Hide the subject of encrypted mail	暗号化メールの件名を隠す
+	On the way it reads [...]; the real one is inside, for its recipients (header protection).	途中では [...] と表示され、本当の件名は受信者向けに中に入っています (ヘッダー保護)。
+	Its subject and addresses were protected inside it too.	件名とアドレスも中で保護されていました。
+	Check whether certificates were withdrawn	証明書が取り消されたかどうかを確認する
+	As signed mail is shown, its certificate's authority is asked whether it withdrew it. Its authority then learns whose mail you're reading	署名付きメールを表示するとき、証明書の発行機関に取り消したかどうかを問い合わせます。発行機関には、だれのメールを読んでいるかが伝わります
+	Asking its authority whether the certificate was withdrawn…	証明書が取り消されたかどうかを発行機関に問い合わせています…
+	Its authority says the certificate wasn't withdrawn.	発行機関によると、証明書は取り消されていません。
+	Whether the certificate was withdrawn couldn't be checked: {why}.	証明書が取り消されたかどうかを確認できませんでした: {why}。
+	its authority withdrew its certificate on {date}	発行機関が {date} に証明書を取り消しました
+	its certificate doesn't say where to ask	証明書に問い合わせ先が書かれていません
+	its authority's responder didn't answer	発行機関の応答サービスが応答しませんでした
+	its authority's list of withdrawn certificates couldn't be had	発行機関の取り消し済み証明書の一覧を取得できませんでした
+	the certificate's authority isn't known	証明書の発行機関がわかりません
+	the list of withdrawn certificates can't be read	取り消し済み証明書の一覧を読み取れません
+	the list isn't from the certificate's authority	一覧が証明書の発行機関のものではありません
+	the list's signature doesn't hold	一覧の署名が正しくありません
+	the list is from the future	一覧の日付が未来になっています
+	the list is out of date	一覧が古くなっています
+	a certificate can't be read	証明書を読み取れません
+	the OCSP answer can't be read	OCSP の応答を読み取れません
+	the OCSP responder didn't answer	OCSP サービスが応答しませんでした
+	the OCSP answer is of another kind	OCSP の応答が別の種類です
+	the OCSP answer isn't signed by the certificate's authority	OCSP の応答が証明書の発行機関によって署名されていません
+	the OCSP answer is about another certificate	OCSP の応答は別の証明書についてのものです
+	the OCSP answer is from the future	OCSP の応答の日付が未来になっています
+	the OCSP answer is out of date	OCSP の応答が古くなっています
+	the OCSP responder doesn't know the certificate	OCSP サービスはこの証明書を知りません
+	Use a smart card	スマートカードを使う
+	Use a smart card…	スマートカードを使う…
+	Find certificates	証明書を探す
+	Import the .p12 or .pfx file your certificate came in, or use one on a smart card.	証明書が入っていた .p12 または .pfx ファイルをインポートするか、スマートカード上の証明書を使います。
+	Look in the Keychain	キーチェーンを探す
+	Looking…	探しています…
+	The key stays on the card; its PIN is kept in the system's keychain.	鍵はカードに残り、PIN はシステムのキーチェーンに保管されます。
+	Use	使う
+	no certificate with its key was found	鍵付きの証明書が見つかりませんでした
+	the PIN is wrong, or the card is locked	PIN が違うか、カードがロックされています
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	このシステムのキーチェーンは Promail のために署名できません。スマートカードのモジュールを使うか、.p12 ファイルをインポートしてください
+	Unlock	ロック解除
+	Unlock…	ロック解除…
+	Unlock certificate	証明書のロックを解除
+	Your certificate's password, to use it in this browser until the page is closed:	ページを閉じるまでこのブラウザーで使うための、証明書のパスワード:
+	The browser keeps the file, locked with its password; the password itself isn't kept.	ブラウザーはパスワードでロックされたファイルを保管します。パスワード自体は保管されません。
+	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	このページで署名と復号をするには、パスワードをもう一度入力します（このパスワードのすべての証明書が開きます）
+	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	このブラウザーでは証明書がロックされています。パスワードでロックを解除してください (ファイル › 情報 › セキュリティ)
+	there's no certificate kept in this browser: import its .p12 file	このブラウザーには証明書が保管されていません。.p12 ファイルをインポートしてください
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	スマートカードとシステムのキーチェーンは、ブラウザーではなく Promail デスクトップ アプリで使います
+	the browser can't ask a certificate's authority	ブラウザーは証明書の発行機関に問い合わせできません
+	A certificate this computer already has, its key staying where it is	このコンピューターにすでにある証明書。鍵はその場所に残ります
+	Look in Windows	Windows を探す
+	The certificates for email in your Keychain. The key stays there; macOS may ask before it's used.	キーチェーン内のメール用証明書です。鍵はそこに残り、使う前に macOS が確認することがあります。
+	The certificates for email in your Windows certificate store (Personal). The key stays in Windows; it may ask before it's used.	Windows 証明書ストア (個人) 内のメール用証明書です。鍵は Windows に残り、使う前に確認されることがあります。
+	Use a certificate from Windows	Windows の証明書を使う
+	Use a certificate from the Keychain	キーチェーンの証明書を使う
+	Use one from Windows…	Windows のものを使う…
+	Use one from the Keychain…	キーチェーンのものを使う…
+	the certificate is in another computer's certificate store	証明書は別のコンピューターの証明書ストアにあります
+	On a smart card, or kept by the system: the key stays where it is.	スマートカード上、またはシステムが保管しているもの。鍵はその場所に残ります。
+	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows はこの EC 鍵で鍵を合意できません (プロバイダーが署名専用にしている可能性があります)
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	カードの PIN の残り回数が少ないため、Promail は試しません。PIN をもう一度入力してください (ファイル › 情報 › セキュリティ › スマートカードを使う…)
+	the list holds only what changed since another one	この一覧には別の一覧以降の変更分しか含まれていません
+	the list covers only some certificates or reasons	この一覧は一部の証明書または理由しか対象にしていません
+	the list is for other certificates	この一覧は別の証明書のものです
+	the list has a part Promail can't read	この一覧には Promail が読めない部分があります
+	the list's entry for the certificate can't be read	一覧のこの証明書の項目を読み取れません
+	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	証明書にパスワードがないため、ブラウザーはページを閉じるまで使い、保管しません
+	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	カードには PIN が必要です (ファイル › 情報 › セキュリティ › スマートカードを使う…)
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	カードが PIN を拒否したため、Promail は PIN を消去しました。もう一度試すとカードがロックされます (ファイル › 情報 › セキュリティ › スマートカードを使う…)
+	Close without updating	更新せずに閉じる
+	Downloading Promail {version}…	Promail {version} をダウンロードしています…
+	Downloading Promail {version}… {percent}%	Promail {version} をダウンロードしています… {percent}%
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	今 Promail を閉じるとダウンロードは一時停止し、次に Promail を開いたときに中断したところから再開します。
+	Install Promail {version} as it closes?	閉じるときに Promail {version} をインストールしますか?
+	It installs the next time you close Promail.	次に Promail を閉じたときにインストールされます。
+	It installs when you close Promail.	Promail を閉じるとインストールされます。
+	Keep Promail open	Promail を開いたままにする
+	Promail {version} is downloading.	Promail {version} をダウンロードしています。
+	Promail {version} is ready	Promail {version} の準備ができました
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} の準備ができました。今すぐ再起動してインストールするか、Promail を閉じたときにインストールされます。
+	Restart Promail to install it now, or it installs when you close Promail.	Promail を再起動すると今すぐインストールされます。再起動しない場合は Promail を閉じたときにインストールされます。
+	Promail is updated to {version}.	Promail は {version} に更新されました。
+	Promail {version} didn't install. It's offered again.	Promail {version} はインストールされませんでした。もう一度案内されます。
+	Restart now	今すぐ再起動
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	更新はダウンロードされ、確認済みです。Promail を閉じる今インストールされ、少し時間がかかります。終わったら Promail をもう一度開いてください。
+	Update and close	更新して閉じる
+	Windows asks for an administrator's permission.	Windows が管理者の許可を求めます。
+	The system asks for your password to install it.	インストールのため、システムがパスワードを求めます。
+	Your software installer opens to install it.	インストールのため、ソフトウェアのインストーラーが開きます。
+	An update is still downloading	更新をまだダウンロードしています
+	Promail {version} is downloading ({done} of {total}).	Promail {version} をダウンロードしています ({done} / {total})。
+	Add another…	別の証明書を追加…
+	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	更新した証明書が署名と暗号化を引き継ぎ、古い証明書は過去のメールを読むために残ります
+	Older certificate, valid until {date}: kept to read mail encrypted to it	以前の証明書（{date} まで有効）: この証明書宛てに暗号化されたメールを読むために保持
+	Use for sending	送信に使う
+	Sign and encrypt with this one again; the one in use is kept for reading	この証明書で再び署名・暗号化します。使用中の証明書は読むために残ります
+	Forget this certificate: mail encrypted to it can't be read any more	この証明書を削除: この証明書宛てに暗号化されたメールは読めなくなります
+	Calendars and contacts	予定表と連絡先
+	Calendar server…	予定表サーバー…
+	Calendar server (CalDAV)	予定表サーバー (CalDAV)
+	Contacts server (CardDAV)	連絡先サーバー (CardDAV)
+	Calendars at {url}	予定表: {url}
+	Calendars come from a server of their own: give its address and sign-in	予定表は別のサーバーにあります: アドレスとサインイン情報を入力してください
+	Looked for when the account syncs	アカウントの同期時に検索します
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail はメール プロバイダーのサーバーで予定表と連絡先を探します。見つからない場合は、プロバイダーのヘルプに載っているアドレスを入力してください。空欄にした項目は引き続き自動で探します。
+	No calendars were found at the address given: check it, and its sign-in	入力したアドレスに予定表が見つかりません: アドレスとサインイン情報を確認してください
+	Some providers want an app password for calendars: make one in your account's settings there.	予定表にアプリ パスワードが必要なプロバイダーもあります: プロバイダーのアカウント設定で作成してください。
+	The calendar server has its own user name and password	予定表サーバーに専用のユーザー名とパスワードがある
+	Your provider's calendar server wasn't found: give its address	プロバイダーの予定表サーバーが見つかりません: アドレスを入力してください
+	Classic ribbon	クラシック リボン
+	Big buttons with their names under them, in named groups	名前付きのグループに、名前を下に表示した大きなボタン
+	Hide the ribbon	リボンを非表示にする
+	Its tabs stay on the top bar: click one for its buttons, twice to keep them	タブは上部のバーに残ります: クリックでボタンを表示し、ダブルクリックで表示したままにします
+	New	新規
+	Respond	返信
+	Tags	タグ
+	Find	検索
+	Send & Receive	送受信
+	Preferences	設定
+	Scope	範囲
+	Refine	絞り込み
+	Layout	レイアウト
+	Arrangement	並べ替え
+	Appearance	外観
+	Expand	展開
+	Collapse	折りたたむ
+	Sent to	宛先
+	To:	宛先:
+	Cc:	CC:
+	Accent colour	アクセントカラー
+	Any colour	任意の色
+	Buttons, links, the selection and the top bar	ボタン、リンク、選択範囲、上部バー
+	Everyone in your organisation's directory, asked of the server	組織のディレクトリにいる全員（サーバーに問い合わせます）
+	Global Address List	グローバル アドレス一覧
+	Indigo	インディゴ
+	Left empty: Promail's own	空欄の場合: Promail 自身のもの
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	組織のサーバーが Promail を拒否する場合のみ: そのサーバーが受け入れるメールソフトの名前。
+	Only letters, digits, spaces and punctuation, up to 256 characters.	英字、数字、スペース、句読点のみ、256 文字まで。
+	Orange	オレンジ
+	Minimize	最小化
+	Maximize	最大化
+	Restore	元に戻す
+	Use the system title bar	システムのタイトル バーを使う
+	Applies when Promail starts again	Promail を次に起動したときに適用されます
+	Red	赤
+	Refresh: search the directory again and read the address books from the server	更新: ディレクトリをもう一度検索し、アドレス帳をサーバーから読み直します
+	Rose	ローズ
+	Search the directory now	今すぐディレクトリを検索
+	Searching your organisation's directory…	組織のディレクトリを検索しています…
+	Teal	ティール
+	The directory couldn't be searched: {error}	ディレクトリを検索できませんでした: {error}
+	The top bar in the panes' colours instead of the accent colour	上部バーをアクセントカラーではなくウィンドウの色にします
+	Type a name to search your organisation's directory.	名前を入力すると組織のディレクトリを検索します。
+	User-Agent (optional)	User-Agent (任意)
+	Root folder path (optional)	ルート フォルダーのパス (任意)
+	Left empty: found by itself	空欄の場合: 自動で見つけます
+	Only if your folders show inside the Inbox: the folder your server keeps them in, such as INBOX.	フォルダーが受信トレイの中に表示される場合のみ: サーバーがフォルダーを置いているフォルダー (INBOX など)。
+	Violet	バイオレット
+	Allow searching the directory…	ディレクトリの検索を許可…
+	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft がブラウザーで確認します。メールのサインインはそのままです
+	Your organisation's directory needs your permission to be searched from Promail.	Promail から組織のディレクトリを検索するには、許可が必要です。
+	Keep unlocked in this browser	このブラウザーでロックを解除したままにする
+	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	パスワードは、このブラウザーが作成し外に出さないキーで封印して保管されます。このブラウザーのプロファイルを使う人は署名や暗号化メールの閲覧ができますが、キーを他へ持ち出すことはできません。
+	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	ブラウザーはファイルをパスワードでロックしたまま保管し、パスワードはこのブラウザーから出ないキーで封印して保管します。
+	Your certificate's password, to keep it unlocked in this browser:	このブラウザーでロックを解除したままにする証明書のパスワード:
+	Subscribe to a calendar	カレンダーを購読
+	Subscribe to a calendar…	カレンダーを購読…
+	Paste the calendar's link (iCal or webcal://). It shows beside yours, read-only, and is read again every few hours.	カレンダーのリンク (iCal または webcal://) を貼り付けてください。読み取り専用で自分のカレンダーの横に表示され、数時間ごとに読み直されます。
+	Name (optional)	名前 (省略可)
+	Subscribe	購読
+	Couldn't be read: {error}	読み込めませんでした: {error}
+	Reading it…	読み込み中…
+	Read {time}	{time} に読み込み
+	couldn't be read	読み込めませんでした
+	Refresh	更新
+	Drop to attach them to a new message	ここにドロップすると新しいメッセージに添付します
+	{name} can't go in a signature: pictures of up to 1 MB, 10 at most (PNG, JPEG, GIF, WebP)	{name} は署名に入れられません: 画像は 1 MB まで、10 個まで (PNG, JPEG, GIF, WebP)
+	Original size	元のサイズ
+	Write replies and forwards in a window of their own	返信と転送を専用のウィンドウで書く
+	Show Favorites at the top of the folder pane	フォルダー ウィンドウの上部にお気に入りを表示
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	送信中のメッセージ: {n}。今 Promail を閉じると送信されない場合があります。少し待つか、そのまま閉じてください。
+	Add meeting invitations to the calendar as tentative when they arrive	会議の招待を届いた時点で仮の予定として予定表に追加する
+	Before they're answered; nothing is sent until you answer	返信する前に追加されます。返信するまで何も送信されません
+	View message source	メッセージのソースを表示
+	{n} messages selected	{n} 件のメッセージを選択中
+	Message source	メッセージのソース
+	View the message as it came, headers and all	届いたままのメッセージをヘッダーも含めて表示します
+	Message	メッセージ
+	{subject} – Message source	{subject} – メッセージのソース
+	Whole message	メッセージ全体
+	Header only	ヘッダーのみ
+	Copy all	すべてコピー
+	Only the first {shown} of {size} are shown. Save as email (.eml) keeps all of it.	{size} のうち最初の {shown} だけを表示しています。メール (.eml) として保存すると全体が残ります。
+	The source couldn't be downloaded: {error}	ソースをダウンロードできませんでした: {error}
+	Always	常に
+	External	外部
+	Check who sent it	差出人を確認してください
+	Careful: you know {name} as {known}, but this comes from {real}.	注意: {name} は {known} として知られていますが、実際は {real} から届いています。
+	This sender is outside your organisation.	この差出人は組織の外部です。
+	Sender addresses in the message list	メッセージ一覧の差出人アドレス
+	The address a message comes from, after the sender's name: a familiar name can come from anyone's address	差出人の名前の後に、メッセージの送信元アドレスを表示します。見慣れた名前は誰のアドレスからでも送れます
+	People you don't know	知らない人のみ
+	Tag mail from outside your organisation	組織外からのメールにタグを付ける
+	Messages from other domains are tagged External, in the list and above the message	他のドメインからのメッセージに、一覧とメッセージの上で「外部」のタグを付けます
+	Your organisation's domains	組織のドメイン
+	Separated by commas. Left empty, the domains of your accounts, mail services such as Gmail left out	コンマ区切り。空の場合は、アカウントのドメイン (Gmail などのメールサービスを除く)
+	None: nothing is tagged	なし: タグは付きません
+	Signatures	署名
+	(none)	(なし)
+	A signature needs a name, on one line.	署名には 1 行の名前が必要です。
+	Default signatures for {email}	{email} の既定の署名
+	New signature	新しい署名
+	No signatures yet	署名はまだありません
+	Another signature has that name.	同じ名前の署名がすでにあります。
+	Add to the list	一覧に追加
+	All categories…	すべての分類…
+	Categories imported: {n} new, {changed} changed	分類をインポートしました: 新規 {n}、変更 {changed}
+	Categories imported: {n} new, {changed} changed, {skipped} left out (their keyword is another category's here)	分類をインポートしました: 新規 {n}、変更 {changed}、除外 {skipped} (キーワードがここで別の分類のものです)
+	Categories saved in {file}: {n}	分類を {file} に保存しました: {n}
+	Each category is kept with the mail on the server as a keyword, which other mail programs see too.	各分類はキーワードとしてサーバー上のメールと一緒に保存され、ほかのメールソフトからも見えます。
+	Edit category	分類の編集
+	Keyword on the server	サーバー上のキーワード
+	Mail that has the old keyword keeps it, shown as a category not in the list.	古いキーワードの付いたメールはそのまま残り、一覧にない分類として表示されます。
+	No categories yet.	分類はまだありません。
+	Not in the category list	分類の一覧にありません
+	Not in the category list: click to name it and choose its colour	分類の一覧にありません: クリックして名前と色を付けます
+	On mail here, not in the list	ここのメールにあり、一覧にないもの
+	Other mail programs that set the same keyword show the same category.	同じキーワードを付けるほかのメールソフトでは、同じ分類として表示されます。
+	That keyword has another use.	そのキーワードは別の用途に使われています。
+	Up to 50 letters, digits and symbols, without spaces, quotes, backslashes or ( ) { } ] % *	50 文字までの英字・数字・記号。空白、引用符、バックスラッシュ、( ) { } ] % * は使えません
+	{name} has that keyword already.	{name} にはすでにそのキーワードがあります。
+	Messages: {n}	メッセージ: {n}
+	All calendars	すべての予定表
+	Busy	予定あり
+	Free	空き時間
+	No events match.	一致する予定はありません。
+	Out of office	外出中
+	Past	過去
+	Private	非公開
+	Private appointment	非公開の予定
+	Search calendar (location:, organizer:, after:…)	予定表を検索 (location:, organizer:, after:…)
+	Show as	表示方法
+	Show time only	時間のみ表示
+	Working elsewhere	別の場所で勤務
+	After answering a meeting invitation	会議の招待に返信した後
+	Answered in the message or in the calendar, the invitation and its earlier versions leave the Inbox; a cancellation too, once it's taken in	メッセージでも予定表でも、返信すると招待とその以前の版が受信トレイから移動します。キャンセルも、反映された時点で移動します
+	Leave it	そのままにする
+	A folder	フォルダー
+	Folder for {email}	{email} のフォルダー
+	Choose a folder	フォルダーを選択
+	Guests' answers to my meetings go the same way, once recorded	自分の会議への出席者の返信も、記録された時点で同じように移動する
+	default	既定
+	New events and invitations go to this calendar	新しい予定と招待はこの予定表に入ります
+	Use as default calendar	既定の予定表として使う
+	Events kept on this computer only: {count}	このコンピューターだけにある予定: {count}
+	Move them to {calendar}	{calendar} に移動
+	Keep them here	ここに残す
+	Online meeting	オンライン会議
+	Online meetings	オンライン会議
+	Join:	参加：
+	Access code:	アクセスコード：
+	Remove online meeting	オンライン会議を削除
+	Add online meeting	オンライン会議を追加
+	Adds {room}: its link as the place, and how to join in the notes	{room} を追加します: リンクを場所に、参加方法をメモに入れます
+	Add your meeting rooms under File › Options › Online meetings	会議室は [ファイル] › [オプション] › [オンライン会議] で追加します
+	Choose a room	会議室を選択
+	Your own meeting rooms (a BigBlueButton, Jitsi or other room's link, and its access code). Add online meeting in an event adds one: its link as the place, and how to join in the notes.	自分の会議室 (BigBlueButton、Jitsi などの会議室のリンクとアクセスコード)。予定の [オンライン会議を追加] で追加すると、リンクが場所に、参加方法がメモに入ります。
+	Add an online meeting to all meetings with guests	ゲストがいるすべての会議にオンライン会議を追加する
+	The first room's, as the meeting is made	会議の作成時に、最初の会議室のものを追加します
+	access code {code}	アクセスコード {code}
+	Make default	既定にする
+	Add online meeting adds this room unless another is chosen	ほかの会議室を選ばない限り、[オンライン会議を追加] はこの会議室を追加します
+	Add room	会議室を追加
+	Meeting hosts	会議サーバー
+	Links to these servers join a meeting (Teams, Zoom, Google Meet, Webex, BigBlueButton rooms and your rooms' servers already do)	これらのサーバーへのリンクで会議に参加できます (Teams、Zoom、Google Meet、Webex、BigBlueButton の会議室、自分の会議室のサーバーは最初から対象です)
+	Dial-in numbers and other lines for the invitation (optional)	招待状に入れるダイヤルイン番号などの行 (省略可)
+	Calendar and contacts couldn't be read: changes to them won't be saved	カレンダーと連絡先を読み込めませんでした。変更は保存されません
+	Your rules couldn't be read: changes to them won't be saved	ルールを読み込めませんでした。変更は保存されません
+	Snoozed mail couldn't be read: changes to it won't be saved	再通知に設定したメールを読み込めませんでした。変更は保存されません
+	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	送信トレイで待機中の返信がどのメールへの返信かを読み込めませんでした。そのメールは返信済みと表示されないことがあります
+	Checking your data file	データ ファイルを確認しています
+	Opening your mail…	メールを開いています…
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	{file} は前回正しく閉じられませんでした。Promail が確認しています。大きなファイルでは 1、2 分かかることがあります。
+	{percent}% checked	{percent}% 確認済み
+	{done} of {total} data files	データ ファイル {done}/{total}
+	Some of your mail couldn't be opened	一部のメールを開けませんでした
+	Promail opens without them; each account says what's wrong when you use it.	Promail はそれらなしで開きます。各アカウントを使うときに問題が表示されます。
+	Continue	続行
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail はデータ ファイルを開けなかったため、今回はメール キャッシュなしで動作します。
+	Indexing {percent}%	インデックス作成中 {percent}%
+	Indexing…	インデックス作成中…
+	Making your mail searchable: {done} of {total} messages	メールを検索できるように準備しています: {total} 件中 {done} 件
+	Searching…	検索しています…
+	Some results may be missing: still indexing ({percent}%)	一部の結果が表示されていない可能性があります: インデックス作成中 ({percent}%)
+	Some results may be missing: still indexing	一部の結果が表示されていない可能性があります: インデックス作成中
+	Some long messages were searched only in part	一部の長いメッセージは途中までしか検索されていません
+	Couldn't read the date “{value}”	日付「{value}」を読み取れませんでした
+	Couldn't read “{value}”	「{value}」を読み取れませんでした
+	Part of a long search was left out	長い検索の一部は使われませんでした
+	Received after	受信日 (以降)
+	Received before	受信日 (以前)
+	About {h} h {m} min left	残り約 {h} 時間 {m} 分
+	About {n} min left	残り約 {n} 分
+	Another program is using the data file.	別のプログラムがデータ ファイルを使用しています。
+	Calendar items: {n}	予定表のアイテム: {n}
+	Close Promail	Promail を閉じる
+	Contacts: {n}	連絡先: {n}
+	Continue importing	取り込みを続ける
+	Counting items…	アイテムを数えています…
+	Data: {done} of {total}	データ: {done} / {total}
+	Folder: {folder} ({n} of {total})	フォルダー: {folder} ({n} / {total})
+	Free there: {free}	そこの空き容量: {free}
+	Go to Inbox	受信トレイへ移動
+	Go to it	そこへ移動
+	Import another copy	別のコピーとして取り込む
+	Import paused	取り込みを一時停止中
+	Import paused: {done} of {total}	取り込みを一時停止中: {done} / {total}
+	Import paused: {file}	取り込みを一時停止中: {file}
+	Import report…	取り込みの結果…
+	Import stopped	取り込みを停止しました
+	Import stopped: {done} of {total}	取り込みを停止しました: {done} / {total}
+	Import stopped: {file}	取り込みを停止しました: {file}
+	Imported {file}	{file} を取り込みました
+	Importing {file}…	{file} を取り込んでいます…
+	Importing {file}… {percent}%	{file} を取り込んでいます… {percent}%
+	Importing {folder}…	{folder} を取り込んでいます…
+	Importing {folder}… {percent}%	{folder} を取り込んでいます… {percent}%
+	Importing {percent}%	取り込み中 {percent}%
+	Importing…	取り込んでいます…
+	Keep importing	取り込みを続ける
+	Keep what's imported	取り込んだ分を残す
+	Not imported yet	まだ取り込まれていません
+	Less than a minute left	残り 1 分未満
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail は {file} を取り込んでいます ({percent}%)。今閉じると、次に Promail を開いたときに取り込みが続きます。
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail は {file} を取り込んでいます。今閉じると、次に Promail を開いたときに取り込みが続きます。
+	Promail makes its own copy, about {size}, in {folder}.	Promail は約 {size} の独自のコピーを {folder} に作成します。
+	Messages: {done} of {total}	メッセージ: {done} / {total}
+	Not brought in	取り込めなかったもの
+	Not brought in so far: {n}	これまでに取り込めなかったもの: {n}
+	Notes: {n}	メモ: {n}
+	Open an Outlook data file…	Outlook データ ファイルを開く…
+	Removing…	削除しています…
+	Saved in: {path}	保存先: {path}
+	Show how the import is going	取り込みの状況を表示
+	Start again	最初からやり直す
+	Stop	停止
+	Stop importing and remove {file}?	取り込みを停止して {file} を削除しますか?
+	Stop importing {file}?	{file} の取り込みを停止しますか?
+	Stop importing…	取り込みを停止…
+	Stopping the import of {file}…	{file} の取り込みを停止しています…
+	Stopping…	停止しています…
+	The data file changed after the import began.	取り込みの開始後にデータ ファイルが変更されました。
+	The data file isn't where it was.	データ ファイルが元の場所にありません。
+	The file is damaged: reading stopped early ({n})	ファイルが破損しています: 途中で読み込みを停止しました ({n})
+	The part imported so far is deleted. The data file itself isn't changed.	これまでに取り込んだ部分は削除されます。データ ファイル自体は変更されません。
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	コピーを置く空き容量がありません。空き容量を増やすか、Promail のデータ フォルダーを移動してください (ファイル › オプション)。
+	There's too little room left on the drive ({free} free).	ドライブの空き容量が足りません (空き {free})。
+	This data file is already open as {name}.	このデータ ファイルは既に {name} として開いています。
+	This file couldn't be looked at: {error}	このファイルを調べられませんでした: {error}
+	What came in goes, and the data file is read from its start.	取り込んだ分は削除され、データ ファイルを最初から読み込みます。
+	What's imported so far is kept. You can continue later.	これまでに取り込んだ分は残ります。後で続けることができます。
+	{h} h {m} min	{h} 時間 {m} 分
+	{items} items in {folders} folders	{folders} 個のフォルダーに {items} 個のアイテム
+	{messages} messages in {folders} folders ({time})	{folders} 個のフォルダーに {messages} 件のメッセージ ({time})
+	{n} attached messages couldn't be read	添付されたメッセージ {n} 件を読み込めませんでした
+	{n} attached messages lost some of their files	添付されたメッセージ {n} 件で一部のファイルが失われました
+	{n} attachments couldn't be read	添付ファイル {n} 個を読み込めませんでした
+	{n} attachments were only links to files elsewhere	添付ファイル {n} 個は別の場所のファイルへのリンクだけでした
+	{n} attachments were too big to bring in	添付ファイル {n} 個は大きすぎて取り込めませんでした
+	{n} contacts, calendar items, tasks or notes couldn't be read	連絡先、予定、タスク、メモ {n} 件を読み込めませんでした
+	{n} folders couldn't be read	フォルダー {n} 個を読み込めませんでした
+	{n} folders of a kind Promail has no place for	Promail に置き場所のない種類のフォルダー {n} 個
+	{n} folders were nested too deep	フォルダー {n} 個は階層が深すぎました
+	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	フォルダー {n} 個の一覧を保存できませんでした (メールは一覧なしで残っています)
+	{n} items couldn't be used (such as an empty note)	{n} 件のアイテムは使えませんでした (空のメモなど)
+	{n} items for other reasons	その他の理由によるアイテム {n} 件
+	{n} items in those folders	それらのフォルダー内のアイテム {n} 件
+	{n} message texts couldn't be converted	メッセージ {n} 件の本文を変換できませんでした
+	{n} message texts were in a character set Promail can't read	メッセージ {n} 件の本文は Promail が読めない文字セットでした
+	{n} messages couldn't be put back together	メッセージ {n} 件を組み立て直せませんでした
+	{n} messages couldn't be read	メッセージ {n} 件を読み込めませんでした
+	{n} messages couldn't be saved	メッセージ {n} 件を保存できませんでした
+	{n} messages were attached too deep inside others	メッセージ {n} 件は他のメッセージの奥深くに添付されていました
+	{n} min	{n} 分
+	{n} recipients had no address	宛先 {n} 件にアドレスがありませんでした
+	{n} s	{n} 秒
+	{time} so far	ここまで {time}
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	空けられる領域があるデータ ファイルは、30 秒以内で済む場合に限り Promail を閉じるときに小さくします。それ以外は、Promail が使われていない間に行うか、[情報] の [今すぐ圧縮] で行います。
+	Being compacted…	圧縮しています…
+	Close now	今すぐ閉じる
+	Close without compacting	圧縮せずに閉じる
+	Compact data files on close	閉じるときにデータ ファイルを圧縮する
+	Compact now	今すぐ圧縮
+	Compact {file} before closing?	閉じる前に {file} を圧縮しますか?
+	Compact, then close	圧縮してから閉じる
+	Compacted: {before} → {after} ({saved} reclaimed) in {time}	圧縮しました: {before} → {after} ({saved} を解放、{time})
+	Compacting was stopped; what was done is kept.	圧縮を停止しました。済んだ分はそのまま残ります。
+	Compacting {file} before closing…	閉じる前に {file} を圧縮しています…
+	Compacting {file}…	{file} を圧縮しています…
+	Compacting {file}… {percent}%	{file} を圧縮しています… {percent}%
+	Compressing mail again	メールを再圧縮しています
+	Copying it into a smaller file	より小さいファイルにコピーしています
+	Finishing: about {n} s	仕上げ中: あと約 {n} 秒
+	Finishing…	仕上げ中…
+	Gives the room deleted mail took back to the drive. Your mail stays as it is.	削除したメールが使っていた領域をドライブに戻します。メールはそのままです。
+	Hide	隠す
+	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	これを隠してもバックグラウンドで続きます。メールはそのままで、使う領域だけが変わります。
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	約 {size} を空けられますが、{time} かかり、Promail が閉じるときに待つ時間より長くなります。その間、このアカウントは何も開けません。
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	約 {size} を空けられます。新しいファイルにコピーして行うため、大きなファイルでは何分もかかることがあります。終わると Promail が閉じます。
+	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	そのままにしました: 圧縮には約 {time} かかります。[今すぐ圧縮] なら時間がかかっても行います。
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	この部分では Promail がデータ ファイルを専有するため、停止できません。その間にコンピューターの電源が切れても何も失われません。次に Promail を開くときにファイルが確認されます。
+	Making the data file smaller: the room deleted mail took goes back to the drive.	データ ファイルを小さくしています: 削除したメールが使っていた領域がドライブに戻ります。
+	Measuring the data file…	データ ファイルを測定しています…
+	Not compacted: {error}	圧縮されませんでした: {error}
+	Nothing is lost if you close now: what's done is kept, and the rest is done another time.	今閉じても何も失われません。済んだ分は残り、残りは別の機会に行います。
+	Nothing to give back.	空けられる領域はありません。
+	Stop compacting	圧縮を停止
+	Too big to compact here, and the drive has no room for a copy: importing the file again makes it as small.	ここで圧縮するには大きすぎ、ドライブにコピーする空きもありません。ファイルをもう一度インポートすると同じくらい小さくなります。
+	You can also compact it later from File › Info, or turn this off in File › Options.	[ファイル] › [情報] から後で圧縮することも、[ファイル] › [オプション] でこれをオフにすることもできます。
+	about {n} min	約 {n} 分
+	about {n} s	約 {n} 秒
+	{size} can be reclaimed	{size} を解放できます
+	Add an account to send mail.	メールを送信するには、アカウントを追加してください。
+	Mail can't be sent from an Outlook data file. Add an account to send mail.	Outlook データ ファイルからはメールを送信できません。メールを送信するには、アカウントを追加してください。
+	Mail can't be sent from a mailbox kept only on this computer. Add an account to send mail.	このコンピューターだけに保存されているメールボックスからはメールを送信できません。メールを送信するには、アカウントを追加してください。
+	This account has no outgoing (SMTP) server. Add one in its account settings to send mail.	このアカウントには送信 (SMTP) サーバーがありません。メールを送信するには、アカウント設定で追加してください。
+	Tasks	タスク
+	Search tasks	タスクを検索
+	New task	新しいタスク
+	Task	タスク
+	All tasks	すべてのタスク
+	Active tasks	未完了のタスク
+	{n} tasks	{n} 件のタスク
+	{n} overdue	期限切れ {n} 件
+	No tasks yet: New task adds one.	タスクはまだありません。[新しいタスク] で追加できます。
+	No task matches.	一致するタスクはありません。
+	Task subject	件名
+	Due date	期限
+	Status	状態
+	Priority	優先度
+	Mark not complete	未完了にする
+	(no title)	(タイトルなし)
+	Repeats	繰り返し
+	Start date	開始日
+	complete	完了
+	Remind me	通知する
+	Marked complete, it comes back on its next due date.	完了にすると、次の期限で再び表示されます。
+	Not started	未開始
+	In progress	進行中
+	Completed	完了
+	Waiting on someone else	他の人の対応待ち
+	Deferred	延期
+	Low	低
+	Normal	標準
+	High	高
+	Hide completed	完了を非表示
+	Tasks: {n}	タスク: {n}
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	このファイルの Promail のコピーはファイルの隣にあり、Promail で変更した内容が入っています: {file}
+	The file has changed since Promail read it.	Promail が読み込んだ後に、このファイルは変更されています。
+	Promail has no note of what came in from this file before, so its changes can't be read in.	Promail はこのファイルから以前に取り込んだ内容を記録していないため、変更を読み込めません。
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	このファイルのフォルダーには書き込めません: Promail のコピー (約 {size}) は {folder} に置かれます。
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail は約 {size} の独自のコピーをファイルの隣 ({folder}) に置きます。ファイル自体が変更されることはありません。
+	There isn't room for the copy beside the file. Free up space on that drive.	ファイルの隣にコピーを置く空き容量がありません。そのドライブの空き容量を増やしてください。
+	Read the changes in	変更を読み込む
+	Open as it was	以前のまま開く
+	It's an account in another Promail data folder: {folder}	別の Promail データ フォルダーのアカウントです: {folder}
+	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	そちらで開くか、ここに引き継いでください。引き継ぐとこのデータ フォルダーのものになり、そちらのアカウントは削除してください。
+	Take it over and read the changes in	引き継いで変更を読み込む
+	Take it over	引き継ぐ
+	Drop to add them to {folder}	ドロップして {folder} に追加
+	Added to {folder}: {n}	{folder} に追加しました: {n}
+	Couldn't add {file} to {folder}: {error}	{file} を {folder} に追加できませんでした: {error}
+	React	リアクション
+	Send a reaction to everyone it went to	受け取った全員にリアクションを送信
+	Reacted with {emoji}: {people}	{emoji} でリアクション: {people}
+	its key ran out on {date}	鍵は {date} に期限切れになりました
+	its key isn't valid until {date}	鍵は {date} まで有効になりません
+	its key is for {addresses}, not for the sender	鍵は送信者ではなく {addresses} のものです
+	its owner withdrew the key on {date}	所有者が {date} に鍵を失効させました
+	OpenPGP key {fingerprint}	OpenPGP 鍵 {fingerprint}
+	Signed by {signer}: the signature holds (OpenPGP key {key}).	{signer} による署名: 署名は有効です (OpenPGP 鍵 {key})。
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	Promail が持っていない OpenPGP 鍵 {key} で署名されているため、署名を確認できません。
+	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	相手の鍵はその人のメールと一緒に届きます (Autocrypt)。ファイル › 情報 › セキュリティ で取り込むこともできます。
+	Encryption available: every recipient can receive it (S/MIME)	暗号化できます: 全員の受信者が受け取れます (S/MIME)
+	Encryption available: every recipient can receive it (OpenPGP)	暗号化できます: 全員の受信者が受け取れます (OpenPGP)
+	Encryption not available for {names}: there's no certificate or OpenPGP key for them	{names} には暗号化できません: 証明書も OpenPGP 鍵もありません
+	S/MIME	S/MIME
+	OpenPGP	OpenPGP
+	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	S/MIME か OpenPGP で署名して暗号化します。自動 では全員の受信者が受け取れる方を使います
+	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	あなたの証明書か OpenPGP 鍵で署名されます: 受信者はあなたからで改変されていないとわかります
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	受信者だけが読めます: 受信者ごとに Promail にある証明書か OpenPGP 鍵が必要です
+	Signing and encryption	署名と暗号化
+	Encrypt when every recipient can receive it	全員の受信者が受け取れるときは暗号化する
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	Promail に全員の受信者の証明書か OpenPGP 鍵がある間、新しいメッセージは自動的に暗号化されます。
+	Withdrawn on {date}	{date} に失効
+	It ran out on {date}	{date} に期限切れ
+	Valid until {date}	{date} まで有効
+	No end date	有効期限なし
+	Sign and encrypt with OpenPGP, the way many people and mail programs do: with your own key, and the keys of the people you write to.	多くの人やメールソフトと同じように、OpenPGP で署名と暗号化をします: 自分の鍵と、メールを送る相手の鍵を使います。
+	OpenPGP keys work in the desktop app	OpenPGP 鍵はデスクトップ版で使えます
+	No OpenPGP key	OpenPGP 鍵がありません
+	Import your secret key file (.asc or .gpg), with its passphrase.	秘密鍵のファイル (.asc か .gpg) をパスフレーズと一緒に取り込みます。
+	Import key…	鍵を取り込む…
+	Forget this key: its secret part goes from the keychain too	この鍵を消去: 秘密部分もキーチェーンから削除されます
+	A new key takes over signing and decrypting; the one in use is kept to decrypt old mail	新しい鍵が署名と復号を引き継ぎ、使用中の鍵は古いメールの復号用に残ります
+	Older key {key}: kept to decrypt mail sent to it	以前の鍵 {key}: この鍵宛てのメールを復号するために保管
+	Forget this key: mail encrypted to it can't be read any more	この鍵を消去: この鍵で暗号化されたメールは読めなくなります
+	Sign and decrypt with this key again; the one in use is kept to decrypt	再びこの鍵で署名と復号をします。使用中の鍵は復号用に残ります
+	Send your public key with your mail	メールと一緒に公開鍵を送る
+	Their mail programs can then encrypt their answers (Autocrypt).	相手のメールソフトが返信を暗号化できるようになります (Autocrypt)。
+	Keys of the people you write to: {n}	メールを送る相手の鍵: {n}
+	They come with their mail, or from a key file they gave you.	相手のメールと一緒に届くか、受け取った鍵ファイルから取り込みます。
+	Import someone's key…	他の人の鍵を取り込む…
+	Import OpenPGP key	OpenPGP 鍵を取り込む
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	秘密部分は Promail のファイルではなくシステムのキーチェーンに保管され、パスフレーズは保管されません。
+	this account has no OpenPGP key to decrypt it with (File › Info › Security)	このアカウントには復号に使う OpenPGP 鍵がありません (ファイル › 情報 › セキュリティ)
+	it can't be decrypted with your OpenPGP key	あなたの OpenPGP 鍵では復号できません
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	OpenPGP 鍵はブラウザーではなく、Promail のデスクトップ版で使われます
+	Not sent yet: this is a draft.	まだ送信されていません。これは下書きです。
+	Show web pictures unless a message looks suspicious	不審なメッセージ以外は Web の画像を表示する
+	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	このメッセージは不審であるか送信者を確認できないため、画像は非表示のままです。
+	These senders' pictures always load, even when a message looks suspicious:	これらの送信者の画像は、メッセージが不審に見える場合でも常に読み込まれます:
+	Open a mail file	メール ファイルを開く
+	See a saved message (.eml or Outlook's .msg) in a window of its own, without adding it to a folder. Its pictures from the web are loaded only if you ask, and nothing in it runs.	保存したメッセージ (.eml または Outlook の .msg) を、フォルダーに追加せず専用のウィンドウで表示します。Web 上の画像は指示したときだけ読み込まれ、中のものは何も実行されません。
+	Nothing is kept: closing it leaves no trace in your mail.	何も保存されません。閉じるとメールには何も残りません。
+	and {n} more	ほか {n} 件
+	Checking for new mail	新着メールの確認
+	Automatically gets new mail as soon as the server says there's some, where a server can, and otherwise looks every two minutes. With a set time, an account looks only then. Mail you send goes at once, and Send / Receive looks right away.	自動では、サーバーが通知できる場合は新着メールをすぐに受け取り、できない場合は 2 分ごとに確認します。時間を設定すると、アカウントはそのときだけ確認します。送信するメールはすぐに送られ、送受信はすぐに確認します。
+	Automatically	自動
+	Every {n} minutes	{n} 分ごと
+	Only calendars and contacts, with no email?	予定表と連絡先だけで、メールは使いませんか?
+	Add a CalDAV and CardDAV account	CalDAV と CardDAV のアカウントを追加
+	Calendar and contacts server	予定表と連絡先のサーバー
+	Add calendars and contacts	予定表と連絡先を追加
+	For a CalDAV and CardDAV server with no email, such as Nextcloud, Baïkal, SOGo or Radicale. Your password is kept in this computer's keychain and sent only to that server.	メールのない CalDAV と CardDAV のサーバー (Nextcloud、Baïkal、SOGo、Radicale など) 用です。パスワードはこのコンピューターのキーチェーンに保存され、そのサーバーにのみ送信されます。
+	Add an email account instead	代わりにメール アカウントを追加
+	Server: {url} (CalDAV and CardDAV)	サーバー: {url} (CalDAV と CardDAV)
+	Not available: this account has no mail server.	利用できません: このアカウントにはメール サーバーがありません。
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	メールは以前の Promail の Flatpak から引き継がれました。そちらはまだインストールされています。削除するには次を実行してください: flatpak uninstall --delete-data {id}
+	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	{file} から開きました。どのフォルダーにも入っておらず、Web 上の画像は指示したときだけ読み込まれます。閉じると何も残りません。
+	To-Do Bar	To Do バー
+	Appointments	予定
+	Type a new task	新しいタスクを入力
+	Nothing to do	することはありません
+	Nothing in the next 7 days	今後 7 日間の予定はありません
+	Show the calendar, what's coming up and your tasks beside the mail	メールの横に予定表、今後の予定、タスクを表示します
+	Read / Unread (Ctrl+Q / Ctrl+U)	既読 / 未読 (Ctrl+Q / Ctrl+U)
+	{name} couldn't be downloaded: {error}	{name} をダウンロードできませんでした: {error}
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	ウィンドウで問題が起きたため、実行中の処理を中止しました。Promail はそのまま使えます。発生した場所はログに記録されています。
+	Font size	フォントサイズ
+	Repeats every	繰り返しの間隔
+	On these days	曜日
+	Which day	日付の指定
+	Series ends	シリーズの終了
+	After	回数
+	Pick a date	日付を選ぶ
+	On day {day}	毎月{day}日
+	On {month} {day}	毎年{month}{day}日
+	On the {nth} {weekday}	毎月{nth}{weekday}
+	On the {nth} {weekday} of {month}	毎年{month}の{nth}{weekday}
+interval	days	日ごと
+interval	weeks	週ごと
+interval	months	か月ごと
+interval	years	年ごと
+nth	first	第1
+nth	second	第2
+nth	third	第3
+nth	fourth	第4
+nth	last	最終
+count	occurrences	回
+	Its pictures from the web aren't shown here. Go back to HTML code without changing it here, and they're kept.	Web 上の画像はここには表示されません。ここで変更せずに HTML コードに戻すと、画像は保持されます。
+	In the dark theme, messages keep the light page and colours they were written in	ダーク テーマでも、メッセージは書かれたときの明るいページと色のまま表示されます
+	Show messages on a light background	メッセージを明るい背景で表示する
+	Show messages on the dark background	メッセージを暗い背景で表示する
+	Copy picture	画像をコピー
+	Save picture as…	名前を付けて画像を保存…
+	The picture couldn't be copied	画像をコピーできませんでした
+	The picture couldn't be saved	画像を保存できませんでした
+	Only when I ask	指示したときだけ
+	Send / Receive on the account looks; Send / Receive for all leaves it out	アカウントで [送受信] すると確認します。すべての [送受信] では対象外です
+	There's no folder to put the PDF in for the viewer	ビューアー用の PDF を置くフォルダーがありません
+	Trust this mail server's certificate?	このメールサーバーの証明書を信頼しますか？
+	No authority this computer trusts vouches for the certificate {host} shows. A company's or a home mail server may make its own, but someone between you and the server could show one too. Trust it only if whoever runs the server confirms this fingerprint.	{host} が示す証明書を、このコンピューターが信頼する認証局は保証していません。会社や自宅のメールサーバーは独自の証明書を作ることがありますが、あなたとサーバーの間にいる第三者も同じように証明書を示すことができます。サーバーの管理者がこのフィンガープリントを確認した場合にのみ信頼してください。
+	Issued to	発行先
+	Issued by	発行者
+	Valid	有効期間
+	{from} to {until}	{from} から {until}
+	Whoever runs it may give you its certificate as a file instead: Server settings › Trust a certificate file…	管理者から証明書をファイルで受け取ることもできます: サーバー設定 › 証明書ファイルを信頼…
+	Certificates	証明書
+	Issued by {issuer}	発行者: {issuer}
+	Trusted when asked	確認して信頼済み
+	Stop trusting	信頼をやめる
+	An authority your organisation runs, or your mail server's own certificate (.pem, .crt, .cer)	組織が運用する認証局、またはメールサーバー自身の証明書 (.pem、.crt、.cer)
+	Trust a certificate file…	証明書ファイルを信頼…
+	The certificate is trusted for this account	このアカウントでこの証明書を信頼しました
+	Send / Receive failed	送受信に失敗しました
+	Sending: {n} of {total}	送信中: {n}/{total}
+	Downloading: {n} of {total} ({done} of {all})	ダウンロード中: {n}/{total} ({done}/{all})
+	Downloading: {n} of {total}	ダウンロード中: {n}/{total}
+	Updating {folder} ({n} of {total})	{folder} を更新しています ({n}/{total})
+	Checking for new mail…	新着メールを確認しています…
+	{account}: sending	{account}: 送信
+	{account}: receiving	{account}: 受信
+	Waiting	待機中
+	Failed	失敗
+	Stopped	停止
+	{done} of {total}	{done}/{total}
+	Under way	処理中
+	Messages: {n} ({size})	メッセージ: {n} ({size})
+	Folders: {n}	フォルダー: {n}
+	Send / Receive progress	送受信の進行状況
+	Nothing has been sent or received yet	まだ何も送受信していません
+	{done} of {all} done	{all} 件中 {done} 件完了
+	Cancel all	すべてキャンセル
+	Open this window when Send / Receive starts	送受信の開始時にこのウィンドウを開く
+	{task} failed: {error}	{task} が失敗しました: {error}
+	Show progress	進行状況を表示
+	How each account's sending and receiving goes	各アカウントの送受信の進み具合
+	Stop sending and receiving	送受信を停止
+	Sending	送信
+	Receiving	受信
+	On the server: {account}	サーバー上: {account}
+	The server runs these on new mail, even while Promail is closed.	Promail を閉じていても、サーバーが新着メールに適用します。
+	Reading the rules on the server…	サーバーのルールを読み込んでいます…
+	New rule on the server…	サーバーに新しいルール…
+	Made in another program: it can be turned on or off, moved or deleted here	別のプログラムで作成: ここではオン／オフ、移動、削除ができます
+	The server can't run this rule as it is	サーバーはこのルールをこのままでは実行できません
+	Undo send	送信の取り消し
+	A message you send waits this long in the Outbox, with Undo, before it goes.	送信したメッセージは、送信されるまでこの時間だけ送信トレイで待機し、取り消すことができます。
+	Sending · {n} s	送信中 · {n} 秒
+	Sending {count} messages · {n} s	{count} 件のメッセージを送信中 · {n} 秒
+	Undo	取り消す
+	free/busy	空き時間
+	Asking for its free/busy time…	空き時間情報を取得しています…
+	Shared for its free/busy time alone	空き時間情報のみ共有されています
+	Its free/busy time couldn't be had: {error}	空き時間情報を取得できませんでした: {error}
+	Schedule	スケジュール
+	All together	全員
+	Tick a calendar to show it here	ここに表示する予定表にチェックを付けてください
+	Nothing on this day	この日の予定はありません
+	Group name	グループ名
+	Design team	デザインチーム
+	New calendar group	新しい予定表グループ
+	Add ->	追加 ->
+	Shown: click to hide them	表示中: クリックすると非表示
+	Hidden: click to show them	非表示: クリックすると表示
+	Delete calendar group	予定表グループを削除
+	New calendar group…	新しい予定表グループ…
+	Pick from the address book…	アドレス帳から選択…
+	Google doesn't let mail apps sign in with your Google password while 2-Step Verification is on. Make an app password at https://myaccount.google.com/apppasswords and enter it here instead.	2 段階認証プロセスがオンの間、Google はメールアプリが Google のパスワードでログインすることを許可しません。https://myaccount.google.com/apppasswords でアプリ パスワードを作成し、代わりにここに入力してください。
+	With 2-Step Verification on, Google takes an app password here, not your Google password.	2 段階認証プロセスがオンの場合、ここには Google のパスワードではなくアプリ パスワードを入力します。
+	Make an app password	アプリ パスワードを作成
+	Custom…	ユーザー設定…
+	Start in	起動時に開く場所
+	What opens when Promail starts	Promail の起動時に開く場所
+	The first account's Inbox	最初のアカウントの受信トレイ
+	The folder open last	最後に開いたフォルダー
+	Add reminder…	アラームを追加…
+	No suggestions	候補はありません
+	Ignore all	すべて無視
+	Add to dictionary	辞書に追加
+	Check spelling as you type	入力時にスペルチェックを行う
+	Misspelled words are underlined in red. Right-click one for suggestions.	スペルが間違っている単語には赤い波線が引かれます。右クリックすると候補が表示されます。
+	There's no spelling dictionary for {language} on this computer.	このコンピューターには {language} のスペル辞書がありません。
+	Bold on	太字 オン
+	Bold off	太字 オフ
+	Italic on	斜体 オン
+	Italic off	斜体 オフ
+	Underline on	下線 オン
+	Underline off	下線 オフ
+	{name}: on	{name}: オン
+	{name}: off	{name}: オフ
+	Font	フォント
+	Default font	既定のフォント
+	Font for new messages	新しいメッセージのフォント
+	New messages, replies and forwards are written in it. Text you set a font on keeps its own.	新しいメッセージ、返信、転送はこのフォントで書かれます。フォントを指定した文字はそのフォントのままです。
+	Font size for new messages	新しいメッセージのフォント サイズ
+	New messages, replies and forwards are written in it. Text you set a size on keeps its own.	新しいメッセージ、返信、転送はこのサイズで書かれます。サイズを指定した文字はそのサイズのままです。
+	Clean up old items	古いアイテムの整理
+	Clean up old items…	古いアイテムの整理…
+	Move old mail to an archive file on this computer, out of the mailbox.	古いメールをメールボックスから、このコンピューター上のアーカイブ ファイルに移動します。
+	Old mail goes into an Outlook data file on this computer, into folders of the same names, and is then deleted from the mailbox, which gets its space back. The file shows in the folder list, where its mail can be read, searched and moved back.	古いメールは、このコンピューター上の Outlook データ ファイルの同じ名前のフォルダーに移動され、その後メールボックスから削除されて、その分の容量が空きます。ファイルはフォルダー一覧に表示され、そこでメールの閲覧、検索、元の場所への移動ができます。
+	Archive this folder and the folders in it	このフォルダーとその中のフォルダーをアーカイブ
+	Archive mail received before	次の日付より前に受信したメールをアーカイブ
+	Archive file	アーカイブ ファイル
+	That's not a date.	日付ではありません。
+	Archive mail older than	次より古いメールをアーカイブ
+	Move old mail to this file	古いメールをこのファイルに移動
+	Delete old mail for good	古いメールを完全に削除
+	AutoArchive	自動アーカイブ
+	Every so many days, each folder's old mail is archived to a data file on this computer, or deleted, by the folder's own settings (in its Properties) or these.	数日ごとに、各フォルダーの古いメールを、フォルダー独自の設定 (プロパティ) またはこの設定に従って、このコンピューター上のデータ ファイルにアーカイブするか、削除します。
+	Run AutoArchive every	自動アーカイブを実行する間隔
+	Ask before AutoArchive runs	自動アーカイブの前に確認する
+	Show the archive file in the folder list	アーカイブ ファイルをフォルダー一覧に表示
+	For folders without settings of their own	独自の設定がないフォルダー
+	Apply these settings to all folders now	これらの設定を今すぐすべてのフォルダーに適用
+	Folders with settings of their own follow these instead	独自の設定があるフォルダーも、代わりにこれらの設定に従います
+	Archive now	今すぐアーカイブ
+	Off: old mail stays where it is until you clean it up.	オフ: 古いメールは整理するまでそのままです。
+	Every {days} days, old mail is archived by each folder's settings.	{days} 日ごとに、各フォルダーの設定に従って古いメールをアーカイブします。
+	AutoArchive settings…	自動アーカイブの設定…
+	Don't archive this folder	このフォルダーはアーカイブしない
+	Archive it by the default settings	既定の設定でアーカイブ
+	Archive it by these settings	次の設定でアーカイブ
+	weeks	週ごと
+	months	か月ごと
+	Folder density	フォルダーの表示密度
+	How tightly the folder pane's folders sit	フォルダー ウィンドウでのフォルダーの詰め具合
+	Spacious	ゆったり
+	Medium	標準
+	Sort folders A to Z	フォルダーを名前順に並べる
+	Work days	勤務日
+	The work week shows these days	稼働日にはこれらの曜日が表示されます
+	Work hours	勤務時間
+	The calendar shades the hours outside them	勤務時間外はカレンダーで網掛け表示されます
+	Start time	開始時刻
+	End time	終了時刻
+	Meeting length	会議の長さ
+	How long a time free for everyone is looked for	全員が空いている時間をどれだけの長さで探すか
+	Previous free time	前の空き時間
+	Next free time	次の空き時間
+	The time before when everyone shown is free, within work hours	表示中の全員が勤務時間内に空いている前の時間
+	The next time when everyone shown is free, within work hours	表示中の全員が勤務時間内に空いている次の時間
+	Free for everyone	全員が空いています
+	Free for everyone: click to make a meeting with them	全員が空いています: クリックすると全員との会議を作成します
+	No time when everyone is free in the next six weeks	今後 6 週間に全員が空いている時間はありません
+	No time when everyone is free as far as their free/busy times reach: Next looks further once they come	空き時間情報のある範囲では全員が空いている時間はありません: 情報が届くと「次へ」がその先を探します
+	No earlier time when everyone is free	これより前に全員が空いている時間はありません
+	No earlier time when everyone is free as far as their free/busy times reach: Previous looks further once they come	空き時間情報のある範囲ではこれより前に全員が空いている時間はありません: 情報が届くと「前へ」がその先を探します
+	Their free/busy times haven't come yet: try again in a moment	空き時間情報がまだ届いていません: 少し待ってからもう一度お試しください
+	Some people's free/busy times can't be had: they count as free	一部の人の空き時間情報を取得できません: 空いているものとして扱います
+	Collapse this group	このグループを折りたたむ
+	Expand this group	このグループを展開する
+	Collapse all groups	すべてのグループを折りたたむ
+	Expand all groups	すべてのグループを展開する
+	Show this group's mail	このグループのメールを表示
+	Hide this group's mail	このグループのメールを非表示
+	{heading} ({count}), folded	{heading} ({count})、折りたたみ
+	Clashes with {event} on your calendar	カレンダーの {event} と重なっています
+	Clashes with {n} events on your calendar	カレンダーの {n} 件の予定と重なっています
+	In {n} min	{n} 分後
+	Line between the appointments and the tasks	予定とタスクの境界線
+	Mark all in {folder} as read	{folder} をすべて既読にする
+	Mark all shown as read	表示中のものをすべて既読にする
+	More ways to mark mail read	メールを既読にするその他の方法
+	Nothing else on your calendar then	その時間、カレンダーにほかの予定はありません
+	Right after {event} on your calendar	カレンダーの {event} の直後です
+	Right before {event} on your calendar	カレンダーの {event} の直前です
+	{h} h	{h} 時間
+	Notify of mail in Other too	[その他] のメールも通知する
+	Off, only mail that goes to Focused is announced	オフの場合、[優先] に入るメールだけを通知します
+	Copy link	リンクをコピー
+	Add people…	ユーザーを追加…
+	Add people to the group	グループにユーザーを追加
+	Department	部署
+	Only work hours	勤務時間のみ
+	Add reminder	アラームを追加
+	Remove reminder	アラームを削除
+	Recorded in your calendar.	予定表に反映しました。
+	Record guests' answers to your meetings as they arrive	会議への出席者の回答を届いた時点で予定表に反映する
+	One from someone not on the guest list, or to an earlier version, waits for Record the answer	出席者一覧にない人からの回答や、以前の版への回答は「回答を反映」を待ちます
+	Check names	名前の確認
+	Ctrl+K in To, Cc or Bcc	宛先、CC、BCC で Ctrl+K
+	No one found for {names}	{names} に該当する人が見つかりません
+	Still looking up {names} in the directory	{names} をディレクトリで検索しています
+	More than one person could be “{typed}”. Pick the one you meant:	「{typed}」に該当する人が複数います。目的の人を選んでください:
+	Applies to	適用対象
+	Mail that arrives	受信するメール
+	Mail you send	送信するメール
+	Run it now on the mail already in Sent	送信済みアイテムにあるメールに今すぐ実行する
+	If mail you send {condition}: {action}	送信するメールが{condition}場合: {action}
+	Run every rule that's on, on the mail already in the Inbox (and in Sent, for mail you send)	オンになっているすべてのルールを、受信トレイに既にあるメール (送信するメール用のルールは送信済みアイテム) に対して実行します
+	Accept proposal	提案を承諾
+	Decline proposal	提案を辞退
+	Propose new time	新しい日時を提案
+	Send proposal	提案を送信
+	Start	開始
+	End	終了
+	The organizer declined your proposed time: the meeting stays as it was.	主催者があなたの提案した日時を辞退しました。会議は元のままです。
+	Your answer	あなたの返答
+	{name} proposes a new time: {when}	{name} が新しい日時を提案しています: {when}
+	Forward meeting	会議を転送
+	Forward meeting…	会議を転送…
+	Invitations in the Inbox	受信トレイの招待
+	Invitations in the Inbox…	受信トレイの招待…
+	Meetings waiting for your answer that your calendar doesn't have yet. Those you tick go in unanswered.	返答待ちで、まだ予定表にない会議です。チェックしたものは未返答のまま追加されます。
+	None: every invitation in the Inbox is in your calendar or answered.	ありません。受信トレイの招待はすべて予定表にあるか、返答済みです。
+	Put in calendar	予定表に追加
+	Still reading {n} messages…	まだ {n} 件のメッセージを読み込んでいます…
+	Sort by	並べ替え
+	First name	名
+	Last name	姓
+	Open a repeating event	定期的な予定を開く
+	Open this occurrence	この回を開く
+	Open the series	定期的な予定全体を開く
+	Changes apply to this occurrence alone.	変更はこの回にのみ適用されます。
+	Your other filters on the server (“{name}”) run first, and are left as they are.	サーバー上のほかのフィルター（「{name}」）が先に実行され、そのまま残ります。
+	Found: {url}	見つかった場所: {url}
+	Task list	タスク リスト
+	Task lists	タスク リスト一覧
+	All task lists	すべてのタスク リスト
+	This task is in a task list that can't be changed here.	このタスクは、ここでは変更できないタスク リストにあります。
+	Occurrences of this task were changed on their own elsewhere: change it there.	このタスクの一部の回が別の場所で個別に変更されています。そちらで変更してください。
+	Everything with them…	この人とのすべて…
+	Everything with sender…	差出人とのすべて…
+	Everything with them	この人とのすべて
+	Search within everything with them	この人とのすべてを検索
+	Mail ({n})	メール ({n})
+	Files ({n})	添付ファイル ({n})
+	Meetings ({n})	会議 ({n})
+	Links ({n})	リンク ({n})
+	People ({n})	人 ({n})
+	Nothing here.	ここには何もありません。
+	Nothing here matches the search.	検索に一致するものはありません。
+	Files and links come from the mail on this computer: {n} of these messages aren't downloaded.	添付ファイルとリンクはこのコンピューター上のメールから取得しています: このうち {n} 件のメッセージはダウンロードされていません。
+	Only the newest of the mail with them is shown.	この人との最新のメールだけが表示されています。
+	In their signature	署名にある情報
+	Add to their contact…	連絡先に追加…
+	Open the newest	最新を開く
+	Open (they sent it)	開く (この人が送信)
+	They organise it	この人が主催
+	They're invited	この人は招待されています
+	{n} messages	{n} 件のメッセージ
+	One message	1 件のメッセージ
+	Overview	概要
+	Show all	すべて表示
+	Find someone by name or address	名前またはアドレスで人を検索
+	Delegate	代理を依頼
+	Delegate meeting	会議の代理を依頼
+	Delegate…	代理を依頼…
+	Delegated	代理を依頼済み
+	Invite…	招待…
+	Name <address>	名前 <アドレス>
+	Pick guests from the address book	アドレス帳から出席者を選ぶ
+	Someone else goes in your place: they get the invitation to answer, and the organizer is told.	ほかの人があなたの代わりに出席します。その人には返信できる招待が届き、開催者にも知らされます。
+	The whole series	定期的な予定すべて
+	This occurrence	この回
+	Who goes instead of you	代わりに出席する人
+	Who is “{name}”?	「{name}」はどなたですか？
+	You asked {name} to go in your place.	{name} さんに代理の出席を依頼しました。
+	{name} asked you to go in their place.	{name} さんから代理の出席を依頼されました。
+	{name} asked {delegate} to go in their place.	{name} さんが {delegate} さんに代理の出席を依頼しました。
+	{name} (delegated to {delegate})	{name}（{delegate} さんに代理を依頼）
+	AI agents	AI エージェント
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	Promail の MCP サーバーを追加します: コマンド promail-cli と引数 mcp
+	Agents run this command from now on without asking	エージェントはこのコマンドを今後は確認なしで実行します
+	Allow	許可
+	Always allow	常に許可
+	An AI agent asks	AI エージェントからの確認
+	An AI agent wants to: {command}	AI エージェントの依頼: {command}
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	このコンピューターの AI アシスタント (Claude Desktop、Claude Code…) が Promail の MCP サーバーを通じてメール、予定表、タスク、連絡先を読み取り、実行したいコマンドごとにここで確認します。オフにすると何にもアクセスできません。
+	Commands agents run without asking first	エージェントが確認なしで実行するコマンド
+	Connect an assistant	アシスタントを接続
+	Deny	拒否
+	Forget	削除
+	Let AI agents use Promail	AI エージェントに Promail の使用を許可する
+	Nothing yet	まだありません
+	Run without asking	確認なしで実行
+	What AI agents did	AI エージェントが行ったこと
+	{n} more waiting	ほかに {n} 件待機中
+	Looked, changed nothing	参照のみ（変更なし）
+	Ran	実行しました
+	You didn't allow it	許可しませんでした
+	Didn't run: {why}	実行されませんでした: {why}
+	Let AI agents ask to run commands	AI エージェントにコマンドの実行を求めることを許可
+	Sending, moving, answering an invitation… each asked about here first, unless you always allow it. Off, agents only read.	送信、移動、招待への返答… いずれもまずここで確認します（常に許可したものを除く）。オフにすると、エージェントは読むだけです。
+	Always allow every command	すべてのコマンドを常に許可
+	Still asked about first: sending to other people, accounts and security, the web, saving files, and deleting for good.	引き続きまず確認します: 他の人への送信、アカウントとセキュリティ、Web、ファイルの保存、完全な削除。
+	Accounts AI agents read	AI エージェントが読むアカウント
+	One turned off is left out of all they read, and they can't take pictures of the window	オフにしたアカウントは読む対象から外れ、ウィンドウの画像も撮れません
+	… and {n} more characters	… ほか {n} 文字
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	Promail のリリースからインストールしたコピーは新しいものを探し、終了時にインストールします
+	A notice under every message sent	送信するすべてのメッセージの下に注記
+	Accounts of {domains} only	{domains} のアカウントのみ
+	Encrypted connections only	暗号化された接続のみ
+	Locked	ロック
+	No certificate trusted by hand	手動で信頼した証明書なし
+	Not taken	適用されなかったもの
+	Office	オフィス
+	Questions	問い合わせ先
+	Read from	読み込み元
+	Releases only	リリースのみ
+	Set by your organisation	組織が設定
+	Set up for {organisation}	{organisation} 用に設定済み
+	Update Promail by itself	Promail を自動で更新
+	Your details for its signature	その署名用のあなたの情報
+	Your organisation	あなたの組織
+	Your organisation doesn't allow trusting a certificate by hand.	組織では証明書を手動で信頼することが許可されていません。
+	Your organisation set up Promail on this computer. What it locked, you can't change.	このコンピューターの Promail はあなたの組織が設定しました。組織がロックした項目は変更できません。
+	Text size	文字のサイズ
+	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	ウィンドウ内のすべてを大きく、または小さくします。Ctrl と + または − でも変わり、Ctrl+0 で元に戻ります。
+	Text size: {percent}%	文字のサイズ: {percent}%
+	{percent}%	{percent}%
+	A table, as it will be sent. Backspace after it takes it out.	送信されるとおりの表です。直後で Backspace を押すと削除されます。
+	Attach messages	メッセージを添付
+	Attach 1 message	1 件のメッセージを添付
+	Attach {n} messages	{n} 件のメッセージを添付
+	Move to To	宛先に移動
+	Move to Cc	CC に移動
+	Move to Bcc	BCC に移動
+	Copy addresses	アドレスをコピー
+	Mailing list:	メーリング リスト:
+	Unsubscribe	登録解除
+	Show the message in its folder	メッセージをそのフォルダーで表示
+	Buttons on a message in the list	一覧のメッセージに表示するボタン
+	Shown when the pointer is over a message, up to {n}.	ポインターをメッセージに合わせたときに表示されます (最大 {n} 個)。
+	Mark read or unread	既読または未読にする
+	Choose a date…	日付を選択…
+	Pick a time in the future.	今より後の時刻を選んでください。
+	In 1 minute	1 分後
+	In 1 day	1 日後
+	Proposal accepted: the meeting is at {when} now.	提案を承諾しました: 会議は {when} になりました。
+	Invitation: {summary}	招待: {summary}
+	Updated: {summary}	更新: {summary}
+	Cancelled: {summary}	キャンセル: {summary}
+	Cancelled: {summary} ({when})	キャンセル: {summary} ({when})
+	{summary} has been cancelled.	{summary} はキャンセルされました。
+	{summary} on {when} has been cancelled.	{when} の {summary} はキャンセルされました。
+	When: {when}	日時: {when}
+	Where: {place}	場所: {place}
+	Fwd: {summary}	転送: {summary}
+	{who} forwarded you this meeting, organized by {organizer}.	{who} さんがこの会議を転送しました。開催者: {organizer}
+	{who} asked you to go to this meeting in their place. It's organized by {organizer}.	{who} さんから、代わりにこの会議に出席するよう依頼されました。開催者: {organizer}
+	Accepted: {summary}	承諾: {summary}
+	Tentative: {summary}	仮承諾: {summary}
+	Declined: {summary}	辞退: {summary}
+	Delegated: {summary}	代理: {summary}
+	{who} accepted the invitation to {summary}.	{who} さんが {summary} への招待を承諾しました。
+	{who} tentatively accepted the invitation to {summary}.	{who} さんが {summary} への招待を仮承諾しました。
+	{who} declined the invitation to {summary}.	{who} さんが {summary} への招待を辞退しました。
+	{who} asked {delegate} to go to {summary} in their place.	{who} さんが {delegate} さんに {summary} への代理出席を依頼しました。
+	New time proposed: {summary}	新しい日時の提案: {summary}
+	{who} proposes a new time for {summary}: {when}.	{who} さんが {summary} の新しい日時を提案しています: {when}
+	New time declined: {summary}	新しい日時は不採用: {summary}
+	The proposed new time for {summary} was declined. The meeting stays as it was.	{summary} に提案された新しい日時は採用されませんでした。会議は変更ありません。
+	Cancel meeting	会議をキャンセル
+	Cancel this occurrence	この回をキャンセル
+	Send cancellation	キャンセルを送信
+	Delete without sending	送信せずに削除
+	Message to your guests	出席者へのメッセージ
+	Your guests are sent a cancellation. Add a message to them, if you like.	出席者にキャンセルの通知が送られます。必要ならメッセージを添えてください。
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	サーバー上の Promail の自動応答とルールは実行されていません。別のプログラムが自身のフィルター（「{name}」）を実行対象にしました。
+	Off: another program's filters (“{name}”) run in place of Promail's	オフ: Promail のものの代わりに別のプログラムのフィルター（「{name}」）が実行されています
+	On, sent by your other filters on the server (“{name}”)	オン、サーバー上のほかのフィルター（「{name}」）が送信
+	Run my rules again	ルールを再び実行
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	これはサーバー上のほかのフィルター（「{name}」）が送る応答です。作成したプログラムで変更してください。Promail の応答は、こちらがオフの間だけオンにできます。サーバーが送る応答は 1 つです。
+	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	これらのルールは実行されていません。別のプログラムが自身のフィルターを実行対象にしました。ここで、そのプログラムのフィルターと一緒に再び実行できます。
+	Account: {email}	アカウント: {email}
+	Details	詳細
+	Event: “{name}”, {when}	予定: 「{name}」、{when}
+	Message: “{subject}”, from {from}	メッセージ: 「{subject}」、差出人 {from}
+	Task: “{name}”	タスク: 「{name}」
+	This occurrence: {when}	この回: {when}
+	To: {who}	宛先: {who}
+	Asking their server…	相手のサーバーに問い合わせ中…
+	Click a time to move the meeting there	時刻をクリックすると会議をそこへ移動します
+	Hide Scheduling Assistant	スケジュール アシスタントを隠す
+	Scheduling Assistant	スケジュール アシスタント
+	The next time you and your guests are all free	あなたと出席者全員が空いている次の時間
+	Their times can't be had: {why}	空き時間を取得できません: {why}
+	You	あなた
+	{free} of {all} free	{all} 人中 {free} 人が空き
+	Pictures from the web weren't loaded.	Web 上の画像は読み込まれていません。
+	(The rest of the message didn't fit in this document.)	（メッセージの残りはこのドキュメントに収まりませんでした。）
+	Attach files	ファイルを添付
+	Save as	名前を付けて保存
+	Save attachments to	添付ファイルの保存先
+	Trust a certificate file	証明書ファイルを信頼
+	Import categories	分類の取り込み
+	Open mail file	メール ファイルを開く
+	Insert pictures	画像を挿入
+	All files	すべてのファイル
+	Certificate with its key	鍵付きの証明書
+	Certificate	証明書
+	Mail files	メール ファイル
+	Promail categories	Promail の分類
+	Promail data files	Promail データ ファイル
+	Promail rules	Promail のルール
+	OpenPGP key	OpenPGP 鍵
+	Outlook data files	Outlook データ ファイル
+	PDF document	PDF ドキュメント
+	Contact card	連絡先カード
+	Web page	Web ページ
+	{ext} file	{ext} ファイル
+	Mailing list (List-Id) contains	メーリング リスト (List-Id) に次を含む
+	is from the list “{text}”	メーリング リスト「{text}」のメール
+	Create event	予定を作成
+	Create task	タスクを作成
+	New task list	新しいタスク リスト
+	Task list name	タスク リストの名前
+	New task list…	新しいタスク リスト…
+	Reminders over other apps' windows	アラームを他のアプリのウィンドウの前面に表示
+	The Reminders window comes up over the app you're working in, without taking the keyboard from it.	作業中のアプリの前面にアラーム ウィンドウを表示します。キーボードの入力先は変わりません。
+	Above a message: its tracking pictures, links that report clicks, and text it hides from you	メッセージの上部: トラッキング画像、クリックを報告するリンク、あなたから隠しているテキスト
+	Ask	確認する
+	Notes about tracking and hidden text	トラッキングと隠しテキストに関する注記
+	Show web pictures	Web 上の画像を表示
+	This message is in Junk Email or its sender is blocked, so its pictures stay hidden.	このメッセージは迷惑メールにあるか、差出人が受信拒否されているため、画像は非表示のままです。
+	Unless suspicious	疑わしくない場合
+	Unless suspicious: when your mail server confirmed who sent a message. Always: every message but those in Junk and from blocked senders. The server each picture is on can see your IP address and when you opened it; tracking pictures stay blocked	疑わしくない場合: メール サーバーが差出人を確認したとき。常に: 迷惑メールにあるものと受信拒否された差出人からのもの以外のすべてのメッセージ。各画像のあるサーバーには、あなたの IP アドレスとメッセージを開いた日時がわかります。トラッキング画像は引き続きブロックされます
+	For mail to	対象のアカウント
+	Every account	すべてのアカウント
+	Mark as read in the reading pane	閲覧ウィンドウで既読にする
+	Turned off for a folder it's in	このフォルダーを含むフォルダーでオフになっています
+	Not in {folders}: a folder's right-click menu turns it off and on.	{folders} を除く: フォルダーの右クリック メニューでオフとオンを切り替えます。
+	“{name}” deleted.	「{name}」を削除しました。
+	Writing	作成
+	Privacy and safety	プライバシーと安全
+	Find a setting	設定を検索
+	No setting matches that.	一致する設定はありません。
+	Search mail	メールを検索
+	Old mail is being archived already: wait until that's done.	古いメールはすでにアーカイブ中です。終わるまでお待ちください。
+	no access	アクセス権がありません
+	already open	すでに開いています
+	1 message moved to Deleted Items	1 件のメッセージを削除済みアイテムに移動しました
+	{n} messages moved to Deleted Items	{n} 件のメッセージを削除済みアイテムに移動しました
+	“{folder}” moved to Deleted Items	「{folder}」を削除済みアイテムに移動しました
+	Found the server settings for {domain}.	{domain} のサーバー設定が見つかりました。
+	Outgoing server's user name	送信サーバーのユーザー名
+	Outgoing server's password	送信サーバーのパスワード
+	Saved: type to replace it	保存済み: 置き換えるには入力します
+	Show the password	パスワードを表示
+	Hide the password	パスワードを隠す
+	Purple	紫
+	Keyword on the server: {keyword}	サーバー上のキーワード: {keyword}
+	A rule files, flags or answers mail as it arrives. New rule… makes one.	ルールは届いたメールを整理、フラグ設定、返信します。[新しいルール…] で作成します。
+	Use this address	このアドレスを使う
+	Not now	後で
+	AutoArchive is due: archive old mail now, as it's set to?	自動アーカイブの時期です。設定どおり古いメールを今アーカイブしますか?
+	Passphrase	パスフレーズ
+	Leave it empty if {file} has none.	{file} にない場合は空のままにします。
+	Card module	カード モジュール
+	Card PIN	カードの PIN
+	The one your card came with. OpenSC's works with most cards.	カードに付属のものです。OpenSC のものはほとんどのカードで使えます。
+	No email certificates were found in Windows' Personal store.	Windows の個人ストアにメール用の証明書が見つかりませんでした。
+	No email certificates were found in the Keychain.	キーチェーンにメール用の証明書が見つかりませんでした。
+	Install the one your organisation or certificate authority gave you in Windows, or import its file under Security in File › Options.	組織または証明機関から受け取った証明書を Windows にインストールするか、[ファイル] › [オプション] の [セキュリティ] でそのファイルをインポートします。
+	Add the one your organisation or certificate authority gave you to the Keychain, or import its file under Security in File › Options.	組織または証明機関から受け取った証明書をキーチェーンに追加するか、[ファイル] › [オプション] の [セキュリティ] でそのファイルをインポートします。
+	No certificate with its key was found on the card.	カードにキー付きの証明書が見つかりませんでした。
+	Check the card is in its reader and the module is the one it came with.	カードがリーダーに入っていて、モジュールがカード付属のものか確認してください。
+	Choose the file old mail goes to, or to delete it.	古いメールの保存先ファイルを選ぶか、削除を選んでください。
+	Find someone	ユーザーを検索
+	New messages	新しいメッセージ
+	Replies and forwards	返信と転送
+	More formatting	その他の書式
+	Follow up · Due today	フォローアップ · 期限は今日です
+	Follow up · Due {date}	フォローアップ · 期限は {date} です
+	Follow up · Overdue: it was due {date}	フォローアップ · 期限切れ: 期限は {date} でした
+	Completed on {date}	{date} に完了しました
+	Add recipients	宛先を追加
+	Add guests	出席者を追加
+	Close the To-Do Bar	To Do バーを閉じる
+	Take it off	外す
+	Name and work	名前と勤務先
+	More	その他
+	Add email	メールを追加
+	Add phone	電話番号を追加
+	Marked as read	既読にするタイミング
+	As soon as it's shown	表示したらすぐ
+	{n} seconds after it's shown	表示から {n} 秒後
+	Messages kept from each folder	フォルダーごとに保持するメッセージ
+	Messages downloaded in full to read offline	オフラインで読むために全体をダウンロードするメッセージ
+	Keep messages light in the dark theme	ダーク テーマでもメッセージを明るく表示
+	Top bar in the panes' colours	上部バーをウィンドウの各部と同じ色に
+	Use a certificate on this computer	このコンピューターの証明書を使う
+	How Promail works	Promail のしくみ
+	No rules yet: make one in Rules, on the Home tab.	ルールはまだありません。[ホーム] タブの [ルール] で作成します。
+	Open data file…	データ ファイルを開く…
+	Open message file…	メッセージ ファイルを開く…
+	Open on GitHub	GitHub で開く
+	Outlook or Promail data file	Outlook または Promail のデータ ファイル
+	Saved message (.eml or .msg)	保存したメッセージ (.eml または .msg)
+	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	メールの署名と暗号化: S/MIME 証明書と OpenPGP キー
+	Updates	更新
+	Access code (optional)	アクセス コード (省略可)
+	Add a meeting room	会議室を追加
+	Add a room	会議室を追加
+	Add room…	会議室を追加…
+	That isn't a meeting link: paste the room's https:// address.	会議のリンクではありません。会議室の https:// アドレスを貼り付けてください。
+	That isn't a server's name, such as jitsi.example.org.	サーバー名 (jitsi.example.org など) ではありません。
+	Type an address (name@example.com) or a domain (@example.com).	アドレス (name@example.com) またはドメイン (@example.com) を入力してください。
+	Activity	アクティビティ
+	Mail isn't sent or received until you go online	オンラインに戻るまでメールは送受信されません
+	Go online	オンラインにする
+	Couldn't connect	接続できませんでした
+	It installs when you close Promail, or now as it restarts	Promail を閉じたとき、または今すぐ再起動するとインストールされます
+	Exporting {account} to {file}	{account} を {file} にエクスポート中
+	Deleting old mail	古いメールを削除中
+	Archiving old mail to {file}	古いメールを {file} にアーカイブ中
+	Making your mail searchable	メールを検索できるようにしています
+	{n} messages so far	これまでに {n} 件
+	Needs you	対応が必要
+	Recent	最近
+	Nothing's going on in the background	バックグラウンドで実行中の処理はありません
+	Compose messages in HTML	メッセージを HTML 形式で作成する
+	Messages go as HTML even with nothing formatted, so a signature your mail server adds keeps its formatting.	書式を設定していないメッセージも HTML で送信されるため、メール サーバーが追加する署名の書式が保たれます。
+	Put a line above signatures	署名の上に区切り線を入れる
+	Signatures start with the “-- ” line that tells mail programs where one begins.	署名は、メールソフトが署名の始まりを見分ける「-- 」の行で始まります。
+	Play a sound	音を鳴らす
+	The system's new mail sound, which its sound settings can change	システムの新着メールの音です。サウンドの設定で変更できます
+	It says inside that it's from {claimed}, but no signature confirms that.	内部では {claimed} からのメッセージとされていますが、それを確認する署名はありません。
+	It's shown as from the address its mail server took it from. Be careful with what it asks.	メール サーバーが受け取った送信元のアドレスで表示しています。求められている内容には注意してください。
+	Rules turned off in Outlook, or run only on its computer, are in Outlook's own copy of the rules, and aren't listed here.	Outlook でオフにしたルールや、そのコンピューターだけで実行されるルールは Outlook 独自のルールのコピーにあり、ここには表示されません。
+	Change the rules on the server?	サーバー上のルールを変更しますか?
+	Outlook keeps its own copy of these rules. Changing them here removes it, and with it the rules Outlook keeps turned off or runs only on its computer. This can't be undone.	Outlook はこれらのルールの独自のコピーを保持しています。ここで変更するとそのコピーが削除され、Outlook でオフにしているルールやそのコンピューターだけで実行されるルールも一緒に削除されます。元に戻すことはできません。
+	Change the rules	ルールを変更
+	Expand group	グループを展開
+	Group of {n} people	{n} 人のグループ
+	Don't answer	返信しない
+	Colour	色
+	Next 7 days	今後 7 日間
+	No category	分類なし
+	{done} of {total} subtasks done	サブタスク {total} 件中 {done} 件完了
+	Open the message	メッセージを開く
+	Flag it in Sent Items to follow up: a reply to it marks it complete	送信済みアイテムでフラグを設定します。返信が届くと完了になります
+	The mail sent to follow up couldn't be read: a reply to it won't mark it complete	フラグを設定して送信したメールを読み込めませんでした。返信が届いても完了になりません
+	Rooms…	会議室…
+	The meeting rooms and equipment your server lists	サーバーにある会議室と備品
+	Finding rooms…	会議室を探しています…
+	Rooms can't be listed: {why}	会議室を一覧表示できません: {why}
+	Your server lists no rooms	サーバーに会議室がありません
+	{name} (equipment)	{name} (備品)
+	It's formatted on your server: changing its words here saves it as plain text.	サーバーでは書式付きです。ここで文面を変えると、書式なしのテキストとして保存されます。
+	Only between these times	この期間のみ
+	the replies stop before they start	返信の終了が開始より前になっています
+	Each sender gets one reply, not one for every message. They're kept on your mail server, so they work while this computer is off.	送信者ごとに返信は 1 回で、メッセージごとではありません。メール サーバーに保存されるので、このコンピューターの電源が切れていても動作します。
+	Mailing lists, bulk mail and mail sent automatically get no reply.	メーリング リスト、一括送信メール、自動送信されたメールには返信しません。
+	Your other filters on the server (“{name}”) send an automatic reply too. The server sends one at a time: with both on, it may send none and run none of your rules. Turn one of them off.	サーバー上の別のフィルター (「{name}」) も自動応答を送ります。サーバーは一度に 1 つしか送らないため、両方がオンだと、どちらも送らず、ルールも実行されないことがあります。どちらかをオフにしてください。
+	On, and your other filters on the server (“{name}”) send one too: turn one of them off	オン。サーバー上の別のフィルター (「{name}」) も送っています。どちらかをオフにしてください
+	Automatic replies are on	自動応答がオンです
+	Turn off	オフにする
+	{account}: until {when}	{account}: {when} まで
+	Ended {when}	{when} に終了
+	DD/MM/YYYY	DD/MM/YYYY
+	MM/DD/YYYY	MM/DD/YYYY
+	DD.MM.YYYY	DD.MM.YYYY
+	YYYY.MM.DD	YYYY.MM.DD
+	From:	差出人:
+	Sent:	送信日時:
+	Subject:	件名:
+	{n}% complete	{n}% 完了
+	Sent to the printer	プリンターに送信しました
+	It couldn't be printed: {error}	印刷できませんでした: {error}
+	As shown	表示どおり
+	As a list	一覧として
+	Importance	重要度
+	Received	受信日時
+	Reset column widths	列の幅を元に戻す
+	{column}, sorted ascending	{column}、昇順
+	{column}, sorted descending	{column}、降順
+	Saved {time}	{time} に保存
+	Save drafts as you write	作成中に下書きを保存する
+	A message being written is saved in Drafts this often while it changes	作成中のメッセージは、変更がある間この間隔で下書きに保存されます
+	My templates	マイ テンプレート
+	No templates yet	テンプレートはまだありません
+	New template…	新しいテンプレート…
+	New template from the selection…	選択範囲から新しいテンプレート…
+	Edit templates…	テンプレートの編集…
+	New template	新しいテンプレート
+	Template	テンプレート
+	Title	タイトル
+	Another template has that title.	別のテンプレートに同じタイトルがあります。
+	Write the template's text, or paste it…	テンプレートの本文を入力するか貼り付けます…
+	Formatted as in a message: bold, colours, lists and links are kept, pictures aren't	メッセージと同じように書式を設定できます。太字、色、リスト、リンクは保持され、画像は保持されません
+	Condition	条件
+	Action	アクション
+	Remember on this computer	このコンピューターに記憶する
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	このコンピューターのシステムのキーチェーンに保管され、Promail のフォルダーには保存されません。別のコンピューターでは再び入力を求められます。
+	Nickname	ニックネーム
+	Profession	職業
+	IM address	IM アドレス
+	Anniversary	記念日
+	Middle name	ミドルネーム
+	Prefix	敬称（前）
+	Suffix	敬称（後）
+	Add name details	名前の詳細を追加
+	Add web page	Web ページを追加
+	Add IM address	IM アドレスを追加
+	Web and IM	Web と IM
+	{key}, waiting for the next key	{key}、次のキーを待っています
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	{file} のキーボード ショートカットを読み取れなかったため、Promail のショートカットを使います: {error}
+	Some keys in {file} were left out: {keys}	{file} の一部のキーは使われませんでした: {keys}
+	Ctrl+X	Ctrl+X
+	Ctrl+C	Ctrl+C
+	Ctrl+V	Ctrl+V
+	Ctrl+A	Ctrl+A
+	Ctrl+Shift+{n}	Ctrl+Shift+{n}
+	Ctrl+Space	Ctrl+Space
+	Services	サービス
+	Hide Promail	Promail を隠す
+	Hide others	ほかを隠す
+	Quit Promail	Promail を終了
+	Redo	やり直す
+	Move left	左へ移動
+	Move right	右へ移動
+	Reset column order	列の順序をリセット
+	Checkboxes	チェック ボックス
+	Select this message	このメッセージを選択
+	Select none	選択を解除
+	New data file	新しいデータ ファイル
+	New data file…	新しいデータ ファイル…
+	Promail data file	Promail データ ファイル
+	Promail data file (.promail)	Promail データ ファイル (.promail)
+	Make a data file	データ ファイルを作成する
+	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	このコンピューター上の空のデータ ファイル: サーバーのない独立したメールボックスです。移動またはコピーしたメールは、サーバーではなくここに保存されます。
+	Add picture…	画像を追加…
+	Change picture…	画像を変更…
+	Remove picture	画像を削除
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} は連絡先の画像にできません: Promail で読み取れる画像ではありません
+	Use the modern look	モダンな表示に切り替え
+	Use the classic look	クラシック表示に切り替え
+	Also copy it to the other @{domain} accounts ({n})	他の @{domain} アカウントにもコピー ({n})
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	各アカウントにこの署名と既定の設定がそのままコピーされます。後でそのアカウントで変更できます。
+	It's kept in the Outbox, to try again, edit or delete.	送信トレイに保存されています。再試行、編集、削除ができます。
+	Settings	設定
+	Notifications	通知
+	Writing and signatures	作成と署名
+	AI and agents	AI とエージェント
+	Data	データ
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	メール アカウント: サインイン、サーバー、自動応答、保存容量、ルール、セキュリティ
+	Dates and time, language, and how the app starts and closes	日付と時刻、言語、アプリの起動と終了
+	Theme, colours, text size and layout	テーマ、色、文字サイズ、レイアウト
+	How new mail is announced	新着メールの知らせ方
+	Reading, the message list, the Inbox and checking for new mail	閲覧、メッセージ一覧、受信トレイ、新着メールの確認
+	Writing messages, spelling, fonts and signatures	メッセージの作成、スペル チェック、フォント、署名
+	Work week and hours, reminders and online meetings	稼働日と勤務時間、アラーム、オンライン会議
+	How the people you write to are shown	やり取りする相手の表示方法
+	Pictures from the web, links, blocked and safe senders	Web の画像、リンク、受信拒否と信頼できる差出人
+	The built-in assistant and the AI apps that can use your mail	組み込みのアシスタントと、メールを使える AI アプリ
+	Backups, importing and exporting, data files and where they are kept	バックアップ、インポートとエクスポート、データ ファイルとその保存場所
+	New versions of Promail, found and installed for you	Promail の新しいバージョンを見つけてインストールします
+	Each account has its own, added to the messages it sends	アカウントごとの署名を、送信するメッセージに追加します
+	Close settings	設定を閉じる
+	Contact photos	連絡先の写真
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	通知領域に残り、メールを確認して通知します。☰ メニューまたはアイコンのメニューの [終了] で閉じます。
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	ウィンドウは最小化され、メールの確認と通知を続けます。☰ メニューの [終了] で閉じます。
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	各アカウントのメール、連絡先、予定表は、このフォルダー内のそれぞれのデータ ファイルに保存されます。開いた .pst ファイルにもここにデータ ファイルが作られ、.pst 自体はそのまま残ります。.pst のコピーが必要な場合は、[アカウント] の [Outlook データ ファイルとして保存] を使ってください。
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	空き領域を返せるデータ ファイルは、30 秒以内で済む場合はアプリの終了時に縮小されます。それ以外の場合は、アプリが使われていないときか、[アカウント] の [今すぐ圧縮] で行われます。
+	Asked about every time: it sends, deletes or changes a setting	毎回確認されます: 送信、削除、または設定の変更です
+	{agent} asks	{agent} からの確認
+	{agent} wants to: {command}	{agent} の依頼: {command}
+	Guests: {who}	出席者: {who}
+	… and {n} more	… ほか {n} 件
+	Cc: {who}	CC: {who}
+	Bcc: {who}	BCC: {who}
+	Subject: {subject}	件名: {subject}
+	Text: {text}	本文: {text}
+	Deleted for good: it can't be undone	完全に削除: 元に戻せません
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	毎回確認されます: 送信、削除、設定、アカウントとセキュリティ、Web、ファイルの保存。
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Promail を Claude Desktop の設定 ({path}) に追加します。ほかの内容はそのまま残ります。その後 Claude Desktop を再起動してください。
+	Connect to Claude Desktop	Claude Desktop に接続
+	Add Promail to Claude Desktop?	Promail を Claude Desktop に追加しますか?
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop に接続しました: Promail を使うには再起動してください
+	Claude Desktop's settings weren't changed: {why}	Claude Desktop の設定は変更されませんでした: {why}
+	Connected	接続済み
+	Connect…	接続…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor、VS Code など: 構成をそれぞれの MCP 設定に貼り付けます。Claude Code: コマンドを実行します。
+	Other assistants	ほかのアシスタント
+	Copy configuration	構成をコピー
+	Copy the Claude Code command	Claude Code のコマンドをコピー
+	Copied	コピーしました
+	The program assistants start: {path} mcp	アシスタントが起動するプログラム: {path} mcp
+	Send a message	メッセージを送信
+	Write a message	メッセージを作成
+# Promail: Chat (the organisation's chat, in the Chat module).
+	Chat	チャット
+	Search chats	チャットを検索
+	Open in the browser	ブラウザーで開く
+	Send diagnostics…	診断情報を送信…

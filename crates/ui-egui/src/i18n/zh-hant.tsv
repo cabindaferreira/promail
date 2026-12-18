@@ -1,0 +1,2453 @@
+# Promail interface strings: Traditional Chinese (繁體中文).
+# context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
+# Written for Promail (clean room): no wording is taken from other mail clients.
+
+	  Loading folders…	  正在載入資料夾…
+	(Top level)	(最上層)
+	(no subject)	(無主旨)
+	1 attachment	1 個附件
+	1. List	1. 清單
+	</>	</>
+	Accounts	帳戶
+	Accounts and settings	帳戶和設定
+	Add a subject	新增主旨
+	Add account…	新增帳戶…
+	Add an account	新增帳戶
+	Add an email account	新增電子郵件帳戶
+	Added to new messages, replies and forwards.	加到新郵件、回覆和轉寄中。
+	All	全部
+	All Inboxes	所有收件匣
+	All Sent	所有寄件備份
+	All caught up: nothing in this folder.	全部處理完畢: 這個資料夾沒有內容。
+	All folders	所有資料夾
+	Always show from {sender}	一律顯示來自 {sender} 的圖片
+	Apr	4月
+	Archive	封存
+	Archive (Backspace)	封存 (Backspace)
+	Ask before deleting for good	永久刪除前詢問
+	At the top of {account}	位於 {account} 的最上層
+	Attach file	附加檔案
+	Audio	音訊
+	Aug	8月
+	B	B
+	Bcc	密件副本
+	Bold (Ctrl+B)	粗體 (Ctrl+B)
+	Bottom	下方
+	Bulleted list	項目符號清單
+	Cancel	取消
+	Categorize	分類
+	Category	類別
+	Cc	副本
+	Cc / Bcc	副本 / 密件副本
+	Cc: {names}	副本: {names}
+	Choose…	選擇…
+	Clear search	清除搜尋
+	Close	關閉
+	Code	程式碼
+	Compact	精簡
+	Single line	單行
+	Connect	連線
+	Connecting…	正在連線…
+	Conversations	交談
+	Create	建立
+	Create rule…	建立規則…
+	Dark	深色
+	Date	日期
+	Dec	12月
+	Delete	刪除
+	Delete (Del)	刪除 (Del)
+	Delete folder…	刪除資料夾…
+	Delete permanently?	要永久刪除嗎?
+	Delete “{folder}”?	要刪除「{folder}」嗎?
+	Deleted Items	刪除的郵件
+	Discard	捨棄
+	Disconnected: {error}	已中斷連線: {error}
+	Document	文件
+	Don't run later rules on mail this one matches	符合此規則的郵件不再套用後續規則
+	Downloading the message…	正在下載郵件…
+	Downloading the attachments…	正在下載附件…
+	Draft saved	已儲存草稿
+	[Draft]	[草稿]
+	Drafts	草稿
+	Edit	編輯
+	Edit rule	編輯規則
+	Email address	電子郵件地址
+	Enter the password for {email}.	請輸入 {email} 的密碼。
+	Enter the password for {email}, which signs in as {user}.	請輸入 {email} 的密碼，它以 {user} 登入。
+	Favorites	我的最愛
+	Feb	2月
+	File	檔案
+	Flag	標幟
+	Flag / Unflag (Insert)	加上 / 清除標幟 (Insert)
+	Flagged	已加上標幟
+	Focused	焦點
+	Focused Inbox	焦點收件匣
+	Focused Inbox: put newsletters and automatic mail in Other	焦點收件匣: 把電子報和自動郵件放到「其他」
+	Folder	資料夾
+	Folder name	資料夾名稱
+	Forward	轉寄
+	Forward (Ctrl+F)	轉寄 (Ctrl+F)
+	Fri	週五
+	Friday	星期五
+	From	寄件者
+	From contains	寄件者包含
+	From {names}	來自 {names}
+	Group messages by conversation	依交談分組郵件
+	Has attachments	有附件
+	Has files	有檔案
+	Heading	標題
+	Hidden from the other recipients	其他收件者看不到
+	Home	常用
+	I	I
+	If it {condition}: {action}	如果{condition}: {action}
+	Important	重要
+	Inbox	收件匣
+	Incoming mail (IMAP)	內送郵件 (IMAP)
+	Insert a picture (or paste one)	插入圖片 (或貼上)
+	Inside {folder} ({account})	在 {folder} 內 ({account})
+	Is a newsletter or list mail	是電子報或郵寄清單郵件
+	Italic (Ctrl+I)	斜體 (Ctrl+I)
+	Items: {n}	項目: {n}
+	Jan	1月
+	Jul	7月
+	Jun	6月
+	Junk Email	垃圾郵件
+	Language	語言
+	Dates	日期
+	In the message list, the reading pane, the header of a reply, and the event and task forms	在郵件清單、讀取窗格、回覆的標頭以及事件和工作表單中
+	Time	時間
+	24-hour	24 小時制
+	12-hour	12 小時制
+	Whole date and time in the list	在清單中顯示完整日期和時間
+	Earlier this month	本月稍早
+	Last month	上個月
+	Last week	上週
+	Later	稍後
+	Later today	今天稍晚
+	Light	淺色
+	Link	連結
+	Link (Ctrl+K)	連結 (Ctrl+K)
+	Links like {link} aren't opened	不會開啟 {link} 這類連結
+	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	本機優先: 郵件快取在這台電腦上，可快速離線搜尋。密碼保存在系統鑰匙圈中。
+	Looking up the server settings…	正在尋找伺服器設定…
+	Mail from {sender}	來自 {sender} 的郵件
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · ArtCraft 應用程式 · MIT OR Apache-2.0
+	Mar	3月
+	Mark all as read	全部標示為已讀
+	Mark as read	標示為已讀
+	Mark as unread	標示為未讀
+	Mark read	已讀
+	Mark unread	未讀
+	May	5月
+	Message preview	郵件預覽
+	Message sent	已傳送郵件
+	Messages waiting to be sent	等待傳送的郵件
+	Messages without a subject are easy to overlook.	沒有主旨的郵件很容易被忽略。
+	Mon	週一
+	Monday	星期一
+	{time} AM	上午{time}
+	{time} PM	下午{time}
+	{hour} AM	上午{hour}時
+	{hour} PM	下午{hour}時
+	Move	移動
+	Move 1 message	移動 1 封郵件
+	Move folder…	移動資料夾…
+	Move to	移到
+	Move to a folder (Ctrl+Shift+V)	移到資料夾 (Ctrl+Shift+V)
+	Move to folder	移到資料夾
+	Move to…	移到…
+	Move {n} messages	移動 {n} 封郵件
+	Copy to folder	複製到資料夾
+	Copy to…	複製到…
+	Copy 1 message	複製 1 封郵件
+	Copy {n} messages	複製 {n} 封郵件
+	Move “{folder}” to	將「{folder}」移到
+	Name	名稱
+	New category	新類別
+	New category…	新類別…
+	New folder	新資料夾
+	New folder…	新資料夾…
+	New mail	新郵件
+	New mail (Ctrl+N)	新郵件 (Ctrl+N)
+	New rule	新規則
+	New rule…	新規則…
+	Next week	下週
+	No published settings: the usual server names are filled in. Check them under Server settings.	沒有公開的設定: 已填入常用的伺服器名稱。請在「伺服器設定」中確認。
+	No results. Try fewer words, or search all folders.	沒有結果。請減少關鍵字，或搜尋所有資料夾。
+	No rules yet.	還沒有規則。
+	None (unsafe)	無 (不安全)
+	Not an email address: {address}	不是電子郵件地址: {address}
+	Not junk	不是垃圾郵件
+	Not sent: {error}	未傳送: {error}
+	Nothing matches this filter.	沒有符合此篩選條件的項目。
+	Nov	11月
+	Numbered list	編號清單
+	Oct	10月
+	Off	關閉
+	Offline	離線
+	Older	更早
+	On / off	開啟 / 關閉
+	Open	開啟
+	Print, or open as a PDF to print from the viewer	列印，或以 PDF 開啟以便從檢視器列印
+	Open in {app}	在 {app} 中開啟
+	Open it in the Craft app for this kind of file	在適用於此類檔案的 Craft 應用程式中開啟
+	Open with the system's app	用系統應用程式開啟
+	Opened as a PDF: print it from the viewer	已以 PDF 開啟: 請從檢視器列印
+	Options	選項
+	Other	其他
+	Outbox	寄件匣
+	Outbox: {n}	寄件匣: {n}
+	Outgoing mail (SMTP)	外寄郵件 (SMTP)
+	Password	密碼
+	Password needed	需要密碼
+	Password…	密碼…
+	Personal	個人
+	Picture	圖片
+	Pictures from the web are hidden to protect your privacy.	為保護您的隱私，已隱藏來自網路的圖片。
+	Picture…	圖片…
+	Pin	釘選
+	Pinned	已釘選
+	Plain text	純文字
+	Preview	預覽
+	Print	列印
+	Put newsletters and automatic mail in Other	把電子報和自動郵件放到「其他」
+	Quote	引文
+	Reading pane	讀取窗格
+	Remove	移除
+	Remove account?	要移除帳戶嗎?
+	Remove account…	移除帳戶…
+	Remove from Favorites	從我的最愛移除
+	Remove…	移除…
+	Rename	重新命名
+	Rename folder	重新命名資料夾
+	Rename folder…	重新命名資料夾…
+	Reply	回覆
+	Reply (Ctrl+R)	回覆 (Ctrl+R)
+	Reply all	全部回覆
+	Reply all (Ctrl+Shift+R)	全部回覆 (Ctrl+Shift+R)
+	Report junk	回報垃圾郵件
+	Results for “{query}”	「{query}」的結果
+	Right	右側
+	Rules	規則
+	Rules run in this order, on new mail as it arrives in an Inbox, and on mail you send as its copy reaches Sent.	規則依此順序執行：新郵件送達收件匣時，以及你寄出的郵件副本送達「寄件備份」時。
+	Rules…	規則…
+	Run now	立即執行
+	Run on the folder on screen	在目前顯示的資料夾上執行
+	S	S
+	Same as the system	與系統相同
+	Sample mailbox (offline)	範例信箱 (離線)
+	Sample mailbox, kept on this computer only	範例信箱，只保存在這台電腦上
+	Sat	週六
+	Saturday	星期六
+	Save	儲存
+	Save all…	全部儲存…
+	Save as PDF…	另存為 PDF…
+	Save as email (.eml)…	另存為電子郵件 (.eml)…
+	Save as…	另存新檔…
+	Save draft	儲存草稿
+	Save draft (Ctrl+S)	儲存草稿 (Ctrl+S)
+	Saved in the Outbox: it will be sent when you're back online	已儲存到寄件匣: 恢復連線後會傳送
+	Saved {n} attachments in {folder}	已將 {n} 個附件儲存到 {folder}
+	Saved {path}	已儲存 {path}
+	Search folders	搜尋資料夾
+	(the rest isn't shown: open the file to see it all)	（其餘部分未顯示：開啟檔案即可檢視全部）
+	Pick a category	請選擇類別
+	Pick a folder	請選擇資料夾
+	Say what to look for	請填寫要尋找的內容
+	Give the rule a name	請為規則命名
+	Search mail (from:, subject:, has:attachment…)	搜尋郵件 (from:, subject:, has:attachment…)
+	Select a message first.	請先選擇一封郵件。
+	Send	傳送
+	Send (Ctrl+Enter)	傳送 (Ctrl+Enter)
+	Send this message?	要傳送這封郵件嗎?
+	Ctrl+Enter sends the message you're writing.	Ctrl+Enter 會傳送你正在撰寫的郵件。
+	Don't ask again	不再詢問
+	Don't send	不要傳送
+	Ctrl+Enter in a message	郵件中的 Ctrl+Enter
+	Ask first	先詢問
+	Do nothing	不執行任何動作
+	Send / Receive	傳送/接收
+	Send / Receive all folders (F9)	傳送/接收所有資料夾 (F9)
+	Send anyway	仍要傳送
+	Send now	立即傳送
+	Send without a subject?	要不加主旨傳送嗎?
+	Send without formatting	不加格式傳送
+	Sender, recipients or subject contain	寄件者、收件者或主旨包含
+	Sending…	正在傳送…
+	Sent Items	寄件備份
+	Sep	9月
+	Server settings	伺服器設定
+	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	伺服器: {imap} (IMAP {imap_port})，{smtp} (SMTP {smtp_port})
+	Show a desktop notification when new mail arrives	收到新郵件時顯示桌面通知
+	Keep Promail running when its window is closed	關閉視窗後讓 Promail 繼續執行
+	Start Promail in the notification area	在通知區域啟動 Promail
+	Start Promail minimized	以最小化方式啟動 Promail
+	Start Promail when you sign in	登入時啟動 Promail
+	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	登入這台電腦時啟動並檢查郵件。除非設為關閉後繼續執行並以收起方式啟動（見下方），否則視窗也會開啟。
+	Starting Promail at sign-in couldn't be changed: {error}	無法變更登入時啟動 Promail：{error}
+	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	它會像關閉視窗時一樣，在視窗收起的情況下檢查並提示新郵件。為開啟連結或檔案而啟動時，它會開啟視窗。
+	Show the unread mail on its icon	在圖示上顯示未讀郵件
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	收件匣中未讀郵件的數量，顯示在通知區域中 Promail 圖示的角落
+	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	它會留在通知區域，檢查郵件並在有新郵件時通知。在「檔案」頁面或其圖示的選單中選擇「結束」即可關閉。
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	視窗會最小化，Promail 會繼續檢查郵件並在有新郵件時通知。在「檔案」頁面選擇「結束」即可關閉。
+	Open Promail	開啟 Promail
+	Show as plain text	以純文字顯示
+	Show formatted	以格式顯示
+	Show in Favorites	在我的最愛中顯示
+	Show pictures	顯示圖片
+	Shown as text.	以文字顯示。
+	Shown on mail you send	顯示在您傳送的郵件中
+	Sign in	登入
+	Sign in again	重新登入
+	Sign in again…	重新登入…
+	Sign in with {provider}	使用 {provider} 登入
+	Signature	簽名
+	Signature…	簽名…
+	Snooze	延後提醒
+	Stop showing pictures from this sender	不再顯示此寄件者的圖片
+	Strikethrough	刪除線
+	Subject	主旨
+	Subject contains	主旨包含
+	Sun	週日
+	Sunday	星期日
+
+# A weekday's letter over a small month's days, where it isn't the first of its short name.
+letter	Mon	一
+letter	Tue	二
+letter	Wed	三
+letter	Thu	四
+letter	Fri	五
+letter	Sat	六
+letter	Sun	日
+	System	系統
+	Text	文字
+	Text or address	文字或地址
+	The PDF couldn't be opened: {error}	無法開啟 PDF: {error}
+	The folder, its subfolders and all the mail in them will be deleted for good. This can't be undone.	資料夾、其子資料夾和其中所有郵件將永久刪除。此動作無法復原。
+	The link couldn't be opened: {error}	無法開啟連結: {error}
+	The sign-in page couldn't be opened: {error}	無法開啟登入頁面: {error}
+	Theme	佈景主題
+	These {n} messages will be deleted for good. This can't be undone.	這 {n} 封郵件將永久刪除。此動作無法復原。
+	This folder	此資料夾
+	This message couldn't be downloaded: {error}	無法下載這封郵件: {error}
+	This message will be deleted for good. This can't be undone.	這封郵件將永久刪除。此動作無法復原。
+	This weekend	這個週末
+	Three weeks ago	三週前
+	Thu	週四
+	Thursday	星期四
+	To	收件者
+	To do	待辦
+	To or Cc contains	收件者或副本包含
+	To: {names}	收件者: {names}
+	Today	今天
+	Tomorrow	明天
+	Try again	重試
+	Tue	週二
+	Tuesday	星期二
+	Two weeks ago	兩週前
+	Unflag	清除標幟
+	Unpin	取消釘選
+	Unread	未讀
+	Unread: {n}	未讀: {n}
+	Upcoming	即將到來
+	Update folder	更新資料夾
+	Updated {time}	已更新 {time}
+	Updating {folder}…	正在更新 {folder}…
+	User name	使用者名稱
+	Usually the email address	通常是電子郵件地址
+	Video	影片
+	View	檢視
+	Waiting in the Outbox. Last try: {error}	在寄件匣中等待。上次嘗試: {error}
+	Waiting in the Outbox: it will be sent when you're back online.	在寄件匣中等待: 恢復連線後會傳送。
+	Wed	週三
+	Wednesday	星期三
+	Welcome to Promail	歡迎使用 Promail
+	Without encryption your password travels in the clear. Use only for local test servers.	不加密時，您的密碼會以明文傳輸。只能用於本機測試伺服器。
+	Work	工作
+	Write your message…	撰寫郵件…
+	Yesterday	昨天
+	Your mail, on your computer. Add any IMAP account: messages are kept on this device so they're fast to search and readable offline. Your password stays in the system keychain.	您的郵件，就在您的電腦上。新增任何 IMAP 帳戶: 郵件保存在此裝置上，搜尋快速，離線也能閱讀。您的密碼保存在系統鑰匙圈中。
+	Your name	您的姓名
+	categorize {category}	歸類為 {category}
+	folder	資料夾
+	from “{text}”	來自「{text}」
+	in your browser: no password stored	在瀏覽器中: 不儲存密碼
+	mentions “{text}”	提到「{text}」
+	move to {folder}	移到 {folder}
+	subject has “{text}”	主旨含有「{text}」
+	you@example.com	you@example.com
+	{app} couldn't open it: {error}	{app} 無法開啟它: {error}
+	{a} and {b}	{a} 和 {b}
+	{a}, {b} and others	{a}、{b} 等人
+	{email} (sample)	{email} (範例)
+	{name} could not be opened: {error}	無法開啟 {name}: {error}
+	{n} attachments	{n} 個附件
+	{n} messages in this conversation	此交談中有 {n} 封郵件
+	{n} new messages	{n} 封新郵件
+	• List	• 清單
+	Select a message to read it	選擇一封郵件來閱讀
+	Promail – Sample mailbox	Promail – 範例信箱
+	Mail server	郵件伺服器
+	IMAP and SMTP	IMAP 和 SMTP
+	JMAP	JMAP
+	JMAP session address	JMAP 工作階段位址
+	Server: {url} (JMAP)	伺服器: {url} (JMAP)
+	Open in new window	在新視窗中開啟
+	{subject} – Message	{subject} – 郵件
+	About	關於
+	About Promail	關於 Promail
+	Account information	帳戶資訊
+	Account settings	帳戶設定
+	Free and open source · MIT OR Apache-2.0	免費開源 · MIT OR Apache-2.0
+	Automatic replies	自動回覆
+	Back	返回
+	Built in the open from the email standards: no code, icons or assets from other mail apps.	依據電子郵件標準公開打造: 不含其他郵件應用程式的程式碼、圖示或素材。
+	Change this account's name, servers and sign-in, or its signature.	變更這個帳戶的名稱、伺服器和登入方式，或簽名。
+	Checking with the server…	正在向伺服器確認…
+	Compact list	精簡清單
+	Single-line list	單行清單
+	Show category names in the list	在清單中顯示類別名稱
+	Tint messages in their category's colour	以類別色彩為郵件著色
+	The first category's, when a message has several	郵件有多個類別時，使用第一個類別的色彩
+	Shade every other message	隔行為郵件加上底色
+	One line a message: the sender, the subject and the time	每封郵件一行：寄件者、主旨和時間
+	Don't send automatic replies	不要傳送自動回覆
+	Empty	清空
+	Empty Deleted Items…	清空刪除的郵件…
+	Empty Junk Email…	清空垃圾郵件…
+	Empty “{folder}”?	要清空「{folder}」嗎?
+	Everything in it will be deleted for good, including mail not downloaded to this computer. This can't be undone.	其中所有內容將永久刪除，包括未下載到這台電腦的郵件。此動作無法復原。
+	General	一般
+	Google (IMAP)	Google (IMAP)
+	I'm away until…	我將離開到…
+	Inbox and notifications	收件匣和通知
+	Info	資訊
+	Kept on this computer: {size}	保存在這台電腦上: {size}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail 只透過加密連線與您自己的郵件伺服器通訊。來自網路的圖片只在您要求時載入。
+	Promail {version}	Promail {version}
+	Mailbox	信箱
+	Mailbox settings	信箱設定
+	Manage rules	管理規則
+	Mark messages as read when opened	開啟郵件時標示為已讀
+	Microsoft 365 (IMAP)	Microsoft 365 (IMAP)
+	No senders yet.	還沒有寄件者。
+	Not available: this mailbox has no server.	無法使用: 此信箱沒有伺服器。
+	Not available: {error}	無法使用: {error}
+	On	已開啟
+	On from {from}	從 {from} 起開啟
+	On from {from} until {until}	從 {from} 到 {until} 開啟
+	On until {until}	開啟到 {until}
+	Pictures from the web load only when you ask. These senders' pictures always load:	來自網路的圖片只在您要求時載入。以下寄件者的圖片一律載入:
+	Privacy	隱私權
+	Reading	閱讀
+	Rules: {n}	規則: {n}
+	Sample mailbox	範例信箱
+	See how much space your mail takes, and empty Deleted Items and Junk Email.	查看郵件占用的空間，並清空「刪除的郵件」和「垃圾郵件」。
+	Send automatic replies	傳送自動回覆
+	Server settings…	伺服器設定…
+	Read all mail as plain text	以純文字閱讀所有郵件
+	Formatting, colours and pictures are left out. Show formatted, above a message, shows that one as it was sent.	將略去格式、色彩和圖片。郵件上方的「以格式顯示」可按原樣顯示該郵件。
+	Show mail without its formatting	顯示郵件但不帶格式
+	Show a line of each message in the list	在清單中顯示每封郵件的一行內容
+	Sort mail as it arrives, or as you send it: move it, flag it, categorize it.	在郵件送達或寄出時整理：移動、標幟、分類。
+	Source code and issues	原始程式碼和問題回報
+	Subject (optional)	主旨 (選填)
+	Tell people you're away: each sender gets one reply while they're on, even when this computer is off.	讓別人知道您不在: 開啟期間每位寄件者收到一次回覆，即使這台電腦關機也有效。
+	The server doesn't say how much space is used.	伺服器沒有提供已使用的空間。
+	Until	至
+	{free} free of {total}	共 {total}，可用 {free}
+	{used} used on the server	伺服器上已使用 {used}
+	this server doesn't offer automatic replies	這個伺服器不提供自動回覆
+	this server doesn't offer automatic replies (no ManageSieve)	這個伺服器不提供自動回覆 (沒有 ManageSieve)
+	the account is offline	帳戶目前離線
+	Drag it to a folder or another app to copy it	拖曳到資料夾或其他應用程式即可複製
+	Accept	接受
+	Accepted	已接受
+	Add a title	新增標題
+	All day	全天
+	April	4月
+	Attendees: {names}	與會者: {names}
+	August	8月
+	Calendar	行事曆
+	Calendars	行事曆
+	Changes apply to every occurrence.	變更會套用到每次重複。
+	Company	公司
+	Custom	自訂
+	Day	日
+	December	12月
+	Decline	拒絕
+	Declined	已拒絕
+	Delete the series	刪除整個系列
+	Delete this occurrence	刪除這一次
+	Edit contact	編輯連絡人
+	Email	郵件
+	Ends	結束
+	Event	活動
+	Every day	每天
+	Every month	每月
+	Every week	每週
+	Every year	每年
+	February	2月
+	In the address book of {account}	在 {account} 的通訊錄中
+	January	1月
+	Job title	職稱
+	July	7月
+	June	6月
+	Location	地點
+	Mail	郵件
+	March	3月
+	Month	月
+	Never	永不
+	New contact	新增連絡人
+	New event	新增活動
+	Next	下一個
+	Next month	下個月
+	No answer yet	尚未回覆
+	No contacts yet.	還沒有連絡人。
+	No one matches.	沒有符合的人。
+	Notes	附註
+	November	11月
+	October	10月
+	One address per line	每行一個地址
+	Organizer: {name}	召集人: {name}
+	People	連絡人
+	Phone	電話
+	Pick someone to see their details	選擇一個人以查看詳細資料
+	Previous	上一個
+	Previous month	上個月
+	Repeat	重複
+	Search people	搜尋連絡人
+	September	9月
+	Starts	開始
+	Tentative	暫定
+	Week	週
+	Your answer:	您的回覆:
+	{from} {month_from} – {to} {month} {year}	{year}年{month_from}{from}日 – {month}{to}日
+	{from} – {to} {month} {year}	{year}年{month}{from}日 – {to}日
+	{month} {year}	{year}年{month}
+	{n} more	另外 {n} 個
+	{weekday}, {day} {month} {year}	{year}年{month}{day}日 {weekday}
+	Add to contacts	新增至連絡人
+	Invite	邀請
+	Record the answer	記錄回覆
+	Remove from calendar	從行事曆移除
+	Show in calendar	在行事曆中顯示
+	This event was cancelled.	此活動已取消。
+	{name} accepted.	{name} 已接受。
+	{name} answered.	{name} 已回覆。
+	{name} declined.	{name} 已拒絕。
+	{name} said maybe.	{name} 暫定。
+	You accepted.	您已接受。
+	You said maybe.	您已暫定。
+	You declined.	您已拒絕。
+	Open & Export	開啟和匯出
+	Open data file	開啟資料檔
+	Open Outlook data file	開啟 Outlook 資料檔
+	Bring in the mail of an Outlook data file (.pst). It opens as a mailbox of its own, with its folders, kept on this computer.	匯入 Outlook 資料檔 (.pst) 中的郵件。它會連同資料夾作為獨立的信箱開啟，保存在這台電腦上。
+	Open now: {files}	已開啟：{files}
+	Outlook data file	Outlook 資料檔
+	Opened from an Outlook data file, kept on this computer only	從 Outlook 資料檔開啟，僅保存在這台電腦上
+	Not available: a data file has no server.	無法使用：資料檔沒有伺服器。
+	Exchange (Microsoft 365)	Exchange (Microsoft 365)
+	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
+	Server: {url} (Microsoft Graph)	伺服器：{url} (Microsoft Graph)
+	Signing in with Microsoft isn't set up in this copy of Promail.	此 Promail 副本未設定 Microsoft 登入。
+	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	透過 Microsoft Graph 同步，適用於關閉了 IMAP 的公司或學校帳戶。在瀏覽器中以 Microsoft 登入：不會儲存密碼。
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	在瀏覽器中，Promail 支援 JMAP 提供者。你的密碼只保存在此分頁中，而且只會傳送到你的郵件伺服器。
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	在瀏覽器中收發郵件。新增一個 JMAP 帳戶（例如 Fastmail）：Promail 直接與你的郵件伺服器通訊，你的密碼只保存在此分頁中。
+	Pop out	快顯
+	Pop in	放回讀取窗格
+	Back to the reading pane	放回讀取窗格
+	Write it in a window of its own	在獨立的視窗中撰寫
+	Hide Bcc	隱藏密件副本
+	Untitled	未命名
+	Write new messages in a window of their own	在獨立的視窗中撰寫新郵件
+	Saved in Drafts	已儲存至草稿
+	Underline (Ctrl+U)	底線 (Ctrl+U)
+	Text highlight color	文字醒目提示色彩
+	Font color	字型色彩
+	No color	無色彩
+	Automatic	自動
+	Bullets (Ctrl+Shift+L)	項目符號 (Ctrl+Shift+L)
+	Numbering	編號
+	Decrease indent (Ctrl+Shift+T)	減少縮排 (Ctrl+Shift+T)
+	Increase indent (Ctrl+T)	增加縮排 (Ctrl+T)
+	Align left (Ctrl+L)	靠左對齊 (Ctrl+L)
+	Center (Ctrl+E)	置中 (Ctrl+E)
+	Align right (Ctrl+R)	靠右對齊 (Ctrl+R)
+	Clear all formatting (Ctrl+Space)	清除所有格式設定 (Ctrl+空白鍵)
+	Ctrl+Shift+B	Ctrl+Shift+B
+	Ctrl+K	Ctrl+K
+	Pictures	圖片
+	Address	網址
+	Insert	插入
+	Remove link	移除連結
+	Select names	選取名稱
+	Search	搜尋
+	Name or address	名稱或地址
+	All addresses	所有地址
+	Contacts	連絡人
+	No one found.	找不到任何人。
+	To ->	收件者 ->
+	Cc ->	副本 ->
+	Bcc ->	密件副本 ->
+	OK	確定
+	Want to save your changes?	要儲存變更嗎?
+	The message is kept in Drafts if you save it.	如果儲存，郵件會留在草稿中。
+	Yes	是
+	No	否
+	Exporting to {file}…	正在匯出到 {file}…
+	Export	匯出
+	Export to Outlook data file	匯出到 Outlook 資料檔
+	Write an account's mail, with its folders, to an Outlook data file (.pst) that Outlook and other mail apps can open.	將帳戶的郵件連同資料夾寫入 Outlook 和其他郵件應用程式可以開啟的 Outlook 資料檔 (.pst)。
+	Exchange server (EWS)	Exchange 伺服器 (EWS)
+	Exchange server	Exchange 伺服器
+	Server: {url} (EWS)	伺服器：{url} (EWS)
+	DOMAIN\\user, or the email address	網域\\使用者，或電子郵件地址
+	For Exchange servers run by your organisation, through Exchange Web Services. Signs in with your network user name and password.	用於你所屬組織執行的 Exchange 伺服器，透過 Exchange Web Services。使用你的網路使用者名稱與密碼登入。
+	Found automatically when left empty	留空時自動尋找
+	Its contacts, calendar, notes and tasks go inside it too.	連絡人、行事曆、附註和任務也會存放在其中。
+	You can close this window.	可以關閉此視窗了。
+	Browse…	瀏覽…
+	Existing Outlook data file (optional)	現有的 Outlook 資料檔（選用）
+	Incoming mail (POP)	內送郵件 (POP)
+	Mail from an old .pst comes in first	先匯入舊 .pst 中的郵件
+	POP and SMTP	POP 和 SMTP
+	Servers: {pop} (POP {pop_port}), {smtp} (SMTP {smtp_port})	伺服器：{pop} (POP {pop_port})，{smtp} (SMTP {smtp_port})
+	Fonts	字型
+	Spelling dictionaries	拼字字典
+	Data files	資料檔
+	Open folder	開啟資料夾
+	Move…	移動…
+	Save as an Outlook data file…	另存為 Outlook 資料檔…
+	Moves to {folder} the next time Promail starts.	下次啟動 Promail 時移動到 {folder}。
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	這是啟動 Promail 時指定的（--data 或 PROMAIL_DATA），因此無法在此移動。
+	Your mail couldn't be moved, so it stays where it was: {error}	無法移動郵件，郵件仍在原處：{error}
+	Your mail is now kept in {folder}	你的郵件現在儲存在 {folder}
+	Your mail moves there the next time Promail starts.	下次啟動 Promail 時郵件將移到那裡。
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	每個帳戶的郵件、連絡人和行事曆都儲存在此資料夾中的 Promail 資料檔 (.promail) 裡，就像 Outlook 把每個帳戶儲存在 Outlook 檔案中的 .pst 裡一樣。你開啟的 Outlook 資料檔會在這裡取得自己的 .promail 檔；Outlook 的檔案保持原樣。如需 .pst 複本，請在「資訊」中使用「另存為 Outlook 資料檔」。
+	Keep a copy of downloaded mail on the server	在伺服器上保留已下載郵件的複本
+	Remove it from the server after	在以下天數後從伺服器移除：
+	days	天
+	Remove it from the server once it's deleted from Deleted Items	從「刪除的郵件」中刪除後，也從伺服器移除
+	A copy on the server	伺服器上的複本
+	None: mail is removed from the server once downloaded	無：郵件下載後即從伺服器移除
+	Kept for {n} days	保留 {n} 天
+	Kept for {n} days, or until deleted from Deleted Items	保留 {n} 天，或直到從「刪除的郵件」中刪除
+	Kept until deleted from Deleted Items	保留到從「刪除的郵件」中刪除為止
+	Kept for good	一直保留
+	Arrange by: {field}	排列方式：{field}
+	By {field}	依{field}
+	Reverse sort	反向排序
+	Show in groups	以群組顯示
+	Size	大小
+	Flag status	標幟狀態
+	Attachments	附件
+	Under 10 KB	小於 10 KB
+	10 to 25 KB	10 至 25 KB
+	25 to 100 KB	25 至 100 KB
+	100 to 500 KB	100 至 500 KB
+	500 KB to 1 MB	500 KB 至 1 MB
+	1 to 5 MB	1 至 5 MB
+	Over 5 MB	大於 5 MB
+	Not flagged	未標幟
+	With attachments	有附件
+	Without attachments	無附件
+	(nobody)	(無人)
+	Send / Receive all folders	傳送/接收所有資料夾
+	Send all	全部傳送
+	Send what's waiting in the Outbox	傳送寄件匣中等待的郵件
+	Work offline	離線工作
+	Working offline	正在離線工作
+	Close every connection: changes, mail you send and drafts wait on this computer	關閉所有連線：變更、要傳送的郵件和草稿都在這台電腦上等待
+	Undo (Ctrl+Z)	復原 (Ctrl+Z)
+	Filter	篩選
+	Categorized	已分類
+	To or Cc me	收件者或副本是我
+	New items	新增項目
+	Email message	電子郵件
+	Contact	連絡人
+	More delete options	更多刪除選項
+	Ignore the conversation	忽略此交談
+	Stop ignoring the conversation	停止忽略此交談
+	Its messages, and replies that arrive later, go to Deleted Items	其中的郵件以及之後收到的回覆都會移到「刪除的郵件」
+	Folder pane	資料夾窗格
+	Minimize the folder pane	最小化資料夾窗格
+	Show the folder pane	顯示資料夾窗格
+	Save attachments	儲存附件
+	Exit	結束
+	High importance	重要性 - 高
+	Low importance	重要性 - 低
+	Read receipt	讀取回條
+	Ask the recipients to confirm they've read it (their mail app may not, or may ask them)	請收件者確認已讀（對方的郵件應用程式可能不傳送，或會詢問對方）
+	Works with IMAP, POP, JMAP and Exchange. Your password is kept in this computer's keychain and sent only to your mail server.	適用於 IMAP、POP、JMAP 和 Exchange。密碼儲存在這台電腦的鑰匙圈中，只會傳送到你的郵件伺服器。
+	Mail stays on the server and looks the same on every device.	郵件保留在伺服器上，在每部裝置上都一樣。
+	Mail is downloaded to this computer. The server can keep a copy for a while.	郵件會下載到這台電腦。伺服器可以保留副本一段時間。
+	A newer way to reach your mail, offered by some providers such as Fastmail.	一種較新的收取郵件方式，部分提供者（例如 Fastmail）提供。
+	Run it now on the mail already in the Inbox	立即對收件匣中已有的郵件執行
+	Run on the mail already in the Inbox	對收件匣中已有的郵件執行
+	More options	更多選項
+	Save all attachments…	儲存所有附件…
+	This picture can't be shown.	無法顯示此圖片。
+	Close search	關閉搜尋
+	Look in	搜尋範圍
+	Account	帳戶
+	Account settings…	帳戶設定…
+	Delete all…	全部刪除…
+	Delete all	全部刪除
+	Find related	尋找相關項目
+	Messages in this conversation	此交談中的郵件
+	Messages from sender	來自寄件者的郵件
+	Forward as attachment	以附件轉寄
+	Reply with meeting	以會議回覆
+	More actions	更多動作
+	Ignore	忽略
+	Messages	郵件
+	Open file location	開啟檔案位置
+	Properties…	內容…
+	{folder} properties	{folder} 內容
+	Size on this computer	在此電腦上的大小
+	Quick print	快速列印
+	Always move to Focused	一律移至「焦點」
+	Always move to Other	一律移至「其他」
+	Follow up	待處理
+	No date	無日期
+	Mark complete	標示為完成
+	Clear flag	清除旗標
+	This week	本週
+	This message was sent with high importance.	此郵件以高重要性傳送。
+	This message was sent with low importance.	此郵件以低重要性傳送。
+	Delay delivery	延遲傳遞
+	Don't send before	在此之前不傳送
+	Have replies sent to another address	將回覆傳送到其他地址
+	Held in the Outbox: it will be sent {when}.	保留在寄件匣中:將於 {when} 傳送。
+	Keep it in the Outbox and send it later (Promail has to be running then)	保留在寄件匣中稍後傳送(屆時 Promail 必須在執行)
+	Replies to	回覆傳送至
+	Send right away	立即傳送
+	Sends {when}	{when} 傳送
+	Set	設定
+	Where replies go instead of to you	回覆改為傳送到的地址
+	In 1 hour	1 小時後
+	Tomorrow morning	明天上午
+	Monday morning	星期一上午
+	and	且
+	or	或
+	delete	刪除
+	flag	加上旗標
+	has attachments	含有附件
+	is list mail	是郵寄清單郵件
+	mark read	標示為已讀
+	pin	釘選
+	to “{text}”	寄給「{text}」
+	Add a place	新增地點
+	Add at least one name in To, Cc or Bcc before sending.	傳送前,請在「收件者」、「副本」或「密件副本」中至少新增一個名稱。
+	Edit link	編輯連結
+	Edit link…	編輯連結…
+	First and last name	姓名
+	Link to	連結至
+	One number per line	每行一個號碼
+	Text to display	要顯示的文字
+	The address itself	地址本身
+	Web page or file	網頁或檔案
+	Cut	剪下
+	Copy	複製
+	Paste	貼上
+	Select all	全選
+	Link…	連結…
+	Open link	開啟連結
+	Clear formatting	清除格式設定
+	Insert link	插入連結
+	The selected text	選取的文字
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	Outlook.com、Hotmail 和 Live 地址只能透過「使用 Microsoft 登入」連線:Microsoft 不再接受郵件應用程式的密碼。此 Promail 副本建置時未包含 Microsoft 登入,因此無法新增此帳戶。
+	Back to message	返回郵件
+	Esc	Esc
+	Open it in its app, or save it.	在其應用程式中開啟,或儲存它。
+	Page {n}	第 {n} 頁
+	Slide {n}	投影片 {n}
+	The document is empty.	文件是空的。
+	The first {shown} of {total} pages: open it to read the rest.	共 {total} 頁中的前 {shown} 頁:開啟它以閱讀其餘部分。
+	The sheet is empty.	工作表是空的。
+	There's no preview for this file.	此檔案沒有預覽。
+	{n} people	{n} 人
+	Cards	名片
+	Phone list	電話清單
+	Full name	全名
+	Search notes	搜尋便箋
+	{n} notes	{n} 則便箋
+	No notes yet: New note starts one.	尚無便箋:按「新增便箋」開始一則。
+	No note matches.	沒有符合的便箋。
+	Write your note…	寫下便箋…
+	Blue	藍色
+	Green	綠色
+	Pink	粉紅色
+	Yellow	黃色
+	White	白色
+	Color	色彩
+	New note	新增便箋
+	Open a shared calendar	開啟共用行事曆
+	Open shared calendar…	開啟共用行事曆…
+	Remove this calendar	移除此行事曆
+	Shared with you, opened from {account}	已與您共用,從 {account} 開啟
+	Whose calendar? It opens read-only beside yours, when they've shared it with you in Exchange.	誰的行事曆?如果對方已在 Exchange 中與您共用,它會以唯讀方式在您的行事曆旁開啟。
+	read-only	唯讀
+	Public Folders	公用資料夾
+	Copy the whole message	複製整封郵件
+	Existing data file (optional)	現有資料檔(選用)
+	Mail from an old .pst or .promail file comes in first	先匯入舊 .pst 或 .promail 檔案中的郵件
+	Open a data file	開啟資料檔
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	匯入 Outlook 資料檔 (.pst) 或 Promail 檔案 (.promail)。它會連同資料夾以獨立信箱的形式開啟,儲存在此電腦上。
+	Move up	上移
+	Move down	下移
+	Updating…	正在更新…
+	All folders are up to date	所有資料夾都是最新的
+	1 account disconnected	1 個帳戶已中斷連線
+	{n} accounts disconnected	{n} 個帳戶已中斷連線
+	{account}: {status}	{account}:{status}
+	Sign in with Microsoft	使用 Microsoft 登入
+	Sign in with Microsoft…	使用 Microsoft 登入…
+	Mailbox won't open	信箱無法開啟
+	Trust this computer's mail server?	要信任這部電腦上的郵件伺服器嗎？
+	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} 位於這部電腦上，出示的是它自行產生的憑證，沒有任何機構為其擔保。將郵件服務連接到郵件應用程式的程式就是這樣運作的。只有在該程式是您自己設定時，才信任它。
+	Certificate fingerprint (SHA-256)	憑證指紋 (SHA-256)
+	Promail asks again if the server shows another certificate.	如果伺服器出示其他憑證，Promail 會再次詢問。
+	Trust this certificate	信任此憑證
+	Certificate not trusted yet	憑證尚未受信任
+	The mailbox won't open	信箱無法開啟
+	Microsoft Graph reaches the mailbox without IMAP, and brings its calendar and contacts too. The account starts again through it: its mail comes down from the server.	Microsoft Graph 不經 IMAP 即可存取信箱，也會同步行事曆和連絡人。帳戶將透過它重新開始：郵件會從伺服器下載。
+	Turned IMAP on, or picked another account in the browser? Sign in again	已開啟 IMAP，或在瀏覽器中選了別的帳戶？重新登入
+	Use Microsoft Graph	使用 Microsoft Graph
+	A message opened in its own window (double-click) is always marked as read.	在獨立視窗中開啟的郵件（按兩下）一律標為已讀。
+	Mark messages as read in the reading pane	在讀取窗格中將郵件標為已讀
+	When I choose another message	當我選擇其他郵件時
+	seconds	秒
+	Arrange by	排列方式
+	Last changed	最近變更
+	Title (A to Z)	標題（A 到 Z）
+	Insert signature	插入簽名
+	Save and insert	儲存並插入
+	Signatures…	簽名…
+	Categories	類別
+	1 month	1 個月
+	{n} months	{n} 個月
+	Day and week show each calendar in a column of its own	日檢視和週檢視中每個行事曆各佔一欄
+	Drag down to show more months	向下拖曳以顯示更多月份
+	Hidden: click to show it	已隱藏：按一下以顯示
+	Shown: click to hide it	已顯示：按一下以隱藏
+	Side by side	並排
+	Mail kept on this computer	保留在此電腦上的郵件
+	New mail always comes in. Older mail past these stays on the server; the rest of each message is downloaded when it's opened.	新郵件一律會收到。更早的郵件留在伺服器上；每封郵件的其餘部分會在開啟時下載。
+	the newest 1,000	最新 1,000 封
+	the newest 40	最新 40 封
+	all	全部
+	A different reply for them	為他們使用另一則回覆
+	Inside my organization	組織內部
+	Outside my organization	組織外部
+	Anyone	任何人
+	My contacts only	僅我的連絡人
+	No one	不回覆任何人
+	In a shared address book: read-only	在共用通訊錄中：唯讀
+	Click a column to sort by it; right-click to choose the columns	按一下欄以排序；按右鍵以選擇欄
+	Columns	欄
+	List	清單
+	Business phone	公司電話
+	Mobile phone	行動電話
+	Home phone	住家電話
+	Address book	通訊錄
+	Paste one from Outlook or Word and it keeps its look; Ctrl+B, Ctrl+I and Ctrl+U format it.	從 Outlook 或 Word 貼上，格式會保留；Ctrl+B、Ctrl+I 和 Ctrl+U 可設定格式。
+	Formatted	有格式
+	HTML code	HTML 程式碼
+	From a file…	從檔案…
+	Paste the HTML of a signature made elsewhere, or open one saved as a web page (Outlook's .htm). It's sent as written, and shown so while you write.	貼上在別處製作的簽名 HTML，或開啟另存為網頁的簽名（Outlook 的 .htm）。它會依原樣傳送，撰寫時也依原樣顯示。
+	Your signature as it will be sent. To change it, pick Signature above the message.	簽名將依此樣式傳送。若要變更，請選擇郵件上方的「簽名」。
+	{name} can't be read as a signature	無法將 {name} 讀取為簽名
+	All contacts	所有連絡人
+	Always open with this address book	一律以此通訊錄開啟
+	Day and week show each calendar in a pane of its own	日檢視和週檢視中，每個行事曆顯示在各自的窗格中
+	Every contact, in every address book	所有通訊錄中的每個連絡人
+	Everyone you've written to or heard from, and your contacts	與你通過郵件的所有人，以及你的連絡人
+	Hide {calendar}	隱藏 {calendar}
+	Write your signature, or paste it…	輸入簽名或貼上…
+	Address books	通訊錄
+	Birthday	生日
+	Business	商務
+	City	城市
+	Fax	傳真
+	Mobile	行動電話
+	Pager	呼叫器
+	Shared with you through {account}: read-only	透過 {account} 與你共用：唯讀
+	YYYY-MM-DD	YYYY-MM-DD
+	Email 2	電子郵件 2
+	Email 3	電子郵件 3
+	Business fax	商務傳真
+	Other phone	其他電話
+	Street	街道
+	Postal code	郵遞區號
+	State/Province	省/市
+	Country/Region	國家/地區
+	Business address	商務地址
+	Home address	住家地址
+	Delete “{name}”?	刪除「{name}」?
+	Delete this contact?	刪除此連絡人?
+	This contact will be deleted, along with everything kept about them. This can't be undone.	將刪除此連絡人及其儲存的所有資訊。此動作無法復原。
+	Export…	匯出…
+	{file} isn't a Promail backup.	{file} 不是 Promail 備份。
+	A backup is brought in where Promail runs in the browser.	備份需在 Promail 於瀏覽器中執行時載入。
+	Backup saved as {file}	備份已儲存為 {file}
+	Restore…	還原…
+	Bring a backup file in. It takes the place of what's kept here now.	載入備份檔案。它會取代這裡目前保存的內容。
+	Back up…	備份…
+	Save what's kept here to a file, with a password if you like.	把這裡保存的內容存入一個檔案，可以選擇設定密碼。
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail 只在此瀏覽器中保存你的帳戶、設定和郵件。清除此網站的瀏覽器資料會將其刪除：備份檔案可以在此瀏覽器或其他瀏覽器中把它們找回來。
+	Backup	備份與還原
+	The backup's password	備份的密碼
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	這會取代 Promail 目前在此瀏覽器中保存的所有內容：帳戶、其設定及郵件。每個帳戶的密碼都需要重新輸入。
+	Restore from a backup…	從備份還原…
+	Restore from backup	從備份還原
+	The two passwords aren't the same.	兩次輸入的密碼不一致。
+	Save backup	儲存備份
+	The file can't be opened without this password: Promail can't recover it.	沒有此密碼就無法開啟該檔案：Promail 無法找回密碼。
+	Without a password, anyone who has the file can read what's in it.	沒有密碼時，任何拿到該檔案的人都能讀取其中內容。
+	The password again	再次輸入密碼
+	Password for the file (optional)	檔案密碼（選用）
+	Include the mail downloaded to this browser	包含已下載到此瀏覽器的郵件
+	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	你的帳戶及其設定、規則、簽名、行事曆和連絡人會存入一個檔案。其中絕不包含密碼。
+	Back up	備份
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	新增由 Promail 儲存的檔案中的規則。此電腦上沒有的帳戶的規則會以關閉狀態新增。
+	Change…	變更…
+	Clean up	清理
+	Export rules	匯出規則
+	Import rules	匯入規則
+	Rules imported: {n}	已匯入 {n} 條規則
+	Rules imported: {n} ({off} turned off, as their account isn't on this computer)	已匯入 {n} 條規則；{off} 條因其帳戶不在此電腦上而關閉
+	Import…	匯入…
+	No data file is open.	沒有開啟的資料檔。
+	On the server	伺服器上
+	On this computer	此電腦上
+	Open…	開啟…
+	Remove account	移除帳戶
+	Save your rules in a file, to keep them or to use them on another computer.	將規則儲存到檔案中，以便保留或在另一台電腦上使用。
+	Rules saved in {file}: {n}	已將 {n} 條規則儲存到 {file}
+	Save {n} Selected…	儲存所選的 {n} 個…
+	Run all	全部執行
+	Find a rule	尋找規則
+	No rule matches.	沒有符合的規則。
+	 and {n} more	 等另外 {n} 人
+	Add to contacts…	新增至連絡人…
+	Copy address	複製地址
+	Edit contact…	編輯連絡人…
+	Send email	傳送電子郵件
+	Add	新增
+	Add a shared mailbox	新增共用信箱
+	Other addresses	其他位址
+	Key {key}: signs mail from {addresses}	金鑰 {key}：為來自 {addresses} 的郵件簽名
+	Valid until {date}: signs mail from {addresses}	有效期至 {date}：為來自 {addresses} 的郵件簽名
+	Find on the server	在伺服器上尋找
+	Addresses of this same mailbox that you also send from.	同一信箱中您也用來寄信的位址。
+	Add an address	新增位址
+	Change an address	變更位址
+	Another address of this same mailbox, such as an alias, that mail can be sent from. Pick it in From when you write a message. Your mail server has to allow sending from it.	同一信箱的另一個位址（例如別名），可以用它寄送郵件。撰寫郵件時在「寄件者」中選擇它。您的郵件伺服器必須允許從該位址寄送。
+	Name on mail from it	用此位址寄信時顯示的名稱
+	Replies go to	回覆寄到
+	(the account's own)	（帳戶自己的簽名）
+	Write new mail from this address	用此地址寫新郵件
+	A new message starts from this address, not from {email}. Pick another in From as ever.	新郵件從此地址開始，而不是 {email}。仍可在「寄件者」中另選一個。
+	{address} (new mail)	{address}（新郵件）
+	Add…	新增…
+	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	其資料夾會顯示在此帳戶下。你需要在 Exchange 伺服器上擁有存取權；擁有完整存取權的信箱會自動開啟。
+	Mailboxes you have full access to open by themselves.	擁有完整存取權的信箱會自動開啟。
+	Shared mailboxes	共用信箱
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	將從 Promail 移除 {email}。其資料檔 {file} 會保留在 Promail Files 資料夾中：從「檔案 › 開啟與匯出」開啟即可再次查看其郵件。伺服器上的內容不會被刪除。
+	{email} will be removed from Promail. Nothing is deleted on the server.	將從 Promail 移除 {email}。伺服器上的內容不會被刪除。
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	將從 Promail 移除 {email}。其資料檔 {file} 會保留在 Promail Files 資料夾中：從「檔案 › 開啟與匯出」開啟即可再次查看其郵件。
+	{email} will be removed from Promail.	將從 Promail 移除 {email}。
+
+# The Archive folder, where the plain entry is the command.
+folder	Archive	封存
+
+# A month's full name, where it differs from its short form.
+month	May	5月
+	Add shared mailbox…	新增共用信箱…
+	Remove shared mailbox	移除共用信箱
+	Opened by the server for your access to it	因您有存取權，由伺服器開啟
+	Shared mailbox {address}, opened by {email}	共用信箱 {address}，由 {email} 開啟
+	The outgoing server has its own user name and password	外寄伺服器有自己的使用者名稱和密碼
+	Sign in with	登入方式
+	NTLM (Secure Password Authentication)	NTLM（安全密碼驗證）
+	No sign-in	不登入
+	There's no folder to put the attachment in for another app	沒有資料夾可存放要交給其他應用程式的附件
+	Check for updates	檢查更新
+	Checking…	正在檢查…
+	Couldn't check for updates: {error}	無法檢查更新：{error}
+	Download	下載
+	Join meeting	加入會議
+	Links:	連結：
+	Promail {version} is available.	Promail {version} 已推出。
+	What's new	新功能
+	You have the newest version.	您使用的是最新版本。
+	Online only: keep none of this account's mail on this computer	僅限線上：不在此電腦上保留此帳戶的任何郵件
+	Online only: none of this account's mail is kept on this computer.	僅限線上：此帳戶的郵件不會保留在此電腦上。
+	Online only: {email}	僅限線上：{email}
+	New message	新郵件
+	Open Promail to read it.	開啟 Promail 閱讀。
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	可攜版：所有內容都保存在 Promail 旁邊的 PromailData 中，密碼僅保留到關閉為止。
+	Close Promail?	關閉 Promail?
+	Close anyway	仍要關閉
+	Edit notes	編輯備註
+	Getting them from the server…	正在從伺服器取得…
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	郵件在開啟時下載，只保存在記憶體中：不會寫入這台電腦。離線時所做的變更、尚待傳送的郵件，以及只保存在 Promail 中的行事曆、連絡人和筆記，會在它關閉時遺失（會先詢問你）。
+	Mail older than what's kept here is only on the server.	比此處保留的更早的郵件僅在伺服器上。
+	Search the server	搜尋伺服器
+	Searching the server…	正在搜尋伺服器…
+	Show more	顯示更多
+	The account list (no passwords), the window's settings and the log	帳戶清單（不含密碼）、視窗設定和記錄
+	The server found {n}	伺服器找到 {n} 封
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	由於其帳戶僅限線上，這些內容僅保存在記憶體中，如果現在關閉 Promail 將會遺失：{what}。請先連線並傳送（傳送/接收），或仍要關閉。
+	{n} more on the server	伺服器上還有 {n} 封
+	Changes not yet on the server: {n}	尚未同步到伺服器的變更：{n}
+	Messages waiting to be sent: {n}	等待傳送的郵件：{n}
+	{day} {month}	{month}{day}日
+	Restart to update	重新啟動以更新
+	Promail {version} is downloaded. It installs when you close Promail.	已下載 Promail {version}。關閉 Promail 時將安裝。
+	Reminder	提醒
+	None	無
+	1 minute	1 分鐘
+	{n} minutes	{n} 分鐘
+	1 hour	1 小時
+	{n} hours	{n} 小時
+	1 day	1 天
+	{n} days	{n} 天
+	1 week	1 週
+	{n} weeks	{n} 週
+	0 minutes before start	開始前 0 分鐘
+	1 reminder	1 個提醒
+	{n} reminders	{n} 個提醒
+	Click Snooze to be reminded again in:	按一下「延後提醒」，在以下時間後再次提醒：
+	Dismiss	關閉
+	Dismiss all	全部關閉
+	Open item	開啟項目
+	Overdue	已逾期
+	Now	現在
+	In {n} minutes	{n} 分鐘後
+	In {n} hours	{n} 小時後
+	In {n} days	{n} 天後
+	Junk	垃圾郵件
+	Junk options	垃圾郵件選項
+	Junk Email options…	垃圾郵件選項…
+	Block sender	封鎖寄件者
+	Never block sender	永不封鎖寄件者
+	Never block sender's domain	永不封鎖寄件者的網域
+	Their mail goes to Junk Email from now on	此後其郵件將移至垃圾郵件
+	Their mail is never treated as junk	其郵件永遠不會被視為垃圾郵件
+	Mail from anyone at their domain is never treated as junk	來自該網域任何人的郵件永遠不會被視為垃圾郵件
+	Blocked senders	封鎖的寄件者
+	Safe senders	安全寄件者
+	Mail from these addresses and domains goes to Junk Email as it arrives.	來自這些位址和網域的郵件在送達時移至垃圾郵件。
+	Mail from these addresses and domains is never treated as junk, and its pictures load.	來自這些位址和網域的郵件永遠不會被視為垃圾郵件，其圖片會載入。
+	name@example.com or @example.com	name@example.com 或 @example.com
+	And {n} more	還有 {n} 個
+	Clean up conversation	清理交談
+	Clean up folder	清理資料夾
+	Messages quoted in full by a later reply go to Deleted Items	被後續回覆完整引用的郵件會移至「刪除的郵件」
+	Work week	工作週
+	No conversations to clean up	沒有要清理的交談
+	Nothing to clean up: no message is quoted in full by a later reply	沒有要清理的內容: 沒有郵件被後續回覆完整引用
+	Search Folders	搜尋資料夾
+	New Search Folder…	新增搜尋資料夾…
+	New Search Folder	新增搜尋資料夾
+	Edit Search Folder	編輯搜尋資料夾
+	Customize this Search Folder…	自訂此搜尋資料夾…
+	Delete Search Folder	刪除搜尋資料夾
+	Shows the mail it finds in every folder, except Deleted Items and Junk Email.	顯示在「刪除的郵件」和「垃圾郵件」以外所有資料夾中找到的郵件。
+	Show	顯示
+	From these people (addresses or names, separated by commas)	來自以下人員 (位址或名稱，以逗號分隔)
+	Search for	搜尋
+	Unread mail	未讀郵件
+	Mail flagged for follow up	標示待處理的郵件
+	Important mail	重要郵件
+	Categorized mail	已分類的郵件
+	Mail with attachments	含附件的郵件
+	Large mail (over 100 KB)	大型郵件 (超過 100 KB)
+	Pinned mail	已釘選的郵件
+	Mail from specific people	來自特定人員的郵件
+	Quick steps	快速步驟
+	No Quick Steps yet.	尚無快速步驟。
+	New Quick Step…	新增快速步驟…
+	New Quick Step	新增快速步驟
+	Edit a Quick Step	編輯快速步驟
+	Edit Quick Step	編輯快速步驟
+	Done to the selected mail in one click; the first nine also with Ctrl+Shift+1 to 9.	一鍵套用至選取的郵件；前九個也可以使用 Ctrl+Shift+1 到 9。
+	Done	完成
+	Then move to	然後移至
+	Don't move	不移動
+	Delete this Quick Step	刪除此快速步驟
+	Date & time	日期和時間
+	Word count	字數統計
+	Words	字數
+	Characters (no spaces)	字元數 (不含空格)
+	Characters (with spaces)	字元數 (含空格)
+	Paragraphs	段落數
+	Lines	行數
+	Save the message you're writing?	要儲存正在撰寫的郵件嗎?
+	Save the messages you're writing?	要儲存正在撰寫的郵件嗎?
+	It's kept in Drafts if you save it.	儲存後會保留在「草稿」中。
+	{n} messages are being written. They're kept in Drafts if you save them.	正在撰寫 {n} 封郵件。儲存後會保留在「草稿」中。
+	Don't save	不要儲存
+	Also being written:	其他正在撰寫的郵件:
+	Play animations	播放動畫
+	Hovers, selections and panes ease into place; off, everything changes at once	暫留、選取和窗格會平順轉換；關閉後一切立即變更
+	Current folder	目前資料夾
+	Subfolders	子資料夾
+	Current mailbox	目前信箱
+	All mailboxes	所有信箱
+	Recent searches	最近的搜尋
+	Clear recent searches	清除最近的搜尋
+	Advanced search	進階搜尋
+	Message text	郵件內文
+	Other terms	其他條件
+	Clear	清除
+	No results. Try fewer words.	沒有結果。請減少關鍵字。
+	This update wasn't sent by the meeting's organizer, so it can't change your calendar.	此更新並非會議召集人寄出，因此無法變更你的行事曆。
+	This answer wasn't sent by the guest it's from, so it can't be recorded.	此回覆並非由對應的來賓寄出，因此無法記錄。
+	This invitation is out of date: your calendar has a newer version.	此邀請已過時：你的行事曆中有較新的版本。
+	Left out because they couldn't be read: {n}	因無法讀取而略過：{n}
+	Added to your calendar from {file}: {n}	已從 {file} 新增到行事曆：{n}
+	Added to your contacts from {file}: {n}	已從 {file} 新增到連絡人：{n}
+	Add an account first: a new message needs an account to send from.	請先新增帳戶：新郵件需要一個用來傳送的帳戶。
+	{folder} isn't attached: it's a folder	{folder} 未附加：它是資料夾
+	Add an account first: events and people are kept with an account.	請先新增帳戶：活動和連絡人會儲存在帳戶中。
+	Couldn't open {file}: {error}	無法開啟 {file}：{error}
+	Safety	安全
+	Send where photos were taken	傳送相片的拍攝地點
+	Off, the place a phone writes into a photo is taken out of JPEG and PNG files as they're sent	關閉時，手機寫入相片的地點會在傳送 JPEG 和 PNG 檔案時移除
+	These photos say where they were taken, and go that way (File › Options › Safety)	這些相片帶有拍攝地點，並會照此傳送（檔案 › 選項 › 安全）
+	Where these photos were taken is left out as they're sent	傳送時會移除這些相片的拍攝地點
+	Careful: this comes from {domain}, which looks like {like} but isn't it.	小心：這封郵件來自 {domain}，看起來像 {like}，但並不是。
+	Careful: the sender's name shows {shown}, but this comes from {real}.	小心：寄件者名稱顯示為 {shown}，但這封郵件來自 {real}。
+	Don't open its links or attachments, or answer it, unless you're sure who sent it.	除非確定寄件者是誰，否則不要開啟其中的連結或附件，也不要回覆。
+	Check before sending	傳送前檢查
+	{address} looks like an address at {like}, but isn't one. Is it the right one?	{address} 看起來像 {like} 的地址，但其實不是。地址正確嗎？
+	{n} people who may not know each other will all see each other's addresses.	{n} 位可能互不相識的人都會看到彼此的地址。
+	Something about the recipients was found to look at, but it can't be shown. Look them over before sending.	在收件者中發現了需要查看的地方，但無法顯示。傳送前請檢查收件者。
+	Put everyone in Bcc	把所有人放進密件副本
+	Each of them gets the message without seeing who else did; you're in To	每個人收到郵件時都看不到其他收件人；你在收件者欄
+	Open links without their tracking	開啟連結時移除追蹤
+	A link opens where it really goes: out of redirects that carry the real address, without the tags that say who clicked	連結會開啟真正的目標：移除包含真實地址的轉址，並移除表明誰點擊的標記
+	Links open as they are (File › Options › Safety)	連結依原樣開啟（檔案 › 選項 › 安全）
+	Links open without their tracking tags, and out of redirects that carry the real address	連結開啟時會移除追蹤標記，並移除包含真實地址的轉址
+	Links that report clicks: {links}	會回報點擊的連結：{links}
+	Tracking pictures, never loaded: {pictures}	追蹤圖片，從不載入：{pictures}
+	Tracking pictures, never loaded: {pictures} · Links that report clicks: {links}	追蹤圖片，從不載入：{pictures} · 會回報點擊的連結：{links}
+	This message hides text from you ({n} words).	這封郵件對你隱藏了文字（{n} 個字詞）。
+	Hidden text is a way to slip past spam filters, or to give instructions to tools and assistants that read mail for you.	隱藏文字可用來繞過垃圾郵件篩選，或對替你讀郵件的工具和助理下達指令。
+	Show the hidden text	顯示隱藏的文字
+	Hide it again	再次隱藏
+	Sent mail waiting for a reply	等待回覆的寄件備份
+	Awaiting reply	等待回覆
+	its certificate isn't from an authority this computer trusts	其憑證不是由這台電腦信任的機構簽發的
+	its certificate ran out on {date}	其憑證已於 {date} 到期
+	its certificate isn't valid until {date}	其憑證要到 {date} 才生效
+	its certificate is for {addresses}, not for the sender	其憑證屬於 {addresses}，而不是寄件者
+	its certificate isn't for signing email	其憑證不能用於簽署郵件
+	Encrypted. Decrypting it…	已加密。正在解密…
+	This message is encrypted, and it couldn't be decrypted: {error}	這封郵件已加密，無法解密：{error}
+	It isn't signed, so it could have been changed on the way: be careful with what it asks.	它沒有簽署，可能在途中被改動過：請謹慎對待其中的要求。
+	Encrypted: only you and its other recipients can read it.	已加密：只有你和其他收件人能讀。
+	Issued by {issuer}, valid until {date}	由 {issuer} 簽發，有效期至 {date}
+	Signed {date}	簽署時間：{date}
+	Signed with SHA-1, which no longer proves much.	使用 SHA-1 簽署，已不太可靠。
+	Signed by {signer}: the signature holds (certificate from {issuer}).	由 {signer} 簽署：簽章有效（憑證來自 {issuer}）。
+	Signed by {signer}, but {why}.	由 {signer} 簽署，但{why}。
+	The signature doesn't hold: {why}.	簽章無效：{why}。
+	Sign your messages so people can tell they're from you, and read and send encrypted mail, with a certificate (S/MIME).	用憑證（S/MIME）為郵件簽署，讓別人知道是你寄的，並讀寫加密郵件。
+	Security	安全性
+	No certificate	沒有憑證
+	Import the .p12 or .pfx file your certificate came in.	匯入憑證所在的 .p12 或 .pfx 檔案。
+	Import certificate…	匯入憑證…
+	It ran out on {date}: messages can't be signed with it any more.	已於 {date} 到期：不能再用它簽署郵件。
+	Forget this certificate: its key goes from the keychain too	忘記此憑證：其金鑰也會從鑰匙圈中刪除
+	Replace…	取代…
+	Sign new messages	為新郵件簽署
+	Encrypt new messages	加密新郵件
+	Each recipient needs to have sent you a signed message first; replies to encrypted mail are always encrypted.	每個收件人都需要先寄給你一封簽署郵件；對加密郵件的回覆一律加密。
+	Certificates from signed mail: {n}	來自簽署郵件的憑證：{n}
+	Import certificate	匯入憑證
+	The password {file} was saved with:	儲存 {file} 時使用的密碼：
+	Its private key is kept in the system's keychain, not in Promail's files.	其私密金鑰保存在系統鑰匙圈中，而不在 Promail 的檔案裡。
+	Import	匯入
+	Sign	簽署
+	Encrypt	加密
+	Signed with your certificate: the recipients can tell it's from you and unchanged	用你的憑證簽署：收件人能確認是你寄的且未被改動
+	Only the recipients can read it: each needs to have sent you a signed message	只有收件人能讀：每個人都需要寄給你簽署郵件
+	the message was changed after it was signed, or the signature isn't the sender's	郵件在簽署後被改動過，或簽章不是寄件者的
+	this account has no certificate to decrypt it with (File › Info › Security)	此帳戶沒有可用於解密的憑證（檔案 › 資訊 › 安全性）
+	it can't be decrypted with your certificate	無法用你的憑證解密
+	its account is gone	其帳戶已不存在
+	Hide the subject of encrypted mail	隱藏加密郵件的主旨
+	On the way it reads [...]; the real one is inside, for its recipients (header protection).	途中顯示為 [...]；真正的主旨在裡面，只給收件人看（標頭保護）。
+	Its subject and addresses were protected inside it too.	它的主旨和地址也在裡面受到了保護。
+	Check whether certificates were withdrawn	檢查憑證是否已被撤銷
+	As signed mail is shown, its certificate's authority is asked whether it withdrew it. Its authority then learns whose mail you're reading	顯示簽署郵件時，會詢問憑證的發行機構是否已撤銷該憑證。發行機構因此會知道你在讀誰的郵件
+	Asking its authority whether the certificate was withdrawn…	正在詢問發行機構憑證是否已被撤銷…
+	Its authority says the certificate wasn't withdrawn.	發行機構表示該憑證未被撤銷。
+	Whether the certificate was withdrawn couldn't be checked: {why}.	無法檢查憑證是否已被撤銷：{why}。
+	its authority withdrew its certificate on {date}	發行機構已於 {date} 撤銷其憑證
+	its certificate doesn't say where to ask	憑證未註明向何處查詢
+	its authority's responder didn't answer	發行機構的回應服務沒有回應
+	its authority's list of withdrawn certificates couldn't be had	無法取得發行機構的撤銷憑證清單
+	the certificate's authority isn't known	憑證的發行機構未知
+	the list of withdrawn certificates can't be read	無法讀取撤銷憑證清單
+	the list isn't from the certificate's authority	該清單不是憑證發行機構發布的
+	the list's signature doesn't hold	清單的簽章無效
+	the list is from the future	清單的日期在未來
+	the list is out of date	清單已過期
+	a certificate can't be read	無法讀取憑證
+	the OCSP answer can't be read	無法讀取 OCSP 回應
+	the OCSP responder didn't answer	OCSP 服務沒有回應
+	the OCSP answer is of another kind	OCSP 回應屬於其他類型
+	the OCSP answer isn't signed by the certificate's authority	OCSP 回應不是憑證發行機構簽署的
+	the OCSP answer is about another certificate	OCSP 回應針對的是另一張憑證
+	the OCSP answer is from the future	OCSP 回應的日期在未來
+	the OCSP answer is out of date	OCSP 回應已過期
+	the OCSP responder doesn't know the certificate	OCSP 服務不認識該憑證
+	Use a smart card	使用智慧卡
+	Use a smart card…	使用智慧卡…
+	Find certificates	尋找憑證
+	Import the .p12 or .pfx file your certificate came in, or use one on a smart card.	匯入憑證附帶的 .p12 或 .pfx 檔案，或使用智慧卡上的憑證。
+	Look in the Keychain	在鑰匙圈中尋找
+	Looking…	正在尋找…
+	The key stays on the card; its PIN is kept in the system's keychain.	金鑰留在卡上；PIN 碼保存在系統鑰匙圈中。
+	Use	使用
+	no certificate with its key was found	找不到帶有金鑰的憑證
+	the PIN is wrong, or the card is locked	PIN 碼錯誤，或卡片已被鎖定
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	此系統的鑰匙圈無法為 Promail 簽署：請使用智慧卡的模組，或匯入 .p12 檔案
+	Unlock	解鎖
+	Unlock…	解鎖…
+	Unlock certificate	解鎖憑證
+	Your certificate's password, to use it in this browser until the page is closed:	憑證的密碼，用於在關閉頁面之前在此瀏覽器中使用：
+	The browser keeps the file, locked with its password; the password itself isn't kept.	瀏覽器會保存該檔案（以其密碼鎖定）；密碼本身不會保存。
+	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	再次輸入密碼，以便在此頁面中簽署和解密（會開啟使用此密碼的所有憑證）
+	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	你的憑證在此瀏覽器中已鎖定：請以其密碼解鎖（檔案 › 資訊 › 安全性）
+	there's no certificate kept in this browser: import its .p12 file	此瀏覽器中沒有保存憑證：請匯入其 .p12 檔案
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	智慧卡和系統鑰匙圈由 Promail 桌面應用程式使用，瀏覽器中無法使用
+	the browser can't ask a certificate's authority	瀏覽器無法詢問憑證的發行機構
+	A certificate this computer already has, its key staying where it is	這台電腦上已有的憑證，其金鑰保留在原處
+	Look in Windows	在 Windows 中尋找
+	The certificates for email in your Keychain. The key stays there; macOS may ask before it's used.	你鑰匙圈中的電子郵件憑證。金鑰保留在那裡；使用前 macOS 可能會詢問。
+	The certificates for email in your Windows certificate store (Personal). The key stays in Windows; it may ask before it's used.	你的 Windows 憑證存放區（個人）中的電子郵件憑證。金鑰保留在 Windows 中；使用前可能會詢問。
+	Use a certificate from Windows	使用 Windows 中的憑證
+	Use a certificate from the Keychain	使用鑰匙圈中的憑證
+	Use one from Windows…	使用 Windows 中的…
+	Use one from the Keychain…	使用鑰匙圈中的…
+	the certificate is in another computer's certificate store	該憑證在另一台電腦的憑證存放區中
+	On a smart card, or kept by the system: the key stays where it is.	在智慧卡上，或由系統保管：金鑰保留在原處。
+	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows 無法用此 EC 金鑰協商金鑰（其提供者可能僅將其用於簽署）
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	這張卡剩餘的 PIN 嘗試次數不多，所以 Promail 不會嘗試：請再次輸入 PIN（檔案 › 資訊 › 安全性 › 使用智慧卡…）
+	the list holds only what changed since another one	該清單只包含自另一清單以來的變更
+	the list covers only some certificates or reasons	該清單只涵蓋部分憑證或原因
+	the list is for other certificates	該清單針對的是其他憑證
+	the list has a part Promail can't read	該清單中有 Promail 無法讀取的部分
+	the list's entry for the certificate can't be read	無法讀取清單中該憑證的項目
+	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	該憑證沒有密碼，所以瀏覽器只在關閉頁面前使用它，不會保存
+	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	這張卡需要 PIN（檔案 › 資訊 › 安全性 › 使用智慧卡…）
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	這張卡拒絕了 PIN，所以 Promail 已將其忘記：再次嘗試會鎖定卡片（檔案 › 資訊 › 安全性 › 使用智慧卡…）
+	Close without updating	關閉但不更新
+	Downloading Promail {version}…	正在下載 Promail {version}…
+	Downloading Promail {version}… {percent}%	正在下載 Promail {version}… {percent}%
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	如果現在關閉 Promail，下載會暫停，並在你下次開啟 Promail 時從中斷處繼續。
+	Install Promail {version} as it closes?	關閉時安裝 Promail {version}？
+	It installs the next time you close Promail.	將在你下次關閉 Promail 時安裝。
+	It installs when you close Promail.	關閉 Promail 時將安裝。
+	Keep Promail open	保持 Promail 開啟
+	Promail {version} is downloading.	正在下載 Promail {version}。
+	Promail {version} is ready	Promail {version} 已準備就緒
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} 已準備就緒。立即重新啟動以安裝，或在關閉 Promail 時安裝。
+	Restart Promail to install it now, or it installs when you close Promail.	重新啟動 Promail 即可立即安裝，否則將在關閉 Promail 時安裝。
+	Promail is updated to {version}.	Promail 已更新至 {version}。
+	Promail {version} didn't install. It's offered again.	Promail {version} 未能安裝。它會再次提供。
+	Restart now	立即重新啟動
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	更新已下載並通過驗證。它現在會在 Promail 關閉時安裝，需要片刻；完成後請再次開啟 Promail。
+	Update and close	更新並關閉
+	Windows asks for an administrator's permission.	Windows 會要求系統管理員許可。
+	The system asks for your password to install it.	系統會要求輸入密碼以安裝它。
+	Your software installer opens to install it.	將開啟軟體安裝程式來安裝它。
+	An update is still downloading	更新仍在下載
+	Promail {version} is downloading ({done} of {total}).	正在下載 Promail {version}（{done}/{total}）。
+	Add another…	新增另一個…
+	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	續期後的憑證接手簽署與加密；舊憑證保留，用於閱讀以前的郵件
+	Older certificate, valid until {date}: kept to read mail encrypted to it	舊憑證，有效期限至 {date}：保留用於閱讀加密給它的郵件
+	Use for sending	用於傳送
+	Sign and encrypt with this one again; the one in use is kept for reading	重新以此憑證簽署與加密；使用中的憑證保留用於閱讀
+	Forget this certificate: mail encrypted to it can't be read any more	刪除此憑證：加密給它的郵件將無法再閱讀
+	Calendars and contacts	行事曆與連絡人
+	Calendar server…	行事曆伺服器…
+	Calendar server (CalDAV)	行事曆伺服器 (CalDAV)
+	Contacts server (CardDAV)	連絡人伺服器 (CardDAV)
+	Calendars at {url}	行事曆位於 {url}
+	Calendars come from a server of their own: give its address and sign-in	行事曆位於另一個伺服器：請填寫其位址與登入資訊
+	Looked for when the account syncs	帳戶同步時尋找
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail 會在郵件服務商的伺服器上尋找你的行事曆與連絡人。如果找不到，請填寫服務商說明頁面中的位址；留白的項目會繼續自動尋找。
+	No calendars were found at the address given: check it, and its sign-in	在填寫的位址上找不到行事曆：請檢查位址與登入資訊
+	Some providers want an app password for calendars: make one in your account's settings there.	部分服務商要求行事曆使用應用程式密碼：請在其帳戶設定中建立。
+	The calendar server has its own user name and password	行事曆伺服器有自己的使用者名稱與密碼
+	Your provider's calendar server wasn't found: give its address	找不到服務商的行事曆伺服器：請填寫其位址
+	Classic ribbon	傳統功能區
+	Big buttons with their names under them, in named groups	依具名群組排列、名稱顯示在下方的大按鈕
+	Hide the ribbon	隱藏功能區
+	Its tabs stay on the top bar: click one for its buttons, twice to keep them	索引標籤仍留在頂端列：按一下顯示其按鈕，按兩下保持顯示
+	New	新增
+	Respond	回應
+	Tags	標記
+	Find	尋找
+	Send & Receive	傳送和接收
+	Preferences	喜好設定
+	Scope	範圍
+	Refine	縮小範圍
+	Layout	版面配置
+	Arrangement	排列
+	Appearance	外觀
+	Expand	展開
+	Collapse	摺疊
+	Sent to	傳送給
+	To:	收件者:
+	Cc:	副本:
+	Accent colour	強調色
+	Any colour	任意顏色
+	Buttons, links, the selection and the top bar	按鈕、連結、選取項目和頂端列
+	Everyone in your organisation's directory, asked of the server	組織目錄中的所有人（向伺服器查詢）
+	Global Address List	全域通訊清單
+	Indigo	靛藍
+	Left empty: Promail's own	留空：使用 Promail 自己的
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	僅當組織的伺服器拒絕 Promail 時填寫：它允許的郵件程式名稱。
+	Only letters, digits, spaces and punctuation, up to 256 characters.	只能包含字母、數字、空格和標點，最多 256 個字元。
+	Orange	橘色
+	Minimize	最小化
+	Maximize	最大化
+	Restore	還原
+	Use the system title bar	使用系統標題列
+	Applies when Promail starts again	下次啟動 Promail 時生效
+	Red	紅色
+	Refresh: search the directory again and read the address books from the server	重新整理：重新搜尋目錄，並從伺服器重新讀取通訊錄
+	Rose	玫瑰紅
+	Search the directory now	立即搜尋目錄
+	Searching your organisation's directory…	正在搜尋組織目錄…
+	Teal	藍綠
+	The directory couldn't be searched: {error}	無法搜尋目錄：{error}
+	The top bar in the panes' colours instead of the accent colour	頂端列使用窗格的顏色而非強調色
+	Type a name to search your organisation's directory.	輸入姓名以搜尋組織目錄。
+	User-Agent (optional)	User-Agent（選用）
+	Root folder path (optional)	根資料夾路徑（選用）
+	Left empty: found by itself	留空：自動尋找
+	Only if your folders show inside the Inbox: the folder your server keeps them in, such as INBOX.	僅當你的資料夾顯示在收件匣裡面時填寫：伺服器存放它們的資料夾，例如 INBOX。
+	Violet	紫羅蘭
+	Allow searching the directory…	允許搜尋目錄…
+	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft 會在瀏覽器中詢問；郵件的登入保持不變
+	Your organisation's directory needs your permission to be searched from Promail.	要從 Promail 搜尋組織目錄，需要你的許可。
+	Keep unlocked in this browser	在此瀏覽器中保持解鎖
+	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	密碼以此瀏覽器產生且從不外洩的金鑰封存：使用此瀏覽器設定檔的任何人都能簽署並閱讀你的加密郵件，但沒人能把金鑰帶到別處。
+	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	瀏覽器保存該檔案（以其密碼鎖定），並以從不離開此瀏覽器的金鑰封存密碼。
+	Your certificate's password, to keep it unlocked in this browser:	憑證的密碼，用於在此瀏覽器中保持解鎖：
+	Subscribe to a calendar	訂閱行事曆
+	Subscribe to a calendar…	訂閱行事曆…
+	Paste the calendar's link (iCal or webcal://). It shows beside yours, read-only, and is read again every few hours.	貼上行事曆連結（iCal 或 webcal://）。它會以唯讀方式顯示在你的行事曆旁邊，每隔幾小時重新讀取一次。
+	Name (optional)	名稱（選填）
+	Subscribe	訂閱
+	Couldn't be read: {error}	無法讀取：{error}
+	Reading it…	正在讀取…
+	Read {time}	讀取於 {time}
+	couldn't be read	無法讀取
+	Refresh	重新整理
+	Drop to attach them to a new message	拖放到此處，附加到新郵件
+	{name} can't go in a signature: pictures of up to 1 MB, 10 at most (PNG, JPEG, GIF, WebP)	{name} 無法放入簽名：圖片不超過 1 MB，最多 10 張 (PNG, JPEG, GIF, WebP)
+	Original size	原始大小
+	Write replies and forwards in a window of their own	在獨立視窗中撰寫回覆和轉寄
+	Show Favorites at the top of the folder pane	在資料夾窗格頂端顯示我的最愛
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	仍在傳送的郵件：{n}。如果現在關閉 Promail，它們可能無法送出：請稍候，或仍然關閉。
+	Add meeting invitations to the calendar as tentative when they arrive	會議邀請送達時以暫訂形式加入行事曆
+	Before they're answered; nothing is sent until you answer	在回覆之前加入；回覆之前不會傳送任何內容
+	View message source	檢視郵件原始檔
+	{n} messages selected	已選取 {n} 封郵件
+	Message source	郵件原始檔
+	View the message as it came, headers and all	依收到時的原樣檢視郵件，包括所有郵件標頭
+	Message	郵件
+	{subject} – Message source	{subject} – 郵件原始檔
+	Whole message	整封郵件
+	Header only	僅郵件標頭
+	Copy all	全部複製
+	Only the first {shown} of {size} are shown. Save as email (.eml) keeps all of it.	只顯示了 {size} 中的前 {shown}。另存為電子郵件 (.eml) 可保留全部內容。
+	The source couldn't be downloaded: {error}	無法下載原始檔：{error}
+	Always	一律
+	External	外部
+	Check who sent it	請核實寄件者
+	Careful: you know {name} as {known}, but this comes from {real}.	小心：你認識的 {name} 地址是 {known}，但這封郵件來自 {real}。
+	This sender is outside your organisation.	此寄件者不在你的組織內。
+	Sender addresses in the message list	郵件清單中的寄件者地址
+	The address a message comes from, after the sender's name: a familiar name can come from anyone's address	在寄件者名稱後顯示郵件的來源地址：熟悉的名字可能來自任何人的地址
+	People you don't know	不認識的人
+	Tag mail from outside your organisation	標記來自組織外部的郵件
+	Messages from other domains are tagged External, in the list and above the message	來自其他網域的郵件會在清單中和郵件上方標記為「外部」
+	Your organisation's domains	你組織的網域
+	Separated by commas. Left empty, the domains of your accounts, mail services such as Gmail left out	以逗號分隔。留空：你的帳戶所在的網域，不含 Gmail 等郵件服務
+	None: nothing is tagged	無：不標記任何郵件
+	Signatures	簽名
+	(none)	(無)
+	A signature needs a name, on one line.	簽名需要一個單行名稱。
+	Default signatures for {email}	{email} 的預設簽名
+	New signature	新增簽名
+	No signatures yet	尚無簽名
+	Another signature has that name.	已有同名的簽名。
+	Add to the list	新增到清單
+	All categories…	所有類別…
+	Categories imported: {n} new, {changed} changed	已匯入類別：新增 {n} 個，變更 {changed} 個
+	Categories imported: {n} new, {changed} changed, {skipped} left out (their keyword is another category's here)	已匯入類別：新增 {n} 個，變更 {changed} 個，略過 {skipped} 個（其關鍵字在此處屬於另一個類別）
+	Categories saved in {file}: {n}	類別已儲存到 {file}：{n} 個
+	Each category is kept with the mail on the server as a keyword, which other mail programs see too.	每個類別以關鍵字的形式隨郵件保存在伺服器上，其他郵件程式也看得到。
+	Edit category	編輯類別
+	Keyword on the server	伺服器上的關鍵字
+	Mail that has the old keyword keeps it, shown as a category not in the list.	帶有舊關鍵字的郵件會保留它，並顯示為不在清單中的類別。
+	No categories yet.	還沒有類別。
+	Not in the category list	不在類別清單中
+	Not in the category list: click to name it and choose its colour	不在類別清單中：按一下以命名並選擇色彩
+	On mail here, not in the list	此處郵件上有、但不在清單中
+	Other mail programs that set the same keyword show the same category.	設定相同關鍵字的其他郵件程式會顯示相同的類別。
+	That keyword has another use.	該關鍵字另有用途。
+	Up to 50 letters, digits and symbols, without spaces, quotes, backslashes or ( ) { } ] % *	最多 50 個字母、數字和符號，不能有空格、引號、反斜線或 ( ) { } ] % *
+	{name} has that keyword already.	{name} 已經有該關鍵字。
+	Messages: {n}	郵件：{n}
+	All calendars	所有行事曆
+	Busy	忙碌
+	Free	空閒
+	No events match.	沒有符合的活動。
+	Out of office	外出
+	Past	過去
+	Private	私人
+	Private appointment	私人約會
+	Search calendar (location:, organizer:, after:…)	搜尋行事曆 (location:, organizer:, after:…)
+	Show as	顯示為
+	Show time only	僅顯示時間
+	Working elsewhere	在別處工作
+	After answering a meeting invitation	回覆會議邀請後
+	Answered in the message or in the calendar, the invitation and its earlier versions leave the Inbox; a cancellation too, once it's taken in	無論在郵件中還是在行事曆中回覆，邀請及其先前的版本都會離開收件匣；取消通知在套用後也會離開
+	Leave it	保留原處
+	A folder	某個資料夾
+	Folder for {email}	{email} 的資料夾
+	Choose a folder	選擇資料夾
+	Guests' answers to my meetings go the same way, once recorded	來賓對我的會議的回覆記錄後也同樣處理
+	default	預設
+	New events and invitations go to this calendar	新事件和邀請會放入此行事曆
+	Use as default calendar	設為預設行事曆
+	Events kept on this computer only: {count}	僅儲存在這台電腦上的事件：{count}
+	Move them to {calendar}	移到 {calendar}
+	Keep them here	保留在這裡
+	Online meeting	線上會議
+	Online meetings	線上會議
+	Join:	加入：
+	Access code:	存取碼：
+	Remove online meeting	移除線上會議
+	Add online meeting	新增線上會議
+	Adds {room}: its link as the place, and how to join in the notes	新增 {room}:連結作為地點，備註中寫明如何加入
+	Add your meeting rooms under File › Options › Online meetings	請在「檔案 › 選項 › 線上會議」中新增你的會議室
+	Choose a room	選擇會議室
+	Your own meeting rooms (a BigBlueButton, Jitsi or other room's link, and its access code). Add online meeting in an event adds one: its link as the place, and how to join in the notes.	你自己的會議室(BigBlueButton、Jitsi 或其他會議室的連結及其存取碼)。在事件中按「新增線上會議」即可新增:連結作為地點，備註中寫明如何加入。
+	Add an online meeting to all meetings with guests	為所有有來賓的會議新增線上會議
+	The first room's, as the meeting is made	建立會議時新增第一個會議室的會議
+	access code {code}	存取碼 {code}
+	Make default	設為預設
+	Add online meeting adds this room unless another is chosen	除非選擇其他會議室，「新增線上會議」會新增此會議室
+	Add room	新增會議室
+	Meeting hosts	會議伺服器
+	Links to these servers join a meeting (Teams, Zoom, Google Meet, Webex, BigBlueButton rooms and your rooms' servers already do)	指向這些伺服器的連結可加入會議(Teams、Zoom、Google Meet、Webex、BigBlueButton 會議室以及你的會議室所在的伺服器已預設支援)
+	Dial-in numbers and other lines for the invitation (optional)	邀請中的撥入號碼及其他內容（選填）
+	Calendar and contacts couldn't be read: changes to them won't be saved	無法讀取行事曆和連絡人：對它們的變更不會儲存
+	Your rules couldn't be read: changes to them won't be saved	無法讀取你的規則：對它們的變更不會儲存
+	Snoozed mail couldn't be read: changes to it won't be saved	無法讀取已延後提醒的郵件：對它們的變更不會儲存
+	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	無法讀取寄件匣中待寄回覆所回覆的郵件：這些郵件可能不會標示為已回覆
+	Checking your data file	正在檢查資料檔案
+	Opening your mail…	正在開啟郵件…
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	{file} 上次未正常關閉。Promail 正在檢查它；大型檔案可能需要一兩分鐘。
+	{percent}% checked	已檢查 {percent}%
+	{done} of {total} data files	資料檔案 {done}/{total}
+	Some of your mail couldn't be opened	部分郵件無法開啟
+	Promail opens without them; each account says what's wrong when you use it.	Promail 會在沒有它們的情況下開啟；使用各個帳戶時會說明問題所在。
+	Continue	繼續
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail 無法開啟其資料檔案，因此這次將在沒有郵件快取的情況下執行。
+	Indexing {percent}%	正在建立索引 {percent}%
+	Indexing…	正在建立索引…
+	Making your mail searchable: {done} of {total} messages	正在讓你的郵件可供搜尋：{done}/{total} 封郵件
+	Searching…	正在搜尋…
+	Some results may be missing: still indexing ({percent}%)	可能缺少部分結果：仍在建立索引 ({percent}%)
+	Some results may be missing: still indexing	可能缺少部分結果：仍在建立索引
+	Some long messages were searched only in part	部分長郵件只搜尋了一部分
+	Couldn't read the date “{value}”	無法讀取日期「{value}」
+	Couldn't read “{value}”	無法讀取「{value}」
+	Part of a long search was left out	長搜尋的一部分被略去了
+	Received after	接收日期晚於
+	Received before	接收日期早於
+	About {h} h {m} min left	大約還剩 {h} 小時 {m} 分鐘
+	About {n} min left	大約還剩 {n} 分鐘
+	Another program is using the data file.	另一個程式正在使用該資料檔案。
+	Calendar items: {n}	行事曆項目: {n}
+	Close Promail	關閉 Promail
+	Contacts: {n}	連絡人: {n}
+	Continue importing	繼續匯入
+	Counting items…	正在計算項目…
+	Data: {done} of {total}	資料: {done} / {total}
+	Folder: {folder} ({n} of {total})	資料夾: {folder} ({n} / {total})
+	Free there: {free}	該處可用空間: {free}
+	Go to Inbox	前往收件匣
+	Go to it	前往該帳戶
+	Import another copy	再匯入一份
+	Import paused	匯入已暫停
+	Import paused: {done} of {total}	匯入已暫停: {done} / {total}
+	Import paused: {file}	匯入已暫停: {file}
+	Import report…	匯入報告…
+	Import stopped	匯入已停止
+	Import stopped: {done} of {total}	匯入已停止: {done} / {total}
+	Import stopped: {file}	匯入已停止: {file}
+	Imported {file}	已匯入 {file}
+	Importing {file}…	正在匯入 {file}…
+	Importing {file}… {percent}%	正在匯入 {file}… {percent}%
+	Importing {folder}…	正在匯入 {folder}…
+	Importing {folder}… {percent}%	正在匯入 {folder}… {percent}%
+	Importing {percent}%	正在匯入 {percent}%
+	Importing…	正在匯入…
+	Keep importing	繼續匯入
+	Keep what's imported	保留已匯入的內容
+	Not imported yet	尚未匯入
+	Less than a minute left	還剩不到一分鐘
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail 正在匯入 {file} ({percent}%)。如果現在關閉，匯入會在下次開啟 Promail 時繼續。
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail 正在匯入 {file}。如果現在關閉，匯入會在下次開啟 Promail 時繼續。
+	Promail makes its own copy, about {size}, in {folder}.	Promail 會在 {folder} 中建立自己的副本，大約 {size}。
+	Messages: {done} of {total}	郵件: {done} / {total}
+	Not brought in	未匯入的內容
+	Not brought in so far: {n}	目前未匯入: {n}
+	Notes: {n}	便箋: {n}
+	Open an Outlook data file…	開啟 Outlook 資料檔案…
+	Removing…	正在移除…
+	Saved in: {path}	儲存位置: {path}
+	Show how the import is going	檢視匯入進度
+	Start again	重新開始
+	Stop	停止
+	Stop importing and remove {file}?	停止匯入並移除 {file}?
+	Stop importing {file}?	停止匯入 {file}?
+	Stop importing…	停止匯入…
+	Stopping the import of {file}…	正在停止匯入 {file}…
+	Stopping…	正在停止…
+	The data file changed after the import began.	匯入開始後資料檔案發生了變更。
+	The data file isn't where it was.	資料檔案已不在原來的位置。
+	The file is damaged: reading stopped early ({n})	檔案已損毀: 讀取提前停止 ({n})
+	The part imported so far is deleted. The data file itself isn't changed.	已匯入的部分將被刪除。資料檔案本身不會變更。
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	沒有足夠的空間存放副本。請釋放空間，或移動 Promail 的資料資料夾 (檔案 › 選項)。
+	There's too little room left on the drive ({free} free).	磁碟機上剩餘空間太少 (可用 {free})。
+	This data file is already open as {name}.	此資料檔案已作為 {name} 開啟。
+	This file couldn't be looked at: {error}	無法檢查此檔案: {error}
+	What came in goes, and the data file is read from its start.	已匯入的內容將被移除，並從頭讀取資料檔案。
+	What's imported so far is kept. You can continue later.	已匯入的內容會保留。你可以稍後繼續。
+	{h} h {m} min	{h} 小時 {m} 分鐘
+	{items} items in {folders} folders	{folders} 個資料夾中的 {items} 個項目
+	{messages} messages in {folders} folders ({time})	{folders} 個資料夾中的 {messages} 封郵件 ({time})
+	{n} attached messages couldn't be read	{n} 封附加的郵件無法讀取
+	{n} attached messages lost some of their files	{n} 封附加的郵件遺失了部分檔案
+	{n} attachments couldn't be read	{n} 個附件無法讀取
+	{n} attachments were only links to files elsewhere	{n} 個附件只是指向別處檔案的連結
+	{n} attachments were too big to bring in	{n} 個附件太大，無法匯入
+	{n} contacts, calendar items, tasks or notes couldn't be read	{n} 個連絡人、行事曆項目、工作或便箋無法讀取
+	{n} folders couldn't be read	{n} 個資料夾無法讀取
+	{n} folders of a kind Promail has no place for	{n} 個 Promail 無處安放的資料夾
+	{n} folders were nested too deep	{n} 個資料夾巢狀過深
+	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	{n} 個資料夾的清單無法儲存 (其郵件已保留，但未列出)
+	{n} items couldn't be used (such as an empty note)	{n} 個項目無法使用 (例如空白便箋)
+	{n} items for other reasons	{n} 個項目，因其他原因
+	{n} items in those folders	這些資料夾中的 {n} 個項目
+	{n} message texts couldn't be converted	{n} 封郵件的內文無法轉換
+	{n} message texts were in a character set Promail can't read	{n} 封郵件的內文使用了 Promail 無法讀取的字元集
+	{n} messages couldn't be put back together	{n} 封郵件無法重新組合
+	{n} messages couldn't be read	{n} 封郵件無法讀取
+	{n} messages couldn't be saved	{n} 封郵件無法儲存
+	{n} messages were attached too deep inside others	{n} 封郵件在其他郵件中附加得太深
+	{n} min	{n} 分鐘
+	{n} recipients had no address	{n} 個收件者沒有地址
+	{n} s	{n} 秒
+	{time} so far	已用時 {time}
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	有空間可釋放的資料檔會在 Promail 關閉時縮小，前提是最多只需半分鐘。否則會在 Promail 閒置時進行，或透過「資訊」下的「立即壓縮」進行。
+	Being compacted…	正在壓縮…
+	Close now	立即關閉
+	Close without compacting	關閉但不壓縮
+	Compact data files on close	關閉時壓縮資料檔
+	Compact now	立即壓縮
+	Compact {file} before closing?	關閉前壓縮 {file}？
+	Compact, then close	壓縮後關閉
+	Compacted: {before} → {after} ({saved} reclaimed) in {time}	已壓縮：{before} → {after}（釋放 {saved}），耗時 {time}
+	Compacting was stopped; what was done is kept.	已停止壓縮；已完成的部分會保留。
+	Compacting {file} before closing…	關閉前正在壓縮 {file}…
+	Compacting {file}…	正在壓縮 {file}…
+	Compacting {file}… {percent}%	正在壓縮 {file}… {percent}%
+	Compressing mail again	正在重新壓縮郵件
+	Copying it into a smaller file	正在複製到較小的檔案
+	Finishing: about {n} s	即將完成：約 {n} 秒
+	Finishing…	即將完成…
+	Gives the room deleted mail took back to the drive. Your mail stays as it is.	將已刪除郵件佔用的空間還給磁碟機。您的郵件保持不變。
+	Hide	隱藏
+	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	隱藏此視窗後會在背景繼續。您的郵件保持不變，只有佔用的空間會改變。
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	大約可釋放 {size}，但需要 {time}，比 Promail 關閉時等待的時間更長。在此期間無法開啟此帳戶的任何內容。
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	大約可釋放 {size}。這需要將它複製到新檔案，大檔案可能需要很多分鐘；完成後 Promail 會關閉。
+	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	保持原樣：壓縮約需 {time}。「立即壓縮」無論需要多久都會完成。
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	這一步 Promail 獨佔資料檔，因此無法停止。期間即使電腦關機也不會遺失任何內容：下次開啟 Promail 時會檢查該檔案。
+	Making the data file smaller: the room deleted mail took goes back to the drive.	正在縮小資料檔：已刪除郵件佔用的空間會還給磁碟機。
+	Measuring the data file…	正在測量資料檔…
+	Not compacted: {error}	未壓縮：{error}
+	Nothing is lost if you close now: what's done is kept, and the rest is done another time.	現在關閉不會遺失任何內容：已完成的部分會保留，其餘的下次再做。
+	Nothing to give back.	沒有可釋放的空間。
+	Stop compacting	停止壓縮
+	Too big to compact here, and the drive has no room for a copy: importing the file again makes it as small.	檔案太大，無法在此壓縮，且磁碟機沒有空間存放副本：重新匯入該檔案可使它同樣小。
+	You can also compact it later from File › Info, or turn this off in File › Options.	您也可以稍後在「檔案 › 資訊」中壓縮它，或在「檔案 › 選項」中關閉此功能。
+	about {n} min	約 {n} 分鐘
+	about {n} s	約 {n} 秒
+	{size} can be reclaimed	可釋放 {size}
+	Add an account to send mail.	新增帳戶以傳送郵件。
+	Mail can't be sent from an Outlook data file. Add an account to send mail.	無法從 Outlook 資料檔案傳送郵件。新增帳戶以傳送郵件。
+	Mail can't be sent from a mailbox kept only on this computer. Add an account to send mail.	無法從僅保存在這部電腦上的信箱傳送郵件。新增帳戶以傳送郵件。
+	This account has no outgoing (SMTP) server. Add one in its account settings to send mail.	此帳戶沒有外寄 (SMTP) 伺服器。請在帳戶設定中新增一個以傳送郵件。
+	Tasks	任務
+	Search tasks	搜尋任務
+	New task	新增任務
+	Task	任務
+	All tasks	所有任務
+	Active tasks	未完成的任務
+	{n} tasks	{n} 個任務
+	{n} overdue	{n} 個已逾期
+	No tasks yet: New task adds one.	尚無任務:按「新增任務」加入一個。
+	No task matches.	沒有符合的任務。
+	Task subject	主旨
+	Due date	到期日
+	Status	狀態
+	Priority	優先順序
+	Mark not complete	標示為未完成
+	(no title)	(無標題)
+	Repeats	重複
+	Start date	開始日期
+	complete	已完成
+	Remind me	提醒我
+	Marked complete, it comes back on its next due date.	標示為完成後，它會在下一個到期日再次出現。
+	Not started	未開始
+	In progress	進行中
+	Completed	已完成
+	Waiting on someone else	等待他人
+	Deferred	已延後
+	Low	低
+	Normal	一般
+	High	高
+	Hide completed	隱藏已完成
+	Tasks: {n}	任務: {n}
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	Promail 對此檔案的副本就在它旁邊，包含在 Promail 中所做的變更: {file}
+	The file has changed since Promail read it.	自 Promail 讀取以來，此檔案已變更。
+	Promail has no note of what came in from this file before, so its changes can't be read in.	Promail 沒有記錄之前從此檔案匯入的內容，因此無法讀入其變更。
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	無法寫入此檔案所在的資料夾: Promail 的副本 (大約 {size}) 將放在 {folder} 中。
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail 會在檔案旁邊 ({folder}) 保留自己的副本，大約 {size}。檔案本身永遠不會被變更。
+	There isn't room for the copy beside the file. Free up space on that drive.	檔案旁邊沒有足夠的空間存放副本。請釋放該磁碟機上的空間。
+	Read the changes in	讀入變更
+	Open as it was	按原樣開啟
+	It's an account in another Promail data folder: {folder}	它是另一個 Promail 資料資料夾中的帳戶：{folder}
+	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	請在那裡開啟，或在此接管：接管後它屬於此資料資料夾，那裡的帳戶應予移除。
+	Take it over and read the changes in	接管並讀入變更
+	Take it over	接管
+	Drop to add them to {folder}	放開即可加入 {folder}
+	Added to {folder}: {n}	已加入 {folder}：{n}
+	Couldn't add {file} to {folder}: {error}	無法將 {file} 加入 {folder}：{error}
+	React	回應
+	Send a reaction to everyone it went to	向所有收件人傳送回應
+	Reacted with {emoji}: {people}	以 {emoji} 回應：{people}
+	its key ran out on {date}	其金鑰已於 {date} 到期
+	its key isn't valid until {date}	其金鑰在 {date} 之前無效
+	its key is for {addresses}, not for the sender	其金鑰屬於 {addresses}，不屬於寄件者
+	its owner withdrew the key on {date}	其擁有者已於 {date} 撤銷該金鑰
+	OpenPGP key {fingerprint}	OpenPGP 金鑰 {fingerprint}
+	Signed by {signer}: the signature holds (OpenPGP key {key}).	由 {signer} 簽署：簽章有效（OpenPGP 金鑰 {key}）。
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	用 Promail 沒有的 OpenPGP 金鑰 {key} 簽署，因此無法驗證簽章。
+	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	對方的金鑰隨其郵件一起送達（Autocrypt），也可以在 檔案 › 資訊 › 安全性 中匯入。
+	Encryption available: every recipient can receive it (S/MIME)	可以加密：所有收件者都能接收（S/MIME）
+	Encryption available: every recipient can receive it (OpenPGP)	可以加密：所有收件者都能接收（OpenPGP）
+	Encryption not available for {names}: there's no certificate or OpenPGP key for them	無法為 {names} 加密：沒有他們的憑證或 OpenPGP 金鑰
+	S/MIME	S/MIME
+	OpenPGP	OpenPGP
+	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	用 S/MIME 或 OpenPGP 簽署和加密；自動會選擇所有收件者都能接收的那一種
+	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	用你的憑證或 OpenPGP 金鑰簽署：收件者能知道郵件來自你且未被更改
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	只有收件者能閱讀：每位收件者都需要有 Promail 中的憑證或 OpenPGP 金鑰
+	Signing and encryption	簽署與加密
+	Encrypt when every recipient can receive it	當所有收件者都能接收時加密
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	只要 Promail 有每位收件者的憑證或 OpenPGP 金鑰，新郵件就會自動加密。
+	Withdrawn on {date}	已於 {date} 撤銷
+	It ran out on {date}	已於 {date} 到期
+	Valid until {date}	有效期限至 {date}
+	No end date	無到期日
+	Sign and encrypt with OpenPGP, the way many people and mail programs do: with your own key, and the keys of the people you write to.	像許多人和郵件程式那樣，用 OpenPGP 簽署和加密：用你自己的金鑰，以及你寫信對象的金鑰。
+	OpenPGP keys work in the desktop app	OpenPGP 金鑰可在桌面應用程式中使用
+	No OpenPGP key	沒有 OpenPGP 金鑰
+	Import your secret key file (.asc or .gpg), with its passphrase.	匯入你的私密金鑰檔案（.asc 或 .gpg）及其密碼短語。
+	Import key…	匯入金鑰…
+	Forget this key: its secret part goes from the keychain too	忘記此金鑰：其私密部分也會從鑰匙圈中刪除
+	A new key takes over signing and decrypting; the one in use is kept to decrypt old mail	新金鑰接手簽署和解密；正在使用的金鑰會保留，用於解密舊郵件
+	Older key {key}: kept to decrypt mail sent to it	舊金鑰 {key}：保留用於解密寄給它的郵件
+	Forget this key: mail encrypted to it can't be read any more	忘記此金鑰：用它加密的郵件將無法再閱讀
+	Sign and decrypt with this key again; the one in use is kept to decrypt	重新用此金鑰簽署和解密；正在使用的金鑰會保留用於解密
+	Send your public key with your mail	隨郵件傳送你的公開金鑰
+	Their mail programs can then encrypt their answers (Autocrypt).	這樣對方的郵件程式就能加密回覆（Autocrypt）。
+	Keys of the people you write to: {n}	你寫信對象的金鑰：{n}
+	They come with their mail, or from a key file they gave you.	它們隨對方的郵件一起送達，或來自對方給你的金鑰檔案。
+	Import someone's key…	匯入別人的金鑰…
+	Import OpenPGP key	匯入 OpenPGP 金鑰
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	其私密部分保存在系統鑰匙圈中，而不在 Promail 的檔案裡；密碼短語不會保存。
+	this account has no OpenPGP key to decrypt it with (File › Info › Security)	此帳戶沒有可用於解密的 OpenPGP 金鑰（檔案 › 資訊 › 安全性）
+	it can't be decrypted with your OpenPGP key	無法用你的 OpenPGP 金鑰解密
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	你的 OpenPGP 金鑰由 Promail 桌面應用程式使用，而不在瀏覽器中使用
+	Not sent yet: this is a draft.	尚未傳送：這是草稿。
+	Show web pictures unless a message looks suspicious	除非郵件看起來可疑，否則顯示網路圖片
+	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	此郵件看起來可疑或無法確認寄件者，因此其圖片保持隱藏。
+	These senders' pictures always load, even when a message looks suspicious:	這些寄件者的圖片一律載入，即使郵件看起來可疑：
+	Open a mail file	開啟郵件檔案
+	See a saved message (.eml or Outlook's .msg) in a window of its own, without adding it to a folder. Its pictures from the web are loaded only if you ask, and nothing in it runs.	在單獨的視窗中檢視已儲存的郵件（.eml 或 Outlook 的 .msg），不會將其新增至資料夾。只有在您要求時才會載入其中來自網路的圖片，其中的任何內容也不會執行。
+	Nothing is kept: closing it leaves no trace in your mail.	不會保留任何內容：關閉後不會在郵件中留下痕跡。
+	and {n} more	另外 {n} 個
+	Checking for new mail	檢查新郵件
+	Automatically gets new mail as soon as the server says there's some, where a server can, and otherwise looks every two minutes. With a set time, an account looks only then. Mail you send goes at once, and Send / Receive looks right away.	自動：伺服器能通知時，新郵件一到就收取，否則每兩分鐘檢查一次。設定時間後，帳戶只在那時檢查。寄出的郵件會立即送出，「傳送/接收」會馬上檢查。
+	Automatically	自動
+	Every {n} minutes	每 {n} 分鐘
+	Only calendars and contacts, with no email?	只要行事曆與連絡人，不用郵件？
+	Add a CalDAV and CardDAV account	新增 CalDAV 和 CardDAV 帳戶
+	Calendar and contacts server	行事曆與連絡人伺服器
+	Add calendars and contacts	新增行事曆與連絡人
+	For a CalDAV and CardDAV server with no email, such as Nextcloud, Baïkal, SOGo or Radicale. Your password is kept in this computer's keychain and sent only to that server.	適用於沒有郵件的 CalDAV 和 CardDAV 伺服器，例如 Nextcloud、Baïkal、SOGo 或 Radicale。密碼儲存在這台電腦的鑰匙圈中，只會傳送到該伺服器。
+	Add an email account instead	改為新增電子郵件帳戶
+	Server: {url} (CalDAV and CardDAV)	伺服器: {url} (CalDAV 和 CardDAV)
+	Not available: this account has no mail server.	無法使用：此帳戶沒有郵件伺服器。
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	郵件已從 Promail 先前的 Flatpak 移轉過來，舊版仍已安裝。若要移除，請執行：flatpak uninstall --delete-data {id}
+	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	從 {file} 開啟。它不在任何資料夾中，只有在您要求時才會載入其中來自網路的圖片，關閉後不會留下痕跡。
+	To-Do Bar	待辦事項列
+	Appointments	約會
+	Type a new task	輸入新工作
+	Nothing to do	沒有待辦事項
+	Nothing in the next 7 days	未來 7 天沒有安排
+	Show the calendar, what's coming up and your tasks beside the mail	在郵件旁顯示行事曆、即將到來的約會和工作
+	Read / Unread (Ctrl+Q / Ctrl+U)	已讀 / 未讀 (Ctrl+Q / Ctrl+U)
+	{name} couldn't be downloaded: {error}	無法下載 {name}: {error}
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	視窗發生問題，正在進行的操作已停止。Promail 可以繼續使用；記錄中寫明了出錯的位置。
+	Font size	字型大小
+	Repeats every	重複間隔
+	On these days	在這些日子
+	Which day	哪一天
+	Series ends	系列結束
+	After	次數
+	Pick a date	選擇日期
+	On day {day}	每月{day}日
+	On {month} {day}	每年{month}{day}日
+	On the {nth} {weekday}	每月{nth}{weekday}
+	On the {nth} {weekday} of {month}	每年{month}{nth}{weekday}
+interval	days	天
+interval	weeks	週
+interval	months	個月
+interval	years	年
+nth	first	第一個
+nth	second	第二個
+nth	third	第三個
+nth	fourth	第四個
+nth	last	最後一個
+count	occurrences	次
+	Its pictures from the web aren't shown here. Go back to HTML code without changing it here, and they're kept.	此處不顯示來自網路的圖片。不在此處修改並切換回 HTML 程式碼，圖片就會保留。
+	In the dark theme, messages keep the light page and colours they were written in	在深色主題下，郵件保留其撰寫時的淺色頁面和顏色
+	Show messages on a light background	在淺色背景上顯示郵件
+	Show messages on the dark background	在深色背景上顯示郵件
+	Copy picture	複製圖片
+	Save picture as…	圖片另存新檔…
+	The picture couldn't be copied	無法複製圖片
+	The picture couldn't be saved	無法儲存圖片
+	Only when I ask	僅在我要求時
+	Send / Receive on the account looks; Send / Receive for all leaves it out	在該帳戶上「傳送/接收」會檢查它；對所有帳戶「傳送/接收」時略過它
+	There's no folder to put the PDF in for the viewer	沒有可放置 PDF 供檢視器使用的資料夾
+	Trust this mail server's certificate?	要信任此郵件伺服器的憑證嗎？
+	No authority this computer trusts vouches for the certificate {host} shows. A company's or a home mail server may make its own, but someone between you and the server could show one too. Trust it only if whoever runs the server confirms this fingerprint.	這部電腦信任的任何憑證授權單位都沒有為 {host} 出示的憑證擔保。公司或家用的郵件伺服器可能會自行製作憑證，但你與伺服器之間的人也可能出示這樣的憑證。只有在伺服器管理員確認此指紋後才信任它。
+	Issued to	簽發給
+	Issued by	簽發者
+	Valid	有效期間
+	{from} to {until}	{from} 至 {until}
+	Whoever runs it may give you its certificate as a file instead: Server settings › Trust a certificate file…	管理員也可以把憑證以檔案提供給你：伺服器設定 › 信任憑證檔案…
+	Certificates	憑證
+	Issued by {issuer}	簽發者：{issuer}
+	Trusted when asked	詢問後已信任
+	Stop trusting	停止信任
+	An authority your organisation runs, or your mail server's own certificate (.pem, .crt, .cer)	你的組織營運的憑證授權單位，或你的郵件伺服器本身的憑證 (.pem、.crt、.cer)
+	Trust a certificate file…	信任憑證檔案…
+	The certificate is trusted for this account	此帳戶已信任該憑證
+	Send / Receive failed	傳送/接收失敗
+	Sending: {n} of {total}	正在傳送：{n}/{total}
+	Downloading: {n} of {total} ({done} of {all})	正在下載：{n}/{total}（{done}/{all}）
+	Downloading: {n} of {total}	正在下載：{n}/{total}
+	Updating {folder} ({n} of {total})	正在更新 {folder}（{n}/{total}）
+	Checking for new mail…	正在檢查新郵件…
+	{account}: sending	{account}：傳送
+	{account}: receiving	{account}：接收
+	Waiting	等待中
+	Failed	失敗
+	Stopped	已停止
+	{done} of {total}	{done}/{total}
+	Under way	進行中
+	Messages: {n} ({size})	郵件：{n}（{size}）
+	Folders: {n}	資料夾：{n}
+	Send / Receive progress	傳送/接收進度
+	Nothing has been sent or received yet	尚未傳送或接收任何內容
+	{done} of {all} done	已完成 {done}/{all}
+	Cancel all	全部取消
+	Open this window when Send / Receive starts	開始傳送/接收時開啟此視窗
+	{task} failed: {error}	{task}失敗：{error}
+	Show progress	顯示進度
+	How each account's sending and receiving goes	各帳戶的傳送和接收進度
+	Stop sending and receiving	停止傳送和接收
+	Sending	傳送
+	Receiving	接收
+	On the server: {account}	伺服器上：{account}
+	The server runs these on new mail, even while Promail is closed.	即使 Promail 已關閉，伺服器仍會對新郵件執行這些規則。
+	Reading the rules on the server…	正在讀取伺服器上的規則…
+	New rule on the server…	在伺服器上新增規則…
+	Made in another program: it can be turned on or off, moved or deleted here	在其他程式中建立：此處可以將其開啟或關閉、移動或刪除
+	The server can't run this rule as it is	伺服器無法依原樣執行此規則
+	Undo send	復原傳送
+	A message you send waits this long in the Outbox, with Undo, before it goes.	傳送的郵件會先在寄件匣中等待這段時間，期間可以復原，然後再寄出。
+	Sending · {n} s	正在傳送 · {n} 秒
+	Sending {count} messages · {n} s	正在傳送 {count} 封郵件 · {n} 秒
+	Undo	復原
+	free/busy	空閒/忙碌
+	Asking for its free/busy time…	正在取得空閒/忙碌資訊…
+	Shared for its free/busy time alone	僅共用空閒/忙碌資訊
+	Its free/busy time couldn't be had: {error}	無法取得空閒/忙碌資訊：{error}
+	Schedule	排程
+	All together	全部合併
+	Tick a calendar to show it here	勾選一個行事曆以在此顯示
+	Nothing on this day	這一天沒有安排
+	Group name	群組名稱
+	Design team	設計團隊
+	New calendar group	新增行事曆群組
+	Add ->	新增 ->
+	Shown: click to hide them	已顯示：按一下以隱藏
+	Hidden: click to show them	已隱藏：按一下以顯示
+	Delete calendar group	刪除行事曆群組
+	New calendar group…	新增行事曆群組…
+	Pick from the address book…	從通訊錄中選擇…
+	Google doesn't let mail apps sign in with your Google password while 2-Step Verification is on. Make an app password at https://myaccount.google.com/apppasswords and enter it here instead.	開啟兩步驟驗證後，Google 不允許郵件應用程式使用你的 Google 密碼登入。請在 https://myaccount.google.com/apppasswords 建立應用程式密碼，並在這裡改為輸入該密碼。
+	With 2-Step Verification on, Google takes an app password here, not your Google password.	開啟兩步驟驗證後，這裡需要輸入應用程式密碼，而不是你的 Google 密碼。
+	Make an app password	建立應用程式密碼
+	Custom…	自訂…
+	Start in	啟動時開啟
+	What opens when Promail starts	Promail 啟動時開啟的位置
+	The first account's Inbox	第一個帳戶的收件匣
+	The folder open last	上次開啟的資料夾
+	Add reminder…	新增提醒…
+	No suggestions	沒有建議
+	Ignore all	全部略過
+	Add to dictionary	新增至字典
+	Check spelling as you type	輸入時檢查拼字
+	Misspelled words are underlined in red. Right-click one for suggestions.	拼字錯誤的字會以紅色底線標示。以滑鼠右鍵按一下字詞即可查看建議。
+	There's no spelling dictionary for {language} on this computer.	此電腦上沒有 {language} 的拼字字典。
+	Bold on	粗體 開
+	Bold off	粗體 關
+	Italic on	斜體 開
+	Italic off	斜體 關
+	Underline on	底線 開
+	Underline off	底線 關
+	{name}: on	{name}：開
+	{name}: off	{name}：關
+	Font	字型
+	Default font	預設字型
+	Font for new messages	新郵件的字型
+	New messages, replies and forwards are written in it. Text you set a font on keeps its own.	新郵件、回覆和轉寄都使用此字型書寫。你設定了字型的文字保留其自己的字型。
+	Font size for new messages	新郵件的字型大小
+	New messages, replies and forwards are written in it. Text you set a size on keeps its own.	新郵件、回覆和轉寄都使用此字型大小書寫。你設定了字型大小的文字保留其自己的大小。
+	Clean up old items	清理舊項目
+	Clean up old items…	清理舊項目…
+	Move old mail to an archive file on this computer, out of the mailbox.	將舊郵件從信箱移到這台電腦上的封存檔案中。
+	Old mail goes into an Outlook data file on this computer, into folders of the same names, and is then deleted from the mailbox, which gets its space back. The file shows in the folder list, where its mail can be read, searched and moved back.	舊郵件會移到這台電腦上 Outlook 資料檔中同名的資料夾裡，然後從信箱中刪除，信箱因此空出空間。該檔案會顯示在資料夾清單中，可在其中閱讀、搜尋郵件，或將郵件移回。
+	Archive this folder and the folders in it	封存此資料夾及其中的資料夾
+	Archive mail received before	封存在此日期之前收到的郵件
+	Archive file	封存檔案
+	That's not a date.	這不是日期。
+	Archive mail older than	封存早於以下時間的郵件
+	Move old mail to this file	將舊郵件移到此檔案
+	Delete old mail for good	永久刪除舊郵件
+	AutoArchive	自動封存
+	Every so many days, each folder's old mail is archived to a data file on this computer, or deleted, by the folder's own settings (in its Properties) or these.	每隔幾天，各資料夾的舊郵件會依資料夾本身的設定（在其內容中）或這些設定，封存到這台電腦上的資料檔中，或被刪除。
+	Run AutoArchive every	自動封存的執行間隔
+	Ask before AutoArchive runs	自動封存執行前詢問
+	Show the archive file in the folder list	在資料夾清單中顯示封存檔案
+	For folders without settings of their own	用於沒有自己設定的資料夾
+	Apply these settings to all folders now	立即將這些設定套用到所有資料夾
+	Folders with settings of their own follow these instead	有自己設定的資料夾也將改用這些設定
+	Archive now	立即封存
+	Off: old mail stays where it is until you clean it up.	關閉：舊郵件會留在原處，直到你自己清理。
+	Every {days} days, old mail is archived by each folder's settings.	每 {days} 天，依各資料夾的設定封存舊郵件。
+	AutoArchive settings…	自動封存設定…
+	Don't archive this folder	不封存此資料夾
+	Archive it by the default settings	依預設設定封存
+	Archive it by these settings	依這些設定封存
+	weeks	週
+	months	個月
+	Folder density	資料夾密度
+	How tightly the folder pane's folders sit	資料夾窗格中資料夾排列的疏密
+	Spacious	寬鬆
+	Medium	中等
+	Sort folders A to Z	依名稱排列資料夾
+	Work days	工作日
+	The work week shows these days	工作週顯示這些天
+	Work hours	工作時間
+	The calendar shades the hours outside them	行事曆以陰影顯示工作時間以外的時段
+	Start time	開始時間
+	End time	結束時間
+	Meeting length	會議時間長度
+	How long a time free for everyone is looked for	要尋找的所有人都有空的時間長度
+	Previous free time	上一個空閒時間
+	Next free time	下一個空閒時間
+	The time before when everyone shown is free, within work hours	顯示的所有人在工作時間內都有空的上一個時間
+	The next time when everyone shown is free, within work hours	顯示的所有人在工作時間內都有空的下一個時間
+	Free for everyone	所有人都有空
+	Free for everyone: click to make a meeting with them	所有人都有空：按一下以與他們建立會議
+	No time when everyone is free in the next six weeks	接下來六週內沒有所有人都有空的時間
+	No time when everyone is free as far as their free/busy times reach: Next looks further once they come	在他們的空閒/忙碌資訊所及範圍內沒有所有人都有空的時間：資訊到達後，「下一個」會繼續往後找
+	No earlier time when everyone is free	沒有更早的所有人都有空的時間
+	No earlier time when everyone is free as far as their free/busy times reach: Previous looks further once they come	在他們的空閒/忙碌資訊所及範圍內沒有更早的所有人都有空的時間：資訊到達後，「上一個」會繼續往前找
+	Their free/busy times haven't come yet: try again in a moment	他們的空閒/忙碌資訊尚未到達：請稍後再試
+	Some people's free/busy times can't be had: they count as free	無法取得部分人員的空閒/忙碌資訊：將其視為有空
+	Collapse this group	摺疊此群組
+	Expand this group	展開此群組
+	Collapse all groups	摺疊所有群組
+	Expand all groups	展開所有群組
+	Show this group's mail	顯示此群組的郵件
+	Hide this group's mail	隱藏此群組的郵件
+	{heading} ({count}), folded	{heading}（{count}），已摺疊
+	Clashes with {event} on your calendar	與行事曆中的 {event} 衝突
+	Clashes with {n} events on your calendar	與行事曆中的 {n} 個活動衝突
+	In {n} min	{n} 分鐘後
+	Line between the appointments and the tasks	約會與工作之間的分隔線
+	Mark all in {folder} as read	將 {folder} 中的全部標示為已讀
+	Mark all shown as read	將顯示的全部標示為已讀
+	More ways to mark mail read	將郵件標示為已讀的更多方式
+	Nothing else on your calendar then	那時行事曆中沒有其他安排
+	Right after {event} on your calendar	緊接在行事曆中的 {event} 之後
+	Right before {event} on your calendar	緊接在行事曆中的 {event} 之前
+	{h} h	{h} 小時
+	Notify of mail in Other too	「其他」中的郵件也通知
+	Off, only mail that goes to Focused is announced	關閉時，只通知進入「焦點」的郵件
+	Copy link	複製連結
+	Add people…	新增人員…
+	Add people to the group	將人員新增至群組
+	Department	部門
+	Only work hours	僅工作時間
+	Add reminder	新增提醒
+	Remove reminder	移除提醒
+	Recorded in your calendar.	已記錄到行事曆。
+	Record guests' answers to your meetings as they arrive	收到時記錄來賓對你的會議的回覆
+	One from someone not on the guest list, or to an earlier version, waits for Record the answer	來自來賓名單以外的人或針對先前版本的回覆，等待「記錄回覆」
+	Check names	檢查姓名
+	Ctrl+K in To, Cc or Bcc	在收件者、副本或密件副本中按 Ctrl+K
+	No one found for {names}	找不到 {names}
+	Still looking up {names} in the directory	仍在目錄中尋找 {names}
+	More than one person could be “{typed}”. Pick the one you meant:	「{typed}」可能是多個人。請選擇你要的那位：
+	Applies to	套用到
+	Mail that arrives	收到的郵件
+	Mail you send	你寄出的郵件
+	Run it now on the mail already in Sent	立即對「寄件備份」中的郵件執行
+	If mail you send {condition}: {action}	如果你寄出的郵件{condition}: {action}
+	Run every rule that's on, on the mail already in the Inbox (and in Sent, for mail you send)	對收件匣中已有的郵件執行每條已開啟的規則（對你寄出的郵件，則在「寄件備份」中）
+	Accept proposal	接受提議
+	Decline proposal	拒絕提議
+	Propose new time	提議新時間
+	Send proposal	傳送提議
+	Start	開始
+	End	結束
+	The organizer declined your proposed time: the meeting stays as it was.	召集人拒絕了你提議的時間：會議維持不變。
+	Your answer	你的回覆
+	{name} proposes a new time: {when}	{name} 提議了新時間：{when}
+	Forward meeting	轉寄會議
+	Forward meeting…	轉寄會議…
+	Invitations in the Inbox	收件匣中的邀請
+	Invitations in the Inbox…	收件匣中的邀請…
+	Meetings waiting for your answer that your calendar doesn't have yet. Those you tick go in unanswered.	等待你回覆、行事曆中還沒有的會議。勾選的會以未回覆狀態加入。
+	None: every invitation in the Inbox is in your calendar or answered.	沒有：收件匣中的每個邀請都已在行事曆中或已回覆。
+	Put in calendar	放入行事曆
+	Still reading {n} messages…	仍在讀取 {n} 封郵件…
+	Sort by	排序方式
+	First name	名字
+	Last name	姓氏
+	Open a repeating event	開啟定期事件
+	Open this occurrence	開啟這一次
+	Open the series	開啟整個系列
+	Changes apply to this occurrence alone.	變更只會套用到這一次。
+	Your other filters on the server (“{name}”) run first, and are left as they are.	你在伺服器上的其他篩選器（「{name}」）會先執行，並保持原樣。
+	Found: {url}	已找到：{url}
+	Task list	任務清單
+	Task lists	任務清單
+	All task lists	所有任務清單
+	This task is in a task list that can't be changed here.	此任務所在的任務清單無法在此處變更。
+	Occurrences of this task were changed on their own elsewhere: change it there.	此任務的某些重複已在別處個別變更：請在那裡變更。
+	Everything with them…	與此人的所有內容…
+	Everything with sender…	與寄件者的所有內容…
+	Everything with them	與此人的所有內容
+	Search within everything with them	在與此人的所有內容中搜尋
+	Mail ({n})	郵件 ({n})
+	Files ({n})	附件 ({n})
+	Meetings ({n})	會議 ({n})
+	Links ({n})	連結 ({n})
+	People ({n})	連絡人 ({n})
+	Nothing here.	這裡沒有內容。
+	Nothing here matches the search.	這裡沒有符合搜尋的內容。
+	Files and links come from the mail on this computer: {n} of these messages aren't downloaded.	附件和連結來自這台電腦上的郵件：其中 {n} 封郵件尚未下載。
+	Only the newest of the mail with them is shown.	僅顯示與此人的最新郵件。
+	In their signature	簽名中的資訊
+	Add to their contact…	新增至其連絡人…
+	Open the newest	開啟最新的
+	Open (they sent it)	開啟 (此人寄出)
+	They organise it	由此人召集
+	They're invited	此人已受邀
+	{n} messages	{n} 封郵件
+	One message	1 封郵件
+	Overview	概覽
+	Show all	全部顯示
+	Find someone by name or address	依姓名或地址尋找連絡人
+	Delegate	委託他人
+	Delegate meeting	委託他人參加會議
+	Delegate…	委託他人…
+	Delegated	已委託
+	Invite…	邀請…
+	Name <address>	姓名 <地址>
+	Pick guests from the address book	從通訊錄選取來賓
+	Someone else goes in your place: they get the invitation to answer, and the organizer is told.	由其他人代你參加：對方會收到邀請並可回覆，召集人也會收到通知。
+	The whole series	整個系列
+	This occurrence	這一次
+	Who goes instead of you	由誰代你參加
+	Who is “{name}”?	「{name}」是誰？
+	You asked {name} to go in your place.	你已請 {name} 代你參加。
+	{name} asked you to go in their place.	{name} 請你代其參加。
+	{name} asked {delegate} to go in their place.	{name} 請 {delegate} 代其參加。
+	{name} (delegated to {delegate})	{name}（已委託 {delegate}）
+	AI agents	AI 代理
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	為它加入 Promail 的 MCP 伺服器：指令 promail-cli，引數 mcp
+	Agents run this command from now on without asking	代理從現在起不經詢問即執行此指令
+	Allow	允許
+	Always allow	一律允許
+	An AI agent asks	AI 代理請求
+	An AI agent wants to: {command}	AI 代理想要：{command}
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	這台電腦上的 AI 助理（Claude Desktop、Claude Code…）透過 Promail 的 MCP 伺服器讀取你的郵件、行事曆、工作和聯絡人，並在執行每個指令前先在這裡詢問。關閉後它無法存取任何內容。
+	Commands agents run without asking first	代理不經詢問即執行的指令
+	Connect an assistant	連接助理
+	Deny	拒絕
+	Forget	忘記
+	Let AI agents use Promail	允許 AI 代理使用 Promail
+	Nothing yet	尚無
+	Run without asking	不經詢問即執行
+	What AI agents did	AI 代理做過的事
+	{n} more waiting	還有 {n} 個在等待
+	Looked, changed nothing	已檢視，未做變更
+	Ran	已執行
+	You didn't allow it	你未允許
+	Didn't run: {why}	未執行：{why}
+	Let AI agents ask to run commands	允許 AI 代理程式要求執行命令
+	Sending, moving, answering an invitation… each asked about here first, unless you always allow it. Off, agents only read.	傳送、移動、回覆邀請……每個命令都會先在這裡詢問，除非你一律允許它。關閉時，代理程式只能讀取。
+	Always allow every command	一律允許所有命令
+	Still asked about first: sending to other people, accounts and security, the web, saving files, and deleting for good.	仍會先詢問：向他人傳送、帳戶與安全性、網路、儲存檔案以及永久刪除。
+	Accounts AI agents read	AI 代理程式讀取的帳戶
+	One turned off is left out of all they read, and they can't take pictures of the window	關閉的帳戶不在它們讀取的任何內容中，它們也無法擷取視窗的圖片
+	… and {n} more characters	……還有 {n} 個字元
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	從 Promail 版本安裝的副本會尋找較新的版本，並在關閉時安裝
+	A notice under every message sent	每封寄出郵件下方的聲明
+	Accounts of {domains} only	僅限 {domains} 的帳戶
+	Encrypted connections only	僅限加密連線
+	Locked	已鎖定
+	No certificate trusted by hand	沒有手動信任的憑證
+	Not taken	未採用
+	Office	辦公室
+	Questions	洽詢
+	Read from	讀取自
+	Releases only	僅正式版本
+	Set by your organisation	由你的組織設定
+	Set up for {organisation}	為 {organisation} 設定
+	Update Promail by itself	自動更新 Promail
+	Your details for its signature	用於其簽名的你的資料
+	Your organisation	你的組織
+	Your organisation doesn't allow trusting a certificate by hand.	你的組織不允許手動信任憑證。
+	Your organisation set up Promail on this computer. What it locked, you can't change.	你的組織在這台電腦上設定了 Promail。它鎖定的內容你無法變更。
+	Text size	文字大小
+	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	視窗中的一切變大或變小。Ctrl 加 + 或 − 也可以變更，Ctrl+0 恢復原樣。
+	Text size: {percent}%	文字大小：{percent}%
+	{percent}%	{percent}%
+	A table, as it will be sent. Backspace after it takes it out.	表格，依傳送時的樣子顯示。在它後面按 Backspace 可將其刪除。
+	Attach messages	附加郵件
+	Attach 1 message	附加 1 封郵件
+	Attach {n} messages	附加 {n} 封郵件
+	Move to To	移到收件者
+	Move to Cc	移到副本
+	Move to Bcc	移到密件副本
+	Copy addresses	複製地址
+	Mailing list:	郵寄清單：
+	Unsubscribe	取消訂閱
+	Show the message in its folder	在所在資料夾中顯示郵件
+	Buttons on a message in the list	清單中郵件上的按鈕
+	Shown when the pointer is over a message, up to {n}.	指標停在郵件上時顯示，最多 {n} 個。
+	Mark read or unread	標示為已讀或未讀
+	Choose a date…	選擇日期…
+	Pick a time in the future.	請選擇未來的時間。
+	In 1 minute	1 分鐘後
+	In 1 day	1 天後
+	Proposal accepted: the meeting is at {when} now.	已接受提議：會議現在改為 {when}。
+	Invitation: {summary}	邀請: {summary}
+	Updated: {summary}	已更新: {summary}
+	Cancelled: {summary}	已取消: {summary}
+	Cancelled: {summary} ({when})	已取消: {summary} ({when})
+	{summary} has been cancelled.	{summary} 已取消。
+	{summary} on {when} has been cancelled.	{when} 的 {summary} 已取消。
+	When: {when}	時間: {when}
+	Where: {place}	地點: {place}
+	Fwd: {summary}	轉寄: {summary}
+	{who} forwarded you this meeting, organized by {organizer}.	{who} 已將此會議轉寄給你，召集人為 {organizer}。
+	{who} asked you to go to this meeting in their place. It's organized by {organizer}.	{who} 請你代其參加此會議，召集人為 {organizer}。
+	Accepted: {summary}	已接受: {summary}
+	Tentative: {summary}	暫定: {summary}
+	Declined: {summary}	已拒絕: {summary}
+	Delegated: {summary}	已委託: {summary}
+	{who} accepted the invitation to {summary}.	{who} 已接受 {summary} 的邀請。
+	{who} tentatively accepted the invitation to {summary}.	{who} 已暫定接受 {summary} 的邀請。
+	{who} declined the invitation to {summary}.	{who} 已拒絕 {summary} 的邀請。
+	{who} asked {delegate} to go to {summary} in their place.	{who} 已請 {delegate} 代其參加 {summary}。
+	New time proposed: {summary}	提議新時間: {summary}
+	{who} proposes a new time for {summary}: {when}.	{who} 為 {summary} 提議了新時間: {when}。
+	New time declined: {summary}	新時間遭拒絕: {summary}
+	The proposed new time for {summary} was declined. The meeting stays as it was.	為 {summary} 提議的新時間已遭拒絕。會議維持不變。
+	Cancel meeting	取消會議
+	Cancel this occurrence	取消這一次
+	Send cancellation	傳送取消通知
+	Delete without sending	刪除但不傳送
+	Message to your guests	給與會者的訊息
+	Your guests are sent a cancellation. Add a message to them, if you like.	與會者會收到取消通知。如有需要，可以附上一則訊息給他們。
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	Promail 在伺服器上的自動回覆和規則沒有執行：另一個程式讓它自己的篩選器（「{name}」）成為執行的那組。
+	Off: another program's filters (“{name}”) run in place of Promail's	關閉：執行的是另一個程式的篩選器（「{name}」），而不是 Promail 的
+	On, sent by your other filters on the server (“{name}”)	開啟，由你在伺服器上的其他篩選器（「{name}」）傳送
+	Run my rules again	重新執行我的規則
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	這些是你在伺服器上的其他篩選器（「{name}」）傳送的回覆：請在建立它們的程式中變更。只有這些關閉時，Promail 的回覆才能開啟：伺服器只會傳送一份回覆。
+	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	這些規則沒有執行：另一個程式讓它自己的篩選器成為執行的那組。在這裡重新執行它們，並與那個程式的篩選器一起執行。
+	Account: {email}	帳戶: {email}
+	Details	詳細資料
+	Event: “{name}”, {when}	事件: 「{name}」，{when}
+	Message: “{subject}”, from {from}	郵件: 「{subject}」，寄件者 {from}
+	Task: “{name}”	工作: 「{name}」
+	This occurrence: {when}	這一次: {when}
+	To: {who}	收件者: {who}
+	Asking their server…	正在詢問他們的伺服器…
+	Click a time to move the meeting there	按一下某個時間，把會議移到那裡
+	Hide Scheduling Assistant	隱藏排程小幫手
+	Scheduling Assistant	排程小幫手
+	The next time you and your guests are all free	你和所有與會者都有空的下一個時間
+	Their times can't be had: {why}	無法取得他們的時間: {why}
+	You	你
+	{free} of {all} free	{all} 人中 {free} 人有空
+	Pictures from the web weren't loaded.	未載入來自網路的圖片。
+	(The rest of the message didn't fit in this document.)	（郵件的其餘部分未能放入此文件。）
+	Attach files	附加檔案
+	Save as	另存新檔
+	Save attachments to	將附件儲存到
+	Trust a certificate file	信任憑證檔案
+	Import categories	匯入類別
+	Open mail file	開啟郵件檔案
+	Insert pictures	插入圖片
+	All files	所有檔案
+	Certificate with its key	含金鑰的憑證
+	Certificate	憑證
+	Mail files	郵件檔案
+	Promail categories	Promail 類別
+	Promail data files	Promail 資料檔案
+	Promail rules	Promail 規則
+	OpenPGP key	OpenPGP 金鑰
+	Outlook data files	Outlook 資料檔案
+	PDF document	PDF 文件
+	Contact card	連絡人名片
+	Web page	網頁
+	{ext} file	{ext} 檔案
+	Mailing list (List-Id) contains	郵寄清單 (List-Id) 包含
+	is from the list “{text}”	來自郵寄清單「{text}」
+	Create event	建立活動
+	Create task	建立任務
+	New task list	新增任務清單
+	Task list name	任務清單名稱
+	New task list…	新增任務清單…
+	Reminders over other apps' windows	提醒顯示在其他應用程式的視窗之上
+	The Reminders window comes up over the app you're working in, without taking the keyboard from it.	提醒視窗會顯示在你正在使用的應用程式之上，但不會搶走它的鍵盤輸入。
+	Above a message: its tracking pictures, links that report clicks, and text it hides from you	郵件上方：其中的追蹤圖片、回報點擊的連結，以及對你隱藏的文字
+	Ask	詢問
+	Notes about tracking and hidden text	關於追蹤與隱藏文字的提示
+	Show web pictures	顯示網路圖片
+	This message is in Junk Email or its sender is blocked, so its pictures stay hidden.	此郵件位於垃圾郵件中或其寄件者已被封鎖，因此其圖片保持隱藏。
+	Unless suspicious	除非可疑
+	Unless suspicious: when your mail server confirmed who sent a message. Always: every message but those in Junk and from blocked senders. The server each picture is on can see your IP address and when you opened it; tracking pictures stay blocked	除非可疑：當你的郵件伺服器確認了郵件的寄件者時。一律：除垃圾郵件中的郵件與被封鎖寄件者的郵件外的所有郵件。每張圖片所在的伺服器可以看到你的 IP 位址以及你開啟郵件的時間；追蹤圖片仍會被封鎖
+	For mail to	適用於寄到
+	Every account	所有帳戶
+	Mark as read in the reading pane	在讀取窗格中標為已讀
+	Turned off for a folder it's in	已在包含它的資料夾上關閉
+	Not in {folders}: a folder's right-click menu turns it off and on.	不包括 {folders}：可在資料夾的右鍵選單中關閉和開啟。
+	“{name}” deleted.	已刪除「{name}」。
+	Writing	撰寫
+	Privacy and safety	隱私權與安全
+	Find a setting	尋找設定
+	No setting matches that.	沒有相符的設定。
+	Search mail	搜尋郵件
+	Old mail is being archived already: wait until that's done.	已在封存舊郵件：請等候完成。
+	no access	無存取權
+	already open	已經開啟
+	1 message moved to Deleted Items	已將 1 封郵件移到刪除的郵件
+	{n} messages moved to Deleted Items	已將 {n} 封郵件移到刪除的郵件
+	“{folder}” moved to Deleted Items	已將「{folder}」移到刪除的郵件
+	Found the server settings for {domain}.	已找到 {domain} 的伺服器設定。
+	Outgoing server's user name	外寄伺服器的使用者名稱
+	Outgoing server's password	外寄伺服器的密碼
+	Saved: type to replace it	已儲存：輸入以取代
+	Show the password	顯示密碼
+	Hide the password	隱藏密碼
+	Purple	紫色
+	Keyword on the server: {keyword}	伺服器上的關鍵字：{keyword}
+	A rule files, flags or answers mail as it arrives. New rule… makes one.	規則會在郵件送達時將其歸檔、標幟或回覆。「新規則…」可建立規則。
+	Use this address	使用此地址
+	Not now	稍後再說
+	AutoArchive is due: archive old mail now, as it's set to?	已到自動封存的時間：要依設定立即封存舊郵件嗎？
+	Passphrase	複雜密碼
+	Leave it empty if {file} has none.	如果 {file} 沒有，請留空。
+	Card module	卡片模組
+	Card PIN	卡片 PIN
+	The one your card came with. OpenSC's works with most cards.	卡片隨附的模組。OpenSC 的模組適用於大多數卡片。
+	No email certificates were found in Windows' Personal store.	在 Windows 的「個人」存放區中找不到電子郵件憑證。
+	No email certificates were found in the Keychain.	在鑰匙圈中找不到電子郵件憑證。
+	Install the one your organisation or certificate authority gave you in Windows, or import its file under Security in File › Options.	在 Windows 中安裝貴組織或憑證授權單位提供的憑證，或在「檔案 › 選項」的「安全性」中匯入其檔案。
+	Add the one your organisation or certificate authority gave you to the Keychain, or import its file under Security in File › Options.	將貴組織或憑證授權單位提供的憑證加入鑰匙圈，或在「檔案 › 選項」的「安全性」中匯入其檔案。
+	No certificate with its key was found on the card.	卡片上找不到含金鑰的憑證。
+	Check the card is in its reader and the module is the one it came with.	請檢查卡片是否在讀卡機中，以及模組是否為卡片隨附的模組。
+	Choose the file old mail goes to, or to delete it.	請選擇舊郵件要存入的檔案，或選擇刪除舊郵件。
+	Find someone	尋找某人
+	New messages	新郵件
+	Replies and forwards	回覆和轉寄
+	More formatting	更多格式
+	Follow up · Due today	待處理 · 今天到期
+	Follow up · Due {date}	待處理 · {date} 到期
+	Follow up · Overdue: it was due {date}	待處理 · 已逾期:原定 {date} 到期
+	Completed on {date}	已於 {date} 完成
+	Add recipients	新增收件者
+	Add guests	新增來賓
+	Close the To-Do Bar	關閉待辦事項列
+	Take it off	移除
+	Name and work	姓名和工作
+	More	更多
+	Add email	新增電子郵件
+	Add phone	新增電話
+	Marked as read	標示為已讀
+	As soon as it's shown	顯示後立即
+	{n} seconds after it's shown	顯示 {n} 秒後
+	Messages kept from each folder	每個資料夾保留的郵件
+	Messages downloaded in full to read offline	完整下載以供離線閱讀的郵件
+	Keep messages light in the dark theme	在深色主題中保持郵件為淺色
+	Top bar in the panes' colours	頂端列使用窗格的色彩
+	Use a certificate on this computer	使用此電腦上的憑證
+	How Promail works	Promail 的運作方式
+	No rules yet: make one in Rules, on the Home tab.	還沒有規則：可在「常用」索引標籤的「規則」中建立。
+	Open data file…	開啟資料檔…
+	Open message file…	開啟郵件檔…
+	Open on GitHub	在 GitHub 上開啟
+	Outlook or Promail data file	Outlook 或 Promail 資料檔
+	Saved message (.eml or .msg)	儲存的郵件 (.eml 或 .msg)
+	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	簽署及加密郵件：S/MIME 憑證和 OpenPGP 金鑰
+	Updates	更新
+	Access code (optional)	存取碼 (選用)
+	Add a meeting room	新增會議室
+	Add a room	新增會議室
+	Add room…	新增會議室…
+	That isn't a meeting link: paste the room's https:// address.	這不是會議連結：請貼上會議室的 https:// 位址。
+	That isn't a server's name, such as jitsi.example.org.	這不是伺服器名稱，例如 jitsi.example.org。
+	Type an address (name@example.com) or a domain (@example.com).	請輸入位址 (name@example.com) 或網域 (@example.com)。
+	Activity	活動
+	Mail isn't sent or received until you go online	連線之前不會收發郵件
+	Go online	連線
+	Couldn't connect	無法連線
+	It installs when you close Promail, or now as it restarts	關閉 Promail 時安裝，或立即重新啟動安裝
+	Exporting {account} to {file}	正在將 {account} 匯出到 {file}
+	Deleting old mail	正在刪除舊郵件
+	Archiving old mail to {file}	正在將舊郵件封存到 {file}
+	Making your mail searchable	正在為郵件建立搜尋索引
+	{n} messages so far	目前已處理 {n} 封
+	Needs you	需要處理
+	Recent	最近
+	Nothing's going on in the background	背景沒有正在進行的工作
+	Compose messages in HTML	以 HTML 格式撰寫郵件
+	Messages go as HTML even with nothing formatted, so a signature your mail server adds keeps its formatting.	即使沒有設定格式，郵件也以 HTML 傳送，讓郵件伺服器加入的簽名保留其格式。
+	Put a line above signatures	在簽名上方加一行分隔線
+	Signatures start with the “-- ” line that tells mail programs where one begins.	簽名以「-- 」一行開頭，郵件程式據此辨識簽名從哪裡開始。
+	Play a sound	播放音效
+	The system's new mail sound, which its sound settings can change	系統的新郵件音效，可在音效設定中變更
+	It says inside that it's from {claimed}, but no signature confirms that.	郵件內部聲稱來自 {claimed}，但沒有簽章能證實這一點。
+	It's shown as from the address its mail server took it from. Be careful with what it asks.	顯示的是郵件伺服器接收它時的寄件地址。請謹慎對待其中的要求。
+	Rules turned off in Outlook, or run only on its computer, are in Outlook's own copy of the rules, and aren't listed here.	在 Outlook 中關閉的規則，或只在其電腦上執行的規則，保存在 Outlook 自己的規則副本中，不會在此列出。
+	Change the rules on the server?	要變更伺服器上的規則嗎?
+	Outlook keeps its own copy of these rules. Changing them here removes it, and with it the rules Outlook keeps turned off or runs only on its computer. This can't be undone.	Outlook 保存著這些規則自己的副本。在此變更它們會移除該副本，以及 Outlook 保持關閉或只在其電腦上執行的規則。此動作無法復原。
+	Change the rules	變更規則
+	Expand group	展開群組
+	Group of {n} people	{n} 人的群組
+	Don't answer	不回覆
+	Colour	顏色
+	Next 7 days	未來 7 天
+	No category	無類別
+	{done} of {total} subtasks done	已完成 {done}/{total} 個子任務
+	Open the message	開啟郵件
+	Flag it in Sent Items to follow up: a reply to it marks it complete	在寄件備份中標示為待處理：收到回覆即標示為完成
+	The mail sent to follow up couldn't be read: a reply to it won't mark it complete	無法讀取標示為待處理的已傳送郵件：收到回覆也不會標示為完成
+	Rooms…	會議室…
+	The meeting rooms and equipment your server lists	您的伺服器列出的會議室和設備
+	Finding rooms…	正在尋找會議室…
+	Rooms can't be listed: {why}	無法列出會議室：{why}
+	Your server lists no rooms	您的伺服器未列出會議室
+	{name} (equipment)	{name}（設備）
+	It's formatted on your server: changing its words here saves it as plain text.	它在你的伺服器上帶有格式：在此變更文字會將其儲存為純文字。
+	Only between these times	僅在此時間範圍內
+	the replies stop before they start	回覆的結束時間早於開始時間
+	Each sender gets one reply, not one for every message. They're kept on your mail server, so they work while this computer is off.	每位寄件者只收到一次回覆，而不是每封郵件都回覆。回覆保存在郵件伺服器上，即使這台電腦關機也能運作。
+	Mailing lists, bulk mail and mail sent automatically get no reply.	郵寄清單、大量郵件和自動寄出的郵件不會收到回覆。
+	Your other filters on the server (“{name}”) send an automatic reply too. The server sends one at a time: with both on, it may send none and run none of your rules. Turn one of them off.	伺服器上的其他篩選器（「{name}」）也會傳送自動回覆。伺服器一次只傳送一個：兩者都開啟時，可能一個都不傳送，也不執行你的任何規則。請關閉其中一個。
+	On, and your other filters on the server (“{name}”) send one too: turn one of them off	已開啟，伺服器上的其他篩選器（「{name}」）也在傳送：請關閉其中一個
+	Automatic replies are on	自動回覆已開啟
+	Turn off	關閉
+	{account}: until {when}	{account}：至 {when}
+	Ended {when}	已於 {when} 結束
+	DD/MM/YYYY	DD/MM/YYYY
+	MM/DD/YYYY	MM/DD/YYYY
+	DD.MM.YYYY	DD.MM.YYYY
+	YYYY.MM.DD	YYYY.MM.DD
+	From:	寄件者:
+	Sent:	寄件日期:
+	Subject:	主旨:
+	{n}% complete	已完成 {n}%
+	Sent to the printer	已傳送到印表機
+	It couldn't be printed: {error}	無法列印：{error}
+	As shown	按顯示樣式
+	As a list	按清單
+	Importance	重要性
+	Received	接收時間
+	Reset column widths	重設欄寬
+	{column}, sorted ascending	{column}，遞增排序
+	{column}, sorted descending	{column}，遞減排序
+	Saved {time}	已於 {time} 儲存
+	Save drafts as you write	撰寫時儲存草稿
+	A message being written is saved in Drafts this often while it changes	正在撰寫的郵件在有變更時依此頻率儲存到草稿
+	My templates	我的範本
+	No templates yet	尚無範本
+	New template…	新增範本…
+	New template from the selection…	從所選內容新增範本…
+	Edit templates…	編輯範本…
+	New template	新增範本
+	Template	範本
+	Title	標題
+	Another template has that title.	另一個範本已使用此標題。
+	Write the template's text, or paste it…	輸入或貼上範本內文…
+	Formatted as in a message: bold, colours, lists and links are kept, pictures aren't	格式與郵件中相同：保留粗體、色彩、清單和連結，不保留圖片
+	Condition	條件
+	Action	動作
+	Remember on this computer	在這台電腦上記住
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	保存在這台電腦的系統鑰匙圈中，而不是 Promail 資料夾中: 在另一台電腦上會再次詢問。
+	Nickname	暱稱
+	Profession	職業
+	IM address	即時通訊地址
+	Anniversary	紀念日
+	Middle name	中間名
+	Prefix	前綴
+	Suffix	後綴
+	Add name details	新增姓名詳細資料
+	Add web page	新增網頁
+	Add IM address	新增即時通訊地址
+	Web and IM	網頁和即時通訊
+	{key}, waiting for the next key	{key}，正在等待下一個按鍵
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	無法讀取 {file} 中你的鍵盤快速鍵，因此使用 Promail 內建的快速鍵：{error}
+	Some keys in {file} were left out: {keys}	{file} 中的部分按鍵已略過：{keys}
+	Ctrl+X	Ctrl+X
+	Ctrl+C	Ctrl+C
+	Ctrl+V	Ctrl+V
+	Ctrl+A	Ctrl+A
+	Ctrl+Shift+{n}	Ctrl+Shift+{n}
+	Ctrl+Space	Ctrl+空白鍵
+	Services	服務
+	Hide Promail	隱藏 Promail
+	Hide others	隱藏其他
+	Quit Promail	結束 Promail
+	Redo	重做
+	Move left	左移
+	Move right	右移
+	Reset column order	重設欄順序
+	Checkboxes	核取方塊
+	Select this message	選取此郵件
+	Select none	全部不選
+	New data file	新增資料檔
+	New data file…	新增資料檔…
+	Promail data file	Promail 資料檔
+	Promail data file (.promail)	Promail 資料檔 (.promail)
+	Make a data file	建立資料檔
+	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	此電腦上的空白資料檔：一個獨立的信箱，沒有伺服器。移動或複製到其中的郵件會保存在這裡，而不在伺服器上。
+	Add picture…	新增圖片…
+	Change picture…	變更圖片…
+	Remove picture	移除圖片
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} 無法作為連絡人的圖片：它不是 Promail 能讀取的圖片
+	Use the modern look	切換到現代外觀
+	Use the classic look	切換到經典外觀
+	Also copy it to the other @{domain} accounts ({n})	同時複製到其他 @{domain} 帳戶（{n}）
+	Each one gets this signature as it is here, and its defaults; it can be changed after in that account.	每個帳戶都會取得與此處相同的簽名及預設設定；之後可在該帳戶中修改。
+	It's kept in the Outbox, to try again, edit or delete.	已保留在寄件匣中，可重試、編輯或刪除。
+	Settings	設定
+	Notifications	通知
+	Writing and signatures	撰寫與簽名
+	AI and agents	AI 與代理程式
+	Data	資料
+	Your email accounts: sign-in, servers, automatic replies, storage, rules and security	你的電子郵件帳戶：登入、伺服器、自動回覆、儲存空間、規則與安全性
+	Dates and time, language, and how the app starts and closes	日期與時間、語言，以及應用程式如何啟動與關閉
+	Theme, colours, text size and layout	佈景主題、色彩、文字大小與版面配置
+	How new mail is announced	如何通知新郵件
+	Reading, the message list, the Inbox and checking for new mail	閱讀、郵件清單、收件匣與檢查新郵件
+	Writing messages, spelling, fonts and signatures	撰寫郵件、拼字、字型與簽名
+	Work week and hours, reminders and online meetings	工作週與工作時間、提醒與線上會議
+	How the people you write to are shown	如何顯示與你通信的人
+	Pictures from the web, links, blocked and safe senders	來自網路的圖片、連結、已封鎖與安全的寄件者
+	The built-in assistant and the AI apps that can use your mail	內建助理以及可以使用你的郵件的 AI 應用程式
+	Backups, importing and exporting, data files and where they are kept	備份、匯入與匯出、資料檔案及其儲存位置
+	New versions of Promail, found and installed for you	為你尋找並安裝 Promail 的新版本
+	Each account has its own, added to the messages it sends	每個帳戶都有自己的簽名，加入到它寄出的郵件中
+	Close settings	關閉設定
+	Contact photos	連絡人相片
+	It stays in the notification area, checks for mail and announces it. Exit in the ☰ menu, or in its icon's menu, closes it.	它會留在通知區域，檢查郵件並通知你。在 ☰ 功能表或其圖示的功能表中點「結束」即可關閉它。
+	Its window is minimized, and it goes on checking for mail and announcing it. Exit in the ☰ menu closes it.	其視窗會最小化，並繼續檢查郵件和通知你。在 ☰ 功能表中點「結束」即可關閉它。
+	Each account's mail, contacts and calendar are kept in a data file of its own in this folder. A .pst file you open gets one here too, and the .pst is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Accounts.	每個帳戶的郵件、連絡人和行事曆都儲存在此資料夾中自己的資料檔裡。開啟的 .pst 檔也會在這裡有一個，而 .pst 本身保持不變。若要 .pst 複本，請使用「帳戶」下的「另存為 Outlook 資料檔」。
+	A data file with room to give back is made smaller as the app closes, when that takes half a minute at most. Otherwise it's done while the app is left alone, or with Compact now under Accounts.	有可回收空間的資料檔會在應用程式關閉時縮小（若最多需要半分鐘）。否則會在應用程式閒置時進行，或使用「帳戶」下的「立即壓縮」。
+	Asked about every time: it sends, deletes or changes a setting	每次都會詢問：傳送、刪除或變更設定
+	{agent} asks	{agent} 詢問
+	{agent} wants to: {command}	{agent} 想要：{command}
+	Guests: {who}	來賓：{who}
+	… and {n} more	…… 另外 {n} 個
+	Cc: {who}	副本：{who}
+	Bcc: {who}	密件副本：{who}
+	Subject: {subject}	主旨：{subject}
+	Text: {text}	內文：{text}
+	Deleted for good: it can't be undone	永久刪除：無法復原
+	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	每次都會詢問：傳送、刪除、設定、帳戶與安全性、網路以及儲存檔案。
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	將 Promail 加入 Claude Desktop 的設定（{path}），其餘內容保持不變。之後請重新啟動 Claude Desktop。
+	Connect to Claude Desktop	連線到 Claude Desktop
+	Add Promail to Claude Desktop?	將 Promail 加入 Claude Desktop？
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop 已連線：重新啟動它即可使用 Promail
+	Claude Desktop's settings weren't changed: {why}	Claude Desktop 的設定未變更：{why}
+	Connected	已連線
+	Connect…	連線…
+	Cursor, VS Code and others: paste the configuration in their MCP settings. Claude Code: run the command.	Cursor、VS Code 等：將設定貼到它們的 MCP 設定中。Claude Code：執行該命令。
+	Other assistants	其他助理
+	Copy configuration	複製設定
+	Copy the Claude Code command	複製 Claude Code 命令
+	Copied	已複製
+	The program assistants start: {path} mcp	助理啟動的程式：{path} mcp
+	Send a message	傳送郵件
+	Write a message	撰寫郵件
+# Promail: Chat (the organisation's chat, in the Chat module).
+	Chat	聊天
+	Search chats	搜尋聊天
+	Open in the browser	在瀏覽器中開啟
+	Send diagnostics…	傳送診斷資訊…

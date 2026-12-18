@@ -1,0 +1,340 @@
+//! Workspace tooling: `cargo xtask <command>`.
+//!
+//! Pure Rust (std, serde_json, png, icu_normalizer). External tools (`cargo`, `git`) run through
+//! `std::process::Command`.
+
+#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+
+mod fold;
+mod forks;
+mod fuzz;
+mod ico;
+mod icons;
+mod locks;
+mod modules;
+mod sizes;
+mod version;
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
+
+use serde_json::Value;
+
+const USAGE: &str = "\
+usage: cargo xtask <command>
+
+commands:
+  ci       fmt --check, sizes, modules --cycles, fold --check, clippy -D warnings, tests, forks pinned alike, locks,
+           layers, assets, fuzz, wasm (stops at the first failure)
+  layers   enforce the crate layering (docs/architecture.md)
+  assets   check that every asset file is attributed in ATTRIBUTION.md
+  fuzz     check that every fuzz target has its seeds and dictionary (fuzz/README.md)
+  locks    fuzz/Cargo.lock has the versions Cargo.lock has of what both build; `locks --update`
+           moves the fuzz workspace's to them
+  sizes    files stay under 1000 lines and folders under 16 Rust files (xtask/sizes.txt holds
+           what was over then, which may shrink but never grow); `sizes --update` lowers it
+  modules  `modules <folder>`: its files grouped by what ties them (references, commits
+           together), to split by topic; `modules --cycles`: no new cycles between a crate's
+           top-level modules (xtask/cycles.txt lists those there, which may go, never come)
+  fold     write search's fold table (crates/model/src/search/fold_table.rs); `fold --check`
+           fails when the one committed differs
+  wasm     cargo check --target wasm32-unknown-unknown for the portable crates and the web app
+  icons    render the app icon into assets/app-icon/ (PNGs, SVG, .ico, .icns)
+  ico      pack PNGs into a Windows .ico: ico <out.ico> <in.png>…
+  version  print the workspace version; `version set X.Y.Z[-pre]` changes it (release builds)
+";
+
+/// Crate layers. A crate may depend only on crates in lower layers.
+const LAYERS: &[(&str, u8)] = &[
+    ("promail-model", 0),
+    ("promail-mime", 1),
+    ("promail-store", 1),
+    ("promail-pst", 1),
+    ("promail-print", 1),
+    ("promail-smime", 1),
+    ("promail-pgp", 1),
+    ("promail-jmap", 2),
+    ("promail-keys", 2),
+    ("promail-net", 3),
+    ("promail-engine", 4),
+    ("promail-ui-egui", 6),
+];
+
+/// The workspace's binaries and tools, above every layer: they may depend on anything. Every
+/// other package must have a layer, so a new crate can't go unchecked.
+const APPS: &[&str] = &["promail", "promail-cli", "promail-web", "xtask"];
+
+/// Crates that never build for the web (sockets, threads, TLS).
+const NATIVE_ONLY: &[&str] = &["promail-keys", "promail-net"];
+
+/// External crates that belong to one layer only.
+const RESTRICTED: &[(&str, &[&str])] = &[
+    // UI toolkits: only the UI crate and the apps.
+    ("egui", &["promail-ui-egui"]),
+    ("eframe", &[]),
+    ("winit", &[]),
+    ("rfd", &[]),
+    // The network layer is wired up by the apps only: the engine stays sans-I/O.
+    ("promail-net", &[]),
+    // Network stacks: only the network layer.
+    ("rustls", &["promail-net"]),
+    ("imap-proto", &["promail-net"]),
+];
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).parent().map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("."))
+}
+
+fn cargo() -> Command {
+    let mut c = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
+    c.current_dir(root());
+    c
+}
+
+fn run(mut cmd: Command, what: &str) -> Result<(), String> {
+    eprintln!("$ {what}");
+    let status = cmd.status().map_err(|e| format!("{what}: failed to start: {e}"))?;
+    if status.success() { Ok(()) } else { Err(format!("{what}: exited with {status}")) }
+}
+
+fn metadata() -> Result<Value, String> {
+    let out = cargo().args(["metadata", "--format-version", "1", "--no-deps"]).output().map_err(|e| format!("cargo metadata: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("cargo metadata failed:\n{}", String::from_utf8_lossy(&out.stderr)));
+    }
+    serde_json::from_slice(&out.stdout).map_err(|e| format!("cargo metadata: {e}"))
+}
+
+fn layer(name: &str) -> Option<u8> {
+    LAYERS.iter().find(|(n, _)| *n == name).map(|(_, l)| *l)
+}
+
+/// Layering violations in `(crate, [(dependency, is_dev)])` form.
+fn violations(crates: &[(String, Vec<(String, bool)>)]) -> Vec<String> {
+    let mut out = Vec::new();
+    for (name, deps) in crates {
+        let Some(own) = layer(name) else {
+            if !APPS.contains(&name.as_str()) {
+                out.push(format!("{name} has no layer: add it to LAYERS (or APPS) in xtask/src/main.rs"));
+            }
+            continue;
+        };
+        for (dep, dev) in deps {
+            if *dev {
+                continue;
+            }
+            if let Some(l) = layer(dep)
+                && l >= own
+            {
+                out.push(format!("{name} (L{own}) depends on {dep} (L{l})"));
+            }
+            if let Some((_, allowed)) = RESTRICTED.iter().find(|(c, _)| c == dep)
+                && !allowed.contains(&name.as_str())
+            {
+                out.push(format!("{name} depends on {dep}, which only {allowed:?} may use"));
+            }
+        }
+    }
+    out
+}
+
+fn cmd_layers() -> Result<(), String> {
+    let meta = metadata()?;
+    let crates: Vec<(String, Vec<(String, bool)>)> = meta["packages"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|p| {
+            let deps = p["dependencies"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|d| (d["name"].as_str().unwrap_or("").to_string(), d["kind"].as_str() == Some("dev")))
+                .collect();
+            (p["name"].as_str().unwrap_or("").to_string(), deps)
+        })
+        .collect();
+    for (name, deps) in &crates {
+        let ws: Vec<&str> = deps.iter().filter(|(d, dev)| !dev && d.starts_with("promail-")).map(|(d, _)| d.as_str()).collect();
+        let l = match layer(name) {
+            Some(l) => format!("L{l}"),
+            None if APPS.contains(&name.as_str()) => "app".to_string(),
+            None => "?".to_string(),
+        };
+        println!("{name:<20} {l:<4} {}", ws.join(", "));
+    }
+    let v = violations(&crates);
+    if v.is_empty() {
+        println!("OK: no layering violations");
+        Ok(())
+    } else {
+        Err(format!("{} layering violation(s):\n  {}", v.len(), v.join("\n  ")))
+    }
+}
+
+const ASSET_EXT: &[&str] =
+    &["png", "jpg", "jpeg", "gif", "webp", "bmp", "ico", "icns", "svg", "pdf", "ttf", "otf", "woff", "woff2", "mp3", "wav", "mp4", "eml"];
+
+/// The files git knows of under `root` (tracked, and new ones not ignored), matching `only`
+/// when given. Listed NUL-separated, so a name with non-ASCII letters isn't quoted (and left out
+/// of every check); a listing that fails is an error, never an empty list that passes (as
+/// WordCraft's xtask).
+fn git_files(root: &Path, only: Option<&str>) -> Result<Vec<String>, String> {
+    let mut git = Command::new("git");
+    git.current_dir(root).args(["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+    if let Some(pattern) = only {
+        git.arg(pattern);
+    }
+    let out = git.output().map_err(|e| format!("git ls-files: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("git ls-files failed ({}): {}", out.status, String::from_utf8_lossy(&out.stderr).trim()));
+    }
+    Ok(nul_separated(&out.stdout))
+}
+
+/// The paths in `git ls-files -z` output.
+fn nul_separated(stdout: &[u8]) -> Vec<String> {
+    stdout.split(|b| *b == 0).filter(|p| !p.is_empty()).map(|p| String::from_utf8_lossy(p).into_owned()).collect()
+}
+
+fn cmd_assets() -> Result<(), String> {
+    assets(&root())
+}
+
+fn assets(root: &Path) -> Result<(), String> {
+    let files = git_files(root, None)?;
+    let md = std::fs::read_to_string(root.join("ATTRIBUTION.md")).map_err(|e| format!("ATTRIBUTION.md: {e}"))?;
+    let missing: Vec<String> = files
+        .iter()
+        .map(String::as_str)
+        .filter(|f| {
+            let ext = Path::new(f).extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).unwrap_or_default();
+            ASSET_EXT.contains(&ext.as_str()) || f.starts_with("assets/")
+        })
+        .filter(|f| !md.contains(&format!("`{f}`")))
+        .map(str::to_string)
+        .collect();
+    if missing.is_empty() {
+        println!("assets: every asset file is attributed");
+        Ok(())
+    } else {
+        Err(format!("{} asset file(s) lack an ATTRIBUTION.md row:\n  {}", missing.len(), missing.join("\n  ")))
+    }
+}
+
+fn cmd_wasm() -> Result<(), String> {
+    let mut c = cargo();
+    c.args(["check", "--target", "wasm32-unknown-unknown"]);
+    for (name, _) in LAYERS.iter().filter(|(n, _)| !NATIVE_ONLY.contains(n)) {
+        c.args(["-p", name]);
+    }
+    // The browser app itself.
+    c.args(["-p", "promail-web"]);
+    run(c, "cargo check --target wasm32-unknown-unknown (portable crates)")
+}
+
+fn cmd_ci() -> Result<(), String> {
+    let mut fmt = cargo();
+    fmt.args(["fmt", "--all", "--", "--check"]);
+    run(fmt, "cargo fmt --check")?;
+    sizes::run(&root(), &[])?;
+    modules::run(&root(), &["--cycles"])?;
+    fold::run(&root(), &["--check"])?;
+    let mut clippy = cargo();
+    clippy.args(["clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]);
+    run(clippy, "cargo clippy -D warnings")?;
+    let mut test = cargo();
+    test.args(["test", "--workspace"]);
+    run(test, "cargo test")?;
+    forks::run(&root())?;
+    locks::run(&root(), &[])?;
+    cmd_layers()?;
+    cmd_assets()?;
+    fuzz::run(&root())?;
+    cmd_wasm()
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let r = match args.first().map(String::as_str) {
+        Some("ci") => cmd_ci(),
+        Some("layers") => cmd_layers(),
+        Some("assets") => cmd_assets(),
+        Some("fuzz") => fuzz::run(&root()),
+        Some("locks") => locks::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
+        Some("modules") => modules::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
+        Some("sizes") => sizes::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
+        Some("fold") => fold::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
+        Some("wasm") => cmd_wasm(),
+        Some("icons") => icons::run(&root()),
+        Some("ico") => ico::run(&args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
+        Some("version") => version::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
+        _ => {
+            print!("{USAGE}");
+            Ok(())
+        }
+    };
+    match r {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catches_upward_and_restricted_dependencies() {
+        let crates = vec![
+            ("promail-engine".to_string(), vec![("promail-net".to_string(), false), ("promail-model".to_string(), false)]),
+            ("promail-model".to_string(), vec![("egui".to_string(), false)]),
+            ("promail-store".to_string(), vec![("promail-engine".to_string(), true)]),
+        ];
+        let v = violations(&crates);
+        assert_eq!(v.len(), 2, "{v:?}");
+        assert!(v[0].contains("promail-net"));
+        assert!(v[1].contains("egui"));
+    }
+
+    /// A package with no layer fails the check instead of going unchecked; the apps may use
+    /// anything.
+    #[test]
+    fn a_crate_without_a_layer_fails() {
+        let crates = vec![
+            ("promail-new".to_string(), vec![("promail-net".to_string(), false), ("egui".to_string(), false)]),
+            ("promail".to_string(), vec![("promail-net".to_string(), false), ("eframe".to_string(), false)]),
+        ];
+        let v = violations(&crates);
+        assert_eq!(v.len(), 1, "{v:?}");
+        assert!(v[0].starts_with("promail-new has no layer"), "{v:?}");
+        // OpenPGP is L1: it may use the model, not the engine.
+        let pgp = |dep: &str| violations(&[("promail-pgp".to_string(), vec![(dep.to_string(), false)])]);
+        assert!(pgp("promail-model").is_empty());
+        assert_eq!(pgp("promail-engine").len(), 1);
+    }
+
+    /// Names are read whole, non-ASCII ones too; a listing that fails (no checkout) fails the
+    /// check instead of passing with nothing checked.
+    #[test]
+    fn file_listings_are_whole_and_never_silently_empty() {
+        assert_eq!(nul_separated(b"assets/\xc3\xa9 b.png\0docs/x.svg\0"), vec!["assets/é b.png".to_string(), "docs/x.svg".into()]);
+        assert!(nul_separated(b"").is_empty());
+        // Made new, under a name no one could have taken first: a folder or link already at a
+        // name it could guess would be someone else's, and the test would write into it.
+        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
+        let dir = std::env::temp_dir().join(format!("promail-xtask-nogit-{}-{nanos}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        std::fs::write(dir.join("ATTRIBUTION.md"), "").unwrap();
+        let in_checkout = Command::new("git").current_dir(&dir).args(["rev-parse", "--git-dir"]).output().is_ok_and(|o| o.status.success());
+        let (listed, checked) = (git_files(&dir, None), assets(&dir));
+        let _ = std::fs::remove_dir_all(&dir);
+        if !in_checkout {
+            assert!(listed.is_err_and(|e| e.starts_with("git ls-files failed")));
+            assert!(checked.is_err());
+        }
+    }
+}

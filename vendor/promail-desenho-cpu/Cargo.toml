@@ -1,0 +1,23 @@
+[package]
+name = "promail-desenho-cpu"
+description = "Promail: egui drawn by the processor (from egui_software_backend 0.0.3 by Griffin, MIT OR Apache-2.0)"
+version.workspace = true
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+egui = { workspace = true }
+strength_reduce = "0.2.4"
+constify = "0.0.1"
+rayon = { version = "1", optional = true }
+log = { workspace = true, optional = true }
+
+[features]
+default = ["std", "log", "rayon"]
+std = []
+raster_stats = ["std"]
+
+# Its SIMD paths (SSE 4.1, AVX2, NEON) are written with the processor's intrinsics.
+[lints.rust]
+unsafe_code = "allow"
