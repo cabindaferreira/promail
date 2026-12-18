@@ -525,9 +525,9 @@ mod tests {
         let sums = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  promail-0.43.0+build.7-windows-x64.msi\n\
                     e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  promail-0.43.0-windows-x64-portable.zip\n";
         let sig = "untrusted comment: signature from rsign secret key\n\
-                   RUQliLDa3ZytQjPv9pgRJf1oVpualWrfQX67o2mkQOyvyrBVRe0ObFAAaLkSxUyUdL2HU/kk+Dtl0FAontRvPK/VZE9Rqw2zOwE=\n\
+                   RUQPa9tY1BBSpyMiqDF/cqupwmfVqXCRGLhXlsqrQiWP+1fJa+HkRVRTtMuRx9sKPBykOtFwmZCXLdBGxkKtw8Ti59AnaMRniAg=\n\
                    trusted comment: Promail v0.43.0-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+build.7\n\
-                   9Ta/3BAMKpnpueYI6UTmDT1/9gxo75cNahZzxDbWJZCNdJpq5KLfEkf6tONA907Bu8U3AqruubDy0i52QHR1DA==\n";
+                   NdDplMtKxE60COvg+DMkU4Exfpt7qRkbOErEOfRX3eCjRovK5xrqYoaoexSu/htz5K6o95wm0PhhHEzBIdyxCQ==\n";
         let ok = |body: &str| format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).into_bytes();
         for (name, sum) in [
             ("promail-0.43.0+build.7-windows-x64.msi", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"),

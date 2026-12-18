@@ -18,13 +18,13 @@ if _n != _s:
     _toml.write_text(_n, encoding="utf-8")
 
 # Cargo.lock: only the workspace's own packages (blocks with no `source` line).
-_lock = ROOT / "Cargo.lock"
-_s = _lock.read_text(encoding="utf-8")
-_blocks = _s.split("\n[[package]]\n")
-for _i, _b in enumerate(_blocks):
-    if _i and "\nsource = " not in _b and re.match(r'name = "(promail[\w-]*|xtask)"\n', _b):
-        _blocks[_i] = re.sub(r'^version = "[^"]+"$', f'version = "{_v}"', _b, count=1, flags=re.M)
-_n = "\n[[package]]\n".join(_blocks)
-if _n != _s:
-    _lock.write_text(_n, encoding="utf-8")
+for _lock in (ROOT / "Cargo.lock", ROOT / "fuzz" / "Cargo.lock"):
+    _s = _lock.read_text(encoding="utf-8")
+    _blocks = _s.split("\n[[package]]\n")
+    for _i, _b in enumerate(_blocks):
+        if _i and "\nsource = " not in _b and re.match(r'name = "(promail[\w-]*|xtask)"\n', _b):
+            _blocks[_i] = re.sub(r'^version = "[^"]+"$', f'version = "{_v}"', _b, count=1, flags=re.M)
+    _n = "\n[[package]]\n".join(_blocks)
+    if _n != _s:
+        _lock.write_text(_n, encoding="utf-8")
 print(f"Promail version {_v}")

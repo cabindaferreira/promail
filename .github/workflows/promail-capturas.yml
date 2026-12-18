@@ -70,6 +70,7 @@ jobs:
             [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
             [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool p);
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
           }
           '@
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -102,6 +103,7 @@ jobs:
             if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::${name}: no window"; Stop-Process $p -Force -ErrorAction SilentlyContinue; continue }
             [W]::MoveWindow($h, 0, 0, $ww, $wh, $true) | Out-Null
             [W]::SetForegroundWindow($h) | Out-Null
+            [W]::SetCursorPos($b.Width - 5, $b.Height - 5) | Out-Null
             # The first handle may be a window of the start, gone by now: the real one, again.
             Start-Sleep 3; $p.Refresh(); $h = $p.MainWindowHandle
             [W]::MoveWindow($h, 0, 0, $ww, $wh, $true) | Out-Null

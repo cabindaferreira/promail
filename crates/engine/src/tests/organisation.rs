@@ -57,7 +57,8 @@ fn no_profile_changes_nothing() {
     s.run("account.discover", &json!({"email": "zoe@else.example"})).unwrap();
     let jobs = s.take_jobs();
     let [Job::Discover { rules, .. }] = jobs.as_slice() else { panic!("{jobs:?}") };
-    assert_eq!(*rules, promail_model::DiscoverRules::default());
+    // Promail's own rules: the provider's domain and DNS, no third party asked.
+    assert_eq!(*rules, promail_model::DiscoverRules { thunderbird: false, ..Default::default() });
 }
 
 #[test]

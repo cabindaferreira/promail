@@ -29,7 +29,7 @@ PEOPLE = [
 ]
 
 apply("crates/engine/src/sample.rs", [
-    ("Community Gallery", "Câmara de Comércio"),
+    ("Community Gallery", "Câmara de Comércio"), ("hello@gallery.example", "geral@camara.example"),
     ("Studio Ops", "Suporte Informático"), ("ops@studio.example", "suporte@empresa.example"),
     ("Studio Lantern", "Direção Comercial"),
     ("Projects/Short film", "Projetos/Contratos"), ('"Projects"', '"Projetos"'),
@@ -80,6 +80,16 @@ apply("crates/engine/src/sample/pim.rs", [
     ("Edit suite", "Sala 2"), ("Edit session: act two", "Formação da equipa comercial"),
     ("Machine room", "Centro de dados"), ("Render farm maintenance", "Manutenção dos servidores"),
     ('name: "Studio".into()', 'name: "Empresa".into()'),
+    ("Send the grading notes to the client", "Enviar a proposta ao cliente"),
+    ("Reels 2 and 3; the café scene is warmer now.", "Juntar a tabela de preços atualizada."),
+    ("Book the sound stage", "Reservar a sala para a formação"),
+    ("Order the festival posters", "Encomendar os catálogos"),
+    ("Renew the font licences", "Renovar as licenças de software"),
+    ("Back up the edit drives", "Fazer a cópia de segurança"),
+    ("Return the camera kit", "Devolver o projetor"),
+    ("Festival poster\\nApprove the proof by Thursday; ask about 170 gsm paper.", "Catálogo\\nAprovar a prova até quinta-feira."),
+    ("Sound mix v3\\nRain under the café scene: a little quieter.", "Parceria\\nConfirmar os prazos de entrega."),
+    ("Fox turnarounds\\nSide view: longer tail.", "Produtos novos\\nFaltam duas fotografias."),
     ("Studio Lantern", "Empresa"), ("Sound Lab", "Parceiros"),
     ('"Director"', '"Diretora-geral"'), ('"Editor"', '"Financeiro"'), ('"Sound designer"', '"Parcerias"'), ('"Animator"', '"Marketing"'),
 ] + [p for p in PEOPLE if p[0] != "riley@studio.example"])

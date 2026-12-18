@@ -12,11 +12,11 @@ Gratuito e de código aberto. Funciona com qualquer conta: Gmail, Outlook.com, o
 <table>
 <tr>
 <td width="50%"><img src="docs/images/promail/modo-escuro.png" alt="Promail em modo escuro" width="100%"><br><sub>Modo escuro</sub></td>
-<td width="50%"><img src="docs/images/promail/responder.png" alt="Responder a uma mensagem no painel de leitura" width="100%"><br><sub>Responder no próprio painel de leitura</sub></td>
+<td width="50%"><img src="docs/images/promail/calendario.png" alt="Calendário do Promail" width="100%"><br><sub>Calendário</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/promail/calendario.png" alt="Calendário do Promail" width="100%"><br><sub>Calendário</sub></td>
 <td width="50%"><img src="docs/images/promail/tarefas.png" alt="Tarefas do Promail" width="100%"><br><sub>Tarefas</sub></td>
+<td width="50%"><img src="docs/images/promail/chat-escolha.png" alt="Escolher o serviço de mensagens" width="100%"><br><sub>Chat: o serviço que já usa, ou o da sua empresa</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/promail/ficheiro.png" alt="Definições do Promail" width="100%"><br><sub>Definições</sub></td>

@@ -136,25 +136,25 @@ fn signs(key: &Key, sig: &Sig, data: &[u8]) -> bool {
 pub(super) mod tests {
     use super::*;
 
-    // Made for these tests with rsign2 (minisign's format), from two throwaway keys: A signs
+    // Made for these tests in minisign's format, from two throwaway keys: A signs
     // `SUMS` for `v0.43.0-test.5` (`SIG`) and for `v0.42.0-test.4` (`SIG_OLD_TAG`); B signs it
     // for `v0.43.0-test.5` (`SIG_B`).
-    pub(crate) const KEY_A: &str = "RWQliLDa3ZytQjuBRmVLoTUtf0v4mJRwUxCKRqfeCbYmCCPEOrmGKJ6t";
-    pub(crate) const KEY_B: &str = "RWSSCCb8JVKmZIheBqHpdcQA4okHXmCUeeq1Ky/uReG+oxGyacrJAWJP";
+    pub(crate) const KEY_A: &str = "RWQPa9tY1BBSp3mLJT0Ss9s7CeZja2fZoxaSPhU4hkiCQ5xxH/3TW9Fk";
+    pub(crate) const KEY_B: &str = "RWSUa+3m+dkXADFepRp7ntbfv+RnF2pPl3/+yKScO6ooDHCijmlJXgJy";
     pub(crate) const SUMS: &str = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  promail-0.43.0-windows-x64.msi\n\
                                    e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  promail-0.43.0-windows-x64-portable.zip\n";
     pub(crate) const SIG: &str = "untrusted comment: signature from rsign secret key\n\
-                                  RUQliLDa3ZytQi4OfRK4YD2u+jDCIoSgKJDJBiRIBVF2iIkVypJndmLW0ShVXtlIZ5AtP39jia4Wz2Jw8NqUbMDCMRR9MyBuGgk=\n\
+                                  RUQPa9tY1BBSp17ufmQze5ulhRk/wBnkbrgIUucbxkoUJC61mozxdiZ8k3m2G9AZTLulMNAAef9WJNL6SaAU3t7Dhblulx66oQ0=\n\
                                   trusted comment: Promail v0.43.0-test.5\n\
-                                  +xidXS0iUyyNdGcjoSrXJcvu03lM/CfIdsn/Z+JeeLt/evaHYmS28VJTiqtbOIPTjsP1uOIE9Xd9hdyvWqlIBw==\n";
+                                  1ywgwsuB5TtJbYH0SCbuPWrv8Gq3BYTNkiUv4VkqGZ9XKb1mlV2vPOsMbv+vhheq+1jdNhVal1aI7laTfjp7Bw==\n";
     const SIG_B: &str = "untrusted comment: signature from rsign secret key\n\
-                         RUSSCCb8JVKmZNXyRThUF38cFzSvDeqSoSDv1rXvAvU3NJ3QC6RRzexSH9yhAkn2qcwDvriVTWDKlhgNVfIFNfAnPBBE5mnp5ww=\n\
+                         RUSUa+3m+dkXAF+HuW1HdOU9GzMlps++YwDlGATKcc5Jf4gj2d3y+856LP4ZFgLVaCx4cuJXPU1IehQ0qZvQ2cG4Uouu4m5ThAc=\n\
                          trusted comment: Promail v0.43.0-test.5\n\
-                         ANopBj/8FV4tC2HVzU8Fb36kOpWv8dNBv9oC3IpUGnNIrJb9LzaLaXihgsnv13X/fw11BkhgqYqHdPQ3/nT4Bw==\n";
+                         jvL6mi30nyGUVjdkP8++O1MB4Fx7Dbnpu339iC9MjQXnUOQqQPr2fBslSPkMrmO7ohHSqrPqktob3X+3boIlDg==\n";
     const SIG_OLD_TAG: &str = "untrusted comment: signature from rsign secret key\n\
-                               RUQliLDa3ZytQk80ECF8D4n0d8uxv6B6pnD71NStwOk+0xVTw8F+dj7B+su7jFxz256r05ID3lAk0N7p2o3luw6AE8c8xJ37hw4=\n\
+                               RUQPa9tY1BBSp17ufmQze5ulhRk/wBnkbrgIUucbxkoUJC61mozxdiZ8k3m2G9AZTLulMNAAef9WJNL6SaAU3t7Dhblulx66oQ0=\n\
                                trusted comment: Promail v0.42.0-test.4\n\
-                               pd4c2zfTIIBlppO39bXWZZhFBaob6vJUw46+px1/Lm/09t5qEbyqnWFPttjZ4E4L1v0DOtzzt7K5KjkSpwoNBw==\n";
+                               qCtLgYIBwkK5zFYTOfbNLh8a3qwRkbfyrxljYHD0i21/y04fb/lZJUOYb13vsVy2isMNKUd8frYQ7wOFZpnwCQ==\n";
     const TAG: &str = "v0.43.0-test.5";
 
     /// The project's key's signature of the release's own checksums is taken, by either key
@@ -200,15 +200,15 @@ pub(super) mod tests {
     /// throwaway key, as `docs/updates.md` says to make the project's.
     #[test]
     fn the_minisign_programs_signatures_are_read() {
-        const KEY_C: &str = "RWR9AA6l0wsvIX/2JGXGUxP+1skFenLKXfiPR5nCn/DlP4XQSC5SyqZ2";
+        const KEY_C: &str = "RWRE65yLS5xgf2/F17z9yWKJRCC2+Ou23SfqSTSFSewdnQqzrZtfgbQA";
         const BY_MINISIGN: &str = "untrusted comment: signature from minisign secret key\n\
-                                   RUR9AA6l0wsvIakTlaCuOsUZoY4gxvm3qrP9RfUKTgBeN00UBezyUQf2KwZUNYwDzPguFafA698Jrxc3G6RcIszZJ2OFAeZ8AA0=\n\
+                                   RURE65yLS5xgf7+txNSCnRyKYJF8iDfqD2Yc4Pdhm+UGxG8BbOTqbo9A2pqNSqDJbsWlYXlEd1NZS2l+NTE41lMviMNjTu0HDQo=\n\
                                    trusted comment: Promail v0.43.0-test.5\n\
-                                   Gd3u0OrEZyTTR8aONTGHTFpczGPPxoDyLkyuL5eAVyDu1Am/SEyDebt3z3/rFtg3HFjJPvUWbfTYCCh5VrXTBg==\n";
+                                   TZ3kFyHIaHuNAInw/4mu45/a8R3KsBaVFUPIBWeObbewtygZUAxZpJpLW1OdzrFzZUWtZoo01FPzjcDqzI0ZBw==\n";
         const LEGACY: &str = "untrusted comment: signature from minisign secret key\n\
-                              RWR9AA6l0wsvISUa/HGCi2xltvlSIWigougALWNq1/e0P7fygWjTXIG+FgrteI/T34iGjmPg0ACrgXe0DZ+AtUlCN+6Vc981pQI=\n\
+                              RWRE65yLS5xgfzuECPLQ9iMcv8RMebZEM1o9hscrdhBEH/fanaxhTc8YQodWtP+SSuJD0lEYptskKCzIJvHjrIZbxid5hsn15AQ=\n\
                               trusted comment: Promail v0.43.0-test.5\n\
-                              zyy+AiJzrQ+0elVw0fzCPw9/MNCldBQlH1g1a5noJcPMOcvJbL4MT81+FHajhq6p7q8MgUnPFaPijLeJzLbxDA==\n";
+                              AuGixA3Bm95z/d08KbZKG4FazfSYPAKYVLz2VyHC9fYd3sFaO/WacFUrhxmmPkIpSbCpueyjPtS68dnN/svKDQ==\n";
         verify_sums(&[KEY_C], TAG, SUMS.as_bytes(), BY_MINISIGN).unwrap();
         verify_sums(&[KEY_A, KEY_C], TAG, SUMS.as_bytes(), BY_MINISIGN).unwrap();
         let legacy = verify_sums(&[KEY_C], TAG, SUMS.as_bytes(), LEGACY).unwrap_err().to_string();

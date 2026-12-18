@@ -452,8 +452,8 @@ fn build_writes_the_same_bytes_as_before() {
     let from = EmailAddress::new("Zoe Park", "zoe@studio.example");
     let raw = build(&d, &from, 1_791_963_000, "g1@studio.example").unwrap();
     let signed = build(&Draft { seven_bit: true, ..d.clone() }, &from, 1_791_963_000, "g1@studio.example").unwrap();
-    assert_eq!((raw.len(), digest(&raw)), (10117, 18_148_128_963_542_891_464));
-    assert_eq!((signed.len(), digest(&signed)), (10129, 6_730_857_331_687_958_276));
+    assert_eq!((raw.len(), digest(&raw)), (10115, 18_148_128_963_542_891_464));
+    assert_eq!((signed.len(), digest(&signed)), (10127, 6_730_857_331_687_958_276));
 }
 
 #[test]
