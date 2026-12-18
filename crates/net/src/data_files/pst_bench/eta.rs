@@ -2,7 +2,7 @@
 //! far off the time left the window says would have been (`pst_bench::import`'s `fit` and `eta`
 //! lines, and `replay`).
 
-use mailcraft_model::job::{Eta, ITEM_WEIGHT, Work};
+use promail_model::job::{Eta, ITEM_WEIGHT, Work};
 
 use super::{Sample, env};
 

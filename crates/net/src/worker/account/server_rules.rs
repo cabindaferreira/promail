@@ -1,8 +1,8 @@
 //! An account's worker: the mailbox's rules on its server, read and changed: Exchange's Inbox
-//! rules (issue #139), and on an IMAP server MailCraft's rules written as Sieve through
+//! rules (issue #139), and on an IMAP server Promail's rules written as Sieve through
 //! ManageSieve (issue #243); their folders told by their paths here.
 
-use mailcraft_model::organize::{NO_SERVER_RULES, ServerRuleOp, ServerRules};
+use promail_model::organize::{NO_SERVER_RULES, ServerRuleOp, ServerRules};
 
 use super::*;
 
@@ -48,7 +48,7 @@ impl Worker {
         let (rules, missed) = self.exchange_rules(set)?;
         // A folder a rule names that the last listing didn't have: the account's folders not
         // listed yet (it was just added), or the folder made in another program since. The
-        // folders listed again, the rules are read once more, so that rule is MailCraft's own
+        // folders listed again, the rules are read once more, so that rule is Promail's own
         // and can be edited (it showed as made in another program, and the Rules dialog reads
         // them only once).
         if missed && self.relist() {
@@ -61,7 +61,7 @@ impl Worker {
     /// that isn't in the folder list here (the rule is then made in another program).
     fn exchange_rules(&mut self, set: Option<&(Vec<ServerRuleOp>, bool)>) -> Result<(ServerRules, bool)> {
         let Some(Conn::Ews(c)) = &self.conn else {
-            return Err(NetError::No("only an Exchange account keeps rules on its server that MailCraft can show".into()));
+            return Err(NetError::No("only an Exchange account keeps rules on its server that Promail can show".into()));
         };
         let (jstate, folders) = (&self.jstate, &self.folders);
         let missed = std::cell::Cell::new(false);
@@ -70,7 +70,7 @@ impl Worker {
         let path = |f: crate::ews::RuleFolder<'_>| -> Option<String> {
             let found = match f {
                 crate::ews::RuleFolder::Id(id) => jstate.mailboxes.iter().find(|(_, v)| v.as_str() == id).map(|(p, _)| p.clone()),
-                // A special folder MailCraft has no role for isn't missed: no listing would find it.
+                // A special folder Promail has no role for isn't missed: no listing would find it.
                 crate::ews::RuleFolder::Distinguished(name) => {
                     let role = role_of(name)?;
                     folders.iter().find(|f| f.role == role).map(|f| f.path.clone())
@@ -88,7 +88,7 @@ impl Worker {
         Ok((rules, missed.get()))
     }
 
-    /// MailCraft's rules in its Sieve script (issue #243), changed first by `ops`: written with
+    /// Promail's rules in its Sieve script (issue #243), changed first by `ops`: written with
     /// the account's folders by role and its categories' keywords. A server without ManageSieve
     /// keeps none ([`NO_SERVER_RULES`]: the account has no rules on the server to show).
     fn sieve_rules(&mut self, ops: Option<&[ServerRuleOp]>, keywords: &[(String, String)]) -> Result<ServerRules> {

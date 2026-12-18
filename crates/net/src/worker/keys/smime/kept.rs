@@ -122,7 +122,7 @@ fn keep_older(creds: &dyn Credentials, account: &AccountConfig, me: &Me, leaving
     // more than it may for a moment.
     list.retain(|f| *f != fp && Some(f.as_str()) != leaving);
     if list.len() >= OLDER_MAX {
-        return Err(format!("MailCraft keeps at most {OLDER_MAX} older certificates: remove one first (File › Info › Security)"));
+        return Err(format!("Promail keeps at most {OLDER_MAX} older certificates: remove one first (File › Info › Security)"));
     }
     write(creds, account, &older_entry(&fp), me)?;
     list.insert(0, fp);
@@ -229,7 +229,7 @@ pub(super) fn forget_wrong_pin<T>(creds: &dyn Credentials, account: &AccountConf
 }
 
 /// `cms` decrypted with the key it was encrypted to: the one in use, or an older one. Mail for a
-/// certificate MailCraft doesn't have isn't tried with any (a card would ask for its PIN for
+/// certificate Promail doesn't have isn't tried with any (a card would ask for its PIN for
 /// nothing).
 pub(super) fn decrypt(creds: &dyn Credentials, account: &AccountConfig, cms: &[u8]) -> std::result::Result<(Vec<u8>, bool), KeyError> {
     let cur = kept(creds, account);
@@ -250,10 +250,10 @@ pub(super) fn decrypt(creds: &dyn Credentials, account: &AccountConfig, cms: &[u
     }
     match cur {
         Ok(_) => Err(other(
-            "it was encrypted to a certificate MailCraft doesn't have: import that one too (File › Info › Security), and MailCraft keeps it to read such mail",
+            "it was encrypted to a certificate Promail doesn't have: import that one too (File › Info › Security), and Promail keeps it to read such mail",
         )),
         Err(e) if older_list(creds, account).is_empty() => Err(KeyError::Other(e)),
-        Err(_) => Err(other("it was encrypted to a certificate MailCraft doesn't have: import that one (File › Info › Security)")),
+        Err(_) => Err(other("it was encrypted to a certificate Promail doesn't have: import that one (File › Info › Security)")),
     }
 }
 

@@ -1,5 +1,5 @@
 //! Exchange Web Services answers: the input is an answer to `GetInboxRules` (issue #139), read as
-//! MailCraft reads an Exchange mailbox's rules on its server. Each rule MailCraft can say as its
+//! Promail reads an Exchange mailbox's rules on its server. Each rule Promail can say as its
 //! own is written back as it would be sent, and that reads as the same rule again; with its first
 //! text changed, written over the rule as read as an edit here is (issue #214), it reads as
 //! changed. The same input is read as an answer to `GetUserAvailability` too (issue #140): an
@@ -10,12 +10,12 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_model::organize::Condition;
-use mailcraft_net::ews;
+use promail_model::organize::Condition;
+use promail_net::ews;
 
 /// What a rule does, in an order of its own (the server's order may be any), and whether all its
 /// conditions must match.
-fn doing(r: &mailcraft_model::organize::Rule) -> (Vec<String>, bool, Vec<String>, bool) {
+fn doing(r: &promail_model::organize::Rule) -> (Vec<String>, bool, Vec<String>, bool) {
     let mut c: Vec<String> = r.conditions.iter().map(|c| format!("{c:?}")).collect();
     let mut a: Vec<String> = r.actions.iter().map(|a| format!("{a:?}")).collect();
     c.sort();
@@ -61,7 +61,7 @@ fuzz_target!(|data: &[u8]| {
             "<GetInboxRulesResponse ResponseClass=\"Success\"><InboxRules><Rule><RuleId>x</RuleId><IsEnabled>true</IsEnabled>{written}</Rule></InboxRules></GetInboxRulesResponse>"
         );
         let back = ews::read_rules_answer(&again).expect("a rule written reads");
-        let back = back.rules.first().and_then(|r| r.rule.as_ref()).expect("as MailCraft's own");
+        let back = back.rules.first().and_then(|r| r.rule.as_ref()).expect("as Promail's own");
         assert_eq!(doing(back), doing(rule), "{written}");
         // Its first text changed here, written over the rule as it was read.
         let mut changed = rule.clone();
@@ -76,7 +76,7 @@ fuzz_target!(|data: &[u8]| {
             "<GetInboxRulesResponse ResponseClass=\"Success\"><InboxRules><Rule><RuleId>x</RuleId><IsEnabled>true</IsEnabled>{written}</Rule></InboxRules></GetInboxRulesResponse>"
         );
         let back = ews::read_rules_answer(&again).expect("a rule written over reads");
-        let back = back.rules.first().and_then(|r| r.rule.as_ref()).expect("as MailCraft's own");
+        let back = back.rules.first().and_then(|r| r.rule.as_ref()).expect("as Promail's own");
         assert_eq!(doing(back), doing(&changed), "{written}");
     }
 });

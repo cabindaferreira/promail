@@ -9,8 +9,8 @@ fn formatted_mail_with_inline_pictures() {
         to: vec![EmailAddress::new("", "ann@studio.example")],
         subject: "Look".into(),
         body: "See the picture.".into(),
-        html: Some("<p>See the <b>picture</b>.</p><img src=\"cid:pic1@mailcraft\" alt=\"pic\">".into()),
-        inline: vec![InlinePicture { cid: "pic1@mailcraft".into(), name: "p.png".into(), mime: "image/png".into(), data: vec![9, 9] }],
+        html: Some("<p>See the <b>picture</b>.</p><img src=\"cid:pic1@promail\" alt=\"pic\">".into()),
+        inline: vec![InlinePicture { cid: "pic1@promail".into(), name: "p.png".into(), mime: "image/png".into(), data: vec![9, 9] }],
         ..Default::default()
     };
     let raw = build(&d, &EmailAddress::new("", "z@studio.example"), 0, "f@x").unwrap();
@@ -19,8 +19,8 @@ fn formatted_mail_with_inline_pictures() {
     let p = parse(&raw).unwrap();
     assert_eq!(p.text.trim(), "See the picture.");
     assert!(p.rich.iter().flatten().any(|s| s.bold && s.text == "picture"));
-    assert_eq!(p.images, vec!["cid:pic1@mailcraft".to_string()]);
-    let pic = p.attachments.iter().find(|a| a.content_id.as_deref() == Some("pic1@mailcraft")).unwrap();
+    assert_eq!(p.images, vec!["cid:pic1@promail".to_string()]);
+    let pic = p.attachments.iter().find(|a| a.content_id.as_deref() == Some("pic1@promail")).unwrap();
     assert!(pic.inline);
     assert_eq!(attachment_data(&raw, pic.index).unwrap(), vec![9, 9]);
 }
@@ -106,9 +106,9 @@ fn a_signature_keeps_its_pictures() {
     assert_eq!(t, text);
     assert!(s.style(0).bold, "the name stays bold");
     let p = s.style(11);
-    assert_eq!((p.picture.as_deref(), p.picture_width), (Some("signature1@mailcraft"), Some(120)));
+    assert_eq!((p.picture.as_deref(), p.picture_width), (Some("signature1@promail"), Some(120)));
     assert_eq!(pictures.len(), 1);
-    assert_eq!((pictures[0].cid.as_str(), pictures[0].mime.as_str(), &pictures[0].data), ("signature1@mailcraft", "image/png", &png));
+    assert_eq!((pictures[0].cid.as_str(), pictures[0].mime.as_str(), &pictures[0].data), ("signature1@promail", "image/png", &png));
     // A signature that starts with its picture: the picture is its first character still.
     let (mut text, mut styles) = rich::from_markup("**Riley Moreno**\nStudio Lantern");
     rich::splice(&mut text, &mut styles, 0..0, "\u{FFFC}\n", &rich::Styles::plain("\u{FFFC}\n"));
@@ -140,7 +140,7 @@ fn a_signature_keeps_its_pictures() {
 /// pointing at a file of its own); the picture comes along, at the size it was given there.
 #[test]
 fn a_logo_copied_from_word_comes_along() {
-    let png = mailcraft_model::base64::encode(&[0x89, b'P', b'N', b'G', 9, 9]);
+    let png = promail_model::base64::encode(&[0x89, b'P', b'N', b'G', 9, 9]);
     let html = format!(
         "<html><body><!--StartFragment--><p class=MsoNormal><span style='mso-no-proof:yes'><!--[if gte vml 1]><v:shape \
          style='width:135pt;height:40.5pt'><v:imagedata src=\"file:///C:/Users/x/AppData/Local/Temp/msohtmlclip1/01/clip_image001.png\" \

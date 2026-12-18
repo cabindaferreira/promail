@@ -14,7 +14,7 @@
 //! and Windows' locks hold back every other handle's reads of what they cover: the writer's
 //! reaches from the file's start to its lock bytes, far past any data. With handles of its own
 //! for reads, a lock is taken from the first of those bytes ([`LOCKS_FROM`]) instead, so another
-//! copy of MailCraft opening the file still meets it there. Elsewhere a file's reads at an offset
+//! copy of Promail opening the file still meets it there. Elsewhere a file's reads at an offset
 //! don't wait on each other, and closing a second handle could let go of the process's locks on
 //! the file, so reads go through the database's handle there.
 
@@ -108,7 +108,7 @@ impl DataFile {
     }
 }
 
-/// Whether a database has the file at `path` open, in this MailCraft or another: its lock bytes
+/// Whether a database has the file at `path` open, in this Promail or another: its lock bytes
 /// are held. Asked through a handle of its own, as another copy opening it would, since with
 /// reads through handles of their own nothing else stops the file being read while it's written.
 pub(super) fn in_use(path: &Path) -> io::Result<bool> {

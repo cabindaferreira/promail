@@ -15,7 +15,7 @@ fn a_message_saved_on_its_own_says_when_beside_save_draft() {
     for _ in 0..3 {
         let _ = drawn_strings(&ctx, &mut a, size);
     }
-    let when = |a: &MailApp, at: i64| format!("Saved {}", mailcraft_engine::model::dates::list_time(at, &a.session.clock));
+    let when = |a: &MailApp, at: i64| format!("Saved {}", promail_engine::model::dates::list_time(at, &a.session.clock));
     let texts = drawn_strings(&ctx, &mut a, size);
     assert!(!texts.iter().any(|t| t.starts_with("Saved ")), "not saved yet: {texts:?}");
     a.services = Box::new(crate::services::NullServices(NOW + 180));

@@ -5,7 +5,7 @@
 //! checkboxes' column.
 
 use super::*;
-use mailcraft_engine::ListColumn;
+use promail_engine::ListColumn;
 
 const SIZE: egui::Vec2 = egui::vec2(1280.0, 800.0);
 const NAME: &str = "Alexandra Whitfield";
@@ -18,9 +18,9 @@ fn single_line(name: &str) -> (MailApp, egui::Context) {
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
     a.session.prefs.animations = false;
-    let d = mailcraft_engine::mime::Draft { subject: SUBJECT.into(), body: "Attached.".into(), ..Default::default() };
-    let from = mailcraft_engine::model::EmailAddress::new(NAME, "alexandra@example.com");
-    let raw = mailcraft_engine::mime::build(&d, &from, NOW, "<columns@x>").unwrap();
+    let d = promail_engine::mime::Draft { subject: SUBJECT.into(), body: "Attached.".into(), ..Default::default() };
+    let from = promail_engine::model::EmailAddress::new(NAME, "alexandra@example.com");
+    let raw = promail_engine::mime::build(&d, &from, NOW, "<columns@x>").unwrap();
     with_raw(&mut a, 9903, &raw);
     a.session.prefs.reading_pane = ReadingPane::Bottom;
     a.run("view.singleLine", json!({"on": true}));
@@ -78,7 +78,7 @@ fn the_single_line_list_names_its_columns() {
     // Each name over its part of a row.
     assert!((from.left() - who.left()).abs() < 1.0, "{from:?} {who:?}");
     assert!((subject.left() - what.left()).abs() < 1.0, "{subject:?} {what:?}");
-    let time = crate::i18n::date(&mailcraft_engine::model::dates::list_time(NOW, &a.session.clock));
+    let time = crate::i18n::date(&promail_engine::model::dates::list_time(NOW, &a.session.clock));
     assert!((received.left() - at(&one, &time).left()).abs() < 1.0, "the time under its name");
     // A message's size in its column (ours has none known: nothing for it).
     let sized = a.session.list.iter().find(|m| m.size > 0).map(|m| crate::widgets::human_bytes(u64::from(m.size))).unwrap();
@@ -103,7 +103,7 @@ fn a_columns_name_arranges_the_list_by_it() {
     let (mut a, ctx) = single_line("columns-sorted");
     let from = at(&drawn(&ctx, &mut a, SIZE), "From");
     click(&ctx, &mut a, from.center());
-    assert_eq!((a.session.prefs.arrange, a.session.prefs.reverse_sort), (mailcraft_engine::Arrange::From, false));
+    assert_eq!((a.session.prefs.arrange, a.session.prefs.reverse_sort), (promail_engine::Arrange::From, false));
     let shown = drawn(&ctx, &mut a, SIZE);
     at(&shown, "From ↑");
     at(&shown, "Received");
@@ -112,7 +112,7 @@ fn a_columns_name_arranges_the_list_by_it() {
     at(&drawn(&ctx, &mut a, SIZE), "From ↓");
     let received = at(&drawn(&ctx, &mut a, SIZE), "Received");
     click(&ctx, &mut a, received.center());
-    assert_eq!((a.session.prefs.arrange, a.session.prefs.reverse_sort), (mailcraft_engine::Arrange::Date, false));
+    assert_eq!((a.session.prefs.arrange, a.session.prefs.reverse_sort), (promail_engine::Arrange::Date, false));
 }
 
 /// The border after the sender's column dragged 60 points: the column 60 wider, the subject's
@@ -131,7 +131,7 @@ fn a_border_dragged_widens_its_column_and_is_kept() {
     let after = drawn(&ctx, &mut a, SIZE);
     assert!((at(&after, "Subject").left() - subject.left() - 60.0).abs() <= 1.0, "the name moved");
     assert!((at(&after, SUBJECT).left() - row.left() - 60.0).abs() <= 1.0, "the rows followed");
-    assert_eq!(a.session.prefs.arrange, mailcraft_engine::Arrange::Date, "a drag doesn't sort");
+    assert_eq!(a.session.prefs.arrange, promail_engine::Arrange::Date, "a drag doesn't sort");
 
     // Started again with the settings kept: as dragged.
     let (mut b, _) = app("columns-dragged-again");
@@ -306,9 +306,9 @@ fn a_columns_name_dragged_moves_it() {
     assert!(place(ListColumn::Received) < place(ListColumn::From), "{order:?}");
     let after = drawn(&ctx, &mut a, SIZE);
     assert!(at(&after, "Received ↓").left() < at(&after, "From").left(), "the name moved");
-    let time = crate::i18n::date(&mailcraft_engine::model::dates::list_time(a.session.list.first().map(|m| m.when()).unwrap(), &a.session.clock));
+    let time = crate::i18n::date(&promail_engine::model::dates::list_time(a.session.list.first().map(|m| m.when()).unwrap(), &a.session.clock));
     assert!(at(&after, &time).left() < at(&after, NAME).left(), "the rows followed");
-    assert_eq!(a.session.prefs.arrange, mailcraft_engine::Arrange::Date, "a drag doesn't sort");
+    assert_eq!(a.session.prefs.arrange, promail_engine::Arrange::Date, "a drag doesn't sort");
 
     // Started again with the settings kept: as moved.
     let (mut b, _) = app("columns-moved-again");

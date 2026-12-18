@@ -17,7 +17,7 @@ fn exchange(s: &mut Session, agent: Option<&str>) -> String {
 
 fn answer(s: &mut Session, account: &str, query: &str, people: &[(&str, &str)]) {
     let people =
-        people.iter().map(|(n, a)| mailcraft_model::DirectoryPerson { name: n.to_string(), email: a.to_string(), ..Default::default() }).collect();
+        people.iter().map(|(n, a)| promail_model::DirectoryPerson { name: n.to_string(), email: a.to_string(), ..Default::default() }).collect();
     s.apply(Event::Directory { account: account.into(), query: query.into(), people, error: None, consent: false });
 }
 
@@ -44,7 +44,7 @@ fn an_exchange_account_names_the_user_agent_it_is_given() {
     assert_eq!(s.account(&id).unwrap().config.user_agent.as_deref(), Some("Evolution/3.46.4"));
     let listed = s.run("account.list", &json!({})).unwrap();
     assert!(listed.as_array().unwrap().iter().any(|a| a["userAgent"] == "Evolution/3.46.4"), "{listed}");
-    // Changed: the account connects again naming it; emptied: MailCraft's own.
+    // Changed: the account connects again naming it; emptied: Promail's own.
     s.run("account.update", &json!({"account": id, "userAgent": "Evolution/3.50.0"})).unwrap();
     let jobs = s.take_jobs();
     assert!(jobs.iter().any(|j| matches!(j, Job::Start { account, .. } if account.user_agent.as_deref() == Some("Evolution/3.50.0"))), "{jobs:?}");
@@ -185,13 +185,12 @@ fn the_directory_names_people_known_only_by_their_address() {
     s.address_book("all", "contoso");
     s.take_jobs();
     answer(&mut s, &id, "contoso", &[("John Doe", "John.Doe@contoso.example"), ("Joanna Smith", "jo@contoso.example")]);
-    let name =
-        |list: &[mailcraft_model::EmailAddress], email: &str| list.iter().find(|a| a.email.eq_ignore_ascii_case(email)).map(|a| a.name.clone());
+    let name = |list: &[promail_model::EmailAddress], email: &str| list.iter().find(|a| a.email.eq_ignore_ascii_case(email)).map(|a| a.name.clone());
     let all = s.address_book("all", "contoso");
     assert_eq!(name(&all, "john.doe@contoso.example").as_deref(), Some("John Doe"), "{all:?}");
     assert_eq!(name(&all, "jo@contoso.example").as_deref(), Some("Jo (from the gym)"), "a name of one's own is kept");
     assert_eq!(all.iter().filter(|a| a.email.eq_ignore_ascii_case("john.doe@contoso.example")).count(), 1, "listed once");
-    let suggested: Vec<mailcraft_model::EmailAddress> = s.suggest_contacts("contoso", 8).into_iter().map(|c| c.address).collect();
+    let suggested: Vec<promail_model::EmailAddress> = s.suggest_contacts("contoso", 8).into_iter().map(|c| c.address).collect();
     assert_eq!(name(&suggested, "john.doe@contoso.example").as_deref(), Some("John Doe"), "{suggested:?}");
 }
 

@@ -4,7 +4,7 @@
 use super::*;
 
 fn search_box(ctx: &egui::Context) -> egui::Rect {
-    ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("mailcraft-top-search-input-rect"))).expect("the search box drawn")
+    ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("promail-top-search-input-rect"))).expect("the search box drawn")
 }
 
 #[test]

@@ -10,12 +10,12 @@ pub(super) const FILES: TableDefinition<&str, &[u8]> = TableDefinition::new("fil
 pub(super) const PIECES: TableDefinition<(&str, u32), &[u8]> = TableDefinition::new("pieces");
 /// The note in `FILES` for a file kept in pieces: this, then its length (8 bytes, little-endian).
 /// A file that itself starts with this or [`DEFLATED`] is never kept raw ([`pack`]).
-const PIECED: &[u8] = b"\0MailCraft:pieces\0";
+const PIECED: &[u8] = b"\0Promail:pieces\0";
 /// Files up to this size (as kept: compressed when that helps) stay whole: one page's worth. A
 /// bigger value took the next power of two of pages, so it goes in pieces.
 pub(super) const WHOLE_MAX: usize = PAGE - PAGE_SLACK;
 /// A file kept compressed starts with this, then its deflate stream.
-pub(super) const DEFLATED: &[u8] = b"\0MailCraft:deflate\0";
+pub(super) const DEFLATED: &[u8] = b"\0Promail:deflate\0";
 /// Files smaller than this aren't worth compressing.
 pub(super) const DEFLATE_MIN: usize = 1024;
 /// What [`pack`]'s buffer starts at, as a fraction of the file (eight tenths): base64

@@ -202,10 +202,10 @@ fn an_old_data_file_without_meta() {
     let (app, files) = (t.join("app"), t.join("Files"));
     std::fs::create_dir_all(&app).unwrap();
     std::fs::create_dir_all(&files).unwrap();
-    std::fs::write(app.join("datafiles.json"), br#"{"a1": "old.mailcraft"}"#).unwrap();
+    std::fs::write(app.join("datafiles.json"), br#"{"a1": "old.promail"}"#).unwrap();
     let (mut base64_bytes, mut picture_bytes, mut index_bytes) = (0u64, 0u64, 0u64);
     {
-        let db = redb::Database::create(files.join("old.mailcraft")).unwrap();
+        let db = redb::Database::create(files.join("old.promail")).unwrap();
         let tx = db.begin_write().unwrap();
         {
             let mut tables = super::super::Tables {
@@ -344,7 +344,7 @@ fn a_compaction_sets_the_baseline() {
         s.remove_body(&inbox(uid));
     }
     drop(s);
-    let file = t.join("Files").join("zoe@studio.example.mailcraft");
+    let file = t.join("Files").join("zoe@studio.example.promail");
     {
         let mut db = redb::Database::create(&file).unwrap();
         db.compact(super::super::shrink::COMPACTION).unwrap();
@@ -388,14 +388,14 @@ fn a_compaction_sets_the_baseline() {
 
 /// A real data file's health, timed (counts and timings told, not held to a mark): `MC_DATA`
 /// names a copy of a data folder (opening a data file may write to it, so never the original),
-/// its data files in "MailCraft Files". Cold the first time only on a copy not yet read (copied
+/// its data files in "Promail Files". Cold the first time only on a copy not yet read (copied
 /// unbuffered, or after a standby purge); the second is warm, and finds the same.
 #[test]
 #[ignore = "needs a copy of a real data folder in MC_DATA"]
 fn a_real_data_files_health_measuring_is_timed() {
     let Some(root) = std::env::var_os("MC_DATA").map(std::path::PathBuf::from) else { return };
     let t = std::time::Instant::now();
-    let s = Store::open_packed(&root, root.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(&root, root.join("Promail Files")).unwrap();
     eprintln!("opened in {:?}", t.elapsed());
     for a in s.load_accounts().unwrap() {
         let mut runs = Vec::new();

@@ -125,7 +125,7 @@ fn holding_down_over_big_messages_parses_none_in_a_frame() {
 
 /// The arc's target: holding Down over 200 big messages on threads of their own, every step
 /// (the command and its frame) takes under 16 ms. A timing test: run in release
-/// (`cargo test --release -p mailcraft-ui-egui holding_down_frames -- --ignored --nocapture`).
+/// (`cargo test --release -p promail-ui-egui holding_down_frames -- --ignored --nocapture`).
 #[test]
 #[ignore = "a timing test: run in release"]
 fn holding_down_frames_stay_under_16_ms() {
@@ -158,7 +158,7 @@ fn holding_down_frames_stay_under_16_ms() {
 
 /// MEASURE: a frame of a newsletter of centred lines, each with a tracked link (a redirect with
 /// tags), all of it in the pane; and what cleaning its links' addresses takes. In release
-/// (`cargo test --release -p mailcraft-ui-egui --lib centred_newsletter_frames -- --ignored --nocapture`).
+/// (`cargo test --release -p promail-ui-egui --lib centred_newsletter_frames -- --ignored --nocapture`).
 #[test]
 #[ignore = "a measurement: run in release"]
 fn centred_newsletter_frames() {
@@ -181,7 +181,7 @@ fn centred_newsletter_frames() {
     let whole = median_frame(&ctx, &mut a);
     const ROUNDS: u32 = 100;
     let t = std::time::Instant::now();
-    let cleaned: usize = (0..ROUNDS).map(|_| links.iter().map(|l| mailcraft_engine::mime::clean_link(l).len()).sum::<usize>()).sum();
+    let cleaned: usize = (0..ROUNDS).map(|_| links.iter().map(|l| promail_engine::mime::clean_link(l).len()).sum::<usize>()).sum();
     let clean = t.elapsed() / ROUNDS;
     println!("MEASURE centred newsletter, {} lines with links: median frame {whole:?}; its links cleaned {clean:?} ({cleaned})", links.len());
 }
@@ -203,7 +203,7 @@ fn median_frame(ctx: &egui::Context, a: &mut MailApp) -> std::time::Duration {
 
 /// MEASURE: a frame of a newsletter laid out in tables three deep, a picture from the web in
 /// each of its innermost ones still coming (shown, not yet here), and then come. In release
-/// (`cargo test --release -p mailcraft-ui-egui --lib nested_tables_frames -- --ignored --nocapture`).
+/// (`cargo test --release -p promail-ui-egui --lib nested_tables_frames -- --ignored --nocapture`).
 #[test]
 #[ignore = "a measurement: run in release"]
 fn nested_tables_frames() {
@@ -226,7 +226,7 @@ fn nested_tables_frames() {
     a.run("list.open", json!({"key": k.to_id()}));
     a.run("message.showPictures", json!({}));
     let coming = median_frame(&ctx, &mut a);
-    assert!(urls.iter().all(|u| matches!(a.session.pictures.get(u), Some(mailcraft_engine::Picture::Loading))), "still coming");
+    assert!(urls.iter().all(|u| matches!(a.session.pictures.get(u), Some(promail_engine::Picture::Loading))), "still coming");
     for u in &urls {
         a.session.apply(MailEvent::Fetched { url: u.clone(), data: Some(png(40, 30)), error: None });
     }

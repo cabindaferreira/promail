@@ -146,7 +146,12 @@ fn a_big_list_read_again_reads_only_the_pages_that_changed() {
         let dir = scratch(&format!("again-{packed}"));
         let s = if packed { Store::open_packed(dir.join("app"), dir.join("Files")).unwrap() } else { Store::open(&dir).unwrap() };
         let n = PAGE_MESSAGES as u32 * 3 + 100;
-        let mut st = FolderState { validity: 3, uid_next: n + 1, messages: (1..=n).map(|u| msg(u, u % 3 == 0)).map(Into::into).collect(), ..Default::default() };
+        let mut st = FolderState {
+            validity: 3,
+            uid_next: n + 1,
+            messages: (1..=n).map(|u| msg(u, u % 3 == 0)).map(Into::into).collect(),
+            ..Default::default()
+        };
         sort_newest_first(&mut st.messages);
         s.save_folder("a1", "INBOX", &st).unwrap();
         let (first, pages) = s.load_folder_again("a1", "INBOX", None).unwrap();
@@ -212,7 +217,8 @@ fn a_big_list_read_again_reads_only_the_pages_that_changed() {
         let (again, pages) = s.load_folder_again("a1", "INBOX", pages).unwrap();
         assert_eq!((again, pages.unwrap().pages_read()), (renumbered.clone(), 1), "{packed}: written again, read again");
         // Small: kept whole, nothing to keep for next time.
-        let small = FolderState { validity: 3, uid_next: 11, messages: (1..=10).map(|u| msg(u, true)).map(Into::into).collect(), ..Default::default() };
+        let small =
+            FolderState { validity: 3, uid_next: 11, messages: (1..=10).map(|u| msg(u, true)).map(Into::into).collect(), ..Default::default() };
         s.save_folder("a1", "Small", &small).unwrap();
         let (back, pages) = s.load_folder_again("a1", "Small", None).unwrap();
         assert_eq!((back.messages.len(), pages.is_none()), (10, true));

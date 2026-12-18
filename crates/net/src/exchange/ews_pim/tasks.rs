@@ -6,7 +6,7 @@
 //! and read back as the nearest midnight ([`task_day`]): Outlook keeps them at the user's local
 //! midnight, half a day either way of it.
 
-use mailcraft_model::pim::{StoredTask, Task, TaskPriority, TaskStatus, task_day};
+use promail_model::pim::{StoredTask, Task, TaskPriority, TaskStatus, task_day};
 
 use super::*;
 
@@ -33,7 +33,7 @@ pub(super) fn task_of(it: &El) -> Option<StoredTask> {
     }
     let id = it.child("ItemId")?;
     let href = format!("task:{}", id.attr("Id")?);
-    let time = |name: &str| it.text_of(name).and_then(mailcraft_jmap::utc_date);
+    let time = |name: &str| it.text_of(name).and_then(promail_jmap::utc_date);
     let status = it
         .text_of("Status")
         .and_then(|s| STATUS.iter().position(|x| x.eq_ignore_ascii_case(s.trim())))
@@ -51,11 +51,10 @@ pub(super) fn task_of(it: &El) -> Option<StoredTask> {
         .children("ExtendedProperty")
         .find(|p| p.find("ExtendedFieldURI").and_then(|f| f.attr("PropertyId")) == Some("34050"))
         .and_then(|p| p.text_of("Value"))
-        .and_then(mailcraft_jmap::utc_date);
+        .and_then(promail_jmap::utc_date);
     let reminder = if it.text_of("ReminderIsSet").is_some_and(|r| r.trim() == "true") { time("ReminderDueBy").or(outlooks) } else { None };
     let rrule = it.child("Recurrence").and_then(recurrence_json).and_then(|r| rrule_of(&r));
-    let notes: String =
-        it.text_of("Body").unwrap_or("").replace("\r\n", "\n").trim_end().chars().take(mailcraft_model::pim::TASK_NOTES_KEPT).collect();
+    let notes: String = it.text_of("Body").unwrap_or("").replace("\r\n", "\n").trim_end().chars().take(promail_model::pim::TASK_NOTES_KEPT).collect();
     let mut task = Task {
         uid: href.clone(),
         title: text(it, "Subject"),

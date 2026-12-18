@@ -2,10 +2,10 @@
 //! compose form that replaces it while a message is being written.
 
 use egui::{Align, Color32, Margin, Rect, RichText, Sense, Ui, vec2};
-use mailcraft_engine::mime::{self, AttachmentKind};
-use mailcraft_engine::model::contacts::Contact;
-use mailcraft_engine::model::{MessageKey, Summary, addr, dates};
-use mailcraft_engine::{InviteProblem, Session, model::EmailAddress};
+use promail_engine::mime::{self, AttachmentKind};
+use promail_engine::model::contacts::Contact;
+use promail_engine::model::{MessageKey, Summary, addr, dates};
+use promail_engine::{InviteProblem, Session, model::EmailAddress};
 use serde_json::json;
 
 use crate::icons::{self, Icon};
@@ -45,6 +45,7 @@ pub(crate) use attachments::decode_pixels as picture_pixels;
 pub(crate) use attachments::previewed_text;
 use attachments::*;
 pub(crate) use body::WEB_PICTURES;
+pub(crate) use body::on_the_web;
 #[cfg(test)]
 pub(crate) use body::picture_menu_for_tests;
 use body::*;
@@ -67,7 +68,6 @@ pub(crate) use pictures::{Got, Pictures, Want};
 pub(crate) use quote::QuoteEditors;
 #[cfg(test)]
 pub(crate) use quote::cell_id;
-pub(crate) use body::on_the_web;
 pub(crate) use signature_card::{SignatureCards, preview as signature_preview};
 pub(crate) use text_selection::TextSelection;
 pub(crate) use videos::Videos;
@@ -100,7 +100,7 @@ pub fn show(s: &mut Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Actio
 
 /// A message in a window of its own. What it asks for applies to that message: it becomes the
 /// open one first.
-pub fn window(s: &mut Session, st: &mut UiState, ui: &mut Ui, w: mailcraft_engine::Reading, acts: &mut Vec<Action>) {
+pub fn window(s: &mut Session, st: &mut UiState, ui: &mut Ui, w: promail_engine::Reading, acts: &mut Vec<Action>) {
     let key = w.key.clone();
     let saved = s.reading.replace(w);
     let mut mine = Vec::new();
@@ -135,7 +135,7 @@ const PINNED_PANE: f32 = 360.0;
 
 /// The open message, its parts in hand, as the pieces of the reading pane take it.
 struct Open<'a> {
-    r: &'a mailcraft_engine::Reading,
+    r: &'a promail_engine::Reading,
     p: &'a mime::Parsed,
     summary: Option<&'a Summary>,
     /// In a window of its own (its ribbon has the actions, it has no conversation list).
@@ -231,7 +231,7 @@ fn message(s: &mut Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action
 
 /// A message not read yet: why it couldn't be (and Try again), or its subject and a spinner while
 /// it's read and parsed, or downloaded.
-fn not_ready(ui: &mut Ui, t: &Tokens, r: &mailcraft_engine::Reading, summary: Option<&Summary>, getting_ready: bool, acts: &mut Vec<Action>) {
+fn not_ready(ui: &mut Ui, t: &Tokens, r: &promail_engine::Reading, summary: Option<&Summary>, getting_ready: bool, acts: &mut Vec<Action>) {
     if !getting_ready {
         ui.add_space(30.0);
     }
@@ -442,8 +442,8 @@ fn opened_file_bar(t: &Tokens, ui: &mut Ui, name: &str) {
 }
 
 /// Who the message says it's from doesn't add up: said plainly, above everything it asks for.
-pub(crate) fn sender_warning(t: &Tokens, ui: &mut Ui, w: &mailcraft_engine::model::lookalike::SenderWarning) {
-    use mailcraft_engine::model::lookalike::SenderWarning;
+pub(crate) fn sender_warning(t: &Tokens, ui: &mut Ui, w: &promail_engine::model::lookalike::SenderWarning) {
+    use promail_engine::model::lookalike::SenderWarning;
     let what = match w {
         SenderWarning::Lookalike { domain, like } => {
             tf!("Careful: this comes from {domain}, which looks like {like} but isn't it.", domain = domain, like = like)
@@ -491,7 +491,7 @@ fn thread_list(
     t: &Tokens,
     ui: &mut Ui,
     thread: &[MessageKey],
-    aside: &[mailcraft_engine::model::SharedSummary],
+    aside: &[promail_engine::model::SharedSummary],
     open: &MessageKey,
     acts: &mut Vec<Action>,
 ) {
@@ -517,7 +517,7 @@ fn thread_list(
             // the time in a narrow pane, and a long name under the words. One from Sent
             // Items says so before its time.
             let folder = sent
-                .then(|| s.account(&k.account).and_then(|a| a.folder(mailcraft_engine::model::FolderRole::Sent)).map(crate::i18n::folder))
+                .then(|| s.account(&k.account).and_then(|a| a.folder(promail_engine::model::FolderRole::Sent)).map(crate::i18n::folder))
                 .flatten();
             let date = crate::i18n::date(&dates::list_time(m.when(), &s.clock));
             let when = p.layout_no_wrap(folder.map_or(date.clone(), |f| format!("{f} · {date}")), theme::regular(crate::sizes::CAPTION), t.dim);

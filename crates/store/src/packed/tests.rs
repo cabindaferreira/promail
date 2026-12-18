@@ -1,4 +1,4 @@
-use mailcraft_model::{AccountConfig, Flags, MessageKey, Summary};
+use promail_model::{AccountConfig, Flags, MessageKey, Summary};
 use redb::ReadableTable;
 
 use crate::Store;
@@ -41,7 +41,7 @@ fn only_windows_sharing_violations_say_a_data_file_is_in_use() {
         use std::os::windows::fs::OpenOptionsExt;
         let t = temp("held");
         std::fs::create_dir_all(&t).unwrap();
-        let file = t.join("held.mailcraft");
+        let file = t.join("held.promail");
         std::fs::write(&file, b"anything").unwrap();
         let held = std::fs::OpenOptions::new().read(true).share_mode(0).open(&file).unwrap();
         let e = super::read_data_file(&file, &t.join("read.tmp"), &|| false, &mut |_| Ok(())).unwrap_err();
@@ -81,7 +81,7 @@ fn text(n: usize, seed: u64) -> Vec<u8> {
 /// the messages as this account's; junk is refused and paths that climb out are dropped.
 #[test]
 fn an_account_starts_from_an_existing_data_file() {
-    use mailcraft_model::{Folder, FolderRole};
+    use promail_model::{Folder, FolderRole};
     let t = temp("from-file");
     let old = Store::open_packed(t.join("old"), t.join("Old Files")).unwrap();
     old.save_accounts(&[account("a1", "zoe@studio.example")]).unwrap();
@@ -96,7 +96,7 @@ fn an_account_starts_from_an_existing_data_file() {
     // An import into it noted how far it got: this account's isn't that import.
     old.save_account_doc("a1", "import.json", &serde_json::json!({"version": 1, "state": "running"})).unwrap();
     // Changes still to make on its server, and mail still to send: they stay behind.
-    old.save_ops("a1", &[mailcraft_model::Op::Expunge { keys: vec![k.clone()] }]).unwrap();
+    old.save_ops("a1", &[promail_model::Op::Expunge { keys: vec![k.clone()] }]).unwrap();
     old.outbox_add("a1", &crate::OutboxItem { id: 4, ..Default::default() }, b"Subject: later\r\n\r\nx").unwrap();
     let file = old.data_file("a1").unwrap();
     // Open, it's refused, here or from another copy, before any of it is copied: commits going
@@ -110,7 +110,7 @@ fn an_account_starts_from_an_existing_data_file() {
     }
     drop((old, other));
 
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("p7", "ana@example.org")]).unwrap();
     assert_eq!(s.import_data_file("p7", &file).unwrap(), 1);
     let folders = s.load_folders("p7").unwrap();
@@ -124,23 +124,23 @@ fn an_account_starts_from_an_existing_data_file() {
     assert_eq!(s.load_account_doc::<serde_json::Value>("p7", "pim.json").unwrap(), serde_json::json!({"notes": []}));
     assert_eq!(s.load_account_doc::<Option<serde_json::Value>>("p7", "import.json").unwrap(), None, "an import's note stays behind");
     assert!(file.exists(), "the file it came from stays");
-    assert!(!t.join("MailCraft Files").join(".import-p7.tmp").exists(), "the copy read from is gone");
+    assert!(!t.join("Promail Files").join(".import-p7.tmp").exists(), "the copy read from is gone");
 
     // Asked to stop: nothing more is read, and the copy read from goes all the same. That copy
     // is made in the data files' folder, on the drive whose room was asked for.
     let beside = std::cell::Cell::new(false);
     let stop = || {
-        beside.set(t.join("MailCraft Files").join(".import-p6.tmp").exists());
+        beside.set(t.join("Promail Files").join(".import-p6.tmp").exists());
         true
     };
     let stopped = s.import_data_file_until("p6", &file, &stop).unwrap_err();
     assert!(beside.get(), "copied beside the data files");
     assert!(matches!(&stopped, crate::StoreError::Io { source, .. } if source.kind() == std::io::ErrorKind::Interrupted), "{stopped}");
     assert!(s.load_folders("p6").unwrap().is_empty());
-    assert!(!t.join("MailCraft Files").join(".import-p6.tmp").exists(), "the copy read from is gone");
+    assert!(!t.join("Promail Files").join(".import-p6.tmp").exists(), "the copy read from is gone");
     // …and while the file is still being copied to be read (a big one takes minutes): it stops
     // part-way through the copy, which goes too.
-    let big = t.join("big.mailcraft");
+    let big = t.join("big.promail");
     std::fs::write(&big, vec![7u8; 3 * super::COPY_CHUNK]).unwrap();
     let asked = std::cell::Cell::new(0);
     let stop = || {
@@ -154,13 +154,13 @@ fn an_account_starts_from_an_existing_data_file() {
     assert!(!tmp.exists(), "the copy part-way is gone");
 
     // Junk: refused, and nothing written.
-    let junk = t.join("junk.mailcraft");
+    let junk = t.join("junk.promail");
     std::fs::write(&junk, b"not a database at all").unwrap();
     assert!(s.import_data_file("p8", &junk).is_err());
     assert!(s.load_folders("p8").unwrap().is_empty());
 
     // A crafted file: paths that climb out of the account are left out.
-    let crafted = t.join("crafted.mailcraft");
+    let crafted = t.join("crafted.promail");
     {
         let db = redb::Database::create(&crafted).unwrap();
         let tx = db.begin_write().unwrap();
@@ -179,7 +179,7 @@ fn an_account_starts_from_an_existing_data_file() {
 #[test]
 fn each_account_is_one_data_file_named_after_it() {
     let t = temp("one-file");
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a1", "zoe@studio.example"), account("a2", "old.pst")]).unwrap();
     let k = MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 1, uid: 7 };
     s.write_body(&k, b"Subject: hi\r\n\r\nhello").unwrap();
@@ -190,24 +190,24 @@ fn each_account_is_one_data_file_named_after_it() {
     s.save_account_doc("a2", "pim.json", &serde_json::json!({"x": 1})).unwrap();
     // One file per account, named as Outlook names a .pst; nothing loose in the app folder.
     let mut files: Vec<String> =
-        std::fs::read_dir(t.join("MailCraft Files")).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        std::fs::read_dir(t.join("Promail Files")).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
     files.sort();
-    assert_eq!(files, ["old.mailcraft", "zoe@studio.example.mailcraft"]);
+    assert_eq!(files, ["old.promail", "zoe@studio.example.promail"]);
     assert!(!t.join("app").join("a1").exists());
-    assert_eq!(s.data_file("a1"), Some(t.join("MailCraft Files").join("zoe@studio.example.mailcraft")));
+    assert_eq!(s.data_file("a1"), Some(t.join("Promail Files").join("zoe@studio.example.promail")));
     // Read back, also after opening again.
     drop(s);
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     assert_eq!(s.read_body(&k).unwrap(), b"Subject: hi\r\n\r\nhello");
     assert_eq!(s.load_folder("a1", "INBOX").unwrap().messages.len(), 1);
     assert!(s.account_size("a1") > 0);
     // Folder renames move inside the file; the account going takes its file.
-    s.save_folders("a1", &[mailcraft_model::Folder { account: "a1".into(), path: "INBOX".into(), selectable: true, ..Default::default() }]).unwrap();
-    s.apply_op("a1", &mailcraft_model::Op::RenameFolder { from: "INBOX".into(), to: "Kept".into() }).unwrap();
+    s.save_folders("a1", &[promail_model::Folder { account: "a1".into(), path: "INBOX".into(), selectable: true, ..Default::default() }]).unwrap();
+    s.apply_op("a1", &promail_model::Op::RenameFolder { from: "INBOX".into(), to: "Kept".into() }).unwrap();
     assert_eq!(s.load_folder("a1", "Kept").unwrap().messages.len(), 1);
     assert!(s.read_body(&MessageKey { folder: "Kept".into(), ..k.clone() }).is_some(), "its messages moved too");
     // Removing the account keeps its file, as Outlook keeps a .pst: closed, and no one's.
-    let kept = t.join("MailCraft Files").join("zoe@studio.example.mailcraft");
+    let kept = t.join("Promail Files").join("zoe@studio.example.promail");
     assert_eq!(s.remove_account("a1").unwrap(), Some(kept.clone()));
     assert!(kept.exists() && s.data_file("a1").is_none());
     // It still reads (as a file opened from Open & Export).
@@ -222,11 +222,11 @@ fn each_account_is_one_data_file_named_after_it() {
     let before = std::fs::read(&kept).unwrap();
     s.save_accounts(&[account("a1", "zoe@studio.example")]).unwrap();
     s.save_folder("a1", "INBOX", &st).unwrap();
-    assert_eq!(s.data_file("a1"), Some(t.join("MailCraft Files").join("zoe@studio.example (2).mailcraft")));
+    assert_eq!(s.data_file("a1"), Some(t.join("Promail Files").join("zoe@studio.example (2).promail")));
     assert_eq!(std::fs::read(&kept).unwrap(), before);
     // Deleting (what never held anyone's mail) takes the file.
     s.delete_account("a1").unwrap();
-    assert!(!t.join("MailCraft Files").join("zoe@studio.example (2).mailcraft").exists() && kept.exists());
+    assert!(!t.join("Promail Files").join("zoe@studio.example (2).promail").exists() && kept.exists());
 }
 
 /// Big files go in pieces that fill their pages (a whole value took the next power of two
@@ -259,8 +259,8 @@ x"
     s.write_body(&key(1), &big).unwrap();
     assert_eq!(s.read_body(&key(1)).unwrap(), big);
     // A folder renamed takes its pieces.
-    s.save_folders("a1", &[mailcraft_model::Folder { account: "a1".into(), path: "INBOX".into(), selectable: true, ..Default::default() }]).unwrap();
-    s.apply_op("a1", &mailcraft_model::Op::RenameFolder { from: "INBOX".into(), to: "Kept".into() }).unwrap();
+    s.save_folders("a1", &[promail_model::Folder { account: "a1".into(), path: "INBOX".into(), selectable: true, ..Default::default() }]).unwrap();
+    s.apply_op("a1", &promail_model::Op::RenameFolder { from: "INBOX".into(), to: "Kept".into() }).unwrap();
     let kept = |uid: u32| MessageKey { folder: "Kept".into(), ..key(uid) };
     assert_eq!(s.read_body(&kept(1)).unwrap(), big);
     assert!(s.read_body(&key(1)).is_none());
@@ -477,15 +477,15 @@ fn folders_from_before_come_into_the_data_file() {
     old.write_body(&k, b"Subject: kept\r\n\r\nbody").unwrap();
     old.save_account_doc("a1", "pop-seen.json", &vec!["u1".to_string()]).unwrap();
     assert!(app.join("a1").is_dir());
-    // Open on the folder layout here (another copy of MailCraft writing it): nothing comes in,
+    // Open on the folder layout here (another copy of Promail writing it): nothing comes in,
     // and nothing is removed.
     let before = folders::tree(&app.join("a1"));
     let held = old.clone();
     drop(old);
     let refused = Store::open_packed(&app, t.join("Files")).unwrap_err();
-    assert!(refused.to_string().contains("open in another copy of MailCraft"), "{refused}");
+    assert!(refused.to_string().contains("open in another copy of Promail"), "{refused}");
     assert_eq!(folders::tree(&app.join("a1")), before, "the folder and its files untouched");
-    assert!(!t.join("Files").join("zoe@studio.example.mailcraft").exists(), "no data file made");
+    assert!(!t.join("Files").join("zoe@studio.example.promail").exists(), "no data file made");
     assert_eq!(held.read_body(&k).unwrap(), b"Subject: kept\r\n\r\nbody");
     // Its last clone let go of, the lease goes with it.
     drop(held);
@@ -493,7 +493,7 @@ fn folders_from_before_come_into_the_data_file() {
     assert!(!app.join("a1").exists(), "the folder went once it was in");
     assert_eq!(s.read_body(&k).unwrap(), b"Subject: kept\r\n\r\nbody");
     assert_eq!(s.load_account_doc::<Vec<String>>("a1", "pop-seen.json").unwrap(), vec!["u1".to_string()]);
-    assert!(t.join("Files").join("zoe@studio.example.mailcraft").is_file());
+    assert!(t.join("Files").join("zoe@studio.example.promail").is_file());
 }
 
 #[test]
@@ -501,14 +501,14 @@ fn a_damaged_data_file_is_set_aside() {
     let t = temp("damaged");
     let files = t.join("Files");
     std::fs::create_dir_all(&files).unwrap();
-    std::fs::write(files.join("zoe@studio.example.mailcraft"), b"not a database at all, just junk bytes").unwrap();
+    std::fs::write(files.join("zoe@studio.example.promail"), b"not a database at all, just junk bytes").unwrap();
     std::fs::create_dir_all(t.join("app")).unwrap();
-    std::fs::write(t.join("app").join("datafiles.json"), br#"{"a1": "zoe@studio.example.mailcraft"}"#).unwrap();
+    std::fs::write(t.join("app").join("datafiles.json"), br#"{"a1": "zoe@studio.example.promail"}"#).unwrap();
     let s = Store::open_packed(t.join("app"), &files).unwrap();
     let k = MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 1, uid: 1 };
     assert!(s.read_body(&k).is_none());
     s.write_body(&k, b"x").unwrap();
-    assert!(files.join("zoe@studio.example.mailcraft.damaged").exists());
+    assert!(files.join("zoe@studio.example.promail.damaged").exists());
     // Started again, it's a file this build made: everything in it is kept as this build keeps it.
     assert!(s.data_file_health("a1").unwrap().unwrap().recompressed);
     drop(s);
@@ -524,14 +524,14 @@ fn on_disk(dir: &std::path::Path, needle: &[u8]) -> bool {
 }
 
 /// Issue #4: an account kept online only writes none of its mail anywhere. What it had on disk
-/// comes into memory and its data file goes; it works as before while MailCraft runs (lists,
+/// comes into memory and its data file goes; it works as before while Promail runs (lists,
 /// sources, changes waiting, the Outbox), and the next start finds nothing of it. Other
 /// accounts keep theirs; turned off again, what's held is written out.
 #[test]
 fn an_online_only_account_leaves_nothing_on_disk() {
-    use mailcraft_model::{Folder, FolderRole};
+    use promail_model::{Folder, FolderRole};
     let t = temp("online-only");
-    let (app, files) = (t.join("app"), t.join("MailCraft Files"));
+    let (app, files) = (t.join("app"), t.join("Promail Files"));
     let s = Store::open_packed(&app, &files).unwrap();
     s.save_accounts(&[account("a1", "zoe@studio.example"), account("a2", "ana@studio.example")]).unwrap();
     let k = |a: &str, uid| MessageKey { account: a.into(), folder: "INBOX".into(), validity: 1, uid };
@@ -555,13 +555,13 @@ fn an_online_only_account_leaves_nothing_on_disk() {
     assert!(s.is_online_only("a1") && !s.is_online_only("a2"));
     assert!(!zoe_file.exists(), "its data file goes");
     assert_eq!(s.data_file("a1"), None);
-    // What it had is still there while MailCraft runs.
+    // What it had is still there while Promail runs.
     assert_eq!(s.load_folder("a1", "INBOX").unwrap().messages.len(), 1);
     assert_eq!(s.read_body(&k("a1", 1)).unwrap(), b"Subject: EARLIER-ZOE\r\n\r\nEARLIER-ZOE body");
     // New mail, changes, the Outbox and documents: in memory only.
     fill(&s, "a1", 2, "SECRET-ZOE");
     s.write_bodies(vec![(k("a1", 3), b"Subject: x\r\n\r\nSECRET-BATCH".to_vec()), (k("a2", 3), b"Subject: x\r\n\r\nANA-BATCH".to_vec())]).unwrap();
-    s.save_ops("a1", &[mailcraft_model::Op::Expunge { keys: vec![k("a1", 1)] }]).unwrap();
+    s.save_ops("a1", &[promail_model::Op::Expunge { keys: vec![k("a1", 1)] }]).unwrap();
     s.outbox_add("a1", &crate::OutboxItem { id: 4, ..Default::default() }, b"Subject: later\r\n\r\nSECRET-OUTBOX").unwrap();
     s.save_account_doc("a1", "pim.json", &serde_json::json!({"notes": ["SECRET-NOTE"]})).unwrap();
     assert_eq!(s.load_folder("a1", "INBOX").unwrap().messages.len(), 2);
@@ -570,7 +570,7 @@ fn an_online_only_account_leaves_nothing_on_disk() {
     assert_eq!(s.outbox("a1").len(), 1);
     assert!(s.account_size("a1") > 0);
 
-    // MailCraft closes: nothing of it on disk, and the next start finds nothing of it.
+    // Promail closes: nothing of it on disk, and the next start finds nothing of it.
     drop(s);
     for secret in [&b"EARLIER-ZOE"[..], b"SECRET-ZOE", b"SECRET-BATCH", b"SECRET-OUTBOX", b"SECRET-NOTE"] {
         assert!(!on_disk(&t, secret), "{}", String::from_utf8_lossy(secret));
@@ -602,12 +602,12 @@ fn an_online_only_account_leaves_nothing_on_disk() {
 
 /// An account's data file reached from several threads at once, before anything has opened
 /// it (its connections starting together): each of them gets it, none is told it's open in
-/// another copy of MailCraft.
+/// another copy of Promail.
 #[test]
 fn threads_opening_a_data_file_together_all_get_it() {
     for round in 0..20 {
         let t = temp(&format!("together-{round}"));
-        let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+        let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
         s.save_accounts(&[account("a2", "a2@studio.example")]).unwrap();
         let start = std::sync::Arc::new(std::sync::Barrier::new(8));
         let threads: Vec<_> = (0..8)
@@ -631,13 +631,13 @@ fn threads_opening_a_data_file_together_all_get_it() {
 
 /// Listing a real data file's mail, timed (counts and timings told, not held to a mark):
 /// `MC_DATA` names a copy of a data folder (opening a data file may write to it, so never the
-/// original), its data files in "MailCraft Files". Each folder's cached mail is listed once
+/// original), its data files in "Promail Files". Each folder's cached mail is listed once
 /// each, and its own files without the mail inside its folders.
 #[test]
 #[ignore = "needs a copy of a real data folder in MC_DATA"]
 fn a_real_data_files_mail_listing_is_timed() {
     let Some(root) = std::env::var_os("MC_DATA").map(std::path::PathBuf::from) else { return };
-    let s = Store::open_packed(&root, root.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(&root, root.join("Promail Files")).unwrap();
     for a in s.load_accounts().unwrap() {
         let (mut folders, mut bodies, mut names) = (0usize, 0usize, 0usize);
         let (mut listing, mut listing_folders) = (std::time::Duration::ZERO, std::time::Duration::ZERO);

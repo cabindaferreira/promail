@@ -3,7 +3,7 @@ use serde_json::json;
 use super::*;
 
 fn parse(text: &str) -> (Keymap, Vec<(String, &'static str)>) {
-    Keymap::parse(text, &mailcraft_engine::cmd::registry()).unwrap()
+    Keymap::parse(text, &promail_engine::cmd::registry()).unwrap()
 }
 
 /// Keys as people write them, as the registry writes shortcuts.
@@ -68,10 +68,10 @@ fn a_file_with_a_byte_order_mark_is_read() {
     assert_eq!((map.key("J"), left_out.len()), (Some(&Bound::Run { id: "list.next", params: None }), 0));
 }
 
-/// A file that isn't an object of keys is an error (said, and MailCraft's keys kept).
+/// A file that isn't an object of keys is an error (said, and Promail's keys kept).
 #[test]
 fn a_file_that_isnt_keys_is_an_error() {
-    let reg = mailcraft_engine::cmd::registry();
+    let reg = promail_engine::cmd::registry();
     assert!(Keymap::parse("[1, 2]", &reg).is_err());
     assert!(Keymap::parse("{\"j\": ", &reg).is_err());
     assert!(Keymap::parse("", &reg).is_err());
@@ -81,7 +81,7 @@ fn a_file_that_isnt_keys_is_an_error() {
 /// one too large isn't read.
 #[test]
 fn the_file_is_read_from_the_data_folder() {
-    let reg = mailcraft_engine::cmd::registry();
+    let reg = promail_engine::cmd::registry();
     let dir = crate::tests::scratch("keymap");
     std::fs::create_dir_all(&dir).unwrap();
     let (map, said) = Keymap::read(&dir, &reg);

@@ -4,8 +4,8 @@
 //! the model with the question; its answer names the messages it used, each opened by a click.
 
 use egui::{RichText, Ui};
-use mailcraft_engine::model::dates;
-use mailcraft_engine::{AiFound, Session};
+use promail_engine::model::dates;
+use promail_engine::{AiFound, Session};
 use serde_json::json;
 
 use super::{error, note, working};

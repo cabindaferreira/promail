@@ -1,7 +1,7 @@
 # A data file: the notes and marks of what it keeps, META's names and values, the search index's
 # paths, and the letters records start with.
-"\x00MailCraft:pieces\x00"
-"\x00MailCraft:deflate\x00"
+"\x00Promail:pieces\x00"
+"\x00Promail:deflate\x00"
 "search/"
 "search/a1/"
 "INBOX/1/"

@@ -18,7 +18,7 @@ thread_local! {
     static FRAME: Cell<usize> = const { Cell::new(0) };
 }
 
-/// The smallest window MailCraft goes to.
+/// The smallest window Promail goes to.
 const SMALL: egui::Vec2 = crate::MIN_WINDOW_SIZE;
 
 /// Frames in a window of `size`, in `lang` ("": as the app has it), until the test ends.
@@ -283,7 +283,7 @@ fn a_long_subject_and_a_conversation_keep_their_room() {
 }
 
 /// A tour of every pane and dialog at three window sizes in five languages, printing what
-/// reads badly: `cargo test -p mailcraft-ui-egui layout::tour_findings -- --ignored --nocapture`.
+/// reads badly: `cargo test -p promail-ui-egui layout::tour_findings -- --ignored --nocapture`.
 /// Not everything it prints is wrong (a text box scrolls, a frame before the ribbon has fitted).
 #[test]
 #[ignore = "a probe: prints what it finds"]
@@ -348,7 +348,7 @@ fn the_list_without_groups_has_no_headings() {
     let ctx = egui::Context::default();
     let size = egui::vec2(1280.0, 800.0);
     let headings: Vec<&'static str> =
-        a.session.rows().iter().filter_map(|r| if let mailcraft_engine::Row::Header(h) = r { Some(*h) } else { None }).collect();
+        a.session.rows().iter().filter_map(|r| if let promail_engine::Row::Header(h) = r { Some(*h) } else { None }).collect();
     assert!(headings.len() > 1, "the sample's list has headings: {headings:?}");
     let drawn_headings = |ctx: &egui::Context, a: &mut MailApp| {
         let mut drawn = Vec::new();
@@ -457,7 +457,7 @@ fn the_single_line_list_has_its_head_on_one_line() {
     frame(&ctx, &mut a, vec![]);
     click_named(&ctx, &mut a, "Unread");
     frame(&ctx, &mut a, vec![]);
-    assert_eq!(a.session.filter, mailcraft_engine::ListFilter::Unread);
+    assert_eq!(a.session.filter, promail_engine::ListFilter::Unread);
     places(&ctx, &mut a, "Unread");
 }
 
@@ -575,9 +575,9 @@ fn the_single_line_list_has_a_message_on_one_line() {
     let (mut a, _) = app("single-line-list");
     let ctx = egui::Context::default();
     let (name, subject) = ("Alexandra Whitfield", "Quarterly figures for the board");
-    let d = mailcraft_engine::mime::Draft { subject: subject.into(), body: "Attached.".into(), ..Default::default() };
-    let from = mailcraft_engine::model::EmailAddress::new(name, "alexandra@example.com");
-    let raw = mailcraft_engine::mime::build(&d, &from, NOW, "<single@x>").unwrap();
+    let d = promail_engine::mime::Draft { subject: subject.into(), body: "Attached.".into(), ..Default::default() };
+    let from = promail_engine::model::EmailAddress::new(name, "alexandra@example.com");
+    let raw = promail_engine::mime::build(&d, &from, NOW, "<single@x>").unwrap();
     with_raw(&mut a, 9902, &raw);
     a.session.prefs.reading_pane = ReadingPane::Bottom;
     let size = egui::vec2(1280.0, 800.0);
@@ -657,11 +657,11 @@ fn the_panes_keep_their_sizes_between_starts() {
     assert_eq!((c.ui.pane_sizes.list, c.ui.pane_sizes.folders), (None, None));
 }
 
-/// Issue #172: MailCraft starts in what File › Options › Start in says: All Inboxes, or the
+/// Issue #172: Promail starts in what File › Options › Start in says: All Inboxes, or the
 /// folder open when it last closed; the first Inbox when nothing is said, as before.
 #[test]
 fn it_starts_in_the_folder_chosen() {
-    use mailcraft_engine::View;
+    use promail_engine::View;
     let (mut a, _) = app("start-in");
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
@@ -675,7 +675,7 @@ fn it_starts_in_the_folder_chosen() {
     a.run("options.startIn", json!({"open": "allInboxes"}));
     let (mut b, _) = app("start-in-again");
     b.restore_state(&a.saved_state());
-    assert_eq!(b.session.view, View::Unified { role: mailcraft_engine::model::FolderRole::Inbox });
+    assert_eq!(b.session.view, View::Unified { role: promail_engine::model::FolderRole::Inbox });
     // The folder open last.
     a.run("options.startIn", json!({"open": "last"}));
     a.run("folder.open", json!({"account": "sample", "folder": "Projects"}));

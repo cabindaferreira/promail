@@ -1,6 +1,6 @@
 //! What AI agents read here (issue #255): the accounts and their folders, a folder's mail, a
 //! search of it, one message, the calendar, the tasks and the people, and everything with one
-//! person (issue #178), each a tool of MailCraft's MCP server. Nothing of it changes anything:
+//! person (issue #178), each a tool of Promail's MCP server. Nothing of it changes anything:
 //! no message is marked read, the window's folder, search and reading pane stay as they are,
 //! and nothing is asked of a server. Changes go through the commands, which the window asks the
 //! user about first.
@@ -8,7 +8,7 @@
 //! Dates go out twice: as Unix seconds (`date`, `start`…), and as the user reads them, in their
 //! time zone (`when`).
 
-use mailcraft_model::summary::{MessageKey, Summary};
+use promail_model::summary::{MessageKey, Summary};
 use serde_json::{Value, json};
 
 use crate::Session;
@@ -48,7 +48,7 @@ pub const AGENT_TOOLS: &[AgentTool] = &[
     AgentTool {
         name: "list_accounts",
         title: "Accounts and folders",
-        description: "The mail accounts in MailCraft, each with its folders: their paths (to name a folder in other tools), names, roles (inbox, sent, drafts…) and how many messages and unread ones they hold.",
+        description: "The mail accounts in Promail, each with its folders: their paths (to name a folder in other tools), names, roles (inbox, sent, drafts…) and how many messages and unread ones they hold.",
         schema: none,
     },
     AgentTool {
@@ -70,11 +70,11 @@ pub const AGENT_TOOLS: &[AgentTool] = &[
     AgentTool {
         name: "search_mail",
         title: "Search mail",
-        description: "Messages in every account's folders that match a search, newest first, as MailCraft's search box finds them: words anywhere (in the text of the messages downloaded), from:, to:, subject:, has:attachment, is:unread, is:flagged, received:2026-11, before:/after: a date, category:, -word to leave out, \"a phrase\". Reading them changes nothing, and the search box keeps what it had.",
+        description: "Messages in every account's folders that match a search, newest first, as Promail's search box finds them: words anywhere (in the text of the messages downloaded), from:, to:, subject:, has:attachment, is:unread, is:flagged, received:2026-11, before:/after: a date, category:, -word to leave out, \"a phrase\". Reading them changes nothing, and the search box keeps what it had.",
         schema: || {
             object(
                 json!({
-                    "query": {"type": "string", "description": "What to search for, as typed in MailCraft's search box."},
+                    "query": {"type": "string", "description": "What to search for, as typed in Promail's search box."},
                     "account": {"type": "string", "description": "Only this account (its id)."},
                     "folder": {"type": "string", "description": "Only this folder (its path; with account)."},
                     "limit": {"type": "integer", "description": "How many, at most (default 50, 200 at most)."}
@@ -178,7 +178,7 @@ pub const AGENT_TOOLS: &[AgentTool] = &[
     AgentTool {
         name: "get_settings",
         title: "Settings",
-        description: "MailCraft's settings as they are (File › Options and the View tab), by name. They change with execute_command and the commands list_commands finds (search \"options\" or \"view\"), each asked about in the window first.",
+        description: "Promail's settings as they are (File › Options and the View tab), by name. They change with execute_command and the commands list_commands finds (search \"options\" or \"view\"), each asked about in the window first.",
         schema: none,
     },
 ];
@@ -206,7 +206,7 @@ fn count(args: &Value, name: &str, default: usize, most: usize) -> usize {
 }
 
 /// The folder of `folders` at `path`.
-fn by_path<'a>(folders: &'a [mailcraft_model::Folder], path: &str) -> Option<&'a mailcraft_model::Folder> {
+fn by_path<'a>(folders: &'a [promail_model::Folder], path: &str) -> Option<&'a promail_model::Folder> {
     folders.iter().find(|f| f.path == path)
 }
 
@@ -233,7 +233,7 @@ impl Session {
     pub fn agent_may_run(&self, id: &str, params: &Value) -> Result<&'static str, String> {
         if !self.prefs.agents_run {
             return Err(
-                "MailCraft lets AI agents read only: the user lets them ask to run commands in File › Options › AI agents › Let AI agents ask to run commands"
+                "Promail lets AI agents read only: the user lets them ask to run commands in File › Options › AI agents › Let AI agents ask to run commands"
                     .into(),
             );
         }
@@ -337,10 +337,10 @@ impl Session {
             "folder": m.key.folder,
             "folderName": folder,
             "date": m.date,
-            "when": mailcraft_model::dates::full_time(m.date, &self.clock),
+            "when": promail_model::dates::full_time(m.date, &self.clock),
             "from": m.from.to_string(),
-            "to": mailcraft_model::addr::format_list(&m.to),
-            "cc": mailcraft_model::addr::format_list(&m.cc),
+            "to": promail_model::addr::format_list(&m.to),
+            "cc": promail_model::addr::format_list(&m.cc),
             "subject": m.subject,
             "preview": m.preview,
             "unread": !m.flags.seen,
@@ -364,7 +364,7 @@ impl Session {
             .iter()
             .filter(|a| self.agent_sees(&a.config.id))
             .flat_map(|a| {
-                [mailcraft_model::FolderRole::Inbox, mailcraft_model::FolderRole::Sent]
+                [promail_model::FolderRole::Inbox, promail_model::FolderRole::Sent]
                     .into_iter()
                     .filter_map(|role| a.folder(role).map(|f| (a.config.id.clone(), f.path.clone())))
             })
@@ -390,10 +390,10 @@ impl Session {
         let id = account.config.id.clone();
         let folder = match text(args, "folder") {
             Some(f) => by_path(&account.folders, f).map(|f| f.path.clone()).ok_or_else(|| format!("no folder `{f}` in {id}"))?,
-            None => account.folder(mailcraft_model::FolderRole::Inbox).map(|f| f.path.clone()).ok_or("the account has no Inbox")?,
+            None => account.folder(promail_model::FolderRole::Inbox).map(|f| f.path.clone()).ok_or("the account has no Inbox")?,
         };
         let (limit, offset) = (count(args, "limit", 50, MESSAGES_MAX), count(args, "offset", 0, usize::MAX));
-        let mut list: Vec<mailcraft_model::summary::SharedSummary> =
+        let mut list: Vec<promail_model::summary::SharedSummary> =
             self.folder_state(&id, &folder).messages.iter().filter(|m| !m.flags.deleted).cloned().collect();
         list.sort_by_key(|m| std::cmp::Reverse(m.date));
         let total = list.len();
@@ -414,7 +414,7 @@ impl Session {
             v["downloaded"] = json!(false);
             return Ok(v);
         };
-        let m = mailcraft_mime::parse(&raw).ok_or("the message couldn't be read")?;
+        let m = promail_mime::parse(&raw).ok_or("the message couldn't be read")?;
         let mut body: String = m.text.chars().take(TEXT_MAX).collect();
         if m.text.chars().nth(TEXT_MAX).is_some() {
             body.push_str("\n[…]");
@@ -423,10 +423,10 @@ impl Session {
             "key": key.to_id(),
             "downloaded": true,
             "from": m.from.to_string(),
-            "to": mailcraft_model::addr::format_list(&m.to),
-            "cc": mailcraft_model::addr::format_list(&m.cc),
+            "to": promail_model::addr::format_list(&m.to),
+            "cc": promail_model::addr::format_list(&m.cc),
             "date": m.date,
-            "when": mailcraft_model::dates::full_time(m.date, &self.clock),
+            "when": promail_model::dates::full_time(m.date, &self.clock),
             "subject": m.subject,
             "text": body,
             "attachments": m.attachments.iter().map(|a| json!({"index": a.index, "name": a.name, "mime": a.mime, "size": a.size})).collect::<Vec<_>>(),
@@ -437,7 +437,7 @@ impl Session {
     fn agent_events(&mut self, args: &Value) -> Result<Value, String> {
         let day = |name: &str| -> Result<Option<i64>, String> {
             text(args, name)
-                .map(|d| mailcraft_model::dates::read_day(d, self.clock.style.order).ok_or_else(|| format!("{name}: `{d}` isn't a day (YYYY-MM-DD)")))
+                .map(|d| promail_model::dates::read_day(d, self.clock.style.order).ok_or_else(|| format!("{name}: `{d}` isn't a day (YYYY-MM-DD)")))
                 .transpose()
         };
         let today = self.clock.local_day(self.clock.now);
@@ -470,7 +470,7 @@ impl Session {
                     "location": i.location,
                     "start": i.start,
                     "end": i.end,
-                    "when": mailcraft_model::dates::full_time(i.start, &self.clock),
+                    "when": promail_model::dates::full_time(i.start, &self.clock),
                     "allDay": i.all_day,
                     "recurring": i.recurring,
                     "occurrence": i.occurrence,
@@ -547,7 +547,7 @@ impl Session {
 
     fn agent_person(&mut self, args: &Value) -> Result<Value, String> {
         let email = text(args, "email").ok_or("say whose (their address)")?;
-        if !mailcraft_model::addr::is_valid_email(email) {
+        if !promail_model::addr::is_valid_email(email) {
             return Err(format!("`{email}` isn't an address"));
         }
         // From the accounts agents read alone, before any limit or a message met twice is left out.
@@ -629,7 +629,7 @@ impl Session {
                 return Err(crate::CmdError::Params(format!("no message `{}`", k.to_id())));
             }
             let m = self.agent_find(k).ok_or_else(|| crate::CmdError::Params(format!("no message `{}` (search again)", k.to_id())))?;
-            if !msgs.iter().any(|x: &mailcraft_model::summary::SharedSummary| x.key == m.key) {
+            if !msgs.iter().any(|x: &promail_model::summary::SharedSummary| x.key == m.key) {
                 msgs.push(m);
             }
         }
@@ -642,7 +642,7 @@ impl Session {
 
     /// The message `key` names, wherever it is (its folder read from the cache when it isn't
     /// shown), unless it was deleted.
-    pub fn agent_find(&mut self, key: &MessageKey) -> Option<mailcraft_model::summary::SharedSummary> {
+    pub fn agent_find(&mut self, key: &MessageKey) -> Option<promail_model::summary::SharedSummary> {
         self.folder_state(&key.account, &key.folder).messages.iter().find(|m| m.key == *key && !m.flags.deleted).cloned()
     }
 

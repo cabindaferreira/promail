@@ -1,14 +1,14 @@
 //! Calendar reminders each frame, in `logic` as well as `ui` (issue #299): eframe runs only `logic`
 //! while the window is minimized, hidden or covered (on a Mac a window behind another app's
 //! counts as covered), so the Reminders window, a window of its own over other apps', is opened
-//! from there, and the desktop told of a reminder when it comes, not when MailCraft is switched to.
+//! from there, and the desktop told of a reminder when it comes, not when Promail is switched to.
 
 use super::*;
 
 impl MailApp {
     /// Reminders come due: the desktop told of each as it comes (by whichever of `logic` and `ui`
     /// runs first: [`reminders::refresh`] gives each once), and the window shown, by `logic` when
-    /// it's one of its own, by `ui` in MailCraft's.
+    /// it's one of its own, by `ui` in Promail's.
     pub(in crate::app) fn remind(&mut self, ctx: &egui::Context, in_logic: bool, acts: &mut Vec<Action>) {
         // A message's own page leaves them to the main window's (each page would tell of them again).
         if self.ui.page_message.is_some() {
@@ -30,7 +30,7 @@ impl MailApp {
             let before = acts.len();
             let t = self.ui.tokens;
             reminders::show(ctx, &mut self.ui.reminders, &self.session, &t, &mut self.ui.places, acts);
-            // An item opened from a window of its own: MailCraft comes forward, where its form is.
+            // An item opened from a window of its own: Promail comes forward, where its form is.
             if in_logic && acts.get(before..).is_some_and(|new| new.iter().any(|a| matches!(a, Action::Dialog(_)))) {
                 self.show_window(ctx);
             }

@@ -2,7 +2,7 @@
 //! DECLINECOUNTER): sent by a guest, taken or turned down by the organizer, refused where the
 //! organizer takes none.
 
-use mailcraft_model::ical::{Attendee, CalEvent};
+use promail_model::ical::{Attendee, CalEvent};
 
 use super::*;
 use super::{ZOE, deliver, invitation};

@@ -5,8 +5,8 @@
 //! isn't copied into the events. Marking a repeating task done keeps a done copy and moves the
 //! task to its next due day, as Outlook does.
 
-use mailcraft_model::pim::{StoredTask, TASK_NOTES_KEPT, Task, task_day};
-use mailcraft_model::search::{fold_all, folded_has_phrase};
+use promail_model::pim::{StoredTask, TASK_NOTES_KEPT, Task, task_day};
+use promail_model::search::{fold_all, folded_has_phrase};
 
 use super::reminders::{REMINDER_KEPT_AFTER_END, ReminderKey};
 use super::*;
@@ -249,7 +249,7 @@ impl Session {
         let words: Vec<String> = fold_all(query).split(' ').filter(|w| !w.is_empty()).map(str::to_string).collect();
         let view = self.prefs.tasks_view;
         let hide_done = self.prefs.tasks_hide_done && view == TasksView::All;
-        let today = mailcraft_model::dates::today(&self.clock);
+        let today = promail_model::dates::today(&self.clock);
         let only = self.shown_task_list();
         self.pim
             .iter()
@@ -281,7 +281,7 @@ impl Session {
     /// Whether a task made in `account` (or the one a new task goes to) keeps its link to the
     /// message it was made from (issue #325): on a CalDAV server, as its `URL`, and on this
     /// computer; not in an Exchange account's Tasks folder, read back from Exchange as it keeps
-    /// it (Outlook keeps the message itself in the task, as a file, which MailCraft doesn't
+    /// it (Outlook keeps the message itself in the task, as a file, which Promail doesn't
     /// write).
     pub(crate) fn task_keeps_link(&self, account: Option<&str>) -> bool {
         self.account_or_shown(account).is_ok_and(|a| !self.tasks_sync(&a))
@@ -292,11 +292,11 @@ impl Session {
     /// folders, then every other account's. Folders not read yet are read from the cache, not
     /// kept read.
     pub fn message_by_id(&self, id: &str, account: Option<&str>) -> Option<MessageKey> {
-        let id = mailcraft_model::thread::norm_id(id);
+        let id = promail_model::thread::norm_id(id);
         if id.is_empty() {
             return None;
         }
-        let same = |m: &Summary| mailcraft_model::thread::norm_id(&m.message_id) == id;
+        let same = |m: &Summary| promail_model::thread::norm_id(&m.message_id) == id;
         if let Some(m) = self.list.iter().find(|m| same(m)) {
             return Some(m.key.clone());
         }
@@ -334,7 +334,7 @@ impl Session {
 
     /// Ask for a task list called `name` on `account`'s CalDAV server (or the one on screen's,
     /// else the first that has one): made at its next sync (issue #294: a server with none kept
-    /// MailCraft's tasks on this computer).
+    /// Promail's tasks on this computer).
     pub fn new_task_list(&mut self, account: Option<&str>, name: &str) -> CmdResult {
         let name = name.trim();
         if name.is_empty() || name.chars().count() > 100 || name.chars().any(char::is_control) {
@@ -366,7 +366,7 @@ impl Session {
     }
 
     /// Each account's CalDAV task lists (issue #201), in the order the server gave them.
-    pub fn task_lists(&self) -> Vec<(&str, &mailcraft_model::pim::TaskList)> {
+    pub fn task_lists(&self) -> Vec<(&str, &promail_model::pim::TaskList)> {
         self.accounts
             .iter()
             .filter_map(|a| self.pim.get(&a.config.id).map(|p| (a.config.id.as_str(), p)))
@@ -421,7 +421,7 @@ impl Session {
         }
         let p = self.pim_mut(&r.account);
         let Some(stored) = p.tasks.iter_mut().find(|t| t.task.uid == uid) else { return Err(CmdError::Params(format!("no task `{uid}`"))) };
-        let gone = (!stored.href.is_empty()).then(|| mailcraft_model::pim::Tombstone {
+        let gone = (!stored.href.is_empty()).then(|| promail_model::pim::Tombstone {
             href: stored.href.clone(),
             etag: stored.etag.clone(),
             ..Default::default()
@@ -558,7 +558,7 @@ impl Session {
             t.due = t.due.map(|d| d.saturating_add(shift));
             t.reminder = t.reminder.map(|d| d.saturating_add(shift));
             t.set_done(false, now);
-            t.status = mailcraft_model::pim::TaskStatus::NotStarted;
+            t.status = promail_model::pim::TaskStatus::NotStarted;
             t.percent = 0;
         })?;
         Ok(serde_json::json!({"uid": uid, "done": copied.get("uid"), "due": next}))
@@ -577,7 +577,7 @@ impl Session {
         let gone = p.tasks.remove(at);
         let remote = !gone.href.is_empty();
         if remote {
-            p.deleted.push(mailcraft_model::pim::Tombstone { href: gone.href, etag: gone.etag, ..Default::default() });
+            p.deleted.push(promail_model::pim::Tombstone { href: gone.href, etag: gone.etag, ..Default::default() });
         }
         self.after_pim_change(&account, remote);
         Ok(serde_json::json!({"deleted": uid}))

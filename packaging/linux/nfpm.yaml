@@ -3,7 +3,7 @@
 # exports VERSION and NFPM_ARCH.
 #
 #   nfpm package -f packaging/linux/nfpm.yaml -p deb -t dist/release/
-name: mailcraft
+name: promail
 arch: ${NFPM_ARCH}
 platform: linux
 version: ${VERSION}
@@ -12,20 +12,20 @@ version_schema: semver
 release: 1
 section: mail
 priority: optional
-maintainer: ${MAILCRAFT_MAINTAINER}
-vendor: Zinadin Zidan
-homepage: https://github.com/ZIDAN44/mailcraft
+maintainer: ${PROMAIL_MAINTAINER}
+vendor: Promail
+homepage: https://github.com/cabindaferreira/promail
 license: MIT OR Apache-2.0
 description: |-
   Open-source, local-first email client with the familiar three-pane mail
   workflow over IMAP and SMTP: several accounts and a unified inbox, a
   date-grouped message list, reading pane, conversations, offline cache and
   search, drafts, attachments; passwords in the system keyring.
-  Includes mailcraft-cli, a command-line client and command runner.
+  Includes promail-cli, a command-line client and command runner.
 
 # The binaries link only glibc and libgcc_s directly. Windowing (X11/Wayland, xkbcommon) and the
 # GPU (Vulkan, EGL/GL) are loaded at runtime, so they are dependencies/recommendations here
-# rather than ELF NEEDED entries. On X11 (and through XWayland, how MailCraft opens on a Wayland
+# rather than ELF NEEDED entries. On X11 (and through XWayland, how Promail opens on a Wayland
 # desktop by default) winit also loads libxkbcommon-x11: without it the window couldn't open
 # ("Library libxkbcommon-x11.so could not be loaded", seen on a clean Debian); without any of
 # them it now opens on Wayland when a compositor is running (`display.rs`). D-Bus (the
@@ -57,7 +57,7 @@ overrides:
     # is the deb's: a symbol version libc.so.6 provides from that glibc on. libm is named as well:
     # the binaries' newest symbols are libm's hypot and hypotf (GLIBC_2.35), and RHEL 9's glibc 2.34
     # provides libc.so.6(GLIBC_2.35) through backports but not those, so without it the package
-    # installed there and MailCraft didn't start (pdfcraft found this).
+    # installed there and Promail didn't start (pdfcraft found this).
     depends:
       - libc.so.6(GLIBC_${GLIBC_FLOOR})(64bit)
       - libm.so.6(GLIBC_2.35)(64bit)
@@ -77,11 +77,11 @@ overrides:
       - xdg-utils
 
 contents:
-  - src: ${STAGE}/usr/bin/mailcraft
-    dst: /usr/bin/mailcraft
+  - src: ${STAGE}/usr/bin/promail
+    dst: /usr/bin/promail
     file_info: { mode: 0755 }
-  - src: ${STAGE}/usr/bin/mailcraft-cli
-    dst: /usr/bin/mailcraft-cli
+  - src: ${STAGE}/usr/bin/promail-cli
+    dst: /usr/bin/promail-cli
     file_info: { mode: 0755 }
   - src: ${STAGE}/usr/share/
     dst: /usr/share/

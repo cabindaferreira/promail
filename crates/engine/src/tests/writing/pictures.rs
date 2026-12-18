@@ -12,11 +12,11 @@ fn formatted_messages_go_out_as_html_with_pictures() {
     s.run("compose.update", &json!({"to": "ann@x.example", "subject": "Plan", "body": "Hi **Ann**,\n- frames\n- sound\n", "marks": true})).unwrap();
     let c = s.compose.as_ref().unwrap();
     assert_eq!(c.body, "Hi Ann,\nframes\nsound\n");
-    assert!(c.styles.style(3).bold && c.styles.para(1).list == mailcraft_mime::rich::List::Bullet);
+    assert!(c.styles.style(3).bold && c.styles.para(1).list == promail_mime::rich::List::Bullet);
     let png = crate::sample::sample_png();
     let r = s.run("compose.insertPicture", &json!({"name": "board.png", "data": png})).unwrap();
     assert!(r["cid"].as_str().is_some());
-    assert!(s.compose.as_ref().unwrap().body.ends_with(mailcraft_mime::rich::PICTURE));
+    assert!(s.compose.as_ref().unwrap().body.ends_with(promail_mime::rich::PICTURE));
     assert!(s.run("compose.insertPicture", &json!({"name": "notes.txt", "data": [1]})).is_err(), "pictures only");
     // Pictures are shown and sent at the width they're given (issue #10), within limits.
     let cid = r["cid"].as_str().unwrap().to_string();
@@ -70,7 +70,7 @@ fn formatted_messages_go_out_as_html_with_pictures() {
 #[test]
 fn a_signature_holds_pictures() {
     use crate::session::Compose;
-    use mailcraft_mime::{self as mime, rich::Styles};
+    use promail_mime::{self as mime, rich::Styles};
     let mut s = sample_session("signature-pictures");
     let png = sample::sample_png();
     // The signature editor's text: a logo, 96 pixels wide, before the name.
@@ -90,7 +90,7 @@ fn a_signature_holds_pictures() {
     let style = c.styles.style(at);
     assert_eq!(style.picture_width, Some(96));
     let cid = style.picture.expect("as a picture");
-    assert!(cid.starts_with("signature1.") && cid.ends_with("@mailcraft"), "{cid}");
+    assert!(cid.starts_with("signature1.") && cid.ends_with("@promail"), "{cid}");
     assert_eq!(c.inline.iter().filter(|p| p.cid == cid).map(|p| &p.data).collect::<Vec<_>>(), [&png]);
     s.run("compose.insertSignature", &json!({})).unwrap();
     let c = s.compose.clone().unwrap();
@@ -117,7 +117,7 @@ fn a_signature_holds_pictures() {
     assert_eq!(cids.len(), 2, "the quote's and the signature's: {cids:?}");
     assert!(cids.contains(&cid.as_str()), "{cids:?}");
     let own = cids.iter().find(|c| **c != cid).unwrap();
-    assert!(own.starts_with("signature1.") && own.ends_with(&format!(".{}@mailcraft", c.signature_tag)), "{own}");
+    assert!(own.starts_with("signature1.") && own.ends_with(&format!(".{}@promail", c.signature_tag)), "{own}");
     let (_, html, pictures) = c.bodies();
     assert_eq!(pictures.len(), 2);
     assert!(html.unwrap().contains(own), "shown in the signature");
@@ -163,8 +163,8 @@ fn replies_keep_the_quoted_pictures_and_date() {
 Content-Type: multipart/related; boundary=\"R\"\r\n\r\n--R\r\nContent-Type: text/html; charset=utf-8\r\n\r\n\
 <p>Here is the <b>logo</b>:</p><p><img src=\"cid:logo@studio.example\" width=\"40\"></p><p><img src=\"https://cdn.example/poster.jpg\"><img src=\"https://tracker.example/p.gif\" width=\"1\" height=\"1\"></p>\r\n\
 --R\r\nContent-Type: image/png\r\nContent-ID: <logo@studio.example>\r\nContent-Disposition: inline; filename=\"logo.png\"\r\n\r\nPNGDATA\r\n--R--\r\n";
-    let key = mailcraft_model::MessageKey { uid: 9300, ..next_key(&s, "sample", "INBOX") };
-    let summary = mailcraft_mime::summary_from_full(raw, key, mailcraft_model::Flags::default(), 0, NOW - 3600);
+    let key = promail_model::MessageKey { uid: 9300, ..next_key(&s, "sample", "INBOX") };
+    let summary = promail_mime::summary_from_full(raw, key, promail_model::Flags::default(), 0, NOW - 3600);
     let key = file_in(&mut s, summary, Some(raw));
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -198,7 +198,7 @@ fn a_forward_keeps_an_inline_picture_beside_plain_text() {
     let raw = b"From: Sam Okafor <sam@studio.example>\r\nTo: riley@studio.example\r\nSubject: Photo\r\nDate: Thu, 29 Oct 2026 10:00:00 +0000\r\nMIME-Version: 1.0\r\n\
 Content-Type: multipart/mixed; boundary=\"M\"\r\n\r\n--M\r\nContent-Type: text/plain\r\n\r\nThe set, from above.\r\n\
 --M\r\nContent-Type: image/jpeg; name=\"set.jpg\"\r\nContent-ID: <set@studio.example>\r\nContent-Disposition: inline; filename=\"set.jpg\"\r\n\r\nJPEGDATA\r\n--M--\r\n";
-    let key = mailcraft_model::MessageKey { uid: 9301, ..next_key(&s, "sample", "INBOX") };
+    let key = promail_model::MessageKey { uid: 9301, ..next_key(&s, "sample", "INBOX") };
     let key = file_whole(&mut s, key, raw);
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();

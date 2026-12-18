@@ -257,7 +257,15 @@ pub(crate) fn module_switch_vertical(ui: &mut Ui, t: &Tokens, module: Module, cl
 
 /// One module's button, `width` wide (of [`MODULES`]; `module`: the one shown): its icon, named
 /// and on hover; a click shows the module.
-fn module_button(ui: &mut Ui, t: &Tokens, module: Module, (m, icon, label, code): (Module, Icon, &str, &str), width: f32, unread: u32, acts: &mut Vec<Action>) {
+fn module_button(
+    ui: &mut Ui,
+    t: &Tokens,
+    module: Module,
+    (m, icon, label, code): (Module, Icon, &str, &str),
+    width: f32,
+    unread: u32,
+    acts: &mut Vec<Action>,
+) {
     let (r, resp) = ui.allocate_exact_size(vec2(width, 34.0), Sense::click());
     let on = m == module;
     widgets::named(ui, &resp, tl!(label), true, Some(on));

@@ -55,7 +55,7 @@ impl Session {
 
     /// The local day (days since the epoch) the calendar shows.
     pub fn cal_day(&self) -> i64 {
-        self.cal_day.unwrap_or_else(|| mailcraft_model::dates::today(&self.clock))
+        self.cal_day.unwrap_or_else(|| promail_model::dates::today(&self.clock))
     }
 
     /// The local days on screen: a day (the Schedule view's too), the work week (from its first
@@ -89,7 +89,7 @@ impl Session {
     pub fn cal_goto(&mut self, date: Option<&str>, step: i64) -> CmdResult {
         let mut d = self.cal_day();
         match date.map(str::trim) {
-            Some("today") | Some("") => d = mailcraft_model::dates::today(&self.clock),
+            Some("today") | Some("") => d = promail_model::dates::today(&self.clock),
             Some(s) => {
                 d = parse_local(s, &Clock::default())
                     .map(|(t, _)| t.div_euclid(86_400))
@@ -141,7 +141,7 @@ impl Session {
     /// else the server's own, as its other programs show it (issue #337); else one given in
     /// turn, the account's own calendar in the account's colour, as its mail shows it, so each
     /// account's calendar can be told apart (they used to share one).
-    pub fn calendar_color(a: &AccountState, p: &Pim, c: &mailcraft_model::pim::CalendarInfo) -> CalColor {
+    pub fn calendar_color(a: &AccountState, p: &Pim, c: &promail_model::pim::CalendarInfo) -> CalColor {
         match p.chosen_colors.get(&c.id) {
             Some(&i) => CalColor::Palette(i % CALENDAR_COLORS),
             None => Session::own_calendar_color(a, c),
@@ -150,7 +150,7 @@ impl Session {
 
     /// A calendar's own colour, with none chosen for it here (Automatic): the server's, else
     /// the one given it in turn ([`Session::calendar_color`]).
-    pub fn own_calendar_color(a: &AccountState, c: &mailcraft_model::pim::CalendarInfo) -> CalColor {
+    pub fn own_calendar_color(a: &AccountState, c: &promail_model::pim::CalendarInfo) -> CalColor {
         if let Some(rgb) = c.server_color {
             CalColor::Rgb(rgb)
         } else if c.color == 0 {
@@ -190,7 +190,7 @@ impl Session {
 
     /// The events between `from` and `to` of the calendars `keep` takes (an account's id, the
     /// calendar), unsorted.
-    pub(crate) fn agenda_where(&self, from: i64, to: i64, keep: impl Fn(&str, &mailcraft_model::pim::CalendarInfo) -> bool) -> Vec<AgendaItem> {
+    pub(crate) fn agenda_where(&self, from: i64, to: i64, keep: impl Fn(&str, &promail_model::pim::CalendarInfo) -> bool) -> Vec<AgendaItem> {
         // Every address of the accounts' (their others too: an invitation to one needs its
         // answer like any).
         let mine = self.my_addresses();
@@ -237,7 +237,7 @@ impl Session {
     }
 
     /// A category's colour by its name: the one made with that name (mail and events share
-    /// them), else one picked from the name (a category from the server MailCraft has no colour
+    /// them), else one picked from the name (a category from the server Promail has no colour
     /// for still gets the same one every time).
     pub fn category_color_of(&self, name: &str) -> u8 {
         if let Some(c) = self.prefs.categories.iter().find(|c| c.name.eq_ignore_ascii_case(name.trim())) {

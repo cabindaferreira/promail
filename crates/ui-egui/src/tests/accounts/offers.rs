@@ -2,7 +2,7 @@
 //! what it says, the buttons it draws, and what a click on each does.
 
 use egui::{Event, PointerButton, Pos2};
-use mailcraft_engine::model::job::{DataFileFacts, DataFileKind, ImportReport, StopHow};
+use promail_engine::model::job::{DataFileFacts, DataFileKind, ImportReport, StopHow};
 
 use super::*;
 use crate::Action;
@@ -21,8 +21,8 @@ const BUTTONS: [&str; 10] = [
     "Import",
 ];
 
-fn changes(c: Option<mailcraft_engine::Changes>) -> &'static str {
-    c.map_or("-", mailcraft_engine::Changes::code)
+fn changes(c: Option<promail_engine::Changes>) -> &'static str {
+    c.map_or("-", promail_engine::Changes::code)
 }
 
 fn act_text(a: &Action) -> String {
@@ -95,11 +95,11 @@ fn pst(path: &str) -> DataFileFacts {
 }
 
 fn copy(path: &str, changed: bool, rereadable: bool) -> DataFileFacts {
-    DataFileFacts { copy: "D:/Mail/Copy.mailcraft".into(), copy_changed: changed, copy_rereadable: rereadable, ..pst(path) }
+    DataFileFacts { copy: "D:/Mail/Copy.promail".into(), copy_changed: changed, copy_rereadable: rereadable, ..pst(path) }
 }
 
 fn held(path: &str, changed: bool, rereadable: bool) -> DataFileFacts {
-    DataFileFacts { copy_held_by: "E:/Other MailCraft".into(), ..copy(path, changed, rereadable) }
+    DataFileFacts { copy_held_by: "E:/Other Promail".into(), ..copy(path, changed, rereadable) }
 }
 
 fn no_room(f: DataFileFacts) -> DataFileFacts {
@@ -127,11 +127,11 @@ fn every_data_file_offers_its_buttons() {
             },
         ),
         ("fits", pst("D:/Mail/Fits.pst")),
-        ("elsewhere", DataFileFacts { elsewhere: true, destination: "C:/MailCraft Files".into(), ..pst("D:/Mail/Elsewhere.pst") }),
+        ("elsewhere", DataFileFacts { elsewhere: true, destination: "C:/Promail Files".into(), ..pst("D:/Mail/Elsewhere.pst") }),
         ("no room", no_room(pst("D:/Mail/Big.pst"))),
         ("no room elsewhere", no_room(DataFileFacts { elsewhere: true, ..pst("D:/Mail/BigElsewhere.pst") })),
-        ("mailcraft", DataFileFacts { kind: DataFileKind::MailCraft, ..pst("D:/Mail/Old.mailcraft") }),
-        ("mailcraft no room", no_room(DataFileFacts { kind: DataFileKind::MailCraft, ..pst("D:/Mail/BigOld.mailcraft") })),
+        ("promail", DataFileFacts { kind: DataFileKind::Promail, ..pst("D:/Mail/Old.promail") }),
+        ("promail no room", no_room(DataFileFacts { kind: DataFileKind::Promail, ..pst("D:/Mail/BigOld.promail") })),
         ("copy", DataFileFacts { estimate: 0, need: 0, ..copy("D:/Mail/Copy.pst", false, true) }),
         ("copy changed", copy("D:/Mail/Changed.pst", true, true)),
         ("copy changed, no note", copy("D:/Mail/NoNote.pst", true, false)),
@@ -152,10 +152,10 @@ fn every_data_file_offers_its_buttons() {
     a.session.apply(MailEvent::DataFileInspected { path: path.into(), facts: Box::new(pst(path)) });
     let id = a.session.run("account.importPst", &json!({"path": path})).unwrap()["account"].as_str().unwrap().to_string();
     a.session.take_jobs();
-    let inbox = mailcraft_engine::model::Folder {
+    let inbox = promail_engine::model::Folder {
         account: id.clone(),
         path: "INBOX".into(),
-        role: mailcraft_engine::model::FolderRole::Inbox,
+        role: promail_engine::model::FolderRole::Inbox,
         selectable: true,
         ..Default::default()
     };
@@ -175,7 +175,7 @@ fn every_data_file_offers_its_buttons() {
     shown.push(("open, changed, no note".into(), offers(&a.session, path)));
     let seen = dir.join(&id);
     std::fs::create_dir_all(&seen).unwrap();
-    std::fs::write(seen.join(mailcraft_engine::store::SEEN_DOC), "{}").unwrap();
+    std::fs::write(seen.join(promail_engine::store::SEEN_DOC), "{}").unwrap();
     assert!(a.session.can_read_changes(&id), "the note is found");
     shown.push(("open, changed".into(), offers(&a.session, path)));
     a.session.apply(MailEvent::DataFileInspected {
@@ -212,7 +212,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Fits.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
+            "Promail keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
             "Free there: 8.0 GB",
             "[Cancel] closes ",
             "[Import] closes import D:/Mail/Fits.pst again=false changes=- takeOver=false",
@@ -224,7 +224,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Elsewhere.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "This file's folder can't be written: MailCraft's copy, about 3.0 MB, goes in C:/MailCraft Files.",
+            "This file's folder can't be written: Promail's copy, about 3.0 MB, goes in C:/Promail Files.",
             "Free there: 8.0 GB",
             "[Cancel] closes ",
             "[Import] closes import D:/Mail/Elsewhere.pst again=false changes=- takeOver=false",
@@ -236,7 +236,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Big.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
+            "Promail keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
             "Free there: 1.0 MB",
             "There isn't room for the copy beside the file. Free up space on that drive.",
             "[Cancel] closes ",
@@ -249,34 +249,34 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "BigElsewhere.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "This file's folder can't be written: MailCraft's copy, about 3.0 MB, goes in D:/Mail.",
+            "This file's folder can't be written: Promail's copy, about 3.0 MB, goes in D:/Mail.",
             "Free there: 1.0 MB",
-            "There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).",
+            "There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).",
             "[Cancel] closes ",
             "[Import] stays ",
         ],
     ),
     (
-        "mailcraft",
+        "promail",
         &[
             "Open Outlook data file",
-            "Old.mailcraft",
+            "Old.promail",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft makes its own copy, about 3.0 MB, in D:/Mail.",
+            "Promail makes its own copy, about 3.0 MB, in D:/Mail.",
             "Free there: 8.0 GB",
             "[Cancel] closes ",
-            "[Import] closes import D:/Mail/Old.mailcraft again=false changes=- takeOver=false",
+            "[Import] closes import D:/Mail/Old.promail again=false changes=- takeOver=false",
         ],
     ),
     (
-        "mailcraft no room",
+        "promail no room",
         &[
             "Open Outlook data file",
-            "BigOld.mailcraft",
+            "BigOld.promail",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft makes its own copy, about 3.0 MB, in D:/Mail.",
+            "Promail makes its own copy, about 3.0 MB, in D:/Mail.",
             "Free there: 1.0 MB",
-            "There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).",
+            "There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).",
             "[Cancel] closes ",
             "[Import] stays ",
         ],
@@ -287,7 +287,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Copy.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft's copy of this file is beside it, with what was changed in MailCraft: D:/Mail/Copy.mailcraft",
+            "Promail's copy of this file is beside it, with what was changed in Promail: D:/Mail/Copy.promail",
             "[Cancel] closes ",
             "[Open] closes import D:/Mail/Copy.pst again=false changes=- takeOver=false",
         ],
@@ -298,8 +298,8 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Changed.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft's copy of this file is beside it, with what was changed in MailCraft: D:/Mail/Copy.mailcraft",
-            "The file has changed since MailCraft read it.",
+            "Promail's copy of this file is beside it, with what was changed in Promail: D:/Mail/Copy.promail",
+            "The file has changed since Promail read it.",
             "Free there: 8.0 GB",
             "[Cancel] closes ",
             "[Open as it was] closes import D:/Mail/Changed.pst again=false changes=keep takeOver=false",
@@ -312,9 +312,9 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "NoNote.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft's copy of this file is beside it, with what was changed in MailCraft: D:/Mail/Copy.mailcraft",
-            "The file has changed since MailCraft read it.",
-            "MailCraft has no note of what came in from this file before, so its changes can't be read in.",
+            "Promail's copy of this file is beside it, with what was changed in Promail: D:/Mail/Copy.promail",
+            "The file has changed since Promail read it.",
+            "Promail has no note of what came in from this file before, so its changes can't be read in.",
             "Free there: 8.0 GB",
             "[Cancel] closes ",
             "[Open as it was] closes import D:/Mail/NoNote.pst again=false changes=keep takeOver=false",
@@ -326,10 +326,10 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "ChangedBig.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft's copy of this file is beside it, with what was changed in MailCraft: D:/Mail/Copy.mailcraft",
-            "The file has changed since MailCraft read it.",
+            "Promail's copy of this file is beside it, with what was changed in Promail: D:/Mail/Copy.promail",
+            "The file has changed since Promail read it.",
             "Free there: 1.0 MB",
-            "There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).",
+            "There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).",
             "[Cancel] closes ",
             "[Open as it was] closes import D:/Mail/ChangedBig.pst again=false changes=keep takeOver=false",
             "[Read the changes in] stays ",
@@ -341,8 +341,8 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Held.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft's copy of this file is beside it, with what was changed in MailCraft: D:/Mail/Copy.mailcraft",
-            "It's an account in another MailCraft data folder: E:/Other MailCraft",
+            "Promail's copy of this file is beside it, with what was changed in Promail: D:/Mail/Copy.promail",
+            "It's an account in another Promail data folder: E:/Other Promail",
             "Open it there, or take it over here: it's then this data folder's, and its account there should be removed.",
             "Free there: 8.0 GB",
             "[Cancel] closes ",
@@ -356,10 +356,10 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "HeldChanged.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft's copy of this file is beside it, with what was changed in MailCraft: D:/Mail/Copy.mailcraft",
-            "It's an account in another MailCraft data folder: E:/Other MailCraft",
+            "Promail's copy of this file is beside it, with what was changed in Promail: D:/Mail/Copy.promail",
+            "It's an account in another Promail data folder: E:/Other Promail",
             "Open it there, or take it over here: it's then this data folder's, and its account there should be removed.",
-            "The file has changed since MailCraft read it.",
+            "The file has changed since Promail read it.",
             "Free there: 8.0 GB",
             "[Cancel] closes ",
             "[Import another copy] closes import D:/Mail/HeldChanged.pst again=true changes=- takeOver=false",
@@ -373,11 +373,11 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "HeldNoNote.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft's copy of this file is beside it, with what was changed in MailCraft: D:/Mail/Copy.mailcraft",
-            "It's an account in another MailCraft data folder: E:/Other MailCraft",
+            "Promail's copy of this file is beside it, with what was changed in Promail: D:/Mail/Copy.promail",
+            "It's an account in another Promail data folder: E:/Other Promail",
             "Open it there, or take it over here: it's then this data folder's, and its account there should be removed.",
-            "The file has changed since MailCraft read it.",
-            "MailCraft has no note of what came in from this file before, so its changes can't be read in.",
+            "The file has changed since Promail read it.",
+            "Promail has no note of what came in from this file before, so its changes can't be read in.",
             "Free there: 8.0 GB",
             "[Cancel] closes ",
             "[Import another copy] closes import D:/Mail/HeldNoNote.pst again=true changes=- takeOver=false",
@@ -390,12 +390,12 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "HeldBig.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft's copy of this file is beside it, with what was changed in MailCraft: D:/Mail/Copy.mailcraft",
-            "It's an account in another MailCraft data folder: E:/Other MailCraft",
+            "Promail's copy of this file is beside it, with what was changed in Promail: D:/Mail/Copy.promail",
+            "It's an account in another Promail data folder: E:/Other Promail",
             "Open it there, or take it over here: it's then this data folder's, and its account there should be removed.",
-            "The file has changed since MailCraft read it.",
+            "The file has changed since Promail read it.",
             "Free there: 1.0 MB",
-            "There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).",
+            "There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).",
             "[Cancel] closes ",
             "[Import another copy] stays ",
             "[Take it over and read the changes in] stays ",
@@ -408,7 +408,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Open.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
+            "Promail keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
             "Free there: 8.0 GB",
             "This data file is already open as Open.",
             "[Cancel] closes ",
@@ -422,7 +422,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Open.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
+            "Promail keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
             "Free there: 8.0 GB",
             "This data file is already open as Open.",
             "[Cancel] closes ",
@@ -437,7 +437,7 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Open.pst",
             "5.0 MB   ·   40 items in 3 folders",
-            "MailCraft keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
+            "Promail keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
             "Free there: 8.0 GB",
             "This data file is already open as Open.",
             "[Cancel] closes ",
@@ -451,11 +451,11 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Open.pst",
             "6.0 MB   ·   40 items in 3 folders",
-            "MailCraft keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
+            "Promail keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
             "Free there: 8.0 GB",
             "This data file is already open as Open.",
-            "The file has changed since MailCraft read it.",
-            "MailCraft has no note of what came in from this file before, so its changes can't be read in.",
+            "The file has changed since Promail read it.",
+            "Promail has no note of what came in from this file before, so its changes can't be read in.",
             "[Cancel] closes ",
             "[Import another copy] closes import D:/Mail/Open.pst again=true changes=- takeOver=false",
             "[Go to it] closes run folder.open {\"account\":\"a2\",\"folder\":\"INBOX\"}",
@@ -467,10 +467,10 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Open.pst",
             "6.0 MB   ·   40 items in 3 folders",
-            "MailCraft keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
+            "Promail keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
             "Free there: 8.0 GB",
             "This data file is already open as Open.",
-            "The file has changed since MailCraft read it.",
+            "The file has changed since Promail read it.",
             "[Cancel] closes ",
             "[Import another copy] closes import D:/Mail/Open.pst again=true changes=- takeOver=false",
             "[Read the changes in] closes import D:/Mail/Open.pst again=false changes=read takeOver=false",
@@ -483,11 +483,11 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Open.pst",
             "6.0 MB   ·   40 items in 3 folders",
-            "MailCraft keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
+            "Promail keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
             "Free there: 1.0 MB",
             "There isn't room for the copy beside the file. Free up space on that drive.",
             "This data file is already open as Open.",
-            "The file has changed since MailCraft read it.",
+            "The file has changed since Promail read it.",
             "[Cancel] closes ",
             "[Import another copy] stays ",
             "[Read the changes in] closes import D:/Mail/Open.pst again=false changes=read takeOver=false",
@@ -500,11 +500,11 @@ const EXPECTED: &[(&str, &[&str])] = &[
             "Open Outlook data file",
             "Open.pst",
             "6.0 MB   ·   40 items in 3 folders",
-            "MailCraft keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
+            "Promail keeps its own copy beside the file, about 3.0 MB, in D:/Mail. The file itself is never changed.",
             "Free there: 1.0 MB",
             "There isn't room for the copy beside the file. Free up space on that drive.",
             "This data file is already open as Open.",
-            "The file has changed since MailCraft read it.",
+            "The file has changed since Promail read it.",
             "[Cancel] closes ",
             "[Import another copy] stays ",
             "[Go to it] closes run folder.open {\"account\":\"a2\",\"folder\":\"INBOX\"}",

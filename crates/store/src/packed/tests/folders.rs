@@ -61,7 +61,7 @@ fn the_apps_folder_layout_is_its_alone() {
     drop(layout(&app));
     let first = Store::open_alone(&app).unwrap();
     for refused in [Store::open_alone(&app).unwrap_err(), Store::open(&app).unwrap_err(), Store::open_packed(&app, t.join("Files")).unwrap_err()] {
-        assert!(refused.to_string().contains("open in another copy of MailCraft"), "{refused}");
+        assert!(refused.to_string().contains("open in another copy of Promail"), "{refused}");
         assert!(refused.is_open_elsewhere(), "{refused}");
     }
     assert_eq!(first.read_body(&inbox(1)).unwrap(), b"Subject: one\r\n\r\nbody");
@@ -92,14 +92,14 @@ fn the_leases_folder_stays_out_of_data_files() {
     assert!(app.join(".locks").join("folders.lock").is_file(), "left where it is");
     assert!(!app.join("a1").exists(), "the account's folder came in");
     let files: Vec<String> = std::fs::read_dir(t.join("Files")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
-    assert_eq!(files, ["zoe@studio.example.mailcraft"]);
+    assert_eq!(files, ["zoe@studio.example.promail"]);
     assert_eq!(s.load_accounts().unwrap().len(), 2, "the accounts are accounts.json's");
     assert_eq!(s.read_body(&inbox(1)).unwrap(), b"Subject: one\r\n\r\nbody");
     drop(s);
 }
 
 /// What the child below is told: the folder it opens.
-const CHILD_DIR: &str = "MAILCRAFT_TEST_FOLDERS_CHILD";
+const CHILD_DIR: &str = "PROMAIL_TEST_FOLDERS_CHILD";
 
 /// Another process has the folder layout open: nothing is brought in, and its folder is as it
 /// was. Killed (no drop runs, as in a crash), the system lets its lease go and the folders come in.
@@ -114,7 +114,7 @@ fn another_process_on_the_folder_layout_keeps_its_folders() {
     assert!(ready, "the child got as far as opening the folders");
     let before = tree(&app.join("a1"));
     let refused = Store::open_packed(&app, t.join("Files")).unwrap_err();
-    assert!(refused.to_string().contains("open in another copy of MailCraft"), "{refused}");
+    assert!(refused.to_string().contains("open in another copy of Promail"), "{refused}");
     assert_eq!(tree(&app.join("a1")), before, "the folder and its files untouched");
 
     child.kill().unwrap();

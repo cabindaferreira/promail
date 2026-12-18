@@ -104,7 +104,7 @@ impl Session {
             Event::ImportKept { account, error } => self.import_kept(&account, error),
             // A discarded import is a removed account's (only removing one discards it): the
             // account being removed goes now; any other end of one is an account's long gone.
-            Event::Imported { account, error, report: Some(r), .. } if r.stopped == Some(mailcraft_model::job::StopHow::Discard) => {
+            Event::Imported { account, error, report: Some(r), .. } if r.stopped == Some(promail_model::job::StopHow::Discard) => {
                 self.import_discarded(&account, error)
             }
             Event::Imported { account, messages, skipped, done, error, report } => {
@@ -285,7 +285,7 @@ impl Session {
             let what = if browser { "needs you to sign in again" } else { "needs its password" };
             // Google asking for an app password: its fixed words alone, which are translated
             // (issue #164); the password asked for next names the account.
-            if error == mailcraft_model::GOOGLE_APP_PASSWORD_NEEDED {
+            if error == promail_model::GOOGLE_APP_PASSWORD_NEEDED {
                 self.notice(error.clone(), true);
             } else {
                 self.notice(format!("{who} {what}{why}"), true);
@@ -327,7 +327,7 @@ impl Session {
             }
         }
         let (root, imap) = self.account(&account).map(|a| (a.config.root_folder.clone(), a.config.is_imap())).unwrap_or_default();
-        mailcraft_model::arrange_folders(&mut folders, root.as_deref(), imap);
+        promail_model::arrange_folders(&mut folders, root.as_deref(), imap);
         // The pool counts a folder as it syncs it, and lists them all again now and then
         // (Drafts made, a draft's folder synced) with the others' counts from their last
         // sync, from before mail read here since reached the server: a count it reports
@@ -388,7 +388,7 @@ impl Session {
     /// A message couldn't be sent ([`Event::SendFailed`]).
     fn send_failed(&mut self, id: u64, error: String) {
         // Kept in the Outbox ("A enviar") with why: the message is there to be tried again,
-        // edited or deleted, not lost with a window closed or MailCraft closing.
+        // edited or deleted, not lost with a window closed or Promail closing.
         self.after_outbox_change();
         if self.outbox.iter().any(|(_, i)| i.id == id) {
             if let Some(c) = self.compose_by_id(id) {
@@ -450,7 +450,7 @@ impl Session {
             }
             self.jobs.push(Job::Start { account: config, password: None });
             // A calendar or address book the last sign-in was refused (a Google account's, signed
-            // in before MailCraft asked for them) is looked for again with this one, not a day on.
+            // in before Promail asked for them) is looked for again with this one, not a day on.
             let refused = self
                 .pim
                 .get(account)

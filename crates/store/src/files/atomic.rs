@@ -1,5 +1,5 @@
 //! How the cache puts files on disk: a file is replaced in one step, so a reader sees the old
-//! contents or the new ones and never half of either, and what MailCraft writes stays its owner's.
+//! contents or the new ones and never half of either, and what Promail writes stays its owner's.
 //! The writing itself is craft-libs' `craft-atomic`, which the other Craft apps' saves use: the
 //! new contents go to a file made new beside the target (never through one already at its name),
 //! flushed to the disk (on a Mac fully, or plainly where a network share can't), and renamed over

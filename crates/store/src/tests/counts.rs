@@ -61,7 +61,7 @@ fn a_folder_deleted_takes_its_subfolders_and_nothing_else() {
 
 /// How long the counts of every folder of a big list (an imported data file's) take to set, and a
 /// folder with as many subfolders to delete:
-/// `cargo test --release -p mailcraft-store --lib measure_counts_of_many_folders -- --ignored --nocapture`.
+/// `cargo test --release -p promail-store --lib measure_counts_of_many_folders -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run alone with --ignored --nocapture"]
 fn measure_counts_of_many_folders() {

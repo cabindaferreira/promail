@@ -3,7 +3,7 @@
 
 use super::*;
 
-use mailcraft_model::MessageKey;
+use promail_model::MessageKey;
 
 const HTML: &[u8] = b"From: Ana <ana@posteo.example>\r\nTo: Riley <riley@studio.example>\r\nSubject: Colour notes\r\n\
 Date: Fri, 16 Oct 2026 09:00:00 +0000\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=utf-8\r\n\r\n\
@@ -18,7 +18,7 @@ fn smime_testdata(name: &str) -> Vec<u8> {
 /// Put `raw` in the sample Inbox (its source kept only when `keep`) and show the Inbox; its key.
 fn put(s: &mut Session, uid: u32, raw: &[u8], keep: bool) -> MessageKey {
     let key = MessageKey { uid, ..next_key(s, "sample", "INBOX") };
-    let summary = mailcraft_mime::summary_from_full(raw, key, mailcraft_model::Flags::default(), 0, NOW - 3600);
+    let summary = promail_mime::summary_from_full(raw, key, promail_model::Flags::default(), 0, NOW - 3600);
     let key = file_in(s, summary, keep.then_some(raw));
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     key
@@ -29,9 +29,9 @@ fn put(s: &mut Session, uid: u32, raw: &[u8], keep: bool) -> MessageKey {
 fn with_kinds(name: &str) -> (Session, Vec<MessageKey>) {
     let mut s = sample_session(name);
     let text_first = {
-        let d = mailcraft_mime::Draft { subject: "Files coming".into(), body: "The text first.".into(), ..Default::default() };
-        let files = [mailcraft_mime::PendingFile { name: "cut.mov".into(), mime: "video/quicktime".into(), size: 9_000_000, ..Default::default() }];
-        mailcraft_mime::text_first(&d, &mailcraft_model::EmailAddress::new("Ana", "ana@posteo.example"), NOW, "<tf@posteo.example>", &files).unwrap()
+        let d = promail_mime::Draft { subject: "Files coming".into(), body: "The text first.".into(), ..Default::default() };
+        let files = [promail_mime::PendingFile { name: "cut.mov".into(), mime: "video/quicktime".into(), size: 9_000_000, ..Default::default() }];
+        promail_mime::text_first(&d, &promail_model::EmailAddress::new("Ana", "ana@posteo.example"), NOW, "<tf@posteo.example>", &files).unwrap()
     };
     let mut keys = vec![
         put(&mut s, 9401, HTML, true),

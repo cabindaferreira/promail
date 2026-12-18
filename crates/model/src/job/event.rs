@@ -84,7 +84,7 @@ pub enum Event {
         op: Op,
         error: String,
     },
-    /// MailCraft's recent releases (newest first), or why they couldn't be had.
+    /// Promail's recent releases (newest first), or why they couldn't be had.
     Releases {
         releases: Vec<Release>,
         error: Option<String>,

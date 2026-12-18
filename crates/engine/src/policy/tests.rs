@@ -212,7 +212,9 @@ fn a_support_address_and_a_performance_profile_are_read() {
         assert!(said.contains("supportEmail") && said.contains("performance"), "{said}");
     }
     // A domain's profile's address isn't the window's; the default profile's is.
-    let o = org(json!({"supportEmail": "help@top.example", "profiles": [{"domains": ["b.example"], "supportEmail": "help@b.example"}, {"default": true, "domains": ["c.example"], "supportEmail": "help@c.example"}]}));
+    let o = org(
+        json!({"supportEmail": "help@top.example", "profiles": [{"domains": ["b.example"], "supportEmail": "help@b.example"}, {"default": true, "domains": ["c.example"], "supportEmail": "help@c.example"}]}),
+    );
     assert_eq!(o.effective(&["b.example".into()]).support_email.as_deref(), Some("help@c.example"));
     let kit = include_str!("../../../../promail/procenter/policies.json");
     let o = org(serde_json::from_str(kit).expect("the company kit's profile is JSON"));

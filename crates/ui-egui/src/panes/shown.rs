@@ -16,7 +16,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use egui::Ui;
-use mailcraft_engine::{ListedTask, NoteRef, NotesOrder, Person, Session, TaskLine, TasksOrder};
+use promail_engine::{ListedTask, NoteRef, NotesOrder, Person, Session, TaskLine, TasksOrder};
 
 use super::people::{Column, PeopleList};
 
@@ -57,7 +57,7 @@ pub(crate) struct TasksKey {
 /// Tasks as the list shows them, under their headings (issue #325), made again when what they
 /// were made for changed.
 pub(crate) fn tasks(s: &Session, kept: &mut Shown, query: &str) -> Arc<[TaskLine]> {
-    let today = mailcraft_engine::model::dates::today(&s.clock);
+    let today = promail_engine::model::dates::today(&s.clock);
     let fresh = |k: &TasksKey| {
         k.revision == s.pim_revision
             && k.query == query

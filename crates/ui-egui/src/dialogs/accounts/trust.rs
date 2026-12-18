@@ -1,11 +1,11 @@
 //! A mail server's certificate no authority vouches for, asked about (issues #77 and #105).
-//! MailCraft refuses it, says which certificate it was, and asks here whether to trust that one
+//! Promail refuses it, says which certificate it was, and asks here whether to trust that one
 //! for the account. On this computer a bridge to a mail service makes its own; elsewhere a
 //! company's or a home server may, and so could someone in between: what the certificate says
 //! of itself is shown, and only whoever runs the server can confirm its fingerprint.
 
 use super::*;
-use mailcraft_engine::model::UntrustedCertificate;
+use promail_engine::model::UntrustedCertificate;
 
 /// A fingerprint as it's read out and compared: in fours, on two lines.
 pub(crate) fn in_fours(fingerprint: &str) -> String {
@@ -17,7 +17,7 @@ pub(crate) fn in_fours(fingerprint: &str) -> String {
 
 /// The day of `at`, as the interface writes dates.
 fn day(s: &Session, at: i64) -> String {
-    crate::i18n::date(&mailcraft_engine::model::dates::day_text(at.saturating_add(i64::from(s.clock.offset)).div_euclid(86_400), &s.clock))
+    crate::i18n::date(&promail_engine::model::dates::day_text(at.saturating_add(i64::from(s.clock.offset)).div_euclid(86_400), &s.clock))
 }
 
 /// What a certificate elsewhere says of itself: for whom (and which servers), by whom, when.
@@ -74,7 +74,7 @@ pub(crate) fn draw(ui: &mut Ui, d: &Dialog, s: &Session, t: &Tokens, acts: &mut 
     ui.label(RichText::new(tl!("Certificate fingerprint (SHA-256)")).color(t.faint).small());
     ui.add(egui::Label::new(RichText::new(in_fours(&shown.fingerprint)).monospace().color(t.text)).selectable(true));
     ui.add_space(8.0);
-    ui.add(egui::Label::new(RichText::new(tl!("MailCraft asks again if the server shows another certificate.")).color(t.faint).small()).wrap());
+    ui.add(egui::Label::new(RichText::new(tl!("Promail asks again if the server shows another certificate.")).color(t.faint).small()).wrap());
     if shown.remote {
         let file = tl!("Whoever runs it may give you its certificate as a file instead: Server settings › Trust a certificate file…");
         ui.add(egui::Label::new(RichText::new(file).color(t.faint).small()).wrap());

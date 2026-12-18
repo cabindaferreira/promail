@@ -13,9 +13,9 @@ Content-Type: multipart/related; boundary=\"R\"\r\n\r\n--R\r\nContent-Type: text
 <img src=\"https://tracker.example/open.gif\" width=\"1\" height=\"1\"></body></html>\r\n\
 --R\r\nContent-Type: image/png\r\nContent-ID: <phone@mill.example>\r\nContent-Disposition: inline; filename=\"phone.png\"\r\n\r\nPNGDATA\r\n--R--\r\n";
 
-pub(super) fn open_mill(s: &mut Session) -> mailcraft_model::MessageKey {
-    let key = mailcraft_model::MessageKey { uid: 9400, ..next_key(s, "sample", "INBOX") };
-    let summary = mailcraft_mime::summary_from_full(MILL, key, mailcraft_model::Flags::default(), 0, NOW - 3600);
+pub(super) fn open_mill(s: &mut Session) -> promail_model::MessageKey {
+    let key = promail_model::MessageKey { uid: 9400, ..next_key(s, "sample", "INBOX") };
+    let summary = promail_mime::summary_from_full(MILL, key, promail_model::Flags::default(), 0, NOW - 3600);
     let key = file_in(s, summary, Some(MILL));
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -94,7 +94,7 @@ fn the_original_is_changed_where_it_stands() {
     let html = html.unwrap_or_default();
     assert!(html.contains("<table") && html.contains("width=\"640\"") && html.contains("paid on Friday"), "{html}");
     assert!(html.contains("+00 1234 5678") && html.contains("src=\"cid:phone@mill.example\""), "{html}");
-    assert!(html.contains("class=\"mailcraft-quote\""), "{html}");
+    assert!(html.contains("class=\"promail-quote\""), "{html}");
     assert!(!html.contains("<script") && !html.contains("tracker.example"), "{html}");
     assert_eq!(pictures.len(), 1);
     assert!(text.contains("paid on Friday"), "{text}");
@@ -102,7 +102,7 @@ fn the_original_is_changed_where_it_stands() {
     let r = s.run("compose.insertPicture", &json!({"name": "stamp.png", "data": crate::sample::sample_png(), "at": 0, "quoteCell": n})).unwrap();
     let cid = r["cid"].as_str().unwrap().to_string();
     let c = s.compose.as_ref().unwrap();
-    assert!(!c.body.contains(mailcraft_mime::rich::PICTURE), "not into the text: {}", c.body);
+    assert!(!c.body.contains(promail_mime::rich::PICTURE), "not into the text: {}", c.body);
     let (_, html, pictures) = c.bodies();
     assert!(html.unwrap_or_default().contains(&format!("cid:{cid}")));
     assert!(pictures.iter().any(|p| p.cid == cid));
@@ -115,7 +115,7 @@ fn the_original_is_changed_where_it_stands() {
 fn a_reply_from_the_outbox_keeps_its_original() {
     let store = temp("quote-outbox");
     crate::sample::seed_if_empty(&store, NOW).unwrap();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     open_mill(&mut s);
     s.run("mail.reply", &json!({})).unwrap();
     let c = s.compose.as_mut().unwrap();
@@ -129,17 +129,17 @@ fn a_reply_from_the_outbox_keeps_its_original() {
     });
     let draft = s.compose.clone().unwrap();
     let (text, html, inline) = draft.bodies();
-    let d = mailcraft_mime::Draft {
-        to: vec![mailcraft_model::EmailAddress::new("", "morgan@mill.example")],
+    let d = promail_mime::Draft {
+        to: vec![promail_model::EmailAddress::new("", "morgan@mill.example")],
         subject: draft.subject.clone(),
         body: text,
         html,
         inline,
         ..Default::default()
     };
-    let raw = mailcraft_mime::build(&d, &mailcraft_model::EmailAddress::new("Riley", "riley@studio.example"), NOW, "out@x").unwrap();
+    let raw = promail_mime::build(&d, &promail_model::EmailAddress::new("Riley", "riley@studio.example"), NOW, "out@x").unwrap();
     let id = "sample";
-    let item = mailcraft_store::OutboxItem {
+    let item = promail_store::OutboxItem {
         id: 77,
         recipients: vec!["morgan@mill.example".into()],
         queued: NOW,
@@ -164,7 +164,7 @@ fn a_reply_from_the_outbox_keeps_its_original() {
 
 /// A reply to a message laid out in a table of 300 cells, its quote drawn as the editor draws
 /// it each frame (each cell's text read to edit, then kept back), timed. Run under the heavy
-/// lock: `cargo test --release -p mailcraft-engine --lib measure_quote_frame -- --ignored --nocapture`.
+/// lock: `cargo test --release -p promail-engine --lib measure_quote_frame -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_quote_frame() {
@@ -174,7 +174,7 @@ fn measure_quote_frame() {
     let raw = format!(
         "From: Morgan Lee <morgan@mill.example>\r\nTo: riley@studio.example\r\nSubject: Prices\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<html><body><table>{cells}</table></body></html>\r\n"
     );
-    let key = mailcraft_model::MessageKey { uid: 9401, ..next_key(&s, "sample", "INBOX") };
+    let key = promail_model::MessageKey { uid: 9401, ..next_key(&s, "sample", "INBOX") };
     let key = file_whole(&mut s, key, raw.as_bytes());
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -199,7 +199,7 @@ fn a_frame_keeps_the_cell_typed_into() {
     open_mill(&mut s);
     s.run("mail.reply", &json!({})).unwrap();
     let mut c = s.compose.clone().unwrap();
-    let mut drawn: Vec<(usize, String, mailcraft_mime::rich::Styles)> =
+    let mut drawn: Vec<(usize, String, promail_mime::rich::Styles)> =
         c.quote.as_ref().unwrap().cell_texts().into_iter().enumerate().map(|(n, (t, st))| (n, t, st)).collect();
     let typed = drawn.iter().position(|(_, t, _)| t.contains("+00 1234 5678")).unwrap();
     if let Some((_, t, _)) = drawn.get_mut(typed) {
@@ -213,7 +213,7 @@ fn a_frame_keeps_the_cell_typed_into() {
 
 /// A message with 30 files of about 200 KB forwarded, and one showing 30 pictures of that size
 /// replied to, timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_files_taken_along -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_files_taken_along -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_files_taken_along() {
@@ -233,7 +233,7 @@ fn measure_files_taken_along() {
             "From: Morgan Lee <morgan@mill.example>\r\nTo: riley@studio.example\r\nSubject: Photos\r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"B\"\r\n\r\n--B\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{html}\r\n{parts}--B--\r\n"
         );
         uid += 1;
-        let key = mailcraft_model::MessageKey { uid, ..next_key(s, "sample", "INBOX") };
+        let key = promail_model::MessageKey { uid, ..next_key(s, "sample", "INBOX") };
         let key = file_whole(s, key, raw.as_bytes());
         s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
         s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -265,7 +265,7 @@ fn files_and_pictures_come_along_each_as_it_was() {
     let raw = format!(
         "From: Morgan Lee <morgan@mill.example>\r\nTo: riley@studio.example\r\nSubject: Photos\r\nMIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"B\"\r\n\r\n--B\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<p>Look.</p>{pictures}\r\n{parts}--B--\r\n"
     );
-    let key = mailcraft_model::MessageKey { uid: 9600, ..next_key(&s, "sample", "INBOX") };
+    let key = promail_model::MessageKey { uid: 9600, ..next_key(&s, "sample", "INBOX") };
     let key = file_whole(&mut s, key, raw.as_bytes());
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();

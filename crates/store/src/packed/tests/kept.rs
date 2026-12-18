@@ -10,8 +10,8 @@ use super::compact::{Kept, old_store, read_back};
 use super::*;
 
 /// What a compressed file starts with, and the note of one in pieces (as every build wrote them).
-const DEFLATED: &[u8] = b"\0MailCraft:deflate\0";
-const PIECED: &[u8] = b"\0MailCraft:pieces\0";
+const DEFLATED: &[u8] = b"\0Promail:deflate\0";
+const PIECED: &[u8] = b"\0Promail:pieces\0";
 
 /// Messages (hostile: a server sends what it likes) that start with the data file's own markers,
 /// short and long, compressible or not, whole and big enough for pieces.
@@ -31,7 +31,7 @@ fn marked() -> Vec<Vec<u8>> {
         [PIECED, &noise(big, 4)].concat(),
         [PIECED, "Subject: b\r\n\r\nwords words words ".repeat(20_000).as_bytes()].concat(),
         b"\0".to_vec(),
-        b"\0MailCraft:pie".to_vec(),
+        b"\0Promail:pie".to_vec(),
     ]
 }
 

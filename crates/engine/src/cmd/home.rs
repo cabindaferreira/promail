@@ -21,7 +21,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         CommandSpec::new("mail.ignore", "Ignore conversation", "Home › Delete", |s, _| s.ignore_selection()).on_selection(has_selection),
         CommandSpec::new("mail.cleanUp", "Clean up conversation", "Home › Delete › Clean Up", |s, _| {
             let sel = s.selected_shared();
-            let keys: Vec<mailcraft_model::MessageKey> = sel.iter().map(|m| m.key.clone()).collect();
+            let keys: Vec<promail_model::MessageKey> = sel.iter().map(|m| m.key.clone()).collect();
             let mut folders: Vec<(String, String)> = sel.iter().map(|m| (m.key.account.clone(), m.key.folder.clone())).collect();
             folders.sort();
             folders.dedup();
@@ -207,7 +207,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
             s.import_rules(&bytes, p::bool(v, "replace").unwrap_or(false))
         })
         .params(r#"{"path": string, "replace"?: bool (in place of the rules here; else added after them)}"#),
-        // The rules an Exchange mailbox keeps on its server (issue #139), or MailCraft's in an IMAP
+        // The rules an Exchange mailbox keeps on its server (issue #139), or Promail's in an IMAP
         // server's Sieve (issue #243).
         CommandSpec::new("rules.server", "Rules on the server", "Home › Rules", |s, v| {
             let account = p::req_str(v, "account")?;
@@ -249,12 +249,12 @@ pub(super) fn commands() -> Vec<CommandSpec> {
 pub(super) fn new_mail(s: &mut Session, v: &Value) -> CmdResult {
     // Who it's to, checked before anything opens.
     let to = match p::str(v, "to").map(str::trim).filter(|t| !t.is_empty()) {
-        Some(t) => mailcraft_model::addr::parse_list(t).map_err(|bad| CmdError::Params(format!("not an email address: {bad}")))?,
+        Some(t) => promail_model::addr::parse_list(t).map_err(|bad| CmdError::Params(format!("not an email address: {bad}")))?,
         None => Vec::new(),
     };
     let c = s.new_compose(p::str(v, "account"))?;
     if !to.is_empty() {
-        c.to = mailcraft_model::addr::format_field(&to);
+        c.to = promail_model::addr::format_field(&to);
     }
     Ok(json!({"compose": c.id}))
 }
@@ -293,7 +293,7 @@ fn row_action(s: &mut Session, v: &Value) -> CmdResult {
     // Put back as it was, but the message deleted or archived (the one it went to stays shown
     // when that was the one open).
     let gone = matches!(action, crate::RowAction::Delete | crate::RowAction::Archive) && done.is_ok();
-    let kept = |k: &Option<mailcraft_model::MessageKey>| if gone && k.as_ref() == Some(&key) { None } else { k.clone() };
+    let kept = |k: &Option<promail_model::MessageKey>| if gone && k.as_ref() == Some(&key) { None } else { k.clone() };
     s.selection = selection.into_iter().filter(|k| !gone || *k != key).collect();
     s.focus = kept(&focus);
     s.anchor = kept(&anchor);
@@ -308,11 +308,11 @@ fn row_action(s: &mut Session, v: &Value) -> CmdResult {
 /// (those `keys` names, else the selection) in Deleted Items already.
 fn deletes_for_good(s: &Session, v: &Value) -> bool {
     let in_trash =
-        |k: &mailcraft_model::MessageKey| s.account(&k.account).and_then(|a| a.folder(FolderRole::Trash)).is_some_and(|t| t.path == k.folder);
-    let named: Vec<mailcraft_model::MessageKey> = v
+        |k: &promail_model::MessageKey| s.account(&k.account).and_then(|a| a.folder(FolderRole::Trash)).is_some_and(|t| t.path == k.folder);
+    let named: Vec<promail_model::MessageKey> = v
         .get("keys")
         .and_then(Value::as_array)
-        .map(|k| k.iter().filter_map(Value::as_str).filter_map(mailcraft_model::MessageKey::from_id).collect())
+        .map(|k| k.iter().filter_map(Value::as_str).filter_map(promail_model::MessageKey::from_id).collect())
         .unwrap_or_default();
     let deleted = if named.is_empty() { s.selection.clone() } else { named };
     p::bool(v, "permanent").unwrap_or(false) || (s.view_role() == Some(FolderRole::Trash) && s.search.is_none()) || deleted.iter().any(in_trash)
@@ -363,7 +363,7 @@ pub(super) fn move_to(s: &mut Session, v: &Value) -> CmdResult {
 pub(super) fn snooze(s: &mut Session, v: &Value) -> CmdResult {
     let until = match (p::str(v, "preset"), p::str(v, "at"), v.get("until").and_then(Value::as_i64)) {
         (Some(code), _, _) => {
-            mailcraft_model::organize::SnoozeUntil::from_code(code).ok_or_else(|| CmdError::Params(format!("unknown preset `{code}`")))?.at(&s.clock)
+            promail_model::organize::SnoozeUntil::from_code(code).ok_or_else(|| CmdError::Params(format!("unknown preset `{code}`")))?.at(&s.clock)
         }
         // A time of the user's own (issue #274: Choose a date…), as the presets' a day alone is
         // eight in its morning.
@@ -414,11 +414,11 @@ pub(super) fn follow_up_day(s: &Session, d: &str) -> Result<Option<i64>, CmdErro
     if d.eq_ignore_ascii_case("none") {
         return Ok(None);
     }
-    match mailcraft_model::dates::FollowUp::from_code(d) {
+    match promail_model::dates::FollowUp::from_code(d) {
         Some(f) => Ok(Some(f.due(&s.clock))),
-        None if mailcraft_model::job::is_day(d) => {
+        None if promail_model::job::is_day(d) => {
             let num = |a: usize, z: usize| d.get(a..z).and_then(|x| x.parse::<u32>().ok()).unwrap_or(1);
-            Ok(Some(mailcraft_model::dates::days_from_civil(i64::from(num(0, 4)), num(5, 7), num(8, 10))))
+            Ok(Some(promail_model::dates::days_from_civil(i64::from(num(0, 4)), num(5, 7), num(8, 10))))
         }
         None => Err(CmdError::Params(format!("`due`: not today, tomorrow, thisWeek, nextWeek, none or a date: `{d}`"))),
     }
@@ -428,7 +428,7 @@ pub(super) fn follow_up_day(s: &Session, d: &str) -> Result<Option<i64>, CmdErro
 /// folder it is (issue #160: its menu gives it another day, completes it or clears its flag).
 pub(super) fn todo_flag(s: &mut Session, v: &Value) -> CmdResult {
     let key = p::req_str(v, "key")?;
-    let key = mailcraft_model::MessageKey::from_id(key).ok_or_else(|| CmdError::Params(format!("`{key}` isn't a message")))?;
+    let key = promail_model::MessageKey::from_id(key).ok_or_else(|| CmdError::Params(format!("`{key}` isn't a message")))?;
     let m = s.todo_shared(&key).cloned().ok_or_else(|| CmdError::Params(format!("`{}` isn't flagged", key.to_id())))?;
     if p::bool(v, "complete") == Some(true) {
         return s.complete_messages(vec![m]);
@@ -469,18 +469,18 @@ pub(super) fn mark_all_read(s: &mut Session, v: &Value) -> CmdResult {
     }
     remember_unread(s, by_account.iter().map(|(a, keys)| (a.clone(), keys.clone())).collect());
     for (a, keys) in by_account {
-        s.apply_op(&a, mailcraft_model::Op::SetFlag { keys, flag: Flag::Seen, on: true });
+        s.apply_op(&a, promail_model::Op::SetFlag { keys, flag: Flag::Seen, on: true });
     }
     Ok(json!({"count": n}))
 }
 
 /// Mark all as read can be undone, as any marking read (issue #248: one click on it by mistake
 /// lost which mail was unread): Undo marks unread again the messages it marked, by account.
-fn remember_unread(s: &mut Session, unread: Vec<(String, Vec<mailcraft_model::MessageKey>)>) {
+fn remember_unread(s: &mut Session, unread: Vec<(String, Vec<promail_model::MessageKey>)>) {
     let ops: Vec<_> = unread
         .into_iter()
         .filter(|(_, keys)| !keys.is_empty())
-        .map(|(a, keys)| (a, vec![mailcraft_model::Op::SetFlag { keys, flag: Flag::Seen, on: false }]))
+        .map(|(a, keys)| (a, vec![promail_model::Op::SetFlag { keys, flag: Flag::Seen, on: false }]))
         .collect();
     if !ops.is_empty() {
         s.remember(crate::session::Undo::Ops { ops });
@@ -498,10 +498,10 @@ fn mark_folder_read(s: &mut Session, account: &str, folder: &str) -> CmdResult {
         // Those kept here can be marked unread again; mail the server marks read past them
         // (below) isn't known by name, so it stays read.
         remember_unread(s, vec![(account.to_string(), keys.clone())]);
-        s.apply_op(account, mailcraft_model::Op::SetFlag { keys: keys.clone(), flag: Flag::Seen, on: true });
+        s.apply_op(account, promail_model::Op::SetFlag { keys: keys.clone(), flag: Flag::Seen, on: true });
     }
     if remote && on_server > keys.len() {
-        s.apply_op(account, mailcraft_model::Op::MarkFolderRead { path: folder.to_string() });
+        s.apply_op(account, promail_model::Op::MarkFolderRead { path: folder.to_string() });
     }
     Ok(json!({"count": n, "account": account, "folder": folder}))
 }

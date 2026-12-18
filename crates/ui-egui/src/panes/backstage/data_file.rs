@@ -2,7 +2,7 @@
 //! computer, where its data file is and how much of it could be given back, compacting it now
 //! and what that last came to, and emptying Deleted Items and Junk Email.
 
-use mailcraft_engine::model::job::{CompactMode, CompactReport};
+use promail_engine::model::job::{CompactMode, CompactReport};
 
 use super::*;
 
@@ -155,10 +155,9 @@ pub(super) fn mailbox(s: &Session, t: &Tokens, has_files: bool, ui: &mut Ui, a: 
             );
         }
         setting_row(ui, t, false, name(t, tl!("Clean up")), None, |ui| {
-            for (role, label) in [
-                (mailcraft_engine::model::FolderRole::Junk, "Empty Junk Email…"),
-                (mailcraft_engine::model::FolderRole::Trash, "Empty Deleted Items…"),
-            ] {
+            for (role, label) in
+                [(promail_engine::model::FolderRole::Junk, "Empty Junk Email…"), (promail_engine::model::FolderRole::Trash, "Empty Deleted Items…")]
+            {
                 if let Some(f) = a.folder(role)
                     && ui.add_enabled(f.total > 0 || a.is_local(), egui::Button::new(tl!(label))).clicked()
                 {

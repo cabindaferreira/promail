@@ -4,10 +4,10 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_net::msg;
+use promail_net::msg;
 
 fuzz_target!(|input: &[u8]| {
     if let Ok(raw) = msg::to_mime(input) {
-        let _ = mailcraft_mime::parse(&raw);
+        let _ = promail_mime::parse(&raw);
     }
 });

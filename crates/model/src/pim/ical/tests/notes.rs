@@ -73,7 +73,7 @@ fn many_brackets() -> [String; 3] {
     ["<".repeat(100_000), format!("{}>", "<".repeat(100_000)), format!("{} >", "<https://".repeat(20_000))]
 }
 
-/// How long those lines take: `cargo test --release -p mailcraft-model --lib
+/// How long those lines take: `cargo test --release -p promail-model --lib
 /// how_long_many_brackets_take -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
@@ -86,7 +86,7 @@ fn how_long_many_brackets_take() {
 }
 
 /// An invitation's notes as long as they're read (200,000 characters), read as lines and links.
-/// `cargo test --release -p mailcraft-model --lib measure_long_notes -- --ignored --nocapture`.
+/// `cargo test --release -p promail-model --lib measure_long_notes -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_long_notes() {

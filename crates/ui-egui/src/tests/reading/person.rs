@@ -154,7 +154,7 @@ fn someone_else_from_the_box_and_from_people() {
     // The People pane: the person picked, everything with them.
     a.ui.dialog = None;
     a.run("view.module", json!({"name": "people"}));
-    a.ui.person = Some("ana@sample.mailcraft".into());
+    a.ui.person = Some("ana@sample.promail".into());
     shown(&ctx, &mut a);
     click_named(&ctx, &mut a, "Everything with them…");
     assert_eq!(person(&a).all.email, "ana@soundlab.example");

@@ -5,13 +5,13 @@ use super::*;
 #[test]
 fn pop_accounts_download_and_can_start_from_a_data_file() {
     let store = temp("pop-account");
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     // The POP server is guessed from the address; a copy stays on the server unless asked.
     let id =
         s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw", "pop": true})).unwrap()["account"].as_str().unwrap().to_string();
     let a = s.account(&id).unwrap();
     let pop = a.config.pop.clone().unwrap();
-    assert_eq!((pop.host.as_str(), pop.port, pop.security), ("mail.example.org", 995, mailcraft_model::Security::Tls));
+    assert_eq!((pop.host.as_str(), pop.port, pop.security), ("mail.example.org", 995, promail_model::Security::Tls));
     assert!(a.config.imap.host.is_empty() && !a.config.pop_delete && !a.is_local());
     assert_eq!((a.config.pop_keep_days, a.config.pop_delete_with_trash), (Some(14), false), "for 14 days, as Outlook's default");
     assert!(matches!(s.take_jobs().as_slice(), [Job::Start { account, .. }] if account.pop.is_some()));
@@ -62,7 +62,7 @@ fn pop_accounts_download_and_can_start_from_a_data_file() {
 fn counts_saved_during_an_import_keep_its_folders() {
     let mut s = sample_session("recount-upsert");
     let store = s.store.clone().unwrap();
-    let added = mailcraft_model::Folder { account: "sample".into(), path: "Imported".into(), delimiter: Some('/'), total: 3, ..Default::default() };
+    let added = promail_model::Folder { account: "sample".into(), path: "Imported".into(), delimiter: Some('/'), total: 3, ..Default::default() };
     store.upsert_folder("sample", &added).unwrap();
     s.run("list.selectAll", &json!({})).unwrap();
     s.run("mail.markRead", &json!({})).unwrap();
@@ -93,8 +93,8 @@ fn outlook_data_files_open_as_accounts_on_this_computer() {
     // folders, then that it's done: the Inbox opens.
     let notices = s.notices.len();
     s.apply(Event::ImportProgress { account: id.clone(), progress: Default::default() });
-    let progress = mailcraft_model::job::ImportProgress {
-        phase: mailcraft_model::job::ImportPhase::Importing,
+    let progress = promail_model::job::ImportProgress {
+        phase: promail_model::job::ImportPhase::Importing,
         imported: 200,
         folder: "INBOX".into(),
         ..Default::default()
@@ -103,7 +103,7 @@ fn outlook_data_files_open_as_accounts_on_this_computer() {
     assert_eq!(s.notices.len(), notices, "{:?}", s.notices.last());
     assert_eq!(s.account(&id).unwrap().status, SyncStatus::Syncing { folder: "INBOX".into() });
     assert_eq!(s.import_state(&id).map(|st| st.progress.imported), Some(200));
-    let inbox = mailcraft_model::Folder {
+    let inbox = promail_model::Folder {
         account: id.clone(),
         path: "INBOX".into(),
         delimiter: Some('/'),
@@ -113,13 +113,13 @@ fn outlook_data_files_open_as_accounts_on_this_computer() {
     };
     s.apply(Event::Folders { account: id.clone(), folders: vec![inbox] });
     // The file's contacts were written next to its mail: they show once it's done.
-    let mut pim = mailcraft_model::pim::Pim::default();
-    pim.cards.push(mailcraft_model::pim::StoredCard {
-        book: mailcraft_model::pim::LOCAL.into(),
-        card: mailcraft_model::vcard::Card { uid: "c1".into(), name: "Ana Lima".into(), ..Default::default() },
+    let mut pim = promail_model::pim::Pim::default();
+    pim.cards.push(promail_model::pim::StoredCard {
+        book: promail_model::pim::LOCAL.into(),
+        card: promail_model::vcard::Card { uid: "c1".into(), name: "Ana Lima".into(), ..Default::default() },
         ..Default::default()
     });
-    s.store.clone().unwrap().save_account_doc(&id, mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    s.store.clone().unwrap().save_account_doc(&id, promail_model::pim::PIM_DOC, &pim).unwrap();
     s.apply(Event::Imported { account: id.clone(), messages: 250, skipped: 2, done: true, error: None, report: None });
     assert!(s.pim[&id].cards.iter().any(|c| c.card.name == "Ana Lima"));
     assert!(!s.pim[&id].calendars.is_empty(), "with a calendar to add to");
@@ -141,7 +141,7 @@ fn outlook_data_files_open_as_accounts_on_this_computer() {
     assert!(s.notices.last().is_some_and(|n| n.error && n.text.contains("notes.txt could not be opened")));
     // Mail came in, then the last save failed: the account and its mail stay, and it's said.
     let late = s.run("account.importPst", &json!({"path": "C:/Mail/late.pst"})).unwrap()["account"].as_str().unwrap().to_string();
-    let report = mailcraft_model::job::ImportReport { messages: 30, ..Default::default() };
+    let report = promail_model::job::ImportReport { messages: 30, ..Default::default() };
     s.apply(Event::Imported {
         account: late.clone(),
         messages: 30,
@@ -254,13 +254,13 @@ fn outlook_data_files_open_as_accounts_on_this_computer() {
 /// of contacts only is kept like one of mail.
 #[test]
 fn a_failed_last_save_is_kept_across_a_restart() {
-    use mailcraft_model::job::ImportReport;
+    use promail_model::job::ImportReport;
     let store = Store::failing();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     let import = |s: &mut Session, file: &str, report: ImportReport| {
         let id = s.run("account.importPst", &json!({"path": file})).unwrap()["account"].as_str().unwrap().to_string();
         let inbox =
-            mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+            promail_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
         s.apply(Event::Folders { account: id.clone(), folders: vec![inbox] });
         let messages = usize::try_from(report.messages).unwrap();
         s.apply(Event::Imported {
@@ -282,7 +282,7 @@ fn a_failed_last_save_is_kept_across_a_restart() {
     assert!(s.notices.last().is_some_and(|n| n.error && n.text.contains("Import the file again")));
     store.fail(None, None);
 
-    let again = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let again = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     for id in [&late, &cards] {
         assert!(again.account(id).is_some_and(|a| a.folder(FolderRole::Inbox).is_some()), "{id} lists its folders after a restart");
     }
@@ -293,8 +293,8 @@ fn a_failed_last_save_is_kept_across_a_restart() {
 /// it) opens them as its own: opening one said "no folder … in account a1".
 #[test]
 fn folders_kept_under_another_account_open_as_this_ones() {
-    use mailcraft_model::dates::Clock;
-    use mailcraft_model::{AccountConfig, Folder};
+    use promail_model::dates::Clock;
+    use promail_model::{AccountConfig, Folder};
     let dir = scratch("folder-owner");
     let store = Store::open(&dir).unwrap();
     store.save_accounts(&[AccountConfig { id: "a2".into(), email: "kim@garnetbyte.example".into(), ..Default::default() }]).unwrap();
@@ -311,13 +311,13 @@ fn folders_kept_under_another_account_open_as_this_ones() {
 #[test]
 fn a_removed_account_keeps_its_data_file() {
     let dir = scratch("keep-file");
-    let files = dir.join("MailCraft Files");
+    let files = dir.join("Promail Files");
     let store = Store::open_packed(dir.join("app"), &files).unwrap();
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let st = s.store.clone().unwrap();
-    st.save_folders(&id, &[mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), selectable: true, ..Default::default() }]).unwrap();
-    let kept = files.join("zoe@example.org.mailcraft");
+    st.save_folders(&id, &[promail_model::Folder { account: id.clone(), path: "INBOX".into(), selectable: true, ..Default::default() }]).unwrap();
+    let kept = files.join("zoe@example.org.promail");
     assert_eq!(st.data_file(&id).as_deref(), Some(kept.as_path()));
 
     let r = s.run("account.remove", &json!({"account": id})).unwrap();
@@ -328,8 +328,8 @@ fn a_removed_account_keeps_its_data_file() {
     // Added again: a file of its own, the kept one untouched.
     let before = std::fs::read(&kept).unwrap();
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
-    st.save_folders(&id, &[mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), selectable: true, ..Default::default() }]).unwrap();
-    let second = files.join("zoe@example.org (2).mailcraft");
+    st.save_folders(&id, &[promail_model::Folder { account: id.clone(), path: "INBOX".into(), selectable: true, ..Default::default() }]).unwrap();
+    let second = files.join("zoe@example.org (2).promail");
     assert_eq!(st.data_file(&id).as_deref(), Some(second.as_path()));
     assert_eq!(std::fs::read(&kept).unwrap(), before);
 
@@ -353,7 +353,7 @@ fn a_discarded_imports_end_never_reaches_the_next_account_with_its_id() {
         skipped: 0,
         done: true,
         error: None,
-        report: Some(Box::new(mailcraft_model::job::ImportReport { stopped: Some(mailcraft_model::job::StopHow::Discard), ..Default::default() })),
+        report: Some(Box::new(promail_model::job::ImportReport { stopped: Some(promail_model::job::StopHow::Discard), ..Default::default() })),
     };
     // An account added, removed, and another added in its place, under the same id.
     let first = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
@@ -385,28 +385,28 @@ fn a_discarded_imports_end_never_reaches_the_next_account_with_its_id() {
     assert_eq!(s.account(&b).unwrap().status, SyncStatus::Offline);
 }
 
-/// A POP account set up with an existing MailCraft data file uses it where it is, as Outlook uses
+/// A POP account set up with an existing Promail data file uses it where it is, as Outlook uses
 /// an existing `.pst`: nothing is imported or copied, and it connects at once. A file that can't
 /// be used there is copied in, as before, and the user told why.
 #[test]
-fn a_pop_account_uses_its_mailcraft_file_where_it_is() {
+fn a_pop_account_uses_its_promail_file_where_it_is() {
     let dir = scratch("pop-in-place");
     // A removed account's data file, left in a folder of the user's.
     let file = {
         let old = Store::open_packed(dir.join("old"), dir.join("Backup")).unwrap();
         let inbox =
-            mailcraft_model::Folder { account: "o1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+            promail_model::Folder { account: "o1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
         old.save_folders("o1", &[inbox]).unwrap();
-        let key = mailcraft_model::MessageKey { account: "o1".into(), folder: "INBOX".into(), validity: 1, uid: 1 };
+        let key = promail_model::MessageKey { account: "o1".into(), folder: "INBOX".into(), validity: 1, uid: 1 };
         old.write_body(&key, b"Subject: kept\r\n\r\nhello").unwrap();
         let mut st = old.load_folder("o1", "INBOX").unwrap();
         st.validity = 1;
-        st.messages.push(mailcraft_model::Summary { key, subject: "kept".into(), ..Default::default() }.into());
+        st.messages.push(promail_model::Summary { key, subject: "kept".into(), ..Default::default() }.into());
         old.save_folder("o1", "INBOX", &st).unwrap();
         old.remove_account("o1").unwrap().unwrap()
     };
-    let store = Store::open_packed(dir.join("app"), dir.join("MailCraft Files")).unwrap();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let store = Store::open_packed(dir.join("app"), dir.join("Promail Files")).unwrap();
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     let path = file.to_string_lossy().into_owned();
     let added = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw", "pop": true, "pst": path})).unwrap();
     let id = added["account"].as_str().unwrap().to_string();
@@ -419,7 +419,7 @@ fn a_pop_account_uses_its_mailcraft_file_where_it_is() {
     // Its Inbox opens, the file's mail in the list.
     assert!(matches!(&s.view, View::Folder { account, folder } if *account == id && folder == "INBOX"), "{:?}", s.view);
     assert_eq!(s.list.iter().map(|m| m.subject.as_str()).collect::<Vec<_>>(), ["kept"]);
-    assert!(std::fs::read_dir(dir.join("MailCraft Files")).unwrap().flatten().all(|e| e.path().extension().is_none_or(|x| x != "mailcraft")));
+    assert!(std::fs::read_dir(dir.join("Promail Files")).unwrap().flatten().all(|e| e.path().extension().is_none_or(|x| x != "promail")));
     // Removed: the file stays where it is.
     let removed = s.run("account.remove", &json!({"account": id})).unwrap();
     assert_eq!(removed["dataFile"].as_str(), Some(path.as_str()));
@@ -427,7 +427,7 @@ fn a_pop_account_uses_its_mailcraft_file_where_it_is() {
     s.take_jobs();
 
     // Junk, or a file open elsewhere: copied in as before (the copy says why it can't be).
-    let junk = dir.join("junk.mailcraft");
+    let junk = dir.join("junk.promail");
     std::fs::write(&junk, b"not a data file").unwrap();
     let junk = junk.to_string_lossy().into_owned();
     let id = s.run("account.add", &json!({"email": "ana@example.org", "password": "pw", "pop": true, "pst": junk})).unwrap()["account"]
@@ -441,18 +441,18 @@ fn a_pop_account_uses_its_mailcraft_file_where_it_is() {
 
 /// Issue #360: a data file made from nothing, as Outlook's New Outlook Data File: a mailbox of
 /// its own on this computer, with no server, its file where it was asked for and Deleted Items in
-/// it. Mail moved there from another mailbox stays there, MailCraft opened again finds it, and
-/// removing the mailbox leaves the file. A name that isn't a MailCraft data file's, a file there
+/// it. Mail moved there from another mailbox stays there, Promail opened again finds it, and
+/// removing the mailbox leaves the file. A name that isn't a Promail data file's, a file there
 /// already, or a folder that isn't there: refused, and nothing made.
 #[test]
 fn a_new_data_file_is_a_mailbox_kept_on_this_computer() {
     let dir = scratch("new-data-file");
-    let store = Store::open_packed(dir.join("app"), dir.join("MailCraft Files")).unwrap();
+    let store = Store::open_packed(dir.join("app"), dir.join("Promail Files")).unwrap();
     assert!(sample::seed_if_empty(&store, NOW).unwrap());
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     s.take_jobs();
     std::fs::create_dir_all(dir.join("Archives")).unwrap();
-    let file = dir.join("Archives").join("Old mail.mailcraft");
+    let file = dir.join("Archives").join("Old mail.promail");
     let path = file.to_string_lossy().into_owned();
     let made = s.run("account.newDataFile", &json!({"path": path})).unwrap();
     let id = made["account"].as_str().unwrap().to_string();
@@ -475,9 +475,9 @@ fn a_new_data_file_is_a_mailbox_kept_on_this_computer() {
         |s: &Session| s.store.as_ref().unwrap().load_folder(&id, "Kept").unwrap().messages.iter().map(|m| m.subject.clone()).collect::<Vec<_>>();
     assert_eq!(kept(&s), std::slice::from_ref(&subject));
 
-    // MailCraft opened again: the mailbox, its folders and its mail are there.
+    // Promail opened again: the mailbox, its folders and its mail are there.
     drop(s);
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     let a = s.account(&id).unwrap();
     assert!(a.folders.iter().any(|f| f.path == "Kept") && a.folders.iter().any(|f| f.role == FolderRole::Trash));
     assert_eq!(kept(&s), [subject]);
@@ -490,8 +490,8 @@ fn a_new_data_file_is_a_mailbox_kept_on_this_computer() {
     let accounts = s.accounts.len();
     for (bad, why) in [
         (path.clone(), "there already"),
-        (dir.join("Archives").join("Old mail.pst").to_string_lossy().into_owned(), ".mailcraft"),
-        (dir.join("Not here").join("New.mailcraft").to_string_lossy().into_owned(), "folder"),
+        (dir.join("Archives").join("Old mail.pst").to_string_lossy().into_owned(), ".promail"),
+        (dir.join("Not here").join("New.promail").to_string_lossy().into_owned(), "folder"),
     ] {
         let e = s.run("account.newDataFile", &json!({"path": bad})).unwrap_err().to_string();
         assert!(e.contains(why), "{bad}: {e}");

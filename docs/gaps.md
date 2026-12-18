@@ -3,9 +3,6 @@
 This page lists what Promail still lacks against the everyday Outlook mail workflow, most-hit
 first. Each item says who it affects, what to do meanwhile and why it happens.
 
-See [what comes next](../ROADMAP.md) and [what each version added](../CHANGELOG.md); a gap that gets
-fixed moves to the changelog.
-
 ## Open
 
 ### 1. Right-to-left in dialogs, menus and the editor
@@ -22,7 +19,7 @@ fixed moves to the changelog.
 
 Promail imports and exports every item kind in `.pst` files (Outlook data files).
 
-- **Impact:** If you move a data folder to a new path, the `.mailcraft` copies it keeps beside
+- **Impact:** If you move a data folder to a new path, the `.promail` copies it keeps beside
   opened `.pst` files look free to any other data folder.
 - **Workaround:** None yet.
 - **Cause:** Each copy records the path of the data folder that owns it. After a move, nothing is
@@ -33,7 +30,7 @@ Some things are left out on purpose; they are listed under [Not planned](#not-pl
 ### 3. Dragging attachments out on a Wayland-only desktop
 
 - **Impact:** You can't drag an attachment out of Promail on a Wayland-only desktop, or when
-  `MAILCRAFT_WAYLAND=1` is set, nor a message from the list onto a message being written in a
+  `PROMAIL_WAYLAND=1` is set, nor a message from the list onto a message being written in a
   window of its own (#270). Dragging works on Windows, macOS and X11.
 - **Workaround:** Run under X11 or XWayland (the default), or use **Save**.
 - **Cause:** winit 0.30 can't start a drag on Wayland. winit 0.31 can, with
@@ -289,7 +286,7 @@ Test builds update themselves ([how test builds update](updates.md)). These part
 - **Impact:** Where an organisation lets people approve only apps from a verified publisher,
   **Sign in with Microsoft** stops at **Need admin approval**, and the account can't be added.
 - **Workaround:** An administrator approves Promail once for everyone, or the organisation
-  gives its own app in its profile ([how](oauth.md#your-organisation-needs-to-approve-mailcraft)).
+  gives its own app in its profile ([how](oauth.md#your-organisation-needs-to-approve-promail)).
 - **Cause:** Promail's Microsoft app has no verified publisher. That takes a publisher verified
   in Microsoft's partner programme.
 
@@ -298,7 +295,7 @@ Test builds update themselves ([how test builds update](updates.md)). These part
 - **Impact:** **File › Options › General › Start Promail when you sign in** isn't offered in a
   portable copy, nor in the Flatpak or a Snap. On a Mac, Promail turned off under **System
   Settings › General › Login Items › Allow in the Background** still shows the option on.
-- **Workaround:** A portable copy on Windows: a shortcut to `mailcraft.exe` in the Startup folder
+- **Workaround:** A portable copy on Windows: a shortcut to `promail.exe` in the Startup folder
   (type `shell:startup` in Explorer's address bar). The Flatpak: the desktop's own list of apps
   started at sign-in (GNOME Tweaks' Startup Applications, KDE's Autostart). On a Mac, turn it
   on again there.
@@ -338,7 +335,7 @@ Test builds update themselves ([how test builds update](updates.md)). These part
 - **Workaround:** Click Promail on the taskbar or in the notification area; the mail is at the
   top of the Inbox.
 - **Cause:** Windows answers a click in the notification centre by starting the program a link
-  in the notification is registered for (`mailcraft:`). The installer registers it for everyone;
+  in the notification is registered for (`promail:`). The installer registers it for everyone;
   a portable copy writes nothing to the registry, and Windows doesn't start a link one program
   registers for its user alone from a notification.
 
@@ -495,7 +492,7 @@ Test builds update themselves ([how test builds update](updates.md)). These part
   seconds of processor time spread over its cores. On Linux and the BSDs, Mesa's software
   renderer draws it where no graphics card's driver has Vulkan, OpenGL 3.3 or OpenGL ES 3.0
   (`window/start_again.rs`); how much that costs hasn't been measured.
-- **Workaround:** Install the graphics card maker's driver; `mailcraft.log` names the display
+- **Workaround:** Install the graphics card maker's driver; `promail.log` names the display
   drivers Windows has when this happens. Over Remote Desktop, the policy *Use hardware graphics
   adapters for all Remote Desktop Services sessions* lets the session use the card.
 - **Cause:** The software renderer spreads each frame over all the cores yet gains little from
@@ -503,7 +500,7 @@ Test builds update themselves ([how test builds update](updates.md)). These part
   time. egui draws the whole window for each frame, and draws one for every pointer move and
   window move (storytold/egui's `egui-winit`). Vulkan isn't tried instead: a card with a Vulkan
   driver has a DirectX 12 one that Promail draws with, and on PCs without a graphics card,
-  starting Vulkan (with OpenGL) kept the window from opening (`apps/mailcraft/src/window/graphics.rs`).
+  starting Vulkan (with OpenGL) kept the window from opening (`apps/promail/src/window/graphics.rs`).
 
 ## Not planned
 

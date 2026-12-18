@@ -29,7 +29,7 @@ fn messages_save_as_eml_and_pdf() {
     std::fs::create_dir_all(&dir).unwrap();
     let eml = dir.join("m.eml");
     s.run("message.saveAs", &json!({"path": eml.to_string_lossy()})).unwrap();
-    assert_eq!(mailcraft_mime::parse(&std::fs::read(&eml).unwrap()).unwrap().subject, "Storyboard review on Thursday");
+    assert_eq!(promail_mime::parse(&std::fs::read(&eml).unwrap()).unwrap().subject, "Storyboard review on Thursday");
     let pdf = dir.join("m.pdf");
     let export = |s: &mut Session| {
         s.run("message.exportPdf", &json!({"path": pdf.to_string_lossy()})).unwrap();
@@ -52,12 +52,12 @@ fn messages_save_as_eml_and_pdf() {
 }
 
 /// Hand-run: the open message saved as PDF, with a system font, to the file
-/// `MAILCRAFT_KEEP_PDF` names, to look at (`cargo test -p mailcraft-engine --lib
+/// `PROMAIL_KEEP_PDF` names, to look at (`cargo test -p promail-engine --lib
 /// a_pdf_to_look_at -- --ignored`).
 #[test]
-#[ignore = "writes a PDF to look at, where MAILCRAFT_KEEP_PDF says"]
+#[ignore = "writes a PDF to look at, where PROMAIL_KEEP_PDF says"]
 fn a_pdf_to_look_at() {
-    let keep = std::env::var_os("MAILCRAFT_KEEP_PDF").expect("MAILCRAFT_KEEP_PDF: where the PDF goes");
+    let keep = std::env::var_os("PROMAIL_KEEP_PDF").expect("PROMAIL_KEEP_PDF: where the PDF goes");
     let mut s = sample_session("export-kept");
     let k = key_of(&s, "Storyboard review on Thursday");
     s.run("list.open", &k).unwrap();
@@ -82,10 +82,10 @@ fn attachments_preview_and_save_all() {
     // Each file's own bytes (all of them come from one parse of the message).
     let r = s.reading.as_ref().unwrap();
     let raw = s.readable_raw(&r.key).unwrap();
-    let files: Vec<&mailcraft_mime::AttachmentInfo> = r.parsed.as_ref().unwrap().attachments.iter().filter(|a| !a.inline).collect();
+    let files: Vec<&promail_mime::AttachmentInfo> = r.parsed.as_ref().unwrap().attachments.iter().filter(|a| !a.inline).collect();
     assert_eq!(saved["saved"].as_array().map(Vec::len), Some(files.len()));
     for (path, a) in saved["saved"].as_array().unwrap().iter().zip(files) {
-        assert_eq!(std::fs::read(path.as_str().unwrap()).unwrap(), mailcraft_mime::attachment_data(&raw, a.index).unwrap(), "{}", a.name);
+        assert_eq!(std::fs::read(path.as_str().unwrap()).unwrap(), promail_mime::attachment_data(&raw, a.index).unwrap(), "{}", a.name);
     }
     let again = s.run("attachment.saveAll", &json!({"dir": dir.to_string_lossy()})).unwrap();
     assert!(again["saved"][0].as_str().unwrap().contains("(2)"), "names already taken get a number");
@@ -98,9 +98,9 @@ fn attachments_preview_and_save_all() {
     assert_eq!(only["saved"].as_array().map(Vec::len), Some(1));
     assert!(s.run("attachment.saveAll", &json!({"dir": dir.to_string_lossy(), "indices": "junk"})).is_ok(), "junk means all");
     assert!(s.run("attachment.saveAll", &json!({"dir": "/no/such/folder"})).is_err());
-    assert_eq!(mailcraft_mime::craft_app_for("application/pdf", "a.pdf"), Some(("pdfcraft", "PdfCraft")));
-    assert_eq!(mailcraft_mime::craft_app_for("application/octet-stream", "q.XLSX").map(|a| a.0), Some("gridcraft"));
-    assert_eq!(mailcraft_mime::text_preview_kind("message/rfc822", "fwd.eml"), Some("message"));
+    assert_eq!(promail_mime::craft_app_for("application/pdf", "a.pdf"), Some(("pdfcraft", "PdfCraft")));
+    assert_eq!(promail_mime::craft_app_for("application/octet-stream", "q.XLSX").map(|a| a.0), Some("gridcraft"));
+    assert_eq!(promail_mime::text_preview_kind("message/rfc822", "fwd.eml"), Some("message"));
 }
 
 /// Save all attachments numbers a name that's taken up to (999); with all of those taken too,
@@ -110,7 +110,7 @@ fn saving_all_never_writes_over_a_file() {
     let mut s = sample_session("save-all-full");
     s.run("list.open", &key_of(&s, "Character turnarounds")).unwrap();
     let name = s.reading.as_ref().and_then(|r| r.parsed.as_ref()).and_then(|p| p.attachments.iter().find(|a| !a.inline)).map(|a| a.name.clone());
-    let name = mailcraft_mime::sanitize_filename(&name.unwrap());
+    let name = promail_mime::sanitize_filename(&name.unwrap());
     let (stem, ext) = name.rsplit_once('.').unwrap();
     let dir = s.store.as_ref().unwrap().root().join("full");
     std::fs::create_dir_all(&dir).unwrap();
@@ -228,7 +228,7 @@ fn a_forward_keeps_a_text_files_charset() {
     let raw = b"From: Sam Okafor <sam@studio.example>\r\nTo: riley@studio.example\r\nSubject: Menu\r\nDate: Thu, 29 Oct 2026 10:00:00 +0000\r\nMIME-Version: 1.0\r\n\
 Content-Type: multipart/mixed; boundary=\"M\"\r\n\r\n--M\r\nContent-Type: text/plain\r\n\r\nThe menu.\r\n\
 --M\r\nContent-Type: text/plain; charset=windows-1252\r\nContent-Disposition: attachment; filename=\"menu.txt\"\r\n\r\nCaf\xe9 au lait\r\n--M--\r\n";
-    let key = mailcraft_model::MessageKey { uid: 9302, ..next_key(&s, "sample", "INBOX") };
+    let key = promail_model::MessageKey { uid: 9302, ..next_key(&s, "sample", "INBOX") };
     let key = file_whole(&mut s, key, raw);
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -237,9 +237,9 @@ Content-Type: multipart/mixed; boundary=\"M\"\r\n\r\n--M\r\nContent-Type: text/p
     let a = &c.attachments[0];
     assert_eq!((c.attachments.len(), a.name.as_str(), a.mime.as_str()), (1, "menu.txt", "text/plain; charset=windows-1252"));
     assert!(a.data.starts_with(b"Caf\xe9 au lait"));
-    let d = mailcraft_mime::Draft { subject: c.subject.clone(), body: c.body.clone(), attachments: c.attachments.clone(), ..Default::default() };
-    let sent = mailcraft_mime::build(&d, &mailcraft_model::EmailAddress::new("Riley", "riley@studio.example"), NOW, "<fwd@x>").unwrap();
-    assert!(mailcraft_mime::attachment_text(&sent, 0).is_some_and(|t| t.starts_with("Caf\u{e9} au lait")));
+    let d = promail_mime::Draft { subject: c.subject.clone(), body: c.body.clone(), attachments: c.attachments.clone(), ..Default::default() };
+    let sent = promail_mime::build(&d, &promail_model::EmailAddress::new("Riley", "riley@studio.example"), NOW, "<fwd@x>").unwrap();
+    assert!(promail_mime::attachment_text(&sent, 0).is_some_and(|t| t.starts_with("Caf\u{e9} au lait")));
 }
 
 /// Messages dragged from the list onto a message being written (issue #270) are attached whole,
@@ -261,14 +261,14 @@ fn messages_are_attached_whole() {
     let c = s.compose.clone().unwrap();
     for (a, (key, subject)) in c.attachments.iter().zip(keys.iter().zip(&subjects)) {
         // Its name one any system can save (`Re: …` is `Re_ …`).
-        assert_eq!((a.name.clone(), a.mime.as_str()), (mailcraft_mime::sanitize_filename(&format!("{subject}.eml")), "message/rfc822"));
+        assert_eq!((a.name.clone(), a.mime.as_str()), (promail_mime::sanitize_filename(&format!("{subject}.eml")), "message/rfc822"));
         assert_eq!(Some(a.data.clone()), s.store.as_ref().unwrap().read_body(key), "the message whole, as it came");
     }
     // Named by their keys.
     s.run("compose.attachMessages", &json!({"keys": [keys[2].to_id()]})).unwrap();
     assert_eq!(s.compose.as_ref().unwrap().attachments.len(), 3);
     // One not downloaded yet: none goes, and it's said which.
-    let missing = mailcraft_model::MessageKey { uid: 99_999, ..keys[0].clone() };
+    let missing = promail_model::MessageKey { uid: 99_999, ..keys[0].clone() };
     let err = s.run("compose.attachMessages", &json!({"keys": [keys[0].to_id(), missing.to_id()]})).unwrap_err();
     assert!(err.to_string().contains("still downloading"), "{err}");
     assert_eq!(s.compose.as_ref().unwrap().attachments.len(), 3);
@@ -302,16 +302,16 @@ fn in_german(date: &str) -> String {
 }
 
 /// Issue #291: a printed message's header is in the window's language (its words and its date,
-/// as MailCraft writes it there), and says under it when pictures from the web were left out.
+/// as Promail writes it there), and says under it when pictures from the web were left out.
 /// A tracking picture isn't counted: it's never loaded.
 #[test]
 fn a_printed_message_says_its_header_in_the_windows_language() {
     let mut s = sample_session("print-words");
     let store = s.store.clone().unwrap();
     let mut inbox = store.load_folder("sample", "INBOX").unwrap();
-    let key = mailcraft_model::MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: inbox.validity, uid: 9981 };
+    let key = promail_model::MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: inbox.validity, uid: 9981 };
     let raw = b"From: Ann <ann@news.example>\r\nTo: Riley <riley@studio.example>\r\nSubject: Summit\r\nDate: Wed, 25 Nov 2026 20:54:00 +0000\r\nContent-Type: text/html\r\n\r\n<p>Hello</p><img src=\"https://pictures.example/banner.png\" width=\"600\" height=\"200\" alt=\"Banner\">\r\n";
-    inbox.messages.insert(0, mailcraft_mime::summary_from_full(raw, key.clone(), Default::default(), 0, NOW).into());
+    inbox.messages.insert(0, promail_mime::summary_from_full(raw, key.clone(), Default::default(), 0, NOW).into());
     store.save_folder("sample", "INBOX", &inbox).unwrap();
     store.write_body(&key, raw).unwrap();
     s.apply(Event::FolderChanged { account: "sample".into(), folder: "INBOX".into() });
@@ -325,7 +325,7 @@ fn a_printed_message_says_its_header_in_the_windows_language() {
     s.mail_words.date = in_german;
     let dir = store.root().join("printed");
     std::fs::create_dir_all(&dir).unwrap();
-    let printed = |s: &mut Session, key: &mailcraft_model::MessageKey| {
+    let printed = |s: &mut Session, key: &promail_model::MessageKey| {
         s.run("list.open", &json!({"key": key.to_id()})).unwrap();
         let pdf = dir.join("m.pdf");
         s.run("message.exportPdf", &json!({"path": pdf.to_string_lossy()})).unwrap();

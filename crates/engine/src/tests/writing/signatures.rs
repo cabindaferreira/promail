@@ -3,7 +3,7 @@
 //! another account (issue #11).
 
 use super::*;
-use mailcraft_mime as mime;
+use promail_mime as mime;
 
 /// A signature with a picture in it, as the signature editor saves one.
 fn with_picture(name: &str, text: &str, png: &[u8]) -> Value {
@@ -199,7 +199,7 @@ fn rule_over_quote(s: &Session) {
     let rules: Vec<usize> = c.styles.paras.iter().enumerate().filter(|(_, p)| p.rule).map(|(i, _)| i).collect();
     let [rule] = rules.as_slice() else { panic!("one rule: {rules:?}") };
     assert_eq!(c.body.split('\n').nth(*rule), Some(""), "{:?}", c.body);
-    let from = |l: &str| mailcraft_model::messages::quoted::is(l, mailcraft_model::messages::quoted::Field::From);
+    let from = |l: &str| promail_model::messages::quoted::is(l, promail_model::messages::quoted::Field::From);
     assert!(c.body.split('\n').nth(rule + 1).is_some_and(from), "{:?}", c.body);
 }
 
@@ -388,7 +388,7 @@ fn a_formatted_signature_keeps_its_look() {
         assert_eq!(c.styles.style(link).link.as_deref(), Some("http://www.company.com/"));
         assert!(!c.styles.style(0).bold, "the text before it stays as it was");
         assert_eq!(c.styles.chars.len(), c.body.chars().count());
-        let html = mailcraft_mime::rich::to_html(&c.body, &c.styles);
+        let html = promail_mime::rich::to_html(&c.body, &c.styles);
         assert!(html.contains("http://www.company.com/"), "{html}");
     };
     s.run("mail.new", &json!({})).unwrap();

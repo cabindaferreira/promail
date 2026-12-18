@@ -62,9 +62,9 @@ fn a_save_on_its_way_as_the_connection_starts_again_is_filed_once() {
     assert_eq!(said, 1, "{seen:?}");
 }
 
-/// Found in review: a draft was remembered as MailCraft's own copy only once the server answered
+/// Found in review: a draft was remembered as Promail's own copy only once the server answered
 /// its APPEND, so a copy the server kept without its answer getting here (the connection lost, or
-/// MailCraft closed meanwhile, the draft kept to be filed again) wasn't known as its own, and the
+/// Promail closed meanwhile, the draft kept to be filed again) wasn't known as its own, and the
 /// draft filed again was in Drafts twice. It's remembered before it goes, and its copy there is
 /// replaced.
 #[test]
@@ -145,7 +145,7 @@ fn a_connection_started_again_while_a_filing_hangs_waits_for_nothing() {
 
 /// A draft saved and filed, the pool stopping the worker (Work Offline turned on) before the
 /// window has heard: what the pool said of it, how many copies of it it kept, and the drafts in
-/// Drafts once the account is back online. `uidplus`: the server can remove exactly MailCraft's own
+/// Drafts once the account is back online. `uidplus`: the server can remove exactly Promail's own
 /// copies.
 fn filed_then_offline_before_heard(name: &str, uidplus: bool) -> (usize, usize, Vec<String>) {
     let (st, store, account) = with_drafts(name);
@@ -176,7 +176,7 @@ fn filed_then_offline_before_heard(name: &str, uidplus: bool) -> (usize, usize, 
 
 /// Found in review: the pool took a save off its list of saves on their way only as the window
 /// heard it said done, so a save filed and said done, the worker stopped (Work Offline, a restart,
-/// MailCraft closing) before the window heard, was kept on this computer again and said done
+/// Promail closing) before the window heard, was kept on this computer again and said done
 /// twice; filed again at the next connection, it was in Drafts twice on a server without UIDPLUS.
 /// The worker takes it off that list as it says it done.
 #[test]

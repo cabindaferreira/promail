@@ -8,8 +8,8 @@
 //! so Sent Items reads), the account's key sent along in an `Autocrypt:` header, and whether the
 //! message being written can go encrypted to everyone in it (issue #6).
 
-use mailcraft_model::{PgpSignature, PgpWork, Private};
-use mailcraft_pgp as openpgp;
+use promail_model::{PgpSignature, PgpWork, Private};
+use promail_pgp as openpgp;
 
 use super::*;
 
@@ -213,7 +213,7 @@ impl Session {
         if data.len() > 1 << 20 {
             return Err(CmdError::Params("that file is too big for an OpenPGP key".into()));
         }
-        let work = PgpWork::Import { file: Private(data), passphrase: mailcraft_model::Secret(passphrase.to_string()) };
+        let work = PgpWork::Import { file: Private(data), passphrase: promail_model::Secret(passphrase.to_string()) };
         self.jobs.push(Job::Pgp { account: config, work });
         Ok(serde_json::json!({ "importing": account }))
     }
@@ -297,7 +297,7 @@ impl Session {
         Ok(serde_json::json!({ "added": added }))
     }
 
-    /// Forget the key MailCraft has for `email`.
+    /// Forget the key Promail has for `email`.
     pub fn forget_public_key(&mut self, account: &str, email: &str) -> CmdResult {
         self.config_of(account)?;
         let email = email.trim().to_lowercase();

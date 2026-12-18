@@ -177,7 +177,7 @@ impl ListWriter {
 
 /// A page's hash (FNV-1a over its JSON), to tell which pages changed.
 pub(super) fn page_hash(bytes: &[u8]) -> u64 {
-    mailcraft_model::hash::fnv1a(bytes)
+    promail_model::hash::fnv1a(bytes)
 }
 
 impl FolderState {

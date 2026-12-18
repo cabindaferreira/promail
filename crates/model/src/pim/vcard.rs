@@ -1,6 +1,6 @@
 //! vCard (RFC 6350; 3.0 files read too): the people in an address book.
 //!
-//! The fields MailCraft shows and edits are read into a [`Card`]; every other property is kept
+//! The fields Promail shows and edits are read into a [`Card`]; every other property is kept
 //! as written so editing a card from a server loses nothing.
 
 use std::collections::BTreeMap;

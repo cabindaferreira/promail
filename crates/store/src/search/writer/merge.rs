@@ -18,7 +18,7 @@
 
 use std::sync::Arc;
 
-use mailcraft_model::search::TOKENIZER_VERSION;
+use promail_model::search::TOKENIZER_VERSION;
 
 use super::super::format::{LexEntry, LexStream, PosAt, Postings, Run, SegPage, decode_blob, decode_postings};
 use super::*;

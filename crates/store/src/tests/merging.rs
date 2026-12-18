@@ -1,6 +1,6 @@
 //! Store tests: a data file read again into its copy when a message of it can't be read.
 
-use mailcraft_model::Folder;
+use promail_model::Folder;
 
 use super::*;
 

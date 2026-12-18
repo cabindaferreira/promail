@@ -2,7 +2,7 @@
 //! hidden together under it. Each member's calendar is one opened from the account (Open shared
 //! calendar), read as any is, or by its free/busy times when that's all they share.
 
-use mailcraft_model::pim::{CalendarGroup, CalendarInfo, FoundGroup, shared_calendar_id};
+use promail_model::pim::{CalendarGroup, CalendarInfo, FoundGroup, shared_calendar_id};
 
 use super::*;
 
@@ -77,7 +77,7 @@ impl Session {
     /// Open the calendars of everyone in `emails` (addresses as a recipient box takes them, the
     /// address book's way, issue #140): one refused says why, and the rest open all the same.
     pub fn open_shared_calendars(&mut self, account: Option<&str>, emails: &str) -> CmdResult {
-        let list = mailcraft_model::addr::parse_list(emails).map_err(|e| CmdError::Params(format!("not a list of addresses: {e}")))?;
+        let list = promail_model::addr::parse_list(emails).map_err(|e| CmdError::Params(format!("not a list of addresses: {e}")))?;
         if list.len() <= 1 {
             let one = list.first().map_or(emails.trim(), |a| a.email.as_str()).to_string();
             return self.open_shared_calendar(account, &one);
@@ -103,7 +103,7 @@ impl Session {
         if name.is_empty() {
             return Err(CmdError::Params("a calendar group needs a name".into()));
         }
-        let list = mailcraft_model::addr::parse_list(members).map_err(|e| CmdError::Params(format!("not a list of addresses: {e}")))?;
+        let list = promail_model::addr::parse_list(members).map_err(|e| CmdError::Params(format!("not a list of addresses: {e}")))?;
         let own = self.account(&account).map(|a| a.config.email.to_ascii_lowercase()).unwrap_or_default();
         let mut people: Vec<String> = Vec::new();
         for a in list {
@@ -173,7 +173,7 @@ impl Session {
             let mut people: Vec<String> = Vec::new();
             for m in g.members.iter().filter(|m| m.person) {
                 let e = m.email.trim().to_ascii_lowercase();
-                if mailcraft_model::addr::is_valid_email(&e) && e != own && e != address && !people.contains(&e) {
+                if promail_model::addr::is_valid_email(&e) && e != own && e != address && !people.contains(&e) {
                     people.push(e);
                 }
             }

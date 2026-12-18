@@ -38,7 +38,7 @@ fn a_forged_result_under_the_servers_is_not_read() {
 fn a_reply_keeps_tags_and_the_thread() {
     let raw = b"From: Desk <desk@studio.example>\r\nTo: ann@studio.example\r\nSubject: AW: [Ticket#123] Printer broken\r\nMessage-ID: <p1@x>\r\nIn-Reply-To: <p0@x>\r\n\r\nbody\r\n";
     let p = parse(raw).unwrap();
-    let clock = mailcraft_model::dates::Clock::new(1_792_000_000, 0);
+    let clock = promail_model::dates::Clock::new(1_792_000_000, 0);
     let r = reply(&p, ReplyMode::Reply, &["ann@studio.example".to_string()], &clock, &QuoteWords::default(), "");
     assert_eq!(r.subject, "Re: [Ticket#123] Printer broken");
     assert_eq!(r.references, ["p0@x", "p1@x"]);

@@ -2,12 +2,12 @@ use super::*;
 use crate::data_files::pst_bytes::{block_at, block_ends, crc, seal};
 use crate::data_files::scratch::scratch;
 use crate::data_files::test_data::{filetime, plain_message};
-use mailcraft_model::{EmailAddress, Flags, MessageKey};
-use mailcraft_pst::{
+use promail_model::{EmailAddress, Flags, MessageKey};
+use promail_pst::{
     Message, PstFile, PstFolder, PstStore,
     write::{self, SpecialFolder as Special},
 };
-use mailcraft_store::FolderState;
+use promail_store::FolderState;
 use std::collections::BTreeMap;
 
 const NONE: &FollowUpDays = &FollowUpDays { due: BTreeMap::new(), done: BTreeMap::new(), reminder: BTreeMap::new() };
@@ -27,9 +27,9 @@ fn big_file(n: usize, len: usize) -> Vec<u8> {
 /// A data file's named property: its ID, by its property set's data1 (PSETID_Task's is
 /// 0x00062003) and LID, as the writer's own reader reads the file's map.
 fn named_id(path: &Path, set: u32, lid: u32) -> Option<u16> {
-    use mailcraft_pst::{NamedPropertyGuid, NamedPropertyId};
-    let store = mailcraft_pst::PstStore::read(Rc::new(PstFile::open(path).ok()?)).ok()?;
-    let map = mailcraft_pst::PstStore::named_property_map(store.as_ref()).ok()?;
+    use promail_pst::{NamedPropertyGuid, NamedPropertyId};
+    let store = promail_pst::PstStore::read(Rc::new(PstFile::open(path).ok()?)).ok()?;
+    let map = promail_pst::PstStore::named_property_map(store.as_ref()).ok()?;
     let guids = map.stream_guid();
     map.stream_entry().into_iter().find_map(|e| match (e.guid(), e.id()) {
         (NamedPropertyGuid::GuidIndex(i), NamedPropertyId::Number(n)) if n == lid && guids.get(usize::from(i))?.data1() == set => Some(e.prop_id()),
@@ -74,14 +74,14 @@ fn message_at(any: &Rc<PstStore>, names: &[&str], subject: &str) -> Rc<Message> 
 }
 
 /// The properties `ids` of the message with `subject` in the folder at `names` of a data file.
-fn props_of(path: &Path, names: &[&str], subject: &str, ids: &[u16]) -> Vec<Option<mailcraft_pst::PropertyValue>> {
+fn props_of(path: &Path, names: &[&str], subject: &str, ids: &[u16]) -> Vec<Option<promail_pst::PropertyValue>> {
     let m = message_at(&read_file(path), names, subject);
     ids.iter().map(|id| m.properties().get(*id).cloned()).collect()
 }
 
 #[test]
 fn an_account_round_trips_through_a_data_file() {
-    use mailcraft_pst::PropertyValue as V;
+    use promail_pst::PropertyValue as V;
     let dir = scratch("pst-export");
     let store = Store::open(dir.join("cache")).unwrap();
     let mk = |folder: &str, uid: u32, subject: &str, with_file: bool, flags: Flags, edit: &dyn Fn(&mut mime::Draft)| {
@@ -111,7 +111,7 @@ fn an_account_round_trips_through_a_data_file() {
         mime::summary_from_full(&raw, key, flags, 10, 0)
     };
     let plain = |_: &mut mime::Draft| {};
-    let folder = |path: &str, role| mailcraft_model::Folder {
+    let folder = |path: &str, role| promail_model::Folder {
         account: "a1".into(),
         path: path.into(),
         delimiter: Some('/'),
@@ -137,7 +137,7 @@ fn an_account_round_trips_through_a_data_file() {
         ..Default::default()
     };
     // Known by its header only: skipped.
-    let mut header_only = mailcraft_model::Summary::clone(&projects.messages[0]);
+    let mut header_only = promail_model::Summary::clone(&projects.messages[0]);
     header_only.key.uid = 7;
     projects.messages.push(header_only.into());
     let one = |path: &str, uid, subject: &str, flags: Flags, edit: &dyn Fn(&mut mime::Draft)| FolderState {
@@ -170,9 +170,9 @@ fn an_account_round_trips_through_a_data_file() {
         .unwrap();
     let due = BTreeMap::from([("m1@example.com".to_string(), 20_000)]);
 
-    let mut pim = mailcraft_model::pim::Pim::default();
-    pim.events.push(mailcraft_model::pim::StoredEvent {
-        event: mailcraft_model::ical::CalEvent {
+    let mut pim = promail_model::pim::Pim::default();
+    pim.events.push(promail_model::pim::StoredEvent {
+        event: promail_model::ical::CalEvent {
             uid: "e1".into(),
             summary: "Screening".into(),
             start: 1_792_000_000,
@@ -181,16 +181,16 @@ fn an_account_round_trips_through_a_data_file() {
         },
         ..Default::default()
     });
-    pim.cards.push(mailcraft_model::pim::StoredCard {
-        card: mailcraft_model::vcard::Card { uid: "c1".into(), name: "Ana Lima".into(), ..Default::default() },
+    pim.cards.push(promail_model::pim::StoredCard {
+        card: promail_model::vcard::Card { uid: "c1".into(), name: "Ana Lima".into(), ..Default::default() },
         ..Default::default()
     });
     // A task with no due day goes in all the same.
-    pim.tasks.push(mailcraft_model::pim::StoredTask {
-        task: mailcraft_model::pim::Task { uid: "t1".into(), title: "Pack the lenses".into(), percent: 40, ..Default::default() },
+    pim.tasks.push(promail_model::pim::StoredTask {
+        task: promail_model::pim::Task { uid: "t1".into(), title: "Pack the lenses".into(), percent: 40, ..Default::default() },
         ..Default::default()
     });
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     let file = dir.join("Out.pst");
     // Something there that isn't a data file: left alone, and said.
     std::fs::write(&file, b"an older file").unwrap();
@@ -272,7 +272,7 @@ fn an_account_round_trips_through_a_data_file() {
     assert!(!plan.flags.seen && plan.flags.flagged && !plan.flags.draft, "{:?}", plan.flags);
     assert_eq!(plan.flags.keywords, ["to=20do", "$label1"]);
     // The day it's due, left for the engine by its Message-ID.
-    let due_back: BTreeMap<String, i64> = back.load_account_doc("b1", mailcraft_model::organize::FOLLOW_UP_DOC).unwrap();
+    let due_back: BTreeMap<String, i64> = back.load_account_doc("b1", promail_model::organize::FOLLOW_UP_DOC).unwrap();
     assert_eq!(due_back, due);
     assert_eq!(plan.importance, 1);
     assert_eq!(plan.received, plan.date + 3600);
@@ -350,7 +350,7 @@ fn an_export_uses_the_special_folders_a_file_has() {
     store.write_body(&key, &raw).unwrap();
     let s = mime::summary_from_full(&raw, key, Flags { seen: true, ..Default::default() }, 10, 0);
     store.save_folder("a1", "Sent", &FolderState { validity: 1, uid_next: 2, messages: vec![s.into()], ..Default::default() }).unwrap();
-    let sent = mailcraft_model::Folder { account: "a1".into(), path: "Sent".into(), role: FolderRole::Sent, selectable: true, ..Default::default() };
+    let sent = promail_model::Folder { account: "a1".into(), path: "Sent".into(), role: FolderRole::Sent, selectable: true, ..Default::default() };
     store.save_folders("a1", &[sent]).unwrap();
 
     assert_eq!(export(&store, "a1", "Riley's mail", &file, NONE, &mut |_| {}).unwrap().messages, 1);
@@ -418,7 +418,7 @@ fn an_export_adds_to_an_encoded_data_file() {
     let inbox = FolderState { validity: 1, uid_next: 3, messages: vec![mk(1, "Both").into(), mk(2, "Ours").into()], ..Default::default() };
     store.save_folder("a1", "INBOX", &inbox).unwrap();
     let folder =
-        mailcraft_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+        promail_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     store.save_folders("a1", &[folder]).unwrap();
 
     let done = export(&store, "a1", "Riley's mail", &file, NONE, &mut |_| {}).unwrap();
@@ -435,7 +435,7 @@ fn an_export_adds_to_an_encoded_data_file() {
 /// added to: a flagged message in a category goes in flagged, without its named properties.
 #[test]
 fn an_export_adds_to_a_file_whose_name_map_is_damaged() {
-    use mailcraft_pst::PropertyValue as V;
+    use promail_pst::PropertyValue as V;
     let dir = scratch("pst-export-name-map");
     let file = dir.join("Theirs.pst");
     let theirs = plain_message("Theirs", "<theirs@example.com>");
@@ -465,8 +465,7 @@ fn an_export_adds_to_a_file_whose_name_map_is_damaged() {
         messages.push(mime::summary_from_full(&raw, key, flags, 10, 0).into());
     }
     store.save_folder("a1", "INBOX", &FolderState { validity: 1, uid_next: 3, messages, ..Default::default() }).unwrap();
-    let inbox =
-        mailcraft_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     store.save_folders("a1", &[inbox]).unwrap();
 
     assert_eq!(export(&store, "a1", "Riley's mail", &file, NONE, &mut |_| {}).unwrap().messages, 2);
@@ -496,11 +495,11 @@ fn a_damaged_ansi_data_file_says_it_cant_be_read() {
 /// a flagged one stays flagged.
 #[test]
 fn a_completed_follow_up_round_trips() {
-    use mailcraft_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC};
-    use mailcraft_pst::PropertyValue as V;
+    use promail_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC};
+    use promail_pst::PropertyValue as V;
     let dir = scratch("pst-export-complete");
     let store = Store::open(dir.join("cache")).unwrap();
-    let complete = Flags { seen: true, keywords: vec![mailcraft_model::FOLLOW_UP_COMPLETE.into()], ..Default::default() };
+    let complete = Flags { seen: true, keywords: vec![promail_model::FOLLOW_UP_COMPLETE.into()], ..Default::default() };
     let flagged = Flags { flagged: true, ..Default::default() };
     let mut messages = Vec::new();
     for (uid, subject, id, flags) in [(1, "Done", "done@studio.example", complete), (2, "Open", "open@studio.example", flagged)] {
@@ -516,8 +515,7 @@ fn a_completed_follow_up_round_trips() {
         messages.push(mime::summary_from_full(&raw, key, flags, 10, 0).into());
     }
     store.save_folder("a1", "INBOX", &FolderState { validity: 1, uid_next: 3, messages, ..Default::default() }).unwrap();
-    let inbox =
-        mailcraft_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     store.save_folders("a1", &[inbox]).unwrap();
     let due = BTreeMap::from([("done@studio.example".to_string(), 20_400), ("open@studio.example".to_string(), 20_410)]);
     let done = BTreeMap::from([("done@studio.example".to_string(), 20_390), ("open@studio.example".to_string(), 20_391)]);
@@ -542,12 +540,12 @@ fn a_completed_follow_up_round_trips() {
     let of = |subject: &str| inbox.messages.iter().find(|m| m.subject == subject).unwrap().flags.clone();
     let (d, o) = (of("Done"), of("Open"));
     assert!(d.follow_up_complete() && !d.flagged && d.seen, "{d:?}");
-    assert!(o.flagged && !o.has(mailcraft_model::FOLLOW_UP_COMPLETE), "{o:?}");
+    assert!(o.flagged && !o.has(promail_model::FOLLOW_UP_COMPLETE), "{o:?}");
     let due_back: BTreeMap<String, i64> = back.load_account_doc("b1", FOLLOW_UP_DOC).unwrap();
     assert_eq!(due_back, due);
     let done_back: BTreeMap<String, i64> = back.load_account_doc("b1", FOLLOW_UP_DONE_DOC).unwrap();
     assert_eq!(done_back, BTreeMap::from([("done@studio.example".to_string(), 20_390)]), "only the completed one's");
-    let reminders_back: BTreeMap<String, i64> = back.load_account_doc("b1", mailcraft_model::organize::FOLLOW_UP_REMINDER_DOC).unwrap();
+    let reminders_back: BTreeMap<String, i64> = back.load_account_doc("b1", promail_model::organize::FOLLOW_UP_REMINDER_DOC).unwrap();
     assert_eq!(reminders_back, BTreeMap::from([("open@studio.example".to_string(), at)]), "only the flagged one's");
     drop((store, back));
 }

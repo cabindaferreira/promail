@@ -2,7 +2,7 @@
 //! their own: `<!--[if mso]> … <![endif]-->` holds markup only Outlook reads (tables standing in
 //! for columns laid side by side with `float` or `inline-block`, which Outlook's Word engine
 //! doesn't lay out, and VML for rounded buttons and pictures behind text), and
-//! `<!--[if !mso]><!--> … <!--<![endif]-->` what every program but Outlook reads. MailCraft lays
+//! `<!--[if !mso]><!--> … <!--<![endif]-->` what every program but Outlook reads. Promail lays
 //! out tables well, so it takes Outlook's copy: the conditions are worked out as Outlook 2016
 //! and later answer them (`mso` is 16, `IE` false), and the VML it draws is made plain HTML (a
 //! rounded button a link with its colour, a shape's picture its background). Office's own
@@ -17,7 +17,7 @@
 
 use std::borrow::Cow;
 
-use mailcraft_model::work;
+use promail_model::work;
 use reading::{Comments, RAW_TEXT, TABLE_END, closed, has_text, raw_text_end, shows_something};
 
 /// The version of Office desktop Outlook reports (2016, 2019, 2021 and Microsoft 365).
@@ -46,7 +46,7 @@ const MAX_XML: usize = 16;
 pub(crate) const OUTLOOK_MARK: &str = "<!--mso-->";
 /// The attribute the tables just after [`OUTLOOK_MARK`] are given in the tree the layout reads
 /// ([`crate::layout::ready`]); one a sender writes is left out.
-pub(crate) const OUTLOOK_TABLE: &str = "data-mailcraft-outlook";
+pub(crate) const OUTLOOK_TABLE: &str = "data-promail-outlook";
 
 /// `html` as desktop Outlook reads it: its conditional comments worked out and its VML made HTML,
 /// what it hides from Outlook hidden in its style. The same HTML when it has none.
@@ -644,7 +644,7 @@ fn vml(html: &str, kept: &[std::ops::Range<usize>]) -> (String, bool) {
 /// What a VML button (`v:roundrect`, its tag `tag`) says of its box, as CSS: its size (`width`
 /// and `height` in its style), its words in the middle of it, and its corners, `arcsize` a share
 /// of its shorter side (`10%`, `0.1`, or in 65536ths, `6554f`; VML's 0.2 when it says none), at
-/// most half of it. Only numbers MailCraft writes go into the style.
+/// most half of it. Only numbers Promail writes go into the style.
 fn rounded(tag: &str) -> String {
     let style = attr(tag, "style").unwrap_or_default();
     let side = |prop: &str| {

@@ -1,6 +1,6 @@
 //! Importing an Outlook data file (`.pst`) into an account kept on this computer.
 //!
-//! The file is read with MailCraft's own `.pst` crate (`mailcraft-pst`; MS-PST), which the export
+//! The file is read with Promail's own `.pst` crate (`promail-pst`; MS-PST), which the export
 //! writes with too: the folder tree under the top of the mailbox becomes folders, and each mail
 //! item is written out again as a standard message (RFC 5322 / MIME) from its properties (MS-OXCMSG
 //! / MS-OXPROPS), keeping the original headers when the item has them. Contacts, contact groups and
@@ -24,12 +24,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use mailcraft_mime::{self as mime, Draft, InlinePicture, OutAttachment};
-use mailcraft_model::job::{PlannedFolder, SkipReason, StopHow};
-use mailcraft_model::pim::{LOCAL, NOTE_YELLOW, Note, PIM_DOC, Pim, StoredCard, StoredEvent, StoredNote, StoredTask};
-use mailcraft_model::{EmailAddress, Flags, Folder, FolderRole, MessageKey, utf7};
-use mailcraft_pst::{Attachment, AttachmentData, Message, PropertyValue, PstFile, PstFolder, PstStore, Row, Table};
-use mailcraft_store::{FolderState, Store};
+use promail_mime::{self as mime, Draft, InlinePicture, OutAttachment};
+use promail_model::job::{PlannedFolder, SkipReason, StopHow};
+use promail_model::pim::{LOCAL, NOTE_YELLOW, Note, PIM_DOC, Pim, StoredCard, StoredEvent, StoredNote, StoredTask};
+use promail_model::{EmailAddress, Flags, Folder, FolderRole, MessageKey, utf7};
+use promail_pst::{Attachment, AttachmentData, Message, PropertyValue, PstFile, PstFolder, PstStore, Row, Table};
+use promail_store::{FolderState, Store};
 
 mod chunked;
 mod embedded;
@@ -88,7 +88,7 @@ pub(crate) enum LooseFile<'a> {
 /// named properties).
 pub(crate) fn loose_message(m: Loose<'_>, named: &crate::pst_pim::Named) -> Result<Vec<u8>, String> {
     let it = item::loose_item(m, named, 0);
-    rebuild::to_raw(it, "msg@mailcraft.invalid")
+    rebuild::to_raw(it, "msg@promail.invalid")
 }
 
 /// Folders nested deeper than this are left out.
@@ -136,7 +136,7 @@ pub struct Imported {
     pub tasks: usize,
     /// Items that couldn't be read or written; and how many for each reason, with messages that
     /// came in with part of them lost (`CharsetUnsupported`: text, or an attached message's, in a
-    /// code page MailCraft can't read, ISO-2022-KR, of which only the ASCII was kept), and the
+    /// code page Promail can't read, ISO-2022-KR, of which only the ASCII was kept), and the
     /// attachments left out of the messages that came in (a link to a file elsewhere, one too
     /// large, one that couldn't be read), which `skipped` doesn't count.
     pub skipped: usize,
@@ -159,7 +159,7 @@ pub struct Imported {
     pub runs: u32,
     pub earlier_ms: u64,
     /// It couldn't go on from where it stopped, and why: nothing was read or written.
-    pub blocked: Option<mailcraft_model::job::Blocked>,
+    pub blocked: Option<promail_model::job::Blocked>,
 }
 
 /// How far an import has got, as it goes.
@@ -272,7 +272,7 @@ impl ImportOptions {
 }
 
 /// How far an import is asked to stop. It's raised from any thread and never lowered: paused,
-/// then cancelled, then thrown away, so a pause asked for after a discard (MailCraft closing
+/// then cancelled, then thrown away, so a pause asked for after a discard (Promail closing
 /// while an account is removed) leaves it thrown away.
 #[derive(Clone, Debug, Default)]
 pub struct Stop(Arc<AtomicU8>);

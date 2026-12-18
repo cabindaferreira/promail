@@ -1,7 +1,7 @@
 //! Window tests: Send / Receive's progress, in the Activity panel and its window. Opened by Send /
 //! Receive, the window closes once all is done well; a task that failed keeps it open on why.
 
-use mailcraft_engine::model::job::{Transfer, TransferKind, TransferState};
+use promail_engine::model::job::{Transfer, TransferKind, TransferState};
 use serde_json::json;
 
 use super::*;
@@ -9,7 +9,7 @@ use super::*;
 const SIZE: egui::Vec2 = egui::vec2(1400.0, 900.0);
 
 fn said(a: &mut MailApp, account: &str, transfer: Transfer) {
-    a.session.apply(mailcraft_engine::model::Event::Transfer { account: account.into(), transfer });
+    a.session.apply(promail_engine::model::Event::Transfer { account: account.into(), transfer });
 }
 
 #[test]
@@ -54,7 +54,7 @@ fn send_receive_says_how_it_goes_in_the_activity_panel_and_its_window() {
     sent.take();
     click_named(&ctx, &mut a, "Stop");
     let jobs = sent.take();
-    assert!(jobs.contains(&mailcraft_engine::model::Job::CancelTransfers { account: id.clone() }), "{jobs:?}");
+    assert!(jobs.contains(&promail_engine::model::Job::CancelTransfers { account: id.clone() }), "{jobs:?}");
 
     // All done well: the window it opened by itself closes.
     said(&mut a, &id, Transfer { state: TransferState::Done, ..Transfer::working(TransferKind::Sending) });

@@ -29,7 +29,7 @@ fn left(dir: &Path, root: &Path) -> Vec<String> {
     out
 }
 
-/// As MailCraft closes: what was handed out before goes, numbered folders left empty with it; a
+/// As Promail closes: what was handed out before goes, numbered folders left empty with it; a
 /// file handed a moment ago stays (its app may not have opened it yet), and so does its folder.
 /// A file dated well after now (a clock put back since) goes as an old one.
 #[test]
@@ -54,7 +54,7 @@ fn closing_clears_all_but_what_was_just_handed() {
     assert!(!dir.exists());
 }
 
-/// As MailCraft starts: only what's a day old or more goes. Another MailCraft window (another
+/// As Promail starts: only what's a day old or more goes. Another Promail window (another
 /// data folder) shares these folders, and what it handed out this morning stays.
 #[test]
 fn starting_clears_only_what_was_left_from_before() {

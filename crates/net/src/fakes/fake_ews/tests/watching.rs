@@ -3,7 +3,7 @@
 //! the next full sync, a quarter of an hour on); and its calendars and contacts, read a step at a
 //! time, don't hold that look or Send / Receive up for the minutes they take.
 
-use mailcraft_model::pim::{PIM_DOC, Pim};
+use promail_model::pim::{PIM_DOC, Pim};
 
 use super::*;
 
@@ -203,7 +203,7 @@ fn a_long_full_sync_doesnt_hold_the_look_up() {
     until(&m.pool, "a folder past the Inbox", |e| matches!(e, Event::Status { status: SyncStatus::Syncing { folder }, .. } if folder != "INBOX"));
     let inbox = m.data.lock().unwrap().by_name("Inbox").unwrap().id.clone();
     m.data.lock().unwrap().deliver(&inbox, &mail("During the full sync"), false, "2026-11-28T15:10:00Z");
-    let done = |e: &Event| matches!(e, Event::Transfer { transfer, .. } if transfer.kind == mailcraft_model::job::TransferKind::Receiving && !transfer.state.is_open());
+    let done = |e: &Event| matches!(e, Event::Transfer { transfer, .. } if transfer.kind == promail_model::job::TransferKind::Receiving && !transfer.state.is_open());
     until(&m.pool, "the full sync done", done);
     assert!(subjects(&m.store, "watch-long", "INBOX").contains(&"During the full sync".to_string()), "read before the full sync ended");
 }
@@ -288,7 +288,7 @@ fn people_just_opened_dont_wait_for_the_calendars() {
     let times = seen.iter().position(|e| matches!(e, Event::FreeBusy { .. }));
     assert!(hers.is_some() && times.is_some(), "both before the pass ended: {seen:?}");
     let Some(Event::DavSynced { sync, .. }) = hers.and_then(|i| seen.get(i)) else { panic!("{seen:?}") };
-    let dana = mailcraft_model::pim::shared_calendar_id("dana@contoso.example");
+    let dana = promail_model::pim::shared_calendar_id("dana@contoso.example");
     assert_eq!(sync.calendars.as_ref().map(|c| c.iter().map(|c| c.id.clone()).collect::<Vec<_>>()), Some(vec![dana.clone()]), "hers alone");
     assert_eq!(sync.synced_calendars, [dana]);
     assert_eq!(sync.events.iter().map(|e| e.event.summary.as_str()).collect::<Vec<_>>(), ["Dana's review"]);
@@ -326,7 +326,7 @@ fn a_calendar_shared_for_its_times_alone_is_asked_about_once() {
     let seen = until(&m.pool, "the calendars read again", |e| matches!(e, Event::DavSynced { .. }));
     assert_eq!(asked(&m), 1, "not asked again");
     let Some(Event::DavSynced { sync, .. }) = seen.last() else { panic!("{seen:?}") };
-    let erin = mailcraft_model::pim::shared_calendar_id("erin@contoso.example");
+    let erin = promail_model::pim::shared_calendar_id("erin@contoso.example");
     assert!(sync.calendars.iter().flatten().any(|c| c.id == erin && c.free_busy && c.read_only), "{:?}", sync.calendars);
     assert!(sync.synced_calendars.contains(&erin));
 }
@@ -354,7 +354,7 @@ fn the_subscription_keeps_to_its_server() {
 /// how it ended, and its Outbox's; the window said nothing was going on while they were read.
 #[test]
 fn send_receive_says_an_exchange_accounts_folders() {
-    use mailcraft_model::job::{TransferKind, TransferState};
+    use promail_model::job::{TransferKind, TransferState};
     let mut m = mailbox("watch-progress", &[], |_| {});
     m.pool.submit(Job::SyncAll { account: "watch-progress".into() });
     let ended = |e: &Event, kind: TransferKind| matches!(e, Event::Transfer { transfer, .. } if transfer.kind == kind && !transfer.state.is_open());

@@ -25,7 +25,7 @@ fn a_busy_mailbox_isnt_a_wrong_password() {
 #[test]
 fn new_mail_comes_down_once_and_stays_on_the_server_unless_asked() {
     let server = fake::serve(vec![("u1".into(), mail("One", "")), ("u2".into(), mail("Two", ".a line starting with a dot\r\n"))]);
-    let dir = std::env::temp_dir().join(format!("mailcraft-pop-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-pop-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let store = Store::open(&dir).unwrap();
     let cfg = ServerConfig { host: "127.0.0.1".into(), port: server.port, security: Security::None };
@@ -66,7 +66,7 @@ fn new_mail_comes_down_once_and_stays_on_the_server_unless_asked() {
 fn server_copies_go_after_days_or_once_deleted_for_good() {
     let day = 86_400;
     let server = fake::serve(vec![("u1".into(), mail("One", "")), ("u2".into(), mail("Two", "")), ("u3".into(), mail("Three", ""))]);
-    let dir = std::env::temp_dir().join(format!("mailcraft-pop-keep-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-pop-keep-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let store = Store::open(&dir).unwrap();
     let cfg = ServerConfig { host: "127.0.0.1".into(), port: server.port, security: Security::None };
@@ -162,13 +162,13 @@ fn canned(s: &[u8]) -> Canned {
 
 #[test]
 fn a_pop_account_works_through_the_pool() {
-    use mailcraft_model::job::Secret;
-    use mailcraft_model::{Event, Flag, Job, Op, SyncStatus};
+    use promail_model::job::Secret;
+    use promail_model::{Event, Flag, Job, Op, SyncStatus};
 
     use crate::waiting::{eventually, until};
     let server = fake::serve(vec![("u1".into(), mail("Welcome", "")), ("u2".into(), mail("Invoice", ""))]);
     let (smtp_port, smtp) = crate::smtp::tests::serve_once();
-    let dir = std::env::temp_dir().join(format!("mailcraft-pop-pool-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-pop-pool-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let store = Store::open(&dir).unwrap();
     crate::fakes::fake_dav::looked_for_today(&store, "p1");
@@ -340,12 +340,12 @@ impl Write for Talk {
 }
 
 /// Issue #123: NTLM (Outlook's Secure Password Authentication) over POP, when chosen: the
-/// server's challenge answered, the password never sent. Left to MailCraft, `USER` and `PASS`.
+/// server's challenge answered, the password never sent. Left to Promail, `USER` and `PASS`.
 #[test]
 fn ntlm_signs_in_to_pop_when_chosen() {
-    use mailcraft_model::SignInMethod;
+    use promail_model::SignInMethod;
     let challenge = crate::ntlm::make_challenge([7; 8], &[]);
-    let server = format!("+OK ready\r\n+ \r\n+ {}\r\n+OK signed in\r\n", mailcraft_model::base64::encode(&challenge));
+    let server = format!("+OK ready\r\n+ \r\n+ {}\r\n+OK signed in\r\n", promail_model::base64::encode(&challenge));
     let mut c = Client::greet(Talk { input: std::io::Cursor::new(server.into_bytes()), written: Vec::new() }).unwrap();
     c.login_as("CORP\\riley", "my pw!", SignInMethod::Ntlm).unwrap();
     let written = String::from_utf8(c.r.into_inner().written).unwrap();
@@ -360,7 +360,7 @@ fn ntlm_signs_in_to_pop_when_chosen() {
         (
             format!(
                 "+OK ready\r\n+ \r\n+ {}\r\n-ERR [AUTH] wrong password\r\n",
-                mailcraft_model::base64::encode(&crate::ntlm::make_challenge([7; 8], &[]))
+                promail_model::base64::encode(&crate::ntlm::make_challenge([7; 8], &[]))
             ),
             "[AUTH] wrong password",
         ),
@@ -372,7 +372,7 @@ fn ntlm_signs_in_to_pop_when_chosen() {
     }
     // A mailbox signed in to too soon again, as Cyrus refuses it: said to wait, not taken for a
     // wrong password (found against Cyrus 3.6, which allows one sign-in a minute).
-    let challenge = mailcraft_model::base64::encode(&crate::ntlm::make_challenge([7; 8], &[]));
+    let challenge = promail_model::base64::encode(&crate::ntlm::make_challenge([7; 8], &[]));
     let soon = format!("+OK ready\r\n+ \r\n+ {challenge}\r\n-ERR [LOGIN-DELAY] Logins must be at least 1 minute apart\r\n");
     let mut c = Client::greet(canned(soon.as_bytes())).unwrap();
     assert!(matches!(c.login_as("riley", "pw", SignInMethod::Ntlm), Err(NetError::Later(_))));

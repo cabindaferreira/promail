@@ -2,10 +2,10 @@
 //! browser, which has no paths, a download, and a file its picker hands over later.
 
 use crate::*;
-use mailcraft_engine::CmdResult;
+use promail_engine::CmdResult;
 
-const RULES: &str = "MailCraft rules.json";
-const CATEGORIES: &str = "MailCraft categories.json";
+const RULES: &str = "Promail rules.json";
+const CATEGORIES: &str = "Promail categories.json";
 
 impl MailApp {
     pub(crate) fn export_rules(&mut self) {

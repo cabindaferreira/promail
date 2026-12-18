@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use mailcraft_model::search::{Placed, placed_tokens};
+use promail_model::search::{Placed, placed_tokens};
 
 use super::super::format::{R, long_key, needs_places, put_places, put_var, split_places};
 use super::*;

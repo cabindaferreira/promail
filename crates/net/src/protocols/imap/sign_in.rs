@@ -38,10 +38,10 @@ const MAX_NTLM_STEPS: u8 = 4;
 
 impl<S: Read + Write> Client<S> {
     /// Sign in with the password as `method` says (issue #123): NTLM when asked for, or, left to
-    /// MailCraft, when the server offers it and not the password (`AUTH=PLAIN`; Cyrus with NTLM
+    /// Promail, when the server offers it and not the password (`AUTH=PLAIN`; Cyrus with NTLM
     /// alone names no `LOGINDISABLED`, and refuses `LOGIN`); else [`Self::login`].
-    pub fn login_as(&mut self, user: &str, pass: &str, method: mailcraft_model::SignInMethod) -> Result<()> {
-        use mailcraft_model::SignInMethod;
+    pub fn login_as(&mut self, user: &str, pass: &str, method: promail_model::SignInMethod) -> Result<()> {
+        use promail_model::SignInMethod;
         match method {
             SignInMethod::Ntlm => self.login_ntlm(user, pass),
             SignInMethod::Automatic if self.has("AUTH=NTLM") && !self.has("AUTH=PLAIN") => self.login_ntlm(user, pass),
@@ -74,7 +74,7 @@ impl<S: Read + Write> Client<S> {
         let mut collected = Vec::new();
         self.conn.send(format!("{tag} AUTHENTICATE NTLM\r\n").as_bytes())?;
         self.conn.wait_continue(&tag, &mut collected).map_err(|e| auth_error(e, NTLM_REFUSED))?;
-        self.conn.send(format!("{}\r\n", mailcraft_model::base64::encode(&crate::ntlm::negotiate())).as_bytes())?;
+        self.conn.send(format!("{}\r\n", promail_model::base64::encode(&crate::ntlm::negotiate())).as_bytes())?;
         // Each challenge answered: the server's (the first), then any more cancelled (`*`), which
         // a server that's done with NTLM never asks; one asking on and on is given up on.
         let mut answered = false;
@@ -94,7 +94,7 @@ impl<S: Read + Write> Client<S> {
                         .ok_or_else(|| NetError::Protocol("bad NTLM challenge".into()))
                         .and_then(|c| crate::ntlm::answer(&c, user, pass, None));
                     match answer {
-                        Ok(a) => self.conn.send(format!("{}\r\n", mailcraft_model::base64::encode(&a)).as_bytes())?,
+                        Ok(a) => self.conn.send(format!("{}\r\n", promail_model::base64::encode(&a)).as_bytes())?,
                         // A challenge that can't be read: the exchange is cancelled, and the
                         // server's answer to that read below.
                         Err(e) => {
@@ -123,7 +123,7 @@ impl<S: Read + Write> Client<S> {
     /// Sign in: `AUTHENTICATE PLAIN` with SASL-IR when offered, else `LOGIN`.
     pub fn login(&mut self, user: &str, pass: &str) -> Result<()> {
         let res = if self.has("AUTH=PLAIN") && self.has("SASL-IR") {
-            let token = mailcraft_model::base64::encode(format!("\0{user}\0{pass}").as_bytes());
+            let token = promail_model::base64::encode(format!("\0{user}\0{pass}").as_bytes());
             self.cmd(&[Part::Text("AUTHENTICATE PLAIN "), Part::Text(&token)])
         } else if self.has("LOGINDISABLED") {
             return Err(NetError::Auth(format!(
@@ -216,7 +216,11 @@ mod temporary_tests {
     /// A server that can't sign anyone in for a moment isn't a wrong password: tried again later.
     #[test]
     fn a_refusal_the_server_is_to_blame_for_is_tried_again_later() {
-        for m in ["[UNAVAILABLE] Temporary authentication failure. [host:2026-12-08]", "Maximum number of connections from user+IP exceeded (mail_max_userip_connections=20)", "[LIMIT] Too many"] {
+        for m in [
+            "[UNAVAILABLE] Temporary authentication failure. [host:2026-12-08]",
+            "Maximum number of connections from user+IP exceeded (mail_max_userip_connections=20)",
+            "[LIMIT] Too many",
+        ] {
             assert!(matches!(auth_error(NetError::No(m.into()), "x"), NetError::Later(_)), "{m}");
         }
         assert!(matches!(auth_error(NetError::No("[AUTHENTICATIONFAILED] Authentication failed.".into()), "x"), NetError::Auth(_)));

@@ -45,7 +45,7 @@ fn deleted_mails_room_goes_back_to_the_drive_in_place() {
     }
     let health = s.data_file_health("a1").unwrap().unwrap();
     assert!(health.reclaimable < 64 << 10, "nothing left to give back: {health:?}");
-    assert!(health.pace >= mailcraft_model::job::PACE_ONE / 20, "how long it took is kept: {health:?}");
+    assert!(health.pace >= promail_model::job::PACE_ONE / 20, "how long it took is kept: {health:?}");
     assert!(!packs(&s).seal_due("a1"), "sealed: a crash after it reopens at once");
     // Written to again, as ever.
     s.write_body(&kept[0], b"Subject: again\r\n\r\nx").unwrap();
@@ -197,8 +197,8 @@ fn a_stopped_copy_leaves_the_file_as_it_was() {
 
 #[test]
 fn a_copy_a_crash_left_is_removed_as_the_files_open() {
-    assert!(is_copy("zoe@studio.example.mailcraft.compacting") && is_copy("a.mailcraft.compacting"));
-    assert!(!is_copy("zoe.mailcraft") && !is_copy("notes.compacting") && !is_copy("mailcraft.compacting"));
+    assert!(is_copy("zoe@studio.example.promail.compacting") && is_copy("a.promail.compacting"));
+    assert!(!is_copy("zoe.promail") && !is_copy("notes.compacting") && !is_copy("promail.compacting"));
     let t = temp("shrink-crash-copy");
     let s = old_store(&t, &bloated());
     let file = s.data_file("a1").unwrap();
@@ -378,7 +378,7 @@ fn the_windows_thread_isnt_kept_waiting_by_a_compaction() {
 fn a_copy_is_grown_to_what_compact_counts_on() {
     let t = temp("copy-grown");
     std::fs::create_dir_all(&t).unwrap();
-    let path = t.join("copy.mailcraft");
+    let path = t.join("copy.promail");
     let page = crate::packed::PAGE as u64;
     let len = || std::fs::metadata(&path).unwrap().len();
     let db = redb::Database::create(&path).unwrap();

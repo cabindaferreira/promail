@@ -7,8 +7,8 @@
 //! in the calendar (a lower `SEQUENCE`, or the same one stamped earlier) changes nothing. One that
 //! names occurrences (`RECURRENCE-ID`) without the series changes those occurrences only.
 
-use mailcraft_model::ical::{self, Attendee, CalEvent, ICalendar};
-use mailcraft_model::pim::{LOCAL, Pim, StoredEvent, Tombstone};
+use promail_model::ical::{self, Attendee, CalEvent, ICalendar};
+use promail_model::pim::{LOCAL, Pim, StoredEvent, Tombstone};
 
 use super::*;
 

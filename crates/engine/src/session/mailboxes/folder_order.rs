@@ -4,7 +4,7 @@
 //! server keeps none.
 
 use super::*;
-use mailcraft_model::{is_orderable, pane_order};
+use promail_model::{is_orderable, pane_order};
 
 impl Session {
     /// An account's folders in the folder pane's order: the user's own, else A to Z.
@@ -37,7 +37,7 @@ impl Session {
             return Ok(serde_json::json!({ "folder": folder }));
         }
         let d = f.delimiter.or(self.delimiter(account));
-        if mailcraft_model::is_within(&t.path, &f.path, d) {
+        if promail_model::is_within(&t.path, &f.path, d) {
             return Err(CmdError::Params("a folder can't go inside itself".into()));
         }
         // Into the target's folder first, when it's in another.
@@ -89,11 +89,11 @@ impl Session {
         let Some(order) = self.prefs.folder_order.get_mut(account) else { return };
         match to {
             Some(to) => order.iter_mut().for_each(|p| {
-                if let Some(new) = mailcraft_model::rebase_path(p, from, to, d) {
+                if let Some(new) = promail_model::rebase_path(p, from, to, d) {
                     *p = new;
                 }
             }),
-            None => order.retain(|p| !mailcraft_model::is_within(p, from, d)),
+            None => order.retain(|p| !promail_model::is_within(p, from, d)),
         }
     }
 }

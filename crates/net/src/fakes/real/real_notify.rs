@@ -3,27 +3,27 @@
 //! on the Inbox is read as it comes, not at the next full look.
 //!
 //! ```text
-//! MAILCRAFT_REAL_NOTIFY="127.0.0.1:31143 mover@local.test pw" \
-//!   cargo test -p mailcraft-net real_imap_notify -- --ignored --nocapture
+//! PROMAIL_REAL_NOTIFY="127.0.0.1:31143 mover@local.test pw" \
+//!   cargo test -p promail-net real_imap_notify -- --ignored --nocapture
 //! ```
 
 use std::time::{Duration, Instant};
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::{Event, Job, SyncStatus};
+use promail_model::job::Secret;
+use promail_model::{Event, Job, SyncStatus};
 
 use super::real_servers::{at, imap_account, until};
 use crate::worker::{MemoryCredentials, Pool};
 
 #[test]
-#[ignore = "needs a real IMAP server with NOTIFY in MAILCRAFT_REAL_NOTIFY"]
+#[ignore = "needs a real IMAP server with NOTIFY in PROMAIL_REAL_NOTIFY"]
 fn real_imap_notify() {
-    let Ok(v) = std::env::var("MAILCRAFT_REAL_NOTIFY") else {
-        eprintln!("MAILCRAFT_REAL_NOTIFY isn't set: skipped");
+    let Ok(v) = std::env::var("PROMAIL_REAL_NOTIFY") else {
+        eprintln!("PROMAIL_REAL_NOTIFY isn't set: skipped");
         return;
     };
     let p: Vec<&str> = v.split_whitespace().collect();
-    let [addr, user, pass] = p.as_slice() else { panic!("MAILCRAFT_REAL_NOTIFY: host:port user password") };
+    let [addr, user, pass] = p.as_slice() else { panic!("PROMAIL_REAL_NOTIFY: host:port user password") };
     let cfg = at(addr);
     // Another program: makes the folder, later files mail into it.
     let mut other = crate::imap::Client::connect(&cfg).unwrap();

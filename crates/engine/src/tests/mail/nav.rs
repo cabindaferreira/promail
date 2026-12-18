@@ -12,7 +12,7 @@ mod patch;
 
 /// A session over nothing, its list `list` indexed as `refresh_list` indexes it.
 fn indexed(list: Vec<Summary>) -> Session {
-    let mut s = Session::open(None, mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(None, promail_model::dates::Clock::new(NOW, 0));
     let list: Vec<crate::model::SharedSummary> = list.into_iter().map(Into::into).collect();
     s.nav.build(&list, &[], false, false);
     s.list = list;
@@ -74,7 +74,7 @@ fn conversations_survive_direct_list_edits() {
     s.run("view.arrange", &json!({"by": "from"})).unwrap();
     assert!(s.list.len() > 3);
     let check = |s: &Session, when: &str| {
-        let oracle = mailcraft_model::thread::threads(&s.list);
+        let oracle = promail_model::thread::threads(&s.list);
         assert!(oracle.iter().any(|t| t.messages.len() > 1), "{when}: a conversation of more than one");
         for (i, m) in s.list.iter().enumerate() {
             let want: Vec<MessageKey> = oracle
@@ -139,7 +139,7 @@ fn conversations_are_worked_out_with_the_list() {
         let built = s.nav.threadings();
         for m in s.list.clone() {
             s.open_message(&m.key);
-            let oracle = mailcraft_model::thread::threads(&s.list);
+            let oracle = promail_model::thread::threads(&s.list);
             let Some(i) = s.list.iter().position(|x| x.key == m.key) else { continue };
             let want: Vec<MessageKey> = oracle
                 .iter()
@@ -212,7 +212,7 @@ fn rebuilding_a_list_without_conversations_shown_works_none_out() {
 /// A folder of `n` read messages over a day and more, in conversations of three, some pinned,
 /// from a handful of senders and sizes, listed by a session over a store in memory.
 fn big_folder(n: u32) -> Session {
-    let mut s = Session::open(Some(mailcraft_store::Store::memory()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(promail_store::Store::memory()), promail_model::dates::Clock::new(NOW, 0));
     let messages: Vec<Summary> = (0..n)
         .map(|uid| {
             let mut m = message(uid);
@@ -230,11 +230,11 @@ fn big_folder(n: u32) -> Session {
             m.flags.seen = true;
             m.flags.flagged = uid % 11 == 0;
             m.has_attachments = uid % 4 == 0;
-            m.flags.set_keyword(mailcraft_model::PINNED, uid % 997 == 5);
+            m.flags.set_keyword(promail_model::PINNED, uid % 997 == 5);
             m
         })
         .collect();
-    let st = mailcraft_store::FolderState { messages: messages.into_iter().map(Into::into).collect(), ..Default::default() };
+    let st = promail_store::FolderState { messages: messages.into_iter().map(Into::into).collect(), ..Default::default() };
     s.cache.insert(("a".into(), "INBOX".into()), st);
     s.open_view(View::Folder { account: "a".into(), folder: "INBOX".into() });
     s
@@ -301,7 +301,7 @@ fn rows_follow_the_day() {
     s.tick();
     assert_eq!(s.nav_structure(), built, "the same day builds nothing");
     assert_eq!(s.revision, revision, "the same day builds nothing");
-    let today = mailcraft_model::dates::today(&s.clock);
+    let today = promail_model::dates::today(&s.clock);
     let midnight = (today + 1) * 86_400 - i64::from(s.clock.offset);
     s.set_clock(midnight + 60, s.clock.offset);
     assert_eq!(s.rows()[0], Row::Header("Today"), "until the next tick");

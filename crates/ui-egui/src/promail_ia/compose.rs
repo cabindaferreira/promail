@@ -6,8 +6,8 @@
 use std::ops::Range;
 
 use egui::{RichText, Sense, Ui, vec2};
-use mailcraft_engine::Compose;
-use mailcraft_engine::mime::rich::PICTURE;
+use promail_engine::Compose;
+use promail_engine::mime::rich::PICTURE;
 
 use super::{WRITER, bus, lock};
 use crate::icons::{self, Icon};

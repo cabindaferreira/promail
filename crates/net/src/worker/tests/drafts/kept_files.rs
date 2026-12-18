@@ -1,6 +1,6 @@
 //! The drafts kept on this computer as they're kept: a short list, each source a file of its own;
 //! and those an earlier version kept, each source in the list itself, moved into it with none
-//! lost or doubled, whenever MailCraft stops.
+//! lost or doubled, whenever Promail stops.
 
 use super::*;
 use super::{kept_texts, on_the_server, with_drafts};
@@ -115,7 +115,7 @@ fn an_old_list_that_cant_be_removed_is_moved_once() {
     assert!(!old_list_there(&store));
 }
 
-/// A source no draft in the list names (MailCraft stopped between writing it and the list) is
+/// A source no draft in the list names (Promail stopped between writing it and the list) is
 /// removed; but not while a damaged list is set aside, whose draft it may be.
 #[test]
 fn a_source_no_draft_names_is_removed_unless_a_damaged_list_may() {

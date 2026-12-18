@@ -165,7 +165,7 @@ fn host_is(host: &str, name: &str) -> bool {
 /// `%xx` and (in a query) `+` as the characters they stand for; `None` when that isn't text.
 pub(crate) fn percent_decode(s: &str, plus: bool) -> Option<String> {
     let s = if plus { std::borrow::Cow::Owned(s.replace('+', " ")) } else { std::borrow::Cow::Borrowed(s) };
-    String::from_utf8(mailcraft_model::mailto::percent_decode_bytes(&s)).ok()
+    String::from_utf8(promail_model::mailto::percent_decode_bytes(&s)).ok()
 }
 
 /// The address a wrapper carries, when `url` is one.

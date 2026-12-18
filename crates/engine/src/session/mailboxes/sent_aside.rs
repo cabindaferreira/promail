@@ -4,8 +4,8 @@
 
 use std::collections::HashMap;
 
-use mailcraft_model::SharedSummary;
-use mailcraft_model::thread::norm_id;
+use promail_model::SharedSummary;
+use promail_model::thread::norm_id;
 
 use super::*;
 

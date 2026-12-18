@@ -10,10 +10,10 @@ fn big_tree(a: &mut MailApp, parents: usize, children: usize) {
         panic!("the sample's Projects");
     };
     for n in 0..parents {
-        let parent = mailcraft_engine::model::Folder { path: format!("Projects/p{n}"), delimiter: Some('/'), ..base.clone() };
+        let parent = promail_engine::model::Folder { path: format!("Projects/p{n}"), delimiter: Some('/'), ..base.clone() };
         a.session.accounts[0].folders.push(parent);
         for m in 0..children {
-            let child = mailcraft_engine::model::Folder { path: format!("Projects/p{n}/c{m}"), delimiter: Some('/'), ..base.clone() };
+            let child = promail_engine::model::Folder { path: format!("Projects/p{n}/c{m}"), delimiter: Some('/'), ..base.clone() };
             a.session.accounts[0].folders.push(child);
         }
     }
@@ -122,7 +122,7 @@ fn a_folders_menu_leaves_its_mail_unread() {
 /// in Favorites: every folder open, every one of the 300 collapsed, and the account collapsed;
 /// and a fingerprint of what it draws (the same before and after a change that only makes it
 /// faster). Run in release under the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_folder_pane -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_folder_pane -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_folder_pane() {
@@ -270,7 +270,7 @@ fn the_folder_density_fits_more_folders() {
     assert!(compact as f32 >= spacious as f32 * 1.35, "{seen:?}");
     assert!(indent_c < indent_s, "less indent a level: {seen:?}");
     assert!(a.session.run("view.folderDensity", &json!({"value": "tiny"})).is_err());
-    assert_eq!(a.session.prefs.folder_density, mailcraft_engine::FolderDensity::Compact, "left as it was");
+    assert_eq!(a.session.prefs.folder_density, promail_engine::FolderDensity::Compact, "left as it was");
 }
 
 /// Issue #183: a folder dragged to another's top edge goes before it, in the folder pane's own

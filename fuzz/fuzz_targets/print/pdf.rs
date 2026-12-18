@@ -4,7 +4,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_print as print;
+use promail_print as print;
 
 /// The next byte of the input (0 once it's used up).
 fn byte(data: &mut &[u8]) -> u8 {

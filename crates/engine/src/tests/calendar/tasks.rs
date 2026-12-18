@@ -2,13 +2,13 @@
 //! in the calendar on their due day, and taken in from a calendar file.
 
 use super::*;
-use mailcraft_model::pim::{TaskPriority, TaskStatus};
+use promail_model::pim::{TaskPriority, TaskStatus};
 
 mod caldav;
 mod grouping;
 
 fn day(y: i64, m: u32, d: u32) -> i64 {
-    mailcraft_model::dates::days_from_civil(y, m, d) * 86_400
+    promail_model::dates::days_from_civil(y, m, d) * 86_400
 }
 
 #[test]
@@ -53,7 +53,7 @@ fn tasks_are_made_changed_done_and_deleted() {
     // Kept across starts, then deleted.
     let root = s.store.as_ref().unwrap().root().to_path_buf();
     drop(s);
-    let mut s = Session::open(Some(Store::open(&root).unwrap()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(Store::open(&root).unwrap()), promail_model::dates::Clock::new(NOW, 0));
     assert_eq!(s.tasks("").len(), 7);
     s.run("task.delete", &json!({"uid": uid})).unwrap();
     assert!(s.find_task(&uid).is_none());
@@ -105,7 +105,7 @@ fn tasks_can_be_arranged() {
 fn tasks_show_in_the_calendar_on_their_due_day() {
     let mut s = sample_session("tasks-calendar");
     let events_before = s.pim.values().map(|p| p.events.len()).sum::<usize>();
-    let today = s.local_midnight(mailcraft_model::dates::today(&s.clock));
+    let today = s.local_midnight(promail_model::dates::today(&s.clock));
     let items = s.task_items(today, today + 86_400);
     assert!(items.iter().any(|i| i.task && i.all_day && i.summary == "Send the grading notes to the client"), "{items:?}");
     assert!(items.iter().all(|i| i.task && i.calendar == crate::TASKS_CALENDAR));
@@ -186,8 +186,8 @@ fn a_repeating_task_with_a_count_ends() {
 #[test]
 fn an_untitled_task_can_be_done_and_changed() {
     let mut s = sample_session("tasks-untitled");
-    let task = mailcraft_model::pim::Task { uid: "imp-1".into(), due: Some(day(2026, 11, 5)), ..Default::default() };
-    s.pim.values_mut().next().unwrap().tasks.push(mailcraft_model::pim::StoredTask { task, ..Default::default() });
+    let task = promail_model::pim::Task { uid: "imp-1".into(), due: Some(day(2026, 11, 5)), ..Default::default() };
+    s.pim.values_mut().next().unwrap().tasks.push(promail_model::pim::StoredTask { task, ..Default::default() });
     s.run("task.update", &json!({"uid": "imp-1", "percent": 50})).unwrap();
     assert_eq!(s.find_task("imp-1").unwrap().task.percent, 50);
     s.run("task.complete", &json!({"uid": "imp-1"})).unwrap();
@@ -220,7 +220,7 @@ BEGIN:VTODO\r\nUID:backwards-1\r\nSUMMARY:Backwards\r\nDTSTART;VALUE=DATE:202611
     }
     assert_eq!(s.tasks("").len(), before + 2, "opened twice, each once");
     let untitled = s.find_task("untitled-1").unwrap().task;
-    assert_eq!((untitled.title.as_str(), untitled.modified), ("", mailcraft_model::dates::days_from_civil(2026, 10, 1) * 86_400 + 12 * 3600));
+    assert_eq!((untitled.title.as_str(), untitled.modified), ("", promail_model::dates::days_from_civil(2026, 10, 1) * 86_400 + 12 * 3600));
     let backwards = s.find_task("backwards-1").unwrap().task;
     assert_eq!((backwards.start, backwards.due), (Some(day(2026, 11, 5)), Some(day(2026, 11, 5))));
 }
@@ -256,20 +256,20 @@ fn events_and_tasks_take_categories_and_repeats_alike() {
 
 /// What the Tasks view asks each frame of 10,000 tasks (the side pane's counts, the main pane's
 /// list, the To-Do Bar's), timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_tasks_frame -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_tasks_frame -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_tasks_frame() {
     let mut s = sample_session("measure-tasks");
     let p = s.pim_mut("sample");
     for i in 0..10_000_i64 {
-        let task = mailcraft_model::pim::Task {
+        let task = promail_model::pim::Task {
             uid: format!("t{i}@x.example"),
             title: format!("Task number {i} to do"),
             due: (i % 3 == 0).then_some(NOW + i * 3600),
             ..Default::default()
         };
-        p.tasks.push(mailcraft_model::pim::StoredTask { task, ..Default::default() });
+        p.tasks.push(promail_model::pim::StoredTask { task, ..Default::default() });
     }
     let frame = |s: &Session| s.task_counts("", 0).0 + s.tasks("").len() + s.todo_items().len();
     let n = frame(&s);
@@ -286,8 +286,8 @@ fn measure_tasks_frame() {
 /// server kept tasks go up then. A task of an account with no such server stays here alone.
 #[test]
 fn an_exchange_accounts_tasks_go_to_its_tasks_folder() {
-    use mailcraft_model::pim::{DavSync, StoredTask, Task};
-    let mut s = Session::open(Some(temp("tasks-ews")), mailcraft_model::dates::Clock::new(NOW, 0));
+    use promail_model::pim::{DavSync, StoredTask, Task};
+    let mut s = Session::open(Some(temp("tasks-ews")), promail_model::dates::Clock::new(NOW, 0));
     let id = s
         .run("account.add", &json!({"email": "zoe@contoso.example", "password": "pw", "ews": "https://mail.contoso.example/EWS/Exchange.asmx"}))
         .unwrap()["account"]

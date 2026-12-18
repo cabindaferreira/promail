@@ -1,5 +1,5 @@
-//! MailCraft S/MIME (RFC 8551): the cryptography under signed and encrypted mail, with the MIME
-//! around it left to `mailcraft-mime`.
+//! Promail S/MIME (RFC 8551): the cryptography under signed and encrypted mail, with the MIME
+//! around it left to `promail-mime`.
 //!
 //! * [`read_p12`] opens a `.p12` / `.pfx` file (PBES2 with AES, and the older 3DES and RC2-40
 //!   ones Windows and Firefox still write) into an [`Identity`]: the private key and its chain.
@@ -10,7 +10,7 @@
 //!   `AuthEnvelopedData` (AES-256-GCM, authenticated: for recipients who said they read it), to
 //!   RSA certificates (key transport) and EC ones (ECDH key agreement, RFC 5753); [`decrypt`]
 //!   opens both, with AES-CBC/GCM or 3DES, PKCS #1 v1.5, OAEP or ECDH.
-//! * A key MailCraft can't read (a smart card's, the system keychain's) signs and decrypts through
+//! * A key Promail can't read (a smart card's, the system keychain's) signs and decrypts through
 //!   [`PrivateKey`] ([`sign_with`], [`decrypt_with`]).
 //! * [`cert::info`] says what a certificate is, and [`cert::check`] whether to trust it for a
 //!   sender (chain to a root, in date, for email, for that address).

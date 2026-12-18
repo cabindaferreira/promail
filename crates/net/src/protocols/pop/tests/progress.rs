@@ -13,7 +13,7 @@ fn a_download_says_how_it_goes_and_stops_when_asked() {
     let drop: Vec<(String, Vec<u8>)> = (0..5).map(|i| (format!("u{i}"), mail(&format!("M{i}"), &"x".repeat(100 * (i + 1))))).collect();
     let sizes: Vec<u64> = drop.iter().map(|(_, m)| m.len() as u64).collect();
     let server = fake::serve(drop);
-    let dir = std::env::temp_dir().join(format!("mailcraft-pop-progress-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-pop-progress-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let store = Store::open(&dir).unwrap();
     let acc = account(server.port);
@@ -78,7 +78,7 @@ fn a_big_download_says_each_batch_it_saves() {
     let big = SAVE_BYTES / 2 + 1;
     let drop: Vec<(String, Vec<u8>)> = (0..3).map(|i| (format!("u{i}"), mail(&format!("B{i}"), &"y".repeat(big)))).collect();
     let server = fake::serve(drop);
-    let dir = std::env::temp_dir().join(format!("mailcraft-pop-batches-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-pop-batches-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let store = Store::open(&dir).unwrap();
     let acc = account(server.port);

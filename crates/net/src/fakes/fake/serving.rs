@@ -70,9 +70,9 @@ pub(crate) fn store(name: &str) -> Store {
 /// search of the server brings in what it finds past the window and keeps it across syncs while
 /// the server has it, its flags followed; words, fields and the read state are asked; Show more
 /// keeps more. `server(n, true)` marks `Message n` read on the server, `server(n, false)` deletes it.
-pub(crate) fn search_the_server_past_the_window(name: &str, account: mailcraft_model::AccountConfig, secret: &str, server: &dyn Fn(u32, bool)) {
-    use mailcraft_model::job::Secret;
-    use mailcraft_model::{Event, Job, SyncStatus};
+pub(crate) fn search_the_server_past_the_window(name: &str, account: promail_model::AccountConfig, secret: &str, server: &dyn Fn(u32, bool)) {
+    use promail_model::job::Secret;
+    use promail_model::{Event, Job, SyncStatus};
 
     use crate::waiting::{events_until, until};
     let store = store(name);

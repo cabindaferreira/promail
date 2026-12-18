@@ -54,7 +54,7 @@ pub enum FailureKind {
     /// Microsoft took the sign-in, but its server won't open the mailbox over IMAP
     /// ([`crate::MICROSOFT_IMAP_CLOSED`]).
     MicrosoftImapClosed,
-    /// A mail server showed a certificate no authority MailCraft trusts vouches for, and the user
+    /// A mail server showed a certificate no authority Promail trusts vouches for, and the user
     /// hasn't trusted it yet (issues #77 and #105): what the window asks about. Read as it was
     /// written before, when only a server on this computer was asked about.
     #[serde(alias = "localCertificate")]
@@ -66,7 +66,7 @@ pub enum FailureKind {
 /// server and the certificate's fingerprint.
 pub const LOCAL_CERTIFICATE: &str = "the mail server on this computer uses a certificate of its own that isn't trusted yet";
 
-/// Why a mail server elsewhere was refused (issue #105): no authority MailCraft or this computer
+/// Why a mail server elsewhere was refused (issue #105): no authority Promail or this computer
 /// trusts vouches for its certificate, and the user hasn't trusted it.
 pub const REMOTE_CERTIFICATE: &str = "no authority this computer trusts vouches for the mail server's certificate, and it isn't trusted yet";
 

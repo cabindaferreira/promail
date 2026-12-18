@@ -11,9 +11,9 @@ use crate::session::{SearchStats, SearchWork};
 /// "quarterly budget review". Indexed when `index`.
 pub(super) fn generated(folders: usize, per: u32, big: u32, index: bool) -> Session {
     let store = Store::memory();
-    store.save_accounts(&[mailcraft_model::AccountConfig { id: "a1".into(), email: "me@studio.example".into(), ..Default::default() }]).unwrap();
-    let list: Vec<mailcraft_model::Folder> = (0..folders)
-        .map(|i| mailcraft_model::Folder {
+    store.save_accounts(&[promail_model::AccountConfig { id: "a1".into(), email: "me@studio.example".into(), ..Default::default() }]).unwrap();
+    let list: Vec<promail_model::Folder> = (0..folders)
+        .map(|i| promail_model::Folder {
             account: "a1".into(),
             path: if i == 0 { "INBOX".into() } else { format!("Folder {i}") },
             role: if i == 0 { FolderRole::Inbox } else { FolderRole::Other },
@@ -24,12 +24,12 @@ pub(super) fn generated(folders: usize, per: u32, big: u32, index: bool) -> Sess
     store.save_folders("a1", &list).unwrap();
     let mut n = 0u32;
     for (i, f) in list.iter().enumerate() {
-        let mut st = mailcraft_store::FolderState { validity: 1, ..Default::default() };
+        let mut st = promail_store::FolderState { validity: 1, ..Default::default() };
         let count = if i == 0 { per + big } else { per };
         let mut bodies = Vec::new();
         for uid in 1..=count {
             n += 1;
-            let key = mailcraft_model::MessageKey { account: "a1".into(), folder: f.path.clone(), validity: 1, uid };
+            let key = promail_model::MessageKey { account: "a1".into(), folder: f.path.clone(), validity: 1, uid };
             let mut text = format!("Hello team, notes {n} on the common plan.");
             if n.is_multiple_of(7) {
                 text.push_str(" Ship it to zanzibar.");
@@ -41,12 +41,12 @@ pub(super) fn generated(folders: usize, per: u32, big: u32, index: bool) -> Sess
             }
             bodies.push((key.clone(), format!("From: a@x.example\r\nSubject: Notes {n}\r\n\r\n{text}\r\n").into_bytes()));
             st.messages.push(
-                mailcraft_model::Summary {
+                promail_model::Summary {
                     key,
                     subject: format!("Notes {n}"),
                     date: NOW - i64::from(n) * 60,
                     size: 200,
-                    flags: mailcraft_model::Flags { seen: !n.is_multiple_of(3), ..Default::default() },
+                    flags: promail_model::Flags { seen: !n.is_multiple_of(3), ..Default::default() },
                     ..Default::default()
                 }
                 .into(),
@@ -55,10 +55,10 @@ pub(super) fn generated(folders: usize, per: u32, big: u32, index: bool) -> Sess
         for (k, raw) in bodies {
             store.write_body(&k, &raw).unwrap();
         }
-        mailcraft_model::sort_newest_first(&mut st.messages);
+        promail_model::sort_newest_first(&mut st.messages);
         store.save_folder("a1", &f.path, &st).unwrap();
     }
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     s.take_jobs();
     if index {
         index_now(&s, "a1");
@@ -76,7 +76,7 @@ fn settle(s: &mut Session, units: u32) -> usize {
     steps
 }
 
-fn keys(s: &Session) -> std::collections::BTreeSet<mailcraft_model::MessageKey> {
+fn keys(s: &Session) -> std::collections::BTreeSet<promail_model::MessageKey> {
     s.list.iter().map(|m| m.key.clone()).collect()
 }
 
@@ -244,13 +244,13 @@ fn waiting_without_an_index_finds_what_the_index_finds() {
 
 /// A message whose text shows its picture (no file), come into `account`'s Inbox with a summary
 /// that says it has files (as an old `.pst` import's did); its key.
-fn logo_inside(s: &mut Session, account: &str) -> mailcraft_model::MessageKey {
+fn logo_inside(s: &mut Session, account: &str) -> promail_model::MessageKey {
     const RAW: &[u8] = b"From: a@x.example\r\nSubject: Logo inside\r\nContent-Type: multipart/related; boundary=b\r\n\r\n\
 --b\r\nContent-Type: text/html\r\n\r\n<p>Our logo <img src=\"cid:logo@x\"></p>\r\n\
 --b\r\nContent-Type: image/png\r\nContent-ID: <logo@x>\r\nContent-Disposition: inline; filename=logo.png\r\n\
 Content-Transfer-Encoding: base64\r\n\r\niVBORw0KGgo=\r\n--b--\r\n";
     let key = next_key(s, account, "INBOX");
-    let summary = mailcraft_model::Summary { key, subject: "Logo inside".into(), has_attachments: true, ..Default::default() };
+    let summary = promail_model::Summary { key, subject: "Logo inside".into(), has_attachments: true, ..Default::default() };
     file_in(s, summary, Some(RAW))
 }
 
@@ -320,7 +320,7 @@ fn long_texts_are_searched_whole() {
     text.push_str(&"ipsum ".repeat(20_000));
     text.push_str("zanzibar");
     let raw = format!("From: a@x.example\r\nSubject: Long\r\n\r\n{text}\r\n");
-    let summary = mailcraft_model::Summary { key: next_key(&s, &a, "INBOX"), subject: "Long".into(), ..Default::default() };
+    let summary = promail_model::Summary { key: next_key(&s, &a, "INBOX"), subject: "Long".into(), ..Default::default() };
     let key = file_in(&mut s, summary, Some(raw.as_bytes()));
     let hits = |s: &mut Session, q: &str| {
         s.run("search.run", &json!({"query": q, "scope": "all"})).unwrap();
@@ -354,14 +354,14 @@ fn what_the_index_settles_is_not_checked_again() {
     let long = format!("From: a@x.example\r\nSubject: Long\r\n\r\nalpha beta {}zanzibar\r\n", "lorem ".repeat(200_000));
     let dotted = "From: a@x.example\r\nSubject: Dotted\r\n\r\nSee xx.quokka here.\r\n";
     let [pictures, long, dotted] = [("Pictures", pictures), ("Long", &long), ("Dotted", dotted)].map(|(subject, raw)| {
-        let summary = mailcraft_model::Summary { key: next_key(&s, &a, "INBOX"), subject: subject.into(), ..Default::default() };
+        let summary = promail_model::Summary { key: next_key(&s, &a, "INBOX"), subject: subject.into(), ..Default::default() };
         file_in(&mut s, summary, Some(raw.as_bytes()))
     });
     index_now(&s, &a);
     let search = |s: &mut Session, q: &str| {
         s.run("search.run", &json!({"query": q, "scope": "all"})).unwrap();
         let p = s.search_progress().unwrap();
-        let listed = |k: &mailcraft_model::MessageKey| s.list.iter().any(|m| &m.key == k);
+        let listed = |k: &promail_model::MessageKey| s.list.iter().any(|m| &m.key == k);
         ((listed(&pictures), listed(&long), listed(&dotted)), (p.missing, p.cut_short))
     };
     assert_eq!(search(&mut s, "-quokka"), ((true, false, false), (0, 1)), "no text: no word; the long one may have it");
@@ -403,7 +403,7 @@ fn a_flag_changed_as_a_search_ends_stays_changed() {
     let mut s = generated(30, 20, 0, true);
     s.set_background_search(true);
     // Notes 21: unread, with "zanzibar".
-    let key = mailcraft_model::MessageKey { account: "a1".into(), folder: "Folder 1".into(), validity: 1, uid: 1 };
+    let key = promail_model::MessageKey { account: "a1".into(), folder: "Folder 1".into(), validity: 1, uid: 1 };
     let seen = |s: &Session| s.list.iter().find(|m| m.key == key).map(|m| m.flags.seen);
     let mut marked = 0;
     for n in 0.. {
@@ -598,7 +598,7 @@ fn a_search_that_fails_goes_and_leaves_its_index_alone() {
 /// none once each is over; a date that isn't one is a problem the search says.
 #[test]
 fn indexing_under_way_and_what_a_search_couldnt_read() {
-    use mailcraft_model::job::Work;
+    use promail_model::job::Work;
     let mut s = generated(1, 10, 0, false);
     assert_eq!(s.indexing_work(), None);
     let pass = |done, total, finished| Event::Indexed {
@@ -621,7 +621,7 @@ fn indexing_under_way_and_what_a_search_couldnt_read() {
     s.apply(pass(10, 10, true));
     assert_eq!(s.indexing_work(), None);
     s.start_search("received:2024-13 notes after:soon", SearchScope::All, false);
-    use mailcraft_model::search::Problem;
+    use promail_model::search::Problem;
     assert_eq!(s.search_problems(), [Problem::Date("received:2024-13".into()), Problem::Date("after:soon".into())]);
     s.start_search("notes", SearchScope::All, false);
     assert!(s.search_problems().is_empty());

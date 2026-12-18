@@ -2,9 +2,9 @@
 
 use std::time::Duration;
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::{AccountConfig, Event, Flag, Job, Op, SyncStatus};
-use mailcraft_store::Store;
+use promail_model::job::Secret;
+use promail_model::{AccountConfig, Event, Flag, Job, Op, SyncStatus};
+use promail_store::Store;
 
 use super::*;
 use crate::waiting::{eventually, until};
@@ -24,7 +24,7 @@ fn a_jmap_folder_keeps_more_than_one_get() {
         );
     }
     let server = serve(d);
-    let dir = std::env::temp_dir().join(format!("mailcraft-jmap-pages-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-jmap-pages-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let store = Store::open(&dir).unwrap();
     let c = crate::jmap::Client::connect(&server.base, USER, PASSWORD, false).unwrap();
@@ -55,13 +55,13 @@ fn automatic_replies_keep_their_times_and_formatting_when_saved() {
     let read = c.vacation().unwrap();
     assert_eq!((read.starts.as_deref(), read.ends.as_deref()), (Some("2026-12-04T14:00:00Z"), Some("2026-12-07T08:30:00Z")));
     assert!(read.formatted && read.text == "Away until Monday", "{read:?}");
-    c.set_vacation(&mailcraft_model::job::Vacation { enabled: false, ..read.clone() }).unwrap();
+    c.set_vacation(&promail_model::job::Vacation { enabled: false, ..read.clone() }).unwrap();
     {
         let v = server.data.lock().unwrap().vacation.clone();
         assert_eq!((v["isEnabled"].as_bool(), v["htmlBody"].as_str()), (Some(false), Some(html)), "{v}");
         assert_eq!((v["fromDate"].as_str(), v["toDate"].as_str()), (Some("2026-12-04T14:00:00Z"), Some("2026-12-07T08:30:00Z")));
     }
-    c.set_vacation(&mailcraft_model::job::Vacation { text: "Back on Tuesday".into(), ..read }).unwrap();
+    c.set_vacation(&promail_model::job::Vacation { text: "Back on Tuesday".into(), ..read }).unwrap();
     let v = server.data.lock().unwrap().vacation.clone();
     assert_eq!((v["textBody"].as_str(), v["htmlBody"].is_null()), (Some("Back on Tuesday"), true), "{v}");
     // An empty text beside the HTML: the HTML's words are the reply (it showed blank).
@@ -121,7 +121,7 @@ fn a_change_after_a_rename_outlives_a_failed_listing() {
     d.mailbox("Old name", None, None);
     let server = serve(d);
     let data = server.data.clone();
-    let dir = std::env::temp_dir().join(format!("mailcraft-jmap-relist-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-jmap-relist-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let store = Store::open(&dir).unwrap();
     crate::fakes::fake_dav::looked_for_today(&store, "a1");
@@ -240,7 +240,7 @@ fn a_jmap_account_syncs_changes_and_sends() {
     assert_eq!(found.iter().map(|i| (i.email.as_str(), i.name.as_str())).collect::<Vec<_>>(), [(USER, "Me")]);
     pool.submit(Job::GetVacation { account: "a1".into() });
     until(&pool, "replies read", |e| matches!(e, Event::Vacation { vacation: Some(v), error: None, .. } if !v.enabled));
-    let away = mailcraft_model::job::Vacation {
+    let away = promail_model::job::Vacation {
         enabled: true,
         subject: "Away".into(),
         text: "Back on Monday".into(),
@@ -253,7 +253,7 @@ fn a_jmap_account_syncs_changes_and_sends() {
     pool.submit(Job::SetVacation { account: "a1".into(), vacation: away.clone() });
     until(&pool, "replies on", |e| matches!(e, Event::Vacation { vacation: Some(v), error: None, .. } if *v == away));
     assert_eq!(data.lock().unwrap().vacation["toDate"], "2026-10-20T23:59:59Z");
-    pool.submit(Job::SetVacation { account: "a1".into(), vacation: mailcraft_model::job::Vacation { text: "refuse".into(), ..away.clone() } });
+    pool.submit(Job::SetVacation { account: "a1".into(), vacation: promail_model::job::Vacation { text: "refuse".into(), ..away.clone() } });
     until(&pool, "a refused change", |e| matches!(e, Event::Vacation { vacation: Some(v), error: Some(_), .. } if *v == away));
     let trash = data.lock().unwrap().by_name("Trash").unwrap().id.clone();
     for i in 0..3 {
@@ -353,8 +353,8 @@ fn an_account_with_no_identity_gets_one_and_sends() {
 }
 
 /// For trying the browser app by hand: a sample JMAP server at http://127.0.0.1:8775 (or
-/// `MAILCRAFT_FAKE_JMAP_PORT`) for ten minutes, signing in as `me@studio.example` / `pw`.
-/// `cargo test -p mailcraft-net serve_for_the_browser -- --ignored --nocapture`
+/// `PROMAIL_FAKE_JMAP_PORT`) for ten minutes, signing in as `me@studio.example` / `pw`.
+/// `cargo test -p promail-net serve_for_the_browser -- --ignored --nocapture`
 #[test]
 #[ignore = "a server for trying the browser app, run by hand: it runs ten minutes"]
 fn serve_for_the_browser() {
@@ -367,9 +367,9 @@ fn serve_for_the_browser() {
     d.deliver(&inbox, &mail("Storyboard", "m1"), &["$seen"], "2026-10-14T09:00:00Z");
     d.deliver(&inbox, &mail("Sound mix", "m2"), &[], "2026-10-15T06:00:00Z");
     d.deliver(&projects, &mail("Plan", "m3"), &["$seen"], "2026-10-01T10:00:00Z");
-    // `MAILCRAFT_FAKE_COUNT`: that many older ones in Projects ("Message 1" the oldest, each
+    // `PROMAIL_FAKE_COUNT`: that many older ones in Projects ("Message 1" the oldest, each
     // body `needle-<n>`), for more mail than the page keeps (gap #7).
-    let count: u32 = std::env::var("MAILCRAFT_FAKE_COUNT").ok().and_then(|n| n.parse().ok()).unwrap_or(0);
+    let count: u32 = std::env::var("PROMAIL_FAKE_COUNT").ok().and_then(|n| n.parse().ok()).unwrap_or(0);
     for n in 1..=count.min(20_000) {
         let raw = format!(
             "From: Zoe Park <zoe@studio.example>\r\nTo: {USER}\r\nSubject: Message {n}\r\nMessage-ID: <old{n}@x>\r\n\r\nOld body needle-{n}.\r\n"
@@ -377,7 +377,7 @@ fn serve_for_the_browser() {
         let at = format!("2025-01-{:02}T{:02}:{:02}:00Z", 1 + n / 1440, n / 60 % 24, n % 60);
         d.deliver(&projects, raw.as_bytes(), &["$seen"], &at);
     }
-    let port = std::env::var("MAILCRAFT_FAKE_JMAP_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8775);
+    let port = std::env::var("PROMAIL_FAKE_JMAP_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8775);
     let server = serve_at(d, port);
     println!("JMAP at {}/.well-known/jmap ({USER} / {PASSWORD})", server.base);
     // New mail now and then, to watch push bring it in.
@@ -390,7 +390,7 @@ fn serve_for_the_browser() {
 }
 
 /// What an `Email/query` costs the fake over 20,000 messages (as `serve_for_the_browser` with
-/// `MAILCRAFT_FAKE_COUNT=20000`): a folder's listing, and a search of it for a word.
+/// `PROMAIL_FAKE_COUNT=20000`): a folder's listing, and a search of it for a word.
 #[test]
 #[ignore = "a measurement"]
 fn measure_jmap_query() {
@@ -424,7 +424,7 @@ fn status_of(server: &Server, target: &str) -> u16 {
     use std::io::{Read, Write};
     let mut s = std::net::TcpStream::connect(server.base.trim_start_matches("http://")).unwrap();
     s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
-    let auth = mailcraft_model::base64::encode(format!("{USER}:{PASSWORD}").as_bytes());
+    let auth = promail_model::base64::encode(format!("{USER}:{PASSWORD}").as_bytes());
     write!(s, "GET {target} HTTP/1.1\r\nHost: x\r\nAuthorization: Basic {auth}\r\n\r\n").unwrap();
     // The status line alone: an event stream stays open.
     let mut head = [0u8; 12];

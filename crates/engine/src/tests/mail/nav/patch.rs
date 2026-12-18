@@ -80,8 +80,8 @@ proptest! {
     ) {
         let messages = folder(&bits);
         let n = u32::try_from(messages.len()).unwrap();
-        let mut s = Session::open(Some(mailcraft_store::Store::memory()), mailcraft_model::dates::Clock::new(NOW, 0));
-        s.cache.insert(("a".into(), "INBOX".into()), mailcraft_store::FolderState { validity: 1, messages: messages.into_iter().map(Into::into).collect(), ..Default::default() });
+        let mut s = Session::open(Some(promail_store::Store::memory()), promail_model::dates::Clock::new(NOW, 0));
+        s.cache.insert(("a".into(), "INBOX".into()), promail_store::FolderState { validity: 1, messages: messages.into_iter().map(Into::into).collect(), ..Default::default() });
         s.prefs.conversations = conversations;
         s.prefs.arrange = arrange;
         s.prefs.reverse_sort = reverse;

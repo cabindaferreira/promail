@@ -4,13 +4,13 @@
 use super::*;
 
 /// The draft a save handed out: its Message-ID and the copy it replaces.
-fn saved(s: &mut Session) -> (String, Option<mailcraft_model::MessageKey>) {
+fn saved(s: &mut Session) -> (String, Option<promail_model::MessageKey>) {
     let saved = s.take_jobs().into_iter().find_map(|j| match j {
         Job::SaveDraft { raw, replaces, .. } | Job::KeepDraft { raw, replaces, .. } => Some((raw, replaces)),
         _ => None,
     });
     let (raw, replaces) = saved.expect("a draft saved");
-    (mailcraft_mime::written_message_id(&raw), replaces)
+    (promail_mime::written_message_id(&raw), replaces)
 }
 
 /// Found with #327: saved twice while the account was offline (or its server out of reach), a
@@ -33,16 +33,16 @@ fn a_draft_saved_again_before_the_server_lists_it_stays_one_draft() {
     s.save_draft().unwrap();
     assert_eq!(saved(&mut s), (first.clone(), None), "the same draft, replacing the one kept");
     s.apply(Event::DraftSaved { account: id.clone(), message_id: first.clone(), error: None });
-    // Kept as MailCraft closes: the same draft too.
+    // Kept as Promail closes: the same draft too.
     s.run("compose.update", &json!({"body": "One two three"})).unwrap();
     assert_eq!(s.keep_drafts(), 1);
-    assert_eq!(saved(&mut s), (first.clone(), None), "kept as MailCraft closes, the same draft");
+    assert_eq!(saved(&mut s), (first.clone(), None), "kept as Promail closes, the same draft");
 
     // Online again, the server filed it and Drafts lists it: the next save replaces that copy.
     let raw = format!("From: zoe@example.org\r\nTo: ann@example.org\r\nSubject: Plans\r\nMessage-ID: <{first}>\r\n\r\nOne two three\r\n");
-    let key = mailcraft_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 };
-    let flags = mailcraft_model::Flags { draft: true, ..Default::default() };
-    file_in(&mut s, mailcraft_mime::summary_from_full(raw.as_bytes(), key.clone(), flags, 0, NOW), Some(raw.as_bytes()));
+    let key = promail_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 };
+    let flags = promail_model::Flags { draft: true, ..Default::default() };
+    file_in(&mut s, promail_mime::summary_from_full(raw.as_bytes(), key.clone(), flags, 0, NOW), Some(raw.as_bytes()));
     s.run("compose.update", &json!({"body": "One two three four"})).unwrap();
     s.save_draft().unwrap();
     let (next, replaces) = saved(&mut s);
@@ -69,9 +69,9 @@ fn a_draft_saved_again_before_drafts_is_listed_replaces_the_newest_copy() {
     assert_eq!(saved(&mut s), (first.clone(), None));
     // Drafts listed meanwhile, as it was after the first save: that copy, which this save replaces.
     let raw = format!("From: zoe@example.org\r\nSubject: Plans\r\nMessage-ID: <{first}>\r\n\r\nOne\r\n");
-    let key = mailcraft_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 };
-    let flags = mailcraft_model::Flags { draft: true, ..Default::default() };
-    file_in(&mut s, mailcraft_mime::summary_from_full(raw.as_bytes(), key.clone(), flags, 0, NOW), Some(raw.as_bytes()));
+    let key = promail_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 };
+    let flags = promail_model::Flags { draft: true, ..Default::default() };
+    file_in(&mut s, promail_mime::summary_from_full(raw.as_bytes(), key.clone(), flags, 0, NOW), Some(raw.as_bytes()));
     s.apply(Event::DraftSaved { account: id.clone(), message_id: first.clone(), error: None });
     // Saved again at once: not that copy, gone already, but the newest, found by its Message-ID.
     s.run("compose.update", &json!({"body": "One two three"})).unwrap();

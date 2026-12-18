@@ -82,7 +82,7 @@ pub(super) fn meetings(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Ac
                 });
             }
             let mut host = typed(ui, "host");
-            let ok = mailcraft_engine::model::ical::host_entry(&host).is_some();
+            let ok = promail_engine::model::ical::host_entry(&host).is_some();
             if crate::widgets::add_row(ui, &mut host, "jitsi.example.org", ok, tl!("That isn't a server's name, such as jitsi.example.org.")) {
                 acts.push(Action::Run("meetings.addHost", json!({"host": host.trim()})));
                 host.clear();

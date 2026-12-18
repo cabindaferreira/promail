@@ -1,6 +1,6 @@
 //! The session: messages being written, drafts and sending.
 
-use mailcraft_model::lookalike;
+use promail_model::lookalike;
 
 use super::*;
 
@@ -54,7 +54,7 @@ pub enum SendCheck {
 struct ReplyHead {
     account: String,
     from: String,
-    signature: Option<mailcraft_model::Signature>,
+    signature: Option<promail_model::Signature>,
     encrypted: bool,
     scheme: Option<Scheme>,
 }
@@ -162,7 +162,7 @@ pub struct Compose {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quote: Option<Arc<Quote>>,
     /// The draft last sent to a server to save, while it may still be on the way: its source,
-    /// folder and the copy it replaces. Kept as it was if MailCraft closes meanwhile, so the two
+    /// folder and the copy it replaces. Kept as it was if Promail closes meanwhile, so the two
     /// are the same draft (one Message-ID) and not kept twice (#53).
     #[serde(skip)]
     pub on_its_way: Option<(Vec<u8>, String, Option<MessageKey>)>,
@@ -170,7 +170,7 @@ pub struct Compose {
     /// each is said done ([`Session::draft_saved`]).
     #[serde(skip)]
     pub saves: u32,
-    /// A reply, forward or draft opened again as MailCraft made it ([`Compose::mark_made`]):
+    /// A reply, forward or draft opened again as Promail made it ([`Compose::mark_made`]):
     /// unchanged since, nothing was written in it ([`Session::written`]), so closing it asks
     /// nothing and keeps no draft, as Outlook's.
     #[serde(skip)]
@@ -219,7 +219,7 @@ impl Compose {
         h.finish()
     }
 
-    /// Note the message as it was made: a reply or forward as MailCraft wrote it, a draft as it
+    /// Note the message as it was made: a reply or forward as Promail wrote it, a draft as it
     /// was opened or last saved ([`Compose::made`]).
     pub(crate) fn mark_made(&mut self) {
         self.made = Some(self.as_now());
@@ -250,9 +250,9 @@ impl Session {
         v
     }
 
-    /// A new message from a `mailto:` link (MailCraft as the system's mail app): its addresses,
+    /// A new message from a `mailto:` link (Promail as the system's mail app): its addresses,
     /// subject and first words, above the signature. Nothing is attached and nothing is sent.
-    pub fn mailto_compose(&mut self, m: &mailcraft_model::mailto::Mailto) -> CmdResult {
+    pub fn mailto_compose(&mut self, m: &promail_model::mailto::Mailto) -> CmdResult {
         let c = self.new_compose(None)?;
         let account = c.account.clone();
         let cap = |x: &str| x.chars().take(1 << 20).collect::<String>();
@@ -725,7 +725,7 @@ impl Session {
                 self.finish_sent(c, false, String::new());
                 return Ok(serde_json::json!({ "queued": c.id, "sendAfter": at, "undo": true }));
             }
-            self.finish_sent(c, false, format!("It will be sent {}", mailcraft_model::dates::full_time(at, &self.clock)));
+            self.finish_sent(c, false, format!("It will be sent {}", promail_model::dates::full_time(at, &self.clock)));
             return Ok(serde_json::json!({ "queued": c.id, "sendAfter": at }));
         }
         if local {

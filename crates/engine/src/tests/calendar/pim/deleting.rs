@@ -1,7 +1,7 @@
 //! Events deleted from a calendar on a server: what the server is told to delete.
 
-use mailcraft_model::ical::CalEvent;
-use mailcraft_model::pim::{CalendarInfo, StoredEvent};
+use promail_model::ical::CalEvent;
+use promail_model::pim::{CalendarInfo, StoredEvent};
 
 use super::*;
 
@@ -87,8 +87,8 @@ const CAL: &str = "https://dav.example.org/cal/work/";
 
 /// A sync of the calendar `CAL` that stored `pushed` and then read `events` (an Exchange pass
 /// stores what changed here, then reads the calendars, for a minute or more).
-fn pass(pushed: Vec<StoredEvent>, events: Vec<StoredEvent>) -> mailcraft_model::pim::DavSync {
-    mailcraft_model::pim::DavSync {
+fn pass(pushed: Vec<StoredEvent>, events: Vec<StoredEvent>) -> promail_model::pim::DavSync {
+    promail_model::pim::DavSync {
         caldav_home: Some("https://dav.example.org/cal/".into()),
         calendars: Some(vec![CalendarInfo { id: CAL.into(), name: "Work".into(), ctag: "1".into(), ..Default::default() }]),
         pushed_events: pushed,
@@ -101,7 +101,7 @@ fn pass(pushed: Vec<StoredEvent>, events: Vec<StoredEvent>) -> mailcraft_model::
 
 /// A session with a calendar account whose calendar `CAL` holds `events`; its account's id.
 fn with_calendar(name: &str, events: Vec<StoredEvent>) -> (Session, String) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "ana@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     s.apply(Event::DavSynced { account: id.clone(), sync: Box::new(pass(Vec::new(), events)) });
     (s, id)

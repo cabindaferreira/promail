@@ -15,8 +15,8 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use mailcraft_model::ical::{self, CalEvent, Privacy};
-use mailcraft_model::zone::Zone;
+use promail_model::ical::{self, CalEvent, Privacy};
+use promail_model::zone::Zone;
 
 use super::item::{PSETID_COMMON, filetime};
 use super::pim::{Attached, File, Item, Key, Person, Value, crlf, keywords, lid, tag};
@@ -122,7 +122,7 @@ fn alone(o: &CalEvent, now: i64, owner: &Owner) -> (String, Item) {
 }
 
 /// A series whose rule the pattern can't say, as its occurrences, each an appointment of its own
-/// with a uid of its own (`<uid>/<start>`, as MailCraft names one of several sharing a uid):
+/// with a uid of its own (`<uid>/<start>`, as Promail names one of several sharing a uid):
 /// deleted ones left out, changed ones as they were changed (called off: left out). The series'
 /// files go on its first occurrence only (each copy would be the file again, up to 2,000 times);
 /// a changed occurrence no start written takes goes in on its own, as the pattern's do.
@@ -345,7 +345,7 @@ fn exception(e: &CalEvent, o: &CalEvent, replaces: i64, local: &dyn Fn(i64) -> i
     // Its own global object id names the day of the occurrence it is.
     let mut props: Vec<(Key, Value)> =
         properties(o, false, owner, invited).into_iter().filter(|(k, _)| !matches!(k, Key::Lid(_, 0x0003 | 0x0023))).collect();
-    let (y, m, d) = mailcraft_model::dates::civil_from_days(local(replaces).div_euclid(86_400));
+    let (y, m, d) = promail_model::dates::civil_from_days(local(replaces).div_euclid(86_400));
     let replaces = owner.instant(e, replaces);
     props.extend([
         lid(PSETID_APPOINTMENT, 0x8228, Value::Time(filetime(replaces))),

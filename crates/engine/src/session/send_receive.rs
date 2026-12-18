@@ -6,7 +6,7 @@
 //! #231), as Outlook's window has the Exchange account's; JMAP and Microsoft Graph accounts sync on
 //! their own all the time and have none.
 
-use mailcraft_model::job::{Transfer, TransferKind, TransferState};
+use promail_model::job::{Transfer, TransferKind, TransferState};
 
 use super::*;
 

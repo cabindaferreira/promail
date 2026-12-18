@@ -123,7 +123,7 @@ pub(crate) fn sample() -> Vec<u8> {
 #[test]
 fn an_outlook_message_file_reads_whole() {
     let raw = to_mime(&sample()).unwrap();
-    let p = mailcraft_mime::parse(&raw).unwrap();
+    let p = promail_mime::parse(&raw).unwrap();
     assert_eq!(p.subject, "Quarterly figures — räder");
     assert_eq!((p.from.name.as_str(), p.from.email.as_str()), ("Sam Lee", "sam@studio.test"));
     assert_eq!(p.to.iter().map(|a| a.email.as_str()).collect::<Vec<_>>(), ["ana@studio.test"]);
@@ -133,12 +133,12 @@ fn an_outlook_message_file_reads_whole() {
     assert!(p.had_html && p.text.contains("figures"), "{}", p.text);
     let names: Vec<&str> = p.attachments.iter().map(|a| a.name.as_str()).collect();
     assert!(names.contains(&"figures.csv"), "{names:?}");
-    let at = |pred: &dyn Fn(&mailcraft_mime::AttachmentInfo) -> bool| p.attachments.iter().position(pred).unwrap();
+    let at = |pred: &dyn Fn(&promail_mime::AttachmentInfo) -> bool| p.attachments.iter().position(pred).unwrap();
     let (msg, csv) = (at(&|a| a.mime == "message/rfc822"), at(&|a| a.name == "figures.csv"));
-    let files = mailcraft_mime::attachments_data(&raw, &[msg, csv], 1 << 20, 1 << 20);
+    let files = promail_mime::attachments_data(&raw, &[msg, csv], 1 << 20, 1 << 20);
     let data = |i: usize| files.iter().find(|(j, _)| *j == i).map(|(_, d)| d.clone()).unwrap();
     assert_eq!(data(csv), b"quarter,total\nQ3,42\n");
-    let ip = mailcraft_mime::parse(&data(msg)).unwrap();
+    let ip = promail_mime::parse(&data(msg)).unwrap();
     assert_eq!((ip.subject.as_str(), ip.from.email.as_str()), ("Earlier figures", "ana@studio.test"));
     assert!(ip.attachments.iter().any(|a| a.name == "old.txt"), "{:?}", ip.attachments);
 }
@@ -162,7 +162,7 @@ fn an_ole_object_isnt_an_attached_message() {
     cf.create_stream(format!("{inner}/CONTENTS")).unwrap().write_all(b"not a message").unwrap();
     cf.flush().unwrap();
     let raw = to_mime(&cf.into_inner().into_inner()).unwrap();
-    let p = mailcraft_mime::parse(&raw).unwrap();
+    let p = promail_mime::parse(&raw).unwrap();
     assert_eq!(p.subject, "With a chart");
     assert!(p.attachments.iter().all(|a| a.mime != "message/rfc822"), "{:?}", p.attachments);
 }
@@ -213,12 +213,12 @@ fn eight_bit_file_names_are_read_in_the_messages_code_page() {
     );
     cf.flush().unwrap();
     let raw = to_mime(&cf.into_inner().into_inner()).unwrap();
-    let p = mailcraft_mime::parse(&raw).unwrap();
+    let p = promail_mime::parse(&raw).unwrap();
     assert_eq!(p.subject, "Grüße");
     assert!(p.attachments.iter().any(|a| a.name == "Räder.csv"), "{:?}", p.attachments);
     let msg = p.attachments.iter().position(|a| a.mime == "message/rfc822").unwrap();
-    let files = mailcraft_mime::attachments_data(&raw, &[msg], 1 << 20, 1 << 20);
-    let ip = mailcraft_mime::parse(&files[0].1).unwrap();
+    let files = promail_mime::attachments_data(&raw, &[msg], 1 << 20, 1 << 20);
+    let ip = promail_mime::parse(&files[0].1).unwrap();
     assert_eq!(ip.subject, "Отчет");
     assert!(ip.attachments.iter().any(|a| a.name == "Отчет.txt"), "{:?}", ip.attachments);
 }
@@ -239,7 +239,7 @@ fn a_blank_long_file_name_gives_way_to_the_short_one() {
     );
     cf.flush().unwrap();
     let raw = to_mime(&cf.into_inner().into_inner()).unwrap();
-    let p = mailcraft_mime::parse(&raw).unwrap();
+    let p = promail_mime::parse(&raw).unwrap();
     assert_eq!(p.attachments.iter().map(|a| a.name.as_str()).collect::<Vec<_>>(), ["PLAN~1.CSV"]);
 }
 
@@ -268,22 +268,22 @@ fn junk_is_an_error_not_a_panic() {
 }
 
 /// The fuzz target's seed (`fuzz/seeds/msg/outlook.msg`) holds [`sample`] as made here, so the
-/// weekly run starts from the message these tests read. `MAILCRAFT_WRITE_SEED=1` writes it again
+/// weekly run starts from the message these tests read. `PROMAIL_WRITE_SEED=1` writes it again
 /// first.
 #[test]
 fn the_fuzz_seed_is_the_sample() {
     let seed = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fuzz/seeds/msg/outlook.msg");
-    if std::env::var_os("MAILCRAFT_WRITE_SEED").is_some() {
+    if std::env::var_os("PROMAIL_WRITE_SEED").is_some() {
         std::fs::write(&seed, sample()).unwrap();
     }
     // Its bytes differ from each new sample's by the times the compound file notes; what it holds
     // doesn't.
     let written = std::fs::read(&seed).unwrap_or_default();
-    assert_eq!(to_mime(&written).ok(), Some(to_mime(&sample()).unwrap()), "MAILCRAFT_WRITE_SEED=1 writes it");
+    assert_eq!(to_mime(&written).ok(), Some(to_mime(&sample()).unwrap()), "PROMAIL_WRITE_SEED=1 writes it");
 }
 
 /// A message file with a 60 MB file, read: its bytes were copied twice more on their way.
-/// `cargo test --release -p mailcraft-net --lib measure_msg_big_file -- --ignored --nocapture`.
+/// `cargo test --release -p promail-net --lib measure_msg_big_file -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
 fn measure_msg_big_file() {
@@ -305,7 +305,7 @@ fn measure_msg_big_file() {
 
 /// How long turning a message file's multi-megabyte UTF-16 and 8-bit text property into its
 /// value takes.
-/// `cargo test --release -p mailcraft-net --lib msg_text_property_speed -- --ignored --nocapture`
+/// `cargo test --release -p promail-net --lib msg_text_property_speed -- --ignored --nocapture`
 #[test]
 #[ignore = "a measurement"]
 fn msg_text_property_speed() {

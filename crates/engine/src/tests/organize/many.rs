@@ -8,7 +8,7 @@ use super::*;
 fn many_arrive(s: &mut Session, n: u32) -> String {
     let r = s.run("account.add", &json!({"email": "riley@example.org", "password": "pw"})).unwrap();
     let id = r["account"].as_str().unwrap().to_string();
-    let folder = |path: &str, role| mailcraft_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() };
+    let folder = |path: &str, role| promail_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() };
     let folders = vec![
         folder("INBOX", FolderRole::Inbox),
         folder("Archive", FolderRole::Archive),
@@ -17,17 +17,17 @@ fn many_arrive(s: &mut Session, n: u32) -> String {
     ];
     s.apply(Event::Folders { account: id.clone(), folders });
     let store = s.store.clone().unwrap();
-    let st = |last: u32| mailcraft_store::FolderState {
+    let st = |last: u32| promail_store::FolderState {
         validity: 9,
         uid_next: last + 1,
         highest_modseq: 0,
         messages: (1..=last)
             .map(|uid| {
                 let who = if uid % 2 == 1 { "zoe" } else { "sam" };
-                mailcraft_model::Summary {
-                    key: mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid },
+                promail_model::Summary {
+                    key: promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid },
                     subject: format!("Note {uid}"),
-                    from: mailcraft_model::EmailAddress::new(who, format!("{who}@studio.example")),
+                    from: promail_model::EmailAddress::new(who, format!("{who}@studio.example")),
                     message_id: format!("note{uid}@studio.example"),
                     date: NOW - 60,
                     ..Default::default()
@@ -56,7 +56,7 @@ fn applied(s: &mut Session) -> (usize, usize) {
 /// dragging them would be, where they were 6,000, each rebuilding the list.
 #[test]
 fn rules_on_many_messages_are_one_change_each() {
-    let mut s = Session::open(Some(temp("many-rules")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("many-rules")), promail_model::dates::Clock::new(NOW, 0));
     let id = many_arrive(&mut s, 3000);
     let rule = json!({"name": "Studio", "conditions": [{"if": "from", "value": "@studio.example"}], "actions": [{"do": "categorize", "value": "Work"}, {"do": "moveToRole", "value": "archive"}]});
     s.run("rules.add", &json!({ "rule": rule })).unwrap();
@@ -80,7 +80,7 @@ fn rules_on_many_messages_are_one_change_each() {
 /// one move for each, however many arrive.
 #[test]
 fn junk_and_ignored_mail_move_together() {
-    let mut s = Session::open(Some(temp("many-junk")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("many-junk")), promail_model::dates::Clock::new(NOW, 0));
     let id = many_arrive(&mut s, 2000);
     s.prefs.blocked_senders.insert("sam@studio.example".into());
     s.prefs.ignored.extend((1..=2001).filter(|n| n % 2 == 1).map(|n| format!("note{n}@studio.example")));
@@ -97,11 +97,11 @@ fn junk_and_ignored_mail_move_together() {
 
 /// Ignore Conversation on 300 messages selected in a folder of 5,000, timed (the folder is
 /// threaded once, not once per message). Run under the heavy lock:
-/// `cargo test -p mailcraft-engine --lib measure_ignore_many -- --ignored --nocapture`.
+/// `cargo test -p promail-engine --lib measure_ignore_many -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
 fn measure_ignore_many() {
-    let mut s = Session::open(Some(temp("measure-ignore")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("measure-ignore")), promail_model::dates::Clock::new(NOW, 0));
     let id = many_arrive(&mut s, 5000);
     s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
     s.run("folder.open", &json!({"account": id, "folder": "INBOX"})).unwrap();
@@ -138,13 +138,13 @@ fn the_oldest_ignored_ids_go_first() {
 /// own Message-ID), both read. Returns the account's id.
 fn archive_of(s: &mut Session, n: u32) -> String {
     let id = s.run("account.add", &json!({"email": "riley@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
-    let folder = |path: &str, role| mailcraft_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() };
+    let folder = |path: &str, role| promail_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() };
     s.apply(Event::Folders { account: id.clone(), folders: vec![folder("INBOX", FolderRole::Inbox), folder("Archive", FolderRole::Archive)] });
     let store = s.store.clone().unwrap();
     let messages = (1..=n)
         .map(|uid| {
-            mailcraft_model::Summary {
-                key: mailcraft_model::MessageKey { account: id.clone(), folder: "Archive".into(), validity: 9, uid },
+            promail_model::Summary {
+                key: promail_model::MessageKey { account: id.clone(), folder: "Archive".into(), validity: 9, uid },
                 subject: format!("Filed {uid}"),
                 message_id: format!("filed{uid}@x.example"),
                 date: NOW - 3600,
@@ -153,8 +153,8 @@ fn archive_of(s: &mut Session, n: u32) -> String {
             .into()
         })
         .collect();
-    store.save_folder(&id, "Archive", &mailcraft_store::FolderState { validity: 9, uid_next: n + 1, messages, ..Default::default() }).unwrap();
-    store.save_folder(&id, "INBOX", &mailcraft_store::FolderState { validity: 9, uid_next: 1, ..Default::default() }).unwrap();
+    store.save_folder(&id, "Archive", &promail_store::FolderState { validity: 9, uid_next: n + 1, messages, ..Default::default() }).unwrap();
+    store.save_folder(&id, "INBOX", &promail_store::FolderState { validity: 9, uid_next: 1, ..Default::default() }).unwrap();
     for f in ["INBOX", "Archive"] {
         s.apply(Event::FolderChanged { account: id.clone(), folder: f.into() });
     }
@@ -165,7 +165,7 @@ fn archive_of(s: &mut Session, n: u32) -> String {
 /// Move the Archive's messages `uids` to the Inbox.
 fn move_in(s: &mut Session, id: &str, uids: std::ops::RangeInclusive<u32>) {
     s.run("folder.open", &json!({"account": id, "folder": "Archive"})).unwrap();
-    s.selection = uids.map(|uid| mailcraft_model::MessageKey { account: id.to_string(), folder: "Archive".into(), validity: 9, uid }).collect();
+    s.selection = uids.map(|uid| promail_model::MessageKey { account: id.to_string(), folder: "Archive".into(), validity: 9, uid }).collect();
     s.run("mail.move", &json!({"folder": "INBOX"})).unwrap();
     s.take_jobs();
 }
@@ -175,26 +175,26 @@ fn move_in(s: &mut Session, id: &str, uids: std::ops::RangeInclusive<u32>) {
 /// 2,100 were announced as new.
 #[test]
 fn a_big_move_into_the_inbox_is_remembered_whole() {
-    let mut s = Session::open(Some(temp("moved-in-many")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("moved-in-many")), promail_model::dates::Clock::new(NOW, 0));
     let id = archive_of(&mut s, 2200);
     move_in(&mut s, &id, 1..=2100);
     move_in(&mut s, &id, 2101..=2101);
     // The server files them in the Inbox under new numbers.
     let store = s.store.clone().unwrap();
     let mut archive = store.load_folder(&id, "Archive").unwrap();
-    let moved: Vec<mailcraft_model::SharedSummary> = archive
+    let moved: Vec<promail_model::SharedSummary> = archive
         .messages
         .iter()
         .filter(|m| m.key.uid <= 2101)
         .map(|m| {
-            let mut m = mailcraft_model::Summary::clone(m);
-            m.key = mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: m.key.uid };
+            let mut m = promail_model::Summary::clone(m);
+            m.key = promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: m.key.uid };
             m.into()
         })
         .collect();
     archive.messages.retain(|m| m.key.uid > 2101);
     store.save_folder(&id, "Archive", &archive).unwrap();
-    store.save_folder(&id, "INBOX", &mailcraft_store::FolderState { validity: 9, uid_next: 2102, messages: moved, ..Default::default() }).unwrap();
+    store.save_folder(&id, "INBOX", &promail_store::FolderState { validity: 9, uid_next: 2102, messages: moved, ..Default::default() }).unwrap();
     for f in ["Archive", "INBOX"] {
         s.apply(Event::FolderChanged { account: id.clone(), folder: f.into() });
     }
@@ -202,15 +202,14 @@ fn a_big_move_into_the_inbox_is_remembered_whole() {
 }
 
 /// 5,000 messages of an Archive of 50,000 (every tenth) moved into the Inbox, timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_move_in_many -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_move_in_many -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_move_in_many() {
-    let mut s = Session::open(Some(temp("measure-move-in")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("measure-move-in")), promail_model::dates::Clock::new(NOW, 0));
     let id = archive_of(&mut s, 50_000);
     s.run("folder.open", &json!({"account": id, "folder": "Archive"})).unwrap();
-    s.selection =
-        (1..=5000).map(|n| mailcraft_model::MessageKey { account: id.clone(), folder: "Archive".into(), validity: 9, uid: n * 10 }).collect();
+    s.selection = (1..=5000).map(|n| promail_model::MessageKey { account: id.clone(), folder: "Archive".into(), validity: 9, uid: n * 10 }).collect();
     let t = std::time::Instant::now();
     s.run("mail.move", &json!({"folder": "INBOX"})).unwrap();
     println!("MEASURE move 5000 of 50000 into the Inbox: {} ms", t.elapsed().as_millis());
@@ -239,14 +238,14 @@ fn moves_into_the_inbox_are_forgotten_oldest_first() {
 /// whose messages aren't in it (moved on another device, not synced here yet). Returns the
 /// session and the account's id.
 fn stuck_snoozes(name: &str, n: u32, stuck: usize) -> (Session, String) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "riley@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
-    let folder = |path: &str, role| mailcraft_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() };
+    let folder = |path: &str, role| promail_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() };
     s.apply(Event::Folders { account: id.clone(), folders: vec![folder("INBOX", FolderRole::Inbox), folder("Snoozed", FolderRole::Other)] });
     let messages = (1..=n)
         .map(|uid| {
-            let key = mailcraft_model::MessageKey { account: id.clone(), folder: "Snoozed".into(), validity: 9, uid };
-            mailcraft_model::Summary {
+            let key = promail_model::MessageKey { account: id.clone(), folder: "Snoozed".into(), validity: 9, uid };
+            promail_model::Summary {
                 key,
                 subject: format!("Later {uid}"),
                 message_id: format!("later{uid}@x.example"),
@@ -257,10 +256,10 @@ fn stuck_snoozes(name: &str, n: u32, stuck: usize) -> (Session, String) {
         })
         .collect();
     let store = s.store.clone().unwrap();
-    store.save_folder(&id, "Snoozed", &mailcraft_store::FolderState { validity: 9, uid_next: n + 1, messages, ..Default::default() }).unwrap();
+    store.save_folder(&id, "Snoozed", &promail_store::FolderState { validity: 9, uid_next: n + 1, messages, ..Default::default() }).unwrap();
     s.apply(Event::FolderChanged { account: id.clone(), folder: "Snoozed".into() });
     for i in 0..stuck {
-        s.snoozes.push(mailcraft_model::organize::Snooze {
+        s.snoozes.push(promail_model::organize::Snooze {
             account: id.clone(),
             message_id: format!("elsewhere{i}@x.example"),
             folder: "Snoozed".into(),
@@ -274,7 +273,7 @@ fn stuck_snoozes(name: &str, n: u32, stuck: usize) -> (Session, String) {
 }
 
 /// 20 snoozes stuck over a Snoozed folder of 10,000 messages, 1,000 frames timed. Run under the
-/// heavy lock: `cargo test --release -p mailcraft-engine --lib measure_stuck_snoozes -- --ignored --nocapture`.
+/// heavy lock: `cargo test --release -p promail-engine --lib measure_stuck_snoozes -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_stuck_snoozes() {
@@ -300,7 +299,7 @@ fn a_snooze_due_while_its_folder_cant_be_read_comes_back_once_it_can() {
     s.apply_op("sample", Op::SetFlag { keys: vec![m.key.clone()], flag: Flag::Seen, on: true });
     s.cache.remove(&("sample".to_string(), "INBOX".to_string()));
     assert!(store.marks_waiting_for("sample", Some("INBOX")));
-    s.snoozes.push(mailcraft_model::organize::Snooze {
+    s.snoozes.push(promail_model::organize::Snooze {
         account: "sample".into(),
         message_id: m.message_id.clone(),
         folder: "INBOX".into(),
@@ -336,10 +335,10 @@ fn stuck_snoozes_arent_looked_for_every_frame() {
     assert_eq!(s.snooze_looks, reads + 1);
     // One of them comes in: brought back at the next frame.
     let mut st = store.load_folder(&id, "Snoozed").unwrap();
-    let key = mailcraft_model::MessageKey { account: id.clone(), folder: "Snoozed".into(), validity: 9, uid: 11 };
+    let key = promail_model::MessageKey { account: id.clone(), folder: "Snoozed".into(), validity: 9, uid: 11 };
     st.messages.insert(
         0,
-        mailcraft_model::Summary { key, subject: "Elsewhere 0".into(), message_id: "elsewhere0@x.example".into(), date: NOW, ..Default::default() }
+        promail_model::Summary { key, subject: "Elsewhere 0".into(), message_id: "elsewhere0@x.example".into(), date: NOW, ..Default::default() }
             .into(),
     );
     store.save_folder(&id, "Snoozed", &st).unwrap();
@@ -352,15 +351,15 @@ fn stuck_snoozes_arent_looked_for_every_frame() {
 /// Clean Up on a folder of 6,000 downloaded messages in 2,000 conversations of three (each
 /// reply quoting the one before, in HTML and text, every fourth with a 200 KB attachment), with
 /// `read` of each conversation's messages read (unread mail stays), timed. Run under the heavy
-/// lock: `cargo test --release -p mailcraft-engine --lib measure_clean_up_folder -- --ignored --nocapture`.
+/// lock: `cargo test --release -p promail-engine --lib measure_clean_up_folder -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_clean_up_folder() {
     for read in [3, 0] {
-        let mut s = Session::open(Some(temp(&format!("measure-clean-up-{read}"))), mailcraft_model::dates::Clock::new(NOW, 0));
+        let mut s = Session::open(Some(temp(&format!("measure-clean-up-{read}"))), promail_model::dates::Clock::new(NOW, 0));
         let id = s.run("account.add", &json!({"email": "riley@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
         let folder =
-            |path: &str, role| mailcraft_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() };
+            |path: &str, role| promail_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() };
         s.apply(Event::Folders { account: id.clone(), folders: vec![folder("INBOX", FolderRole::Inbox), folder("Trash", FolderRole::Trash)] });
         let store = s.store.clone().unwrap();
         let file = "QUJD".repeat(50_000);
@@ -387,10 +386,10 @@ fn measure_clean_up_folder() {
                 let raw = format!(
                     "From: a@b.example\r\nSubject: Figures {c}\r\nMessage-ID: <c{c}-{n}@x.example>\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n--b\r\nContent-Type: multipart/alternative; boundary=a\r\n\r\n--a\r\nContent-Type: text/plain\r\n\r\n{text}\r\n--a\r\nContent-Type: text/html\r\n\r\n{html}\r\n--a--\r\n{file_part}--b--\r\n"
                 );
-                let key = mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid };
+                let key = promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid };
                 store.write_body(&key, raw.as_bytes()).unwrap();
                 let ids: Vec<String> = (0..n).map(|p| format!("c{c}-{p}@x.example")).collect();
-                let m = mailcraft_model::Summary {
+                let m = promail_model::Summary {
                     key,
                     subject: format!("Figures {c}"),
                     message_id: format!("c{c}-{n}@x.example"),
@@ -398,13 +397,13 @@ fn measure_clean_up_folder() {
                     references: ids,
                     date: NOW - 100_000 + i64::from(uid),
                     has_attachments: attached,
-                    flags: mailcraft_model::Flags { seen: n < read, ..Default::default() },
+                    flags: promail_model::Flags { seen: n < read, ..Default::default() },
                     ..Default::default()
                 };
                 messages.push(m.into());
             }
         }
-        let st = mailcraft_store::FolderState { validity: 9, uid_next: 6001, messages, ..Default::default() };
+        let st = promail_store::FolderState { validity: 9, uid_next: 6001, messages, ..Default::default() };
         store.save_folder(&id, "INBOX", &st).unwrap();
         s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
         let t = std::time::Instant::now();

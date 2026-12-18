@@ -8,7 +8,7 @@ use super::*;
 /// `after` and `before` (issue #179). What JMAP can't ask (importance, categories) is left to
 /// the list; `None` when nothing is left to ask.
 pub fn search_filter(query: &str, period: Option<(Option<i64>, Option<i64>)>) -> Option<Value> {
-    use mailcraft_model::search::{Field, Query, Term};
+    use promail_model::search::{Field, Query, Term};
     let q = Query::parse(query);
     let mut conds = Vec::new();
     let field = |f: &Field| match f {
@@ -53,17 +53,17 @@ pub fn search_filter(query: &str, period: Option<(Option<i64>, Option<i64>)>) ->
             }
             // Any keyword atom (RFC 8621 §4.1.1 allows what IMAP does): Thunderbird's `to=20do`
             // too (issue #28).
-            Term::Keyword(k) if mailcraft_model::is_keyword(k) => conds.push(keyword(k, !c.negated)),
+            Term::Keyword(k) if promail_model::is_keyword(k) => conds.push(keyword(k, !c.negated)),
             // Complete and not flagged again (asked negated, it's checked here).
             Term::Complete if !c.negated => {
-                conds.extend([keyword(mailcraft_model::FOLLOW_UP_COMPLETE, true), keyword("$flagged", false)]);
+                conds.extend([keyword(promail_model::FOLLOW_UP_COMPLETE, true), keyword("$flagged", false)]);
             }
             _ => {}
         }
     }
     if let Some((after, before)) = period {
-        conds.extend(after.map(|t| json!({"after": mailcraft_model::dates::utc_stamp(t)})));
-        conds.extend(before.map(|t| json!({"before": mailcraft_model::dates::utc_stamp(t)})));
+        conds.extend(after.map(|t| json!({"after": promail_model::dates::utc_stamp(t)})));
+        conds.extend(before.map(|t| json!({"before": promail_model::dates::utc_stamp(t)})));
     }
     (!conds.is_empty()).then(|| json!({"operator": "AND", "conditions": conds}))
 }

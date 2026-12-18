@@ -74,12 +74,12 @@ pub fn reaction(original: &Parsed, emoji: &str, from: &EmailAddress, me: &[Strin
         b = b.cc(b_list(&cc));
     }
     if !message_id.trim().is_empty() {
-        b = b.message_id(mailcraft_model::thread::norm_id(message_id));
+        b = b.message_id(promail_model::thread::norm_id(message_id));
     }
-    let parent = mailcraft_model::thread::norm_id(&original.message_id);
+    let parent = promail_model::thread::norm_id(&original.message_id);
     if !parent.is_empty() {
         b = b.in_reply_to(parent.clone());
-        let mut refs: Vec<String> = original.references.iter().map(|r| mailcraft_model::thread::norm_id(r)).filter(|r| !r.is_empty()).collect();
+        let mut refs: Vec<String> = original.references.iter().map(|r| promail_model::thread::norm_id(r)).filter(|r| !r.is_empty()).collect();
         refs.push(parent);
         let keep = refs.len().saturating_sub(20);
         b = b.references(refs.split_off(keep));

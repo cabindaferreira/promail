@@ -36,7 +36,7 @@ fn organising_renders_and_rules_save() {
     frame(&ctx, &mut a, vec![]);
     click_named(&ctx, &mut a, "Save");
     assert!(a.ui.dialog.is_none(), "saved and closed: {:?}", a.ui.dialog);
-    use mailcraft_engine::model::organize::{Condition, RuleAction};
+    use promail_engine::model::organize::{Condition, RuleAction};
     let rules: Vec<_> = a.session.rules.iter().map(|r| (r.conditions.clone(), r.actions.clone())).collect();
     assert_eq!(rules, [(vec![Condition::From("zoe@studio.example".into())], vec![RuleAction::Categorize("Work".into())])]);
     a.ui.dialog = Some(Dialog::Rules);
@@ -72,7 +72,7 @@ fn search_folder_presets_are_known_by_kind() {
     for (label, kind) in SEARCH_PRESETS {
         assert_eq!(kind.label(), label);
         if let PresetKind::Fixed(query) = kind {
-            let f = SearchFolderForm::edit(&mailcraft_engine::SearchFolder { name: label.into(), query: query.into() });
+            let f = SearchFolderForm::edit(&promail_engine::SearchFolder { name: label.into(), query: query.into() });
             assert_eq!((f.preset, f.final_query()), (kind, query.to_string()));
         }
     }
@@ -158,13 +158,13 @@ fn quick_steps_are_made_and_done_with_their_keys() {
         modifiers: Modifiers::COMMAND | Modifiers::SHIFT,
     };
     frame(&ctx, &mut a, vec![shifted]);
-    let archive = a.session.account("sample").and_then(|x| x.folder(mailcraft_engine::model::FolderRole::Archive)).map(|x| x.path.clone()).unwrap();
+    let archive = a.session.account("sample").and_then(|x| x.folder(promail_engine::model::FolderRole::Archive)).map(|x| x.path.clone()).unwrap();
     let there = a.session.folder_state("sample", &archive).messages.iter().find(|x| x.message_id == m.message_id).cloned().unwrap();
     assert!(there.flags.seen && there.flags.flagged);
     // Opened again, it shows what it does; renamed to a taken name: the reason in the dialog.
     a.run("quickStep.create", json!({"name": "Later", "actions": [{"do": "pin"}]}));
     let mut edit = crate::dialogs::QuickStepForm::edit(&a.session, &a.session.prefs.quick_steps[0]);
-    assert!(edit.read && edit.flag && edit.move_to == crate::dialogs::StepMove::Role(mailcraft_engine::model::FolderRole::Archive));
+    assert!(edit.read && edit.flag && edit.move_to == crate::dialogs::StepMove::Role(promail_engine::model::FolderRole::Archive));
     edit.name = "later".into();
     a.ui.dialog = Some(Dialog::QuickStep(Box::new(edit.clone())));
     a.act(crate::Action::Submit("quickStep.edit", json!({"name": "Done", "newName": edit.name, "actions": edit.actions()})));
@@ -200,14 +200,14 @@ fn the_search_box_drops_down_recent_and_advanced_search() {
     assert_eq!(a.ui.search_drop, crate::SearchDrop::None, "nothing to show: closed");
 
     a.ui.search_text = "budget from:ana".into();
-    let form = mailcraft_engine::model::search::Advanced::from_query(&a.ui.search_text);
+    let form = promail_engine::model::search::Advanced::from_query(&a.ui.search_text);
     assert_eq!((form.words.as_str(), form.from.as_str()), ("budget", "ana"));
     a.ui.search_drop = crate::SearchDrop::Advanced(form.clone());
     frame(&ctx, &mut a, vec![]);
     assert_eq!(a.ui.search_drop, crate::SearchDrop::Advanced(form), "stays open, the form as it was");
     frame(&ctx, &mut a, vec![key(Key::Escape, Modifiers::NONE)]);
     assert_eq!(a.ui.search_drop, crate::SearchDrop::None);
-    for scope in mailcraft_engine::SearchScope::ALL {
+    for scope in promail_engine::SearchScope::ALL {
         assert!(!crate::scope_label(scope).is_empty());
     }
 }
@@ -322,12 +322,11 @@ fn a_completed_follow_up_shows_as_done() {
     let spoken = format!("{}, {}, ", m.from.display(), m.subject);
     let row = shown.iter().find(|l| l.starts_with(&spoken)).cloned().unwrap_or_default();
     assert!(row.contains("Completed") && !row.contains("Flagged"), "{row}");
-    let today =
-        crate::i18n::date(&mailcraft_engine::model::dates::day_short(mailcraft_engine::model::dates::today(&a.session.clock), &a.session.clock));
+    let today = crate::i18n::date(&promail_engine::model::dates::day_short(promail_engine::model::dates::today(&a.session.clock), &a.session.clock));
     assert!(shown.iter().any(|l| l.starts_with("Completed on ") && l.contains(&today)), "{shown:?}");
     // Arranged by the flag, under its own heading.
     a.run("view.arrange", json!({"by": "flag"}));
-    assert!(a.session.rows().contains(&mailcraft_engine::Row::Header("Completed")));
+    assert!(a.session.rows().contains(&promail_engine::Row::Header("Completed")));
     frame(&ctx, &mut a, vec![]);
     a.run("view.arrange", json!({"by": "date"}));
     // Cleared: neither.
@@ -344,8 +343,8 @@ fn a_completed_follow_up_shows_as_done() {
 #[test]
 fn a_rule_shown_in_part_keeps_the_rest() {
     use crate::dialogs::{RuleDo, RuleForm, RuleTest};
-    use mailcraft_engine::model::FolderRole;
-    use mailcraft_engine::model::organize::{Condition, Rule, RuleAction};
+    use promail_engine::model::FolderRole;
+    use promail_engine::model::organize::{Condition, Rule, RuleAction};
     let rule = Rule {
         name: "Studio".into(),
         enabled: true,
@@ -379,7 +378,7 @@ fn a_rule_shown_in_part_keeps_the_rest() {
 #[test]
 fn a_rule_for_one_mailing_list() {
     use crate::dialogs::{RuleForm, RuleTest};
-    use mailcraft_engine::model::organize::{Condition, Rule, RuleAction};
+    use promail_engine::model::organize::{Condition, Rule, RuleAction};
     let rule = Rule {
         name: "Debian".into(),
         enabled: true,
@@ -401,7 +400,7 @@ fn a_rule_for_one_mailing_list() {
 #[test]
 fn a_rules_account_is_what_its_form_says() {
     use crate::dialogs::{RuleDo, RuleForm};
-    use mailcraft_engine::model::organize::{Condition, Rule, RuleAction};
+    use promail_engine::model::organize::{Condition, Rule, RuleAction};
     let rule = Rule {
         name: "Studio".into(),
         enabled: true,
@@ -505,8 +504,8 @@ fn move_folder_picks_then_moves() {
 }
 
 /// `n` rules, the fourth moving mail to "Projects/Short film", the others flagging it.
-fn many_rules(n: usize) -> Vec<mailcraft_engine::model::organize::Rule> {
-    use mailcraft_engine::model::organize::{Condition, Rule, RuleAction};
+fn many_rules(n: usize) -> Vec<promail_engine::model::organize::Rule> {
+    use promail_engine::model::organize::{Condition, Rule, RuleAction};
     (0..n)
         .map(|i| Rule {
             name: format!("Rule {i}"),
@@ -588,7 +587,7 @@ fn the_rules_dialog_follows_the_language() {
 /// A frame of the Rules dialog with 300 rules moving mail into folders of an account of 3,000,
 /// every rule shown, eleven found and none, and a fingerprint of what it draws (the same before and
 /// after a change that only makes it faster). Run in release under the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_rules_dialog -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_rules_dialog -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_rules_dialog() {
@@ -598,7 +597,7 @@ fn measure_rules_dialog() {
     frame(&ctx, &mut a, vec![]);
     let base = a.session.accounts[0].folders[0].clone();
     for n in 0..3000 {
-        let f = mailcraft_engine::model::Folder { path: format!("Projects/p{n}"), role: mailcraft_engine::model::FolderRole::Other, ..base.clone() };
+        let f = promail_engine::model::Folder { path: format!("Projects/p{n}"), role: promail_engine::model::FolderRole::Other, ..base.clone() };
         a.session.accounts[0].folders.push(f);
     }
     a.session.rules = many_rules(300);
@@ -661,7 +660,7 @@ fn options_offer_notifications_for_other_with_the_focused_inbox() {
 #[test]
 fn a_rule_moves_one_accounts_mail_into_anothers_folder() {
     use crate::dialogs::{RuleDo, RuleForm};
-    use mailcraft_engine::model::organize::{Condition, Rule, RuleAction};
+    use promail_engine::model::organize::{Condition, Rule, RuleAction};
     let Dialog::EditRule(mut f) = Dialog::rule_from("hello@dev.example", Some("a")) else { panic!("a rule's form") };
     f.action = RuleDo::MoveTo;
     (f.account, f.target) = (Some("b".into()), "Projects".into());

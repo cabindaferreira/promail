@@ -1,6 +1,6 @@
 //! Opening the data files before the window has anything in it, and how that's going.
 //!
-//! A data file written to when MailCraft ended without closing (a crash, a power cut, a forced
+//! A data file written to when Promail ended without closing (a crash, a power cut, a forced
 //! quit) after its last seal is checked as it opens: every page read, which took 305 s for a
 //! 37 GB file. The app opens its data files on a thread of its own ([`Store::open_data_files`])
 //! and draws what [`OpenProgress`] says meanwhile, so the window comes at once, with the check in

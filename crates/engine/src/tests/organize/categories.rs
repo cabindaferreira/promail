@@ -39,10 +39,10 @@ fn keywords_not_in_the_list_show_as_categories() {
     let mut s = sample_session("cat-unlisted");
     let k = key_of(&s, "Character turnarounds");
     s.run("list.select", &k).unwrap();
-    let key = mailcraft_model::MessageKey::from_id(k["key"].as_str().unwrap()).unwrap();
+    let key = promail_model::MessageKey::from_id(k["key"].as_str().unwrap()).unwrap();
     // As a colleague's Thunderbird and SOGo would leave them, with junk marks and a receipt.
     for kw in ["r=c3=bcckfrage", "$label6", "to=20do", "$Junk", "NonJunk", "$MDNSent", "$label2"] {
-        s.apply_op("sample", mailcraft_model::Op::SetKeyword { keys: vec![key.clone()], keyword: kw.into(), on: true });
+        s.apply_op("sample", promail_model::Op::SetKeyword { keys: vec![key.clone()], keyword: kw.into(), on: true });
     }
     let m = s.selected()[0].clone();
     let shown: Vec<(String, String)> = s.categories_of(&m).into_iter().map(|c| (c.name, c.keyword)).collect();
@@ -94,8 +94,8 @@ fn categories_edit_export_and_import() {
     let r = s.run("category.edit", &json!({"name": "clients", "newName": "Kunden", "color": 3})).unwrap();
     assert_eq!((r["keyword"].as_str(), r["followed"].as_u64()), (Some("clients"), Some(2)), "{r}");
     assert!(s.category("Clients").is_none() && s.category("Kunden").is_some_and(|c| c.color == 3 && c.keyword == "clients"));
-    assert_eq!(s.rules[0].actions, [mailcraft_model::organize::RuleAction::Categorize("Kunden".into())]);
-    assert_eq!(s.prefs.quick_steps[0].actions, [mailcraft_model::organize::RuleAction::Categorize("Kunden".into())]);
+    assert_eq!(s.rules[0].actions, [promail_model::organize::RuleAction::Categorize("Kunden".into())]);
+    assert_eq!(s.prefs.quick_steps[0].actions, [promail_model::organize::RuleAction::Categorize("Kunden".into())]);
     assert!(s.run("category.edit", &json!({"name": "Kunden", "newName": "work"})).is_err(), "taken");
     assert!(s.run("category.edit", &json!({"name": "Kunden", "keyword": "$label1"})).is_err(), "Important's");
     assert!(s.run("category.edit", &json!({"name": "Kunden", "keyword": "bad word"})).is_err());
@@ -122,7 +122,7 @@ fn categories_edit_export_and_import() {
     // Not a categories file, a broken one, a huge one.
     std::fs::write(&file, b"{\"rules\": []}").unwrap();
     assert!(other.run("category.import", &json!({"path": file.to_string_lossy()})).is_err());
-    std::fs::write(&file, b"\xEF\xBB\xBF{\"mailcraftCategories\": 1, \"categories\": [{\"name\": 5}, {\"name\": \"\", \"keyword\": \"x\"}, {\"name\": \"Ok\", \"keyword\": \"a b\"}]}").unwrap();
+    std::fs::write(&file, b"\xEF\xBB\xBF{\"promailCategories\": 1, \"categories\": [{\"name\": 5}, {\"name\": \"\", \"keyword\": \"x\"}, {\"name\": \"Ok\", \"keyword\": \"a b\"}]}").unwrap();
     let r = other.run("category.import", &json!({"path": file.to_string_lossy()})).unwrap();
     assert_eq!((r["added"].as_u64(), r["skipped"].as_array().map(Vec::len)), (Some(0), Some(3)));
     std::fs::write(&file, vec![b' '; 2 << 20]).unwrap();
@@ -160,10 +160,10 @@ fn many_unlisted_keywords_are_counted_and_capped() {
     let base = s.list[0].clone();
     s.list = (0..20_000u32)
         .map(|i| {
-            let mut m = mailcraft_model::Summary::clone(&base);
+            let mut m = promail_model::Summary::clone(&base);
             m.key.uid = i + 1;
             let kws: Vec<String> = (0..30).map(|j| format!("k{}", (i + j) % 400)).chain(["$Junk".into(), "Common".into()]).collect();
-            m.flags = mailcraft_model::Flags::from_imap(kws.iter().map(String::as_str).chain(if i % 2 == 0 { Some("COMMON") } else { None }));
+            m.flags = promail_model::Flags::from_imap(kws.iter().map(String::as_str).chain(if i % 2 == 0 { Some("COMMON") } else { None }));
             m.into()
         })
         .collect();
@@ -203,7 +203,7 @@ fn a_refused_rules_import_makes_no_categories() {
     let brand_new = json!({"do": "categorize", "value": "Brand New"});
     let known = json!([{"name": "Brand New", "keyword": "brandnew", "color": 3}]);
     let import = |s: &mut Session, rules: Value| {
-        std::fs::write(&file, serde_json::to_vec(&json!({"mailcraftRules": 1, "rules": rules, "categories": known})).unwrap()).unwrap();
+        std::fs::write(&file, serde_json::to_vec(&json!({"promailRules": 1, "rules": rules, "categories": known})).unwrap()).unwrap();
         s.run("rules.import", &json!({"path": file.to_string_lossy()}))
     };
     // The first rule files mail under a new category; the second is broken.

@@ -115,7 +115,7 @@ fn build(mut it: Item, text: String, fallback_id: &str, depth: usize) -> Result<
     }
     d.html = html;
     // An id from the file goes into a header line: no spaces or line breaks.
-    let id = mailcraft_model::thread::norm_id(&it.message_id);
+    let id = promail_model::thread::norm_id(&it.message_id);
     let id = if id.is_empty() { fallback_id } else { &id };
     let mut built = mime::build(&d, &it.from, it.date, id)?;
     if let Some(kind) = report {
@@ -140,7 +140,7 @@ fn build(mut it: Item, text: String, fallback_id: &str, depth: usize) -> Result<
 fn extra_headers(it: &Item) -> Vec<(&'static str, String)> {
     let mut out = Vec::new();
     if !it.thread_index.is_empty() {
-        out.push(("Thread-Index", mailcraft_model::base64::encode(&it.thread_index)));
+        out.push(("Thread-Index", promail_model::base64::encode(&it.thread_index)));
     }
     let topic = header_text(&it.thread_topic, MAX_TOPIC);
     if !topic.is_empty() {
@@ -173,7 +173,7 @@ pub(super) fn header_text(s: &str, cap: usize) -> String {
         return text.to_string();
     }
     // Words of at most 45 bytes: 60 in base64, 72 with `=?utf-8?B?…?=`.
-    let word = |w: &str| format!("=?utf-8?B?{}?=", mailcraft_model::base64::encode(w.as_bytes()));
+    let word = |w: &str| format!("=?utf-8?B?{}?=", promail_model::base64::encode(w.as_bytes()));
     let mut words = Vec::new();
     let mut start = 0;
     for (i, c) in text.char_indices() {
@@ -279,7 +279,7 @@ fn bcc_line(bcc: &[EmailAddress]) -> String {
 /// (parsing the whole source again, attachments and all, only to find them cost more than
 /// reading it). The list places it by that time, as Outlook does; the reading pane shows its
 /// `Date:`.
-pub(super) fn summary_of(raw: &[u8], glance: Glance, key: MessageKey, size: u32) -> mailcraft_model::Summary {
+pub(super) fn summary_of(raw: &[u8], glance: Glance, key: MessageKey, size: u32) -> promail_model::Summary {
     let end = mime::header_end(raw).map_or(raw.len(), |blank| blank.end);
     let mut s = mime::summary_from_header(raw.get(..end).unwrap_or(raw), key, glance.flags, size, glance.date);
     s.has_attachments = glance.has_files;

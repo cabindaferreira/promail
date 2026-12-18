@@ -2,7 +2,7 @@
 //! ([`Job::Ai`], answered by [`Event::AiAnswer`]), the mail a question about the mailboxes is
 //! answered from, and the messages of a mail merge, each sent on its own to one person.
 
-use mailcraft_model::ai::{AiAsk, AiSettings};
+use promail_model::ai::{AiAsk, AiSettings};
 
 use super::*;
 
@@ -157,7 +157,7 @@ impl Session {
                 AiFound {
                     key: m.key.clone(),
                     date: m.date,
-                    when: mailcraft_model::dates::full_time(m.date, &self.clock),
+                    when: promail_model::dates::full_time(m.date, &self.clock),
                     from: m.from.to_string(),
                     to: addr::format_list(&m.to),
                     subject: m.subject.clone(),

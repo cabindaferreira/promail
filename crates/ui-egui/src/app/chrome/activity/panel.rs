@@ -1,5 +1,5 @@
 //! The Activity panel, under its button: what needs you, what's under way and how far it has
-//! come, and what MailCraft said lately, each with what can be done about it. An import's details
+//! come, and what Promail said lately, each with what can be done about it. An import's details
 //! open in it, under the import's line (the folder pane's line under a data file opens them too).
 
 use super::*;
@@ -140,7 +140,7 @@ impl MailApp {
             heading(ui, t, "Recent");
             for (text, error, at) in recent {
                 let (icon, color) = if *error { (Icon::Warning, t.danger) } else { (Icon::Done, t.ok) };
-                let when = i18n::date(&mailcraft_engine::model::dates::list_time(*at, &s.clock));
+                let when = i18n::date(&promail_engine::model::dates::list_time(*at, &s.clock));
                 row(ui, t, icon, color, &i18n::notice(text), &when, None, None, acts);
             }
         }

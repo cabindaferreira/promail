@@ -1,16 +1,16 @@
 //! The sample's calendar, tasks, notes and address book.
 
-use mailcraft_model::pim::{StoredTask, Task, TaskPriority, TaskStatus};
+use promail_model::pim::{StoredTask, Task, TaskPriority, TaskStatus};
 
 use super::*;
 
 /// The sample calendar (a week around `now`, in local time) and address book.
-pub fn sample_pim(now: i64, offset: i64) -> mailcraft_model::pim::Pim {
-    use mailcraft_model::ical::{Attendee, CalEvent};
-    use mailcraft_model::pim::{LOCAL, Pim, StoredCard, StoredEvent};
-    use mailcraft_model::vcard::{Card, Typed};
+pub fn sample_pim(now: i64, offset: i64) -> promail_model::pim::Pim {
+    use promail_model::ical::{Attendee, CalEvent};
+    use promail_model::pim::{LOCAL, Pim, StoredCard, StoredEvent};
+    use promail_model::vcard::{Card, Typed};
     let today = (now + offset).div_euclid(86_400);
-    let monday = today - i64::from(mailcraft_model::dates::weekday_index(today));
+    let monday = today - i64::from(promail_model::dates::weekday_index(today));
     let at = |day: i64, h: i64, m: i64| day * 86_400 + h * 3600 + m * 60 - offset;
     let who = |name: &str, email: &str, partstat: &str| Attendee {
         email: email.into(),
@@ -20,7 +20,7 @@ pub fn sample_pim(now: i64, offset: i64) -> mailcraft_model::pim::Pim {
         ..Default::default()
     };
     let ev = |uid: &str, summary: &str, start: i64, end: i64| CalEvent {
-        uid: format!("{uid}@sample.mailcraft"),
+        uid: format!("{uid}@sample.promail"),
         summary: summary.into(),
         start,
         end,
@@ -50,7 +50,7 @@ pub fn sample_pim(now: i64, offset: i64) -> mailcraft_model::pim::Pim {
         CalEvent { location: "Community Gallery".into(), ..ev("opening", "Winter group show opening", at(today + 9, 18, 0), at(today + 9, 21, 0)) },
     ];
     let person = |uid: &str, name: &str, email: &str, org: &str, title: &str, phone: &str| Card {
-        uid: format!("{uid}@sample.mailcraft"),
+        uid: format!("{uid}@sample.promail"),
         name: name.into(),
         emails: vec![Typed { value: email.into(), kind: "work".into() }],
         phones: if phone.is_empty() { Vec::new() } else { vec![Typed { value: phone.into(), kind: "cell".into() }] },
@@ -72,7 +72,7 @@ pub fn sample_pim(now: i64, offset: i64) -> mailcraft_model::pim::Pim {
     ];
     let mut p = Pim::default();
     p.ensure_defaults();
-    p.calendars.push(mailcraft_model::pim::CalendarInfo { id: STUDIO_CALENDAR.into(), name: "Studio".into(), color: 3, ..Default::default() });
+    p.calendars.push(promail_model::pim::CalendarInfo { id: STUDIO_CALENDAR.into(), name: "Studio".into(), color: 3, ..Default::default() });
     p.events = events
         .into_iter()
         .map(|event| StoredEvent { calendar: LOCAL.into(), event, ..Default::default() })
@@ -85,17 +85,17 @@ pub fn sample_pim(now: i64, offset: i64) -> mailcraft_model::pim::Pim {
             "lunch" => {
                 e.event.categories = vec!["Personal".into()];
                 // Private (issue #32): the calendar marks it with a lock.
-                mailcraft_model::ical::set_privacy(&mut e.event, mailcraft_model::ical::Privacy::Private);
+                promail_model::ical::set_privacy(&mut e.event, promail_model::ical::Privacy::Private);
             }
             // Out of the studio, as Outlook's Show As has it.
-            "opening" => mailcraft_model::ical::set_show_as(&mut e.event, mailcraft_model::ical::ShowAs::OutOfOffice),
+            "opening" => promail_model::ical::set_show_as(&mut e.event, promail_model::ical::ShowAs::OutOfOffice),
             _ => {}
         }
     }
     p.cards = cards.into_iter().map(|card| StoredCard { book: LOCAL.into(), card, ..Default::default() }).collect();
     // Notes (Outlook's Notes), kept on this computer.
-    let note = |uid: &str, text: &str, color: u8, ago: i64| mailcraft_model::pim::StoredNote {
-        note: mailcraft_model::pim::Note { uid: format!("{uid}@sample.mailcraft"), text: text.into(), color, modified: now - ago, files: Vec::new() },
+    let note = |uid: &str, text: &str, color: u8, ago: i64| promail_model::pim::StoredNote {
+        note: promail_model::pim::Note { uid: format!("{uid}@sample.promail"), text: text.into(), color, modified: now - ago, files: Vec::new() },
         ..Default::default()
     };
     p.notes = vec![
@@ -107,7 +107,7 @@ pub fn sample_pim(now: i64, offset: i64) -> mailcraft_model::pim::Pim {
     let day = today * 86_400;
     let task = |uid: &str, title: &str, due: Option<i64>, status: TaskStatus, percent: u8, priority: TaskPriority| StoredTask {
         task: Task {
-            uid: format!("{uid}@sample.mailcraft"),
+            uid: format!("{uid}@sample.promail"),
             title: title.into(),
             due,
             status,

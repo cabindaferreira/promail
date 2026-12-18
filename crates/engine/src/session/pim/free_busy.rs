@@ -4,8 +4,8 @@
 
 use std::collections::HashMap;
 
-use mailcraft_model::pim::free_busy::{Busy, FreeBusyAnswer};
-use mailcraft_model::pim::shared_calendar_owner;
+use promail_model::pim::free_busy::{Busy, FreeBusyAnswer};
+use promail_model::pim::shared_calendar_owner;
 
 use super::*;
 
@@ -31,7 +31,7 @@ struct Known {
     busy: Vec<Busy>,
     error: Option<String>,
     /// When they work, when their server said (issue #185).
-    work: Option<mailcraft_model::pim::work_hours::WorkHours>,
+    work: Option<promail_model::pim::work_hours::WorkHours>,
     /// Asked for and not answered yet: the window asked, and when.
     waiting: Option<(i64, i64, i64)>,
 }
@@ -86,7 +86,7 @@ pub enum GuestTimes {
     Asking,
     /// Their times taken from one instant to another, and when they work when their server
     /// says.
-    Known { from: i64, to: i64, busy: Vec<Busy>, work: Option<mailcraft_model::pim::work_hours::WorkHours> },
+    Known { from: i64, to: i64, busy: Vec<Busy>, work: Option<promail_model::pim::work_hours::WorkHours> },
     /// None could be had: why.
     Unknown(String),
 }
@@ -202,7 +202,7 @@ impl Session {
     pub fn want_guest_times(&mut self, account: &str, guests: &[String], day: i64) {
         let mine = self.my_addresses();
         let mut people: Vec<String> =
-            guests.iter().map(|g| g.trim().to_ascii_lowercase()).filter(|g| mailcraft_model::addr::is_valid_email(g) && !mine.contains(g)).collect();
+            guests.iter().map(|g| g.trim().to_ascii_lowercase()).filter(|g| promail_model::addr::is_valid_email(g) && !mine.contains(g)).collect();
         people.sort();
         people.dedup();
         people.truncate(GUESTS_MAX);
@@ -257,7 +257,7 @@ impl Session {
 
     /// When the owner of a calendar shared for its free/busy time alone works, when their server
     /// said (issue #185): `None` for any other calendar, or when it didn't.
-    pub fn calendar_work(&self, account: &str, calendar: &str) -> Option<&mailcraft_model::pim::work_hours::WorkHours> {
+    pub fn calendar_work(&self, account: &str, calendar: &str) -> Option<&promail_model::pim::work_hours::WorkHours> {
         let free_busy = self.pim.get(account)?.calendars.iter().any(|c| c.id == calendar && c.free_busy);
         let email = shared_calendar_owner(calendar).filter(|_| free_busy)?;
         self.free_busy.known.get(&(account.to_string(), email.to_string()))?.work.as_ref()

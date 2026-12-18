@@ -29,11 +29,11 @@ END:VEVENT\r\nEND:VCALENDAR\r\n";
     assert!(out.contains("CUTYPE=ROOMATTENDEEMAILTOEVILZX:mailto:harbour"), "{out}");
 }
 
-/// The user's own meeting on a server that schedules, which MailCraft mails: the people's lines
+/// The user's own meeting on a server that schedules, which Promail mails: the people's lines
 /// say so (`SCHEDULE-AGENT=CLIENT`), a room's and the organizer's don't, for the server to book
-/// the room (Stalwart books none under a CLIENT organizer). Read back, it's still MailCraft's to
+/// the room (Stalwart books none under a CLIENT organizer). Read back, it's still Promail's to
 /// mail, and the room's delivery by the server isn't the people's. A guest's own copy keeps
-/// every line MailCraft's.
+/// every line Promail's.
 #[test]
 fn a_room_is_left_to_the_server_that_books_it() {
     let text = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:r2\r\nDTSTART:20261016T140000Z\r\nDTEND:20261016T150000Z\r\n\
@@ -62,7 +62,7 @@ END:VEVENT\r\nEND:VCALENDAR\r\n";
     alone.attendees.truncate(1);
     let out = write_for_server(std::slice::from_ref(&alone), 0);
     assert!(out.contains("ORGANIZER;SCHEDULE-AGENT=CLIENT:") && out.contains("ATTENDEE;RSVP=TRUE;SCHEDULE-AGENT=CLIENT:"), "{out}");
-    // A guest's copy: all MailCraft's.
+    // A guest's copy: all Promail's.
     let mut guest = e.clone();
     mark_guest_copy(&mut guest);
     let out = write_for_server(std::slice::from_ref(&guest), 0).replace("\r\n ", "");

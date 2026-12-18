@@ -104,7 +104,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "a measurement: cargo test --release -p mailcraft-jmap sse_cost -- --ignored --nocapture"]
+    #[ignore = "a measurement: cargo test --release -p promail-jmap sse_cost -- --ignored --nocapture"]
     fn sse_cost() {
         let burst: Vec<u8> = (0..100_000).flat_map(|i| format!("event: state\r\ndata: {{\"n\":{i}}}\r\n\r\n").into_bytes()).collect();
         let t = std::time::Instant::now();

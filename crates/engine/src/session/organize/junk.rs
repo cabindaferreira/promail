@@ -23,7 +23,7 @@ pub fn junk_entry(raw: &str) -> Option<String> {
     match v.split_once('@') {
         Some(("", domain)) => is_domain(domain).then(|| format!("@{domain}")),
         Some((local, domain)) => {
-            (!local.is_empty() && !local.contains(char::is_whitespace) && is_domain(domain) && mailcraft_model::addr::is_valid_email(&v)).then_some(v)
+            (!local.is_empty() && !local.contains(char::is_whitespace) && is_domain(domain) && promail_model::addr::is_valid_email(&v)).then_some(v)
         }
         None => is_domain(&v).then(|| format!("@{v}")),
     }

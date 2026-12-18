@@ -37,7 +37,7 @@ fn tables(parts: &[Pasted]) -> Vec<&PastedTable> {
         .collect()
 }
 
-/// Cells copied in Excel are a table of MailCraft's writing: its rows and cells, their lines
+/// Cells copied in Excel are a table of Promail's writing: its rows and cells, their lines
 /// and colours, the headings bold and the prices to the right; its text a row a line, the cells
 /// apart by tabs. Nothing of Excel's own goes out: no classes, styles or Office markup.
 #[test]
@@ -258,7 +258,7 @@ fn a_table_in_a_cell_stays_in_it() {
     assert_eq!(found[0].text, "Outer\tIn 1 In 2");
 }
 
-/// A table written collapsed, as MailCraft writes one, has each line two cells share once: a
+/// A table written collapsed, as Promail writes one, has each line two cells share once: a
 /// table of `border=1` (each cell lined all round) read again is the same, and drawn as sent.
 #[test]
 fn a_pasted_tables_shared_lines_are_written_once() {

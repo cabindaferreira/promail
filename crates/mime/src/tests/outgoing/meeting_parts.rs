@@ -1,6 +1,6 @@
 use super::*;
 
-const ICS: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//MailCraft//EN\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:m1@studio.example\r\nDTSTAMP:20261116T170000Z\r\nDTSTART:20261116T170000Z\r\nDTEND:20261116T180000Z\r\nSUMMARY:Tonmischung – Abnahme für Jürgen\r\nORGANIZER:mailto:riley@studio.example\r\nATTENDEE;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:ana@soundlab.example\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+const ICS: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Promail//EN\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:m1@studio.example\r\nDTSTAMP:20261116T170000Z\r\nDTSTART:20261116T170000Z\r\nDTEND:20261116T180000Z\r\nSUMMARY:Tonmischung – Abnahme für Jürgen\r\nORGANIZER:mailto:riley@studio.example\r\nATTENDEE;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:ana@soundlab.example\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
 /// The calendar a message with `method` carries: its `METHOD` line, and what a REPLY (the guest's
 /// answer) or a CANCEL (the meeting called off) says beside it (RFC 5546 §3.2).

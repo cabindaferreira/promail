@@ -1,4 +1,4 @@
-//! Older Exchange servers: what their schema refuses, MailCraft doesn't ask of them in a request
+//! Older Exchange servers: what their schema refuses, Promail doesn't ask of them in a request
 //! with anything else.
 
 use super::*;
@@ -21,7 +21,7 @@ fn mailbox(newer: bool) -> Data {
     d
 }
 
-fn roles(d: Data) -> Result<Vec<(String, mailcraft_model::FolderRole)>, crate::NetError> {
+fn roles(d: Data) -> Result<Vec<(String, promail_model::FolderRole)>, crate::NetError> {
     let server = serve(d);
     let c = crate::ews::Client::connect(&server.url, &format!("{DOMAIN}\\{USER}"), PASSWORD, "riley@contoso.example")?;
     Ok(c.mailboxes()?.into_iter().map(|m| (m.name, m.role)).collect())
@@ -34,7 +34,7 @@ fn roles(d: Data) -> Result<Vec<(String, mailcraft_model::FolderRole)>, crate::N
 /// Conversation History and Sync Issues stay out of the list.
 #[test]
 fn exchange_2010_lists_its_folders_without_the_ids_2013_brought() {
-    use mailcraft_model::FolderRole;
+    use promail_model::FolderRole;
     let mut d = mailbox(false);
     d.exchange_2010 = true;
     let found = roles(d).unwrap();

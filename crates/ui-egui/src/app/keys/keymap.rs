@@ -1,7 +1,7 @@
 //! Keyboard shortcuts of the user's own (issue #348): `keymap.json` beside the account list,
-//! read as MailCraft starts. A key, or two keys one after the other (`G I`), runs a command by
+//! read as Promail starts. A key, or two keys one after the other (`G I`), runs a command by
 //! its id, with its params when given; `null` takes a key's own command away. Every key the file
-//! doesn't name keeps MailCraft's shortcut. A file that can't be read leaves them all as they
+//! doesn't name keeps Promail's shortcut. A file that can't be read leaves them all as they
 //! are, and an entry that can't be used is left out, said once and in the log: never a start
 //! that fails.
 
@@ -10,7 +10,7 @@ use std::io::Read;
 use std::path::Path;
 
 use egui::{Key, Modifiers};
-use mailcraft_engine::Registry;
+use promail_engine::Registry;
 use serde_json::Value;
 
 /// The file's name, in the folder of the account list and settings.
@@ -21,7 +21,7 @@ const LARGEST: u64 = 256 * 1024;
 const MOST: usize = 500;
 /// How long the second of two keys is waited for, in seconds.
 pub(crate) const SECOND_KEY_WAIT: f64 = 2.0;
-/// The commands MailCraft asks about before doing them, as they can't be undone: never run from
+/// The commands Promail asks about before doing them, as they can't be undone: never run from
 /// a key unasked.
 const ASKED_FIRST: &[&str] = &["account.remove", "contact.delete", "folder.delete", "folder.empty"];
 
@@ -67,7 +67,7 @@ impl Keymap {
                 log::warn!("{FILE} couldn't be read: {e}");
                 (
                     Keymap::default(),
-                    Some(tf!("Your keyboard shortcuts in {file} couldn't be read, so MailCraft's own are used: {error}", file = FILE, error = e)),
+                    Some(tf!("Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}", file = FILE, error = e)),
                 )
             }
         }
@@ -116,7 +116,7 @@ impl Keymap {
         Ok((map, left_out))
     }
 
-    /// What a key does alone by the file (`None`: what MailCraft has it do).
+    /// What a key does alone by the file (`None`: what Promail has it do).
     pub(crate) fn key(&self, combo: &str) -> Option<&Bound> {
         self.keys.get(combo)
     }
@@ -156,7 +156,7 @@ fn bound(what: &Value, reg: &Registry) -> Result<Bound, &'static str> {
     let Some(spec) = reg.get(id) else { return Err("no command has that id") };
     // Deleting for good is asked about first wherever it's asked for.
     if ASKED_FIRST.contains(&spec.id) || params.as_ref().is_some_and(|p| p.get("permanent").is_some()) {
-        return Err("MailCraft asks before doing that");
+        return Err("Promail asks before doing that");
     }
     Ok(Bound::Run { id: spec.id, params })
 }

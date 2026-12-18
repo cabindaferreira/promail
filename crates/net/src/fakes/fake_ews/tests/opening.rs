@@ -17,9 +17,9 @@ fn with_a_big_file(subject: &str) -> Vec<u8> {
 }
 
 /// What came of opening the message `key`: its sources as they came, and any failure said.
-fn opened(pool: &crate::worker::Pool, key: &mailcraft_model::MessageKey) -> (Vec<Vec<u8>>, Vec<String>) {
+fn opened(pool: &crate::worker::Pool, key: &promail_model::MessageKey) -> (Vec<Vec<u8>>, Vec<String>) {
     let seen = until(pool, "the whole of it", |e| {
-        matches!(e, Event::Body { key: k, raw } if k == key && !mailcraft_mime::is_text_first(raw))
+        matches!(e, Event::Body { key: k, raw } if k == key && !promail_mime::is_text_first(raw))
             || matches!(e, Event::BodyFailed { key: k, .. } if k == key)
     });
     let mut bodies = Vec::new();
@@ -61,8 +61,8 @@ fn a_big_message_over_ews_comes_as_its_text_first() {
     let (bodies, failed) = opened(&pool, &m.key);
     assert!(failed.is_empty(), "{failed:?}");
     assert_eq!(bodies.len(), 2, "its text, then all of it");
-    assert!(mailcraft_mime::is_text_first(&bodies[0]));
-    let p = mailcraft_mime::parse(&bodies[0]).unwrap();
+    assert!(promail_mime::is_text_first(&bodies[0]));
+    let p = promail_mime::parse(&bodies[0]).unwrap();
     assert!(p.text.contains("The notes for Rushes."), "{}", p.text);
     assert!(p.attachments.iter().any(|a| a.name == "reel.mov"), "its file listed");
     assert_eq!(bodies[1], raw);

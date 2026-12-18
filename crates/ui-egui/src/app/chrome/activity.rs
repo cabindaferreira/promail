@@ -1,4 +1,4 @@
-//! Activity: what MailCraft is doing in the background, what needs you, and what it said lately,
+//! Activity: what Promail is doing in the background, what needs you, and what it said lately,
 //! where the status bar said it (it's gone: Windows' own apps have none). A button at the top
 //! bar's end shows while there's something: a ring round it fills as the work goes, and a dot on
 //! it says something needs you. Clicked, its panel lists each piece with how far it has come and
@@ -6,9 +6,9 @@
 //! until it's dealt with or put away (`info_bar.rs`); and work shows where it belongs too (a
 //! data file's import under it in the folder pane, an account updating beside its name).
 
-use mailcraft_engine::TransferRow;
-use mailcraft_engine::model::FailureKind;
-use mailcraft_engine::model::job::{TransferKind, TransferState};
+use promail_engine::TransferRow;
+use promail_engine::model::FailureKind;
+use promail_engine::model::job::{TransferKind, TransferState};
 
 use crate::*;
 
@@ -268,7 +268,7 @@ impl Activity {
         // Automatic replies being sent now (issue #330), as Outlook says while they're on: easily
         // forgotten, they answer everyone until turned off.
         for a in &s.accounts {
-            if let mailcraft_engine::VacationState::Loaded(v) = &a.vacation
+            if let promail_engine::VacationState::Loaded(v) = &a.vacation
                 && crate::dialogs::mailbox::replies_now(v, &s.clock)
             {
                 self.needs.push(replies::problem(a, v, &s.clock));
@@ -290,8 +290,8 @@ impl Activity {
             self.needs.push(Problem {
                 key: "update".into(),
                 icon: Icon::Download,
-                title: tf!("MailCraft {version} is ready", version = version),
-                detail: tl!("It installs when you close MailCraft, or now as it restarts").into(),
+                title: tf!("Promail {version} is ready", version = version),
+                detail: tl!("It installs when you close Promail, or now as it restarts").into(),
                 severity: Severity::Info,
                 action: Some(("Restart to update", Do::Restart)),
             });
@@ -366,7 +366,7 @@ impl Activity {
             self.work.push(Work {
                 key: "export".into(),
                 icon: Icon::File,
-                title: tf!("Exporting {account} to {file}", account = who, file = mailcraft_engine::model::file_name(path)),
+                title: tf!("Exporting {account} to {file}", account = who, file = promail_engine::model::file_name(path)),
                 detail: so_far(n),
                 permille: None,
                 action: None,
@@ -377,7 +377,7 @@ impl Activity {
             let title = if path.is_empty() {
                 tl!("Deleting old mail").to_string()
             } else {
-                tf!("Archiving old mail to {file}", file = mailcraft_engine::model::file_name(path))
+                tf!("Archiving old mail to {file}", file = promail_engine::model::file_name(path))
             };
             let detail = so_far(s.archive_so_far().unwrap_or(0));
             self.work.push(Work { key: "archive".into(), icon: Icon::Archive, title, detail, permille: None, action: None, quiet: false });
@@ -386,13 +386,13 @@ impl Activity {
             self.work.push(Work {
                 key: "update".into(),
                 icon: Icon::Download,
-                title: tf!("Downloading MailCraft {version}…", version = version),
+                title: tf!("Downloading Promail {version}…", version = version),
                 detail: if *total > 0 {
                     tf!("{done} of {total}", done = widgets::human_bytes(*done), total = widgets::human_bytes(*total))
                 } else {
                     String::new()
                 },
-                permille: mailcraft_engine::model::job::progress::permille(*done, *total),
+                permille: promail_engine::model::job::progress::permille(*done, *total),
                 action: None,
                 quiet: false,
             });
@@ -403,7 +403,7 @@ impl Activity {
                 icon: Icon::Search,
                 title: tl!("Making your mail searchable").into(),
                 detail: tf!("Messages: {done} of {total}", done = work.done, total = work.total),
-                permille: work.permille(mailcraft_engine::model::job::ITEM_WEIGHT),
+                permille: work.permille(promail_engine::model::job::ITEM_WEIGHT),
                 action: None,
                 quiet: true,
             });
@@ -432,7 +432,7 @@ fn so_far(n: usize) -> String {
 
 /// An account that waits for you to do something: sign in (again, or with Microsoft rather than
 /// a password), or choose what to do about a mailbox Microsoft won't open over IMAP.
-pub(crate) fn needs_you(a: &mailcraft_engine::AccountState) -> bool {
+pub(crate) fn needs_you(a: &promail_engine::AccountState) -> bool {
     match &a.status {
         SyncStatus::NeedsPassword { .. } => true,
         // Every kind but `Other` waits for you.
@@ -442,7 +442,7 @@ pub(crate) fn needs_you(a: &mailcraft_engine::AccountState) -> bool {
 }
 
 /// An account's state in words: what it needs, or what it's doing.
-pub(crate) fn account_words(s: &Session, a: &mailcraft_engine::AccountState) -> String {
+pub(crate) fn account_words(s: &Session, a: &promail_engine::AccountState) -> String {
     // A data file being imported, or one waiting on the user.
     if let Some((_, words)) = super::importing::account_status(s, &Tokens::light(), &a.config.id) {
         return words;

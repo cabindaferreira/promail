@@ -7,9 +7,9 @@
 use std::io::{self, Read, Write};
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_net::imap::{self, Client};
-use mailcraft_net::sync::{self, SyncOptions};
-use mailcraft_store::Store;
+use promail_net::imap::{self, Client};
+use promail_net::sync::{self, SyncOptions};
+use promail_store::Store;
 
 /// The server: its bytes read in small pieces (as a socket hands them over), writes dropped.
 struct Server<'a> {
@@ -46,7 +46,7 @@ fuzz_target!(|data: &[u8]| {
     let _ = c.capability();
     let _ = c.login("me", "pw");
     // NTLM (issue #123): the server's challenge, as it sends it, read and answered.
-    let _ = c.login_as("CORP\\riley", "pw", mailcraft_model::SignInMethod::Ntlm);
+    let _ = c.login_as("CORP\\riley", "pw", promail_model::SignInMethod::Ntlm);
     let _ = c.list("a");
     let store = Store::memory();
     let opts = SyncOptions { window: 50, prefetch: 5, prefetch_max_bytes: 1 << 20 };

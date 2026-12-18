@@ -1,12 +1,12 @@
 //! Room left on the drive a data file is written to: asked before a data file is imported (is
-//! there room for MailCraft's copy?) and while it is (an import stops itself before the drive is
+//! there room for Promail's copy?) and while it is (an import stops itself before the drive is
 //! full, rather than failing every write after and counting the messages as lost).
 
 use std::fmt::Debug;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use mailcraft_store::{Store, StoreError};
+use promail_store::{Store, StoreError};
 
 /// Below this much room (besides what the data file can grow by in one step) an import stops
 /// itself, to go on once there's more: enough for the batch in hand, the folder lists and the
@@ -25,7 +25,7 @@ pub(crate) fn short(space: &dyn Space, dir: &Path, file: Option<&Path>) -> Optio
 /// The room writing on in the data file `file` needs ([`short`]).
 pub(crate) fn needs(file: Option<&Path>) -> u64 {
     let len = file.and_then(|f| std::fs::metadata(f).ok()).map_or(0, |m| m.len());
-    LOW_SPACE.saturating_add(mailcraft_store::data_file_growth(len))
+    LOW_SPACE.saturating_add(promail_store::data_file_growth(len))
 }
 
 /// Where `account`'s data file is, or goes: its folder, else the data files' folder, else the
@@ -62,7 +62,7 @@ impl Space for Drives {
 /// The folder at `dir` or, when it isn't there yet (the data files' folder before the first is
 /// made), the nearest folder above it that is: it's on the drive the files go to.
 pub fn nearest_existing(dir: &Path) -> Option<&Path> {
-    // A relative path ends in "", which is the folder MailCraft runs in.
+    // A relative path ends in "", which is the folder Promail runs in.
     dir.ancestors().map(|a| if a.as_os_str().is_empty() { Path::new(".") } else { a }).find(|a| a.is_dir())
 }
 
@@ -107,7 +107,7 @@ mod tests {
         assert_eq!(nearest_existing(&deep), Some(dir.as_path()));
         assert_eq!(nearest_existing(&dir), Some(dir.as_path()));
         // A file's folder, and a path under a file (no folder there): the folder above.
-        let file = dir.join("a.mailcraft");
+        let file = dir.join("a.promail");
         std::fs::write(&file, b"x").unwrap();
         assert_eq!(nearest_existing(&file.join("x")), Some(dir.as_path()));
         assert!(Drives.free(&deep).is_some_and(|n| n > 0), "the temporary folder's drive has room");

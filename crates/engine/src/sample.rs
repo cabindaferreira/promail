@@ -1,10 +1,10 @@
-//! The sample mailbox (`mailcraft --sample`): a local-only account full of our own example mail,
+//! The sample mailbox (`promail --sample`): a local-only account full of our own example mail,
 //! so the app can be explored, screenshotted and tested without a server. Every word here is
 //! original; addresses use the reserved `example` domains (RFC 2606).
 
-use mailcraft_mime::{self as mime, Draft, OutAttachment};
-use mailcraft_model::{AccountConfig, EmailAddress, Flags, Folder, FolderRole, MessageKey, sort_newest_first};
-use mailcraft_store::{FolderState, Store, StoreError};
+use promail_mime::{self as mime, Draft, OutAttachment};
+use promail_model::{AccountConfig, EmailAddress, Flags, Folder, FolderRole, MessageKey, sort_newest_first};
+use promail_store::{FolderState, Store, StoreError};
 
 mod attachments;
 #[cfg(any(test, feature = "test-fixtures"))]
@@ -107,7 +107,7 @@ fn mails() -> Vec<Mail> {
             ago: 60 * 26,
             seen: false,
             flagged: false,
-            attachments: &[("invite.ics", Attach::Invite("mix@sample.mailcraft"))],
+            attachments: &[("invite.ics", Attach::Invite("mix@sample.promail"))],
             reply_to_index: None,
             html: None,
         },
@@ -239,7 +239,7 @@ fn mails() -> Vec<Mail> {
             to: &[ME],
             cc: &[],
             subject: "You may have won a camera",
-            body: "Click to claim your prize. (This is a sample junk message: MailCraft never loads links or remote images on its own.)",
+            body: "Click to claim your prize. (This is a sample junk message: Promail never loads links or remote images on its own.)",
             ago: 60 * 24 * 4,
             seen: false,
             flagged: false,
@@ -328,7 +328,7 @@ pub fn seed_if_empty_at(store: &Store, now: i64, offset: i64) -> Result<bool, St
                     OutAttachment {
                         name: (*name).into(),
                         mime: "text/calendar; method=REQUEST".into(),
-                        data: mailcraft_model::ical::write(&events, Some("REQUEST"), date).into_bytes(),
+                        data: promail_model::ical::write(&events, Some("REQUEST"), date).into_bytes(),
                         ..Default::default()
                     }
                 }

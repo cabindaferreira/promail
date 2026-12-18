@@ -9,7 +9,7 @@ M=/usr/lib/softhsm/libsofthsm2.so
 W=$(mktemp -d) && cd "$W"
 mkdir tokens && echo "directories.tokendir = $W/tokens" > softhsm2.conf
 export SOFTHSM2_CONF="$W/softhsm2.conf"
-softhsm2-util --init-token --free --label mailcraft --pin 123456 --so-pin 12345678 >/dev/null
+softhsm2-util --init-token --free --label promail --pin 123456 --so-pin 12345678 >/dev/null
 
 openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.pem -subj "/CN=Card Test CA" -days 3650 2>/dev/null
 cat > user.ext <<EOF
@@ -34,13 +34,13 @@ pkcs11-tool --module $M --login --pin 123456 --list-objects | grep -E "Certifica
 
 mkdir out
 mkdir "$W/src" && tar -C /src --exclude=./target --exclude=./.git -cf - . | tar -C "$W/src" -xf - && cd "$W/src"
-MAILCRAFT_PKCS11_MODULE=$M MAILCRAFT_PKCS11_CA="$W/ca.pem" MAILCRAFT_PKCS11_OUT="$W/out" CARGO_TARGET_DIR="$W/target" \
-  cargo test -q -p mailcraft-keys -- --include-ignored --skip two_cards
+PROMAIL_PKCS11_MODULE=$M PROMAIL_PKCS11_CA="$W/ca.pem" PROMAIL_PKCS11_OUT="$W/out" CARGO_TARGET_DIR="$W/target" \
+  cargo test -q -p promail-keys -- --include-ignored --skip two_cards
 
 # A second card in, with a PIN of its own: one card's PIN isn't tried on the other.
 softhsm2-util --init-token --free --label other --pin 654321 --so-pin 87654321 >/dev/null
-MAILCRAFT_PKCS11_MODULE=$M CARGO_TARGET_DIR="$W/target" \
-  cargo test -q -p mailcraft-keys two_cards -- --ignored
+PROMAIL_PKCS11_MODULE=$M CARGO_TARGET_DIR="$W/target" \
+  cargo test -q -p promail-keys two_cards -- --ignored
 
 printf 'Content-Type: text/plain\r\n\r\nSigned on the card.\r\n' > "$W/content"
 for kind in rsa ec; do

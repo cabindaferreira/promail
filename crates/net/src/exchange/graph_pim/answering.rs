@@ -2,7 +2,7 @@
 //! gives it there: Graph's `accept`, `tentativelyAccept` or `decline` on the server's copy (the
 //! series', or one occurrence's instance). The server then mails the organizer and keeps the
 //! answer on its copy, where Outlook on the web, phones and the organizer's tracking see it, and
-//! takes a declined one out of the calendar. Mailed by MailCraft alone, that copy stayed
+//! takes a declined one out of the calendar. Mailed by Promail alone, that copy stayed
 //! unanswered, and the next sync took the answer here back.
 
 use crate::exchange::answers::own_place;

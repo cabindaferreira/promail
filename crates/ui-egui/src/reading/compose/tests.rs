@@ -27,7 +27,7 @@ fn measure_what_the_form_reads_on_every_frame() {
     a.run("mail.new", json!({}));
     for n in 0..400 {
         let url = format!("https://pictures.newsletter.example/2026/11/issue-{n}/header-image.png");
-        a.session.pictures.insert(url, mailcraft_engine::Picture::Ready(std::sync::Arc::new(vec![0u8; 64])));
+        a.session.pictures.insert(url, promail_engine::Picture::Ready(std::sync::Arc::new(vec![0u8; 64])));
     }
     let ctx = egui::Context::default();
     let choices = median(|| {

@@ -84,7 +84,10 @@ impl Aside {
         let (to, batches) = mpsc::channel::<Batch>();
         let (made, from) = mpsc::channel::<Made>();
         let batches = Arc::new(Mutex::new(batches));
-        let threads = std::thread::available_parallelism().map_or(2, |n| n.get()).saturating_sub(2).clamp(1, THREADS.min(mailcraft_model::load::knobs().search_threads.max(1)));
+        let threads = std::thread::available_parallelism()
+            .map_or(2, |n| n.get())
+            .saturating_sub(2)
+            .clamp(1, THREADS.min(promail_model::load::knobs().search_threads.max(1)));
         let mut started = 0;
         for i in 0..threads {
             let (batches, made) = (batches.clone(), made.clone());

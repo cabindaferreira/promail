@@ -1,9 +1,9 @@
 //! CalDAV and CardDAV syncs end to end, against the in-memory server.
 
-use mailcraft_model::ical::{self, CalEvent};
-use mailcraft_model::pim::{LOCAL, Pim, StoredEvent};
-use mailcraft_model::vcard::{self, Card, Typed};
-use mailcraft_model::zone::Zone;
+use promail_model::ical::{self, CalEvent};
+use promail_model::pim::{LOCAL, Pim, StoredEvent};
+use promail_model::vcard::{self, Card, Typed};
+use promail_model::zone::Zone;
 
 use super::*;
 use crate::dav::{Dav, Kind, Where, sync};
@@ -88,7 +88,7 @@ fn finds_reads_writes_and_deletes() {
     pim.events[0].dirty = true;
     pim.events.push(StoredEvent { calendar: cal_id.clone(), event: event("b@x", "New / one", 1_800_100_000), dirty: true, ..Default::default() });
     pim.events.push(StoredEvent { calendar: LOCAL.into(), event: event("l", "Only here", 1_800_000_000), dirty: false, ..Default::default() });
-    pim.deleted.push(mailcraft_model::pim::Tombstone { href: pim.cards[0].href.clone(), etag: pim.cards[0].etag.clone(), ..Default::default() });
+    pim.deleted.push(promail_model::pim::Tombstone { href: pim.cards[0].href.clone(), etag: pim.cards[0].etag.clone(), ..Default::default() });
     let second = sync(&dav, &AT, &pim, 200, Zone::UTC).unwrap();
     assert!(second.errors.is_empty(), "{:?}", second.errors);
     assert_eq!(second.deleted.len(), 1);
@@ -157,7 +157,7 @@ fn a_condition_is_heeded_in_any_case() {
     let server = serve();
     let href = format!("{CAL}a.ics");
     server.data.lock().unwrap().put(&href, "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n");
-    let auth = mailcraft_model::base64::encode(format!("{USER}:{PASSWORD}").as_bytes());
+    let auth = promail_model::base64::encode(format!("{USER}:{PASSWORD}").as_bytes());
     let mut s = std::net::TcpStream::connect(server.base.trim_start_matches("http://")).unwrap();
     s.set_read_timeout(Some(std::time::Duration::from_secs(5))).unwrap();
     write!(s, "PUT {href} HTTP/1.1\r\nHost: x\r\nAuthorization: Basic {auth}\r\nif-match: \"stale\"\r\nContent-Length: 2\r\n\r\nhi").unwrap();
@@ -337,7 +337,7 @@ fn only_the_found_server_is_written_to() {
         event: event("x", "Old server", 1_800_000_000),
         dirty: true,
     });
-    pim.deleted.push(mailcraft_model::pim::Tombstone { href: format!("{elsewhere}gone.ics"), ..Default::default() });
+    pim.deleted.push(promail_model::pim::Tombstone { href: format!("{elsewhere}gone.ics"), ..Default::default() });
     let out = sync(&dav, &AT, &pim, 100, Zone::UTC).unwrap();
     assert!(out.errors.is_empty() && out.pushed_events.is_empty() && out.deleted.is_empty(), "{:?}", out.errors);
     assert!(!server.data.lock().unwrap().log.iter().any(|l| l.contains("x.ics") || l.contains("gone")));
@@ -388,7 +388,7 @@ fn a_change_the_server_forbids_is_given_up() {
     pim.events[conf].dirty = true;
     let mine = pim.events.iter().position(|e| e.event.uid == "mine").unwrap();
     let gone = pim.events.remove(mine);
-    pim.deleted.push(mailcraft_model::pim::Tombstone { href: gone.href.clone(), etag: gone.etag.clone(), ..Default::default() });
+    pim.deleted.push(promail_model::pim::Tombstone { href: gone.href.clone(), etag: gone.etag.clone(), ..Default::default() });
     pim.events.push(StoredEvent {
         calendar: pim.calendars[0].id.clone(),
         event: event("new", "Standup", 1_800_200_000),
@@ -461,7 +461,7 @@ fn a_meeting_the_server_put_in_the_calendar_already_is_stored_over() {
 
 /// SOGo stores a new item over one of the same name, though asked not to (If-None-Match),
 /// and puts a meeting in each invited user's calendar under the organizer's item name, which
-/// MailCraft's (and so the invitation taken in here) names by its uid. On a real Mailcow, bob
+/// Promail's (and so the invitation taken in here) names by its uid. On a real Mailcow, bob
 /// accepted on his phone, his laptop woke up, took the invitation in from the mail and stored
 /// it over the calendar's copy: back to "needs action". The calendar is asked for the meeting
 /// first now; its copy comes in, unless this one has an answer the server's lacks.

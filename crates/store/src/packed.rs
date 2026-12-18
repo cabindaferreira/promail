@@ -1,9 +1,9 @@
 //! Each account in one data file, as Outlook keeps each account in a `.pst`.
 //!
 //! The store's paths stay the same: `<root>/<account>/<path>`. Under this backend everything in
-//! an account's folder lives in `<files>/<name>.mailcraft`, a crash-safe single-file database
+//! an account's folder lives in `<files>/<name>.promail`, a crash-safe single-file database
 //! (redb) with one table from path to bytes; files directly in `<root>` (the account list, the
-//! app's state) stay ordinary files there. `<files>` is "MailCraft Files" in Documents unless
+//! app's state) stay ordinary files there. `<files>` is "Promail Files" in Documents unless
 //! moved (`location.rs`); which file is whose is kept in `<root>/datafiles.json`. An Outlook
 //! data file opened as a mailbox has its copy beside it instead, named there by its whole path
 //! (`beside.rs`).
@@ -51,7 +51,7 @@ pub use owner::fuzz_data_folder;
 use shrink::Journal;
 
 /// A data file's extension.
-pub const EXTENSION: &str = "mailcraft";
+pub const EXTENSION: &str = "promail";
 /// Which data file is whose (in the root).
 const NAMES: &str = "datafiles.json";
 
@@ -567,13 +567,13 @@ impl Packs {
 
     /// Account folders from before (files in `<root>/<account>`) come into their data files;
     /// each folder goes once all its files are in and read back. Not while a store on the folder
-    /// layout has them open (another copy of MailCraft, the CLI's or the app's, writing them):
+    /// layout has them open (another copy of Promail, the CLI's or the app's, writing them):
     /// the folders lease is held alone meanwhile, or nothing is brought in and that's the error.
     fn bring_in_folders(&self) -> Result<()> {
         let Ok(rd) = fs::read_dir(&self.root) else { return Ok(()) };
         let accounts: Vec<String> = fs::read(self.root.join("accounts.json"))
             .ok()
-            .and_then(|b| serde_json::from_slice::<Vec<mailcraft_model::AccountConfig>>(&b).ok())
+            .and_then(|b| serde_json::from_slice::<Vec<promail_model::AccountConfig>>(&b).ok())
             .map(|l| l.into_iter().map(|a| crate::safe_segment(&a.id)).collect())
             .unwrap_or_default();
         let folders: Vec<(String, PathBuf)> = rd
@@ -658,7 +658,7 @@ fn held_elsewhere(e: &io::Error) -> bool {
 
 /// Every file in the data file at `path` (its path inside the account, its bytes), handed to
 /// `each` in batches. It's read from a copy at `tmp`, so the original is never changed (opening a
-/// database may write to it) and one another MailCraft has open can still be read. `stop` is
+/// database may write to it) and one another Promail has open can still be read. `stop` is
 /// asked as the copy is made: once it says to, the copy goes and it ends ("interrupted").
 pub(crate) fn read_data_file(
     path: &Path,
@@ -667,7 +667,7 @@ pub(crate) fn read_data_file(
     each: &mut dyn FnMut(Vec<(String, Vec<u8>)>) -> Result<()>,
 ) -> Result<usize> {
     let io_err = |source: io::Error| StoreError::Io { path: path.display().to_string(), source };
-    let in_use = || io_err(io::Error::other("it's in use: an account in MailCraft has it open"));
+    let in_use = || io_err(io::Error::other("it's in use: an account in Promail has it open"));
     // An account here (or in another copy) has it open: its commits would tear the copy. The
     // database's locks no longer keep its data from being read, so they're asked.
     if handles::in_use(path).unwrap_or(false) {
@@ -678,7 +678,7 @@ pub(crate) fn read_data_file(
         return Err(if held_elsewhere(&e) { in_use() } else { io_err(e) });
     }
     let read = (|| -> Result<usize> {
-        let not_ours = |e: &dyn std::fmt::Display| io_err(io::Error::new(io::ErrorKind::InvalidData, format!("not a MailCraft data file ({e})")));
+        let not_ours = |e: &dyn std::fmt::Display| io_err(io::Error::new(io::ErrorKind::InvalidData, format!("not a Promail data file ({e})")));
         let db = Database::builder().set_cache_size(CACHE).open(tmp).map_err(|e| not_ours(&e))?;
         let tx = db.begin_read().map_err(|e| not_ours(&e))?;
         let Some(table) = files_of(&tx).map_err(|e| not_ours(&e))? else { return Ok(0) };

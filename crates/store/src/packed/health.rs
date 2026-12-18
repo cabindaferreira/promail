@@ -12,7 +12,7 @@
 //! files of a 37 GB data file, in 34 MB. What it can't see (the pieces' own tree) is allowed for
 //! with what the file had over it when it was last compacted.
 
-use mailcraft_model::job::{DOUBLES_BELOW, PACE_ONE, compacts_by_copy};
+use promail_model::job::{DOUBLES_BELOW, PACE_ONE, compacts_by_copy};
 use redb::ReadableTableMetadata;
 
 use super::shrink::COPY_GROWN_PAGES;
@@ -35,7 +35,7 @@ pub(super) const OVERHEAD: &str = "compact.overhead";
 /// Until a compaction measures it: 2%.
 const OVERHEAD_DEFAULT: u64 = 20_000;
 /// How this file's compactions in place went against the measured cost (a u64, millionths:
-/// `mailcraft_model::job::next_pace`), so the next is foretold for this file and drive.
+/// `promail_model::job::next_pace`), so the next is foretold for this file and drive.
 pub(super) const PACE: &str = "compact.pace";
 /// Where a recompress that was stopped got to: the last key it did (UTF-8).
 pub(super) const CURSOR: &str = "recompress.cursor";

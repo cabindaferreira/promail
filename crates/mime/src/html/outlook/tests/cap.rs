@@ -1,4 +1,4 @@
-//! What MailCraft writes from a long message, read to its end.
+//! What Promail writes from a long message, read to its end.
 
 use super::*;
 

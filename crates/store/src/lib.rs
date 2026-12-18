@@ -1,4 +1,4 @@
-//! MailCraft's local-first cache.
+//! Promail's local-first cache.
 //!
 //! Everything the app shows comes from here, so mail stays readable and searchable offline. The
 //! network layer writes what it syncs; the engine reads. Layout under the data folder:
@@ -35,7 +35,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
 
-use mailcraft_model::{AccountConfig, Folder, MessageKey, Op, SharedSummary, Summary, sort_newest_first};
+use promail_model::{AccountConfig, Folder, MessageKey, Op, SharedSummary, Summary, sort_newest_first};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
@@ -45,12 +45,12 @@ pub enum StoreError {
     Io { path: String, source: io::Error },
     #[error("{path}: {source}")]
     Json { path: String, source: serde_json::Error },
-    /// A file MailCraft wrote that doesn't read back as it should (the search index's): set
+    /// A file Promail wrote that doesn't read back as it should (the search index's): set
     /// aside and made again, never trusted.
     #[error("{path}: damaged ({what})")]
     Damaged { path: String, what: String },
     /// Something only one may do at a time is being done already (an account's search index
-    /// written by an import and the indexer, or by another copy of MailCraft on the same folder).
+    /// written by an import and the indexer, or by another copy of Promail on the same folder).
     #[error("{path}: in use")]
     Busy { path: String },
 }
@@ -58,15 +58,15 @@ pub enum StoreError {
 pub type Result<T> = std::result::Result<T, StoreError>;
 
 impl StoreError {
-    /// Whether the mail is open in another copy of MailCraft (a data file it has open, or its
+    /// Whether the mail is open in another copy of Promail (a data file it has open, or its
     /// folder layout), which has to be closed first. Told by the error's kind, not its words: the
-    /// CLI matched "another copy of MailCraft", which rewording here would have undone unseen.
+    /// CLI matched "another copy of Promail", which rewording here would have undone unseen.
     pub fn is_open_elsewhere(&self) -> bool {
         matches!(self, StoreError::Io { source, .. } if source.get_ref().is_some_and(|e| e.is::<OpenElsewhere>()))
     }
 }
 
-/// The error inside an [`io::Error`] saying the mail is open in another copy of MailCraft.
+/// The error inside an [`io::Error`] saying the mail is open in another copy of Promail.
 #[derive(Debug)]
 struct OpenElsewhere(String);
 
@@ -78,7 +78,7 @@ impl std::fmt::Display for OpenElsewhere {
 
 impl std::error::Error for OpenElsewhere {}
 
-/// `what` (words saying it's open in another copy of MailCraft) as the error
+/// `what` (words saying it's open in another copy of Promail) as the error
 /// [`StoreError::is_open_elsewhere`] knows (only a copy on disk can be another's).
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn open_elsewhere(what: String) -> io::Error {
@@ -143,7 +143,7 @@ pub(crate) fn to_json<T: Serialize + ?Sized>(path: &Path, value: &T) -> Result<V
 /// FNV-1a: a stable, dependency-free hash for folder directory names (folder names can hold
 /// characters no file system accepts).
 pub fn fnv64(s: &str) -> u64 {
-    mailcraft_model::hash::fnv1a(s.as_bytes())
+    promail_model::hash::fnv1a(s.as_bytes())
 }
 
 /// Keep only characters that are safe in a path segment.
@@ -207,8 +207,8 @@ impl Store {
         Store::on_folders(root.into(), false)
     }
 
-    /// [`Store::open`], kept from any other copy of MailCraft while this one has it (the app's):
-    /// an error, "open in another copy of MailCraft", while another has it open.
+    /// [`Store::open`], kept from any other copy of Promail while this one has it (the app's):
+    /// an error, "open in another copy of Promail", while another has it open.
     pub fn open_alone(root: impl Into<PathBuf>) -> Result<Store> {
         Store::on_folders(root.into(), true)
     }
@@ -372,16 +372,16 @@ pub fn no_waiting() {
 }
 
 /// The app folder (the account list, the app's state): the per-user one
-/// ([`location::base_root`]); `MAILCRAFT_DATA` overrides it. The accounts' data files are in
+/// ([`location::base_root`]); `PROMAIL_DATA` overrides it. The accounts' data files are in
 /// [`location::files_dir`].
 pub fn default_root() -> Option<PathBuf> {
-    if let Some(d) = std::env::var_os("MAILCRAFT_DATA").filter(|d| !d.is_empty()) {
+    if let Some(d) = std::env::var_os("PROMAIL_DATA").filter(|d| !d.is_empty()) {
         return Some(PathBuf::from(d));
     }
     location::base_root()
 }
 
-/// A folder of this user's own for files MailCraft hands to other apps (an attachment opened with
+/// A folder of this user's own for files Promail hands to other apps (an attachment opened with
 /// its app, a video's frames): `name` inside it, made when missing. Not the shared temporary
 /// folder on Linux and the BSDs, where `/tmp` is everyone's: a folder of a predictable name there
 /// could be made first by another user, who could then read the attachments put in it or plant
@@ -395,7 +395,7 @@ pub fn scratch_dir(name: &str) -> Option<PathBuf> {
     let dir = if cfg!(all(unix, not(target_os = "macos"))) {
         let runtime = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).filter(|p| p.is_absolute());
         let own = [runtime, dirs::cache_dir()].into_iter().flatten().find_map(|base| {
-            let own = base.join("mailcraft");
+            let own = base.join("promail");
             fs::create_dir_all(&own).ok()?;
             #[cfg(unix)]
             {
@@ -406,7 +406,7 @@ pub fn scratch_dir(name: &str) -> Option<PathBuf> {
         })?;
         own.join(name)
     } else {
-        std::env::temp_dir().join(format!("mailcraft-{name}"))
+        std::env::temp_dir().join(format!("promail-{name}"))
     };
     fs::create_dir_all(&dir).ok()?;
     Some(dir)
@@ -418,22 +418,22 @@ pub fn scratch_dir(_name: &str) -> Option<PathBuf> {
     None
 }
 
-/// The [`scratch_dir`]s MailCraft puts mail in: attachments opened with other apps, the pictures
+/// The [`scratch_dir`]s Promail puts mail in: attachments opened with other apps, the pictures
 /// and video frames made of them, and messages printed (the PDF the viewer prints from).
 pub const SCRATCH: [&str; 4] = ["open", "thumbs", "frames", "print"];
 
-/// As MailCraft closes, a file handed to another app this long ago or less stays (issue #336):
-/// that app may not have opened it yet. MailCraft hands a file over and goes on (Windows' shell,
+/// As Promail closes, a file handed to another app this long ago or less stays (issue #336):
+/// that app may not have opened it yet. Promail hands a file over and goes on (Windows' shell,
 /// `open` on a Mac, `xdg-open`, each started without waiting), and the app reads it once it has
 /// started, seconds later for a viewer, longer for Word or LibreOffice: removed meanwhile, it
 /// isn't found. It goes at the next close.
 pub const JUST_HANDED: std::time::Duration = std::time::Duration::from_secs(2 * 60);
 
-/// As MailCraft starts, what's left in the [`SCRATCH`] folders goes once it's this old (from a
+/// As Promail starts, what's left in the [`SCRATCH`] folders goes once it's this old (from a
 /// crash, or held by an app at the last close). Not sooner: these folders are the user's, shared
-/// by every MailCraft window they run, and another one may be running on another data folder
+/// by every Promail window they run, and another one may be running on another data folder
 /// (`--data`, the sample mailbox, a portable copy), whose apps may have what it handed them open
-/// still. Being the one MailCraft on this data folder (the single instance, the data folder's
+/// still. Being the one Promail on this data folder (the single instance, the data folder's
 /// lock) says nothing of those.
 pub const LEFT_OVER: std::time::Duration = std::time::Duration::from_secs(24 * 60 * 60);
 
@@ -499,10 +499,10 @@ use files::{Files, Routed};
 use files::{atomic, leases};
 pub use folders::{FolderLoad, FolderState, ListPages, ListTail, ListWriter, PAGE_MESSAGES, TAIL_PAGE_MAX, TAIL_PAGES_MAX};
 use folders::{StateFile, no_uids_left};
-pub use mailcraft_model::job::DataFileHealth;
 pub use marking::{FolderMarks, MarksAfter};
 pub use merging::{Merged, SEEN_DOC};
 pub use opening::{OpenProgress, OpenStage};
+pub use promail_model::job::DataFileHealth;
 
 mod accounts;
 mod beside;

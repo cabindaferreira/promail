@@ -24,7 +24,7 @@ fn search_scopes_and_recent_searches() {
     let mut s = sample_session("scopes");
     let a = sample::SAMPLE_ACCOUNT.to_string();
     assert_eq!(s.prefs.search_scope, SearchScope::Mailbox, "Current Mailbox at first");
-    s.accounts[0].folders.push(mailcraft_model::Folder {
+    s.accounts[0].folders.push(promail_model::Folder {
         account: a.clone(),
         path: "Projects old".into(),
         delimiter: Some('/'),
@@ -113,7 +113,7 @@ fn search_folds_accents_and_reads_dates() {
     assert_eq!(all(&mut s, "PRÓJECTOR"), 1, "an accent typed finds the word written without");
     assert_eq!(all(&mut s, "projector"), 1);
     assert_eq!(all(&mut s, "turnaróunds -fóx"), 0, "a word left out, folded too");
-    let c = mailcraft_model::dates::civil(s.clock.now, &s.clock);
+    let c = promail_model::dates::civil(s.clock.now, &s.clock);
     let day = format!("{:04}-{:02}-{:02}", c.year, c.month, c.day);
     let start = crate::parse_local(&day, &s.clock).map(|(t, _)| t).unwrap();
     let today = counted(&mut s, |m| (start..start + 86_400).contains(&m.date));
@@ -134,33 +134,27 @@ fn search_folds_accents_and_reads_dates() {
 #[test]
 fn searching_a_big_mailbox_reads_no_message() {
     let store = Store::memory();
-    store.save_accounts(&[mailcraft_model::AccountConfig { id: "a1".into(), email: "me@studio.example".into(), ..Default::default() }]).unwrap();
+    store.save_accounts(&[promail_model::AccountConfig { id: "a1".into(), email: "me@studio.example".into(), ..Default::default() }]).unwrap();
     store
         .save_folders(
             "a1",
-            &[mailcraft_model::Folder {
-                account: "a1".into(),
-                path: "INBOX".into(),
-                role: FolderRole::Inbox,
-                selectable: true,
-                ..Default::default()
-            }],
+            &[promail_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() }],
         )
         .unwrap();
     let mut st = store.load_folder("a1", "INBOX").unwrap();
     st.validity = 1;
     for uid in 1..=3000u32 {
-        let key = mailcraft_model::MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 1, uid };
+        let key = promail_model::MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 1, uid };
         let word = if uid == 1234 { "zeppelin" } else { "word" };
         let html =
             format!("<html><body><table><tr><td><h1>Report {uid}</h1></td><td>{}</td></tr></table></body></html>", format!("{word} ").repeat(400));
         let raw = format!("From: a@x.example\r\nSubject: Report {uid}\r\nContent-Type: text/html\r\n\r\n{html}\r\n");
         store.write_body(&key, raw.as_bytes()).unwrap();
-        st.messages.push(mailcraft_model::Summary { key, subject: format!("Report {uid}"), ..Default::default() }.into());
+        st.messages.push(promail_model::Summary { key, subject: format!("Report {uid}"), ..Default::default() }.into());
     }
     std::sync::Arc::make_mut(&mut st.messages[1234]).subject = "needle here".into();
     store.save_folder("a1", "INBOX", &st).unwrap();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     s.take_jobs();
     index_now(&s, "a1");
     let reads = store.reads();
@@ -181,7 +175,7 @@ fn searching_a_big_mailbox_reads_no_message() {
 /// not its words are in what is downloaded here.
 #[test]
 fn more_on_the_server_and_searching_it() {
-    use mailcraft_model::{Folder, FolderRole, MessageKey, Summary};
+    use promail_model::{Folder, FolderRole, MessageKey, Summary};
     let mut s = sample_session("server-search");
     let a = s
         .run("account.add", &json!({"email": "zoe@example.org", "password": "pw", "imapHost": "mail.example.org", "smtpHost": "mail.example.org"}))
@@ -262,7 +256,7 @@ fn more_on_the_server_and_searching_it() {
 }
 
 /// What every folder of the sample mailbox holds that `keep` keeps, counted from the summaries.
-fn counted(s: &mut Session, keep: impl Fn(&mailcraft_model::Summary) -> bool) -> usize {
+fn counted(s: &mut Session, keep: impl Fn(&promail_model::Summary) -> bool) -> usize {
     let mut n = 0;
     for (a, f) in s.scope_folders(SearchScope::All) {
         n += s.folder_state(&a, &f).messages.iter().filter(|m| keep(m)).count();
@@ -409,7 +403,7 @@ fn a_mark_read_sent_to_the_server_keeps_the_results() {
     let reads = s.store.as_ref().unwrap().reads();
     // What the worker does with the edit, then tells.
     let store = s.store.clone().unwrap();
-    let op = mailcraft_model::Op::SetFlag { keys: vec![unread.clone()], flag: mailcraft_model::Flag::Seen, on: true };
+    let op = promail_model::Op::SetFlag { keys: vec![unread.clone()], flag: promail_model::Flag::Seen, on: true };
     for folder in store.apply_op(&a, &op).unwrap() {
         s.apply(Event::FolderChanged { account: a.clone(), folder });
     }
@@ -426,7 +420,7 @@ fn a_body_indexed_later_joins_the_results() {
     let a = sample::SAMPLE_ACCOUNT.to_string();
     index_now(&s, &a);
     let key = next_key(&s, &a, "INBOX");
-    file_in(&mut s, mailcraft_model::Summary { key: key.clone(), subject: "Headers only".into(), ..Default::default() }, None);
+    file_in(&mut s, promail_model::Summary { key: key.clone(), subject: "Headers only".into(), ..Default::default() }, None);
     assert_eq!(s.run("search.run", &json!({"query": "zeppelin", "scope": "all"})).unwrap()["results"], 0);
     s.store.as_ref().unwrap().write_body(&key, b"From: a@x.example\r\nSubject: Headers only\r\n\r\nThe zeppelin lands at noon.\r\n").unwrap();
     let generation = index_now(&s, &a);
@@ -444,7 +438,7 @@ fn a_key_filed_again_is_checked_against_its_new_text() {
     let key = next_key(&s, &a, "INBOX");
     let file = |s: &mut Session, id: &str, body: &[u8]| {
         let size = u32::try_from(body.len()).unwrap();
-        let summary = mailcraft_model::Summary { key: key.clone(), subject: "Travel".into(), message_id: id.into(), size, ..Default::default() };
+        let summary = promail_model::Summary { key: key.clone(), subject: "Travel".into(), message_id: id.into(), size, ..Default::default() };
         file_in(s, summary, Some(body));
         let generation = index_now(s, &a);
         indexed(s, &a, generation);
@@ -471,7 +465,7 @@ fn a_search_during_an_import_follows_it() {
     s.apply(Event::ImportProgress { account: a.clone(), progress: Default::default() });
     // A message comes into the Inbox as the import goes on.
     let raw = b"From: a@x.example\r\nSubject: Imported\r\n\r\nThe storyboard, imported.\r\n";
-    let summary = mailcraft_model::Summary { key: next_key(&s, &a, "INBOX"), subject: "Imported".into(), ..Default::default() };
+    let summary = promail_model::Summary { key: next_key(&s, &a, "INBOX"), subject: "Imported".into(), ..Default::default() };
     file_in(&mut s, summary, Some(raw));
     let folders: Vec<String> = s.account(&a).unwrap().folders.iter().map(|f| f.path.clone()).collect();
     for n in 0..50 {
@@ -521,7 +515,7 @@ fn a_list_of_file_names_reads_the_names() {
 /// and SUBJECT find them inside words, which the list's own search doesn't.
 #[test]
 fn server_finds_are_checked_against_the_dates() {
-    use mailcraft_model::{EmailAddress, Folder, FolderRole, MessageKey, Summary};
+    use promail_model::{EmailAddress, Folder, FolderRole, MessageKey, Summary};
     let mut s = sample_session("server-dates");
     let a = s
         .run("account.add", &json!({"email": "zoe@example.org", "password": "pw", "imapHost": "mail.example.org", "smtpHost": "mail.example.org"}))
@@ -579,7 +573,7 @@ fn server_finds_are_checked_against_the_dates() {
 fn index_asks_are_one_while_they_wait() {
     let mut s = sample_session("index-asks");
     let a = sample::SAMPLE_ACCOUNT.to_string();
-    let key = |folder: &str| mailcraft_model::MessageKey { account: a.clone(), folder: folder.into(), validity: 1, uid: 1 };
+    let key = |folder: &str| promail_model::MessageKey { account: a.clone(), folder: folder.into(), validity: 1, uid: 1 };
     s.apply(Event::FolderChanged { account: a.clone(), folder: "INBOX".into() });
     assert!(s.take_jobs().is_empty(), "off: nothing asked");
 
@@ -604,7 +598,7 @@ fn index_asks_are_one_while_they_wait() {
     s.apply(Event::FolderChanged { account: a.clone(), folder: "Drafts".into() });
     assert_eq!(s.take_jobs(), [Job::Index { account: a.clone(), folders: Vec::new() }], "the folder list: every folder");
 
-    let work = mailcraft_model::job::Work { done: 3, total: 9, ..Default::default() };
+    let work = promail_model::job::Work { done: 3, total: 9, ..Default::default() };
     s.apply(Event::Indexed { account: a.clone(), work, generation: 4, failed: 1, finished: false });
     assert_eq!(s.index_pass(&a), Some(crate::session::IndexPass { work, generation: 4, failed: 1, finished: false }));
     assert_eq!(s.index_pass("other"), None);
@@ -695,18 +689,17 @@ fn a_search_that_fails_leaves_other_accounts_indexes_open() {
     let s = run::generated(2, 50, 0, true);
     let store = s.store.clone().unwrap();
     let mut accounts = store.load_accounts().unwrap();
-    accounts.push(mailcraft_model::AccountConfig { id: "a2".into(), email: "you@studio.example".into(), ..Default::default() });
+    accounts.push(promail_model::AccountConfig { id: "a2".into(), email: "you@studio.example".into(), ..Default::default() });
     store.save_accounts(&accounts).unwrap();
-    let inbox =
-        mailcraft_model::Folder { account: "a2".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: "a2".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     store.save_folders("a2", &[inbox]).unwrap();
-    let key = mailcraft_model::MessageKey { account: "a2".into(), folder: "INBOX".into(), validity: 1, uid: 1 };
+    let key = promail_model::MessageKey { account: "a2".into(), folder: "INBOX".into(), validity: 1, uid: 1 };
     store.write_body(&key, b"From: a@x.example\r\nSubject: Hi\r\n\r\nShip it to zanzibar.\r\n").unwrap();
-    let m = mailcraft_model::Summary { key, subject: "Hi".into(), date: NOW, size: 60, ..Default::default() };
-    store.save_folder("a2", "INBOX", &mailcraft_store::FolderState { validity: 1, messages: vec![m.into()], ..Default::default() }).unwrap();
+    let m = promail_model::Summary { key, subject: "Hi".into(), date: NOW, size: 60, ..Default::default() };
+    store.save_folder("a2", "INBOX", &promail_store::FolderState { validity: 1, messages: vec![m.into()], ..Default::default() }).unwrap();
     index_now(&s, "a2");
     drop(s);
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     s.take_jobs();
     s.set_background_search(true);
     s.start_search("zanzibar", SearchScope::All, false);

@@ -3,13 +3,13 @@
 //! flags change, new headers come in and the newest sources are brought in ahead, with what
 //! differs between them as a [`Window`]. Then a search's finds kept, a source fetched, the ids of
 //! a change and the `Bcc:` header Exchange wants. JMAP's sync is the same shape but async, in the
-//! portable `mailcraft-jmap`, so not this one.
+//! portable `promail-jmap`, so not this one.
 
 use std::collections::{HashMap, HashSet};
 
-use mailcraft_mime as mime;
-use mailcraft_model::{Flags, MessageKey, SharedSummary, Summary, sort_newest_first};
-use mailcraft_store::{FolderState, Store};
+use promail_mime as mime;
+use promail_model::{Flags, MessageKey, SharedSummary, Summary, sort_newest_first};
+use promail_store::{FolderState, Store};
 
 use crate::jmap::{State, VALIDITY};
 use crate::sync::{AheadFailures, SyncOptions, SyncReport, fill_from_source, if_kept};

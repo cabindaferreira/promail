@@ -123,7 +123,7 @@ fn the_directory_is_allowed_in_a_sign_in_of_its_own() {
     let creds = Arc::new(crate::worker::MemoryCredentials::default());
     let mut pool = crate::worker::Pool::new(store.clone(), creds.clone());
     let account = AccountConfig { oauth: Some("test-graph-allow".into()), ..account("a1", "http://127.0.0.1:9/v1.0") };
-    // The "browser" answers the page MailCraft opens: allowed, then refused.
+    // The "browser" answers the page Promail opens: allowed, then refused.
     for (allow, kept) in [(true, true), (false, false)] {
         crate::worker::Credentials::delete_secret(creds.as_ref(), &account, "directory");
         pool.submit(Job::AllowDirectory { account: account.clone() });

@@ -1,13 +1,13 @@
 //! Flagged mail's reminders (gap 9), in the Reminders window with events' and tasks': a flag
 //! given a reminder (Follow Up › Add Reminder…) reminds when its time comes, as Outlook's do.
 //! Exchange and Microsoft 365 keep the reminder on the message, as Outlook sets it; for other
-//! accounts MailCraft keeps it ([`Prefs::mail_reminders`]).
+//! accounts Promail keeps it ([`Prefs::mail_reminders`]).
 //!
 //! Dismissed, the flag reminds no more; snoozed, it reminds again then: both change the
 //! reminder itself (on the server that keeps it, so Outlook doesn't remind of it either), not an
 //! answer kept beside it as an event's is.
 
-use mailcraft_model::{MessageKey, Op};
+use promail_model::{MessageKey, Op};
 
 use super::super::reminders::ReminderKey;
 use super::*;
@@ -46,7 +46,7 @@ impl Session {
                     }
                     None => (at, at, false),
                 };
-                let bare = mailcraft_model::thread::without_prefixes(&m.subject);
+                let bare = promail_model::thread::without_prefixes(&m.subject);
                 out.push(DueReminder {
                     key: ReminderKey { account, uid: &uid, at }.to_string(),
                     account: account.clone(),
@@ -106,7 +106,7 @@ impl Session {
     /// here (the server's answer reads the folder again later): or a dismissed reminder would
     /// come back until then.
     pub(super) fn todo_follow_up_op(&mut self, op: &Op) {
-        let (keys, change): (&[MessageKey], &dyn Fn(&mut mailcraft_model::Flags)) = match op {
+        let (keys, change): (&[MessageKey], &dyn Fn(&mut promail_model::Flags)) = match op {
             Op::SetReminder { keys, at } => (keys, &|f| f.reminder = *at),
             Op::SetFollowUp { keys, due } => (keys, &|f| f.follow_up_due = due.map(|d| d.day)),
             _ => return,

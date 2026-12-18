@@ -1,5 +1,5 @@
 //! Tables pasted into a message being written (issue #268): from another program's HTML (cells
-//! copied in Excel, a table copied from a web page or a message), each a table of MailCraft's own
+//! copied in Excel, a table copied from a web page or a message), each a table of Promail's own
 //! writing, from its layout (its rows and cells, their widths, colours, lines and alignment, and
 //! each cell's text with its formatting), which goes into the message as it is; and its text,
 //! each row a line and its cells apart by tabs, which stands for it in the message's text and is
@@ -12,13 +12,13 @@ use crate::layout::{self, Block, Table};
 use crate::rich::{self, Styles};
 
 /// The class of the `<div>` a table goes out in: a draft opened again has its tables back.
-pub const TABLE_CLASS: &str = "mailcraft-table";
+pub const TABLE_CLASS: &str = "promail-table";
 /// Longest table code kept: a bigger one is pasted as its text.
 pub const TABLE_CODE_MAX: usize = 1 << 20;
 /// Most cells in one table: a bigger one is pasted as its text.
 pub const TABLE_CELLS_MAX: usize = 20_000;
 
-/// A table in a message being written: its HTML code, of MailCraft's own writing, and its text.
+/// A table in a message being written: its HTML code, of Promail's own writing, and its text.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct PastedTable {
     pub code: String,
@@ -65,7 +65,7 @@ pub fn pasted_tables(html: &str) -> Option<Vec<Pasted>> {
     Some(out)
 }
 
-/// A table of MailCraft's writing from one laid out, with its text; its text alone (`Err`) when
+/// A table of Promail's writing from one laid out, with its text; its text alone (`Err`) when
 /// it's too big to keep as a table.
 fn table_of(mut t: Table) -> Result<PastedTable, String> {
     let text = text_of(&t);

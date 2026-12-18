@@ -3,7 +3,7 @@
 //! the sample mailbox, in a wide window and a narrow one. Nothing may panic, in egui or behind a
 //! command (caught there and counted), and the window stays drawable and quick.
 //!
-//! `MAILCRAFT_SOAK=seeds,actions` plays longer (the default is 3 seeds of 300 actions).
+//! `PROMAIL_SOAK=seeds,actions` plays longer (the default is 3 seeds of 300 actions).
 
 use std::sync::atomic::Ordering;
 
@@ -156,7 +156,7 @@ fn play(seed: u64, actions: usize) {
     }
 }
 
-use mailcraft_engine::PANICS_CAUGHT;
+use promail_engine::PANICS_CAUGHT;
 
 /// More shapes in a frame, or more texts laid out and kept for it, than a window of the sample
 /// mailbox comes near.
@@ -165,7 +165,7 @@ const MOST_TEXTS: usize = 3_000;
 
 #[test]
 fn the_window_survives_a_random_hand() {
-    let (seeds, actions) = std::env::var("MAILCRAFT_SOAK")
+    let (seeds, actions) = std::env::var("PROMAIL_SOAK")
         .ok()
         .and_then(|v| v.split_once(',').and_then(|(s, n)| Some((s.trim().parse().ok()?, n.trim().parse().ok()?))))
         .unwrap_or((3u64, 300usize));

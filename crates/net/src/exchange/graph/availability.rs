@@ -1,8 +1,8 @@
 //! Exchange Online: colleagues' free/busy times (issue #140; `getSchedule`, which the calendar
 //! permission the account signs in with already covers), for those who share only that much.
 
-use mailcraft_model::ical::ShowAs;
-use mailcraft_model::pim::free_busy::{Busy, FreeBusyAnswer};
+use promail_model::ical::ShowAs;
+use promail_model::pim::free_busy::{Busy, FreeBusyAnswer};
 
 use super::*;
 
@@ -16,7 +16,7 @@ impl Client {
     /// cut to [`crate::ews::AVAILABILITY_WINDOW_MAX`]): an answer each, in their order.
     pub fn availability(&self, people: &[String], from: i64, to: i64) -> Result<Vec<FreeBusyAnswer>> {
         let to = to.min(from.saturating_add(crate::ews::AVAILABILITY_WINDOW_MAX)).max(from);
-        let when = |t: i64| json!({ "dateTime": mailcraft_model::dates::utc_date_time(t), "timeZone": "UTC" });
+        let when = |t: i64| json!({ "dateTime": promail_model::dates::utc_date_time(t), "timeZone": "UTC" });
         let mut out = Vec::with_capacity(people.len());
         for chunk in people.chunks(PEOPLE_MAX) {
             let body = json!({ "schedules": chunk, "startTime": when(from), "endTime": when(to), "availabilityViewInterval": 30 });
@@ -55,8 +55,8 @@ pub fn answers_in(answer: &Value, people: &[String]) -> Vec<FreeBusyAnswer> {
 
 /// When one person works, in a `scheduleInformation`'s `workingHours` (issue #185): their days,
 /// hours (`08:00:00.0000000`) and zone, by its name.
-fn work_in(v: &Value) -> Option<mailcraft_model::pim::work_hours::WorkHours> {
-    use mailcraft_model::pim::work_hours::{WorkHours, WorkPeriod, WorkZone};
+fn work_in(v: &Value) -> Option<promail_model::pim::work_hours::WorkHours> {
+    use promail_model::pim::work_hours::{WorkHours, WorkPeriod, WorkZone};
     let w = v.get("workingHours")?;
     const DAYS: [&str; 7] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
     let days = w
@@ -94,7 +94,7 @@ fn busy_in(v: &Value) -> Vec<Busy> {
                 _ => return None,
             };
             // In UTC, as asked (no `Prefer: outlook.timezone`).
-            let at = |k: &str| it.get(k).and_then(|t| t.get("dateTime")).and_then(Value::as_str).and_then(mailcraft_jmap::utc_date);
+            let at = |k: &str| it.get(k).and_then(|t| t.get("dateTime")).and_then(Value::as_str).and_then(promail_jmap::utc_date);
             let start = at("start")?;
             let end = at("end")?.max(start);
             let text = |k: &str| it.get(k).and_then(Value::as_str).unwrap_or("").trim().chars().take(256).collect::<String>();

@@ -2,7 +2,7 @@
 //! the strip at its left that tells how it shows its time.
 
 use egui::{Color32, Rect, Ui, pos2};
-use mailcraft_engine::model::ical::{Privacy, ShowAs};
+use promail_engine::model::ical::{Privacy, ShowAs};
 
 /// How an event shows its time, as the event form's Show as list names it.
 pub fn show_as_label(s: ShowAs) -> &'static str {

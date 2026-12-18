@@ -1,7 +1,7 @@
 //! Data files looked at before they're imported: what kind each is, how big, what it holds as
-//! its import would plan it, and where MailCraft's copy goes, with the room there.
+//! its import would plan it, and where Promail's copy goes, with the room there.
 
-use mailcraft_model::job::DataFileKind;
+use promail_model::job::DataFileKind;
 
 use super::*;
 
@@ -16,7 +16,7 @@ pub(super) struct Looked {
 impl Pool {
     /// Look at a data file before it's imported, on a thread of its own (it may be on a slow
     /// drive): what kind it is, how big, when it last changed, and for an Outlook one what it
-    /// holds, planned as its import would bring it in; and how big MailCraft's copy will be, and
+    /// holds, planned as its import would bring it in; and how big Promail's copy will be, and
     /// the room for it where it goes: an Outlook file's beside it (or the copy made there
     /// earlier, and whether the file changed since), any other with the data files. That plan is
     /// kept, and the file's import goes by it when the file hasn't changed since. A file that
@@ -93,13 +93,13 @@ pub(super) fn look_at(path: &str, looked: &Mutex<Option<Looked>>) -> DataFileFac
     facts
 }
 
-/// The size MailCraft's copy of a data file is expected to come to, the room asked for to write
+/// The size Promail's copy of a data file is expected to come to, the room asked for to write
 /// it, and the room there is in `destination` (on the drive of the nearest folder of it that's
 /// there; none when that can't be told). An Outlook file's copy is about [`COPY_PCT`] of its
-/// messages' own sizes; one of MailCraft's is copied as it is, and read from a copy of it made on
+/// messages' own sizes; one of Promail's is copied as it is, and read from a copy of it made on
 /// that drive first ([`copy_need`]).
 pub(super) fn room_for(facts: &mut DataFileFacts, destination: &Path, space: &dyn crate::space::Space) {
-    let own = facts.kind == DataFileKind::MailCraft;
+    let own = facts.kind == DataFileKind::Promail;
     facts.estimate = if own { facts.size } else { facts.bytes / 100 * COPY_PCT };
     facts.need = if own { copy_need(facts.size) } else { need(facts.estimate) };
     facts.destination = destination.to_string_lossy().into_owned();
@@ -111,7 +111,7 @@ pub(super) fn need(estimate: u64) -> u64 {
     (estimate / 100).saturating_mul(NEED_PCT).saturating_add(NEED_EXTRA)
 }
 
-/// The room asked for a MailCraft data file of `size` bytes copied in: it's read from a copy of
+/// The room asked for a Promail data file of `size` bytes copied in: it's read from a copy of
 /// it made beside the data files (the whole file, until the end), as the account's own is
 /// written there, so about twice its size at the peak.
 pub(super) fn copy_need(size: u64) -> u64 {

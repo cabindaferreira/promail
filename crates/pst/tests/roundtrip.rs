@@ -7,8 +7,8 @@ mod scratch;
 
 use std::rc::Rc;
 
-use mailcraft_pst::write::{self, *};
-use mailcraft_pst::*;
+use promail_pst::write::{self, *};
+use promail_pst::*;
 use sample::message;
 use scratch::scratch;
 

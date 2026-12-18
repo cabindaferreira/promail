@@ -34,7 +34,7 @@ fn a_reply_shows_the_original_as_it_came_and_changes_it_in_place() {
     assert!(c.body.contains("Thanks") && c.quote.as_ref().is_some_and(|q| q.edits.is_empty()), "{}", c.body);
     // Typed into a block of the original: that block changes, where it stands.
     let n = (0..q.cells()).find(|n| q.cell(*n).is_some_and(|(t, _)| t.starts_with("Dear artists"))).expect("its first words' block");
-    let cell = mailcraft_engine::Compose { id: crate::reading::cell_id(c.id, n), ..Default::default() };
+    let cell = promail_engine::Compose { id: crate::reading::cell_id(c.id, n), ..Default::default() };
     ctx.memory_mut(|m| m.request_focus(crate::rich_edit::body_id(&cell)));
     frame(&ctx, &mut a, vec![]);
     // To its start the way every system has: Ctrl+Home is Windows' and Linux's, and macOS reads
@@ -92,7 +92,7 @@ fn ctrl_a_selects_the_text_and_all_of_the_original() {
     };
     // From a block of the original.
     let n = (0..q.cells()).find(|n| q.cell(*n).is_some_and(|(t, _)| t.starts_with("Dear artists"))).expect("its first words' block");
-    let cell = mailcraft_engine::Compose { id: crate::reading::cell_id(c.id, n), ..Default::default() };
+    let cell = promail_engine::Compose { id: crate::reading::cell_id(c.id, n), ..Default::default() };
     ctx.memory_mut(|m| m.request_focus(crate::rich_edit::body_id(&cell)));
     frame(&ctx, &mut a, vec![]);
     frame(&ctx, &mut a, vec![key(Key::A, Modifiers::COMMAND)]);
@@ -225,7 +225,7 @@ fn a_forward_shows_the_web_picture_the_reader_was_shown_centred() {
     paint(&mut a);
     assert!(paint(&mut a).is_empty(), "not shown to the reader: not shown here");
     let png = crate::tests::pictures::png(160, 50);
-    a.session.pictures.insert(url.to_string(), mailcraft_engine::Picture::Ready(std::sync::Arc::new(png)));
+    a.session.pictures.insert(url.to_string(), promail_engine::Picture::Ready(std::sync::Arc::new(png)));
     paint(&mut a);
     let shown = paint(&mut a);
     assert_eq!(shown.len(), 1, "the logo is drawn: {shown:?}");

@@ -1,4 +1,4 @@
-//! The caller's random number generator as rPGP takes it. MailCraft's generators are rand_core
+//! The caller's random number generator as rPGP takes it. Promail's generators are rand_core
 //! 0.10's (as the S/MIME crate's); rPGP 0.21 is still on rand_core 0.6, so the one given here is
 //! handed on through [`Compat`]. It goes when rPGP moves (rpgp/rpgp#916).
 

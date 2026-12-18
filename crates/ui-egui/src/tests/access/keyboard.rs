@@ -68,7 +68,7 @@ fn the_list_arrows_take_the_screen_reader_from_message_to_message() {
     // Which message a row is, counting messages only (not the date headings between them).
     let nth = |a: &MailApp, k: &MessageKey| {
         let row = a.session.row_index_of(k).expect("its row");
-        a.session.rows().get(..row).unwrap_or_default().iter().filter(|r| matches!(r, mailcraft_engine::Row::Message { .. })).count()
+        a.session.rows().get(..row).unwrap_or_default().iter().filter(|r| matches!(r, promail_engine::Row::Message { .. })).count()
     };
     let mut at = nth(&a, a.session.focus.as_ref().expect("a message has the list's focus"));
     for (k, step) in [(Key::ArrowDown, 1_isize), (Key::ArrowDown, 1), (Key::ArrowDown, 1), (Key::ArrowUp, -1)] {
@@ -110,7 +110,7 @@ fn a_toolbar_drop_down_keeps_the_keyboard_while_its_arrows_choose() {
     settled(&ctx, &mut a, vec![focus_request(size)]);
     let typed = |a: &MailApp| a.session.compose.as_ref().map(|c| c.styles.style(0).size()).unwrap_or_default();
     let before = typed(&a);
-    let sizes = mailcraft_engine::mime::rich::SIZES;
+    let sizes = promail_engine::mime::rich::SIZES;
     let at = sizes.iter().position(|z| *z == before).expect("a size the box offers");
     for step in 1..=2 {
         let out = settled(&ctx, &mut a, vec![key(Key::ArrowDown, Modifiers::NONE)]);

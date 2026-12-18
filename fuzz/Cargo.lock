@@ -2181,19 +2181,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft-engine"
+name = "promail-engine"
 version = "0.44.0"
 dependencies = [
  "aes-gcm 0.11.1",
  "craft-plist",
  "flate2",
  "log",
- "mailcraft-mime",
- "mailcraft-model",
- "mailcraft-pgp",
- "mailcraft-print",
- "mailcraft-smime",
- "mailcraft-store",
+ "promail-mime",
+ "promail-model",
+ "promail-pgp",
+ "promail-print",
+ "promail-smime",
+ "promail-store",
  "pbkdf2",
  "serde",
  "serde_json",
@@ -2203,45 +2203,45 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft-fuzz"
+name = "promail-fuzz"
 version = "0.0.0"
 dependencies = [
  "crc32fast",
  "getrandom 0.4.3",
  "libfuzzer-sys",
- "mailcraft-engine",
- "mailcraft-jmap",
- "mailcraft-mime",
- "mailcraft-model",
- "mailcraft-net",
- "mailcraft-pgp",
- "mailcraft-print",
- "mailcraft-pst",
- "mailcraft-smime",
- "mailcraft-store",
+ "promail-engine",
+ "promail-jmap",
+ "promail-mime",
+ "promail-model",
+ "promail-net",
+ "promail-pgp",
+ "promail-print",
+ "promail-pst",
+ "promail-smime",
+ "promail-store",
  "rand_core 0.10.1",
 ]
 
 [[package]]
-name = "mailcraft-jmap"
+name = "promail-jmap"
 version = "0.44.0"
 dependencies = [
  "log",
- "mailcraft-mime",
- "mailcraft-model",
- "mailcraft-store",
+ "promail-mime",
+ "promail-model",
+ "promail-store",
  "serde",
  "serde_json",
  "thiserror",
 ]
 
 [[package]]
-name = "mailcraft-keys"
+name = "promail-keys"
 version = "0.44.0"
 dependencies = [
  "core-foundation",
  "cryptoki",
- "mailcraft-smime",
+ "promail-smime",
  "rustls-cng",
  "security-framework",
  "security-framework-sys",
@@ -2253,7 +2253,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft-mime"
+name = "promail-mime"
 version = "0.44.0"
 dependencies = [
  "craft-odf",
@@ -2266,13 +2266,13 @@ dependencies = [
  "html5ever",
  "mail-builder",
  "mail-parser",
- "mailcraft-model",
+ "promail-model",
  "memchr",
  "serde",
 ]
 
 [[package]]
-name = "mailcraft-model"
+name = "promail-model"
 version = "0.44.0"
 dependencies = [
  "chrono",
@@ -2284,7 +2284,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft-net"
+name = "promail-net"
 version = "0.44.0"
 dependencies = [
  "blake2 0.11.0",
@@ -2297,14 +2297,14 @@ dependencies = [
  "imap-proto",
  "ipconfig",
  "log",
- "mailcraft-jmap",
- "mailcraft-keys",
- "mailcraft-mime",
- "mailcraft-model",
- "mailcraft-pgp",
- "mailcraft-pst",
- "mailcraft-smime",
- "mailcraft-store",
+ "promail-jmap",
+ "promail-keys",
+ "promail-mime",
+ "promail-model",
+ "promail-pgp",
+ "promail-pst",
+ "promail-smime",
+ "promail-store",
  "md-5 0.11.0",
  "md4",
  "quick-xml 0.42.0",
@@ -2321,10 +2321,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft-pgp"
+name = "promail-pgp"
 version = "0.44.0"
 dependencies = [
- "mailcraft-model",
+ "promail-model",
  "pgp",
  "rand_core 0.10.1",
  "rand_core 0.6.4",
@@ -2333,7 +2333,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft-print"
+name = "promail-print"
 version = "0.44.0"
 dependencies = [
  "harfrust",
@@ -2344,7 +2344,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft-pst"
+name = "promail-pst"
 version = "0.44.0"
 dependencies = [
  "craft-atomic",
@@ -2352,7 +2352,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft-smime"
+name = "promail-smime"
 version = "0.44.0"
 dependencies = [
  "aes 0.9.4",
@@ -2381,14 +2381,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft-store"
+name = "promail-store"
 version = "0.44.0"
 dependencies = [
  "craft-atomic",
  "dirs",
  "flate2",
  "log",
- "mailcraft-model",
+ "promail-model",
  "miniz_oxide 0.9.1",
  "redb",
  "serde",

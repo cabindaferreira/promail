@@ -56,7 +56,7 @@ fn algorithm(oid: ObjectIdentifier) -> AlgorithmIdentifierOwned {
     AlgorithmIdentifierOwned { oid, parameters: None }
 }
 
-/// What MailCraft reads, best first, as SMIMECapabilities says it (RFC 8551 §2.5.2).
+/// What Promail reads, best first, as SMIMECapabilities says it (RFC 8551 §2.5.2).
 fn capabilities() -> Vec<AlgorithmIdentifierOwned> {
     [oids::AES256_GCM, oids::AES128_GCM, oids::AES256_CBC, oids::AES128_CBC].into_iter().map(algorithm).collect()
 }

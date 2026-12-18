@@ -206,7 +206,7 @@ fn quoted_mail_with_dashed_lines_isnt_a_meeting() {
     assert_eq!(e.description, quoted);
 }
 
-/// The same in another language: a German quote, as MailCraft writes one under its rule and as
+/// The same in another language: a German quote, as Promail writes one under its rule and as
 /// Outlook does under its dashed line, a link in it, isn't a meeting either.
 #[test]
 fn quoted_mail_in_german_isnt_a_meeting() {

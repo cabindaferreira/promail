@@ -120,7 +120,7 @@ impl Session {
             print_fonts: None,
             print_fallbacks: Vec::new(),
             print_typeface: None,
-            print_paper: mailcraft_print::Paper::A4,
+            print_paper: promail_print::Paper::A4,
             handed: Vec::new(),
             last_handed: 0,
             open_urls: Vec::new(),
@@ -174,7 +174,7 @@ impl Session {
                 Ok(marks) => s.pending_marks = marks.into_iter().map(|(id, k, f)| (id, (k, f))).collect(),
                 Err(e) => {
                     // The Replied and Forwarded flags replies in the Outbox owe: ones owed from
-                    // now on are set if they go before MailCraft closes, but never saved over it.
+                    // now on are set if they go before Promail closes, but never saved over it.
                     // Said, as for the rules and the snoozed mail: what they answer may never show
                     // as answered.
                     log::warn!("the flags owed by replies in the Outbox couldn't be read: {e}");

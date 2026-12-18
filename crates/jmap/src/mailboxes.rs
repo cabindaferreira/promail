@@ -1,4 +1,4 @@
-//! Mailboxes as the server describes them, and the folders MailCraft keeps for them: their
+//! Mailboxes as the server describes them, and the folders Promail keeps for them: their
 //! paths of names, and two mailboxes of one path kept apart.
 
 use super::*;
@@ -96,7 +96,7 @@ pub fn folders(account: &str, boxes: &[Mailbox]) -> Vec<(Folder, String)> {
 
 /// Special folders keep the names their mailbox gives them (Exchange names them in the
 /// language the mailbox was made in: "Postvak IN", "Verzonden items"), shown as Outlook shows
-/// them rather than in MailCraft's own words.
+/// them rather than in Promail's own words.
 pub fn name_special(found: &mut [(Folder, String)], boxes: &[Mailbox]) {
     let names: HashMap<&str, &str> = boxes.iter().map(|b| (b.id.as_str(), b.name.trim())).collect();
     for (f, id) in found {

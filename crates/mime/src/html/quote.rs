@@ -5,13 +5,13 @@ use super::*;
 
 /// The class of the `<div>` the original goes out in, after the reply's own text: how a message
 /// saved or taken back to change finds it again ([`split_marked`]).
-pub const QUOTE_CLASS: &str = "mailcraft-quote";
+pub const QUOTE_CLASS: &str = "promail-quote";
 
 /// The class of the `<div>` a signature written as HTML code goes out in, in its place in the
 /// text ([`split_marked`]).
-pub const SIGNATURE_CLASS: &str = "mailcraft-signature";
+pub const SIGNATURE_CLASS: &str = "promail-signature";
 
-/// HTML MailCraft wrote with a part marked `class` in it (the original under a reply, a
+/// HTML Promail wrote with a part marked `class` in it (the original under a reply, a
 /// signature's code): the HTML before it, the part's own and what follows it. `None` when there's
 /// none. The part ends at the `</div>` that closes its `<div>`, the ones in it counted.
 pub fn split_marked(html: &str, class: &str) -> Option<(String, String, String)> {

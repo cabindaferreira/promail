@@ -15,7 +15,7 @@ fn titles(s: &mut Session) -> Vec<String> {
 fn templates_are_kept_and_put_into_a_message() {
     let store = temp("templates");
     sample::seed_if_empty(&store, NOW).unwrap();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     assert!(titles(&mut s).is_empty());
     s.run("templates.save", &json!({"title": "Bank details", "text": "IBAN on request"})).unwrap();
     s.run(
@@ -57,7 +57,7 @@ fn templates_are_kept_and_put_into_a_message() {
 
     // Kept between runs, and deleted.
     drop(s);
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     assert_eq!(titles(&mut s), ["Bank", "Directions to the studio"]);
     assert!(s.template("Directions to the studio").is_some_and(|t| t.html.contains("<b>") || t.html.contains("bold")));
     s.run("templates.remove", &json!({"title": "bank"})).unwrap();
@@ -72,12 +72,12 @@ fn templates_are_kept_and_put_into_a_message() {
 fn templates_hold_what_they_should_and_no_more() {
     let store = temp("templates-hostile");
     sample::seed_if_empty(&store, NOW).unwrap();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     // A picture in its text, as the editor keeps one: left out, with its look.
-    let text = format!("Logo {}here", mailcraft_mime::rich::PICTURE);
-    let mut styles = mailcraft_mime::rich::Styles::plain(&text);
-    styles.restyle(&text, 5..6, |st| mailcraft_mime::rich::Style { picture: Some("logo@x".into()), ..st.clone() });
-    styles.restyle(&text, 6..10, |st| mailcraft_mime::rich::Style { bold: true, ..st.clone() });
+    let text = format!("Logo {}here", promail_mime::rich::PICTURE);
+    let mut styles = promail_mime::rich::Styles::plain(&text);
+    styles.restyle(&text, 5..6, |st| promail_mime::rich::Style { picture: Some("logo@x".into()), ..st.clone() });
+    styles.restyle(&text, 6..10, |st| promail_mime::rich::Style { bold: true, ..st.clone() });
     let t = crate::session::Template::new("Logo", &text, &styles).unwrap();
     assert_eq!(t.text, "Logo here");
     let (body, st) = t.parts();
@@ -105,7 +105,7 @@ fn templates_hold_what_they_should_and_no_more() {
     drop(s);
     let path = store.root().join("templates.json");
     std::fs::write(&path, b"[{\"title\": \"Half").unwrap();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     assert!(titles(&mut s).is_empty());
     assert!(path.with_extension("json.bad").exists(), "set aside");
     s.run("templates.save", &json!({"title": "Fresh", "text": "Start again"})).unwrap();
@@ -113,7 +113,7 @@ fn templates_hold_what_they_should_and_no_more() {
     drop(s);
     let parts = json!([{"title": "", "text": "no title"}, {"title": "Ok", "text": "fine"}, {"title": "ok", "text": "twice"}, {"title": "Empty"}]);
     std::fs::write(&path, serde_json::to_vec(&parts).unwrap()).unwrap();
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     assert_eq!(titles(&mut s), ["Ok"]);
 }
 

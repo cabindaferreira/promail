@@ -1,5 +1,5 @@
 //! A signed-in JMAP session: the session fetched and checked, the batches of method calls
-//! sent to it, and the calls MailCraft makes (mailboxes, messages, sending, the account's
+//! sent to it, and the calls Promail makes (mailboxes, messages, sending, the account's
 //! identities, quota and automatic replies).
 
 use super::*;
@@ -61,7 +61,7 @@ impl<H: Http> Client<H> {
         let auth = if bearer {
             format!("Bearer {secret}")
         } else {
-            format!("Basic {}", mailcraft_model::base64::encode(format!("{user}:{secret}").as_bytes()))
+            format!("Basic {}", promail_model::base64::encode(format!("{user}:{secret}").as_bytes()))
         };
         let session = session_url(url);
         let resp = http.send(Request::get(&session, 1 << 20).header("Authorization", &auth).header("Accept", "application/json")).await?;
@@ -337,7 +337,7 @@ impl<H: Http> Client<H> {
     /// The addresses the account's mail is sent from, as the server keeps them (RFC 8621 §6:
     /// its identities), each with its name and where replies to it go; none for a server
     /// that doesn't send mail. At most a hundred, each held to what an address is.
-    pub async fn identities(&self) -> Result<Vec<mailcraft_model::Identity>> {
+    pub async fn identities(&self) -> Result<Vec<promail_model::Identity>> {
         if !self.submission {
             return Ok(Vec::new());
         }
@@ -345,14 +345,14 @@ impl<H: Http> Client<H> {
         let text = |v: Option<&Value>, most: usize| v.and_then(Value::as_str).unwrap_or_default().trim().chars().take(most).collect::<String>();
         let found = list(r.first(), "list").iter().take(100).map(|i| {
             let reply_to = i.get("replyTo").and_then(Value::as_array).and_then(|l| l.first()).and_then(|a| a.get("email"));
-            mailcraft_model::Identity {
+            promail_model::Identity {
                 email: text(i.get("email"), 254),
                 name: text(i.get("name"), 200),
                 reply_to: text(reply_to, 254),
                 ..Default::default()
             }
         });
-        Ok(found.filter(|i| mailcraft_model::addr::is_valid_email(&i.email)).collect())
+        Ok(found.filter(|i| promail_model::addr::is_valid_email(&i.email)).collect())
     }
 
     /// Space used and the limit in bytes for the whole account (RFC 9425); `None` without quotas.
@@ -370,7 +370,7 @@ impl<H: Http> Client<H> {
     }
 
     /// The automatic replies (RFC 8621 §8); an error when the server offers none.
-    pub async fn vacation(&self) -> Result<mailcraft_model::job::Vacation> {
+    pub async fn vacation(&self) -> Result<promail_model::job::Vacation> {
         if !self.vacation {
             return Err(Error::No("this server doesn't offer automatic replies".into()));
         }
@@ -383,15 +383,15 @@ impl<H: Http> Client<H> {
         Ok(list(r.first(), "list").first().cloned().unwrap_or(Value::Null))
     }
 
-    pub async fn set_vacation(&self, v: &mailcraft_model::job::Vacation) -> Result<()> {
+    pub async fn set_vacation(&self, v: &promail_model::job::Vacation) -> Result<()> {
         if !self.vacation {
             return Err(Error::No("this server doesn't offer automatic replies".into()));
         }
         // To the second when the moments are known (issue #330), else whole days: from the start
         // of the first to the end of the last.
-        let bound = |exact: &Option<String>, day: &Option<String>, at: &str| match exact.as_deref().and_then(mailcraft_model::job::moment) {
-            Some(t) => Some(mailcraft_model::dates::utc_stamp(t)),
-            None => day.as_deref().filter(|d| mailcraft_model::job::is_day(d)).map(|d| format!("{d}T{at}Z")),
+        let bound = |exact: &Option<String>, day: &Option<String>, at: &str| match exact.as_deref().and_then(promail_model::job::moment) {
+            Some(t) => Some(promail_model::dates::utc_stamp(t)),
+            None => day.as_deref().filter(|d| promail_model::job::is_day(d)).map(|d| format!("{d}T{at}Z")),
         };
         let mut patch = json!({
             "isEnabled": v.enabled,
@@ -486,24 +486,24 @@ impl<H: Http> Client<H> {
 
 /// The automatic replies a `VacationResponse` holds: its moments to the second (issue #330), its
 /// text (the words of its HTML when it has no text), and whether it's formatted.
-fn vacation_of(v: &Value) -> mailcraft_model::job::Vacation {
+fn vacation_of(v: &Value) -> promail_model::job::Vacation {
     let at = |k: &str| v.get(k).and_then(Value::as_str).and_then(crate::utc_date);
     let (start, end) = (at("fromDate"), at("toDate"));
-    let day = |t: i64| mailcraft_model::dates::day_string(t.div_euclid(86_400));
+    let day = |t: i64| promail_model::dates::day_string(t.div_euclid(86_400));
     let html = v.get("htmlBody").and_then(Value::as_str).filter(|h| !h.trim().is_empty());
     // An empty text beside the HTML is none (the reply showed blank).
     let text = match v.get("textBody").and_then(Value::as_str).filter(|t| !t.trim().is_empty() || html.is_none()) {
         Some(t) => t.to_string(),
-        None => html.map(|h| mailcraft_mime::html_to_text(h).trim().to_string()).unwrap_or_default(),
+        None => html.map(|h| promail_mime::html_to_text(h).trim().to_string()).unwrap_or_default(),
     };
-    mailcraft_model::job::Vacation {
+    promail_model::job::Vacation {
         enabled: v.get("isEnabled").and_then(Value::as_bool).unwrap_or(false),
         subject: v.get("subject").and_then(Value::as_str).unwrap_or_default().to_string(),
         text,
         from: start.map(day),
         until: end.map(day),
-        starts: start.map(mailcraft_model::dates::utc_stamp),
-        ends: end.map(mailcraft_model::dates::utc_stamp),
+        starts: start.map(promail_model::dates::utc_stamp),
+        ends: end.map(promail_model::dates::utc_stamp),
         formatted: html.is_some(),
         ..Default::default()
     }

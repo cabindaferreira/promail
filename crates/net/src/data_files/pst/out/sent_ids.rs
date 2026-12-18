@@ -15,7 +15,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use mailcraft_store::search::msgid_hash;
+use promail_store::search::msgid_hash;
 
 use super::super::item::Item;
 use super::super::lanes::Built;
@@ -28,8 +28,8 @@ pub(in super::super) const MAX_BYTES: usize = 16 << 20;
 /// seen, at this.
 const REPLY_BYTES: usize = 48;
 const SEEN_BYTES: usize = 16;
-/// Ends the ids MailCraft makes up for items that have none: never a real one.
-const MADE_UP: &str = "@mailcraft.invalid";
+/// Ends the ids Promail makes up for items that have none: never a real one.
+const MADE_UP: &str = "@promail.invalid";
 
 /// The replies and ids an import has read, for the sent items read last.
 #[derive(Clone, Debug, Default)]
@@ -187,7 +187,7 @@ impl SentIds {
 /// The reply an item is: its parent index's hash and the id it answers (In-Reply-To), when it
 /// has both.
 pub(in super::super) fn reply_of(it: &Item) -> Option<(u64, String)> {
-    let parent = mailcraft_model::thread::index_keys(&it.thread_index).parent;
+    let parent = promail_model::thread::index_keys(&it.thread_index).parent;
     (parent != 0 && !it.in_reply_to.is_empty()).then(|| (parent, it.in_reply_to.clone()))
 }
 
@@ -198,7 +198,7 @@ pub(in super::super) fn give(it: &mut Item, ids: &SentIds) -> Option<String> {
     if !it.message_id.is_empty() || super::super::rebuild::usable_headers(&it.headers) {
         return None;
     }
-    let own = mailcraft_model::thread::index_keys(&it.thread_index).own;
+    let own = promail_model::thread::index_keys(&it.thread_index).own;
     let id = ids.lookup(own)?.to_string();
     it.message_id = id.clone();
     Some(id)
@@ -242,8 +242,8 @@ impl Out<'_> {
 /// `raw` with `id` for its Message-ID (the header's first, continuation lines and all); none
 /// when it has no Message-ID.
 fn with_id(mut raw: Vec<u8>, id: &str) -> Option<Vec<u8>> {
-    let head = raw.get(..mailcraft_mime::header_end(&raw)?.start)?;
-    let field = mailcraft_mime::field_span(head, "Message-ID")?;
+    let head = raw.get(..promail_mime::header_end(&raw)?.start)?;
+    let field = promail_mime::field_span(head, "Message-ID")?;
     raw.splice(field, format!("Message-ID: <{id}>").into_bytes());
     Some(raw)
 }
@@ -264,7 +264,7 @@ mod tests {
     }
 
     fn key(i: &[u8]) -> u64 {
-        mailcraft_model::thread::index_keys(i).own
+        promail_model::thread::index_keys(i).own
     }
 
     fn reply(parent: &[u8], id: &str) -> Option<(u64, String)> {
@@ -282,7 +282,7 @@ mod tests {
         ids.note(reply(&b, "b@studio.example"), "r3@ana.example");
         ids.note(reply(&b, "b2@studio.example"), "r4@ana.example");
         ids.note(reply(&c, "r1@ana.example"), "");
-        ids.note(None, "pst.a1.x.8022@mailcraft.invalid");
+        ids.note(None, "pst.a1.x.8022@promail.invalid");
         let frozen = ids.freeze();
         assert_eq!(frozen.lookup(key(&a)), Some("a@studio.example"), "two replies, one id");
         assert_eq!(frozen.lookup(key(&b)), None, "two ids: no telling");
@@ -408,10 +408,10 @@ mod tests {
     #[test]
     fn an_id_taken_back_leaves_the_message() {
         let raw = b"From: a@studio.example\r\nMessage-ID:\r\n <a@studio.example>\r\nSubject: s\r\n\r\nMessage-ID: body\r\n".to_vec();
-        let out = with_id(raw, "pst.a1.x.1@mailcraft.invalid").unwrap();
-        assert_eq!(out, b"From: a@studio.example\r\nMessage-ID: <pst.a1.x.1@mailcraft.invalid>\r\nSubject: s\r\n\r\nMessage-ID: body\r\n");
+        let out = with_id(raw, "pst.a1.x.1@promail.invalid").unwrap();
+        assert_eq!(out, b"From: a@studio.example\r\nMessage-ID: <pst.a1.x.1@promail.invalid>\r\nSubject: s\r\n\r\nMessage-ID: body\r\n");
         let none = b"From: a@studio.example\r\n\r\nMessage-ID: body\r\n".to_vec();
-        assert_eq!(with_id(none, "x@mailcraft.invalid"), None);
+        assert_eq!(with_id(none, "x@promail.invalid"), None);
 
         let dir = scratch("pst-sent-ids");
         let store = Store::open_packed(dir.join("app"), dir.join("Files")).unwrap();
@@ -421,7 +421,7 @@ mod tests {
         let tally = Tally::default();
         for n in 0..2 {
             let it = Item { class: "IPM.Note".into(), subject: format!("Plan {n}"), message_id: "a@studio.example".into(), ..Item::default() };
-            let fallback = format!("pst.a1.x.{n}@mailcraft.invalid");
+            let fallback = format!("pst.a1.x.{n}@promail.invalid");
             let super::super::lanes::Outcome::Built(mut b) = super::super::lanes::build(it, &fallback, true, false, &tally) else { panic!("built") };
             b.given = Some(Given { id: "a@studio.example".into(), fallback });
             out.sent_ids(&mut b);
@@ -431,12 +431,9 @@ mod tests {
         let mut st = store.load_folder("a1", &path).unwrap();
         st.messages.sort_by_key(|m| m.key.uid);
         let ids: Vec<&str> = st.messages.iter().map(|m| m.message_id.as_str()).collect();
-        assert_eq!(ids, ["a@studio.example", "pst.a1.x.1@mailcraft.invalid"]);
+        assert_eq!(ids, ["a@studio.example", "pst.a1.x.1@promail.invalid"]);
         let second = store.read_body(&st.messages[1].key).unwrap();
-        assert_eq!(
-            mailcraft_mime::summary_from_full(&second, Default::default(), Default::default(), 0, 0).message_id,
-            "pst.a1.x.1@mailcraft.invalid"
-        );
+        assert_eq!(promail_mime::summary_from_full(&second, Default::default(), Default::default(), 0, 0).message_id, "pst.a1.x.1@promail.invalid");
         assert_eq!(st.messages[1].size as usize, second.len());
         drop(out);
     }

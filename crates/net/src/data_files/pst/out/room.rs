@@ -55,7 +55,7 @@ impl Room {
 }
 
 /// Whether a write failed for want of room on the drive.
-pub(super) fn for_want_of_room(e: &mailcraft_store::StoreError) -> bool {
+pub(super) fn for_want_of_room(e: &promail_store::StoreError) -> bool {
     space::for_want_of_room(e)
 }
 

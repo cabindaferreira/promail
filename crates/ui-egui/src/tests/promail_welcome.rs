@@ -1,7 +1,7 @@
 //! UI tests: Promail's welcome screen offers what the classic Outlook has on this computer first.
 
-use mailcraft_engine::model::Security;
-use mailcraft_engine::model::outlook::{Account, Found, Kind, Server};
+use promail_engine::model::Security;
+use promail_engine::model::outlook::{Account, Found, Kind, Server};
 
 use super::*;
 
@@ -62,12 +62,20 @@ fn outlook_comes_first_and_its_account_comes_over() {
     let at = |s: &str| shown.iter().position(|n| n == s).unwrap_or_else(|| panic!("no {s}: {shown:?}"));
     assert!(at("Importar do Microsoft Outlook") < at("Adicionar uma conta"), "Outlook first");
     click_named(&ctx, &mut a, "Importar do Microsoft Outlook");
-    let drawn = { for _ in 0..2 { sized_frame(&ctx, &mut a, SIZE, vec![]); } drawn_strings(&ctx, &mut a, SIZE) };
+    let drawn = {
+        for _ in 0..2 {
+            sized_frame(&ctx, &mut a, SIZE, vec![]);
+        }
+        drawn_strings(&ctx, &mut a, SIZE)
+    };
     assert!(drawn.iter().any(|d| d == "eduardo@procenter.co.ao"), "{drawn:?}");
     assert!(drawn.iter().any(|d| d.contains("IMAP · mail.procenter.co.ao · palavra-passe incluída")), "{drawn:?}");
     click_named(&ctx, &mut a, "Importar (1)");
     let made = a.session.accounts.first().map(|x| &x.config).expect("the account");
-    assert_eq!((made.email.as_str(), made.imap.host.as_str(), made.imap.port, made.smtp.port), ("eduardo@procenter.co.ao", "mail.procenter.co.ao", 993, 465));
+    assert_eq!(
+        (made.email.as_str(), made.imap.host.as_str(), made.imap.port, made.smtp.port),
+        ("eduardo@procenter.co.ao", "mail.procenter.co.ao", 993, 465)
+    );
     assert_eq!(made.name, "Eduardo Romeu");
 }
 

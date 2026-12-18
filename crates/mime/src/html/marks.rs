@@ -1,4 +1,4 @@
-//! The characters MailCraft marks a message's HTML with while it becomes text: where a heading,
+//! The characters Promail marks a message's HTML with while it becomes text: where a heading,
 //! a picture, raised or lowered text, a size, a typeface or a signature's picture is. All in one
 //! place, so that no two are the same character: private-use ones, which mail doesn't use. A
 //! pass that marks takes its marks out of the HTML it's given first ([`without`]), so that a
@@ -32,7 +32,7 @@ pub(crate) const TYPEFACES: u32 = 0x10_0000;
 pub(crate) const TYPEFACES_MAX: usize = 64;
 pub(crate) const TYPEFACE_END: char = '\u{10_FFFD}';
 
-/// Whether `c` is a mark of a size or a typeface, or one's end: what only MailCraft writes, as it
+/// Whether `c` is a mark of a size or a typeface, or one's end: what only Promail writes, as it
 /// reads a message ([`crate::layout::sized_html`]).
 pub(crate) fn is_size(c: char) -> bool {
     (SIZES..=u32::from(SIZE_END)).contains(&u32::from(c)) || u32::from(c) >= TYPEFACES

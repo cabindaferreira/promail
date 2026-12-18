@@ -2,14 +2,14 @@
 //! ignored tests (they take minutes and gigabytes), run by hand:
 //!
 //! ```text
-//! MC_PST=D:\big.pst MC_MESSAGES=200000 MC_ATTACH_KB=300 cargo test -p mailcraft-net --release --lib pst_bench::make -- --ignored --nocapture
-//! MC_PST=D:\big.pst MC_CACHE=D:\cache cargo test -p mailcraft-net --release --lib pst_bench::import -- --ignored --nocapture
+//! MC_PST=D:\big.pst MC_MESSAGES=200000 MC_ATTACH_KB=300 cargo test -p promail-net --release --lib pst_bench::make -- --ignored --nocapture
+//! MC_PST=D:\big.pst MC_CACHE=D:\cache cargo test -p promail-net --release --lib pst_bench::import -- --ignored --nocapture
 //! ```
 //!
 //! The import's own knobs come from `MC_LANES`, `MC_BUDGET_MB`, `MC_CHUNK_KB`,
 //! `MC_BULK_CACHE_MB` (the data file's cache meanwhile) and `MC_BATCH_KB` (unset: the app's), and
 //! it ends with one `stats:` line of numbers (`pst::ImportStats`), where its time went, a `cache:`
-//! line (how the data file's cache was used, `mailcraft_store::CacheUse`) and on Windows an `io:`
+//! line (how the data file's cache was used, `promail_store::CacheUse`) and on Windows an `io:`
 //! line (the process's bytes read and written, and its peak working set), after a `report:` line
 //! (what the import's report says was left out, by reason). With `MC_VERIFY=1` it then reads every listed message back from the cache and
 //! counts those present, those that parse and their attachments (counts only), and on a `kept:`
@@ -44,9 +44,9 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use mailcraft_model::hash::{Fnv, fnv1a};
-use mailcraft_model::job::StopHow;
-use mailcraft_pst::write::{self, BatchMessage, NewAttachment, NewMessage, NewRecipient, RecipientType};
+use promail_model::hash::{Fnv, fnv1a};
+use promail_model::job::StopHow;
+use promail_pst::write::{self, BatchMessage, NewAttachment, NewMessage, NewRecipient, RecipientType};
 
 use crate::data_files::scratch::scratch;
 use crate::data_files::test_data::filetime;
@@ -218,7 +218,7 @@ fn import() {
     // Opening a data file an import was cut off in (MC_KEEP) checks it first: timed, to its
     // folder list read.
     let opened = Instant::now();
-    let store = mailcraft_store::Store::open_packed(cache.join("root"), cache.join("files")).unwrap();
+    let store = promail_store::Store::open_packed(cache.join("root"), cache.join("files")).unwrap();
     let known = store.load_folders("d1").map(|f| f.len()).unwrap_or(0);
     println!("open: {} ms, {known} folders", opened.elapsed().as_millis());
     let began = Instant::now();
@@ -286,7 +286,7 @@ fn options() -> crate::pst::ImportOptions {
 /// imported in its last run, and how long each pause took to stop it, in ms.
 fn run_with_pauses(
     path: &Path,
-    store: &mailcraft_store::Store,
+    store: &promail_store::Store,
     opts: &mut crate::pst::ImportOptions,
     progress: &mut Watch<'_>,
     pauses: usize,
@@ -347,7 +347,7 @@ fn run_with_pauses(
 /// What the import `done` took (`secs`) and left in `store` (at `cache`): the pauses, the
 /// counts, its stats, what its report says was left out, how the data file's cache was used
 /// and, on Windows, the process's `io:` numbers (returned, for `MC_PEAK_MB`).
-fn print_report(done: &crate::pst::Imported, store: &mailcraft_store::Store, cache: &Path, secs: f64, mut waits: Vec<u64>) -> Option<String> {
+fn print_report(done: &crate::pst::Imported, store: &promail_store::Store, cache: &Path, secs: f64, mut waits: Vec<u64>) -> Option<String> {
     if !waits.is_empty() {
         waits.sort_unstable();
         let at = |q: usize| crate::fakes::measure::percentile(&waits, q).unwrap_or(0);
@@ -386,7 +386,7 @@ fn print_report(done: &crate::pst::Imported, store: &mailcraft_store::Store, cac
 /// digests of the folders, their lists and every source, to see where two imports differ
 /// (numbers, nothing of the mail itself); then the PIM's digest, and what a search index pass
 /// would still have to do.
-fn verify(store: &mailcraft_store::Store, done: &crate::pst::Imported) {
+fn verify(store: &promail_store::Store, done: &crate::pst::Imported) {
     let (mut present, mut parsed, mut attachments) = (0usize, 0usize, 0usize);
     let mut kept = kept::Kept::default();
     let (mut digest, mut parts) = (Fnv::default(), [Fnv::default(), Fnv::default(), Fnv::default()]);
@@ -409,7 +409,7 @@ fn verify(store: &mailcraft_store::Store, done: &crate::pst::Imported) {
             }
             present += 1;
             kept.add(m, &raw);
-            if let Some(p) = mailcraft_mime::parse(&raw) {
+            if let Some(p) = promail_mime::parse(&raw) {
                 parsed += 1;
                 attachments += p.attachments.len();
             }
@@ -434,13 +434,13 @@ fn verify(store: &mailcraft_store::Store, done: &crate::pst::Imported) {
     );
     println!("kept: {}", serde_json::to_string(&kept).unwrap());
     // The contacts, calendar, tasks, notes and journal that came in.
-    let pim: mailcraft_model::pim::Pim = store.load_account_doc("d1", mailcraft_model::pim::PIM_DOC).unwrap_or_default();
+    let pim: promail_model::pim::Pim = store.load_account_doc("d1", promail_model::pim::PIM_DOC).unwrap_or_default();
     let json = serde_json::to_vec(&pim).unwrap();
     println!("pim: {} bytes, digest {:016x}", json.len(), fnv1a(&json));
     // What a pass would still have to do for search, now the import is in.
     let reads = store.reads();
-    let w = mailcraft_store::search::Writer::open(store, "d1").unwrap();
-    let plan = mailcraft_store::search::plan(store, &w, "d1", &[]).unwrap();
+    let w = promail_store::search::Writer::open(store, "d1").unwrap();
+    let plan = promail_store::search::plan(store, &w, "d1", &[]).unwrap();
     println!(
         "index: {} live, then to add {}, no source {}, to remove {}, folders read {}, messages read {}",
         w.live(),
@@ -517,7 +517,7 @@ impl crate::pst::ImportSink for Watch<'_> {
     }
 
     /// A folder ended: what had been read by then (as last told), at this time.
-    fn folder(&mut self, _done: &mailcraft_model::Folder) {
+    fn folder(&mut self, _done: &promail_model::Folder) {
         let ms = self.now();
         let at = self.samples.last().map_or(Sample { ms, items: 0, bytes: 0 }, |s| Sample { ms, ..*s });
         self.ends.push(at);
@@ -531,7 +531,7 @@ impl crate::pst::ImportSink for Watch<'_> {
 fn a_big_folder_comes_in_a_page_at_a_time() {
     let dir = scratch("pst-pages");
     let pst = dir.join("big.pst");
-    let n = mailcraft_store::PAGE_MESSAGES * 2 + 808;
+    let n = promail_store::PAGE_MESSAGES * 2 + 808;
     let owned: Vec<(String, String, i64)> =
         (0..n).map(|k| (format!("Report #{k}"), format!("<p{k}@bench.example>"), 1_700_000_000 + k as i64 * 60)).collect();
     let recipients = [NewRecipient { name: "Zoe", email: "zoe@studio.example", recipient_type: RecipientType::To, ..Default::default() }];
@@ -557,7 +557,7 @@ fn a_big_folder_comes_in_a_page_at_a_time() {
     for part in batch[1..].chunks(4000) {
         write::append(&pst, &["Inbox"], part).unwrap();
     }
-    let store = mailcraft_store::Store::open_packed(dir.join("root"), dir.join("files")).unwrap();
+    let store = promail_store::Store::open_packed(dir.join("root"), dir.join("files")).unwrap();
     let done = crate::pst::import(&pst, &store, "d1", &mut |_| {}).unwrap();
     assert_eq!(done.messages, n);
     // Its writes counted: the batches of sources, and the checkpoints (the last as it ended).

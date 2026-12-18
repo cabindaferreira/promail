@@ -1,4 +1,4 @@
-//! Options' AI agents card (issue #255): whether agents may use MailCraft through its MCP server,
+//! Options' AI agents card (issue #255): whether agents may use Promail through its MCP server,
 //! how they connect, and the commands they run without asking. What they asked lately is in File
 //! › Info ([`log`]).
 
@@ -7,14 +7,14 @@ use super::*;
 pub(in crate::panes::backstage) fn agents(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     card(ui, t, tl!("AI agents"), None, |ui| {
         let about = tl!(
-            "An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through MailCraft's MCP server, and asks here before each command it wants to run. Off, it reaches nothing."
+            "An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing."
         );
         switch_row(
             s,
             ui,
             t,
             true,
-            Switch { label: tl!("Let AI agents use MailCraft"), about: Some(about), on: s.prefs.agents, cmd: "options.agents" },
+            Switch { label: tl!("Let AI agents use Promail"), about: Some(about), on: s.prefs.agents, cmd: "options.agents" },
             acts,
         );
         if s.prefs.agents {

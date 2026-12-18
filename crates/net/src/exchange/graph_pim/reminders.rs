@@ -1,9 +1,9 @@
-//! Reminders answered in MailCraft, told to Exchange Online (issue #40): Graph's
+//! Reminders answered in Promail, told to Exchange Online (issue #40): Graph's
 //! `dismissReminder` and `snoozeReminder` on the event, or on the one occurrence of a series
 //! (found among the series' `instances` around its start), so Outlook doesn't show them again.
 
-use mailcraft_model::dates::utc_stamp;
-use mailcraft_model::pim::ReminderAnswer;
+use promail_model::dates::utc_stamp;
+use promail_model::pim::ReminderAnswer;
 
 use super::*;
 
@@ -45,7 +45,7 @@ pub(super) fn answer(c: &Client, a: &ReminderAnswer) -> Result<()> {
 /// Every answer waiting: those the server took (or that no longer apply: the event is gone)
 /// are said done; the rest wait for the next sync.
 pub(super) fn answer_all(c: &Client, pim: &Pim, out: &mut DavSync) {
-    for a in pim.reminder_answers.iter().take(mailcraft_model::pim::MAX_REMINDER_ANSWERS) {
+    for a in pim.reminder_answers.iter().take(promail_model::pim::MAX_REMINDER_ANSWERS) {
         match answer(c, a) {
             Ok(()) => out.answered.push((a.uid.clone(), a.occurrence)),
             Err(e) if crate::ews::gone(&e) => out.answered.push((a.uid.clone(), a.occurrence)),

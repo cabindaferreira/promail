@@ -1,8 +1,8 @@
 //! Issue #139 against the fake EWS server: the mailbox's Inbox rules on the server, read through
-//! the account's worker as MailCraft's own rules where they can be, and changed without losing
-//! what MailCraft can't say of the others.
+//! the account's worker as Promail's own rules where they can be, and changed without losing
+//! what Promail can't say of the others.
 
-use mailcraft_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
+use promail_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
 
 use super::*;
 
@@ -15,7 +15,7 @@ fn to_folder(name: &str, word: &str, folder: &str) -> String {
     )
 }
 
-/// One MailCraft can't say: forwarding, with an exception.
+/// One Promail can't say: forwarding, with an exception.
 const FORWARD: &str = "<t:Rule xmlns:t=\"t\"><t:DisplayName>To my phone</t:DisplayName><t:Priority>2</t:Priority><t:IsEnabled>true</t:IsEnabled>\
      <t:Conditions><t:ContainsSenderStrings><t:String>boss</t:String></t:ContainsSenderStrings></t:Conditions>\
      <t:Exceptions><t:ContainsSubjectStrings><t:String>lunch</t:String></t:ContainsSubjectStrings></t:Exceptions>\
@@ -65,16 +65,16 @@ fn set(m: &mut Mailbox, ops: Vec<ServerRuleOp>, drop_outlook_list: bool) -> (Opt
     said(&mut m.pool, Job::SetServerRules { account: "a1".into(), ops, drop_outlook_list, keywords: Vec::new() })
 }
 
-/// The rules come in order, one MailCraft can say as its own (its folder by its path here), and
+/// The rules come in order, one Promail can say as its own (its folder by its path here), and
 /// one it can't (forwarding, an exception), kept as it is.
 #[test]
-fn the_rules_on_the_server_are_read_as_mailcraft_can_say_them() {
+fn the_rules_on_the_server_are_read_as_promail_can_say_them() {
     let mut m = mailbox("read", false);
     let rules = read(&mut m);
     assert!(!rules.outlook_list);
     let [invoices, forward] = rules.rules.as_slice() else { panic!("{rules:?}") };
     assert_eq!((invoices.name.as_str(), invoices.priority, invoices.enabled), ("Invoices", 1, true));
-    let rule = invoices.rule.clone().expect("said as MailCraft's own");
+    let rule = invoices.rule.clone().expect("said as Promail's own");
     assert_eq!(rule.conditions, [Condition::Subject("invoice".into())]);
     assert_eq!(rule.actions, [RuleAction::MoveTo("Projects".into())]);
     assert!(rule.stop);
@@ -83,7 +83,7 @@ fn the_rules_on_the_server_are_read_as_mailcraft_can_say_them() {
 }
 
 /// A new rule made here goes to the server with its folder's id; one changed here is changed
-/// there; one MailCraft can't say, turned off and renamed, keeps all it does byte for byte;
+/// there; one Promail can't say, turned off and renamed, keeps all it does byte for byte;
 /// one deleted goes.
 #[test]
 fn rules_made_and_changed_here_go_to_the_server() {
@@ -120,7 +120,7 @@ fn rules_made_and_changed_here_go_to_the_server() {
     let invoices = after.rules.iter().find(|r| r.name == "Invoices").unwrap();
     assert_eq!(invoices.rule.as_ref().map(|r| r.conditions.clone()), Some(vec![Condition::Subject("bill".into())]));
 
-    // One MailCraft can't say: off and renamed, all it does kept as it came.
+    // One Promail can't say: off and renamed, all it does kept as it came.
     let was = rules.rules.iter().find(|r| r.name == "To my phone").cloned().unwrap();
     let actions_before =
         m.data.lock().unwrap().rules.iter().find(|r| r.text_of("DisplayName") == Some("To my phone")).unwrap().child("Actions").unwrap().write("t");
@@ -147,7 +147,7 @@ const TO_DELETED: &str = "<t:Rule xmlns:t=\"t\"><t:DisplayName>Spam words</t:Dis
 
 /// The rules read before the account's folders were ever listed (an account just added, its
 /// rules read before its first sync; here one that looks only when asked, so nothing syncs):
-/// each rule moving mail to a folder is MailCraft's own, its folder by its path, and can be
+/// each rule moving mail to a folder is Promail's own, its folder by its path, and can be
 /// edited. They were "made in another program", and stayed so for the session.
 #[test]
 fn rules_read_before_the_folders_are_listed_name_their_folders() {
@@ -171,7 +171,7 @@ fn rules_read_before_the_folders_are_listed_name_their_folders() {
 }
 
 /// A folder made in another program since the folders were listed, and a rule moving mail to it:
-/// read here, the rule names it by its path (the folders listed again), as MailCraft's own.
+/// read here, the rule names it by its path (the folders listed again), as Promail's own.
 #[test]
 fn a_rule_to_a_folder_made_elsewhere_names_it() {
     let mut m = mailbox("made-elsewhere", false);
@@ -219,7 +219,7 @@ fn a_change_to_rules_changed_elsewhere_is_not_made() {
     assert_eq!(m.data.lock().unwrap().rule_updates, 0);
 }
 
-/// A rule MailCraft can't say on a server can't be made from one that asks for it: refused
+/// A rule Promail can't say on a server can't be made from one that asks for it: refused
 /// before anything is sent.
 #[test]
 fn a_rule_the_server_cant_hold_is_refused() {
@@ -272,8 +272,8 @@ fn kept(m: &Mailbox, name: &str) -> crate::ews::El {
 }
 
 /// Issue #214: rules made in Outlook "from people", "sent to people" and with several words open
-/// as MailCraft's own; an edit goes back changing only what was changed, each person it still
-/// names as Outlook wrote them (their names and kinds, which MailCraft doesn't show).
+/// as Promail's own; an edit goes back changing only what was changed, each person it still
+/// names as Outlook wrote them (their names and kinds, which Promail doesn't show).
 #[test]
 fn rules_made_in_outlook_from_people_open_and_keep_what_was_not_changed() {
     let mut m = mailbox("outlook-people", false);
@@ -287,14 +287,14 @@ fn rules_made_in_outlook_from_people_open_and_keep_what_was_not_changed() {
     let rules = read(&mut m);
     let find = |rules: &ServerRules, name: &str| rules.rules.iter().find(|r| r.name == name).cloned().expect(name);
     let team = find(&rules, "From the team");
-    let rule = team.rule.clone().expect("from people: said as MailCraft's own");
+    let rule = team.rule.clone().expect("from people: said as Promail's own");
     assert_eq!(rule.conditions, [Condition::From("ana@team.example".into()), Condition::From("Jun Park".into())], "an Exchange address by its name");
     assert!(!rule.match_all, "from any of them");
     assert_eq!(rule.actions, [RuleAction::MoveTo("Projects".into())]);
-    let to = find(&rules, "Invoices to accounts").rule.expect("sent to people: said as MailCraft's own");
+    let to = find(&rules, "Invoices to accounts").rule.expect("sent to people: said as Promail's own");
     assert_eq!(to.conditions, [Condition::Subject("invoice".into()), Condition::To("accounts@team.example".into())]);
     assert!(to.match_all);
-    let words = find(&rules, "Orders").rule.expect("several words: said as MailCraft's own");
+    let words = find(&rules, "Orders").rule.expect("several words: said as Promail's own");
     assert_eq!(words.conditions, ["order", "shipped", "delivery"].map(|w| Condition::Subject(w.into())));
     assert!(!words.match_all);
 
@@ -328,7 +328,7 @@ fn rules_made_in_outlook_from_people_open_and_keep_what_was_not_changed() {
     let back = find(&after.unwrap(), "From the team").rule.unwrap();
     assert_eq!((back.conditions, back.match_all), (changed.conditions, false));
 
-    // A word where a person was: words of the sender, as MailCraft's "From contains" says.
+    // A word where a person was: words of the sender, as Promail's "From contains" says.
     let team = find(&read(&mut m), "From the team");
     let mut changed = team.rule.clone().unwrap();
     changed.conditions[0] = Condition::From("newsletter".into());
@@ -350,10 +350,10 @@ fn rules_made_in_outlook_from_people_open_and_keep_what_was_not_changed() {
     assert_eq!(find(&after.unwrap(), "Orders").rule.unwrap().conditions, more.conditions);
 }
 
-/// What can't be said as one of MailCraft's rules stays "made in another program": a person and
+/// What can't be said as one of Promail's rules stays "made in another program": a person and
 /// words of the sender both to match, and several people with another condition.
 #[test]
-fn rules_made_in_outlook_that_mailcraft_cant_say_stay_as_they_are() {
+fn rules_made_in_outlook_that_promail_cant_say_stay_as_they_are() {
     let people = "<t:FromAddresses><t:Address><t:EmailAddress>a@x.example</t:EmailAddress></t:Address><t:Address><t:EmailAddress>b@x.example</t:EmailAddress></t:Address></t:FromAddresses>";
     for conditions in [
         "<t:ContainsSenderStrings><t:String>x</t:String></t:ContainsSenderStrings><t:FromAddresses><t:Address><t:EmailAddress>a@x.example</t:EmailAddress></t:Address></t:FromAddresses>".to_string(),
@@ -370,8 +370,8 @@ fn rules_made_in_outlook_that_mailcraft_cant_say_stay_as_they_are() {
     }
 }
 
-/// The fuzz target's seed: its rules read (one said as MailCraft's own, one forwarding and with
-/// an exception kept as it is), and the one MailCraft can say, written as it would be sent and
+/// The fuzz target's seed: its rules read (one said as Promail's own, one forwarding and with
+/// an exception kept as it is), and the one Promail can say, written as it would be sent and
 /// read back, is the same rule.
 #[test]
 fn a_rule_written_reads_back_the_same() {
@@ -380,7 +380,7 @@ fn a_rule_written_reads_back_the_same() {
     assert!(rules.outlook_list);
     let [mine, theirs] = rules.rules.as_slice() else { panic!("{rules:?}") };
     assert!(theirs.rule.is_none() && theirs.in_error && !theirs.enabled);
-    let rule = mine.rule.clone().expect("said as MailCraft's own");
+    let rule = mine.rule.clone().expect("said as Promail's own");
     assert_eq!(rule.actions, [RuleAction::Categorize("Bills".into()), RuleAction::MarkRead, RuleAction::MoveTo("AAMk".into())]);
     let written = crate::ews::rule_written(&rule).unwrap();
     let again = format!(
@@ -402,7 +402,7 @@ fn a_rule_with_what_xml_does_not_allow_reads_back_the_same() {
     let seed = include_str!("../../../../../../fuzz/seeds/ews/rules.xml");
     let found = seed.replace("Id=\"AAMk\"", "Id=\"\0\0\0 AAMk\"").replace(">invoice<", ">in&#1;voice\u{1}<");
     let rules = crate::ews::read_rules_answer(&found).unwrap();
-    let rule = rules.rules[0].rule.clone().expect("said as MailCraft's own");
+    let rule = rules.rules[0].rule.clone().expect("said as Promail's own");
     assert_eq!(rule.conditions[0], Condition::Subject("invoice".into()), "{rule:?}");
     assert!(rule.actions.contains(&RuleAction::MoveTo(" AAMk".into())), "{rule:?}");
     let written = crate::ews::rule_written(&rule).unwrap();
@@ -424,7 +424,7 @@ fn read_one(body: &str) -> Rule {
     let answer = format!(
         "<GetInboxRulesResponse ResponseClass=\"Success\"><InboxRules><Rule><RuleId>x</RuleId><IsEnabled>true</IsEnabled>{body}</Rule></InboxRules></GetInboxRulesResponse>"
     );
-    crate::ews::read_rules_answer(&answer).unwrap().rules.remove(0).rule.expect("said as MailCraft's own")
+    crate::ews::read_rules_answer(&answer).unwrap().rules.remove(0).rule.expect("said as Promail's own")
 }
 
 /// Whether all of a rule's conditions must match: so with one alone, either way.
@@ -432,7 +432,7 @@ fn all_of(r: &Rule) -> bool {
     r.match_all || r.conditions.len() < 2
 }
 
-/// The fuzz target's seed of rules made in Outlook (issue #214): each is said as MailCraft's own,
+/// The fuzz target's seed of rules made in Outlook (issue #214): each is said as Promail's own,
 /// and with its first text changed, written over the rule as it was read, reads as changed.
 #[test]
 fn the_seed_of_rules_made_in_outlook_reads_and_is_written_back() {
@@ -440,7 +440,7 @@ fn the_seed_of_rules_made_in_outlook_reads_and_is_written_back() {
     let rules = crate::ews::read_rules_answer(seed).unwrap();
     assert_eq!(rules.rules.len(), 3);
     for r in &rules.rules {
-        let mut changed = r.rule.clone().unwrap_or_else(|| panic!("{} said as MailCraft's own", r.name));
+        let mut changed = r.rule.clone().unwrap_or_else(|| panic!("{} said as Promail's own", r.name));
         changed.conditions[0] = match &changed.conditions[0] {
             Condition::From(_) => Condition::From("new@x.example".into()),
             Condition::To(_) => Condition::To("new@x.example".into()),
@@ -511,7 +511,7 @@ proptest::proptest! {
             "<GetInboxRulesResponse ResponseClass=\"Success\"><InboxRules><Rule><RuleId>x</RuleId><IsEnabled>true</IsEnabled>{body}</Rule></InboxRules></GetInboxRulesResponse>"
         );
         let was = crate::ews::read_rules_answer(&answer).unwrap().rules.remove(0);
-        let mut changed = was.rule.clone().expect("said as MailCraft's own");
+        let mut changed = was.rule.clone().expect("said as Promail's own");
         let i = at.index(people.len());
         changed.conditions[i] = if sent_to { Condition::To(new.clone()) } else { Condition::From(new.clone()) };
         let written = crate::ews::rule_written_over(&was, &changed).unwrap();

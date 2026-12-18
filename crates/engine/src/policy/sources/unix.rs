@@ -1,6 +1,6 @@
 //! macOS, Linux and the BSDs: a `policies.json` that only root can have written (owned by root,
 //! and neither it nor its folder writable by anyone else), and on macOS the configuration profile
-//! an MDM installs for `io.github.zidan44.MailCraft` (`/Library/Managed Preferences/`, the user's
+//! an MDM installs for `io.github.cabindaferreira.Promail` (`/Library/Managed Preferences/`, the user's
 //! then the computer's). Inside a Flatpak, the computer's `/etc` is at `/run/host/etc` once its
 //! administrator allows it (`flatpak override --filesystem=host-etc:ro`), where root's files show
 //! as owned by the sandbox's overflow user.
@@ -18,14 +18,14 @@ pub(super) fn system(found: &mut Vec<Found>, ignored: &mut Vec<String>) {
     let flatpak = std::env::var_os("FLATPAK_ID").is_some() || Path::new("/.flatpak-info").exists();
     let mut places: Vec<&str> = Vec::new();
     if cfg!(target_os = "macos") {
-        places.push("/Library/Application Support/MailCraft");
+        places.push("/Library/Application Support/Promail");
     } else {
-        places.push("/etc/mailcraft");
+        places.push("/etc/promail");
         if cfg!(target_os = "freebsd") {
-            places.push("/usr/local/etc/mailcraft");
+            places.push("/usr/local/etc/promail");
         }
         if flatpak {
-            places.push("/run/host/etc/mailcraft");
+            places.push("/run/host/etc/promail");
         }
     }
     for dir in places {
@@ -65,12 +65,12 @@ fn root_file(path: &Path, flatpak: bool) -> Result<Vec<u8>, String> {
     capped(f)
 }
 
-/// The configuration profile for MailCraft, the user's then the computer's (later wins).
+/// The configuration profile for Promail, the user's then the computer's (later wins).
 #[cfg(target_os = "macos")]
 fn managed(found: &mut Vec<Found>, ignored: &mut Vec<String>) {
-    const DOMAIN: &str = "io.github.zidan44.MailCraft.plist";
+    const DOMAIN: &str = "io.github.cabindaferreira.Promail.plist";
     let base = Path::new("/Library/Managed Preferences");
-    // The login name of the user MailCraft runs as, from the system: not `$USER`, which whoever
+    // The login name of the user Promail runs as, from the system: not `$USER`, which whoever
     // starts it may set, so as to read another user's profile, or none.
     let user = std::process::Command::new("/usr/bin/id")
         .arg("-un")
@@ -190,11 +190,11 @@ mod tests {
         assert_eq!(ignored.len(), 1, "{ignored:?}");
     }
 
-    /// The sample configuration profile (`packaging/macos/MailCraft.mobileconfig`) reads as the
+    /// The sample configuration profile (`packaging/macos/Promail.mobileconfig`) reads as the
     /// profile it says: its payload is what macOS keeps in Managed Preferences.
     #[test]
     fn the_sample_configuration_profile_is_read() {
-        let xml = include_bytes!("../../../../../packaging/macos/MailCraft.mobileconfig");
+        let xml = include_bytes!("../../../../../packaging/macos/Promail.mobileconfig");
         let Ok(P::Dict(top)) = craft_plist::parse_xml(xml) else { panic!("not a property list") };
         let Some((_, P::Array(content))) = top.iter().find(|(k, _)| k == "PayloadContent") else { panic!("no payload") };
         let Some(P::Dict(payload)) = content.first() else { panic!("no payload") };
@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn only_roots_file_is_taken() {
-        let dir = std::env::temp_dir().join(format!("mailcraft-policy-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("promail-policy-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(FILE_NAME);
         std::fs::write(&path, b"{}").unwrap();

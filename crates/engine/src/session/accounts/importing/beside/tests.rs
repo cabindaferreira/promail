@@ -1,7 +1,7 @@
 //! A copy found beside an Outlook file that can't be opened: on a cache whose files can be made
 //! to fail (the copies beside real files are in `tests/accounts/beside.rs`).
 
-use mailcraft_store::Store;
+use promail_store::Store;
 
 use super::*;
 
@@ -12,7 +12,7 @@ const FILE: &str = "/mail/Archive.pst";
 /// copy is opened, and a mailbox that was there before.
 fn with_account() -> (Session, Store, String) {
     let store = Store::failing();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     s.run("account.add", &serde_json::json!({"email": "me@home.example", "local": true})).unwrap();
     let id = s.new_account_id();
     s.data_file_account(&id, FILE);

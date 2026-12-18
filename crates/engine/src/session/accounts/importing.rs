@@ -1,11 +1,11 @@
 //! The session: data files imported into accounts. An import is followed from when it's asked for
 //! until the user is done with it: running, stopped (kept, to go on or to keep as it is), or
 //! thrown away with its account. Where each account's mail came from is kept in `imports.json`,
-//! so an import interrupted, stopped or being removed is still known the next time MailCraft
+//! so an import interrupted, stopped or being removed is still known the next time Promail
 //! opens. While an account imports, or its import waits on the user, its folders aren't changed
 //! (the import writes them), and what comes in isn't new mail.
 
-use mailcraft_model::job::{Blocked, DataFileFacts, DataSource, Eta, ImportPhase, ImportProgress, ImportReport, ImportStage, PlannedFolder, StopHow};
+use promail_model::job::{Blocked, DataFileFacts, DataSource, Eta, ImportPhase, ImportProgress, ImportReport, ImportStage, PlannedFolder, StopHow};
 
 use super::*;
 
@@ -64,9 +64,9 @@ pub struct Imports {
     finished: Vec<String>,
     /// `imports.json` couldn't be read: never written over.
     unread: bool,
-    /// The imports' due-day and done-day notes taken into the preferences since MailCraft
+    /// The imports' due-day and done-day notes taken into the preferences since Promail
     /// started, by account: a day in one isn't taken again (cleared since, it stays cleared).
-    follow_up_taken: BTreeMap<String, mailcraft_model::organize::FollowUpDays>,
+    follow_up_taken: BTreeMap<String, promail_model::organize::FollowUpDays>,
     /// The notes left from before this start were looked at (the first tick).
     follow_up_looked: bool,
 }
@@ -130,7 +130,7 @@ const FOLDS_CASE: bool = cfg!(any(windows, target_os = "macos"));
 
 /// The file's name at the end of a path, kept.
 fn file_name(path: &str) -> String {
-    mailcraft_model::file_name(path).to_string()
+    promail_model::file_name(path).to_string()
 }
 
 impl Session {
@@ -219,7 +219,7 @@ impl Session {
     }
 
     /// `imports.json` read at start. A removal that didn't end is finished (the data file of one
-    /// whose account already went, too); an import interrupted (MailCraft closed or stopped while
+    /// whose account already went, too); an import interrupted (Promail closed or stopped while
     /// it ran) goes on by itself, and one the user stopped waits on them (a POP account's
     /// connection with either); a data file's account left with no folders, no record and no
     /// note of its own (from before this was kept) is one to import again or remove.
@@ -301,7 +301,7 @@ impl Session {
             // Its own note says how far it got (it can go on), or it's a file of contacts and
             // calendars only: not one to start again.
             let noted = |doc: &str| !matches!(store.load_account_doc::<Option<serde_json::Value>>(&a, doc), Ok(None));
-            if noted(CHECKPOINT_DOC) || noted(mailcraft_model::pim::PIM_DOC) {
+            if noted(CHECKPOINT_DOC) || noted(promail_model::pim::PIM_DOC) {
                 continue;
             }
             let progress = ImportProgress { phase: ImportPhase::Blocked, blocked: Some(Blocked::SourceMissing), ..ImportProgress::default() };
@@ -351,12 +351,12 @@ impl Session {
     }
 
     /// Open an Outlook data file (`.pst`): a new account on this computer, named after the file,
-    /// that the import fills, keeping its copy beside the file (`beside.rs`); MailCraft's own
-    /// (`.mailcraft`) is copied in with the other data files. A file already open as another
+    /// that the import fills, keeping its copy beside the file (`beside.rs`); Promail's own
+    /// (`.promail`) is copied in with the other data files. A file already open as another
     /// account is refused unless `again` (another copy), or read again into it with `changes`
     /// "read". A copy beside it from an earlier opening is gone on with; the file changed since,
     /// `changes` says whether it's read again into the copy ("read") or the copy opened as it was
-    /// ("keep"), and it's asked for otherwise. A copy that's an account of another MailCraft data
+    /// ("keep"), and it's asked for otherwise. A copy that's an account of another Promail data
     /// folder still there is refused, and the user told which, unless `take_over`: it's then this
     /// folder's.
     pub fn import_pst(&mut self, path: &str, again: bool, changes: Option<Changes>, take_over: bool) -> CmdResult {
@@ -376,7 +376,7 @@ impl Session {
         }
         if found.as_ref().is_some_and(|f| f.changed) && changes.is_none() {
             return Err(CmdError::Params(
-                "the file has changed since MailCraft's copy beside it was read: pass changes: \"read\" to read what's new into the copy, or \"keep\" to open the copy as it was".into(),
+                "the file has changed since Promail's copy beside it was read: pass changes: \"read\" to read what's new into the copy, or \"keep\" to open the copy as it was".into(),
             ));
         }
         if changes == Some(Changes::Read) && found.as_ref().is_some_and(|f| f.changed && !f.seen) {
@@ -417,7 +417,7 @@ impl Session {
     }
 
     /// Bring an existing data file's mail into a new account before it first connects (Outlook's
-    /// "use an existing data file" for POP accounts): MailCraft's own is used where it is
+    /// "use an existing data file" for POP accounts): Promail's own is used where it is
     /// (`in_place.rs`), an Outlook one imported.
     pub fn attach_data_file(&mut self, account: &str, path: &str) -> CmdResult {
         let path = data_file_path(path)?;
@@ -428,13 +428,13 @@ impl Session {
             return Err(CmdError::Failed("a data file is being imported into this account already".into()));
         }
         self.compaction_holds_import(account)?;
-        // MailCraft's own file is the account's where it is; copied in only when it can't be.
+        // Promail's own file is the account's where it is; copied in only when it can't be.
         if in_place::is_own(path) {
             match self.use_in_place(account, path) {
                 Ok(used) => return Ok(used),
                 Err(why) => {
                     let file = file_name(path);
-                    self.notice(format!("{file} can't be used where it is, so it's copied into MailCraft's data files: {why}"), false);
+                    self.notice(format!("{file} can't be used where it is, so it's copied into Promail's data files: {why}"), false);
                 }
             }
         }
@@ -486,8 +486,8 @@ impl Session {
         self.importing.inspected.drain(..excess);
     }
 
-    /// How an import is going. Nothing is said: the window shows it. Paused (MailCraft closing),
-    /// it's over for this run, and goes on from the record kept the next time MailCraft opens.
+    /// How an import is going. Nothing is said: the window shows it. Paused (Promail closing),
+    /// it's over for this run, and goes on from the record kept the next time Promail opens.
     /// Blocked, it waits on the user, then too.
     pub(crate) fn import_progress(&mut self, account: &str, p: &ImportProgress) {
         let now = self.ui_ms();
@@ -594,7 +594,7 @@ impl Session {
         match error {
             Some(e) if !came_in && resumed => {
                 // Gone on with, nothing more came in: what came in before stays (in a copy
-                // beside an Outlook file, with what was changed in MailCraft), and the import
+                // beside an Outlook file, with what was changed in Promail), and the import
                 // waits to go on or be kept as it is.
                 self.import_waits(account);
                 self.notice(format!("{name}: importing couldn't go on: {e}. What was imported stays, and it can go on later"), true);
@@ -675,7 +675,7 @@ impl Session {
     fn load_imported_pim(&mut self, account: &str) {
         self.take_imported_follow_up(account);
         if let Some(store) = self.store.clone()
-            && let Ok(mut p) = store.load_account_doc::<mailcraft_model::pim::Pim>(account, mailcraft_model::pim::PIM_DOC)
+            && let Ok(mut p) = store.load_account_doc::<promail_model::pim::Pim>(account, promail_model::pim::PIM_DOC)
         {
             p.ensure_defaults();
             self.pim.insert(account.to_string(), p);
@@ -738,7 +738,7 @@ impl Session {
     /// waited [`REMOVE_BACKSTOP`] events goes from the list without it. Its data file, still the
     /// import's, isn't touched (on Windows it couldn't go, and would be forgotten): the import
     /// removes it when it ends, and its record, kept as being removed, has it removed the next
-    /// time MailCraft opens otherwise.
+    /// time Promail opens otherwise.
     pub(crate) fn removal_backstop(&mut self) {
         let mut due = Vec::new();
         for (a, s) in self.importing.running.iter_mut().filter(|(_, s)| s.removing) {

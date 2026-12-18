@@ -36,14 +36,14 @@ pub struct Vacation {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub outside: String,
     /// IMAP (Sieve, issue #243): these are the replies another program's filters send (its
-    /// script's name), not MailCraft's: shown as they are, and changed in that program.
+    /// script's name), not Promail's: shown as they are, and changed in that program.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sent_by: Option<String>,
     /// IMAP (Sieve, issue #243): another program made its filters (this script) the ones that
-    /// run, in place of MailCraft's: MailCraft's replies and rules on the server don't run.
+    /// run, in place of Promail's: Promail's replies and rules on the server don't run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub instead: Option<String>,
-    /// IMAP (Sieve, issue #330): another program's filters that run with MailCraft's (this
+    /// IMAP (Sieve, issue #330): another program's filters that run with Promail's (this
     /// script) send a reply of their own as well, turned on there since. The server sends one at
     /// a time: Pigeonhole then stops the script, sending neither and running no rule.
     #[serde(default, skip_serializing_if = "Option::is_none")]

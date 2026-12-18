@@ -137,7 +137,7 @@ impl<'a> EventReading<'a> {
             "ATTENDEE" => {
                 let who = person(l);
                 // A room the server books (issue #293) is the server's to invite: its delivery
-                // says nothing of the people's, which MailCraft mails, as their lines alone say.
+                // says nothing of the people's, which Promail mails, as their lines alone say.
                 if !who.is_room() {
                     e.server_delivered |= server_delivered(l.param("SCHEDULE-STATUS"));
                 }

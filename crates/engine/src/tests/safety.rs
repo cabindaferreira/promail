@@ -24,7 +24,7 @@ fn sent_attachment(s: &mut Session, subject: &str) -> Vec<u8> {
     s.run("folder.open", &json!({"account": "sample", "folder": "Sent"})).unwrap();
     let m = s.list.iter().find(|m| m.subject == subject).unwrap().key.clone();
     let raw = s.store.as_ref().unwrap().read_body(&m).unwrap();
-    mailcraft_mime::attachment_data(&raw, 0).unwrap()
+    promail_mime::attachment_data(&raw, 0).unwrap()
 }
 
 #[test]
@@ -45,16 +45,16 @@ fn photos_are_sent_without_where_they_were_taken() {
 }
 
 /// Put a message in the sample Inbox and open it.
-fn deliver(s: &mut Session, n: u32, from: (&str, &str), subject: &str, html: Option<&str>) -> mailcraft_model::MessageKey {
-    let d = mailcraft_mime::Draft {
-        to: vec![mailcraft_model::EmailAddress::new("Riley", "riley@studio.example")],
+fn deliver(s: &mut Session, n: u32, from: (&str, &str), subject: &str, html: Option<&str>) -> promail_model::MessageKey {
+    let d = promail_mime::Draft {
+        to: vec![promail_model::EmailAddress::new("Riley", "riley@studio.example")],
         subject: subject.into(),
         body: "Please look at this.".into(),
         html: html.map(str::to_string),
         ..Default::default()
     };
-    let raw = mailcraft_mime::build(&d, &mailcraft_model::EmailAddress::new(from.0, from.1), NOW, &format!("<s{n}@x>")).unwrap();
-    let key = mailcraft_model::MessageKey { uid: 9100 + n, ..next_key(s, "sample", "INBOX") };
+    let raw = promail_mime::build(&d, &promail_model::EmailAddress::new(from.0, from.1), NOW, &format!("<s{n}@x>")).unwrap();
+    let key = promail_model::MessageKey { uid: 9100 + n, ..next_key(s, "sample", "INBOX") };
     let key = file_whole(s, key, &raw);
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -63,7 +63,7 @@ fn deliver(s: &mut Session, n: u32, from: (&str, &str), subject: &str, html: Opt
 
 #[test]
 fn senders_passing_for_someone_else_are_pointed_out() {
-    use mailcraft_model::lookalike::SenderWarning;
+    use promail_model::lookalike::SenderWarning;
     let mut s = sample_session("lookalike");
     let warning = |s: &Session| s.reading.as_ref().and_then(|r| r.warning.clone());
     // The sample mailbox writes to the print shop: a lookalike of its domain is caught.
@@ -165,17 +165,17 @@ fn sent_mail_without_an_answer_waits_for_a_reply() {
     assert!(s.list.iter().all(|m| m.key != mine.key), "and leaving it out works too");
 
     // Ana answers: it isn't waiting any more.
-    let d = mailcraft_mime::Draft {
-        to: vec![mailcraft_model::EmailAddress::new("Riley", "riley@studio.example")],
+    let d = promail_mime::Draft {
+        to: vec![promail_model::EmailAddress::new("Riley", "riley@studio.example")],
         subject: "Re: Budget for the mix?".into(),
         body: "Same as last time.".into(),
         in_reply_to: mine.message_id.clone(),
         references: vec![mine.message_id.clone()],
         ..Default::default()
     };
-    let raw = mailcraft_mime::build(&d, &mailcraft_model::EmailAddress::new("Ana Lima", "ana@soundlab.example"), s.clock.now, "<answer@x>").unwrap();
-    let key = mailcraft_model::MessageKey { uid: 9200, ..next_key(&s, "sample", "INBOX") };
-    let summary = mailcraft_mime::summary_from_full(&raw, key, mailcraft_model::Flags::default(), 0, s.clock.now);
+    let raw = promail_mime::build(&d, &promail_model::EmailAddress::new("Ana Lima", "ana@soundlab.example"), s.clock.now, "<answer@x>").unwrap();
+    let key = promail_model::MessageKey { uid: 9200, ..next_key(&s, "sample", "INBOX") };
+    let summary = promail_mime::summary_from_full(&raw, key, promail_model::Flags::default(), 0, s.clock.now);
     file_in(&mut s, summary, None);
     assert!(!waiting(&mut s), "answered");
 
@@ -218,7 +218,7 @@ fn a_hollow_sample_mailbox_is_filled_again() {
     assert!(!sample::seed_if_empty(&store, NOW).unwrap(), "and then left alone");
 
     let mut other = store.load_accounts().unwrap();
-    other.push(mailcraft_model::AccountConfig { id: "a2".into(), email: "x@mail.example".into(), ..Default::default() });
+    other.push(promail_model::AccountConfig { id: "a2".into(), email: "x@mail.example".into(), ..Default::default() });
     store.save_accounts(&other).unwrap();
     store.save_folders(sample::SAMPLE_ACCOUNT, &[]).unwrap();
     assert!(!sample::seed_if_empty(&store, NOW).unwrap(), "another account: nothing replaced");

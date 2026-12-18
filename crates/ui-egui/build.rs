@@ -45,7 +45,7 @@ fn craft_fonts(dir: &Path) -> Result<String, String> {
     }
     // Every file compiled in comes from inside the checkout: a manifest line naming a path out of
     // it (absolute, with `..`, or by a link) would put that file of the building computer into
-    // MailCraft (GridCraft found this).
+    // Promail (GridCraft found this).
     let root = dir.canonicalize().map_err(|e| format!("{}: {e}", dir.display()))?;
     let inside = |path: PathBuf| -> Result<PathBuf, String> {
         let real = path.canonicalize().map_err(|e| format!("{}: {e}", path.display()))?;

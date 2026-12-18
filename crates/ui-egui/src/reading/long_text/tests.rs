@@ -63,7 +63,7 @@ fn a_parts_pictures_are_looked_for_as_deep_as_it_is_drawn() {
     use mime::layout::{Block, Cell, Overlay, Table};
     let table = |cell: Cell| Block::Table(Table { rows: vec![vec![cell]], ..Default::default() });
     let picture = |src: &str| Block::Text(vec![vec![mime::Span { image: Some(src.into()), ..Default::default() }]]);
-    let session = Session::open(None, mailcraft_engine::model::dates::Clock::new(0, 0));
+    let session = Session::open(None, promail_engine::model::dates::Clock::new(0, 0));
     let (key, parsed) = (MessageKey::default(), mime::Parsed::default());
     for depth in 12..=MAX_NESTED {
         // A table `depth` tables down, with a picture in a cell, and one in a table in a box over it.

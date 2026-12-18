@@ -1,12 +1,12 @@
-//! The store: an Outlook data file opened as a mailbox (File › Open & Export) keeps MailCraft's
-//! copy beside it, `archive.pst` → `archive.mailcraft` in the same folder (`archive (2).mailcraft`
+//! The store: an Outlook data file opened as a mailbox (File › Open & Export) keeps Promail's
+//! copy beside it, `archive.pst` → `archive.promail` in the same folder (`archive (2).promail`
 //! when that name is another file's), as Outlook keeps an account's `.pst` where the user put it.
-//! MailCraft never writes into the Outlook file: everything changed in MailCraft is in the copy.
+//! Promail never writes into the Outlook file: everything changed in Promail is in the copy.
 //! Opened again, the same file finds its copy there (made from a file of that name, and no
 //! account's now) and goes on with it. A folder that can't be written (read-only media, a
 //! protected folder, a share refusing writes) has the copy go with the other data files.
 //!
-//! A copy says which MailCraft data folder it's an account of (`packed/owner.rs`): another data
+//! A copy says which Promail data folder it's an account of (`packed/owner.rs`): another data
 //! folder (the CLI's, a `--data` run) finding it is told it's held there ([`Found::held`]) while
 //! that folder is there and still names it, and takes it on only when asked to.
 
@@ -15,10 +15,10 @@ use crate::*;
 pub(super) mod merging;
 
 /// Among an account's files: its data file is the user's own, taken on where it is
-/// ([`Store::use_in_place`]), and never removed by MailCraft.
+/// ([`Store::use_in_place`]), and never removed by Promail.
 pub(crate) const IN_PLACE: &str = "in-place.json";
 
-/// Where MailCraft's copy of an Outlook data file goes, or is already ([`Store::copy_beside`]).
+/// Where Promail's copy of an Outlook data file goes, or is already ([`Store::copy_beside`]).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Beside {
     /// The copy; the folder it goes in when it's [`Beside::elsewhere`].
@@ -46,7 +46,7 @@ pub struct Found {
     /// It notes what came in from the file ([`Store::has_seen`]): the file changed since can be
     /// read into it again.
     pub seen: bool,
-    /// The MailCraft data folder it's an account of, by its id, and that folder's path to show
+    /// The Promail data folder it's an account of, by its id, and that folder's path to show
     /// ("" for both: made before copies said so, or no folder's since its account was removed).
     pub owner: String,
     pub owner_path: String,
@@ -79,7 +79,7 @@ pub fn stamp(path: &Path) -> Option<(u64, i64)> {
 }
 
 impl Store {
-    /// Where MailCraft's copy of the Outlook data file at `source` goes when it's opened as a
+    /// Where Promail's copy of the Outlook data file at `source` goes when it's opened as a
     /// mailbox, or is already: beside it, else with the other data files. Nothing is changed
     /// (whether the folder can be written is tried by making the copy's file and removing it at
     /// once). `None` when the cache doesn't keep accounts in data files.
@@ -119,9 +119,9 @@ impl Store {
         None
     }
 
-    /// `account`'s data file is the MailCraft data file at `source`, where it is (a POP account set
+    /// `account`'s data file is the Promail data file at `source`, where it is (a POP account set
     /// up with one, as Outlook takes an existing `.pst`): checked, and named as the account's;
-    /// nothing of it is written until [`Store::take_on_in_place`]. MailCraft never removes it
+    /// nothing of it is written until [`Store::take_on_in_place`]. Promail never removes it
     /// (`packed/in_place.rs`). Why not, in plain words, when it can't be: it's then copied in.
     pub fn use_in_place(&self, account: &str, source: &Path) -> std::result::Result<PathBuf, String> {
         #[cfg(not(target_arch = "wasm32"))]
@@ -132,12 +132,12 @@ impl Store {
             return x.take_in_place(&safe_segment(account), source);
         }
         let _ = (account, source);
-        Err("MailCraft keeps no data files here".into())
+        Err("Promail keeps no data files here".into())
     }
 
     /// `account`'s data file is a new, empty one at `source` (Outlook's New Outlook Data File,
     /// issue #360): made there as it's first written, and the user's own, never removed by
-    /// MailCraft; [`Store::take_on_in_place`] then makes it this account's. Why not, in plain
+    /// Promail; [`Store::take_on_in_place`] then makes it this account's. Why not, in plain
     /// words, when it can't be.
     pub fn new_in_place(&self, account: &str, source: &Path) -> std::result::Result<PathBuf, String> {
         #[cfg(not(target_arch = "wasm32"))]
@@ -148,7 +148,7 @@ impl Store {
             return x.name_new_in_place(&safe_segment(account), source);
         }
         let _ = (account, source);
-        Err("MailCraft keeps no data files here".into())
+        Err("Promail keeps no data files here".into())
     }
 
     /// The data file named by [`Store::use_in_place`] opened as `account`'s: this data folder's,

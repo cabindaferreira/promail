@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 
 /// A file in the temp folder, this process's own.
 pub fn scratch(name: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("mailcraft-fuzz-{}-{name}", std::process::id()))
+    std::env::temp_dir().join(format!("promail-fuzz-{}-{name}", std::process::id()))
 }
 
 /// The good file, made once per process.

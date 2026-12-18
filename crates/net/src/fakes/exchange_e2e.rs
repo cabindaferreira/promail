@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use mailcraft_model::job::{Secret, Vacation};
-use mailcraft_model::{AccountConfig, Event, Flag, FolderRole, Job, Op, SyncStatus};
-use mailcraft_store::Store;
+use promail_model::job::{Secret, Vacation};
+use promail_model::{AccountConfig, Event, Flag, FolderRole, Job, Op, SyncStatus};
+use promail_store::Store;
 
 use crate::waiting::{eventually, until};
 

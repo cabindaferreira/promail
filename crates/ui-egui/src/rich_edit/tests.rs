@@ -693,7 +693,7 @@ fn the_text_laid_out_is_kept_only_while_the_same() {
 /// loaded, loaded again or let go.
 #[test]
 fn the_web_pictures_given_follow_the_readers() {
-    use mailcraft_engine::Picture;
+    use promail_engine::Picture;
     let ctx = egui::Context::default();
     let given = || -> pictures::WebPictures { ctx.data(|d| d.get_temp(pictures::web_id())).unwrap_or_default() };
     let bytes = |b: u8| Arc::new(vec![b; 4]);

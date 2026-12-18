@@ -1,7 +1,7 @@
 use super::recur::pattern;
 use super::*;
-use mailcraft_model::dates::days_from_civil;
-use mailcraft_model::pim::{TaskPriority, TaskStatus};
+use promail_model::dates::days_from_civil;
+use promail_model::pim::{TaskPriority, TaskStatus};
 
 /// Names in the string stream are found by their offset; a damaged offset or length is no name.
 #[test]
@@ -261,16 +261,16 @@ fn files_as_lines() {
     let long = event_file(&"n".repeat(400), "text/plain", b"");
     assert!(long.contains(&format!("\"{}\"", "n".repeat(255))) && !long.contains(&"n".repeat(256)));
     assert_eq!(card_photo("", &[0xFF, 0xD8]), "PHOTO:data:image/jpeg;base64,/9g=");
-    let docx = mailcraft_mime::mime_from_name("a.docx");
-    assert_eq!(card_file("a.docx", "", b"PK"), format!("X-MAILCRAFT-ATTACH;X-FILENAME=\"a.docx\":data:{docx};base64,UEs="));
-    assert!([line.as_str(), "photo:data:,", "x-mailcraft-attach;x=1:y"].iter().all(|l| is_file_line(l)));
+    let docx = promail_mime::mime_from_name("a.docx");
+    assert_eq!(card_file("a.docx", "", b"PK"), format!("X-PROMAIL-ATTACH;X-FILENAME=\"a.docx\":data:{docx};base64,UEs="));
+    assert!([line.as_str(), "photo:data:,", "x-promail-attach;x=1:y"].iter().all(|l| is_file_line(l)));
     assert!(!is_file_line("ATTENDEE:mailto:a@b.example") && !is_file_line("PHOTOS:x"));
     // Read back: the event keeps its file among its own lines, the card its picture.
     let ics = format!("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:u\r\nDTSTART:20261020T090000Z\r\n{line}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
     let e = &ical::parse(&ics, 0).events[0];
     assert!(e.extra.iter().any(|l| l.ends_with("JVBERi0xLjc=")), "{:?}", e.extra);
     let card = Card { uid: "c".into(), name: "C".into(), extra: vec![card_photo("image/png", b"png")], ..Default::default() };
-    let back = mailcraft_model::vcard::parse(&mailcraft_model::vcard::write(&card));
+    let back = promail_model::vcard::parse(&promail_model::vcard::write(&card));
     assert_eq!(back[0].extra, ["PHOTO:data:image/png;base64,cG5n"]);
 }
 
@@ -584,19 +584,19 @@ fn a_task_s_properties() {
 #[test]
 fn a_task_s_text_can_t_smuggle_lines_into_its_to_do() {
     let x = Extra::default();
-    let body = "Notes\r\n\r\nBEGIN:VTODO\r\nX-MAILCRAFT-REST:1\r\nX-KEEP:1\r\nUID:victim-uid\r\nSUMMARY:Other\r\nRRULE:FREQ=DAILY\r\n\
+    let body = "Notes\r\n\r\nBEGIN:VTODO\r\nX-PROMAIL-REST:1\r\nX-KEEP:1\r\nUID:victim-uid\r\nSUMMARY:Other\r\nRRULE:FREQ=DAILY\r\n\
                 END:VTODO\r\nBEGIN:VEVENT\r\nSUMMARY:x\r\nEND:VEVENT\r\nBEGIN:VCALENDAR\r\nEND:VTODO";
     let t = task_of(&x, "Task", body, 0, "u1".into());
     assert_eq!((t.uid.as_str(), t.title.as_str(), t.notes.as_str()), ("u1", "Task", "Notes"));
     assert_eq!(t.rrule.as_deref(), Some("FREQ=DAILY"));
     assert_eq!(t.extra, ["X-KEEP:1"]);
-    let out = mailcraft_model::ical::write_calendar(&[], std::slice::from_ref(&t), 0);
+    let out = promail_model::ical::write_calendar(&[], std::slice::from_ref(&t), 0);
     let lines: Vec<&str> = out.lines().collect();
     assert_eq!(lines.iter().filter(|l| l.starts_with("UID:")).collect::<Vec<_>>(), [&"UID:u1"]);
     assert!(!out.contains("VEVENT") && out.matches("VCALENDAR").count() == 2 && out.matches("END:VTODO").count() == 1, "{out}");
     // A component it begins is kept whole, and held to what a to-do keeps.
     let many: String = (0..1_500).map(|i| format!("X-L:{i}\r\n")).collect();
-    let body = format!("BEGIN:VTODO\r\nX-MAILCRAFT-REST:1\r\nBEGIN:X-PART\r\nX-IN:1\r\nEND:X-PART\r\n{many}END:VTODO");
+    let body = format!("BEGIN:VTODO\r\nX-PROMAIL-REST:1\r\nBEGIN:X-PART\r\nX-IN:1\r\nEND:X-PART\r\n{many}END:VTODO");
     let t = task_of(&x, "Task", &body, 0, "u2".into());
     assert_eq!(t.extra.get(..3), Some(&["BEGIN:X-PART".to_string(), "X-IN:1".into(), "END:X-PART".into()][..]));
     assert!(t.extra.len() <= 200);

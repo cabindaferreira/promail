@@ -6,8 +6,8 @@
 use std::cell::Cell;
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_jmap::{self as jmap, Client, Http, Request, Response, State, SyncOptions, Url, sse::SseReader};
-use mailcraft_store::Store;
+use promail_jmap::{self as jmap, Client, Http, Request, Response, State, SyncOptions, Url, sse::SseReader};
+use promail_store::Store;
 
 struct Server<'a> {
     answers: Vec<&'a [u8]>,

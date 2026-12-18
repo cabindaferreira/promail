@@ -13,9 +13,9 @@
 
 use std::collections::HashMap;
 
-use mailcraft_model::ical::{self, CalEvent};
-use mailcraft_model::pim::{BookInfo, CalendarInfo, DavSync, LOCAL, Pim, StoredCard, StoredEvent, StoredTask, TaskList};
-use mailcraft_model::vcard;
+use promail_model::ical::{self, CalEvent};
+use promail_model::pim::{BookInfo, CalendarInfo, DavSync, LOCAL, Pim, StoredCard, StoredEvent, StoredTask, TaskList};
+use promail_model::vcard;
 
 use crate::http::{self, Request, Response, Url};
 use crate::{NetError, Result};
@@ -55,11 +55,11 @@ pub struct Where<'a> {
     /// The account's user name when it isn't its address (a meeting it organizes may name it).
     pub username: &'a str,
     /// Its other addresses (issue #81): a meeting may name one of them.
-    pub others: &'a [mailcraft_model::Identity],
+    pub others: &'a [promail_model::Identity],
     pub imap_host: &'a str,
     pub caldav: Option<&'a str>,
     pub carddav: Option<&'a str>,
-    /// MailCraft mails the account's meeting messages. Not for an account with calendars and
+    /// Promail mails the account's meeting messages. Not for an account with calendars and
     /// contacts only (issue #61): a server that schedules sends them.
     pub mails: bool,
 }
@@ -123,7 +123,7 @@ pub struct Dav {
 
 impl Dav {
     pub fn new(user: &str, password: &str) -> Dav {
-        let basic = format!("Basic {}", mailcraft_model::base64::encode(format!("{user}:{password}").as_bytes()));
+        let basic = format!("Basic {}", promail_model::base64::encode(format!("{user}:{password}").as_bytes()));
         Dav {
             auth: Auth::Password { user: user.into(), password: password.into(), basic },
             digest: std::sync::Mutex::default(),
@@ -255,7 +255,7 @@ impl Dav {
             // Plain http only to this computer (a test server): the password never crosses the
             // network in the clear, wherever a redirect or a server's href points.
             if Url::parse(&url).is_ok_and(|u| !u.https && !http::is_loopback(&u.host)) {
-                return Err(NetError::Tls(format!("{url} isn't https: MailCraft won't send the calendar password there")));
+                return Err(NetError::Tls(format!("{url} isn't https: Promail won't send the calendar password there")));
             }
             let mut req = if body.is_empty() {
                 Request { method: method.into(), url: url.clone(), max: MAX_BODY, ..Default::default() }

@@ -12,7 +12,7 @@ impl Session {
         if !self.rules.iter().any(|r| r.sent && r.enabled) {
             return;
         }
-        let id = mailcraft_mime::written_message_id(raw);
+        let id = promail_mime::written_message_id(raw);
         if !id.is_empty() {
             self.sent_here.insert((account.to_string(), String::new(), id));
         }

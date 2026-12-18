@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use mailcraft_engine::Compose;
+use promail_engine::Compose;
 
 use super::*;
 

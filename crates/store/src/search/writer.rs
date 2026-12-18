@@ -11,7 +11,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use mailcraft_model::search::{IndexDoc, TOKENIZER_VERSION};
+use promail_model::search::{IndexDoc, TOKENIZER_VERSION};
 
 use super::format::{
     MAX_META, MAX_NAME_BYTES, MAX_SEGMENTS, Meta, SegBuilder, SegFiles, SegInfo, TEXT_REC_HEAD, TextPage, encode_blob, encode_docs, encode_meta,

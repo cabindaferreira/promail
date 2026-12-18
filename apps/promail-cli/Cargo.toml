@@ -1,0 +1,26 @@
+[package]
+name = "promail-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "Promail on the command line: accounts, sync, list, read, search, send, and every engine command"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "promail-cli"
+path = "src/main.rs"
+
+[dependencies]
+promail-engine = { workspace = true }
+promail-net = { workspace = true }
+serde_json = { workspace = true }
+# `promail-cli mcp` (issue #255): the MCP server, and the control channel to the open window.
+craft-mcp-server = { workspace = true }
+craft-control = { workspace = true, features = ["agents"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+iana-time-zone = "0.1"

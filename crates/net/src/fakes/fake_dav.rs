@@ -132,7 +132,7 @@ pub fn serve() -> Server {
     let base = format!("http://127.0.0.1:{}", l.local_addr().unwrap().port());
     let data = Arc::new(Mutex::new(Data::default()));
     let shared = data.clone();
-    let auth = format!("Basic {}", mailcraft_model::base64::encode(format!("{USER}:{PASSWORD}").as_bytes()));
+    let auth = format!("Basic {}", promail_model::base64::encode(format!("{USER}:{PASSWORD}").as_bytes()));
     std::thread::spawn(move || {
         for conn in l.incoming() {
             let Ok(mut s) = conn else { continue };
@@ -151,9 +151,9 @@ pub fn serve() -> Server {
 /// mail domain). Every test that syncs an account through the pool says so: tests never touch
 /// the network, and on a busy machine that look took seconds, with whatever was queued for the
 /// account after its first sync waiting for it.
-pub(crate) fn looked_for_today(store: &mailcraft_store::Store, account: &str) {
-    let pim = mailcraft_model::pim::Pim { dav_checked: Some(crate::worker::now()), ..Default::default() };
-    store.save_account_doc(account, mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+pub(crate) fn looked_for_today(store: &promail_store::Store, account: &str) {
+    let pim = promail_model::pim::Pim { dav_checked: Some(crate::worker::now()), ..Default::default() };
+    store.save_account_doc(account, promail_model::pim::PIM_DOC, &pim).unwrap();
 }
 
 mod serving;

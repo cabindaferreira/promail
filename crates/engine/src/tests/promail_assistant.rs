@@ -4,7 +4,7 @@
 //! the user is left to send, and files the message; and what the chat shows is the answer, not
 //! the tools' output or the model's working.
 
-use mailcraft_model::ai::{AiCall, AiReply};
+use promail_model::ai::{AiCall, AiReply};
 
 use super::*;
 use crate::{ASSISTANT_MANY, ASSISTANT_STEPS, Approval, Assistant, AssistantOutcome, ChatEntry, assistant_denied};
@@ -21,7 +21,7 @@ fn ready(name: &str) -> Session {
 }
 
 /// The id of the question the assistant put to the model last (its job taken).
-fn asked(s: &mut Session) -> (u64, mailcraft_model::ai::AiAsk) {
+fn asked(s: &mut Session) -> (u64, promail_model::ai::AiAsk) {
     let jobs = s.take_jobs();
     jobs.into_iter()
         .rev()
@@ -316,7 +316,8 @@ fn the_chat_shows_the_answer_not_the_tools_or_the_thinking() {
     let first = &found["messages"][0];
     assert!(first["key"].is_string() && first["subject"].is_string() && first["when"].is_string(), "{first}");
     assert!(first.get("date").is_none() && first.get("account").is_none() && first.get("unread") != Some(&json!(false)), "{first}");
-    let key = found["messages"].as_array().unwrap().iter().find(|m| m["subject"] == "Sound mix, version 3").unwrap()["key"].as_str().unwrap().to_string();
+    let key =
+        found["messages"].as_array().unwrap().iter().find(|m| m["subject"] == "Sound mix, version 3").unwrap()["key"].as_str().unwrap().to_string();
 
     // 2. It reads it: the text without what it quoted.
     a.reply(&mut s, id, Ok(AiReply { text: "Encontrei. A ler…".into(), calls: vec![call("read_message", json!({"key": key}))] }));

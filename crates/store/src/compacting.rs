@@ -1,7 +1,7 @@
 //! The store: an account's data file made smaller, giving the room it has free back to the drive
 //! (the native data files only: a store in memory has nothing to give back).
 
-use mailcraft_model::job::Work;
+use promail_model::job::Work;
 
 use crate::*;
 

@@ -61,7 +61,7 @@ impl SearchFolderForm {
     }
 
     /// An existing one, to change: its search shown as written.
-    pub fn edit(f: &mailcraft_engine::SearchFolder) -> SearchFolderForm {
+    pub fn edit(f: &promail_engine::SearchFolder) -> SearchFolderForm {
         let preset = SEARCH_PRESETS.iter().map(|p| p.1).find(|k| matches!(k, PresetKind::Fixed(q) if *q == f.query)).unwrap_or(PresetKind::Custom);
         SearchFolderForm { original: Some(f.name.clone()), preset, name: f.name.clone(), query: f.query.clone(), ..Default::default() }
     }

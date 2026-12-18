@@ -1,6 +1,6 @@
 //! The header fields a message has once (RFC 5322, 3.6): its sender, subject and date. A message
 //! with two of one is malformed, and often meant to be: the first is read, as the mail servers'
-//! own listings and most mail programs read it, so MailCraft shows what they show (the parser's
+//! own listings and most mail programs read it, so Promail shows what they show (the parser's
 //! own lookup gives the last).
 
 use mail_parser::{AddressList, Message};

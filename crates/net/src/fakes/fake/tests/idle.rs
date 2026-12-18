@@ -54,7 +54,7 @@ fn notify_names_the_other_folders_that_changed() {
     let st = State::new();
     st.lock().unwrap().caps = "IMAP4rev1 UIDPLUS MOVE CONDSTORE ENABLE QUOTA IDLE NOTIFY";
     // Over a socket, as IDLE waits on one.
-    let cfg = mailcraft_model::ServerConfig { host: "127.0.0.1".into(), port: serve_tcp(&st), security: mailcraft_model::Security::None };
+    let cfg = promail_model::ServerConfig { host: "127.0.0.1".into(), port: serve_tcp(&st), security: promail_model::Security::None };
     let mut c = crate::imap::Client::connect(&cfg).unwrap();
     c.login("riley", "pw").unwrap();
     assert!(c.notify().unwrap() && c.notify().unwrap(), "on, asked once");

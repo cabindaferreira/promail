@@ -1,8 +1,8 @@
-//! Keys held where MailCraft can't read them: a smart card's (through its PKCS #11 module), or
+//! Keys held where Promail can't read them: a smart card's (through its PKCS #11 module), or
 //! the macOS Keychain's. The network layer looks for them ([`Job::FindHeldKeys`]); one chosen
 //! becomes the account's certificate ([`Job::UseHeldKey`]), its key staying where it is.
 
-use mailcraft_model::HeldKey;
+use promail_model::HeldKey;
 
 use super::*;
 
@@ -19,7 +19,7 @@ pub struct CardSearch {
     pub error: Option<String>,
     /// The PIN the search logged in with, for the key chosen from it (memory only; its `Debug`
     /// form, as the rest's, never shows it).
-    pin: Option<mailcraft_model::Secret>,
+    pin: Option<promail_model::Secret>,
 }
 
 impl Session {
@@ -57,7 +57,7 @@ impl Session {
         if module.as_deref() == Some("") {
             return Err(CmdError::Params("which module? (the .dll, .so or .dylib the card came with)".into()));
         }
-        let pin = pin.filter(|p| !p.is_empty()).map(mailcraft_model::Secret);
+        let pin = pin.filter(|p| !p.is_empty()).map(promail_model::Secret);
         self.cards = CardSearch { modules: std::mem::take(&mut self.cards.modules), searching: true, pin: pin.clone(), ..Default::default() };
         self.jobs.push(Job::FindHeldKeys { module, pin });
         Ok(serde_json::json!({ "searching": true }))

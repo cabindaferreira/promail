@@ -5,8 +5,8 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_model::ical;
-use mailcraft_net::dav;
+use promail_model::ical;
+use promail_net::dav;
 
 fuzz_target!(|data: &[u8]| {
     let text = String::from_utf8_lossy(data);
@@ -40,7 +40,7 @@ fuzz_target!(|data: &[u8]| {
     let _ = ical::split_text_list(&text);
     let _ = dav::multistatus(&text);
     // A calendar's colour as its server says it (issue #337).
-    let _ = mailcraft_model::pim::server_color(&text);
+    let _ = promail_model::pim::server_color(&text);
     // Free/busy times: each one ends after it starts, and there are never more than the cap.
     let times = ical::free_busy_times(&text);
     assert!(times.len() <= 5_000 && times.iter().all(|(start, end, _)| end > start));

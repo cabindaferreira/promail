@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use super::*;
 use crate::sample::big::{self, Shape, Truth};
 use crate::session::SearchStats;
-use mailcraft_model::MessageKey;
+use promail_model::MessageKey;
 
 /// The mailbox, made and indexed once for all the tests here (none of them changes it).
 fn mailbox() -> &'static (Store, Truth) {
@@ -50,7 +50,7 @@ fn unticked() -> (Session, Truth) {
 
 /// A session newly opened on `store`, searching in the background, not ticked yet.
 fn session_on(store: &Store) -> Session {
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     s.take_jobs();
     s.set_background_search(true);
     s
@@ -487,7 +487,7 @@ fn clearing_a_big_search_shows_the_folder_kept() {
 }
 
 /// What the frame that clears [`clearing_a_big_search_shows_the_folder_kept`]'s search takes,
-/// three times (`cargo test -p mailcraft-engine --release --lib measure_clearing_a_big_search --
+/// three times (`cargo test -p promail-engine --release --lib measure_clearing_a_big_search --
 /// --ignored --nocapture`, under the heavy lock).
 #[test]
 #[ignore = "a measurement: run in release"]
@@ -531,7 +531,7 @@ fn a_flag_mid_search_keeps_what_isnt_shown_yet() {
     }
 }
 
-/// Hand-run, in release (`cargo test -p mailcraft-engine --release --lib search_big -- --ignored
+/// Hand-run, in release (`cargo test -p promail-engine --release --lib search_big -- --ignored
 /// --nocapture`; `MC_QUERY` for one query): how long each query takes over the mailbox, all
 /// told and step by step, from a session just opened and again: in steps of 8 units, and in
 /// frames as the window takes them (the units that fit in 6 ms, `search_step_within`). It holds
@@ -568,7 +568,7 @@ fn how_long_searches_take() {
     let ticked = Instant::now();
     s.tick();
     eprintln!("its index opened ahead by a tick in {:?}, holding {} KiB", ticked.elapsed(), s.search_index_bytes(big::ACCOUNT) / 1024);
-    let (segments, places) = mailcraft_store::search::segment_bytes(&mailbox().0, big::ACCOUNT).unwrap();
+    let (segments, places) = promail_store::search::segment_bytes(&mailbox().0, big::ACCOUNT).unwrap();
     eprintln!("its segments {} KiB, of them places pages {} KiB", segments / 1024, places / 1024);
     let only = std::env::var("MC_QUERY").ok();
     let mut frame = |s: &mut Session| {
@@ -632,7 +632,7 @@ fn how_long_searches_take() {
 /// What a Search Folder finding most of the mailbox (`is:read`) takes over a plain search of the
 /// same, waiting (the list put together at its end) and stepped as the window steps it (what's
 /// found streamed into the list), each the median of 7 (`cargo test --release -p
-/// mailcraft-engine --lib a_search_folder_of_most -- --ignored --nocapture`).
+/// promail-engine --lib a_search_folder_of_most -- --ignored --nocapture`).
 #[test]
 #[ignore = "a measurement"]
 fn a_search_folder_of_most_of_the_mailbox_takes() {

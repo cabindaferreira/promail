@@ -59,9 +59,9 @@ pub(crate) enum Outcome {
 /// A message made from an item: its summary (its key is the writer's to give), its source ready
 /// to keep, its words for search (when the import indexes), and what the report counts of it.
 pub(crate) struct Built {
-    pub(crate) summary: mailcraft_model::Summary,
-    pub(crate) prepared: mailcraft_store::Prepared,
-    pub(crate) doc: Option<mailcraft_store::search::Ready>,
+    pub(crate) summary: promail_model::Summary,
+    pub(crate) prepared: promail_store::Prepared,
+    pub(crate) doc: Option<promail_store::search::Ready>,
     pub(crate) raw_len: usize,
     pub(crate) charset_unsupported: bool,
     pub(crate) body_not_converted: bool,
@@ -197,7 +197,7 @@ fn filetag(path: &Path) -> String {
             }
         }
     }
-    let mut h = mailcraft_model::hash::Fnv::new();
+    let mut h = promail_model::hash::Fnv::new();
     h.add(head.get(..got).unwrap_or_default());
     h.add(&size.to_le_bytes());
     format!("{:08x}", h.value() >> 32)
@@ -304,7 +304,7 @@ pub(crate) fn work(ctx: &Ctx<'_>, first: Job, jobs: &Jobs, results: &Sender<Done
         // calendar item as read (until it's added): the rest goes back now.
         let kept = match &outcome {
             Outcome::Built(b) => {
-                let words = b.doc.as_ref().map_or(0, mailcraft_store::search::Ready::bytes);
+                let words = b.doc.as_ref().map_or(0, promail_store::search::Ready::bytes);
                 u64::try_from(b.prepared.kept_len().saturating_add(words)).unwrap_or(u64::MAX).min(charge)
             }
             Outcome::Pim(it) => weight(it).min(charge),
@@ -350,7 +350,7 @@ fn one(ctx: &Ctx<'_>, job: &Job, read: &ReadItem<'_>, charge: &mut u64) -> Outco
     if pim {
         return Outcome::Pim(Box::new(it));
     }
-    let fallback = format!("pst.{}.{}.{:x}@mailcraft.invalid", ctx.account, ctx.filetag, job.node);
+    let fallback = format!("pst.{}.{}.{:x}@promail.invalid", ctx.account, ctx.filetag, job.node);
     // A reply read before the sent items is noted; a sent item may be given the id one answered.
     let (reply, given) = match job.sent.as_deref() {
         None => (sent_ids::reply_of(&it), None),
@@ -411,7 +411,7 @@ pub(crate) fn build(mut it: Item, fallback: &str, packs: bool, index: bool, tall
     // Its key is the writer's to give, with its place in its folder.
     let key = MessageKey { account: String::new(), folder: String::new(), validity: 1, uid: 0 };
     let summary = tally.time(Phase::Build, || summary_of(&raw, glance, key, size));
-    let doc = index.then(|| tally.time(Phase::Index, || mailcraft_store::search::Ready::of(&mime::index_doc(&raw))));
+    let doc = index.then(|| tally.time(Phase::Index, || promail_store::search::Ready::of(&mime::index_doc(&raw))));
     let raw_len = raw.len();
     let prepared = tally.time(Phase::Pack, || Store::prepare(packs, raw));
     Outcome::Built(Box::new(Built {

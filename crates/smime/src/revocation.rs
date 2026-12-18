@@ -142,7 +142,7 @@ fn whole_list(tbs: &x509_cert::crl::TbsCertList, cert_der: &[u8]) -> Result<(), 
             continue;
         }
         if e.critical && e.extn_id != CRL_NUMBER && e.extn_id != AUTHORITY_KEY_ID {
-            return Err("the list has a part MailCraft can't read");
+            return Err("the list has a part Promail can't read");
         }
     }
     Ok(())

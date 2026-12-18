@@ -1,8 +1,8 @@
-//! What the meeting mail MailCraft writes says, in the window's language (issue #235: invitations,
+//! What the meeting mail Promail writes says, in the window's language (issue #235: invitations,
 //! updates, cancellations, answers and forwards went in English, dates too): the engine's
 //! templates, translated here, with the online meeting's block and the default categories.
 
-use mailcraft_engine::MailWords;
+use promail_engine::MailWords;
 
 /// The words for the current language.
 pub fn mail_words() -> MailWords {
@@ -33,7 +33,7 @@ pub fn mail_words() -> MailWords {
         meeting: crate::pim_dialogs::meeting_labels(),
         date: super::date,
         categories: [tl!("Important"), tl!("Work"), tl!("Personal"), tl!("To do"), tl!("Later")].map(String::from),
-        print: mailcraft_engine::PrintWords {
+        print: promail_engine::PrintWords {
             from: tl!("From").into(),
             to: tl!("To").into(),
             cc: tl!("Cc").into(),
@@ -47,7 +47,7 @@ pub fn mail_words() -> MailWords {
             word: |english| crate::i18n::t(english).to_string(),
         },
         // Over the original a reply or forward quotes, as Outlook writes it in the user's language.
-        quote: mailcraft_engine::mime::QuoteWords {
+        quote: promail_engine::mime::QuoteWords {
             from: tl!("From:").into(),
             sent: tl!("Sent:").into(),
             to: tl!("To:").into(),
@@ -118,7 +118,7 @@ mod tests {
     /// signature ends): each label the field it names, whole, on one line.
     #[test]
     fn every_languages_quote_labels_are_read_back() {
-        use mailcraft_engine::model::messages::quoted::{Field, label};
+        use promail_engine::model::messages::quoted::{Field, label};
         for lang in std::iter::once(Lang::EN).chain(Lang::for_picker()) {
             set_current(lang);
             let q = mail_words().quote;

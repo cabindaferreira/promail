@@ -1,7 +1,7 @@
 //! Search's text of a message ([`index_doc`]): the text parts read, the files counted and named
 //! but never decoded, and the count the same as the paperclip's ([`summary_from_header`]).
 
-use mailcraft_model::search::IndexDoc;
+use promail_model::search::IndexDoc;
 
 use super::*;
 
@@ -170,7 +170,7 @@ fn long_bodies_are_kept_to_a_million_characters() {
     assert!(search_text(&message("text/plain", &body)).contains("needle"));
     let body = "é".repeat(1_500_000);
     let d = index_doc(&message("text/plain; charset=utf-8", &body));
-    assert_eq!(d.text.chars().count(), mailcraft_model::search::MAX_INDEX_CHARS);
+    assert_eq!(d.text.chars().count(), promail_model::search::MAX_INDEX_CHARS);
     assert!(d.truncated && !d.parts_cut, "every part read: the file count stands");
 }
 

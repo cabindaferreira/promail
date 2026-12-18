@@ -33,7 +33,7 @@ pub(crate) enum Kind {
     Mail,
     /// Contacts, a calendar, tasks, notes or a journal: their items go to the address book and calendar.
     Pim,
-    /// A kind MailCraft has no place for (a configuration folder, a shortcuts or files list): its
+    /// A kind Promail has no place for (a configuration folder, a shortcuts or files list): its
     /// items are counted.
     LeftOut,
 }
@@ -113,7 +113,7 @@ impl Plan {
     /// their bytes, and the file's record key. A file changed where its items aren't (Outlook
     /// writing its header) has the same; one with an item more or less, another.
     pub(crate) fn fingerprint(&self) -> u64 {
-        let mut h = mailcraft_model::hash::Fnv::new();
+        let mut h = promail_model::hash::Fnv::new();
         h.add(self.record_key.as_bytes());
         for f in self.folders.iter().filter(|f| f.kind != Kind::LeftOut) {
             h.add(&f.node.to_le_bytes());
@@ -211,7 +211,7 @@ fn visit(
                 continue;
             }
         };
-        // Outlook's own Outbox, when it has nothing waiting (MailCraft has an Outbox of its own).
+        // Outlook's own Outbox, when it has nothing waiting (Promail has an Outbox of its own).
         if rows == 0 && special.outbox == Some(node) {
             continue;
         }

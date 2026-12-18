@@ -13,9 +13,9 @@ program from taking over the sign-in.
 
 | Variable | What it holds |
 |---|---|
-| `MAILCRAFT_MICROSOFT_CLIENT_ID` | The Application (client) ID of a Microsoft Entra app |
-| `MAILCRAFT_GOOGLE_CLIENT_ID` | The client ID of a Google "Desktop app" client |
-| `MAILCRAFT_GOOGLE_CLIENT_SECRET` | That client's secret, which isn't secret for installed apps |
+| `PROMAIL_MICROSOFT_CLIENT_ID` | The Application (client) ID of a Microsoft Entra app |
+| `PROMAIL_GOOGLE_CLIENT_ID` | The client ID of a Google "Desktop app" client |
+| `PROMAIL_GOOGLE_CLIENT_SECRET` | That client's secret, which isn't secret for installed apps |
 
 - Promail reads these variables when it starts. If they are set when you build it, the build
   keeps them.
@@ -45,7 +45,7 @@ program from taking over the sign-in.
 
    Each also asks for `offline_access`, so the sign-in lasts. A sign-in in the browser also
    asks for `openid` and `email`, so Promail can tell which account signed in.
-4. Put the client ID in `MAILCRAFT_MICROSOFT_CLIENT_ID`.
+4. Put the client ID in `PROMAIL_MICROSOFT_CLIENT_ID`.
 
 Two kinds of account need more:
 
@@ -53,7 +53,7 @@ Two kinds of account need more:
   verified publisher. Their people see **Need admin approval** instead of the permissions. The
   app registered above has no verified publisher until its owner verifies one through
   Microsoft's partner programme. Until then, see
-  [Your organisation needs to approve Promail](#your-organisation-needs-to-approve-mailcraft).
+  [Your organisation needs to approve Promail](#your-organisation-needs-to-approve-promail).
 - **Personal accounts on another provider's address** (for example Gmail) have a hidden
   `outlook_…@outlook.com` mailbox, and SMTP refuses it with `535 5.7.3`. Make an Outlook.com
   address the account's **primary alias** at account.live.com, then add the account with that
@@ -114,7 +114,7 @@ has no warning and no user limit, and works for that organisation's accounts onl
 1. In Google Cloud Console, create a project, and under **Google Auth Platform › Audience** choose
    **Internal**.
 2. Under **Clients**, create an OAuth client of the type **Desktop app**.
-3. Set `MAILCRAFT_GOOGLE_CLIENT_ID` and `MAILCRAFT_GOOGLE_CLIENT_SECRET` to its ID and secret
+3. Set `PROMAIL_GOOGLE_CLIENT_ID` and `PROMAIL_GOOGLE_CLIENT_SECRET` to its ID and secret
    before Promail starts.
 4. To sync calendars and contacts, enable the **CalDAV API** (`caldav.googleapis.com`) and
    **CardDAV API** (`carddav.googleapis.com`) for the project. Without them Google answers HTTP

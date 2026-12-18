@@ -334,7 +334,7 @@ impl Session {
                 Some(match op {
                     // The folder as its name reads (its path is kept in modified UTF-7).
                     Op::Move { to, .. } => {
-                        format!("Your mail was copied to {}, but couldn't be taken out of where it was: {e}", mailcraft_model::utf7::decode(to))
+                        format!("Your mail was copied to {}, but couldn't be taken out of where it was: {e}", promail_model::utf7::decode(to))
                     }
                     _ => e.to_string(),
                 })
@@ -344,7 +344,7 @@ impl Session {
             && let Ok(mut folders) = store.load_folders(account)
         {
             let (root, imap) = self.account(account).map(|a| (a.config.root_folder.clone(), a.config.is_imap())).unwrap_or_default();
-            mailcraft_model::arrange_folders(&mut folders, root.as_deref(), imap);
+            promail_model::arrange_folders(&mut folders, root.as_deref(), imap);
             if let Some(a) = self.account_mut(account) {
                 a.folders = folders;
             }
@@ -366,7 +366,7 @@ impl Session {
     /// them ([`Filing`]: a long write past a batch of them, returned to last until the rest of the
     /// move is saved). Every list is read before anything is written, and any error but a source
     /// that isn't here stops it (a list read as empty was saved over the destination's mail).
-    fn file_moved<'s>(store: &'s Store, account: &str, keys: &[MessageKey], to: &str) -> Result<Option<LongWrite<'s>>, mailcraft_store::StoreError> {
+    fn file_moved<'s>(store: &'s Store, account: &str, keys: &[MessageKey], to: &str) -> Result<Option<LongWrite<'s>>, promail_store::StoreError> {
         let mut filing = Filing::new(store, account, to)?;
         // Each source folder read once, its messages found by number.
         let mut sources: HashMap<String, HashMap<u32, SharedSummary>> = HashMap::new();
@@ -390,9 +390,9 @@ impl Session {
     pub(crate) fn file_raw(
         filing: &mut Filing,
         raw: Vec<u8>,
-        flags: mailcraft_model::Flags,
+        flags: promail_model::Flags,
         date: i64,
-    ) -> Result<MessageKey, mailcraft_store::StoreError> {
+    ) -> Result<MessageKey, promail_store::StoreError> {
         let key = filing.key()?;
         let size = u32::try_from(raw.len()).unwrap_or(u32::MAX);
         filing.add(mime::summary_from_full(&raw, key.clone(), flags, size, date), Some(raw))?;
@@ -424,12 +424,12 @@ impl Session {
                 }
                 Op::RenameFolder { from, to } => {
                     for f in a.folders.iter_mut() {
-                        if let Some(new) = mailcraft_model::rebase_path(&f.path, from, to, f.delimiter.or(delimiter)) {
+                        if let Some(new) = promail_model::rebase_path(&f.path, from, to, f.delimiter.or(delimiter)) {
                             f.path = new;
                         }
                     }
                 }
-                Op::DeleteFolder { path } => a.folders.retain(|f| !mailcraft_model::is_within(&f.path, path, f.delimiter.or(delimiter))),
+                Op::DeleteFolder { path } => a.folders.retain(|f| !promail_model::is_within(&f.path, path, f.delimiter.or(delimiter))),
                 Op::SetFlag { .. }
                 | Op::SetFollowUp { .. }
                 | Op::SetReminder { .. }
@@ -440,21 +440,21 @@ impl Session {
                 | Op::MarkFolderRead { .. } => {}
             }
             let (root, imap) = (a.config.root_folder.clone(), a.config.is_imap());
-            mailcraft_model::arrange_folders(&mut a.folders, root.as_deref(), imap);
+            promail_model::arrange_folders(&mut a.folders, root.as_deref(), imap);
         }
         match op {
             Op::CreateFolder { .. } => {}
             Op::RenameFolder { from, to } => {
-                self.cache.retain(|(acc, f), _| acc != account || !mailcraft_model::is_within(f, from, delimiter));
+                self.cache.retain(|(acc, f), _| acc != account || !promail_model::is_within(f, from, delimiter));
                 if let View::Folder { account: va, folder } = &mut self.view
                     && va == account
-                    && let Some(new) = mailcraft_model::rebase_path(folder, from, to, delimiter)
+                    && let Some(new) = promail_model::rebase_path(folder, from, to, delimiter)
                 {
                     *folder = new;
                 }
                 if let Some(favs) = self.prefs.favorites.as_mut() {
                     for fav in favs.iter_mut().filter(|f| f.account == account) {
-                        if let Some(new) = mailcraft_model::rebase_path(&fav.folder, from, to, delimiter) {
+                        if let Some(new) = promail_model::rebase_path(&fav.folder, from, to, delimiter) {
                             fav.folder = new;
                         }
                     }
@@ -466,27 +466,26 @@ impl Session {
                 // A folder's own AutoArchive setting goes with it (issue #180), and its mail kept
                 // unread in the reading pane (issue #203).
                 for f in self.prefs.auto_archive.folders.iter_mut().filter(|f| f.account == account) {
-                    if let Some(new) = mailcraft_model::rebase_path(&f.folder, from, to, delimiter) {
+                    if let Some(new) = promail_model::rebase_path(&f.folder, from, to, delimiter) {
                         f.folder = new;
                     }
                 }
                 for f in self.prefs.unread_folders.iter_mut().filter(|f| f.account == account) {
-                    if let Some(new) = mailcraft_model::rebase_path(&f.folder, from, to, delimiter) {
+                    if let Some(new) = promail_model::rebase_path(&f.folder, from, to, delimiter) {
                         f.folder = new;
                     }
                 }
             }
             Op::DeleteFolder { path } => {
-                self.cache.retain(|(acc, f), _| acc != account || !mailcraft_model::is_within(f, path, delimiter));
+                self.cache.retain(|(acc, f), _| acc != account || !promail_model::is_within(f, path, delimiter));
                 if let Some(favs) = self.prefs.favorites.as_mut() {
-                    favs.retain(|f| f.account != account || !mailcraft_model::is_within(&f.folder, path, delimiter));
+                    favs.retain(|f| f.account != account || !promail_model::is_within(&f.folder, path, delimiter));
                 }
-                self.prefs.auto_archive.folders.retain(|f| f.account != account || !mailcraft_model::is_within(&f.folder, path, delimiter));
-                self.prefs.unread_folders.retain(|f| f.account != account || !mailcraft_model::is_within(&f.folder, path, delimiter));
+                self.prefs.auto_archive.folders.retain(|f| f.account != account || !promail_model::is_within(&f.folder, path, delimiter));
+                self.prefs.unread_folders.retain(|f| f.account != account || !promail_model::is_within(&f.folder, path, delimiter));
                 self.order_follows_folder(account, path, None, delimiter);
                 self.folds_follow_folder(account, path, None, delimiter);
-                if matches!(&self.view, View::Folder { account: va, folder } if va == account && mailcraft_model::is_within(folder, path, delimiter))
-                {
+                if matches!(&self.view, View::Folder { account: va, folder } if va == account && promail_model::is_within(folder, path, delimiter)) {
                     self.view = self.default_view();
                     self.reading = None;
                     self.selection.clear();

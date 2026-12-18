@@ -123,7 +123,7 @@ fn a_short_event_shows_its_time_beside_its_title() {
     frame(&ctx, &mut a, vec![]);
     a.run("view.module", json!({"name": "calendar"}));
     a.run("calendar.view", json!({"mode": "day"}));
-    let day = mailcraft_engine::model::dates::day_string(a.session.cal_days().0);
+    let day = promail_engine::model::dates::day_string(a.session.cal_days().0);
     a.session.run("event.create", &json!({"summary": "Quick sync", "start": format!("{day}T10:00"), "end": format!("{day}T10:30")})).unwrap();
     let size = egui::vec2(1280.0, 800.0);
     for _ in 0..3 {

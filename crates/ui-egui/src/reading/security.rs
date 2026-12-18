@@ -1,7 +1,7 @@
-//! The reading pane: how a message was protected (S/MIME), said above it in MailCraft's own
+//! The reading pane: how a message was protected (S/MIME), said above it in Promail's own
 //! colours, outside anything the message itself draws, so a message can't pass for signed.
 
-use mailcraft_engine::{Lock, Reach, RevocationCheck, Scheme, Seal, Security, smime};
+use promail_engine::{Lock, Reach, RevocationCheck, Scheme, Seal, Security, smime};
 
 use super::*;
 
@@ -92,7 +92,7 @@ pub(super) fn encryption_line(ui: &mut Ui, t: &Tokens, reach: &Reach, encrypting
 
 /// The message being written: which protection it gets, when the account has both a certificate
 /// and an OpenPGP key.
-pub(super) fn scheme_menu(ui: &mut Ui, c: &mut mailcraft_engine::Compose) {
+pub(super) fn scheme_menu(ui: &mut Ui, c: &mut promail_engine::Compose) {
     let name = |s: Option<Scheme>| match s {
         None => tl!("Automatic"),
         Some(Scheme::Smime) => tl!("S/MIME"),
@@ -197,7 +197,7 @@ pub(super) fn security_bar(s: &Session, t: &Tokens, ui: &mut Ui, sec: &Security)
             t,
             Icon::Seal,
             t.warn,
-            tf!("Signed with the OpenPGP key {key}, which MailCraft doesn't have, so the signature can't be checked.", key = key),
+            tf!("Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.", key = key),
             Some(tl!("Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.").to_string()),
             None,
         ),

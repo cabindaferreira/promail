@@ -1,10 +1,10 @@
-//! The Rules dialog: a mailbox's own rules on its server, under MailCraft's own, each account's in
-//! a section of its own: turned on or off, moved, edited when MailCraft can say what they do,
+//! The Rules dialog: a mailbox's own rules on its server, under Promail's own, each account's in
+//! a section of its own: turned on or off, moved, edited when Promail can say what they do,
 //! deleted, and new ones made there. An Exchange mailbox's Inbox rules (issue #139), and on an
-//! IMAP server MailCraft's rules run through Sieve (issue #243).
+//! IMAP server Promail's rules run through Sieve (issue #243).
 
-use mailcraft_engine::ServerRulesState;
-use mailcraft_engine::model::organize::{ServerRule, ServerRules};
+use promail_engine::ServerRulesState;
+use promail_engine::model::organize::{ServerRule, ServerRules};
 
 use super::*;
 
@@ -48,7 +48,7 @@ pub(super) fn forget_asked(ui: &Ui, s: &Session) {
     }
 }
 
-/// Each Exchange account's rules on its server, after MailCraft's own.
+/// Each Exchange account's rules on its server, after Promail's own.
 pub(super) fn sections(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     for account in s.server_rule_accounts() {
         let email = s.account(&account).map(|a| a.config.email.clone()).unwrap_or_default();
@@ -65,7 +65,7 @@ pub(super) fn sections(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Acti
                 });
             }
         });
-        ui.label(RichText::new(tl!("The server runs these on new mail, even while MailCraft is closed.")).color(t.dim).small());
+        ui.label(RichText::new(tl!("The server runs these on new mail, even while Promail is closed.")).color(t.dim).small());
         ui.add_space(4.0);
         match state {
             ServerRulesState::Unknown => acts.push(Action::Run("rules.server", json!({"account": account}))),
@@ -97,7 +97,7 @@ pub(super) fn sections(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Acti
 /// server pressed).
 fn loaded(ui: &mut Ui, s: &Session, t: &Tokens, account: &str, rules: &ServerRules, new: Option<Change>, acts: &mut Vec<Action>) {
     // Outlook's copy of the rules (issue #214): those it keeps turned off, or runs only on its
-    // computer, are there alone, which MailCraft doesn't read; and the server changes the rules
+    // computer, are there alone, which Promail doesn't read; and the server changes the rules
     // only once that copy goes. Each change works, asking once first: that can't be undone.
     let allowed: bool = ui.ctx().data(|d| d.get_temp(allowed_id(account))).unwrap_or(false);
     let drop = rules.outlook_list;
@@ -113,7 +113,7 @@ fn loaded(ui: &mut Ui, s: &Session, t: &Tokens, account: &str, rules: &ServerRul
             ask(ui, t, account, rules, acts);
         }
     }
-    // Sieve (issue #243): another program's filters, run first and left alone; and MailCraft's
+    // Sieve (issue #243): another program's filters, run first and left alone; and Promail's
     // rules not running, that program having made its own run instead.
     if let Some(other) = &rules.other_script {
         ui.label(

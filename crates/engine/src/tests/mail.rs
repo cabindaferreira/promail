@@ -48,7 +48,7 @@ fn open_marks_read_and_shows_text_and_attachments() {
     let inbox = s.account(sample::SAMPLE_ACCOUNT).unwrap().folder(FolderRole::Inbox).unwrap();
     assert_eq!(inbox.unread, 2);
     // Counts survive a restart.
-    let reopened = Session::open(Some(Store::open(s.store.as_ref().unwrap().root()).unwrap()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let reopened = Session::open(Some(Store::open(s.store.as_ref().unwrap().root()).unwrap()), promail_model::dates::Clock::new(NOW, 0));
     assert_eq!(reopened.account(sample::SAMPLE_ACCOUNT).unwrap().folder(FolderRole::Inbox).unwrap().unread, 2);
     let read = s.run("message.read", &json!({})).unwrap();
     assert_eq!(read["attachments"][0]["mime"], "image/png");
@@ -71,7 +71,7 @@ fn open_marks_read_and_shows_text_and_attachments() {
     assert!(matches!(refused, Err(CmdError::Disabled(_))), "{refused:?}");
     assert!(!exe.exists(), "not written");
     let png = s.store.as_ref().unwrap().root().join("to-open.png");
-    // Opened again where an earlier copy was marked (an older MailCraft marked pictures, and
+    // Opened again where an earlier copy was marked (an older Promail marked pictures, and
     // writing a file keeps its streams): the old mark goes, or Photos asks before showing it.
     if cfg!(windows) {
         std::fs::write(&png, b"old").unwrap();
@@ -189,7 +189,7 @@ fn folders_create_rename_move_delete_and_favorites() {
 
     // Changes persist.
     let root = s.store.as_ref().unwrap().root().to_path_buf();
-    let s2 = Session::open(Some(Store::open(&root).unwrap()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let s2 = Session::open(Some(Store::open(&root).unwrap()), promail_model::dates::Clock::new(NOW, 0));
     assert!(s2.folder(a, "Customers").is_some());
     assert!(s2.folder(a, "Clients").is_none());
 }
@@ -197,9 +197,9 @@ fn folders_create_rename_move_delete_and_favorites() {
 #[test]
 fn remote_folder_changes_are_queued_as_jobs() {
     let store = temp("remote-folders");
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
-    let f = |p: &str, role| mailcraft_model::Folder {
+    let f = |p: &str, role| promail_model::Folder {
         account: id.clone(),
         path: p.into(),
         delimiter: Some('.'),
@@ -246,7 +246,7 @@ hi
     s.run("message.closeWindow", &json!({"key": k.to_id()})).unwrap();
     assert_eq!(s.windows.len(), 1);
     // The focused message without a key; and never more than a handful of windows.
-    let keys: Vec<mailcraft_model::MessageKey> = s.list.iter().map(|m| m.key.clone()).collect();
+    let keys: Vec<promail_model::MessageKey> = s.list.iter().map(|m| m.key.clone()).collect();
     for k in &keys {
         s.run("list.select", &json!({"key": k.to_id()})).unwrap();
         s.run("message.popOut", &json!({})).unwrap();
@@ -302,7 +302,7 @@ fn mailbox_settings_commands() {
     drop(s);
 
     // A server account: replies, quota and settings go through jobs and events.
-    let mut s = Session::open(Some(temp("mailbox-remote")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("mailbox-remote")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     assert_eq!(s.run("account.vacation", &json!({"account": id})).unwrap()["pending"], true);
@@ -322,7 +322,7 @@ fn mailbox_settings_commands() {
     assert!(
         matches!(s.take_jobs().as_slice(), [Job::SetVacation { vacation, .. }] if vacation.enabled && vacation.until.as_deref() == Some("2026-10-20"))
     );
-    let v = mailcraft_model::job::Vacation { enabled: true, text: "Back Monday".into(), ..Default::default() };
+    let v = promail_model::job::Vacation { enabled: true, text: "Back Monday".into(), ..Default::default() };
     s.apply(Event::Vacation { account: id.clone(), vacation: Some(v.clone()), error: Some("refused".into()) });
     assert_eq!(s.run("account.vacation", &json!({"account": id, "refresh": false})).unwrap()["vacation"]["text"], "Back Monday");
     assert!(s.notices.last().is_some_and(|n| n.error && n.text.contains("refused")));
@@ -342,16 +342,16 @@ fn mailbox_settings_commands() {
 fn web_pictures_load_only_when_asked() {
     let (mut s, id) = server_account("pictures", json!({"email": "zoe@example.org", "password": "pw"}), &[("INBOX", FolderRole::Inbox)]);
     let store = s.store.clone().unwrap();
-    let key = |uid| mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 1, uid };
+    let key = |uid| promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 1, uid };
     let msgs = vec![
-        mailcraft_model::Summary { key: key(1), subject: "News".into(), date: NOW, ..Default::default() },
-        mailcraft_model::Summary { key: key(2), subject: "More".into(), date: NOW - 1, ..Default::default() },
+        promail_model::Summary { key: key(1), subject: "News".into(), date: NOW, ..Default::default() },
+        promail_model::Summary { key: key(2), subject: "More".into(), date: NOW - 1, ..Default::default() },
     ];
     store
         .save_folder(
             &id,
             "INBOX",
-            &mailcraft_store::FolderState {
+            &promail_store::FolderState {
                 validity: 1,
                 uid_next: 3,
                 highest_modseq: 0,
@@ -411,7 +411,7 @@ fn web_pictures_load_only_when_asked() {
     s.prefs.blocked_senders.clear();
     assert!(s.pictures_load_alone());
     // In Junk: it asks, whoever sent it.
-    let junk = mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Junk, selectable: true, ..Default::default() };
+    let junk = promail_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Junk, selectable: true, ..Default::default() };
     s.apply(Event::Folders { account: id.clone(), folders: vec![junk] });
     assert!(!s.pictures_load_alone(), "in Junk");
     s.run("view.autoPictures", &json!({"on": false})).unwrap();
@@ -422,8 +422,7 @@ fn web_pictures_load_only_when_asked() {
     s.run("view.webPictures", &json!({"load": "always"})).unwrap();
     assert!(s.prefs.auto_pictures && s.prefs.all_pictures);
     assert!(!s.pictures_allowed(), "in Junk: it asks");
-    let inbox =
-        mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     s.apply(Event::Folders { account: id.clone(), folders: vec![inbox] });
     assert!(s.pictures_allowed(), "failed, and shown all the same");
     s.prefs.blocked_senders.insert("news@shop.example".into());
@@ -440,19 +439,19 @@ fn web_pictures_load_only_when_asked() {
 fn only_mail_that_arrives_later_is_announced() {
     let (mut s, id) = server_account("notify", json!({"email": "zoe@example.org", "password": "pw"}), &[("INBOX", FolderRole::Inbox)]);
     let store = s.store.clone().unwrap();
-    let m = |uid: u32, seen: bool, age: i64| mailcraft_model::Summary {
-        key: mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid },
+    let m = |uid: u32, seen: bool, age: i64| promail_model::Summary {
+        key: promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid },
         subject: format!("m{uid}"),
         date: NOW - age,
-        flags: mailcraft_model::Flags { seen, ..Default::default() },
+        flags: promail_model::Flags { seen, ..Default::default() },
         ..Default::default()
     };
-    let save = |msgs: Vec<mailcraft_model::Summary>| {
+    let save = |msgs: Vec<promail_model::Summary>| {
         store
             .save_folder(
                 &id,
                 "INBOX",
-                &mailcraft_store::FolderState {
+                &promail_store::FolderState {
                     validity: 9,
                     uid_next: 99,
                     highest_modseq: 0,
@@ -487,14 +486,14 @@ fn the_first_message_of_an_empty_inbox_is_new() {
     let (mut s, id) = server_account("notify-empty", json!({"email": "zoe@example.org", "password": "pw"}), &[("INBOX", FolderRole::Inbox)]);
     let store = s.store.clone().unwrap();
     s.apply(Event::Status { account: id.clone(), status: SyncStatus::Online { at: NOW } });
-    let m = mailcraft_model::Summary {
-        key: mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: 1 },
+    let m = promail_model::Summary {
+        key: promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: 1 },
         subject: "first".into(),
         date: NOW,
         ..Default::default()
     };
     store
-        .save_folder(&id, "INBOX", &mailcraft_store::FolderState { validity: 9, uid_next: 2, highest_modseq: 0, messages: vec![m.into()], window: 0 })
+        .save_folder(&id, "INBOX", &promail_store::FolderState { validity: 9, uid_next: 2, highest_modseq: 0, messages: vec![m.into()], window: 0 })
         .unwrap();
     s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
     assert_eq!(s.take_new_mail().into_iter().map(|m| m.subject).collect::<Vec<_>>(), ["first"]);
@@ -510,11 +509,11 @@ fn an_inbox_numbered_again_brings_no_new_mail() {
     let state = |validity: u32, uids: std::ops::RangeInclusive<u32>| {
         let messages = uids
             .map(|uid| {
-                let key = mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity, uid };
-                mailcraft_model::Summary { key, subject: format!("{validity}/{uid}"), date: NOW, ..Default::default() }.into()
+                let key = promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity, uid };
+                promail_model::Summary { key, subject: format!("{validity}/{uid}"), date: NOW, ..Default::default() }.into()
             })
             .collect();
-        mailcraft_store::FolderState { validity, uid_next: 0, highest_modseq: 0, messages, window: 0 }
+        promail_store::FolderState { validity, uid_next: 0, highest_modseq: 0, messages, window: 0 }
     };
     store.save_folder(&id, "INBOX", &state(9, 1..=3)).unwrap();
     s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
@@ -551,12 +550,12 @@ fn a_folder_made_in_the_inbox_shows_under_it() {
     let order: Vec<String> = s.account("sample").unwrap().folders.iter().map(|f| f.path.clone()).collect();
     let inbox = order.iter().position(|p| p == "INBOX").unwrap();
     assert_eq!(order.get(inbox + 1), Some(&path), "right under the Inbox: {order:?}");
-    assert_eq!(s.folder("sample", &path).map(mailcraft_model::Folder::depth), Some(1));
+    assert_eq!(s.folder("sample", &path).map(promail_model::Folder::depth), Some(1));
 }
 
 #[test]
 fn the_samples_office_files_read_as_documents() {
-    use mailcraft_mime::office::{Block, Preview, preview};
+    use promail_mime::office::{Block, Preview, preview};
     let Some(Preview::Document(b)) = preview("order-4471.docx", "", &sample::sample_docx()) else { panic!("not a document") };
     assert!(matches!(&b[0], Block::Paragraph { heading: true, .. }));
     assert!(b.iter().any(|x| matches!(x, Block::Table(rows) if rows.len() == 3 && rows[1][1] == "A2")));
@@ -571,11 +570,11 @@ fn the_samples_office_files_read_as_documents() {
 #[test]
 fn the_reading_pane_marks_mail_read_as_chosen() {
     let mut s = sample_session("read-options");
-    let unread: Vec<mailcraft_model::MessageKey> = s.list.iter().take(4).map(|m| m.key.clone()).collect();
+    let unread: Vec<promail_model::MessageKey> = s.list.iter().take(4).map(|m| m.key.clone()).collect();
     assert_eq!(unread.len(), 4, "the sample has mail");
     s.selection = unread.clone();
     s.run("mail.markUnread", &json!({})).unwrap();
-    let seen = |s: &Session, k: &mailcraft_model::MessageKey| s.summary(k).is_some_and(|m| m.flags.seen);
+    let seen = |s: &Session, k: &promail_model::MessageKey| s.summary(k).is_some_and(|m| m.flags.seen);
     // After a wait: not read until its time, and not at all when left before.
     s.run("view.readingOptions", &json!({"when": "shown", "after": 3})).unwrap();
     s.open_message(&unread[0]);
@@ -632,8 +631,8 @@ fn received_mail_is_listed_when_it_came() {
     let store = temp("received-order");
     sample::seed_if_empty(&store, NOW).unwrap();
     let mut st = store.load_folder("sample", "Projects").unwrap();
-    let m = |uid: u32, subject: &str, date: i64, received: i64| mailcraft_model::Summary {
-        key: mailcraft_model::MessageKey { account: "sample".into(), folder: "Projects".into(), validity: st.validity, uid },
+    let m = |uid: u32, subject: &str, date: i64, received: i64| promail_model::Summary {
+        key: promail_model::MessageKey { account: "sample".into(), folder: "Projects".into(), validity: st.validity, uid },
         message_id: format!("m{uid}@x"),
         subject: subject.into(),
         date,
@@ -644,7 +643,7 @@ fn received_mail_is_listed_when_it_came() {
     late.in_reply_to = "m3@x".into();
     st.messages = vec![late.into(), m(2, "Yesterday's", NOW - 86_400, 0).into(), m(3, "First", NOW - 30 * 86_400, 0).into()];
     store.save_folder("sample", "Projects", &st).unwrap();
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     s.run("folder.open", &json!({"account": "sample", "folder": "Projects"})).unwrap();
     let subjects: Vec<&str> = s.list.iter().map(|m| m.subject.as_str()).collect();
     assert_eq!(subjects, ["Late", "Yesterday's", "First"]);
@@ -675,7 +674,7 @@ fn a_big_folder_changes_all_at_once() {
     assert!(s.list.is_empty(), "{}", s.list.len());
 }
 
-/// What [`a_big_folder_changes_all_at_once`] takes (`cargo test -p mailcraft-engine --release
+/// What [`a_big_folder_changes_all_at_once`] takes (`cargo test -p promail-engine --release
 /// measure_a_big_folder_changed_all_at_once -- --ignored --nocapture`).
 #[test]
 #[ignore = "a measurement: run in release"]
@@ -700,7 +699,7 @@ fn big_folder(name: &str) -> Session {
 
 /// Issue #4: closing loses what online-only accounts hold in memory only (unsent mail, changes
 /// not on the server yet): counted, to ask first. A start without a kept password asks for it,
-/// once while MailCraft runs.
+/// once while Promail runs.
 #[test]
 fn closing_counts_whats_lost_and_a_missing_password_is_asked_for() {
     let mut s = sample_session("lost-on-close");
@@ -712,9 +711,9 @@ fn closing_counts_whats_lost_and_a_missing_password_is_asked_for() {
         .to_string();
     assert_eq!(s.lost_on_close(), (0, 0));
     let store = s.store.clone().unwrap();
-    store.save_ops(&a, &[mailcraft_model::Op::Expunge { keys: Vec::new() }]).unwrap();
-    s.outbox.push((a.clone(), mailcraft_store::OutboxItem { id: 3, ..Default::default() }));
-    s.outbox.push(("sample".into(), mailcraft_store::OutboxItem { id: 4, ..Default::default() }));
+    store.save_ops(&a, &[promail_model::Op::Expunge { keys: Vec::new() }]).unwrap();
+    s.outbox.push((a.clone(), promail_store::OutboxItem { id: 3, ..Default::default() }));
+    s.outbox.push(("sample".into(), promail_store::OutboxItem { id: 4, ..Default::default() }));
     assert_eq!(s.lost_on_close(), (1, 1), "only the online-only account's");
     s.run("account.onlineOnly", &json!({"account": a, "on": false})).unwrap();
     assert_eq!(s.lost_on_close(), (0, 0), "kept on this computer: nothing lost");
@@ -724,7 +723,7 @@ fn closing_counts_whats_lost_and_a_missing_password_is_asked_for() {
     assert_eq!(s.ask_password, std::slice::from_ref(&a));
     s.ask_password.clear();
     needs(&mut s);
-    assert!(s.ask_password.is_empty(), "once while MailCraft runs");
+    assert!(s.ask_password.is_empty(), "once while Promail runs");
 }
 
 /// Issue #46: dates and times as the user writes them, day first and on a 12-hour clock, with the
@@ -734,16 +733,16 @@ fn closing_counts_whats_lost_and_a_missing_password_is_asked_for() {
 fn dates_are_written_as_chosen() {
     let mut s = sample_session("dates-as-chosen");
     let first = s.list[0].when();
-    let before = mailcraft_model::dates::list_time(first, &s.clock);
+    let before = promail_model::dates::list_time(first, &s.clock);
     let out = s.run("view.dateFormat", &json!({"order": "dmy", "hours12": true, "fullInList": true})).unwrap();
     assert_eq!(out, json!({"order": "dmy", "hours12": true, "fullInList": true}));
     s.set_clock(NOW + 60, 0);
-    let now = mailcraft_model::dates::list_time(first, &s.clock);
+    let now = promail_model::dates::list_time(first, &s.clock);
     assert_ne!(now, before);
     assert!(now.contains('/') && (now.ends_with(" AM") || now.ends_with(" PM")), "{now}");
     // One at a time: the others stay.
     s.run("view.dateFormat", &json!({"hours12": false})).unwrap();
-    assert_eq!(s.prefs.date_style.order, mailcraft_model::dates::DateOrder::DayMonthYear);
+    assert_eq!(s.prefs.date_style.order, promail_model::dates::DateOrder::DayMonthYear);
     assert!(s.prefs.date_style.full_in_list && !s.clock.style.hours12);
     assert!(matches!(s.run("view.dateFormat", &json!({"order": "ydm"})), Err(CmdError::Params(_))));
 }

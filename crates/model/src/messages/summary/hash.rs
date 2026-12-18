@@ -1,4 +1,4 @@
-//! FNV-1a, 64 bits: the small, stable hash MailCraft keys and fingerprints are made with. Some
+//! FNV-1a, 64 bits: the small, stable hash Promail keys and fingerprints are made with. Some
 //! are kept (conversation keys, folders' directory names, a data file's checkpoint), so it must
 //! never change: one copy, tested against the published values.
 

@@ -215,7 +215,7 @@ fn privacy_of(class: Option<&str>, secure: Option<&str>) -> Privacy {
 }
 
 /// Classify an event. Nothing changes when it already is so (a `CLASS` written elsewhere,
-/// even one MailCraft doesn't know, stays as it was); public leaves `CLASS` out, as it's the
+/// even one Promail doesn't know, stays as it was); public leaves `CLASS` out, as it's the
 /// default.
 pub fn set_privacy(e: &mut CalEvent, p: Privacy) {
     if privacy(e) == p {

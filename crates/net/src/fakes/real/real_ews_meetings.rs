@@ -2,28 +2,28 @@
 //! (grommunio in Docker; never a real account), run by hand:
 //!
 //! ```text
-//! bash .claude/skills/mailcraft-issues/reference/setup/grommunio.sh <password>
-//! MAILCRAFT_REAL_EWS="http://127.0.0.1:28080/EWS/Exchange.asmx ann@gro.test <password>" \
-//!   MAILCRAFT_REAL_EWS_PEOPLE="bob@gro.test" \
-//!   cargo test -p mailcraft-net real_ews_meeting -- --ignored --nocapture --test-threads 1
+//! bash .claude/skills/promail-issues/reference/setup/grommunio.sh <password>
+//! PROMAIL_REAL_EWS="http://127.0.0.1:28080/EWS/Exchange.asmx ann@gro.test <password>" \
+//!   PROMAIL_REAL_EWS_PEOPLE="bob@gro.test" \
+//!   cargo test -p promail-net real_ews_meeting -- --ignored --nocapture --test-threads 1
 //! ```
 //!
-//! The first of `MAILCRAFT_REAL_EWS_PEOPLE` organizes, signing in with the same password (the
+//! The first of `PROMAIL_REAL_EWS_PEOPLE` organizes, signing in with the same password (the
 //! setup script gives every user one). The server delivers between its mailboxes: grommunio's
 //! own delivery needs IPv6 on its network, which the setup script gives it.
 
 use std::time::{Duration, Instant};
 
-use mailcraft_model::pim::{Pim, StoredEvent};
+use promail_model::pim::{Pim, StoredEvent};
 
 use crate::ews::{Client, El, esc};
 
 /// `url user password` and the organizer's address, from the environment, or `None` (the test is
 /// skipped).
 fn servers() -> Option<(String, String, String, String)> {
-    let v = std::env::var("MAILCRAFT_REAL_EWS").ok()?;
+    let v = std::env::var("PROMAIL_REAL_EWS").ok()?;
     let mut parts = v.split_whitespace().map(str::to_string);
-    let organizer = std::env::var("MAILCRAFT_REAL_EWS_PEOPLE").ok()?.split_whitespace().next()?.to_string();
+    let organizer = std::env::var("PROMAIL_REAL_EWS_PEOPLE").ok()?.split_whitespace().next()?.to_string();
     Some((parts.next()?, parts.next()?, parts.next()?, organizer))
 }
 
@@ -72,12 +72,12 @@ fn answers_in_inbox(c: &Client, subject: &str, want: usize) -> Vec<(String, Stri
 /// Bob's weekly meeting of four, Ann invited, answered from Ann's calendar: the series accepted
 /// and its second occurrence declined go as the server's own answers. The server's copy then has
 /// them (Ann's answer, the occurrence taken out), and Bob gets both answers, mailed by the
-/// server: none was mailed by MailCraft, and the copy there stayed unanswered.
+/// server: none was mailed by Promail, and the copy there stayed unanswered.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_meeting_answers_go_as_the_servers() {
     let Some((url, user, password, organizer)) = servers() else {
-        eprintln!("MAILCRAFT_REAL_EWS or MAILCRAFT_REAL_EWS_PEOPLE isn't set: skipped");
+        eprintln!("PROMAIL_REAL_EWS or PROMAIL_REAL_EWS_PEOPLE isn't set: skipped");
         return;
     };
     let ann = Client::connect(&url, &user, &password, &user).unwrap();
@@ -159,18 +159,18 @@ fn real_ews_meeting_answers_go_as_the_servers() {
 }
 
 /// Issue #293: the organisation's rooms, from its room lists, and a room's free/busy times, run
-/// by hand with `MAILCRAFT_REAL_EWS` and `MAILCRAFT_REAL_EWS_ROOM="<room's address>"` (grommunio:
+/// by hand with `PROMAIL_REAL_EWS` and `PROMAIL_REAL_EWS_ROOM="<room's address>"` (grommunio:
 /// a user with `displaytypeex=7` in a mailing list, `setup/grommunio.sh` makes `harbour@gro.test`
 /// in `rooms@gro.test`): the room is listed as one, and its times can be asked for as a guest's.
 #[test]
-#[ignore = "needs a real Exchange server with a room list in MAILCRAFT_REAL_EWS and MAILCRAFT_REAL_EWS_ROOM"]
+#[ignore = "needs a real Exchange server with a room list in PROMAIL_REAL_EWS and PROMAIL_REAL_EWS_ROOM"]
 fn real_ews_rooms_are_listed() {
-    let (Ok(v), Ok(room)) = (std::env::var("MAILCRAFT_REAL_EWS"), std::env::var("MAILCRAFT_REAL_EWS_ROOM")) else {
-        eprintln!("MAILCRAFT_REAL_EWS or MAILCRAFT_REAL_EWS_ROOM isn't set: skipped");
+    let (Ok(v), Ok(room)) = (std::env::var("PROMAIL_REAL_EWS"), std::env::var("PROMAIL_REAL_EWS_ROOM")) else {
+        eprintln!("PROMAIL_REAL_EWS or PROMAIL_REAL_EWS_ROOM isn't set: skipped");
         return;
     };
     let p: Vec<&str> = v.split_whitespace().collect();
-    let [url, user, password] = p.as_slice() else { panic!("MAILCRAFT_REAL_EWS: url user password") };
+    let [url, user, password] = p.as_slice() else { panic!("PROMAIL_REAL_EWS: url user password") };
     let c = Client::connect(url, user, password, user).unwrap();
     let rooms = c.rooms().unwrap();
     eprintln!("rooms: {rooms:?}");

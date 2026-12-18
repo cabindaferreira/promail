@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use mailcraft_store::Store;
+use promail_store::Store;
 
 use super::super::{Auth, Pool, SyncOptions, Worker};
 use super::*;
@@ -71,7 +71,7 @@ impl Credentials for Choosing {
 }
 
 /// Everything the pool says within a moment.
-fn said(pool: &Pool) -> Vec<mailcraft_model::Event> {
+fn said(pool: &Pool) -> Vec<promail_model::Event> {
     std::iter::from_fn(|| pool.wait(std::time::Duration::from_millis(50))).collect()
 }
 
@@ -84,10 +84,10 @@ fn keeping_a_sign_in_is_chosen_before_it_is_given() {
     let creds = Arc::new(Choosing::default());
     let mut pool = Pool::new(store.clone(), creds.clone());
     // Working offline, the start is kept on this thread, where the order can be read.
-    pool.submit(mailcraft_model::Job::WorkOffline { on: true });
+    pool.submit(promail_model::Job::WorkOffline { on: true });
     let acc = AccountConfig { id: "a1".into(), ..Default::default() };
-    pool.submit(mailcraft_model::Job::Remember { account: acc.clone(), on: true });
-    pool.submit(mailcraft_model::Job::Start { account: acc.clone(), password: Some(mailcraft_model::job::Secret("pw".into())) });
+    pool.submit(promail_model::Job::Remember { account: acc.clone(), on: true });
+    pool.submit(promail_model::Job::Start { account: acc.clone(), password: Some(promail_model::job::Secret("pw".into())) });
     assert_eq!(creds.asked(), ["remember true", "set pw"]);
     let _ = said(&pool);
 
@@ -101,11 +101,11 @@ fn keeping_a_sign_in_is_chosen_before_it_is_given() {
     };
     start(&pool);
     let events = said(&pool);
-    assert!(events.iter().any(|e| matches!(e, mailcraft_model::Event::Remembered { account } if account == "a1")), "{events:?}");
+    assert!(events.iter().any(|e| matches!(e, promail_model::Event::Remembered { account } if account == "a1")), "{events:?}");
 
     // Held for the run alone: nothing said.
-    pool.submit(mailcraft_model::Job::Remember { account: acc.clone(), on: false });
+    pool.submit(promail_model::Job::Remember { account: acc.clone(), on: false });
     start(&pool);
     let events = said(&pool);
-    assert!(!events.iter().any(|e| matches!(e, mailcraft_model::Event::Remembered { .. })), "{events:?}");
+    assert!(!events.iter().any(|e| matches!(e, promail_model::Event::Remembered { .. })), "{events:?}");
 }

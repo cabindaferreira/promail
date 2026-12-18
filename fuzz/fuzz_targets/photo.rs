@@ -3,7 +3,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_mime as mime;
+use promail_mime as mime;
 
 fuzz_target!(|input: &[u8]| {
     if let Some(clean) = mime::without_location(input) {

@@ -2,10 +2,10 @@
 //! times drawn among the events (opening nothing), and its state beside its name; colleagues'
 //! calendars picked from the address book, and calendar groups.
 
-use mailcraft_engine::model::Event as NetEvent;
-use mailcraft_engine::model::ical::ShowAs;
-use mailcraft_engine::model::pim::free_busy::{Busy, FreeBusyAnswer};
-use mailcraft_engine::model::pim::{CalendarInfo, shared_calendar_id};
+use promail_engine::model::Event as NetEvent;
+use promail_engine::model::ical::ShowAs;
+use promail_engine::model::pim::free_busy::{Busy, FreeBusyAnswer};
+use promail_engine::model::pim::{CalendarInfo, shared_calendar_id};
 
 use super::*;
 
@@ -223,7 +223,7 @@ fn colleagues_open_from_a_calendar_server_that_schedules() {
             .collect()
     };
     assert!(links(&mut a).is_empty(), "not known to schedule yet");
-    let sync = mailcraft_engine::model::pim::DavSync {
+    let sync = promail_engine::model::pim::DavSync {
         caldav_home: Some("https://dav.example.org/calendars/zoe/".into()),
         calendars: Some(vec![CalendarInfo {
             id: "https://dav.example.org/calendars/zoe/personal/".into(),

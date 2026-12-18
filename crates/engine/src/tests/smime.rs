@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::session::{Lock, Seal};
-use mailcraft_smime as smime;
+use promail_smime as smime;
 
 mod addresses;
 mod pgp;
@@ -31,9 +31,9 @@ fn riley() -> smime::Identity {
 }
 
 /// Put `raw` in the sample Inbox and open it.
-fn open_raw(s: &mut Session, uid: u32, raw: &[u8]) -> mailcraft_model::MessageKey {
-    let key = mailcraft_model::MessageKey { uid, ..next_key(s, "sample", "INBOX") };
-    let summary = mailcraft_mime::summary_from_full(raw, key, mailcraft_model::Flags::default(), 0, s.clock.now);
+fn open_raw(s: &mut Session, uid: u32, raw: &[u8]) -> promail_model::MessageKey {
+    let key = promail_model::MessageKey { uid, ..next_key(s, "sample", "INBOX") };
+    let summary = promail_mime::summary_from_full(raw, key, promail_model::Flags::default(), 0, s.clock.now);
     let key = file_in(s, summary, Some(raw));
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -62,7 +62,7 @@ fn answer_decrypt(s: &mut Session) {
     for j in s.take_jobs() {
         if let Job::Decrypt { key, cms, .. } = j {
             let event = match smime::decrypt(&cms, &riley(), &mut rand_core::UnwrapErr(getrandom::SysRng)) {
-                Ok((c, authenticated)) => Event::Decrypted { key, content: Some(mailcraft_model::Private(c)), authenticated, error: None },
+                Ok((c, authenticated)) => Event::Decrypted { key, content: Some(promail_model::Private(c)), authenticated, error: None },
                 Err(e) => Event::Decrypted { key, content: None, authenticated: false, error: Some(e.to_string()) },
             };
             s.apply(event);
@@ -145,14 +145,14 @@ fn the_oldest_decrypted_message_not_shown_is_let_go_first() {
     let entity = b"Content-Type: text/plain\r\n\r\nElsewhere.\r\n".to_vec();
     let mut others = Vec::new();
     for n in 0..64 {
-        let key = mailcraft_model::MessageKey { uid: 20_000 + n, ..next_key(&s, "sample", "INBOX") };
-        let summary = mailcraft_mime::summary_from_full(&raw, key, mailcraft_model::Flags::default(), 0, s.clock.now);
+        let key = promail_model::MessageKey { uid: 20_000 + n, ..next_key(&s, "sample", "INBOX") };
+        let summary = promail_mime::summary_from_full(&raw, key, promail_model::Flags::default(), 0, s.clock.now);
         let key = file_in(&mut s, summary, Some(&raw));
-        s.apply(Event::Decrypted { key: key.clone(), content: Some(mailcraft_model::Private(entity.clone())), authenticated: true, error: None });
+        s.apply(Event::Decrypted { key: key.clone(), content: Some(promail_model::Private(entity.clone())), authenticated: true, error: None });
         others.push(key);
     }
     assert_eq!(s.reading.as_ref().map(|r| r.key.clone()), Some(shown.clone()), "still shown");
-    let asked = |s: &mut Session, key: &mailcraft_model::MessageKey| {
+    let asked = |s: &mut Session, key: &promail_model::MessageKey| {
         s.take_jobs();
         s.run("list.open", &json!({"key": key.to_id()})).unwrap();
         s.take_jobs().iter().any(|j| matches!(j, Job::Decrypt { .. }))
@@ -197,7 +197,7 @@ fn sending_signs_and_encrypts_to_known_people_only() {
     s.apply(Event::Protected {
         account: "sample".into(),
         id,
-        raw: Some(mailcraft_model::Private(b"From: riley@studio.example\r\nSubject: Plan\r\n\r\nsealed\r\n".to_vec())),
+        raw: Some(promail_model::Private(b"From: riley@studio.example\r\nSubject: Plan\r\n\r\nsealed\r\n".to_vec())),
         error: None,
     });
     assert!(s.compose.as_ref().is_none_or(|c| c.id != id) && s.composes.iter().all(|c| c.id != id), "it went");
@@ -262,7 +262,7 @@ fn an_older_certificate_is_kept_for_reading() {
     )
     .unwrap();
     let outer = b"From: Ana <ana@posteo.example>\r\nTo: riley@studio.example\r\nSubject: Old\r\nDate: Sat, 24 Oct 2026 09:00:00 +0000\r\nMessage-ID: <old@posteo.example>\r\n";
-    let raw = mailcraft_mime::smime::encrypted_message(outer, &sealed, true);
+    let raw = promail_mime::smime::encrypted_message(outer, &sealed, true);
     let key = open_raw(&mut s, 9100, &raw);
     let asked = s.take_jobs();
     assert!(asked.iter().any(|j| matches!(j, Job::Decrypt { .. })));
@@ -270,7 +270,7 @@ fn an_older_certificate_is_kept_for_reading() {
         key: key.clone(),
         content: None,
         authenticated: false,
-        error: Some("it was encrypted to a certificate MailCraft doesn't have".into()),
+        error: Some("it was encrypted to a certificate Promail doesn't have".into()),
     });
     assert!(matches!(security(&s).lock, Some(Lock::Failed(_))));
 
@@ -313,7 +313,7 @@ fn the_root_that_came_with_ones_own_certificate_is_trusted() {
     let store = s.store.clone().unwrap();
     let inbox = store.load_folder("sample", "INBOX").unwrap();
     assert!(!inbox.messages.iter().find(|m| m.key.uid == 9341).unwrap().has_attachments);
-    let enc = mailcraft_mime::summary_from_full(&testdata("encrypted-cbc.eml"), Default::default(), Default::default(), 0, 0);
+    let enc = promail_mime::summary_from_full(&testdata("encrypted-cbc.eml"), Default::default(), Default::default(), 0, 0);
     assert!(!enc.has_attachments);
 }
 
@@ -325,12 +325,12 @@ fn protected_headers_are_the_ones_shown() {
     let raw =
         b"From: Riley <riley@studio.example>\r\nTo: riley@studio.example\r\nSubject: The real subject\r\nDate: Sat, 24 Oct 2026 09:00:00 +0000\r\n\
 Message-ID: <hp1@studio.example>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nInside.\r\n";
-    let (outer, entity) = mailcraft_mime::smime::entity_of(raw);
-    let (_, protected) = mailcraft_mime::smime::protect_headers(&outer, &entity, false, false);
+    let (outer, entity) = promail_mime::smime::entity_of(raw);
+    let (_, protected) = promail_mime::smime::protect_headers(&outer, &entity, false, false);
     let signature = smime::sign(&protected, &riley(), LATER, &mut rand_core::UnwrapErr(getrandom::SysRng)).unwrap();
     // On the way, someone changed the subject outside the signature.
     let changed = String::from_utf8_lossy(&outer).replace("The real subject", "Changed on the way").into_bytes();
-    let sent = mailcraft_mime::smime::signed_message(&changed, &protected, &signature, "=_t1");
+    let sent = promail_mime::smime::signed_message(&changed, &protected, &signature, "=_t1");
     open_raw(&mut s, 9351, &sent);
     let sec = security(&s);
     assert!(sec.headers);
@@ -360,7 +360,7 @@ fn a_withdrawn_certificate_is_said_only_when_asked_for() {
     assert!(!s.take_jobs().iter().any(|j| matches!(j, Job::CheckRevocation { .. })));
     // The authority's answer shows at once, and is kept until it runs out.
     let cert = chain[0].clone();
-    let good = mailcraft_model::Revocation::Good { until: Some(s.clock.now + 600) };
+    let good = promail_model::Revocation::Good { until: Some(s.clock.now + 600) };
     s.apply(Event::Revocation { cert: cert.clone(), status: good });
     assert_eq!(security(&s).signed.unwrap().revocation, Some(crate::RevocationCheck::Good));
     open_raw(&mut s, 9354, &testdata("signed-clear.eml"));
@@ -369,16 +369,16 @@ fn a_withdrawn_certificate_is_said_only_when_asked_for() {
     s.clock.now += 700;
     open_raw(&mut s, 9355, &testdata("signed-clear.eml"));
     assert!(s.take_jobs().iter().any(|j| matches!(j, Job::CheckRevocation { .. })), "the answer ran out");
-    s.apply(Event::Revocation { cert: cert.clone(), status: mailcraft_model::Revocation::Unknown { why: "no answer".into() } });
+    s.apply(Event::Revocation { cert: cert.clone(), status: promail_model::Revocation::Unknown { why: "no answer".into() } });
     let signed = security(&s).signed.unwrap();
     assert_eq!((signed.seal, signed.revocation), (Seal::Trusted, Some(crate::RevocationCheck::Unknown("no answer".into()))));
     s.clock.now += 7_200;
     open_raw(&mut s, 9356, &testdata("signed-clear.eml"));
     assert!(s.take_jobs().iter().any(|j| matches!(j, Job::CheckRevocation { .. })));
     // Withdrawn: said in place of trusted, and it stays so.
-    s.apply(Event::Revocation { cert: cert.clone(), status: mailcraft_model::Revocation::Revoked { at: LATER - 60 } });
+    s.apply(Event::Revocation { cert: cert.clone(), status: promail_model::Revocation::Revoked { at: LATER - 60 } });
     assert_eq!(security(&s).signed.unwrap().seal, Seal::Untrusted(vec![smime::Problem::Revoked(LATER - 60)]));
-    s.apply(Event::Revocation { cert, status: mailcraft_model::Revocation::Good { until: None } });
+    s.apply(Event::Revocation { cert, status: promail_model::Revocation::Good { until: None } });
     s.clock.now += 30 * 86_400;
     open_raw(&mut s, 9357, &testdata("signed-clear.eml"));
     assert!(!s.take_jobs().iter().any(|j| matches!(j, Job::CheckRevocation { .. })));
@@ -398,7 +398,7 @@ fn a_certificate_on_a_smart_card_becomes_the_accounts() {
     assert!(!format!("{:?}", s.card_search()).contains("123456"), "{:?}", s.card_search());
     // Nothing used before anything's found.
     assert!(s.run("security.useKey", &json!({"index": 0})).is_err());
-    let card = mailcraft_model::HeldKey { label: "riley (PIV)".into(), cert: riley().chain[0].clone(), at: "{\"kind\":\"card\"}".into() };
+    let card = promail_model::HeldKey { label: "riley (PIV)".into(), cert: riley().chain[0].clone(), at: "{\"kind\":\"card\"}".into() };
     s.apply(Event::HeldKeys { keys: vec![card.clone()], error: None });
     assert_eq!((s.card_search().searching, s.card_search().keys.len()), (false, 1));
     assert_eq!(s.card_search().modules, ["/usr/lib/opensc-pkcs11.so"], "kept across searches");
@@ -443,10 +443,10 @@ fn a_withdrawn_answer_outlives_a_full_cache() {
     open_raw(&mut s, 9361, &testdata("signed-clear.eml"));
     let chain = s.take_jobs().into_iter().find_map(|j| if let Job::CheckRevocation { chain } = j { Some(chain) } else { None }).unwrap();
     let ana = chain[0].clone();
-    s.apply(Event::Revocation { cert: ana.clone(), status: mailcraft_model::Revocation::Revoked { at: LATER - 60 } });
+    s.apply(Event::Revocation { cert: ana.clone(), status: promail_model::Revocation::Revoked { at: LATER - 60 } });
     // Three hundred other signers' answers: more than are kept.
     for i in 0..300u32 {
-        s.apply(Event::Revocation { cert: i.to_be_bytes().to_vec(), status: mailcraft_model::Revocation::Good { until: None } });
+        s.apply(Event::Revocation { cert: i.to_be_bytes().to_vec(), status: promail_model::Revocation::Good { until: None } });
     }
     // Ana's is still withdrawn: not asked again, and said.
     open_raw(&mut s, 9362, &testdata("signed-clear.eml"));
@@ -488,7 +488,7 @@ fn a_withdrawn_certificate_reaches_no_one_at_once() {
     s.run("compose.update", &json!({"to": "ana@posteo.example", "subject": "Plan"})).unwrap();
     assert_eq!(s.encryption_reach(), Some(crate::Reach::Everyone(crate::Scheme::Smime)));
     let cert = s.smime_settings("sample").known.get("ana@posteo.example").map(|k| k.cert.clone()).unwrap();
-    s.apply(Event::Revocation { cert, status: mailcraft_model::Revocation::Revoked { at: LATER - 60 } });
+    s.apply(Event::Revocation { cert, status: promail_model::Revocation::Revoked { at: LATER - 60 } });
     assert_eq!(s.encryption_reach(), Some(crate::Reach::Missing { scheme: crate::Scheme::Smime, who: vec!["ana@posteo.example".into()] }));
 }
 
@@ -504,7 +504,7 @@ fn settings_never_kept_are_the_defaults() {
 
 /// Audit #468: the account's own certificates, read once each time they change, are what its
 /// settings hold after every change (imported, renewed, an older one forgotten, the one in use
-/// forgotten) and when MailCraft opens again; a damaged one is left out, the rest still found.
+/// forgotten) and when Promail opens again; a damaged one is left out, the rest still found.
 #[test]
 fn own_certificates_follow_every_change() {
     let fingerprint = |der: &[u8]| smime::cert::info(der).unwrap().fingerprint;
@@ -528,8 +528,8 @@ fn own_certificates_follow_every_change() {
     // The one in use signs the account's mail, the certificate with what's read of it.
     let (der, info) = s.own_cert_for("sample", "").unwrap();
     assert_eq!((der, info.fingerprint.clone()), (now.as_slice(), fingerprint(&now)));
-    // As MailCraft opens again.
-    let again = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(LATER, 0));
+    // As Promail opens again.
+    let again = Session::open(Some(store.clone()), promail_model::dates::Clock::new(LATER, 0));
     assert_eq!(shown(&again), shown(&s));
     // The one in use forgotten: the older one signs, itself, not the damaged one before it.
     s.run("security.forget", &json!({})).unwrap();
@@ -539,13 +539,13 @@ fn own_certificates_follow_every_change() {
     // Then the older one.
     s.run("security.forget", &json!({"older": fingerprint(&old.chain[0])})).unwrap();
     assert_eq!(shown(&s), (None, vec![]));
-    let again = Session::open(Some(store), mailcraft_model::dates::Clock::new(LATER, 0));
+    let again = Session::open(Some(store), promail_model::dates::Clock::new(LATER, 0));
     assert_eq!(shown(&again), (None, vec![]));
 }
 
 /// Audit #264: what a message being written and sent reads of the account's settings (whether
 /// it signs, sends its key) costs the same with 5000 people's certificates and keys known as
-/// with none. Run in release: `cargo test --release -p mailcraft-engine --lib
+/// with none. Run in release: `cargo test --release -p promail-engine --lib
 /// settings_read_with_many_known -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
@@ -557,7 +557,7 @@ fn settings_read_with_many_known() {
         |kind: &str| -> serde_json::Map<String, Value> { (0..5000).map(|n| (format!("person{n}@far.example"), json!({ kind: blob }))).collect() };
     store.save_account_doc("sample", crate::session::SMIME_DOC, &json!({"sign": true, "known": known("cert")})).unwrap();
     store.save_account_doc("sample", crate::session::PGP_DOC, &json!({"known": known("key")})).unwrap();
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     assert_eq!((s.smime_settings("sample").known.len(), s.pgp_settings("sample").known.len()), (5000, 5000));
     s.run("mail.new", &json!({})).unwrap();
     let raw = b"From: Riley <riley@studio.example>\r\nTo: ana@posteo.example\r\nSubject: Hi\r\n\r\nHello\r\n".to_vec();
@@ -573,7 +573,7 @@ fn settings_read_with_many_known() {
 /// Audit #468: what File › Info's Security card asks of the account's own certificates on every
 /// frame (the one in use, the older ones, which addresses each signs, whether it can protect),
 /// and a message being written (which certificate signs it), parse none of them. Run in
-/// release: `cargo test --release -p mailcraft-engine --lib own_certificates_read_measure --
+/// release: `cargo test --release -p promail-engine --lib own_certificates_read_measure --
 /// --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]

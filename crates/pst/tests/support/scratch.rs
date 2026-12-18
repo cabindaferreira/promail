@@ -20,10 +20,10 @@ impl Drop for Scratch {
 
 thread_local!(static SCRATCH: RefCell<Scratch> = RefCell::default());
 
-/// A new, empty folder for the test, `mailcraft-<name>-<pid>` in the temporary folder: what a
+/// A new, empty folder for the test, `promail-<name>-<pid>` in the temporary folder: what a
 /// run before left there is removed now, and the folder with all in it once the test is over.
 pub(crate) fn scratch(name: &str) -> PathBuf {
-    let folder = std::env::temp_dir().join(format!("mailcraft-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("promail-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     SCRATCH.with(|s| s.borrow_mut().0.push(folder.clone()));

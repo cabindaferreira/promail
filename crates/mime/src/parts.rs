@@ -1,4 +1,4 @@
-//! What MailCraft reads of mail-parser's parts: the files a message carries, a part's bytes, and
+//! What Promail reads of mail-parser's parts: the files a message carries, a part's bytes, and
 //! its header fields as written.
 
 use std::borrow::Cow;

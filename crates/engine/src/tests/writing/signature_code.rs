@@ -2,8 +2,8 @@
 //! (issue #11).
 
 use super::*;
-use mailcraft_mime as mime;
-use mailcraft_model::MessageKey;
+use promail_mime as mime;
+use promail_model::MessageKey;
 
 /// A card as signature makers write one: the photo on the left, the details on the right.
 fn card(png: &[u8]) -> String {
@@ -54,7 +54,7 @@ fn a_signature_in_html_code_is_sent_as_written() {
     assert!(p.text.contains("Hello Ann"), "{}", p.text);
     assert_eq!(p.images.len(), 1, "{:?}", p.images);
     let cid = p.images[0].trim_start_matches("cid:").to_string();
-    assert!(cid.starts_with("signature1.") && cid.ends_with("@mailcraft"), "{cid}");
+    assert!(cid.starts_with("signature1.") && cid.ends_with("@promail"), "{cid}");
     let photo = p.attachments.iter().find(|a| a.content_id.as_deref() == Some(cid.as_str())).expect("the photo goes with it");
     let raw = s.store.as_ref().unwrap().read_body(&photo_key(&s, "Card")).unwrap();
     assert_eq!(mime::attachment_data(&raw, photo.index), Some(png));

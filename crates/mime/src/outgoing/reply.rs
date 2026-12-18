@@ -2,8 +2,8 @@
 //! original quoted under the text the way Outlook lays it out, its labels and date in the language
 //! the reply is written in.
 
-use mailcraft_model::EmailAddress;
-use mailcraft_model::dates::{Clock, full_time};
+use promail_model::EmailAddress;
+use promail_model::dates::{Clock, full_time};
 use serde::{Deserialize, Serialize};
 
 use crate::{Draft, Parsed, layout, rich};
@@ -17,7 +17,7 @@ pub enum ReplyMode {
 }
 
 fn prefixed(prefix: &str, subject: &str) -> String {
-    let base = mailcraft_model::thread::without_prefixes(subject);
+    let base = promail_model::thread::without_prefixes(subject);
     let already = subject.trim().to_ascii_lowercase().starts_with(&prefix.to_ascii_lowercase());
     if already { subject.trim().to_string() } else { format!("{prefix} {base}") }
 }
@@ -25,7 +25,7 @@ fn prefixed(prefix: &str, subject: &str) -> String {
 /// The words over the original in a reply or forward, in the language it's written in (Outlook
 /// writes them in the user's: `Von:`, `Gesendet:`… in German). The window gives them; English
 /// here, for the CLI and tests. What reads a quote back knows every language's
-/// ([`mailcraft_model::messages::quoted`]).
+/// ([`promail_model::messages::quoted`]).
 #[derive(Clone, Debug)]
 pub struct QuoteWords {
     pub from: String,
@@ -33,7 +33,7 @@ pub struct QuoteWords {
     pub to: String,
     pub cc: String,
     pub subject: String,
-    /// The Sent line's date as the language writes it, from MailCraft's own ([`full_time`]:
+    /// The Sent line's date as the language writes it, from Promail's own ([`full_time`]:
     /// `Wed 2026-10-14 12:00`).
     pub date: fn(&str) -> String,
 }
@@ -68,10 +68,10 @@ fn quoted_original(p: &Parsed, clock: &Clock, words: &QuoteWords, body: bool) ->
     let sent = (words.date)(&full_time(p.date, clock));
     let mut lines: Vec<(&str, String)> = vec![(label(&words.from, "From:"), p.from.to_string()), (label(&words.sent, "Sent:"), sent)];
     if !p.to.is_empty() {
-        lines.push((label(&words.to, "To:"), mailcraft_model::addr::format_list(&p.to)));
+        lines.push((label(&words.to, "To:"), promail_model::addr::format_list(&p.to)));
     }
     if !p.cc.is_empty() {
-        lines.push((label(&words.cc, "Cc:"), mailcraft_model::addr::format_list(&p.cc)));
+        lines.push((label(&words.cc, "Cc:"), promail_model::addr::format_list(&p.cc)));
     }
     lines.push((label(&words.subject, "Subject:"), p.subject.clone()));
     // The rule: an empty paragraph drawn as a line.

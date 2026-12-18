@@ -1,4 +1,4 @@
-//! Typing right-to-left text into MailCraft's boxes: egui 0.37 lays a Hebrew or Arabic run out
+//! Typing right-to-left text into Promail's boxes: egui 0.37 lays a Hebrew or Arabic run out
 //! with more places than it has letters ("שלום", four letters, ended at seven: emilk/egui#8576),
 //! and Ctrl+Backspace or Alt+Left from there ran a count under zero. The Craft apps' egui fork
 //! counts right (the fix of emilk/egui#8698).
@@ -138,7 +138,7 @@ fn top_search_query_follows_interface_direction() {
             assert_eq!(field.len(), 1, "{module} {lang}: search input missing or duplicated: {texts:?}");
             let ink = field[0].ink;
             let rect = ctx
-                .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("mailcraft-top-search-input-rect")))
+                .data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("promail-top-search-input-rect")))
                 .expect("top search TextEdit rect recorded by the app");
             let space_left = ink.left() - rect.left();
             let space_right = rect.right() - ink.right();

@@ -201,7 +201,7 @@ fn only_the_ribbons_buttons_take_key_tips() {
 /// What the Home tab's buttons pay for key tips on a frame where none show (Alt not pressed), as
 /// the ribbon draws them.
 #[test]
-#[ignore = "a measurement: cargo test --release -p mailcraft-ui-egui --lib measure_idle_apply -- --ignored --nocapture"]
+#[ignore = "a measurement: cargo test --release -p promail-ui-egui --lib measure_idle_apply -- --ignored --nocapture"]
 fn measure_idle_apply() {
     let ctx = Context::default();
     let t = Tokens::light();

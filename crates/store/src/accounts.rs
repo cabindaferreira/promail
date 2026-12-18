@@ -2,7 +2,7 @@
 
 use std::sync::atomic::AtomicBool;
 
-use mailcraft_model::job::progress::Work;
+use promail_model::job::progress::Work;
 
 use crate::*;
 
@@ -83,8 +83,8 @@ impl Store {
 
     /// Keep an account online only (issue #4): its mail, folder lists, changes waiting for the
     /// server, Outbox, calendars and contacts are held in memory and never written anywhere, so
-    /// nothing of it is left on this computer once MailCraft closes. Turned on, what was kept on
-    /// disk comes into memory (nothing is lost while MailCraft runs) and its data file goes;
+    /// nothing of it is left on this computer once Promail closes. Turned on, what was kept on
+    /// disk comes into memory (nothing is lost while Promail runs) and its data file goes;
     /// turned off, what's held is written out to disk again.
     pub fn set_online_only(&self, account: &str, on: bool) -> Result<()> {
         if self.is_online_only(account) == on {
@@ -167,7 +167,7 @@ impl Store {
         self.root.join(safe_segment(account))
     }
 
-    /// Fill an account from an existing MailCraft data file (`.mailcraft`): its folders, mail,
+    /// Fill an account from an existing Promail data file (`.promail`): its folders, mail,
     /// calendar and contacts, as they were. The file is only read (from a copy). Messages are
     /// renumbered as this account's; returns how many there are.
     #[cfg(not(target_arch = "wasm32"))]
@@ -201,7 +201,7 @@ impl Store {
             for (k, v) in batch {
                 // Nor the note an import into it kept of how far it got: this account's import
                 // is a copy, not that one going on. Nor that the file was the user's own, taken
-                // on where it was: the copy is MailCraft's.
+                // on where it was: the copy is Promail's.
                 if k == "ops.json" || k == "import.json" || k == crate::IN_PLACE || k.starts_with("outbox/") {
                     continue;
                 }

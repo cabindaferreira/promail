@@ -1,6 +1,6 @@
 //! Engine tests: Undo of a big move, and a big move to another account's server, timed.
 
-use mailcraft_model::{Folder, MessageKey, Summary};
+use promail_model::{Folder, MessageKey, Summary};
 
 use super::*;
 
@@ -31,7 +31,7 @@ fn account_with(s: &mut Session, email: &str, local: bool, folder: &str, n: u32)
         } else {
             Vec::new()
         };
-        let st = mailcraft_store::FolderState { validity: 9, uid_next: n + 1, messages, ..Default::default() };
+        let st = promail_store::FolderState { validity: 9, uid_next: n + 1, messages, ..Default::default() };
         store.save_folder(&id, path, &st).unwrap();
         s.apply(Event::FolderChanged { account: id.clone(), folder: path.into() });
     }
@@ -41,21 +41,21 @@ fn account_with(s: &mut Session, email: &str, local: bool, folder: &str, n: u32)
 
 /// 5,000 messages older than any there moved into an Archive of 50,000 kept on this computer
 /// (so listed after them), then the move undone: the Undo timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_undo_big_move -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_undo_big_move -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_undo_big_move() {
-    let mut s = Session::open(Some(temp("measure-undo-move")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("measure-undo-move")), promail_model::dates::Clock::new(NOW, 0));
     let id = account_with(&mut s, "ben@example.org", true, "Archive", 50_000);
     let store = s.store.clone().unwrap();
-    let inbox: Vec<mailcraft_model::SharedSummary> = (1..=5000)
+    let inbox: Vec<promail_model::SharedSummary> = (1..=5000)
         .map(|uid| {
             let key = MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid };
             Summary { key, subject: format!("Old {uid}"), message_id: format!("old{uid}@x.example"), date: NOW - 30 * 86_400, ..Default::default() }
                 .into()
         })
         .collect();
-    store.save_folder(&id, "INBOX", &mailcraft_store::FolderState { validity: 9, uid_next: 5001, messages: inbox, ..Default::default() }).unwrap();
+    store.save_folder(&id, "INBOX", &promail_store::FolderState { validity: 9, uid_next: 5001, messages: inbox, ..Default::default() }).unwrap();
     s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
     s.run("folder.open", &json!({"account": id, "folder": "INBOX"})).unwrap();
     s.run("list.selectAll", &json!({})).unwrap();
@@ -68,11 +68,11 @@ fn measure_undo_big_move() {
 
 /// 10,000 messages moved from an account kept on this computer to another's server, and the
 /// server's answer (all of them there) taken in, timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_big_move_across -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_big_move_across -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_big_move_across() {
-    let mut s = Session::open(Some(temp("measure-move-across")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("measure-move-across")), promail_model::dates::Clock::new(NOW, 0));
     let from = account_with(&mut s, "ben@example.org", true, "INBOX", 10_000);
     let to = account_with(&mut s, "zoe@example.org", false, "INBOX", 0);
     let store = s.store.clone().unwrap();
@@ -95,11 +95,11 @@ fn measure_big_move_across() {
 
 /// 1,000 messages of an open Inbox of 100,000 on a server downloaded, each one's summary filled
 /// from its source as it comes ([`Event::Filled`]), timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_filled_big_folder -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_filled_big_folder -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_filled_big_folder() {
-    let mut s = Session::open(Some(temp("measure-filled")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("measure-filled")), promail_model::dates::Clock::new(NOW, 0));
     let id = account_with(&mut s, "zoe@example.org", false, "INBOX", 100_000);
     s.run("folder.open", &json!({"account": id, "folder": "INBOX"})).unwrap();
     let t = std::time::Instant::now();
@@ -114,13 +114,13 @@ fn measure_filled_big_folder() {
 /// An open Inbox of 100,000 messages on a server, each summary filled as real mail is, all of
 /// them selected: copying the selection out timed, and Mark as Read, Flag, Mark Complete and
 /// Delete on it. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_commands_on_big_selection -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_commands_on_big_selection -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_commands_on_big_selection() {
-    let mut s = Session::open(Some(temp("measure-big-selection")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("measure-big-selection")), promail_model::dates::Clock::new(NOW, 0));
     let id = account_with(&mut s, "zoe@example.org", false, "INBOX", 0);
-    let a = |n: u32| mailcraft_model::EmailAddress { name: format!("Person Number {n}"), email: format!("person{n}@somewhere.example") };
+    let a = |n: u32| promail_model::EmailAddress { name: format!("Person Number {n}"), email: format!("person{n}@somewhere.example") };
     let messages = (1..=100_000u32)
         .map(|uid| {
             let key = MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid };
@@ -141,7 +141,7 @@ fn measure_commands_on_big_selection() {
         })
         .collect();
     let store = s.store.clone().unwrap();
-    store.save_folder(&id, "INBOX", &mailcraft_store::FolderState { validity: 9, uid_next: 100_001, messages, ..Default::default() }).unwrap();
+    store.save_folder(&id, "INBOX", &promail_store::FolderState { validity: 9, uid_next: 100_001, messages, ..Default::default() }).unwrap();
     s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
     s.run("folder.open", &json!({"account": id, "folder": "INBOX"})).unwrap();
     s.run("list.selectAll", &json!({})).unwrap();

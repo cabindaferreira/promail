@@ -175,14 +175,14 @@ fn drafts_made_after_sent_keeps_sent() {
     let (mut pool, store, _log) = online(&st, "sent-kept");
     send(&mut pool);
     copy_in(&st, "Sent");
-    let has = |folders: &[mailcraft_model::Folder], path: &str, role| folders.iter().any(|f| f.path == path && f.role == role);
+    let has = |folders: &[promail_model::Folder], path: &str, role| folders.iter().any(|f| f.path == path && f.role == role);
     eventually("the account to know Sent", || has(&store.load_folders("a1").unwrap_or_default(), "Sent", FolderRole::Sent));
     let draft = b"From: me@studio.example\r\nSubject: Plans\r\nMessage-ID: <both@studio.example>\r\n\r\nto finish\r\n".to_vec();
     pool.submit(Job::SaveDraft { account: "a1".into(), raw: draft, folder: "Drafts".into(), replaces: None });
     let mut seen =
         until(&pool, "draft saved", |e| matches!(e, Event::DraftSaved { message_id, error: None, .. } if message_id == "both@studio.example"));
     seen.extend(crate::waiting::until_idle(&pool, "a1"));
-    let lists: Vec<&Vec<mailcraft_model::Folder>> =
+    let lists: Vec<&Vec<promail_model::Folder>> =
         seen.iter().filter_map(|e| if let Event::Folders { folders, .. } = e { Some(folders) } else { None }).collect();
     assert!(lists.iter().any(|l| has(l, "Drafts", FolderRole::Drafts)), "Drafts said: {lists:?}");
     for l in &lists {
@@ -193,7 +193,7 @@ fn drafts_made_after_sent_keeps_sent() {
     pool.submit(Job::Remove { account: "a1".into() });
 }
 
-/// A draft kept on this computer as MailCraft closed, while its save was on its way and got there
+/// A draft kept on this computer as Promail closed, while its save was on its way and got there
 /// too: sent up again at the next connection, it replaces the copy there (the same Message-ID),
 /// so Drafts has it once (found in review: twice).
 #[test]
@@ -231,7 +231,7 @@ fn save_draft(pool: &mut crate::worker::Pool, raw: &[u8], id: &str) {
     until(pool, "draft saved", |e| matches!(e, Event::DraftSaved { message_id, error: None, .. } if message_id == id));
 }
 
-/// The messages in `folder` on the fake server, as MailCraft wrote them ([`as_written`]).
+/// The messages in `folder` on the fake server, as Promail wrote them ([`as_written`]).
 fn in_folder(st: &Arc<Mutex<State>>, folder: &str) -> Vec<Vec<u8>> {
     st.lock().unwrap().mailbox(folder).map(|b| b.msgs.iter().map(|m| as_written(&m.raw)).collect()).unwrap_or_default()
 }
@@ -245,9 +245,9 @@ fn with_trash(st: &Arc<Mutex<State>>) {
 const PHONE: &[u8] =
     b"From: me@studio.example\r\nSubject: Plans\r\nMessage-ID: <own@studio.example>\r\n\r\nto finish the plans, edited on the phone\r\n";
 
-/// A draft MailCraft saved, the phone's copy of it ([`PHONE`]) and another message a search for
+/// A draft Promail saved, the phone's copy of it ([`PHONE`]) and another message a search for
 /// its Message-ID finds put in Drafts, and the draft saved again (kept on this computer as
-/// MailCraft closed, and its save got there too) on a server with `caps`: what's in Drafts and
+/// Promail closed, and its save got there too) on a server with `caps`: what's in Drafts and
 /// in Trash after, as written, and the draft.
 fn own_copy_saved_again(name: &str, caps: &'static str, stamp: Option<&'static str>) -> (Vec<Vec<u8>>, Vec<Vec<u8>>, Vec<u8>) {
     let st = State::new();
@@ -272,18 +272,18 @@ fn own_copy_saved_again(name: &str, caps: &'static str, stamp: Option<&'static s
 
 /// Found in review: the copies of a draft found by its Message-ID were removed, whatever they
 /// were: the draft saved again on a phone under the same Message-ID, or another message a
-/// server's search matched by the words of its Message-ID. Only MailCraft's own copy, as it
+/// server's search matched by the words of its Message-ID. Only Promail's own copy, as it
 /// filed it, is replaced; the others stay.
 #[test]
-fn only_mailcrafts_own_copy_of_a_draft_is_replaced() {
+fn only_promails_own_copy_of_a_draft_is_replaced() {
     let (drafts, trash, own) = own_copy_saved_again("draft-own-copy", "IMAP4rev1 UIDPLUS MOVE CONDSTORE ENABLE QUOTA", None);
-    assert_eq!(drafts.iter().filter(|r| **r == own).count(), 1, "MailCraft's copy once");
+    assert_eq!(drafts.iter().filter(|r| **r == own).count(), 1, "Promail's copy once");
     assert!(drafts.iter().any(|r| r == PHONE), "the phone's copy stays");
     assert_eq!(drafts.len(), 3, "the other message stays");
     assert!(trash.is_empty(), "removed for good, as UIDPLUS can");
 }
 
-/// Gap 7: a server that adds a header to what it's given keeps MailCraft's copy at another size
+/// Gap 7: a server that adds a header to what it's given keeps Promail's copy at another size
 /// than sent, and the copy was known by its size: the draft filed again was in Drafts twice.
 /// It's known by the mark on it, which the server keeps.
 #[test]
@@ -291,12 +291,12 @@ fn a_copy_kept_at_another_size_is_replaced() {
     let stamp = "X-Scanned: clean";
     let (drafts, _, own) = own_copy_saved_again("draft-stamped", "IMAP4rev1 UIDPLUS MOVE CONDSTORE ENABLE QUOTA", Some(stamp));
     let stamped = [stamp.as_bytes(), b"\r\n", &own].concat();
-    assert_eq!(drafts.iter().filter(|r| **r == stamped).count(), 1, "MailCraft's copy once");
+    assert_eq!(drafts.iter().filter(|r| **r == stamped).count(), 1, "Promail's copy once");
     assert!(drafts.iter().any(|r| r == PHONE), "the phone's copy stays");
     assert_eq!(drafts.len(), 3, "the other message stays");
 }
 
-/// The messages in `folder` on the fake server not marked deleted (those MailCraft shows), as
+/// The messages in `folder` on the fake server not marked deleted (those Promail shows), as
 /// written.
 fn shown_in(st: &Arc<Mutex<State>>, folder: &str) -> Vec<Vec<u8>> {
     st.lock()
@@ -310,8 +310,8 @@ fn shown_in(st: &Arc<Mutex<State>>, folder: &str) -> Vec<Vec<u8>> {
 const DELETED_ELSEWHERE: &[u8] = b"From: zoe@studio.example\r\nSubject: Old\r\nMessage-ID: <gone@studio.example>\r\n\r\nx\r\n";
 
 /// Gap 7: without UIDPLUS, a plain `EXPUNGE` removes whatever else is marked deleted in the
-/// folder, so MailCraft's own copy was left, and the draft was in Drafts twice. It's marked
-/// deleted, which MailCraft doesn't show, for the folder's next expunge; another program's
+/// folder, so Promail's own copy was left, and the draft was in Drafts twice. It's marked
+/// deleted, which Promail doesn't show, for the folder's next expunge; another program's
 /// message marked deleted stays until then, and nothing goes to Trash (found in review: moved
 /// there, every save's older version went).
 #[test]
@@ -332,7 +332,7 @@ fn without_uidplus_the_own_copy_is_marked_deleted() {
         put_in_drafts(&st, PHONE.to_vec());
         save_draft(&mut pool, &own, "own@studio.example");
         let shown = shown_in(&st, "Drafts");
-        assert_eq!(shown.iter().filter(|r| **r == own).count(), 1, "{caps}: MailCraft's copy shown once");
+        assert_eq!(shown.iter().filter(|r| **r == own).count(), 1, "{caps}: Promail's copy shown once");
         assert!(shown.iter().any(|r| r == PHONE), "{caps}: the phone's copy stays");
         assert!(in_folder(&st, "Drafts").iter().any(|r| r == DELETED_ELSEWHERE), "{caps}: another's deleted message stays");
         assert!(in_folder(&st, "Trash").is_empty(), "{caps}: nothing in Trash");
@@ -342,7 +342,7 @@ fn without_uidplus_the_own_copy_is_marked_deleted() {
     }
 }
 
-/// Found in review: every copy carries MailCraft's mark, so at each save the copy it replaces was
+/// Found in review: every copy carries Promail's mark, so at each save the copy it replaces was
 /// taken for an earlier own copy too: on a server with MOVE but no UIDPLUS it went to Trash (each
 /// version saved there), and with UIDPLUS it was looked for and removed twice. A save replaces
 /// its copy alone, and looks for no other.
@@ -377,7 +377,7 @@ fn each_save_replaces_its_copy_alone() {
 
 /// Found in review: the drafts kept on this computer were taken only by a connection made for
 /// a full sync. The next run's first job, a save of the same draft, connected by itself and went
-/// first; the older draft kept as MailCraft closed went at the next connection, and replaced it
+/// first; the older draft kept as Promail closed went at the next connection, and replaced it
 /// on the server. The kept drafts go first on every connection.
 #[test]
 fn a_draft_kept_on_close_goes_before_the_next_runs_save() {

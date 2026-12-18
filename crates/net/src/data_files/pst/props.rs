@@ -5,7 +5,7 @@
 
 use std::borrow::Cow;
 
-use mailcraft_pst::PropertyValue;
+use promail_pst::PropertyValue;
 
 use super::mime;
 
@@ -185,7 +185,7 @@ pub(crate) fn decode(bytes: &[u8], code_page: u32, html: bool) -> String {
     read(bytes, code_page, html).0
 }
 
-/// [`decode`], and whether text was lost to a page MailCraft can't read (ISO-2022-KR: only its
+/// [`decode`], and whether text was lost to a page Promail can't read (ISO-2022-KR: only its
 /// ASCII is kept, so a shift or a byte beyond ASCII is lost).
 pub(super) fn read(bytes: &[u8], code_page: u32, html: bool) -> (String, bool) {
     // An 8-bit string is never UTF-16 or UTF-7, whatever its message's page: it reads as with

@@ -1,4 +1,4 @@
-//! To-dos (`VTODO`): read, written and read back, with what MailCraft doesn't read kept.
+//! To-dos (`VTODO`): read, written and read back, with what Promail doesn't read kept.
 
 use super::*;
 use crate::pim::{Task, TaskPriority, TaskStatus};
@@ -9,7 +9,7 @@ DTSTART;VALUE=DATE:20261102\r\nDUE;VALUE=DATE:20261105\r\nSTATUS:IN-PROCESS\r\nP
 CATEGORIES:Work,Clients\r\nRRULE:FREQ=WEEKLY;BYDAY=TH\r\nATTACH;FMTTYPE=text/plain;ENCODING=BASE64;VALUE=BINARY:aGk=\r\n\
 X-UNKNOWN:kept\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER;VALUE=DATE-TIME:20261105T080000Z\r\nEND:VALARM\r\nEND:VTODO\r\n\
 BEGIN:VTODO\r\nUID:t-2\r\nSUMMARY:Renew the domain\r\nSTATUS:COMPLETED\r\nCOMPLETED:20261020T101500Z\r\nEND:VTODO\r\n\
-BEGIN:VTODO\r\nUID:t-3\r\nSUMMARY:Ask about the venue\r\nX-MAILCRAFT-TASK-STATUS:waiting\r\nPRIORITY:9\r\nEND:VTODO\r\n\
+BEGIN:VTODO\r\nUID:t-3\r\nSUMMARY:Ask about the venue\r\nX-PROMAIL-TASK-STATUS:waiting\r\nPRIORITY:9\r\nEND:VTODO\r\n\
 BEGIN:VEVENT\r\nUID:e-1\r\nDTSTART:20261103T100000Z\r\nDTEND:20261103T110000Z\r\nSUMMARY:Review\r\nEND:VEVENT\r\n\
 END:VCALENDAR\r\n";
 
@@ -40,7 +40,7 @@ fn todos_are_read() {
 fn todos_read_back_as_written() {
     let cal = parse(TODOS, 0);
     let written = write_calendar(&cal.events, &cal.tasks, at(2026, 11, 3, 0, 0));
-    assert!(written.contains("BEGIN:VTODO") && written.contains("X-MAILCRAFT-TASK-STATUS:waiting"), "{written}");
+    assert!(written.contains("BEGIN:VTODO") && written.contains("X-PROMAIL-TASK-STATUS:waiting"), "{written}");
     let back = parse(&written, 0);
     assert_eq!(back.events.len(), 1);
     assert_eq!(back.tasks, cal.tasks);
@@ -202,10 +202,10 @@ const PIECES: &[&str] = &[
     "BEGIN:VTARY:x;RELATED=END:-PT1H\r\n",
 ];
 
-/// Found in review (issue #201): a server's to-do changed here went back with what MailCraft
+/// Found in review (issue #201): a server's to-do changed here went back with what Promail
 /// keeps of it alone: its due time of day as a day, its second alarm gone, `CANCELLED` as
 /// needing action, `CREATED` dropped. What a task keeps less of now goes back as it was while
-/// it's unchanged here; what's changed here is written as MailCraft writes it.
+/// it's unchanged here; what's changed here is written as Promail writes it.
 #[test]
 fn a_servers_todo_keeps_what_a_task_keeps_less_of() {
     let todo = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Nextcloud Tasks//EN\r\n\
@@ -242,7 +242,7 @@ END:VTODO\r\nEND:VCALENDAR\r\n";
     let again = parse(&back, 0).tasks.remove(0);
     assert_eq!((again.due, again.start, again.status, again.reminder), (task.due, task.start, task.status, task.reminder));
 
-    // Changed here: its status and reminder written as MailCraft writes them; its due day moved,
+    // Changed here: its status and reminder written as Promail writes them; its due day moved,
     // at the time it had (issue #294: it went back as a day alone, the time set elsewhere lost).
     let mut moved = task.clone();
     moved.due = moved.due.map(|d| d + 86_400);

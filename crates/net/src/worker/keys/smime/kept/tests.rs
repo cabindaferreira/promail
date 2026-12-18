@@ -180,7 +180,7 @@ fn imports_at_once_lose_nothing() {
 
 /// Issue #81: a message is signed with the certificate named for it (the one of the address
 /// it's from), whether that's the one in use or one kept beside it; with none named, or one
-/// MailCraft doesn't have, as before.
+/// Promail doesn't have, as before.
 #[test]
 fn a_message_is_signed_with_the_certificate_named() {
     let creds = MemoryCredentials::default();
@@ -200,7 +200,7 @@ fn a_message_is_signed_with_the_certificate_named() {
     let (me, older) = signing(&creds, &account, Some(beside.certificate()));
     assert!(me.unwrap() == beside);
     assert_eq!(older, Some(fingerprint(beside.certificate())));
-    // One MailCraft doesn't have: said, nothing signed with another.
+    // One Promail doesn't have: said, nothing signed with another.
     let stranger = p12("riley-2025.p12");
     assert!(signing(&creds, &account, Some(stranger.certificate())).0.is_err());
     // What can't be read as a certificate names none.
@@ -277,6 +277,6 @@ MIME-Version: 1.0\r\nContent-Type: text/plain\r\n\r\nThe plan.\r\n";
 
     // A PIN just typed that the card refuses is the user's to try again: not a kept one.
     let MyKey::Held { at, .. } = &card.key else { panic!() };
-    let typed = with_held(at, Some("4711"), mailcraft_keys::pkcs11::PinFrom::Typed, |_| Ok::<(), smime::Error>(()));
-    assert_eq!(typed, Err(KeyError::Other(mailcraft_keys::Error::Pin.to_string())));
+    let typed = with_held(at, Some("4711"), promail_keys::pkcs11::PinFrom::Typed, |_| Ok::<(), smime::Error>(()));
+    assert_eq!(typed, Err(KeyError::Other(promail_keys::Error::Pin.to_string())));
 }

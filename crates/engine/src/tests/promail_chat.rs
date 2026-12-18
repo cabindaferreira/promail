@@ -105,7 +105,9 @@ fn what_the_page_says_is_read_defensively() {
         parse_chat_said(r#"{"t":"msg","room":"Geral","from":"Ana  Costa","text":"Olá\n a todos"}"#),
         Some(ChatSaid::Message { room: "Geral".into(), from: "Ana Costa".into(), text: "Olá a todos".into() })
     );
-    for bad in ["", "nonsense", "[]", r#"{"t":"unread"}"#, r#"{"t":"unread","n":-1}"#, r#"{"t":"unread","n":"3"}"#, r#"{"t":"msg"}"#, r#"{"t":"other"}"#] {
+    for bad in
+        ["", "nonsense", "[]", r#"{"t":"unread"}"#, r#"{"t":"unread","n":-1}"#, r#"{"t":"unread","n":"3"}"#, r#"{"t":"msg"}"#, r#"{"t":"other"}"#]
+    {
         assert_eq!(parse_chat_said(bad), None, "{bad}");
     }
     let long = format!(r#"{{"t":"msg","from":"x","text":"{}"}}"#, "a".repeat(1000));

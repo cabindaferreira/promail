@@ -3,19 +3,19 @@
 //! run by hand on Radicale, Nextcloud, Stalwart and SOGo:
 //!
 //! ```text
-//! MAILCRAFT_REAL_CALDAV="http://127.0.0.1:25232/ann@rad.test/personal/ ann@rad.test pw" \
-//!   cargo test -p mailcraft-net real_dav_ -- --ignored --nocapture --test-threads 1
+//! PROMAIL_REAL_CALDAV="http://127.0.0.1:25232/ann@rad.test/personal/ ann@rad.test pw" \
+//!   cargo test -p promail-net real_dav_ -- --ignored --nocapture --test-threads 1
 //! ```
 
-use mailcraft_model::pim::{Pim, Tombstone};
-use mailcraft_model::zone::Zone;
+use promail_model::pim::{Pim, Tombstone};
+use promail_model::zone::Zone;
 
 use super::real_servers::{caldav_env, caldav_where};
 
 /// A server not found is looked for again a day after it was looked for, however often the
 /// account syncs meanwhile (each sync used to count as a look, so it never was).
 #[test]
-#[ignore = "needs a real CalDAV server in MAILCRAFT_REAL_CALDAV"]
+#[ignore = "needs a real CalDAV server in PROMAIL_REAL_CALDAV"]
 fn real_dav_a_server_not_found_is_looked_for_a_day_after_the_look() {
     let Some((url, user, dav)) = caldav_env() else { return };
     let at = crate::dav::Where { carddav: Some(&url), ..caldav_where(&url, &user) };
@@ -43,7 +43,7 @@ fn real_dav_a_server_not_found_is_looked_for_a_day_after_the_look() {
 /// server holding the calendars and the contacts, a contact's deletion waits while its contacts
 /// aren't found (or are refused), and goes once they are.
 #[test]
-#[ignore = "needs a real CalDAV server in MAILCRAFT_REAL_CALDAV"]
+#[ignore = "needs a real CalDAV server in PROMAIL_REAL_CALDAV"]
 fn real_dav_a_contacts_deletion_waits_for_its_server() {
     let Some((url, user, dav)) = caldav_env() else { return };
     let at = crate::dav::Where { carddav: Some(&url), ..caldav_where(&url, &user) };
@@ -55,8 +55,8 @@ fn real_dav_a_contacts_deletion_waits_for_its_server() {
     let book = first.books.iter().flatten().find(|b| !b.read_only).map(|b| b.id.clone()).expect("an address book to write to");
     let uid = format!("mc-waits-{}", std::process::id());
     let href = format!("{}/{uid}.vcf", book.trim_end_matches('/'));
-    let card = mailcraft_model::vcard::Card { uid: uid.clone(), name: "Waits Here".into(), ..Default::default() };
-    let etag = dav.put(&href, "text/vcard; charset=utf-8", &mailcraft_model::vcard::write(&card), None).unwrap();
+    let card = promail_model::vcard::Card { uid: uid.clone(), name: "Waits Here".into(), ..Default::default() };
+    let etag = dav.put(&href, "text/vcard; charset=utf-8", &promail_model::vcard::write(&card), None).unwrap();
     assert!(read(&uid), "stored");
     // Where the server's own href for it may differ from the one written to (SOGo's).
     let href = sync(&Pim::default()).cards.iter().find(|c| c.card.uid == uid).map(|c| c.href.clone()).unwrap_or(href);

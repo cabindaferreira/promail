@@ -3,17 +3,17 @@
 Promail (licença MIT OR Apache-2.0):
 - interface em português europeu (pt-PT);
 - identidade própria: nome Promail, promail.exe, pastas %APPDATA%\Promail e Documentos\Promail,
-  perfil em %ProgramData%\Promail, cores vermelhas e o P da Procenter (rebrand.py + rebrand_identity.py);
+  perfil em %ProgramData%\Promail, cores vermelhas e o P da Procenter;
 - importação guiada do Outlook (ficheiros .pst encontrados no PC) e nome preenchido a partir do email;
 - dois pacotes por versão: `Promail-instalacao.zip` (livre: qualquer conta, nada bloqueado) e
   `Promail-Procenter.zip` (+ perfil do grupo em `procenter/`: servidores das 4 empresas, assinatura
   por empresa bloqueada, aviso legal, modelos);
 - "Verificar atualizações" (Ficheiro > Acerca de) e a atualização automática só consultam este repositório.
-- nenhum outro nome aparece no programa, no instalador nem nos emails enviados (rebrand_names.py);
-  os ficheiros de licença são instalados com o programa, como a licença exige.
+- os ficheiros de licença são instalados com o programa, como a licença exige.
 
 ## Pastas
-- `rebrand.py` — aplica o nome, a identidade e o ícone do Promail ao código antes de compilar (pode correr-se várias vezes).
+- `versao.py` — põe o número de `VERSAO` no programa (corre em cada compilação).
+- `capturas/` — emails de exemplo em português para as fotos do README.
 - `icon/` — ícone (P vermelho) em .ico e PNG.
 - `.github/workflows/promail-windows.yml` — compilação no GitHub (Windows) que gera o `Promail.msi` e os dois zips;
   `promail-capturas.yml` tira as capturas de ecrã do README.

@@ -2,10 +2,10 @@
 //! IMAP client, the JMAP client, S/MIME and Autocrypt), kept here as the reference, for any
 //! bytes (every padding), and in the lines S/MIME (76) and Autocrypt (72) break it into.
 
-use mailcraft_model::base64;
+use promail_model::base64;
 use proptest::prelude::*;
 
-/// `mailcraft_net::imap::base64`, as it was.
+/// `promail_net::imap::base64`, as it was.
 fn imap(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
@@ -23,7 +23,7 @@ fn imap(data: &[u8]) -> String {
     out
 }
 
-/// `mailcraft_jmap::base64`, as it was.
+/// `promail_jmap::base64`, as it was.
 fn jmap(data: &[u8]) -> String {
     const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
@@ -44,7 +44,7 @@ fn jmap(data: &[u8]) -> String {
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/// `mailcraft_mime::smime::base64`, as it was.
+/// `promail_mime::smime::base64`, as it was.
 fn smime(data: &[u8]) -> Vec<u8> {
     let mut text = Vec::with_capacity(data.len() * 4 / 3 + 4);
     for chunk in data.chunks(3) {
@@ -58,7 +58,7 @@ fn smime(data: &[u8]) -> Vec<u8> {
     text
 }
 
-/// The Autocrypt header's copy (`mailcraft_pgp::autocrypt`), as it was.
+/// The Autocrypt header's copy (`promail_pgp::autocrypt`), as it was.
 fn autocrypt(data: &[u8]) -> String {
     let mut out = String::with_capacity(data.len() * 4 / 3 + 4);
     for chunk in data.chunks(3) {

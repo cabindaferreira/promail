@@ -155,7 +155,7 @@ proptest::proptest! {
     }
 }
 
-/// Issue #162: a day typed in the order File › Options writes dates in, or in MailCraft's own
+/// Issue #162: a day typed in the order File › Options writes dates in, or in Promail's own
 /// `YYYY-MM-DD` whatever the order; what isn't a day, refused.
 #[test]
 fn a_day_is_read_in_the_order_chosen() {

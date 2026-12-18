@@ -1,8 +1,8 @@
 //! Store tests: the copy of an Outlook data file kept beside it, found again, and read into
 //! again once the file has changed.
 
-use mailcraft_model::pim::{Pim, StoredNote};
-use mailcraft_model::{Folder, FolderRole};
+use promail_model::pim::{Pim, StoredNote};
+use promail_model::{Folder, FolderRole};
 
 use super::*;
 
@@ -45,32 +45,32 @@ fn an_opened_files_copy_is_kept_beside_it_and_found_again() {
     std::fs::create_dir_all(&docs).unwrap();
     let pst = docs.join("Archive.pst");
     std::fs::write(&pst, b"!BDN not really a pst").unwrap();
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a1", "Archive.pst")]).unwrap();
 
     // Where it goes: beside the file, nothing made there yet.
     let b = s.copy_beside(&pst).unwrap();
-    assert_eq!((b.path.clone(), b.found.clone(), b.elsewhere), (docs.join("Archive.mailcraft"), None, false));
-    assert!(!docs.join("Archive.mailcraft").exists(), "only looked: the file made to try the folder is gone");
-    // Taken as the account's: its mail goes there, nothing in MailCraft's own folder.
-    assert_eq!(s.place_beside("a1", &pst).unwrap().path, docs.join("Archive.mailcraft"));
+    assert_eq!((b.path.clone(), b.found.clone(), b.elsewhere), (docs.join("Archive.promail"), None, false));
+    assert!(!docs.join("Archive.promail").exists(), "only looked: the file made to try the folder is gone");
+    // Taken as the account's: its mail goes there, nothing in Promail's own folder.
+    assert_eq!(s.place_beside("a1", &pst).unwrap().path, docs.join("Archive.promail"));
     assert_eq!(s.place_beside("a1", &pst), None, "it has one already");
     put(&s, "a1", "INBOX", 1, "one@x", false);
     note(&s, "a1", &pst, "done");
-    assert_eq!(s.data_file("a1").unwrap(), docs.join("Archive.mailcraft"));
-    assert!(docs.join("Archive.mailcraft").is_file());
-    assert!(!t.join("MailCraft Files").join("Archive.mailcraft").exists());
+    assert_eq!(s.data_file("a1").unwrap(), docs.join("Archive.promail"));
+    assert!(docs.join("Archive.promail").is_file());
+    assert!(!t.join("Promail Files").join("Archive.promail").exists());
     // While it's the account's, opening the file again gets a second copy beside the first.
-    assert_eq!(s.copy_beside(&pst).unwrap().path, docs.join("Archive (2).mailcraft"));
+    assert_eq!(s.copy_beside(&pst).unwrap().path, docs.join("Archive (2).promail"));
     // The account removed: its copy stays, and opening the file again finds it.
-    assert_eq!(s.remove_account("a1").unwrap().as_deref(), Some(docs.join("Archive.mailcraft").as_path()));
+    assert_eq!(s.remove_account("a1").unwrap().as_deref(), Some(docs.join("Archive.promail").as_path()));
     let found = s.copy_beside(&pst).unwrap();
-    assert_eq!(found.path, docs.join("Archive.mailcraft"));
+    assert_eq!(found.path, docs.join("Archive.promail"));
     let f = found.found.unwrap();
     assert_eq!((f.state.as_str(), f.changed, f.account.as_str()), ("done", false, "a1"));
-    // Opened by MailCraft started again, too (the account list kept apart from the files).
+    // Opened by Promail started again, too (the account list kept apart from the files).
     drop(s);
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a3", "Archive.pst")]).unwrap();
     let placed = s.place_beside("a3", &pst).unwrap();
     assert!(placed.found.is_some());
@@ -84,10 +84,10 @@ fn an_opened_files_copy_is_kept_beside_it_and_found_again() {
     // A file of the copy's name that isn't a copy of this one: passed over.
     let other = docs.join("Notes.pst");
     std::fs::write(&other, b"x").unwrap();
-    std::fs::write(docs.join("Notes.mailcraft"), b"someone else's file").unwrap();
-    assert_eq!(s.copy_beside(&other).unwrap().path, docs.join("Notes (2).mailcraft"));
-    assert_eq!(std::fs::read(docs.join("Notes.mailcraft")).unwrap(), b"someone else's file", "left as it was");
-    // A file named from where MailCraft runs is in that folder: asked by a process of its own,
+    std::fs::write(docs.join("Notes.promail"), b"someone else's file").unwrap();
+    assert_eq!(s.copy_beside(&other).unwrap().path, docs.join("Notes (2).promail"));
+    assert_eq!(std::fs::read(docs.join("Notes.promail")).unwrap(), b"someone else's file", "left as it was");
+    // A file named from where Promail runs is in that folder: asked by a process of its own,
     // run from a scratch folder (this one's is the crate's source), which only looks there.
     let here = t.join("here");
     std::fs::create_dir_all(&here).unwrap();
@@ -114,7 +114,7 @@ fn named_from_where_it_runs() {
     assert_eq!(here.canonicalize().unwrap(), t.join("here").canonicalize().unwrap(), "run from the scratch folder");
     let s = Store::open_packed(t.join("child"), t.join("Child Files")).unwrap();
     let b = s.copy_beside(std::path::Path::new("Archive.pst")).unwrap();
-    assert!(!b.elsewhere && b.path == here.join("Archive.mailcraft"), "{b:?}");
+    assert!(!b.elsewhere && b.path == here.join("Archive.promail"), "{b:?}");
     println!("beside where it runs");
 }
 
@@ -124,14 +124,14 @@ fn named_from_where_it_runs() {
 fn a_folder_gone_has_the_copy_go_with_the_others() {
     let t = temp("beside-gone");
     let pst = t.join("disc").join("Old.pst");
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a1", "Old.pst")]).unwrap();
     assert!(s.copy_beside(&pst).is_some_and(|b| b.elsewhere && b.found.is_none()));
     let b = s.place_beside("a1", &pst).unwrap();
     assert!(b.elsewhere && b.found.is_none(), "{b:?}");
-    assert_eq!(b.path, t.join("MailCraft Files"));
+    assert_eq!(b.path, t.join("Promail Files"));
     put(&s, "a1", "INBOX", 1, "one@x", false);
-    assert_eq!(s.data_file("a1").unwrap(), t.join("MailCraft Files").join("Old.mailcraft"));
+    assert_eq!(s.data_file("a1").unwrap(), t.join("Promail Files").join("Old.promail"));
     assert!(!t.join("disc").exists(), "nothing was made where the file was");
     drop(s);
 }
@@ -148,14 +148,14 @@ fn a_folder_that_cant_be_written_has_the_copy_go_with_the_others() {
     let pst = ro.join("Old.pst");
     std::fs::write(&pst, b"x").unwrap();
     std::fs::set_permissions(&ro, std::fs::Permissions::from_mode(0o555)).unwrap();
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a1", "Old.pst")]).unwrap();
     let b = s.place_beside("a1", &pst).unwrap();
     // Running as root, everything can be written.
     if b.elsewhere {
-        assert_eq!(b.path, t.join("MailCraft Files"));
+        assert_eq!(b.path, t.join("Promail Files"));
         put(&s, "a1", "INBOX", 1, "one@x", false);
-        assert_eq!(s.data_file("a1").unwrap(), t.join("MailCraft Files").join("Old.mailcraft"));
+        assert_eq!(s.data_file("a1").unwrap(), t.join("Promail Files").join("Old.promail"));
     }
     std::fs::set_permissions(&ro, std::fs::Permissions::from_mode(0o755)).unwrap();
     drop(s);
@@ -164,7 +164,7 @@ fn a_folder_that_cant_be_written_has_the_copy_go_with_the_others() {
 #[test]
 fn a_file_read_again_adds_what_it_has_new_and_keeps_what_was_done_here() {
     let t = temp("merge");
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a1", "Archive.pst")]).unwrap();
     // The first read: three messages and a note.
     let one = put(&s, "a1", "INBOX", 1, "one@x", false);
@@ -172,17 +172,17 @@ fn a_file_read_again_adds_what_it_has_new_and_keeps_what_was_done_here() {
     let three = put(&s, "a1", "INBOX", 3, "three@x", false);
     let mut pim = Pim::default();
     pim.notes.push(StoredNote {
-        note: mailcraft_model::pim::Note { uid: "pst-a1-0@mailcraft.invalid".into(), text: "old".into(), ..Default::default() },
+        note: promail_model::pim::Note { uid: "pst-a1-0@promail.invalid".into(), text: "old".into(), ..Default::default() },
         ..Default::default()
     });
     s.save_account_doc("a1", "pim.json", &pim).unwrap();
     s.note_imported("a1").unwrap();
-    // Then, in MailCraft: one read, one moved, one deleted, and the note deleted.
-    s.apply_op("a1", &mailcraft_model::Op::SetFlag { keys: vec![one.clone()], flag: mailcraft_model::Flag::Seen, on: true }).unwrap();
+    // Then, in Promail: one read, one moved, one deleted, and the note deleted.
+    s.apply_op("a1", &promail_model::Op::SetFlag { keys: vec![one.clone()], flag: promail_model::Flag::Seen, on: true }).unwrap();
     let kept = s.load_folder("a1", "INBOX").unwrap().messages.iter().find(|m| m.key == two).cloned().unwrap();
     put(&s, "a1", "Kept", 1, "two@x", false);
-    s.apply_op("a1", &mailcraft_model::Op::Move { keys: vec![kept.key.clone()], to: "Kept".into() }).unwrap();
-    s.apply_op("a1", &mailcraft_model::Op::Expunge { keys: vec![three] }).unwrap();
+    s.apply_op("a1", &promail_model::Op::Move { keys: vec![kept.key.clone()], to: "Kept".into() }).unwrap();
+    s.apply_op("a1", &promail_model::Op::Expunge { keys: vec![three] }).unwrap();
     s.save_account_doc("a1", "pim.json", &Pim::default()).unwrap();
 
     // The file read again: it has all three still, a new one, a new folder, and a new note.
@@ -193,18 +193,18 @@ fn a_file_read_again_adds_what_it_has_new_and_keeps_what_was_done_here() {
     }
     // Flagged in the file for a day, the new one and one already here.
     let flagged: Vec<MessageKey> = [1, 4].map(|uid| MessageKey { account: "r".into(), folder: "INBOX".into(), validity: 1, uid }).into();
-    fresh.apply_op("r", &mailcraft_model::Op::SetFlag { keys: flagged, flag: mailcraft_model::Flag::Flagged, on: true }).unwrap();
+    fresh.apply_op("r", &promail_model::Op::SetFlag { keys: flagged, flag: promail_model::Flag::Flagged, on: true }).unwrap();
     let due = std::collections::BTreeMap::from([("one@x".to_string(), 20_100), ("four@x".to_string(), 20_400)]);
-    fresh.save_account_doc("r", mailcraft_model::organize::FOLLOW_UP_DOC, &due).unwrap();
+    fresh.save_account_doc("r", promail_model::organize::FOLLOW_UP_DOC, &due).unwrap();
     put(&fresh, "r", "Projects", 1, "five@x", true);
     // Its follow-up marked complete in the file, on a day.
     let five = vec![MessageKey { account: "r".into(), folder: "Projects".into(), validity: 1, uid: 1 }];
-    fresh.apply_op("r", &mailcraft_model::Op::SetKeyword { keys: five, keyword: mailcraft_model::FOLLOW_UP_COMPLETE.into(), on: true }).unwrap();
+    fresh.apply_op("r", &promail_model::Op::SetKeyword { keys: five, keyword: promail_model::FOLLOW_UP_COMPLETE.into(), on: true }).unwrap();
     let done = std::collections::BTreeMap::from([("five@x".to_string(), 20_390), ("one@x".to_string(), 20_391)]);
-    fresh.save_account_doc("r", mailcraft_model::organize::FOLLOW_UP_DONE_DOC, &done).unwrap();
+    fresh.save_account_doc("r", promail_model::organize::FOLLOW_UP_DONE_DOC, &done).unwrap();
     let mut theirs = Pim::default();
     for (i, text) in ["old", "new"].iter().enumerate() {
-        let note = mailcraft_model::pim::Note { uid: format!("pst-r-{i}@mailcraft.invalid"), text: (*text).into(), ..Default::default() };
+        let note = promail_model::pim::Note { uid: format!("pst-r-{i}@promail.invalid"), text: (*text).into(), ..Default::default() };
         theirs.notes.push(StoredNote { note, ..Default::default() });
     }
     fresh.save_account_doc("r", "pim.json", &theirs).unwrap();
@@ -229,10 +229,10 @@ fn a_file_read_again_adds_what_it_has_new_and_keeps_what_was_done_here() {
     assert_eq!(pim.notes.iter().map(|n| n.note.text.as_str()).collect::<Vec<_>>(), ["new"], "the note deleted here stays deleted");
     assert!(pim.notes[0].note.uid.starts_with("pst-a1-"));
     // The new flagged one's day is left for the engine to take; the one here already has its own.
-    let due: std::collections::BTreeMap<String, i64> = s.load_account_doc("a1", mailcraft_model::organize::FOLLOW_UP_DOC).unwrap();
+    let due: std::collections::BTreeMap<String, i64> = s.load_account_doc("a1", promail_model::organize::FOLLOW_UP_DOC).unwrap();
     assert_eq!(due, std::collections::BTreeMap::from([("four@x".to_string(), 20_400)]));
     // And the new completed one's day it was done.
-    let done: std::collections::BTreeMap<String, i64> = s.load_account_doc("a1", mailcraft_model::organize::FOLLOW_UP_DONE_DOC).unwrap();
+    let done: std::collections::BTreeMap<String, i64> = s.load_account_doc("a1", promail_model::organize::FOLLOW_UP_DONE_DOC).unwrap();
     assert_eq!(done, std::collections::BTreeMap::from([("five@x".to_string(), 20_390)]));
     // Read once more: nothing new.
     let again = s.merge_from("a1", &fresh, "r").unwrap();
@@ -241,7 +241,7 @@ fn a_file_read_again_adds_what_it_has_new_and_keeps_what_was_done_here() {
 }
 
 /// Trying the folder leaves nothing at the copy's name, even when a crash came between making
-/// the file that tries it and removing it: that one is MailCraft's own, and removed next time.
+/// the file that tries it and removing it: that one is Promail's own, and removed next time.
 #[test]
 fn trying_the_folder_never_takes_the_copys_name() {
     let t = temp("beside-probe");
@@ -249,11 +249,11 @@ fn trying_the_folder_never_takes_the_copys_name() {
     std::fs::create_dir_all(&docs).unwrap();
     let pst = docs.join("Fresh.pst");
     std::fs::write(&pst, b"x").unwrap();
-    std::fs::write(docs.join("Fresh.mailcraft-probe"), b"").unwrap();
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    std::fs::write(docs.join("Fresh.promail-probe"), b"").unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     let b = s.copy_beside(&pst).unwrap();
-    assert_eq!((b.path, b.elsewhere), (docs.join("Fresh.mailcraft"), false));
-    assert!(!docs.join("Fresh.mailcraft").exists() && !docs.join("Fresh.mailcraft-probe").exists());
+    assert_eq!((b.path, b.elsewhere), (docs.join("Fresh.promail"), false));
+    assert!(!docs.join("Fresh.promail").exists() && !docs.join("Fresh.promail-probe").exists());
     drop(s);
 }
 
@@ -266,20 +266,20 @@ fn a_copy_found_is_taken_only_when_it_can_be_written_and_wanted() {
     std::fs::create_dir_all(&docs).unwrap();
     let pst = docs.join("Archive.pst");
     std::fs::write(&pst, b"!BDN not really a pst").unwrap();
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a1", "Archive.pst"), account("a2", "Archive.pst")]).unwrap();
     s.place_beside("a1", &pst).unwrap();
     put(&s, "a1", "INBOX", 1, "one@x", false);
     note(&s, "a1", &pst, "done");
     s.note_imported("a1").unwrap();
     s.remove_account("a1").unwrap();
-    let copy = docs.join("Archive.mailcraft");
+    let copy = docs.join("Archive.promail");
     let found = s.copy_beside(&pst).unwrap();
     assert_eq!(found.path, copy);
     assert!(found.found.is_some_and(|f| f.seen), "it notes what came in");
     // Another copy of its own: the next name, the one found left alone.
     let fresh = s.place_new_beside("a2", &pst).unwrap();
-    assert_eq!((fresh.path, fresh.found), (docs.join("Archive (2).mailcraft"), None));
+    assert_eq!((fresh.path, fresh.found), (docs.join("Archive (2).promail"), None));
     s.remove_account("a2").unwrap();
     // Read-only: passed over (running as root on Unix, everything can be written).
     let mut perms = std::fs::metadata(&copy).unwrap().permissions();
@@ -287,7 +287,7 @@ fn a_copy_found_is_taken_only_when_it_can_be_written_and_wanted() {
     std::fs::set_permissions(&copy, perms.clone()).unwrap();
     if std::fs::OpenOptions::new().write(true).open(&copy).is_err() {
         let b = s.copy_beside(&pst).unwrap();
-        assert_eq!((b.path, b.found, b.elsewhere), (docs.join("Archive (2).mailcraft"), None, false));
+        assert_eq!((b.path, b.found, b.elsewhere), (docs.join("Archive (2).promail"), None, false));
     }
     #[allow(clippy::permissions_set_readonly_false)]
     perms.set_readonly(false);
@@ -301,20 +301,20 @@ fn a_copy_found_is_taken_only_when_it_can_be_written_and_wanted() {
 #[test]
 fn a_message_with_no_message_id_of_its_own_isnt_doubled_or_brought_back() {
     let t = temp("merge-made-up");
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a1", "Archive.pst")]).unwrap();
-    let gone = put(&s, "a1", "Drafts", 1, "pst.a1.0badcafe.21@mailcraft.invalid", false);
-    put(&s, "a1", "Drafts", 2, "pst.a1.0badcafe.22@mailcraft.invalid", false);
+    let gone = put(&s, "a1", "Drafts", 1, "pst.a1.0badcafe.21@promail.invalid", false);
+    put(&s, "a1", "Drafts", 2, "pst.a1.0badcafe.22@promail.invalid", false);
     s.note_imported("a1").unwrap();
-    s.apply_op("a1", &mailcraft_model::Op::Expunge { keys: vec![gone] }).unwrap();
+    s.apply_op("a1", &promail_model::Op::Expunge { keys: vec![gone] }).unwrap();
     let fresh = Store::open_packed(t.join("fresh"), t.join("fresh").join("files")).unwrap();
     fresh.save_accounts(&[account("reread", "Archive.pst")]).unwrap();
     for (uid, node) in [(1, "21"), (2, "22"), (3, "23")] {
-        put(&fresh, "reread", "Drafts", uid, &format!("pst.reread.12345678.{node}@mailcraft.invalid"), false);
+        put(&fresh, "reread", "Drafts", uid, &format!("pst.reread.12345678.{node}@promail.invalid"), false);
     }
     let merged = s.merge_from("a1", &fresh, "reread").unwrap();
     assert_eq!(merged.messages, 1, "{merged:?}");
-    assert_eq!(ids(&s, "a1", "Drafts"), ["pst.a1.0badcafe.22@mailcraft.invalid", "pst.reread.12345678.23@mailcraft.invalid"]);
+    assert_eq!(ids(&s, "a1", "Drafts"), ["pst.a1.0badcafe.22@promail.invalid", "pst.reread.12345678.23@promail.invalid"]);
     assert_eq!(s.merge_from("a1", &fresh, "reread").unwrap().messages, 0);
     drop((s, fresh));
 }
@@ -324,12 +324,12 @@ fn a_message_with_no_message_id_of_its_own_isnt_doubled_or_brought_back() {
 #[test]
 fn what_came_in_before_a_pause_stays_noted() {
     let t = temp("merge-paused");
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a1", "Archive.pst")]).unwrap();
     let one = put(&s, "a1", "INBOX", 1, "one@x", false);
     // Paused: noted; then deleted here; then it goes on, and ends.
     s.note_imported("a1").unwrap();
-    s.apply_op("a1", &mailcraft_model::Op::Expunge { keys: vec![one] }).unwrap();
+    s.apply_op("a1", &promail_model::Op::Expunge { keys: vec![one] }).unwrap();
     put(&s, "a1", "INBOX", 2, "two@x", false);
     s.note_imported("a1").unwrap();
     let fresh = Store::open_packed(t.join("fresh"), t.join("fresh").join("files")).unwrap();
@@ -342,12 +342,12 @@ fn what_came_in_before_a_pause_stays_noted() {
     drop((s, fresh));
 }
 
-/// An account with no note of what came in from its file (opened before MailCraft kept one), or
+/// An account with no note of what came in from its file (opened before Promail kept one), or
 /// one that can't be read, isn't read into: everything deleted here would come back.
 #[test]
 fn no_note_of_what_came_in_refuses_a_read_again() {
     let t = temp("merge-no-note");
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("a1", "Archive.pst")]).unwrap();
     put(&s, "a1", "INBOX", 1, "one@x", false);
     let fresh = Store::open_packed(t.join("fresh"), t.join("fresh").join("files")).unwrap();
@@ -372,7 +372,7 @@ fn a_copy_is_its_data_folders_and_another_is_told() {
     std::fs::create_dir_all(&docs).unwrap();
     let pst = docs.join("Archive.pst");
     std::fs::write(&pst, b"!BDN not really a pst").unwrap();
-    let copy = docs.join("Archive.mailcraft");
+    let copy = docs.join("Archive.promail");
     let (one, two) = (t.join("one"), t.join("two"));
     let s1 = Store::open_packed(&one, t.join("Files 1")).unwrap();
     let id1 = s1.data_folder_id().unwrap();
@@ -389,12 +389,12 @@ fn a_copy_is_its_data_folders_and_another_is_told() {
     assert_ne!(id1, id2);
     let f = s2.copy_beside(&pst).unwrap().found.unwrap();
     assert_eq!((f.owner.as_str(), f.owner_path.as_str(), f.ours, f.held), (id1.as_str(), one.to_string_lossy().as_ref(), false, true));
-    // Its own data folder (MailCraft started again on it) sees it as its own.
+    // Its own data folder (Promail started again on it) sees it as its own.
     let again = Store::open_packed(&one, t.join("Files 1")).unwrap();
     assert_eq!(again.data_folder_id(), Some(id1.clone()), "the same id, read back");
     // Named by the first as a1's: not one of its to place again, but the next name for one.
     let b = again.copy_beside(&pst).unwrap();
-    assert_eq!((b.path, b.found), (docs.join("Archive (2).mailcraft"), None));
+    assert_eq!((b.path, b.found), (docs.join("Archive (2).promail"), None));
     drop(again);
 
     // Taken over: the second's now, and held by it as the first sees it.
@@ -416,7 +416,7 @@ fn a_copy_is_its_data_folders_and_another_is_told() {
     let s1 = Store::open_packed(&one, t.join("Files 1")).unwrap();
     let f = s1.copy_beside(&docs.join("Archive.pst")).unwrap();
     // The first still names it a1's: the next name for it, as for any copy an account has.
-    assert_eq!(f.path, docs.join("Archive (2).mailcraft"));
+    assert_eq!(f.path, docs.join("Archive (2).promail"));
     drop(s1);
     // Another data folder's view: held by the second, which names it b2's.
     let s3 = Store::open_packed(t.join("three"), t.join("Files 3")).unwrap();
@@ -448,7 +448,7 @@ fn a_copy_taken_over_isnt_opened_by_the_folder_that_had_it() {
     std::fs::create_dir_all(&docs).unwrap();
     let pst = docs.join("Archive.pst");
     std::fs::write(&pst, b"!BDN not really a pst").unwrap();
-    let copy = docs.join("Archive.mailcraft");
+    let copy = docs.join("Archive.promail");
     let (one, two) = (t.join("one"), t.join("two"));
     let s1 = Store::open_packed(&one, t.join("Files 1")).unwrap();
     s1.save_accounts(&[account("a1", "Archive.pst")]).unwrap();
@@ -469,9 +469,9 @@ fn a_copy_taken_over_isnt_opened_by_the_folder_that_had_it() {
     let problems = s1.open_progress().problems();
     assert_eq!(problems.len(), 1, "{problems:?}");
     let two_path = two.to_string_lossy().into_owned();
-    assert!(problems[0].1.contains("another MailCraft data folder") && problems[0].1.contains(&two_path), "{problems:?}");
+    assert!(problems[0].1.contains("another Promail data folder") && problems[0].1.contains(&two_path), "{problems:?}");
     let used = s1.load_folders("a1").unwrap_err().to_string();
-    assert!(used.contains("another MailCraft data folder") && used.contains(&two_path), "{used}");
+    assert!(used.contains("another Promail data folder") && used.contains(&two_path), "{used}");
     assert!(std::fs::read(&copy).unwrap() == before, "nothing of the copy written");
     // Its account removed here: the record still names the second, which holds it.
     assert_eq!(s1.remove_account("a1").unwrap().as_deref(), Some(copy.as_path()));
@@ -492,18 +492,18 @@ fn a_copy_taken_over_isnt_opened_by_the_folder_that_had_it() {
 #[test]
 fn an_owner_on_a_share_is_never_looked_at() {
     use super::super::owner::{local_root, still_has};
-    let copy = std::path::Path::new("C:/Mail/Archive.mailcraft");
+    let copy = std::path::Path::new("C:/Mail/Archive.promail");
     for path in [
-        r"\\host.invalid\share\MailCraft",
-        "//host.invalid/share/MailCraft",
+        r"\\host.invalid\share\Promail",
+        "//host.invalid/share/Promail",
         r"\/host.invalid\share",
         r"/\host.invalid\share",
         r"\\?\UNC\host.invalid\share",
-        r"\\?\C:\MailCraft",
-        r"\\.\pipe\MailCraft",
-        r"\\.\C:\MailCraft",
-        "C:MailCraft",
-        "MailCraft",
+        r"\\?\C:\Promail",
+        r"\\.\pipe\Promail",
+        r"\\.\C:\Promail",
+        "C:Promail",
+        "Promail",
         "",
         "C:/Mail\0/x",
     ] {
@@ -511,7 +511,7 @@ fn an_owner_on_a_share_is_never_looked_at() {
         assert!(still_has(path, &"0".repeat(32), copy), "{path}");
     }
     assert!(local_root(&format!("C:/{}", "a".repeat(5000))).is_none(), "over-long");
-    let local = if cfg!(windows) { r"C:\Users\me\MailCraft" } else { "/home/me/MailCraft" };
+    let local = if cfg!(windows) { r"C:\Users\me\Promail" } else { "/home/me/Promail" };
     assert_eq!(local_root(local), Some(std::path::Path::new(local)));
 
     // Through a copy found beside a file: held, and not looked at.
@@ -526,15 +526,15 @@ fn an_owner_on_a_share_is_never_looked_at() {
     note(&s1, "a1", &pst, "done");
     drop(s1);
     {
-        let db = redb::Database::create(docs.join("Archive.mailcraft")).unwrap();
+        let db = redb::Database::create(docs.join("Archive.promail")).unwrap();
         let tx = db.begin_write().unwrap();
-        let record = serde_json::json!({"id": "1".repeat(32), "path": r"\\host.invalid\share\MailCraft"}).to_string();
+        let record = serde_json::json!({"id": "1".repeat(32), "path": r"\\host.invalid\share\Promail"}).to_string();
         tx.open_table(super::super::health::META).unwrap().insert("owner", record.as_bytes()).unwrap();
         tx.commit().unwrap();
     }
     let s2 = Store::open_packed(t.join("two"), t.join("Files 2")).unwrap();
     let f = s2.copy_beside(&pst).unwrap().found.unwrap();
-    assert_eq!((f.owner_path.as_str(), f.held), (r"\\host.invalid\share\MailCraft", true));
+    assert_eq!((f.owner_path.as_str(), f.held), (r"\\host.invalid\share\Promail", true));
     drop(s2);
 }
 

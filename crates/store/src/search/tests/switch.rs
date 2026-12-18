@@ -2,7 +2,7 @@
 //! before it (a write of one of its files, or of its meta, failing) leaves the generation before,
 //! read as before, and what it wrote is removed when the writer next opens.
 
-use mailcraft_model::search::TOKENIZER_VERSION;
+use promail_model::search::TOKENIZER_VERSION;
 
 use super::*;
 
@@ -93,7 +93,7 @@ const WAYS: [Way; 5] = [
         name: "rebuild",
         setup: |w, s| {
             docs(w, s, 1, 10);
-            // As an older MailCraft left it: its words made again as the writer opens.
+            // As an older Promail left it: its words made again as the writer opens.
             let path = meta_path(s, "a1");
             let mut meta = decode_meta(&s.files.read(&path).unwrap()).unwrap();
             meta.tokenizer = 0;

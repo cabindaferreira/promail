@@ -52,7 +52,7 @@ impl MailApp {
             PrintWhat::Calendar { shown } => {
                 let (from, to) = s.cal_days();
                 let style = if *shown { "shown" } else { "list" };
-                let day = mailcraft_engine::model::dates::day_string;
+                let day = promail_engine::model::dates::day_string;
                 let days = json!({"from": day(from), "to": day(to - 1), "style": style});
                 (tl!("Calendar").to_string(), "calendar.exportPdf", days)
             }
@@ -76,7 +76,7 @@ impl MailApp {
         self.paper_for_pdfs();
         let (name, id, params) = self.print_command(what);
         let name: String = name.chars().take(80).collect();
-        let name = if name.trim().is_empty() { "MailCraft".to_string() } else { name };
+        let name = if name.trim().is_empty() { "Promail".to_string() } else { name };
         if self.services.downloads() {
             let s = &self.session;
             let doc = match what {
@@ -93,7 +93,7 @@ impl MailApp {
             match doc {
                 Ok(d) => {
                     let bytes = s.pdf_of(&d);
-                    self.services.download(&mailcraft_engine::mime::sanitize_filename(&format!("{name}.pdf")), &bytes);
+                    self.services.download(&promail_engine::mime::sanitize_filename(&format!("{name}.pdf")), &bytes);
                 }
                 Err(e) => self.session.notice(e.to_string(), true),
             }

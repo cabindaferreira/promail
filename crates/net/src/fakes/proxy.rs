@@ -1,4 +1,4 @@
-//! A proxy between MailCraft and a server on this computer, for tests of a link that misbehaves:
+//! A proxy between Promail and a server on this computer, for tests of a link that misbehaves:
 //! one that drops the connection, hangs, or holds a request until the test lets it go.
 
 use std::io::{Read, Write};

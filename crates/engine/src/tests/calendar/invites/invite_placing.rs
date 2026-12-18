@@ -2,9 +2,9 @@
 //! (issue #30) are held, then put there; the calendar on this computer gives its events up to
 //! the server's; the account's own calendar is the default rather than someone else's.
 
-use mailcraft_model::ical::{Attendee, CalEvent};
-use mailcraft_model::pim::{CalendarInfo, DavSync, LOCAL, StoredEvent};
-use mailcraft_model::{Folder, MessageKey, Summary};
+use promail_model::ical::{Attendee, CalEvent};
+use promail_model::pim::{CalendarInfo, DavSync, LOCAL, StoredEvent};
+use promail_model::{Folder, MessageKey, Summary};
 
 use super::ZOE;
 use super::*;
@@ -15,7 +15,7 @@ const THEIRS: &str = "https://dav.example.org/SOGo/dav/riley/Calendar/sam_team/"
 /// An IMAP account with an Inbox whose first look is done (so what comes next arrives).
 pub(super) fn imap_session(name: &str) -> (Session, String) {
     let store = temp(name);
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "riley@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     folders(&mut s, &id);
     save_inbox(&s, &id, Vec::new());
@@ -31,7 +31,7 @@ fn folders(s: &mut Session, id: &str) {
 }
 
 fn save_inbox(s: &Session, id: &str, messages: Vec<Summary>) {
-    let st = mailcraft_store::FolderState {
+    let st = promail_store::FolderState {
         validity: 7,
         uid_next: 1000,
         highest_modseq: 0,
@@ -56,7 +56,7 @@ fn invitation(uid: &str, sequence: u32) -> CalEvent {
 
 /// A message carrying a calendar arrives in the account's Inbox (its body downloaded).
 pub(super) fn arrive(s: &mut Session, id: &str, n: u32, method: &str, events: &[CalEvent]) -> MessageKey {
-    let ics = mailcraft_model::ical::write(events, Some(method), NOW).into_bytes();
+    let ics = promail_model::ical::write(events, Some(method), NOW).into_bytes();
     let raw = calendar_mail(ZOE, &format!("{method} {n}"), &format!("text/calendar; method={method}"), ics, &format!("<p{n}@x>"));
     file_whole(s, MessageKey { account: id.into(), folder: "INBOX".into(), validity: 7, uid: n }, &raw)
 }
@@ -102,7 +102,7 @@ fn held_until_the_calendars_are_found() {
     // A restart keeps it.
     let store = s.store.clone().unwrap();
     drop(s);
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW + 60, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW + 60, 0));
     assert_eq!(s.pim[&id].held.len(), 1, "kept with the calendar");
     s.take_jobs();
     found(&mut s, &id, Vec::new());
@@ -168,7 +168,7 @@ fn no_calendars_then_a_server_given_by_hand() {
     s.apply(Event::DavSynced { account: id.clone(), sync: Box::new(DavSync { checked: NOW, ..Default::default() }) });
     assert_eq!(account_parts(&s, &id, "x@studio.example")[0].calendar, LOCAL);
     assert!(s.local_events(&id).is_none(), "nowhere to move them yet");
-    // One the user made here: not MailCraft's to move by itself.
+    // One the user made here: not Promail's to move by itself.
     s.run("event.create", &json!({"account": id, "summary": "Dentist", "start": NOW + 3600, "end": NOW + 7200})).unwrap();
     s.run("account.dav", &json!({"account": id, "caldav": "https://dav.example.org/SOGo/dav/riley/"})).unwrap();
     assert!(s.calendars_pending(&id), "looked for again");
@@ -381,7 +381,7 @@ fn a_sync_taken_in_is_kept_by_its_number() {
             ..Default::default()
         };
         s.apply(Event::DavSynced { account: id.clone(), sync: Box::new(sync) });
-        let saved: mailcraft_model::pim::Pim = s.store.as_ref().unwrap().load_account_doc(&id, mailcraft_model::pim::PIM_DOC).unwrap();
+        let saved: promail_model::pim::Pim = s.store.as_ref().unwrap().load_account_doc(&id, promail_model::pim::PIM_DOC).unwrap();
         (s.pim[&id].dav_pass, saved.dav_pass)
     };
     assert_eq!(synced(&mut s, 7, false), (7, 7), "taken in, and saved");
@@ -413,7 +413,7 @@ fn holding_has_its_limits() {
     assert_eq!(account_parts(&s, &id, "big@studio.example")[0].calendar, LOCAL);
     assert!(s.pim[&id].held.is_empty());
     // Junk in what's held.
-    let junk = mailcraft_model::pim::HeldInvite {
+    let junk = promail_model::pim::HeldInvite {
         key: MessageKey::default(),
         since: NOW,
         ics: "BEGIN:VCALENDAR\r\n\u{0}\u{ffff}".into(),
@@ -446,7 +446,7 @@ fn only_a_calendar_on_the_server_is_the_default() {
     let (mut s, id) = imap_session("placing-default-local");
     s.run("event.create", &json!({"account": id, "summary": "Gym", "start": NOW + 3600, "end": NOW + 7200})).unwrap();
     found(&mut s, &id, Vec::new());
-    let shared = mailcraft_model::pim::shared_calendar_id("sam@studio.example");
+    let shared = promail_model::pim::shared_calendar_id("sam@studio.example");
     s.pim.get_mut(&id).unwrap().calendars.push(CalendarInfo { id: shared.clone(), ..Default::default() });
     for bad in [LOCAL, shared.as_str()] {
         assert!(s.run("calendar.setDefault", &json!({"account": id, "calendar": bad})).is_err(), "{bad}");
@@ -515,14 +515,14 @@ fn an_odd_uid_is_answered_as_it_was_written() {
     let answer = |s: &mut Session, with: &str| {
         s.run("event.respond", &json!({"uid": ODD, "answer": with})).unwrap();
         let raw = s.take_jobs().into_iter().find_map(|j| if let Job::Send { raw, .. } = j { Some(raw) } else { None }).expect("an answer sent");
-        let part = mailcraft_mime::parse(&raw).unwrap().attachments.iter().find(|a| a.name.ends_with(".ics")).map(|a| a.index).unwrap();
-        String::from_utf8(mailcraft_mime::attachment_data(&raw, part).unwrap()).unwrap()
+        let part = promail_mime::parse(&raw).unwrap().attachments.iter().find(|a| a.name.ends_with(".ics")).map(|a| a.index).unwrap();
+        String::from_utf8(promail_mime::attachment_data(&raw, part).unwrap()).unwrap()
     };
     let reply = answer(&mut s, "accepted");
     assert!(reply.contains(&format!("\r\nUID:{ODD}\r\n")), "{reply:?}");
     // Stored, and read again from a server that keeps the uid without them, changed here since.
     let mut theirs = account_parts(&s, &id, ODD)[0].clone();
-    theirs.event.uid = mailcraft_model::ical::stored_uid(ODD);
+    theirs.event.uid = promail_model::ical::stored_uid(ODD);
     theirs.href = format!("{OWN}odd.ics");
     theirs.dirty = false;
     assert_eq!(theirs.event.uid, "odduid-7@studio.example");

@@ -2,14 +2,14 @@
 //! its notes and tasks. Accounts whose server offers CalDAV / CardDAV sync them (see `net::dav`);
 //! the others, and the sample mailbox, keep a calendar and an address book on this computer.
 
-use mailcraft_model::dates::{civil_from_days, day_string, days_from_civil, weekday_index};
-use mailcraft_model::ical::{self, CalEvent};
-use mailcraft_model::pim::{CalendarInfo, LOCAL, Pim, StoredCard, StoredEvent, Tombstone};
-use mailcraft_model::vcard::Card;
+use promail_model::dates::{civil_from_days, day_string, days_from_civil, weekday_index};
+use promail_model::ical::{self, CalEvent};
+use promail_model::pim::{CalendarInfo, LOCAL, Pim, StoredCard, StoredEvent, Tombstone};
+use promail_model::vcard::Card;
 
 use super::*;
 
-pub use mailcraft_model::pim::PIM_DOC;
+pub use promail_model::pim::PIM_DOC;
 
 mod agenda;
 pub use agenda::{AgendaItem, CALENDAR_COLORS, CalColor, side_by_side};
@@ -180,7 +180,7 @@ impl Session {
 
     fn new_uid(&mut self) -> String {
         let n = self.fresh_id();
-        format!("{:016x}-{n}@mailcraft", self.seed)
+        format!("{:016x}-{n}@promail", self.seed)
     }
 
     /// Add an event; returns its uid. Events in a server calendar are sent there.
@@ -218,7 +218,7 @@ impl Session {
         }
         // Only its time came (SOGo's copy for a colleague who may see no more): saving it would
         // write that copy over the owner's event, which may be in a calendar the user can change.
-        if mailcraft_model::ical::details_hidden(&stored.event) {
+        if promail_model::ical::details_hidden(&stored.event) {
             return Err(CmdError::Params("only this event's time can be seen: it can't be changed".into()));
         }
         let old = stored.event.clone();
@@ -298,7 +298,7 @@ impl Session {
 
     /// Everyone in the address books matching a search, by name.
     pub fn people(&self, query: &str) -> Vec<Person<'_>> {
-        let q = mailcraft_model::vcard::CardSearch::new(query);
+        let q = promail_model::vcard::CardSearch::new(query);
         let mut out: Vec<Person<'_>> = self
             .pim
             .iter()
@@ -421,7 +421,7 @@ impl Session {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NoteRef<'a> {
     pub account: &'a str,
-    pub note: &'a mailcraft_model::pim::Note,
+    pub note: &'a promail_model::pim::Note,
     /// Its place among its account's notes (`Pim::notes`), to find it again without a search.
     pub at: usize,
 }
@@ -436,7 +436,7 @@ impl Session {
         let account = self.people_account(account)?;
         let email = email.trim().to_ascii_lowercase();
         let ok =
-            mailcraft_model::addr::parse_list(&email).is_ok_and(|l| l.len() == 1 && l.first().is_some_and(|a| a.email.eq_ignore_ascii_case(&email)));
+            promail_model::addr::parse_list(&email).is_ok_and(|l| l.len() == 1 && l.first().is_some_and(|a| a.email.eq_ignore_ascii_case(&email)));
         if !ok {
             return Err(CmdError::Params(format!("not an email address: {email}")));
         }
@@ -453,13 +453,13 @@ impl Session {
             p.shared.push(email.clone());
         }
         self.read_people(&account, if new { vec![email.clone()] } else { Vec::new() });
-        Ok(serde_json::json!({"account": account, "calendar": mailcraft_model::pim::shared_calendar_id(&email)}))
+        Ok(serde_json::json!({"account": account, "calendar": promail_model::pim::shared_calendar_id(&email)}))
     }
 
     /// Close someone else's calendar: it and its events go from this computer.
     pub fn close_shared_calendar(&mut self, email: &str) -> CmdResult {
         let email = email.trim().to_ascii_lowercase();
-        let id = mailcraft_model::pim::shared_calendar_id(&email);
+        let id = promail_model::pim::shared_calendar_id(&email);
         let account = self.pim.iter().find(|(_, p)| p.shared.contains(&email) || p.calendars.iter().any(|c| c.id == id)).map(|(a, _)| a.clone());
         let Some(account) = account else { return Err(CmdError::Params(format!("no calendar of {email} is open"))) };
         let p = self.pim_mut(&account);
@@ -517,10 +517,10 @@ impl Session {
     /// A new note; returns its uid.
     pub fn create_note(&mut self, account: Option<&str>, text: &str, color: Option<u8>) -> CmdResult {
         let account = self.account_or_shown(account)?;
-        let note = mailcraft_model::pim::Note {
+        let note = promail_model::pim::Note {
             uid: self.new_uid(),
             text: cap_note(text),
-            color: color.unwrap_or(mailcraft_model::pim::NOTE_YELLOW).min(mailcraft_model::pim::NOTE_COLORS - 1),
+            color: color.unwrap_or(promail_model::pim::NOTE_YELLOW).min(promail_model::pim::NOTE_COLORS - 1),
             modified: self.clock.now,
             files: Vec::new(),
         };
@@ -530,7 +530,7 @@ impl Session {
         if p.notes.len() >= MAX_NOTES {
             return Err(CmdError::Params(format!("an account keeps at most {MAX_NOTES} notes")));
         }
-        p.notes.push(mailcraft_model::pim::StoredNote { note, dirty: remote, ..Default::default() });
+        p.notes.push(promail_model::pim::StoredNote { note, dirty: remote, ..Default::default() });
         self.after_pim_change(&account, remote);
         Ok(serde_json::json!({"uid": uid, "account": account}))
     }
@@ -547,7 +547,7 @@ impl Session {
             n.note.text = cap_note(t);
         }
         if let Some(c) = color {
-            n.note.color = c.min(mailcraft_model::pim::NOTE_COLORS - 1);
+            n.note.color = c.min(promail_model::pim::NOTE_COLORS - 1);
         }
         if n.note == before {
             return Ok(serde_json::json!({"uid": uid, "changed": false}));
@@ -560,14 +560,14 @@ impl Session {
 
     /// A note's file `index` (in [`Note::kept_files`]'s order): its name and bytes.
     ///
-    /// [`Note::kept_files`]: mailcraft_model::pim::Note::kept_files
+    /// [`Note::kept_files`]: promail_model::pim::Note::kept_files
     pub fn note_file(&self, uid: &str, index: usize) -> Result<(String, Vec<u8>), CmdError> {
         let note =
             self.pim.values().flat_map(|p| &p.notes).find(|n| n.note.uid == uid).ok_or_else(|| CmdError::Params(format!("no note `{uid}`")))?;
         let files = note.note.kept_files();
         let f = files.get(index).ok_or_else(|| CmdError::Params(format!("the note has no file {index}")))?;
-        let data = mailcraft_mime::decode_base64(f.base64).ok_or_else(|| CmdError::Failed(format!("{} couldn't be read", f.file_name())))?;
-        Ok((mailcraft_mime::sanitize_filename(f.file_name()), data))
+        let data = promail_mime::decode_base64(f.base64).ok_or_else(|| CmdError::Failed(format!("{} couldn't be read", f.file_name())))?;
+        Ok((promail_mime::sanitize_filename(f.file_name()), data))
     }
 
     pub fn delete_note(&mut self, uid: &str) -> CmdResult {

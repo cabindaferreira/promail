@@ -55,7 +55,7 @@ fn recipient_boxes_suggest_people() {
 
 #[test]
 fn the_editor_formats_as_you_see_it_with_outlooks_keys() {
-    use mailcraft_engine::mime::rich::{Align, List, PICTURE};
+    use promail_engine::mime::rich::{Align, List, PICTURE};
     let (mut a, _) = app("editor");
     a.services = Box::new(Recorder(Default::default()));
     a.session.prefs.new_mail_window = false;
@@ -220,12 +220,12 @@ fn the_date_goes_in_and_words_are_counted() {
     frame(&ctx, &mut a, vec![]);
     let choices = crate::rich_edit::date_choices(&a.session.clock);
     assert_eq!(choices.len(), 4);
-    let iso = mailcraft_engine::model::dates::day_string(NOW.div_euclid(86_400));
+    let iso = promail_engine::model::dates::day_string(NOW.div_euclid(86_400));
     assert_eq!(choices[1], iso);
-    assert!(choices[0].contains(&mailcraft_engine::model::dates::civil(NOW, &a.session.clock).year.to_string()));
+    assert!(choices[0].contains(&promail_engine::model::dates::civil(NOW, &a.session.clock).year.to_string()));
     // As File › Options writes dates and times (issue #46).
     let mut clock = a.session.clock;
-    clock.style.order = mailcraft_engine::model::dates::DateOrder::DayMonthYear;
+    clock.style.order = promail_engine::model::dates::DateOrder::DayMonthYear;
     clock.style.hours12 = true;
     let styled = crate::rich_edit::date_choices(&clock);
     assert!(styled[1].matches('/').count() == 2 && (styled[3].ends_with(" AM") || styled[3].ends_with(" PM")), "{styled:?}");
@@ -295,7 +295,7 @@ fn several_messages_are_written_at_once() {
     }
 }
 
-/// Closing MailCraft with messages being written asks first; Save keeps each as a draft.
+/// Closing Promail with messages being written asks first; Save keeps each as a draft.
 #[test]
 fn closing_with_messages_written_asks_and_keeps_them() {
     let (mut a, _) = app("save-on-close");
@@ -309,13 +309,13 @@ fn closing_with_messages_written_asks_and_keeps_them() {
     assert!(matches!(a.ui.dialog, Some(Dialog::SaveOnClose(2))), "asked");
     frame(&ctx, &mut a, vec![]);
     a.act(crate::Action::Run("compose.keepAll", json!({})));
-    let drafts = a.session.account("sample").and_then(|x| x.folder(mailcraft_engine::model::FolderRole::Drafts)).map(|f| f.path.clone()).unwrap();
+    let drafts = a.session.account("sample").and_then(|x| x.folder(promail_engine::model::FolderRole::Drafts)).map(|f| f.path.clone()).unwrap();
     let subjects: Vec<String> = a.session.folder_state("sample", &drafts).messages.iter().map(|m| m.subject.clone()).collect();
     assert!(subjects.contains(&"Half done".into()) && subjects.contains(&"Also half done".into()), "{subjects:?}");
 }
 
 /// A message closed with its draft saved is held, out of sight, while a server's save is on its
-/// way (#53). MailCraft closing meanwhile keeps it on this computer, however it closes: with no
+/// way (#53). Promail closing meanwhile keeps it on this computer, however it closes: with no
 /// message open and nothing to ask, and through Don't save, which lets go of the one still open
 /// only (found in review: the held ones were dropped with the pool's queue).
 #[test]
@@ -334,7 +334,7 @@ fn closing_keeps_the_drafts_on_their_way_to_a_server() {
         jobs.take()
             .into_iter()
             .filter_map(|j| match j {
-                mailcraft_engine::model::Job::KeepDraft { raw, .. } => Some(String::from_utf8_lossy(&raw).into_owned()),
+                promail_engine::model::Job::KeepDraft { raw, .. } => Some(String::from_utf8_lossy(&raw).into_owned()),
                 _ => None,
             })
             .collect()
@@ -414,7 +414,7 @@ fn closing_while_minimized_still_asks() {
 
 /// macOS quits through `terminate:` rather than closing the window (craft-quit's
 /// `on_close_request`, after `logic`), unless the close was cancelled in that frame. That's
-/// MailCraft's part: with nothing being written its `logic` lets a close through, and with a
+/// Promail's part: with nothing being written its `logic` lets a close through, and with a
 /// message being written it holds the window (`CancelClose`) for the question, so the quit waits
 /// for the answer.
 #[test]
@@ -488,7 +488,7 @@ fn pictures_in_a_message_show_their_size_and_resize_by_their_handle() {
     let r2 = r2.expect("still drawn");
     assert!((r2.width() - 200.0).abs() < 1.5 && (r2.height() - 125.0).abs() < 1.5, "resized: {r2:?}");
     let c = a.session.compose.clone().unwrap();
-    let at = c.body.chars().position(|ch| ch == mailcraft_engine::mime::rich::PICTURE).unwrap();
+    let at = c.body.chars().position(|ch| ch == promail_engine::mime::rich::PICTURE).unwrap();
     assert!(c.styles.style(at).picture_width.is_some_and(|w| w.abs_diff(200) <= 1), "{:?}", c.styles.style(at));
 }
 
@@ -529,10 +529,10 @@ fn the_directory_comes_into_select_names() {
     frame(&ctx, &mut a, vec![]);
     let Some(Dialog::SelectNames(f)) = a.ui.dialog.as_mut() else { panic!("no dialog") };
     assert!(f.searching, "asked of the server");
-    a.session.apply(mailcraft_engine::model::Event::Directory {
+    a.session.apply(promail_engine::model::Event::Directory {
         account: id.clone(),
         query: "zoe".into(),
-        people: vec![mailcraft_engine::model::DirectoryPerson {
+        people: vec![promail_engine::model::DirectoryPerson {
             name: "Zoe Park".into(),
             email: "zoe.park@contoso.example".into(),
             ..Default::default()
@@ -547,11 +547,11 @@ fn the_directory_comes_into_select_names() {
     f.selected = Some(0);
     // Asked again (Go), and answered with someone sorted before her: she stays the one selected.
     a.run("contact.searchDirectory", json!({"query": "zoe"}));
-    a.session.apply(mailcraft_engine::model::Event::Directory {
+    a.session.apply(promail_engine::model::Event::Directory {
         account: id.clone(),
         query: "zoe".into(),
         people: [("Zoe Park", "zoe.park@contoso.example"), ("Zoe Abbott", "zoe.a@contoso.example")]
-            .map(|(n, e)| mailcraft_engine::model::DirectoryPerson { name: n.into(), email: e.into(), ..Default::default() })
+            .map(|(n, e)| promail_engine::model::DirectoryPerson { name: n.into(), email: e.into(), ..Default::default() })
             .to_vec(),
         error: None,
         consent: false,
@@ -587,7 +587,7 @@ fn select_names_asks_to_allow_the_directory() {
     f.query = "alice".into();
     f.stale = true;
     frame(&ctx, &mut a, vec![]);
-    a.session.apply(mailcraft_engine::model::Event::Directory {
+    a.session.apply(promail_engine::model::Event::Directory {
         account: id,
         query: "alice".into(),
         people: Vec::new(),
@@ -635,7 +635,7 @@ fn a_signature_keeps_a_picture_pasted_into_it() {
     assert_eq!((c.body.matches('\u{FFFC}').count(), c.inline.len()), (1, 1), "the next message has it");
 }
 
-/// A reply drawn in the editor and left as MailCraft made it closes asking nothing: the frames
+/// A reply drawn in the editor and left as Promail made it closes asking nothing: the frames
 /// that draw it (and fit its styles to its text) change nothing in it.
 #[test]
 fn a_reply_drawn_and_left_untouched_closes_without_asking() {
@@ -654,7 +654,7 @@ fn a_reply_drawn_and_left_untouched_closes_without_asking() {
     assert!(a.ui.dialog.is_none(), "nothing asked: {:?}", a.ui.dialog);
 }
 
-/// A `mailto:` link clicked in a message is read as one the system hands MailCraft is: its
+/// A `mailto:` link clicked in a message is read as one the system hands Promail is: its
 /// address decoded, its subject and copies taken (only `%40` was decoded, and everything after
 /// the `?` was dropped).
 #[test]
@@ -684,16 +684,16 @@ fn the_address_book_shows_job_titles() {
     let c = a.session.compose.clone().unwrap();
     a.ui.dialog = Some(Dialog::select_names(&c, crate::dialogs::Recipients::To));
     frame(&ctx, &mut a, vec![]);
-    let answer = |a: &mut MailApp, query: &str, people: Vec<mailcraft_engine::model::DirectoryPerson>| {
+    let answer = |a: &mut MailApp, query: &str, people: Vec<promail_engine::model::DirectoryPerson>| {
         if let Some(Dialog::SelectNames(f)) = a.ui.dialog.as_mut() {
             (f.source, f.query, f.stale) = ("directory".into(), query.into(), true);
         }
         frame(&ctx, a, vec![]);
-        a.session.apply(mailcraft_engine::model::Event::Directory { account: id.clone(), query: query.into(), people, error: None, consent: false });
+        a.session.apply(promail_engine::model::Event::Directory { account: id.clone(), query: query.into(), people, error: None, consent: false });
         frame(&ctx, a, vec![]);
         drawn_strings(&ctx, a, egui::vec2(1280.0, 900.0))
     };
-    let person = |name: &str, email: &str, title: &str, department: &str| mailcraft_engine::model::DirectoryPerson {
+    let person = |name: &str, email: &str, title: &str, department: &str| promail_engine::model::DirectoryPerson {
         name: name.into(),
         email: email.into(),
         title: title.into(),
@@ -716,8 +716,10 @@ fn the_address_book_shows_job_titles() {
 #[test]
 fn a_signature_is_copied_to_the_accounts_of_its_domain() {
     let (mut a, _) = app("signature-domain");
-    let same = a.session.run("account.add", &json!({"email": "ana@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
-    let other = a.session.run("account.add", &json!({"email": "ana@elsewhere.test", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
+    let same =
+        a.session.run("account.add", &json!({"email": "ana@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
+    let other =
+        a.session.run("account.add", &json!({"email": "ana@elsewhere.test", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let (domain, others) = crate::dialogs::domain_accounts(&a.session, "sample");
     assert_eq!((domain.as_str(), others.clone()), ("studio.example", vec![same.clone()]));
     let ctx = egui::Context::default();

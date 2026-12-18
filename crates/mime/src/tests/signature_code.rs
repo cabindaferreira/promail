@@ -51,9 +51,9 @@ fn the_code_is_kept_harmless() {
 #[test]
 fn its_pictures_go_as_parts() {
     let (html, pictures) = signature_code_parts(&card(), "abc");
-    assert!(html.contains("src=\"cid:signature1.abc@mailcraft\""), "{html}");
+    assert!(html.contains("src=\"cid:signature1.abc@promail\""), "{html}");
     assert!(!html.contains("data:"));
-    assert_eq!(pictures.iter().map(|p| (p.cid.as_str(), p.mime.as_str())).collect::<Vec<_>>(), [("signature1.abc@mailcraft", "image/png")]);
+    assert_eq!(pictures.iter().map(|p| (p.cid.as_str(), p.mime.as_str())).collect::<Vec<_>>(), [("signature1.abc@promail", "image/png")]);
 }
 
 /// In the code box its pictures are short names, and come back on saving.
@@ -85,7 +85,7 @@ fn an_outlook_signature_file_reads() {
 #[test]
 fn a_tag_full_of_javascript_is_emptied_at_once() {
     let html = tag_full_of_javascript();
-    let quoted = mailcraft_model::work::linear(html.len(), || quote_html(&html, &[], &[]));
+    let quoted = promail_model::work::linear(html.len(), || quote_html(&html, &[], &[]));
     assert!(quoted.contains(&format!("<a href=\"{}\">x</a>", "#".repeat(JAVASCRIPTS))), "{}", quoted.chars().take(200).collect::<String>());
 }
 
@@ -191,7 +191,7 @@ fn a_reference_is_read_with_all_its_digits() {
 /// A 2 MB newsletter quoted with 100 pictures behind its boxes, a signature with ten pictures
 /// of 1 MB made ready to send, and the tag full of `javascript:` quoted, timed. Run under the
 /// heavy lock:
-/// `cargo test --release -p mailcraft-mime --lib measure_pictures_written_in -- --ignored --nocapture`.
+/// `cargo test --release -p promail-mime --lib measure_pictures_written_in -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_pictures_written_in() {
@@ -253,7 +253,7 @@ fn pictures_left_open_behind_boxes_are_read_once() {
     let given = [("a.png".to_string(), "a@x".to_string())];
     for open in ["<p style=\"background:url('x\">", "<p style='background:url(\"x'>", "<p style=\"background:url(x\">", "<td background='x>"] {
         let html = format!("{}<td background=\"a.png\">1</td>", open.repeat(20_000));
-        let quoted = mailcraft_model::work::linear(html.len(), || quote_html(&html, &given, &[]));
+        let quoted = promail_model::work::linear(html.len(), || quote_html(&html, &given, &[]));
         assert!(quoted.len() >= html.len() / 2, "{open}");
     }
 }
@@ -263,16 +263,16 @@ fn pictures_left_open_behind_boxes_are_read_once() {
 #[test]
 fn signature_cids_are_named_and_read_back() {
     let own = message_signature_cid(&signature_cid(2), "0a1b2c3d4e5f");
-    assert_eq!(own, "signature2.0a1b2c3d4e5f@mailcraft");
+    assert_eq!(own, "signature2.0a1b2c3d4e5f@promail");
     assert_eq!(signature_cid_tag(&own), Some("0a1b2c3d4e5f"));
     for other in [
         "signature.png@01DA2B3C.4D5E6F70",
-        "signature1@mailcraft",
-        "signature_logo.x@mailcraft",
-        "signature1.@mailcraft",
-        "signature.x@mailcraft",
-        "quoted1-ab@mailcraft",
-        "signature1.a@b@mailcraft",
+        "signature1@promail",
+        "signature_logo.x@promail",
+        "signature1.@promail",
+        "signature.x@promail",
+        "quoted1-ab@promail",
+        "signature1.a@b@promail",
     ] {
         assert_eq!(signature_cid_tag(other), None, "{other}");
     }

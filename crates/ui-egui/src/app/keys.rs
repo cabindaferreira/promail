@@ -79,9 +79,9 @@ impl MailApp {
     }
 
     /// What a key runs, with the params the user's own keys give it (issue #348): the second of
-    /// two of theirs, else one of theirs, else MailCraft's shortcut. `None` for nothing: a key
+    /// two of theirs, else one of theirs, else Promail's shortcut. `None` for nothing: a key
     /// taken away, or the first of two (waiting for the second, and said so).
-    fn bound(&mut self, ctx: &egui::Context, reg: &mailcraft_engine::Registry, combo: &str, now: f64) -> Option<(&'static str, Option<Value>)> {
+    fn bound(&mut self, ctx: &egui::Context, reg: &promail_engine::Registry, combo: &str, now: f64) -> Option<(&'static str, Option<Value>)> {
         let first = self.ui.second_key.take().filter(|(_, at)| now - at <= keymap::SECOND_KEY_WAIT).map(|(first, _)| first);
         let mine = match first.and_then(|first| self.ui.keymap.pair(&first, combo)) {
             Some(b) => Some(b.clone()),
@@ -206,7 +206,7 @@ impl MailApp {
         // Ctrl+Enter sends the message being written beside the list, as its Send
         // button does: asked first when it has no subject (the command's own words
         // came up instead, in English, braces and all), and not while the keys are
-        // the search box's, a dialog's or another part of MailCraft's (it went, half
+        // the search box's, a dialog's or another part of Promail's (it went, half
         // written, from Calendar or with a search typed).
         if id == "compose.send" {
             // With the keys in the message (or nowhere): not in a box beside it, a
@@ -219,8 +219,8 @@ impl MailApp {
             let here = self.session.module == Module::Mail && !self.ui.search_focused && self.ui.dialog.is_none() && in_it;
             let Some(c) = self.session.compose.as_ref().filter(|c| here && !c.sending && compose_inline(c, ctx)) else { return true };
             // Ctrl+Enter asks first, or does nothing, as set (issue #115); Alt+S sends as ever.
-            if combo == "Mod+Enter" && self.session.prefs.ctrl_enter != mailcraft_engine::CtrlEnter::Send {
-                if self.session.prefs.ctrl_enter == mailcraft_engine::CtrlEnter::Ask {
+            if combo == "Mod+Enter" && self.session.prefs.ctrl_enter != promail_engine::CtrlEnter::Send {
+                if self.session.prefs.ctrl_enter == promail_engine::CtrlEnter::Ask {
                     self.ui.dialog = Some(Dialog::CtrlEnter { remember: false });
                 }
                 return true;
@@ -293,7 +293,7 @@ impl MailApp {
 
     /// Whether message `k` is in its account's Deleted Items.
     fn in_deleted_items(&self, k: &MessageKey) -> bool {
-        self.session.account(&k.account).and_then(|a| a.folder(mailcraft_engine::model::FolderRole::Trash)).is_some_and(|t| t.path == k.folder)
+        self.session.account(&k.account).and_then(|a| a.folder(promail_engine::model::FolderRole::Trash)).is_some_and(|t| t.path == k.folder)
     }
 }
 
@@ -368,7 +368,7 @@ fn runs(step_of: impl Fn(&str) -> Option<&'static str>, pressed: Vec<(Key, egui:
 }
 
 /// In the browser: whether a key pressed (the `KeyboardEvent`'s `key` and its modifiers) is
-/// MailCraft's, the browser's own action for it held back. Ctrl (⌘ on a Mac) with a key that runs
+/// Promail's, the browser's own action for it held back. Ctrl (⌘ on a Mac) with a key that runs
 /// a command, and a function key that does: Ctrl+R replies, where the browser reloaded the page
 /// and what was open went (as AniCraft found, 167a090). Never a key that types, nor copy, cut and
 /// paste (the browser's events for them carry the clipboard), nor AltGr's Ctrl and Alt together.
@@ -385,12 +385,12 @@ pub fn browser_claims_key(key: &str, ctrl: bool, alt: bool, shift: bool, meta: b
     }
     let m = egui::Modifiers { alt, ctrl, shift, mac_cmd: meta, command: ctrl || meta };
     let combo = combo_of(k, m);
-    !matches!(combo.as_str(), "Mod+C" | "Mod+X" | "Mod+V") && mailcraft_engine::cmd::registry().by_shortcut(&combo).is_some()
+    !matches!(combo.as_str(), "Mod+C" | "Mod+X" | "Mod+V") && promail_engine::cmd::registry().by_shortcut(&combo).is_some()
 }
 
-/// The command a key goes a message at a time with, the user's own or MailCraft's, if it does:
+/// The command a key goes a message at a time with, the user's own or Promail's, if it does:
 /// none for one of two keys, each press of which goes alone.
-fn step_of(reg: &mailcraft_engine::Registry, keymap: &keymap::Keymap, combo: &str) -> Option<&'static str> {
+fn step_of(reg: &promail_engine::Registry, keymap: &keymap::Keymap, combo: &str) -> Option<&'static str> {
     if keymap.in_pair(combo) {
         return None;
     }

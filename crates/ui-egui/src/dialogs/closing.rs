@@ -1,8 +1,8 @@
-//! Dialogs: what closing MailCraft would leave behind (messages being written, what online-only
+//! Dialogs: what closing Promail would leave behind (messages being written, what online-only
 //! accounts hold in memory, a data file being imported, an update about to be installed or
-//! still downloading), and a data file compacted, as MailCraft closes or otherwise.
+//! still downloading), and a data file compacted, as Promail closes or otherwise.
 
-use mailcraft_engine::model::job::{CompactPhase, DataFileHealth};
+use promail_engine::model::job::{CompactPhase, DataFileHealth};
 
 use super::*;
 use crate::UpdateState;
@@ -11,12 +11,12 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
     match d {
         Dialog::LostOnClose { unsent, changes, sending } => {
             ui.set_width(crate::sizes::DIALOG_M);
-            title(ui, t, "Close MailCraft?");
+            title(ui, t, "Close Promail?");
             if *sending > 0 {
                 ui.add(
                     egui::Label::new(
                         RichText::new(tf!(
-                            "Messages still being sent: {n}. They may not go if MailCraft closes now: wait a moment, or close anyway.",
+                            "Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.",
                             n = sending
                         ))
                         .color(t.dim),
@@ -35,7 +35,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                 ui.add(
                     egui::Label::new(
                         RichText::new(tf!(
-                            "These are held in memory only, as their accounts are online only, and are lost if MailCraft closes now: {what}. Connect and send them first (Send / Receive), or close anyway.",
+                            "These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.",
                             what = lost.join("; ")
                         ))
                         .color(t.dim),
@@ -77,17 +77,17 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
             });
             keep
         }
-        // An import pauses as MailCraft closes, and goes on as it opens again.
+        // An import pauses as Promail closes, and goes on as it opens again.
         Dialog::ImportOnClose { file, permille } => {
             ui.set_width(crate::sizes::DIALOG_M);
-            title(ui, t, "Close MailCraft?");
+            title(ui, t, "Close Promail?");
             let about = match permille {
                 Some(p) => tf!(
-                    "MailCraft is importing {file} ({percent}%). If you close it now, the import goes on the next time you open MailCraft.",
+                    "Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.",
                     file = file,
                     percent = crate::progress::percent(*p)
                 ),
-                None => tf!("MailCraft is importing {file}. If you close it now, the import goes on the next time you open MailCraft.", file = file),
+                None => tf!("Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.", file = file),
             };
             ui.add(egui::Label::new(RichText::new(about).color(t.dim)).wrap());
             ui.add_space(10.0);
@@ -96,8 +96,8 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                 if widgets::secondary(ui, "Keep importing").clicked() {
                     keep = false;
                 }
-                if widgets::primary_button(ui, "Close MailCraft", t, true).clicked() {
-                    // Paused, its place kept: it goes on from there as MailCraft opens.
+                if widgets::primary_button(ui, "Close Promail", t, true).clicked() {
+                    // Paused, its place kept: it goes on from there as Promail opens.
                     acts.push(Action::Run("account.stopImport", json!({"all": true, "how": "pause"})));
                     acts.push(Action::CloseAnyway);
                     keep = false;
@@ -109,8 +109,8 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
         Dialog::UpdateOnClose(state) => match state {
             UpdateState::Ready { version, asks } => {
                 ui.set_width(crate::sizes::DIALOG_M);
-                title(ui, t, &tf!("Install MailCraft {version} as it closes?", version = version));
-                let mut about = tl!("The update is downloaded and checked. It installs now, as MailCraft closes, which takes a moment; open MailCraft again when it's done.").to_string();
+                title(ui, t, &tf!("Install Promail {version} as it closes?", version = version));
+                let mut about = tl!("The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.").to_string();
                 if let Some(asked) = asks.say() {
                     about.push(' ');
                     about.push_str(asked);
@@ -122,8 +122,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                     if widgets::secondary(ui, "Cancel").clicked() {
                         keep = false;
                     }
-                    if widgets::secondary(ui, "Close without updating").on_hover_text(tl!("It installs the next time you close MailCraft.")).clicked()
-                    {
+                    if widgets::secondary(ui, "Close without updating").on_hover_text(tl!("It installs the next time you close Promail.")).clicked() {
                         acts.push(Action::UpdateOnClose(false));
                         keep = false;
                     }
@@ -139,27 +138,27 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                 title(ui, t, "An update is still downloading");
                 let so_far = if *total > 0 {
                     tf!(
-                        "MailCraft {version} is downloading ({done} of {total}).",
+                        "Promail {version} is downloading ({done} of {total}).",
                         version = version,
                         done = widgets::human_bytes(*done),
                         total = widgets::human_bytes(*total)
                     )
                 } else {
-                    tf!("MailCraft {version} is downloading.", version = version)
+                    tf!("Promail {version} is downloading.", version = version)
                 };
                 let about = format!(
                     "{so_far} {}",
-                    tl!("If you close MailCraft now, the download pauses, and carries on from where it stopped the next time you open MailCraft.")
+                    tl!("If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.")
                 );
                 ui.add(egui::Label::new(RichText::new(about).color(t.dim)).wrap());
                 ui.add_space(10.0);
                 let mut keep = true;
                 button_row(ui, |ui| {
-                    if widgets::secondary(ui, "Keep MailCraft open").clicked() {
+                    if widgets::secondary(ui, "Keep Promail open").clicked() {
                         keep = false;
                     }
                     if widgets::primary_button(ui, "Close", t, true).clicked() {
-                        // Kept for later: should it finish as MailCraft closes, it isn't installed
+                        // Kept for later: should it finish as Promail closes, it isn't installed
                         // without its own question.
                         acts.push(Action::UpdateOnClose(false));
                         keep = false;
@@ -184,7 +183,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
             let exclusive = c.phase == CompactPhase::Exclusive;
             let about = if exclusive {
                 tl!(
-                    "MailCraft has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time MailCraft opens."
+                    "Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens."
                 )
             } else if *closing {
                 tl!("Nothing is lost if you close now: what's done is kept, and the rest is done another time.")
@@ -227,12 +226,12 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
             let copied = health.is_some_and(|h| h.by_hand_s().is_none());
             let about = if copied {
                 tf!(
-                    "It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; MailCraft closes when it's done.",
+                    "It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.",
                     size = saving
                 )
             } else {
                 tf!(
-                    "It has about {size} to give back, but that takes {time}, longer than MailCraft waits as it closes. Meanwhile nothing of this account can be opened.",
+                    "It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.",
                     size = saving,
                     time = how_long
                 )

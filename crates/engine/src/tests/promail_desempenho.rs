@@ -1,7 +1,7 @@
 //! Engine tests: Promail's performance profile, picked from what the computer has, the setting or
 //! the organisation; Low keeps less in memory, Normal keeps everything as it was.
 
-use mailcraft_model::load::{Knobs, Machine, Tier};
+use promail_model::load::{Knobs, Machine, Tier};
 
 use crate::policy::Organisation;
 

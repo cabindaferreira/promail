@@ -2,9 +2,9 @@
 //! run by hand: what the in-memory servers can't prove about a real one's answers.
 //!
 //! ```text
-//! MAILCRAFT_REAL_IMAP="127.0.0.1:1143 user password" \
-//! MAILCRAFT_REAL_SMTP="127.0.0.1:3025 user password 127.0.0.1:3143" \
-//!   cargo test -p mailcraft-net real_ -- --ignored --nocapture
+//! PROMAIL_REAL_IMAP="127.0.0.1:1143 user password" \
+//! PROMAIL_REAL_SMTP="127.0.0.1:3025 user password 127.0.0.1:3143" \
+//!   cargo test -p promail-net real_ -- --ignored --nocapture
 //! ```
 //!
 //! The IMAP server's Inbox holds `Message 1`…`Message 3000` (every hundredth's body says
@@ -12,8 +12,8 @@
 
 use std::time::{Duration, Instant};
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::{AccountConfig, Event, Job, Op, Security, ServerConfig, SyncStatus};
+use promail_model::job::Secret;
+use promail_model::{AccountConfig, Event, Job, Op, Security, ServerConfig, SyncStatus};
 
 use crate::worker::{MemoryCredentials, Pool};
 
@@ -60,15 +60,15 @@ pub(super) fn delivered(c: &mut crate::imap::Client<crate::stream::Stream>, subj
     (uid, c.uid_fetch(&uid.to_string(), "BODY.PEEK[]", "").unwrap().into_iter().find_map(|f| f.body).unwrap())
 }
 
-/// `MAILCRAFT_REAL_CALDAV` (`url user password`): the calendar's address, the user, and a
+/// `PROMAIL_REAL_CALDAV` (`url user password`): the calendar's address, the user, and a
 /// client signed in as them; `None` (the test is skipped) when it isn't set.
 pub(super) fn caldav_env() -> Option<(String, String, crate::dav::Dav)> {
-    let Ok(v) = std::env::var("MAILCRAFT_REAL_CALDAV") else {
-        eprintln!("MAILCRAFT_REAL_CALDAV isn't set: skipped");
+    let Ok(v) = std::env::var("PROMAIL_REAL_CALDAV") else {
+        eprintln!("PROMAIL_REAL_CALDAV isn't set: skipped");
         return None;
     };
     let p: Vec<&str> = v.split_whitespace().collect();
-    let [url, user, password] = p.as_slice() else { panic!("MAILCRAFT_REAL_CALDAV: url user password") };
+    let [url, user, password] = p.as_slice() else { panic!("PROMAIL_REAL_CALDAV: url user password") };
     Some((url.to_string(), user.to_string(), crate::dav::Dav::new(user, password)))
 }
 
@@ -86,10 +86,10 @@ pub(super) fn until(pool: &Pool, secs: u64, what: &str, f: impl FnMut(&Event) ->
 /// the whole Inbox a range at a time (its finds as they come), a search stopped, a 30 MB message
 /// read whole past the per-command caps, and mail put in by another client noticed at once.
 #[test]
-#[ignore = "needs a real IMAP server in MAILCRAFT_REAL_IMAP"]
+#[ignore = "needs a real IMAP server in PROMAIL_REAL_IMAP"]
 fn real_imap_server() {
-    let Some((imap, user, pass, _)) = server("MAILCRAFT_REAL_IMAP") else {
-        eprintln!("MAILCRAFT_REAL_IMAP isn't set: skipped");
+    let Some((imap, user, pass, _)) = server("PROMAIL_REAL_IMAP") else {
+        eprintln!("PROMAIL_REAL_IMAP isn't set: skipped");
         return;
     };
     let store = crate::fake::store("real-imap");
@@ -129,7 +129,7 @@ fn real_imap_server() {
     let began = Instant::now();
     pool.submit(Job::FetchBody { key: big.key.clone() });
     // Its text first (issue #24), then the whole of it.
-    let whole = |raw: &[u8]| !mailcraft_mime::is_text_first(raw);
+    let whole = |raw: &[u8]| !promail_mime::is_text_first(raw);
     let seen = until(&pool, 180, "the big message", |e| {
         matches!(e, Event::Body { key, raw } if *key == big.key && whole(raw)) || matches!(e, Event::BodyFailed { key, .. } if *key == big.key)
     });
@@ -155,14 +155,14 @@ fn real_imap_server() {
     pool.submit(Job::Remove { account: "r1".into() });
 }
 
-/// Issue #24 on a real IMAP server (`MAILCRAFT_REAL_TEXT_FIRST="127.0.0.1:3143 user password"`,
+/// Issue #24 on a real IMAP server (`PROMAIL_REAL_TEXT_FIRST="127.0.0.1:3143 user password"`,
 /// a mailbox of its own): a message with a 45 MB file and a picture shows its text from its
 /// structure first, the files listed with no bytes; the whole of it comes after, as it was put.
 #[test]
-#[ignore = "needs a real IMAP server in MAILCRAFT_REAL_TEXT_FIRST"]
+#[ignore = "needs a real IMAP server in PROMAIL_REAL_TEXT_FIRST"]
 fn real_imap_text_first() {
-    let Some((imap, user, pass, _)) = server("MAILCRAFT_REAL_TEXT_FIRST") else {
-        eprintln!("MAILCRAFT_REAL_TEXT_FIRST isn't set: skipped");
+    let Some((imap, user, pass, _)) = server("PROMAIL_REAL_TEXT_FIRST") else {
+        eprintln!("PROMAIL_REAL_TEXT_FIRST isn't set: skipped");
         return;
     };
     let id = std::process::id();
@@ -195,33 +195,32 @@ fn real_imap_text_first() {
     let seen = until(&pool, 60, "its text", |e| matches!(e, Event::Body { key, .. } if *key == m.key));
     let first_after = began.elapsed();
     let Some(Event::Body { raw: first, .. }) = seen.last() else { panic!("no body") };
-    assert!(mailcraft_mime::is_text_first(first), "its text first");
-    let p = mailcraft_mime::parse(first).unwrap();
+    assert!(promail_mime::is_text_first(first), "its text first");
+    let p = promail_mime::parse(first).unwrap();
     assert!(p.text.contains("Les notes, à lire tout de suite."), "{}", p.text);
     let files: Vec<(String, usize, bool)> = p.attachments.iter().map(|a| (a.name.clone(), a.size, a.inline)).collect();
     eprintln!("text first: {} bytes in {first_after:?}; files {files:?}", first.len());
     assert!(files.iter().any(|(n, s, inline)| n == "rüsh reel.mov" && *s > 40_000_000 && !inline), "{files:?}");
     assert!(files.iter().any(|f| f.2), "the picture, inline: {files:?}");
     assert!(first.len() < 8192);
-    let seen =
-        until(&pool, 180, "the whole of it", |e| matches!(e, Event::Body { key, raw } if *key == m.key && !mailcraft_mime::is_text_first(raw)));
+    let seen = until(&pool, 180, "the whole of it", |e| matches!(e, Event::Body { key, raw } if *key == m.key && !promail_mime::is_text_first(raw)));
     let Some(Event::Body { raw: whole, .. }) = seen.last() else { panic!("no body") };
     eprintln!("whole: {} bytes in {:?}", whole.len(), began.elapsed());
-    assert_eq!(mailcraft_mime::parse(whole).unwrap().subject, subject);
+    assert_eq!(promail_mime::parse(whole).unwrap().subject, subject);
     assert!(store.has_body(&m.key));
 }
 
-/// Issue #38 on a real IMAP server (`MAILCRAFT_REAL_FILING="127.0.0.1:3143 user password"`): an
+/// Issue #38 on a real IMAP server (`PROMAIL_REAL_FILING="127.0.0.1:3143 user password"`): an
 /// Outlook `.msg` and an `.eml` dropped on a folder go to the server as read mail, and come back
 /// in the folder's list; a file that isn't a message is said.
 #[test]
-#[ignore = "needs a real IMAP server in MAILCRAFT_REAL_FILING"]
+#[ignore = "needs a real IMAP server in PROMAIL_REAL_FILING"]
 fn real_imap_message_files() {
-    let Some((imap, user, pass, _)) = server("MAILCRAFT_REAL_FILING") else {
-        eprintln!("MAILCRAFT_REAL_FILING isn't set: skipped");
+    let Some((imap, user, pass, _)) = server("PROMAIL_REAL_FILING") else {
+        eprintln!("PROMAIL_REAL_FILING isn't set: skipped");
         return;
     };
-    let dir = std::env::temp_dir().join(format!("mailcraft-real-filing-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-real-filing-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let id = std::process::id();
     let (msg, eml, png) = (dir.join("figures.msg"), dir.join("hello.eml"), dir.join("photo.png"));
@@ -255,22 +254,22 @@ fn real_imap_message_files() {
     let found = c.uid_search("SUBJECT \"Quarterly figures\"").unwrap();
     let last = *found.last().expect("on the server");
     let raw = c.uid_fetch(&last.to_string(), "UID BODY.PEEK[]", "").unwrap().into_iter().find_map(|f| f.body).unwrap();
-    let p = mailcraft_mime::parse(&raw).unwrap();
+    let p = promail_mime::parse(&raw).unwrap();
     let names: Vec<&str> = p.attachments.iter().map(|a| a.name.as_str()).collect();
     eprintln!("on the server: {} bytes, files {names:?}", raw.len());
     assert!(names.contains(&"figures.csv") && p.attachments.iter().any(|a| a.mime == "message/rfc822"), "{names:?}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// Issue #39 through a real server (`MAILCRAFT_REAL_REACTION="127.0.0.1:3025 ana@studio.test
+/// Issue #39 through a real server (`PROMAIL_REAL_REACTION="127.0.0.1:3025 ana@studio.test
 /// anapw 127.0.0.1:3143 ben@studio.test benpw"`: SMTP and the sender, then IMAP and the
 /// recipient): a reaction sent to a message arrives marked a reaction, threaded under it, and
 /// its summary, from the recipient's sync, says so.
 #[test]
-#[ignore = "needs real SMTP and IMAP servers in MAILCRAFT_REAL_REACTION"]
+#[ignore = "needs real SMTP and IMAP servers in PROMAIL_REAL_REACTION"]
 fn real_reaction_round_trip() {
-    let Some((smtp, from, from_pw, more)) = server("MAILCRAFT_REAL_REACTION") else {
-        eprintln!("MAILCRAFT_REAL_REACTION isn't set: skipped");
+    let Some((smtp, from, from_pw, more)) = server("PROMAIL_REAL_REACTION") else {
+        eprintln!("PROMAIL_REAL_REACTION isn't set: skipped");
         return;
     };
     let [imap_at, to, to_pw] = more.as_slice() else { panic!("…: smtp user password imap user password") };
@@ -279,9 +278,9 @@ fn real_reaction_round_trip() {
     let original = format!(
         "From: Ben <{to}>\r\nTo: Ana <{from}>\r\nSubject: Launch plan {id}\r\nMessage-ID: <plan{id}@studio.test>\r\n\r\nHere's the plan.\r\n"
     );
-    let parsed = mailcraft_mime::parse(original.as_bytes()).unwrap();
-    let me = mailcraft_model::EmailAddress::new("Ana", from.as_str());
-    let raw = mailcraft_mime::reaction(&parsed, "🎉", &me, std::slice::from_ref(&from), 1_793_700_000, &format!("<react{id}@studio.test>")).unwrap();
+    let parsed = promail_mime::parse(original.as_bytes()).unwrap();
+    let me = promail_model::EmailAddress::new("Ana", from.as_str());
+    let raw = promail_mime::reaction(&parsed, "🎉", &me, std::slice::from_ref(&from), 1_793_700_000, &format!("<react{id}@studio.test>")).unwrap();
     crate::smtp::send(&smtp, &from, &from_pw, &from, std::slice::from_ref(to), &raw).unwrap();
     let store = crate::fake::store("real-reaction");
     let mut pool = Pool::new(store.clone(), std::sync::Arc::new(MemoryCredentials::default()));
@@ -306,17 +305,17 @@ fn real_reaction_round_trip() {
     assert_eq!((got.reaction.as_str(), got.in_reply_to.as_str()), ("🎉", format!("plan{id}@studio.test").as_str()));
 }
 
-/// Issue #40 on a real CalDAV server (`MAILCRAFT_REAL_CALDAV`, as below): an event's reminder
+/// Issue #40 on a real CalDAV server (`PROMAIL_REAL_CALDAV`, as below): an event's reminder
 /// dismissed here is stored as its alarm acknowledged (RFC 9074), and read back so, from a copy
 /// another program would read; the alarm itself stays.
 #[test]
-#[ignore = "needs a real CalDAV server in MAILCRAFT_REAL_CALDAV"]
+#[ignore = "needs a real CalDAV server in PROMAIL_REAL_CALDAV"]
 fn real_caldav_dismissed_reminder() {
-    use mailcraft_model::ical::{CalEvent, acknowledge, acknowledged, reminder_minutes, set_reminder};
-    use mailcraft_model::pim::{Pim, StoredEvent};
+    use promail_model::ical::{CalEvent, acknowledge, acknowledged, reminder_minutes, set_reminder};
+    use promail_model::pim::{Pim, StoredEvent};
     let Some((url, user, dav)) = caldav_env() else { return };
     let at = caldav_where(&url, &user);
-    let zone = mailcraft_model::zone::Zone::Fixed(0);
+    let zone = promail_model::zone::Zone::Fixed(0);
     let now = 1_793_782_000;
     let sync = |pim: &Pim| {
         let s = crate::dav::sync(&dav, &at, pim, now, zone).unwrap();
@@ -325,7 +324,7 @@ fn real_caldav_dismissed_reminder() {
     };
     let first = sync(&Pim::default());
     let cal = first.calendars.as_ref().and_then(|c| c.iter().find(|c| !c.read_only)).map(|c| c.id.clone()).expect("a calendar to write to");
-    let uid = format!("mc32-reminder-{}@mailcraft", std::process::id());
+    let uid = format!("mc32-reminder-{}@promail", std::process::id());
     let mut e = CalEvent { uid: uid.clone(), summary: "Dentist".into(), start: now + 900, end: now + 4500, dtstamp: now, ..Default::default() };
     set_reminder(&mut e, Some(15));
     let mut pim = Pim { calendars: first.calendars.clone().unwrap_or_default(), caldav_home: first.caldav_home.clone(), ..Default::default() };
@@ -354,10 +353,10 @@ fn real_caldav_dismissed_reminder() {
 /// refused sign-in, where the server refuses one, is a sign-in failure, not a refusal of the
 /// message.
 #[test]
-#[ignore = "needs a real SMTP server in MAILCRAFT_REAL_SMTP"]
+#[ignore = "needs a real SMTP server in PROMAIL_REAL_SMTP"]
 fn real_smtp_server() {
-    let Some((smtp, user, pass, more)) = server("MAILCRAFT_REAL_SMTP") else {
-        eprintln!("MAILCRAFT_REAL_SMTP isn't set: skipped");
+    let Some((smtp, user, pass, more)) = server("PROMAIL_REAL_SMTP") else {
+        eprintln!("PROMAIL_REAL_SMTP isn't set: skipped");
         return;
     };
     let to = if user.contains('@') { user.clone() } else { format!("{user}@gm.test") };
@@ -388,21 +387,21 @@ fn real_smtp_server() {
     }
 }
 
-/// S/MIME through a real server (`MAILCRAFT_REAL_SMIME="127.0.0.1:3025 127.0.0.1:3143"`:
+/// S/MIME through a real server (`PROMAIL_REAL_SMIME="127.0.0.1:3025 127.0.0.1:3143"`:
 /// GreenMail's SMTP and IMAP, any password), with the smime crate's test certificates: Ana's
 /// encrypted mail (from OpenSSL) delivered to Riley and decrypted by the pool with the key it
 /// keeps; Riley's reply signed and encrypted by the pool, sent, fetched back over IMAP as the
 /// server delivered it, decrypted and its signature checked. That copy is written to
-/// `$MAILCRAFT_SMIME_OUT/mc-delivered.eml` too, for OpenSSL to verify and decrypt.
+/// `$PROMAIL_SMIME_OUT/mc-delivered.eml` too, for OpenSSL to verify and decrypt.
 #[test]
-#[ignore = "needs real SMTP and IMAP servers in MAILCRAFT_REAL_SMIME"]
+#[ignore = "needs real SMTP and IMAP servers in PROMAIL_REAL_SMIME"]
 fn real_smime_round_trip() {
-    let Ok(v) = std::env::var("MAILCRAFT_REAL_SMIME") else {
-        eprintln!("MAILCRAFT_REAL_SMIME isn't set: skipped");
+    let Ok(v) = std::env::var("PROMAIL_REAL_SMIME") else {
+        eprintln!("PROMAIL_REAL_SMIME isn't set: skipped");
         return;
     };
     let p: Vec<&str> = v.split_whitespace().collect();
-    let [smtp, imap] = p.as_slice() else { panic!("MAILCRAFT_REAL_SMIME: smtp imap") };
+    let [smtp, imap] = p.as_slice() else { panic!("PROMAIL_REAL_SMIME: smtp imap") };
     let (smtp, imap) = (at(smtp), at(imap));
     let data = |n: &str| std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../smime/testdata").join(n)).unwrap();
     let pem = |n: &str| der::pem::decode_vec(&data(n)).unwrap().1;
@@ -426,7 +425,7 @@ MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer
     pool.submit(Job::Protect {
         account: account.clone(),
         id: 2,
-        raw: mailcraft_model::Private(reply.into_bytes()),
+        raw: promail_model::Private(reply.into_bytes()),
         sign: true,
         encrypt_to: vec![pem("ana.pem"), pem("riley.pem")],
         signer: None,
@@ -439,30 +438,30 @@ MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer
     // Both, as the server delivered them to Riley.
     let mut c = crate::imap::Client::connect(&imap).unwrap();
     c.login(riley, "pw").unwrap();
-    let key = |uid: u32| mailcraft_model::MessageKey { account: "r1".into(), folder: "INBOX".into(), validity: 1, uid };
+    let key = |uid: u32| promail_model::MessageKey { account: "r1".into(), folder: "INBOX".into(), validity: 1, uid };
     for (n, subject) in [(1, format!("From Ana {tag}")), (2, format!("Reply {tag}"))] {
         let (_, raw) = delivered(&mut c, &subject);
-        let mailcraft_mime::smime::Protection::Encrypted(cms) = mailcraft_mime::smime::protection(&raw) else { panic!("{subject}: not encrypted") };
+        let promail_mime::smime::Protection::Encrypted(cms) = promail_mime::smime::protection(&raw) else { panic!("{subject}: not encrypted") };
         pool.submit(Job::Decrypt { account: account.clone(), key: key(n), cms });
         let seen = until(&pool, 30, "decrypted", |e| matches!(e, Event::Decrypted { key: k, .. } if k.uid == n));
         let Some(Event::Decrypted { content: Some(entity), error: None, .. }) = seen.last() else { panic!("{subject}: {seen:?}") };
-        let inner = mailcraft_mime::smime::with_entity(&raw, &entity.0);
-        let text = match mailcraft_mime::smime::protection(&inner) {
-            mailcraft_mime::smime::Protection::Signed { content, signature } => {
-                let (signed, _) = mailcraft_smime::verify(&signature, Some(&content)).unwrap_or_else(|e| panic!("{subject}: {e}"));
+        let inner = promail_mime::smime::with_entity(&raw, &entity.0);
+        let text = match promail_mime::smime::protection(&inner) {
+            promail_mime::smime::Protection::Signed { content, signature } => {
+                let (signed, _) = promail_smime::verify(&signature, Some(&content)).unwrap_or_else(|e| panic!("{subject}: {e}"));
                 assert_eq!(
-                    mailcraft_smime::cert::check(&signed.signer, &signed.certs, &[pem("ca.pem")], 1_792_900_000, riley).unwrap(),
+                    promail_smime::cert::check(&signed.signer, &signed.certs, &[pem("ca.pem")], 1_792_900_000, riley).unwrap(),
                     vec![],
                     "{subject}"
                 );
-                mailcraft_mime::parse(&mailcraft_mime::smime::with_entity(&inner, &content)).unwrap().text
+                promail_mime::parse(&promail_mime::smime::with_entity(&inner, &content)).unwrap().text
             }
-            _ => mailcraft_mime::parse(&inner).unwrap().text,
+            _ => promail_mime::parse(&inner).unwrap().text,
         };
         eprintln!("{subject}: {}", text.trim());
         assert!(text.contains(if n == 1 { "the proof is approved" } else { "Approved \u{2713}, thanks." }), "{subject}: {text}");
         if n == 2
-            && let Some(dir) = std::env::var_os("MAILCRAFT_SMIME_OUT")
+            && let Some(dir) = std::env::var_os("PROMAIL_SMIME_OUT")
         {
             std::fs::write(std::path::Path::new(&dir).join("mc-delivered.eml"), &raw).unwrap();
         }
@@ -470,7 +469,7 @@ MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer
 }
 
 /// Issues #6 and #7 through a real mail server and a real calendar server
-/// (`MAILCRAFT_REAL_DAV="127.0.0.1:3143 http://127.0.0.1:5232/zoe@posteo.example/work/ zoe@posteo.example app-pw"`:
+/// (`PROMAIL_REAL_DAV="127.0.0.1:3143 http://127.0.0.1:5232/zoe@posteo.example/work/ zoe@posteo.example app-pw"`:
 /// GreenMail's IMAP, any password; Radicale, its own password; a calendar "Work" with "Posteo
 /// planning" in it and an address book with Ana Lima). The calendar address is given by hand as a
 /// Posteo user copies it (one calendar's), the contacts address as the server's root, the
@@ -478,21 +477,21 @@ MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer
 /// renewed certificate: the old one, imported after, is kept for reading, and mail sent to it
 /// opens with its key.
 #[test]
-#[ignore = "needs real IMAP and CalDAV servers in MAILCRAFT_REAL_DAV"]
+#[ignore = "needs real IMAP and CalDAV servers in PROMAIL_REAL_DAV"]
 fn real_calendar_by_hand_and_a_renewed_certificate() {
-    let Ok(v) = std::env::var("MAILCRAFT_REAL_DAV") else {
-        eprintln!("MAILCRAFT_REAL_DAV isn't set: skipped");
+    let Ok(v) = std::env::var("PROMAIL_REAL_DAV") else {
+        eprintln!("PROMAIL_REAL_DAV isn't set: skipped");
         return;
     };
     let p: Vec<&str> = v.split_whitespace().collect();
-    let [imap, calendar, user, password] = p.as_slice() else { panic!("MAILCRAFT_REAL_DAV: imap calendar user password") };
+    let [imap, calendar, user, password] = p.as_slice() else { panic!("PROMAIL_REAL_DAV: imap calendar user password") };
     let imap = at(imap);
     let root = calendar.split("/zoe").next().unwrap().to_string() + "/";
     let store = crate::fake::store("real-dav");
     let mut pool = Pool::new(store.clone(), std::sync::Arc::new(MemoryCredentials::default()));
     let account = |id: &str| AccountConfig {
         smtp: imap.clone(),
-        dav: Some(mailcraft_model::DavSettings { caldav: (*calendar).into(), carddav: root.clone(), username: Some((*user).into()) }),
+        dav: Some(promail_model::DavSettings { caldav: (*calendar).into(), carddav: root.clone(), username: Some((*user).into()) }),
         ..imap_account(id, user, &imap)
     };
     let a = account("d1");
@@ -522,16 +521,16 @@ fn real_calendar_by_hand_and_a_renewed_certificate() {
         let Some(Event::Identity { error: None, older, .. }) = seen.last() else { panic!("{seen:?}") };
         assert_eq!(older.len(), usize::from(name == "riley-2025.p12"), "{name}");
     }
-    let old = mailcraft_smime::read_p12(&data("riley-2025.p12"), "secret").unwrap();
+    let old = promail_smime::read_p12(&data("riley-2025.p12"), "secret").unwrap();
     let body = b"Content-Type: text/plain\r\n\r\nSent before the renewal.\r\n";
-    let cms = mailcraft_smime::encrypt(
+    let cms = promail_smime::encrypt(
         body,
         std::slice::from_ref(&old.chain[0]),
-        mailcraft_smime::Cipher::Aes256Gcm,
+        promail_smime::Cipher::Aes256Gcm,
         &mut rand_core::UnwrapErr(getrandom::SysRng),
     )
     .unwrap();
-    let key = mailcraft_model::MessageKey { account: "d1".into(), folder: "INBOX".into(), validity: 1, uid: 9 };
+    let key = promail_model::MessageKey { account: "d1".into(), folder: "INBOX".into(), validity: 1, uid: 9 };
     pool.submit(Job::Decrypt { account: a, key, cms });
     let seen = until(&pool, 30, "decrypted", |e| matches!(e, Event::Decrypted { .. }));
     let Some(Event::Decrypted { content: Some(c), error: None, .. }) = seen.last() else { panic!("{seen:?}") };
@@ -546,20 +545,20 @@ fn real_calendar_by_hand_and_a_renewed_certificate() {
 /// in what was read.
 ///
 /// ```text
-/// MAILCRAFT_REAL_CALDAV="http://127.0.0.1:21432/riley/ riley pw" \
-///   cargo test -p mailcraft-net real_caldav_private -- --ignored --nocapture
+/// PROMAIL_REAL_CALDAV="http://127.0.0.1:21432/riley/ riley pw" \
+///   cargo test -p promail-net real_caldav_private -- --ignored --nocapture
 /// ```
 #[test]
-#[ignore = "needs a real CalDAV server in MAILCRAFT_REAL_CALDAV"]
+#[ignore = "needs a real CalDAV server in PROMAIL_REAL_CALDAV"]
 fn real_caldav_private_and_show_as() {
-    use mailcraft_model::ical::{EventQuery, Privacy, ShowAs, privacy, set_privacy, set_show_as, show_as};
-    use mailcraft_model::pim::{Pim, StoredEvent};
+    use promail_model::ical::{EventQuery, Privacy, ShowAs, privacy, set_privacy, set_show_as, show_as};
+    use promail_model::pim::{Pim, StoredEvent};
     let Some((url, user, dav)) = caldav_env() else { return };
     let at = caldav_where(&url, &user);
-    let zone = mailcraft_model::zone::Zone::Fixed(0);
+    let zone = promail_model::zone::Zone::Fixed(0);
     let now = 1_792_000_000;
     // Each sync merged as the engine does, roughly: what the server has, what was pushed.
-    let merge = |pim: &mut Pim, s: mailcraft_model::pim::DavSync| {
+    let merge = |pim: &mut Pim, s: promail_model::pim::DavSync| {
         assert!(s.errors.is_empty(), "{:?}", s.errors);
         pim.caldav_home = s.caldav_home.clone();
         pim.carddav_home = Some(String::new());
@@ -589,8 +588,8 @@ fn real_caldav_private_and_show_as() {
         got.first().map(|g| g.2.clone()).unwrap_or_default()
     };
     // Made here: private, out of office.
-    let uid = format!("mc31e-private-{}@mailcraft", std::process::id());
-    let mut e = mailcraft_model::ical::CalEvent {
+    let uid = format!("mc31e-private-{}@promail", std::process::id());
+    let mut e = promail_model::ical::CalEvent {
         uid: uid.clone(),
         summary: "Doctor".into(),
         location: "Clinic 4".into(),
@@ -615,7 +614,7 @@ fn real_caldav_private_and_show_as() {
     assert_eq!((privacy(&back.event), show_as(&back.event)), (Privacy::Private, ShowAs::OutOfOffice));
 
     // Written by another calendar: show time only, with lines of its own.
-    let other = format!("mc31e-other-{}@mailcraft", std::process::id());
+    let other = format!("mc31e-other-{}@promail", std::process::id());
     let ics = format!(
         "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Another calendar//EN\r\nBEGIN:VEVENT\r\nUID:{other}\r\nDTSTAMP:20261020T080000Z\r\n\
          DTSTART:20261022T090000Z\r\nDTEND:20261022T100000Z\r\nSUMMARY:Board meeting\r\nLOCATION:Room 2.14\r\nCLASS:CONFIDENTIAL\r\n\
@@ -665,7 +664,7 @@ fn real_caldav_private_and_show_as() {
     assert_eq!(stored.matches("TRANSP:").count(), 1, "{stored}");
     // An invitation as Outlook sends it (the guest's copy tentative, meant to be busy), accepted
     // here: busy on the server, Outlook's other lines kept.
-    let invite = format!("mc31e-invite-{}@mailcraft", std::process::id());
+    let invite = format!("mc31e-invite-{}@promail", std::process::id());
     let ics = format!(
         "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Another calendar//EN\r\nBEGIN:VEVENT\r\nUID:{invite}\r\nDTSTAMP:20261020T080000Z\r\n\
          DTSTART:20261023T090000Z\r\nDTEND:20261023T100000Z\r\nSUMMARY:Planning\r\nTRANSP:OPAQUE\r\n\
@@ -678,7 +677,7 @@ fn real_caldav_private_and_show_as() {
     merge(&mut pim, s);
     for x in pim.events.iter_mut().filter(|x| x.event.uid == invite) {
         assert_eq!(show_as(&x.event), ShowAs::Tentative);
-        mailcraft_model::ical::show_as_answered(&mut x.event, "ACCEPTED");
+        promail_model::ical::show_as_answered(&mut x.event, "ACCEPTED");
         x.dirty = true;
     }
     let s = crate::dav::sync(&dav, &at, &pim, now, zone).unwrap();
@@ -700,21 +699,21 @@ fn real_caldav_private_and_show_as() {
 /// `\*`, which Dovecot answers a STORE to with OK and forgets) is refused.
 ///
 /// ```text
-/// MAILCRAFT_REAL_KEYWORDS="127.0.0.1:1143 bob pw shared/alice dave" \
-///   cargo test -p mailcraft-net real_keywords -- --ignored --nocapture
+/// PROMAIL_REAL_KEYWORDS="127.0.0.1:1143 bob pw shared/alice dave" \
+///   cargo test -p promail-net real_keywords -- --ignored --nocapture
 /// ```
 ///
 /// `shared/alice` holds a message with those three keywords; `bob` may write to it (`lrwsite`),
 /// `dave` only read (`lrs`); every password is the same.
 #[test]
-#[ignore = "needs a real IMAP server with a shared folder in MAILCRAFT_REAL_KEYWORDS"]
+#[ignore = "needs a real IMAP server with a shared folder in PROMAIL_REAL_KEYWORDS"]
 fn real_keywords_in_a_shared_folder() {
-    let Some((imap, user, pass, rest)) = server("MAILCRAFT_REAL_KEYWORDS") else {
-        eprintln!("MAILCRAFT_REAL_KEYWORDS isn't set: skipped");
+    let Some((imap, user, pass, rest)) = server("PROMAIL_REAL_KEYWORDS") else {
+        eprintln!("PROMAIL_REAL_KEYWORDS isn't set: skipped");
         return;
     };
     let (Some(folder), Some(reader)) = (rest.first().cloned(), rest.get(1).cloned()) else {
-        panic!("MAILCRAFT_REAL_KEYWORDS: the shared folder and the read-only user are missing");
+        panic!("PROMAIL_REAL_KEYWORDS: the shared folder and the read-only user are missing");
     };
     let store = crate::fake::store("real-keywords");
     let mut pool = Pool::new(store.clone(), std::sync::Arc::new(MemoryCredentials::default()));

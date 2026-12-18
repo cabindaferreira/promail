@@ -280,7 +280,7 @@ fn hour_lines(s: &Session, t: &Tokens, ui: &mut Ui, cols: &Columns, grid: Rect) 
         }
         if h > 0 {
             // As the clock is set (issue #46): `13:00`, or `1 PM`.
-            let label = crate::i18n::date(&mailcraft_engine::model::dates::hour_label(h, s.clock.style));
+            let label = crate::i18n::date(&promail_engine::model::dates::hour_label(h, s.clock.style));
             let at = m.pos(pos2(grid.min.x + cols.gutter - 6.0, y));
             ui.painter().text(at, m.align(Align2::RIGHT_CENTER), label, theme::regular(crate::sizes::CAPTION), t.faint);
         }
@@ -367,7 +367,7 @@ fn timed_events(s: &Session, t: &Tokens, ui: &mut Ui, items: &[AgendaItem], cols
             .filter(|it| !it.all_day && it.end - it.start < 86_400 && it.start < day1 && it.end.max(it.start + 1) > day0 && cols.col_of(it) == j)
             .collect();
         todays.sort_by_key(|it| (it.start, -(it.end - it.start)));
-        for (it, lane, lanes) in mailcraft_engine::side_by_side(&todays, (18.0 / HOUR * 3600.0) as i64) {
+        for (it, lane, lanes) in promail_engine::side_by_side(&todays, (18.0 / HOUR * 3600.0) as i64) {
             let width = (cw - 6.0) / lanes.max(1) as f32;
             let top = ((it.start.max(day0) - day0) as f32 / 3600.0) * HOUR;
             let bottom = ((it.end.min(day1) - day0) as f32 / 3600.0) * HOUR;

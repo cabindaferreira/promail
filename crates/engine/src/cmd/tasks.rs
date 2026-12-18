@@ -1,6 +1,6 @@
 //! Commands: tasks (Outlook's Tasks).
 
-use mailcraft_model::pim::{Task, TaskPriority, TaskStatus};
+use promail_model::pim::{Task, TaskPriority, TaskStatus};
 
 use super::*;
 use crate::session::pim::{TaskHeading, TaskLine, TasksOrder};

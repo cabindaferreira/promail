@@ -1,5 +1,5 @@
 //! On a Mac a Control-click is the right-click, in every app. winit reports it as the primary
-//! button with Control held, so no right-click menu in MailCraft opened on it: on a Mac with no
+//! button with Control held, so no right-click menu in Promail opened on it: on a Mac with no
 //! second button and no two-finger click, they couldn't be reached at all (issue #119: removing a
 //! subscribed calendar is on its menu). As PhotoCraft reads it.
 

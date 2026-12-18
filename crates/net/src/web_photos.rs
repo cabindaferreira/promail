@@ -78,7 +78,7 @@ pub fn logo_domain(email: &str) -> Option<String> {
     let plausible = d.contains('.')
         && d.len() <= 253
         && d.split('.').all(|l| !l.is_empty() && l.len() <= 63 && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'));
-    (plausible && !mailcraft_model::lookalike::is_free_mail(&d)).then_some(d)
+    (plausible && !promail_model::lookalike::is_free_mail(&d)).then_some(d)
 }
 
 /// The domain's own site and its `www.` one, the site's addresses tried for a logo.

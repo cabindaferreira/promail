@@ -2,7 +2,7 @@
 //! folder, the notes; and each of the folders a sync reads again: the account's calendar,
 //! the shared calendars, its contacts, the public folders' and its notes.
 
-use mailcraft_model::pim::FoundGroup;
+use promail_model::pim::FoundGroup;
 
 use super::*;
 
@@ -55,7 +55,7 @@ pub(super) fn read_shared_calendar(
     out: &mut DavSync,
     calendars: &mut Vec<CalendarInfo>,
 ) {
-    let id = mailcraft_model::pim::shared_calendar_id(&email);
+    let id = promail_model::pim::shared_calendar_id(&email);
     let parent = calendar_folder(Some(&email));
     let mut can_edit = false;
     let mut free_busy = false;

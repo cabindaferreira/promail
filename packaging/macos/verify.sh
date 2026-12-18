@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Check the macOS release artifacts exactly as users download them:
 #
-#   $DIST/mailcraft-<version>-macos-<arch>.dmg       signed, notarized, ticket stapled; the app
+#   $DIST/promail-<version>-macos-<arch>.dmg       signed, notarized, ticket stapled; the app
 #                                                   inside is Developer ID signed with the
 #                                                   hardened runtime and carries every arch
-#   $DIST/mailcraft-cli-<version>-macos-<arch>.zip   unpacked here; the binary inside must be
+#   $DIST/promail-cli-<version>-macos-<arch>.zip   unpacked here; the binary inside must be
 #                                                   Developer ID signed with the hardened runtime,
 #                                                   timestamped and notarized
 #
@@ -24,7 +24,7 @@ set -euo pipefail
 # shellcheck source=../common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../common.sh"
 
-APP_NAME=MailCraft
+APP_NAME=Promail
 
 ARCH=universal
 while [[ $# -gt 0 ]]; do
@@ -41,8 +41,8 @@ case "$ARCH" in
   *) echo "unknown --arch $ARCH" >&2; exit 2 ;;
 esac
 
-DMG="$DIST/mailcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/mailcraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/promail-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/promail-cli-$VERSION-macos-$ARCH.zip"
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 STRICT=0
 if [[ "$IDENTITY" != "-" ]] && [[ -n "${APPLE_ID:-}" ]] && [[ -n "${APPLE_PASSWORD:-}" ]] && [[ -n "${APPLE_TEAM_ID:-}" ]]; then
@@ -123,7 +123,7 @@ for f in "$DMG" "$CLI_ZIP"; do
   fi
 done
 
-WORK="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/mailcraft-verify.XXXXXX")"
+WORK="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/promail-verify.XXXXXX")"
 MNT="$WORK/mnt"
 cleanup() {
   hdiutil detach "$MNT" -quiet >/dev/null 2>&1 || true
@@ -176,21 +176,21 @@ hdiutil detach "$MNT" -quiet
 # ---- CLI zip -----------------------------------------------------------------------------------
 echo "==> $(basename "$CLI_ZIP")"
 ditto -x -k "$CLI_ZIP" "$WORK/cli"
-CLI="$WORK/cli/mailcraft-cli-$VERSION-macos-$ARCH/mailcraft-cli"
+CLI="$WORK/cli/promail-cli-$VERSION-macos-$ARCH/promail-cli"
 if [[ ! -x "$CLI" ]]; then
-  echo "error: $(basename "$CLI_ZIP") has no executable mailcraft-cli-$VERSION-macos-$ARCH/mailcraft-cli" >&2
+  echo "error: $(basename "$CLI_ZIP") has no executable promail-cli-$VERSION-macos-$ARCH/promail-cli" >&2
   exit 1
 fi
-check_archs "$CLI" mailcraft-cli
+check_archs "$CLI" promail-cli
 codesign --verify --strict --verbose=2 "$CLI"
-check_identity "$CLI" mailcraft-cli
+check_identity "$CLI" promail-cli
 if gk="$(assess --assess --type install -vv "$CLI")"; then
   printf '%s\n' "$gk"
   printf '%s\n' "$gk" | grep -q 'source=Notarized Developer ID' \
-    || fail "Gatekeeper accepts mailcraft-cli but not as notarized"
+    || fail "Gatekeeper accepts promail-cli but not as notarized"
 else
   printf '%s\n' "$gk"
-  fail "Gatekeeper rejects mailcraft-cli (not notarized?)"
+  fail "Gatekeeper rejects promail-cli (not notarized?)"
 fi
 "$CLI" --version
 

@@ -12,9 +12,9 @@ use std::sync::Arc;
 
 use egui::text::{CCursor, CCursorRange, LayoutJob, TextFormat};
 use egui::{Color32, FontId, Galley, Key, Modifiers, Rect, RichText, Sense, Stroke, Ui, vec2};
-use mailcraft_engine::mime::rich::{self, Align, List, PICTURE, Style, Styles};
-use mailcraft_engine::model::dates::Clock;
-use mailcraft_engine::{Compose, Quote};
+use promail_engine::mime::rich::{self, Align, List, PICTURE, Style, Styles};
+use promail_engine::model::dates::Clock;
+use promail_engine::{Compose, Quote};
 
 use crate::icons::{self, Icon};
 use crate::theme::{self, Tokens};
@@ -390,7 +390,7 @@ fn keys(ui: &mut Ui, ed: &mut Editor, c: &mut Compose, acts: &mut Vec<Action>) {
 fn paste_formatted(ui: &mut Ui, ed: &mut Editor, c: &mut Compose, id: egui::Id) -> bool {
     let Some(html) = crate::clipboard_html() else { return false };
     // Tables (cells copied in Excel, a table on a web page) stay tables (issue #268).
-    if let Some(parts) = mailcraft_engine::mime::pasted_tables(&html).filter(|_| ed.tables) {
+    if let Some(parts) = promail_engine::mime::pasted_tables(&html).filter(|_| ed.tables) {
         ui.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Paste(_))));
         c.styles.fit(&c.body);
         ed.remember(c, ed.sel.start);
@@ -402,7 +402,7 @@ fn paste_formatted(ui: &mut Ui, ed: &mut Editor, c: &mut Compose, id: egui::Id) 
         ui.ctx().request_repaint();
         return true;
     }
-    let (add, mut add_styles, found) = mailcraft_engine::mime::signature_html(&html);
+    let (add, mut add_styles, found) = promail_engine::mime::signature_html(&html);
     if add.trim().is_empty() || add.chars().all(|ch| ch == PICTURE || ch.is_whitespace()) {
         return false;
     }

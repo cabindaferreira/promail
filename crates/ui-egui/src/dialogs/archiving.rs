@@ -3,8 +3,8 @@
 //! AutoArchive's (issue #180): its settings, a folder's own (in its Properties), and its
 //! question when it's due.
 
-use mailcraft_engine::model::dates;
-use mailcraft_engine::{AgeUnit, ArchiveRule};
+use promail_engine::model::dates;
+use promail_engine::{AgeUnit, ArchiveRule};
 
 use super::*;
 

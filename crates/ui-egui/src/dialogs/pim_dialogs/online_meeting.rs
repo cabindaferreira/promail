@@ -5,8 +5,8 @@
 //! guests" on, a new meeting gets the first room's as soon as it has guests.
 
 use egui::Ui;
-use mailcraft_engine::Session;
-use mailcraft_engine::model::ical::{CalEvent, MeetingLabels, MeetingRoom};
+use promail_engine::Session;
+use promail_engine::model::ical::{CalEvent, MeetingLabels, MeetingRoom};
 use serde_json::{Value, json};
 
 use super::EventForm;
@@ -46,7 +46,7 @@ pub fn labels() -> MeetingLabels {
 /// The form's place and notes as an event (with its meeting as a `CONFERENCE`, so the link
 /// leaves the place even when its block was edited away), changed by `f`, and put back.
 fn change(form: &mut EventForm, f: impl FnOnce(&mut CalEvent)) {
-    let extra = form.meeting.current.iter().map(|u| mailcraft_engine::model::ical::conference_line(u, "")).collect();
+    let extra = form.meeting.current.iter().map(|u| promail_engine::model::ical::conference_line(u, "")).collect();
     let mut e = CalEvent { location: form.location.clone(), description: form.description.clone(), extra, ..Default::default() };
     f(&mut e);
     form.links = e.links();

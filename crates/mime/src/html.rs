@@ -22,12 +22,12 @@ pub(crate) use entities::{Refs, decode_refs, escaped};
 pub use entities::{decode_xml_refs, xml_ref_char};
 pub(crate) use footers::footers_last;
 use lines::{bullet, heading_gap, heading_of, line_spans, table_rules};
-use mailcraft_model::work;
 #[doc(hidden)]
 pub use outlook::as_outlook_reads;
 pub(crate) use outlook::{HIDDEN_RULE, OUTLOOK_MARK, OUTLOOK_TABLE, OutlookCopy, marked_hidden, mso_hidden, outlook_copy};
 use page::no_page_background;
 pub(crate) use plain::{html_whole, plain_body, readable_headers};
+use promail_model::work;
 pub use quote::*;
 use scripts::scripts_split;
 pub(crate) use scripts::{SIZE_END, TYPEFACE_END, mark_scripts, plain_scripts, size_mark, typeface_mark};
@@ -260,7 +260,7 @@ pub fn signature_html(html: &str) -> (String, rich::Styles, Vec<InlinePicture>) 
 pub fn embed_pictures(html: &str, pictures: &[InlinePicture]) -> String {
     let mut out = html.to_string();
     for p in pictures.iter().filter(|p| SIGNATURE_PICTURE_TYPES.contains(&p.mime.as_str())) {
-        let b64 = mailcraft_model::base64::encode(&p.data);
+        let b64 = promail_model::base64::encode(&p.data);
         out = out.replace(&format!("src=\"cid:{}\"", p.cid), &format!("src=\"data:{};base64,{b64}\"", p.mime));
     }
     out
@@ -292,7 +292,7 @@ pub fn local_pictures(html: &str, mut read: impl FnMut(&str) -> Option<(String, 
             continue;
         }
         let n = found.len() + 1;
-        found.push((at..at + src.len(), InlinePicture { cid: format!("local{n}@mailcraft"), name: format!("local{n}"), mime, data }));
+        found.push((at..at + src.len(), InlinePicture { cid: format!("local{n}@promail"), name: format!("local{n}"), mime, data }));
     }
     if found.is_empty() {
         return html.to_string();
@@ -323,7 +323,7 @@ pub fn html_to_rich(html: &str) -> RichText {
     html_to_rich_within(&marks::without(html, marks::is_size), HTML_MAX, false, &[])
 }
 
-/// [`html_to_rich`], up to `max` characters of `html` (more for what MailCraft wrote from a
+/// [`html_to_rich`], up to `max` characters of `html` (more for what Promail wrote from a
 /// message cut at the cap, [`crate::WRITTEN_MAX`]), what's marked hidden from Outlook left out
 /// when `hidden` ([`marked_hidden`]); `faces`, the typefaces its marks are of ([`typeface_mark`]).
 pub(crate) fn html_to_rich_within(html: &str, max: usize, hidden: bool, faces: &[String]) -> RichText {
@@ -420,7 +420,7 @@ pub fn picture_attachment(p: &Parsed, src: &str) -> Option<usize> {
     }
     // Decoded and cut as the paperclip reads the HTML ([`HtmlRefs`]), so that the two agree.
     use attachments::percent_decoded;
-    use mailcraft_model::file_name;
+    use promail_model::file_name;
     let name_is = |a: &AttachmentInfo, n: &str| !n.is_empty() && a.name.eq_ignore_ascii_case(n);
     if let Some(cid) = src.get(..4).filter(|s| s.eq_ignore_ascii_case("cid:")).and_then(|_| src.get(4..)) {
         let cid = cid.trim().trim_matches(['<', '>']);
@@ -590,7 +590,7 @@ pub(crate) fn too_deep(html: &str) -> bool {
 /// `hidden` ([`marked_hidden`]).
 fn with_hidden<D: html2text::render::TextDecorator>(config: impl Fn() -> html2text::config::Config<D>, hidden: bool) -> html2text::config::Config<D> {
     match hidden {
-        // The rule is MailCraft's own and is read; were it not, nothing would be left out.
+        // The rule is Promail's own and is read; were it not, nothing would be left out.
         true => config().add_css(HIDDEN_RULE).unwrap_or_else(|_| config()),
         false => config(),
     }

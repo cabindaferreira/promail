@@ -84,9 +84,9 @@ impl Data {
             }
             ("GET", ["me", "events", id, "instances"]) if param(query, "startDateTime").is_some() && param(query, "endDateTime").is_some() => {
                 // Those starting in the window asked for, as Graph lists them.
-                let at = |k: &str| param(query, k).and_then(|v| mailcraft_jmap::utc_date(&crate::oauth::unpct(&v)));
+                let at = |k: &str| param(query, k).and_then(|v| promail_jmap::utc_date(&crate::oauth::unpct(&v)));
                 let (from, to) = (at("startDateTime"), at("endDateTime"));
-                let start = |o: &Value| o["start"]["dateTime"].as_str().and_then(mailcraft_jmap::utc_date);
+                let start = |o: &Value| o["start"]["dateTime"].as_str().and_then(promail_jmap::utc_date);
                 let within = |o: &Value| from.is_none_or(|f| start(o) >= Some(f)) && to.is_none_or(|t| start(o) < Some(t));
                 let list =
                     self.instances.iter().find(|(series, _)| series == id).map(|(_, l)| l.iter().filter(|o| within(o)).cloned().collect::<Vec<_>>());
@@ -144,7 +144,7 @@ impl Data {
         let utc = ["startTime", "endTime"].iter().all(|k| input[*k]["timeZone"] == "UTC");
         let people: Vec<String> =
             input["schedules"].as_array().map(|l| l.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default();
-        let span = mailcraft_jmap::utc_date(&end).zip(mailcraft_jmap::utc_date(&start)).map(|(e, s)| e - s);
+        let span = promail_jmap::utc_date(&end).zip(promail_jmap::utc_date(&start)).map(|(e, s)| e - s);
         if !utc || people.is_empty() || span.is_none_or(|s| s <= 0 || s > 62 * 86_400) {
             return error(400, "ErrorInvalidParameter", "the fake refuses the window or the schedules");
         }

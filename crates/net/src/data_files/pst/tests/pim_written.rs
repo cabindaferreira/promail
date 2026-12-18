@@ -4,13 +4,13 @@
 //! occurrence they replace, and a contact whose picture is an attachment flagged as one. What
 //! `pim_gaps` checks on items made up in memory, read here from the file by the import itself.
 
-use mailcraft_model::dates::days_from_civil;
-use mailcraft_model::pim::{PIM_DOC, Pim};
-use mailcraft_pst::{
+use promail_model::dates::days_from_civil;
+use promail_model::pim::{PIM_DOC, Pim};
+use promail_pst::{
     GuidValue,
     write::{self, AttachmentContent, EmbeddedMessage, Name, NewAttachment, NewMessage, NewProperty, NewValue},
 };
-use mailcraft_store::Store;
+use promail_store::Store;
 
 use super::super::import;
 use crate::data_files::scratch::scratch;
@@ -123,7 +123,7 @@ fn a_written_file_s_calendar_and_contacts_come_in() {
         (card.display(), card.emails.iter().map(|e| e.value.as_str()).collect::<Vec<_>>()),
         ("Ana Ruiz".to_string(), vec!["ana@posteo.example"])
     );
-    assert_eq!(card.extra, ["PHOTO:data:image/jpeg;base64,/9j/4A==", "X-MAILCRAFT-ATTACH;X-FILENAME=\"cv.pdf\":data:application/pdf;base64,Y3Y="]);
+    assert_eq!(card.extra, ["PHOTO:data:image/jpeg;base64,/9j/4A==", "X-PROMAIL-ATTACH;X-FILENAME=\"cv.pdf\":data:application/pdf;base64,Y3Y="]);
     drop(store);
 }
 
@@ -177,7 +177,7 @@ fn a_written_file_s_feeds_and_other_kinds_in_mail_come_in() {
     subjects.sort_unstable();
     assert_eq!(subjects, ["Recall: Plans", "Sharing invitation"]);
     let invitation = kept.iter().find(|m| m.subject == "Sharing invitation").unwrap();
-    let text = mailcraft_mime::parse(&store.load_body(&invitation.key).unwrap().unwrap()).unwrap().text;
+    let text = promail_mime::parse(&store.load_body(&invitation.key).unwrap().unwrap()).unwrap().text;
     for line in ["Shared calendar: Studio bookings", "Shared by Ana <ana@posteo.example>", "webcal://calendar.example/studio.ics"] {
         assert!(text.contains(line), "{line}: {text}");
     }
@@ -198,7 +198,7 @@ fn a_written_file_s_feeds_and_other_kinds_in_mail_come_in() {
 /// PidTagFlagCompleteTime) in the done note.
 #[test]
 fn a_written_file_s_flagged_mail_comes_in_with_its_due_day() {
-    use mailcraft_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC};
+    use promail_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC};
     use std::collections::BTreeMap;
     const PSETID_TASK: GuidValue = GuidValue::new(0x0006_2003, 0, 0, [0xC0, 0, 0, 0, 0, 0, 0, 0x46]);
     let dir = scratch("pst-due-written");

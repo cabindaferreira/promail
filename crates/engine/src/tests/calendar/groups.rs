@@ -1,13 +1,13 @@
 //! Issue #140: calendar groups, as Outlook's: people whose calendars are opened, shown and
 //! hidden together under a name, made from addresses as a recipient box takes them.
 
-use mailcraft_model::pim::shared_calendar_id;
+use promail_model::pim::shared_calendar_id;
 
 use super::*;
 
 /// A session with one Exchange account (Zoe's), its jobs taken.
 fn exchange(name: &str) -> (Session, String) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let id = s
         .run("account.add", &json!({"email": "zoe@contoso.example", "password": "pw", "ews": "https://mail.contoso.example/EWS/Exchange.asmx"}))
         .unwrap()["account"]
@@ -97,8 +97,8 @@ fn several_calendars_open_at_once() {
 /// them away again; one closed meanwhile isn't brought back.
 #[test]
 fn people_just_opened_come_on_their_own() {
-    use mailcraft_model::ical::CalEvent;
-    use mailcraft_model::pim::{CalendarInfo, DavSync, StoredEvent};
+    use promail_model::ical::CalEvent;
+    use promail_model::pim::{CalendarInfo, DavSync, StoredEvent};
     let (mut s, id) = exchange("cal-people-only");
     let own = DavSync {
         calendars: Some(vec![CalendarInfo { id: "ews:calendar".into(), name: "Calendar".into(), ..Default::default() }]),
@@ -156,7 +156,7 @@ fn people_just_opened_come_on_their_own() {
 /// open no more, and nothing is said to have been refused.
 #[test]
 fn a_group_opened_as_a_calendar_opens_its_peoples() {
-    use mailcraft_model::pim::{DavSync, FoundGroup, GroupMember};
+    use promail_model::pim::{DavSync, FoundGroup, GroupMember};
     let (mut s, id) = exchange("cal-group-found");
     s.run("calendar.openShared", &json!({"email": "post@contoso.example"})).unwrap();
     s.take_jobs();

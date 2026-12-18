@@ -42,7 +42,7 @@ fn help_send_diagnostics_opens_a_message_to_support() {
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
     let (mut a, _dir) = modern("promail-diagnostico");
-    a.session.set_organisation(mailcraft_engine::policy::Organisation::from_sources(vec![(
+    a.session.set_organisation(promail_engine::policy::Organisation::from_sources(vec![(
         "policies.json".into(),
         json!({"organisation": "Procenter", "supportEmail": "i.t@procenter.co.ao"}),
         true,
@@ -85,7 +85,7 @@ fn the_body_takes_the_logs_slow_lines_and_no_mail() {
     let mut log = String::new();
     for i in 0..80 {
         log.push_str(&format!(
-            "2026-12-15 10:00:{i:02} WARN mailcraft_ui_egui::app: slow: a frame took {} ms (module Mail, 12 messages listed, writing: true)\n",
+            "2026-12-15 10:00:{i:02} WARN promail_ui_egui::app: slow: a frame took {} ms (module Mail, 12 messages listed, writing: true)\n",
             400 + i
         ));
         log.push_str(&format!("2026-12-15 10:00:{i:02} INFO sync: ann@corp.example INBOX: {subject_line}\n"));

@@ -1,5 +1,5 @@
 //! Timings of the writer, run by hand in release:
-//! `cargo test --release -p mailcraft-pst --test measure -- --ignored --nocapture`.
+//! `cargo test --release -p promail-pst --test measure -- --ignored --nocapture`.
 
 #[path = "support/scratch.rs"]
 mod scratch;
@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Instant;
 
-use mailcraft_pst::write::{self, AttachmentContent, BatchMessage, Name, NewAttachment, NewMessage, NewProperty, NewValue, SpecialFolder};
-use mailcraft_pst::{Format, Message, PS_PUBLIC_STRINGS, PropertyValue, PstFile, PstStore};
+use promail_pst::write::{self, AttachmentContent, BatchMessage, Name, NewAttachment, NewMessage, NewProperty, NewValue, SpecialFolder};
+use promail_pst::{Format, Message, PS_PUBLIC_STRINGS, PropertyValue, PstFile, PstStore};
 use scratch::scratch;
 
 /// A file `name` in a scratch folder of its own.
@@ -20,12 +20,12 @@ fn temp(name: &str) -> PathBuf {
 /// Times each timing is taken; the best is the one told, the others being slowed by the machine.
 const ROUNDS: usize = 3;
 
-/// Where a timing's file starts from: with `MAILCRAFT_PST_MEASURE_BASE` set, a copy of the file
+/// Where a timing's file starts from: with `PROMAIL_PST_MEASURE_BASE` set, a copy of the file
 /// `name` in that folder (made there when missing), so two builds start from the same bytes and
 /// what they write can be compared; else a new one.
 fn start_from(name: &str, make: impl Fn(&Path)) -> PathBuf {
     let work = temp(name);
-    match std::env::var_os("MAILCRAFT_PST_MEASURE_BASE") {
+    match std::env::var_os("PROMAIL_PST_MEASURE_BASE") {
         Some(dir) => {
             let base = Path::new(&dir).join(name);
             if !base.exists() {

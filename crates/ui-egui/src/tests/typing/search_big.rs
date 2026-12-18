@@ -6,7 +6,7 @@
 //! side, each one's frames measured the other's work).
 
 use super::*;
-use mailcraft_engine::sample::big;
+use promail_engine::sample::big;
 
 /// Held by each test here while it runs.
 static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());

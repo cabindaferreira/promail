@@ -1,6 +1,6 @@
 //! Engine tests: private events and Show as (issue #32), and the calendar's search (issue #33).
 
-use mailcraft_model::ical::{Privacy, ShowAs, privacy, show_as};
+use promail_model::ical::{Privacy, ShowAs, privacy, show_as};
 
 use super::*;
 
@@ -36,7 +36,7 @@ fn private_and_show_as_are_set_kept_and_shown() {
     s.run("event.update", &json!({"uid": uid, "privacy": "confidential", "showAs": "free"})).unwrap();
     let e = s.find_event(&uid).unwrap().1.event.clone();
     assert_eq!((privacy(&e), show_as(&e)), (Privacy::Confidential, ShowAs::Free));
-    let text = mailcraft_model::ical::write(std::slice::from_ref(&e), None, NOW);
+    let text = promail_model::ical::write(std::slice::from_ref(&e), None, NOW);
     assert!(text.contains("CLASS:CONFIDENTIAL") && text.contains("TRANSP:TRANSPARENT") && text.contains("X-MICROSOFT-CDO-BUSYSTATUS:FREE"), "{text}");
     assert_eq!(text.matches("CLASS:").count(), 1);
     // Words that aren't one are refused, and change nothing.
@@ -44,7 +44,7 @@ fn private_and_show_as_are_set_kept_and_shown() {
         assert!(matches!(s.run("event.update", &bad), Err(CmdError::Params(_))), "{bad}");
     }
     assert_eq!(privacy(&s.find_event(&uid).unwrap().1.event), Privacy::Confidential);
-    // A classification written elsewhere that MailCraft doesn't know is kept through an edit.
+    // A classification written elsewhere that Promail doesn't know is kept through an edit.
     let mut odd = s.find_event(&uid).unwrap().1.event.clone();
     odd.extra.retain(|l| !l.starts_with("CLASS"));
     odd.extra.insert(0, "CLASS:X-TEAM".into());
@@ -111,7 +111,7 @@ fn the_calendar_search_finds_events_in_every_calendar() {
 /// and a cancelled one isn't; an all-day event is on its day; a series long over shows its last.
 #[test]
 fn changed_occurrences_all_day_and_finished_series() {
-    use mailcraft_model::ical::CalEvent;
+    use promail_model::ical::CalEvent;
     let mut s = sample_session("calendar-search-odd");
     let day = crate::parse_local("2026-10-05", &s.clock).unwrap().0;
     let master = CalEvent {
@@ -148,7 +148,7 @@ fn changed_occurrences_all_day_and_finished_series() {
     };
     for e in [master, moved.clone(), gone, over, all_day.clone()] {
         let p = s.pim_mut("sample");
-        p.events.push(mailcraft_model::pim::StoredEvent { calendar: mailcraft_model::pim::LOCAL.into(), event: e, ..Default::default() });
+        p.events.push(promail_model::pim::StoredEvent { calendar: promail_model::pim::LOCAL.into(), event: e, ..Default::default() });
     }
     let board = search(&mut s, json!({"query": "board"}));
     assert_eq!(titles(&board), ["Sync with the board"], "the changed one on its own, not the cancelled one");
@@ -176,7 +176,7 @@ fn the_search_survives_a_hostile_cache() {
     let _ = s.agenda(i64::MIN, i64::MAX);
 }
 
-/// What [`the_search_survives_a_hostile_cache`]'s searches take (`cargo test -p mailcraft-engine
+/// What [`the_search_survives_a_hostile_cache`]'s searches take (`cargo test -p promail-engine
 /// --release measure_the_search_of_a_hostile_cache -- --ignored --nocapture`).
 #[test]
 #[ignore = "a measurement: run in release"]
@@ -201,8 +201,8 @@ fn hostile_searches(s: &mut Session) {
 /// The sample with events at the ends of the range, rules that never repeat or never end, and
 /// 20,000 more.
 fn hostile_cache(name: &str) -> Session {
-    use mailcraft_model::ical::CalEvent;
-    use mailcraft_model::pim::{LOCAL, StoredEvent};
+    use promail_model::ical::CalEvent;
+    use promail_model::pim::{LOCAL, StoredEvent};
     let mut s = sample_session(name);
     let odd = [
         CalEvent { uid: "max".into(), summary: "edge max".into(), start: i64::MAX - 5, end: i64::MAX, ..Default::default() },
@@ -250,7 +250,7 @@ fn hostile_cache(name: &str) -> Session {
 /// closing gap 9: `13:30 PM`, typed in a form, was saved as half past one in the afternoon).
 #[test]
 fn a_time_with_words_after_it_is_no_time() {
-    let clock = mailcraft_model::dates::Clock::new(NOW, 0);
+    let clock = promail_model::dates::Clock::new(NOW, 0);
     let at = |s: &str| crate::parse_local(s, &clock).map(|(t, _)| t);
     assert_eq!(at("2026-10-16T13:30"), at("2026-10-16 13:30:00"));
     assert!(at("2026-10-16T13:30").is_some() && at("2026-10-16T13:30:59").is_some());

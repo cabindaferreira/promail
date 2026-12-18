@@ -1,7 +1,7 @@
 //! The task form: a task's title, its start and due days, status, how far along, priority,
 //! reminder, how it repeats, categories and notes, as Outlook's task window has them.
 
-use mailcraft_engine::model::pim::{Task, TaskPriority, TaskStatus};
+use promail_engine::model::pim::{Task, TaskPriority, TaskStatus};
 
 use super::*;
 

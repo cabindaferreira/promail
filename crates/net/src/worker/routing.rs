@@ -213,7 +213,7 @@ impl Pool {
             Job::FreeBusy { account, people, from, to } if !running => {
                 let answers = people
                     .into_iter()
-                    .map(|email| mailcraft_model::pim::free_busy::FreeBusyAnswer { email, error: Some(OFFLINE.into()), ..Default::default() })
+                    .map(|email| promail_model::pim::free_busy::FreeBusyAnswer { email, error: Some(OFFLINE.into()), ..Default::default() })
                     .collect();
                 self.sink.emit(Event::FreeBusy { account, from, to, answers });
             }
@@ -262,7 +262,7 @@ impl Pool {
     /// A draft saved while the account isn't connected: kept on this computer, and filed on the
     /// server at the next connection.
     fn save_draft_offline(&mut self, account: String, raw: Vec<u8>, folder: String, replaces: Option<MessageKey>) {
-        let message_id = mailcraft_mime::written_message_id(&raw);
+        let message_id = promail_mime::written_message_id(&raw);
         // Handed out now, as one handed to a worker is: newer than a save of the draft a
         // stopped worker is still filing, which, filed, leaves it kept (found in review:
         // taken for older, it was taken off this computer, and never got to the server).
@@ -384,7 +384,7 @@ impl Pool {
         self.stop(account);
         self.indexer.stop(account);
         // An import into it is thrown away, its data file with it.
-        self.stop_import(account, mailcraft_model::job::StopHow::Discard);
+        self.stop_import(account, promail_model::job::StopHow::Discard);
         if let Some(c) = self.configs.remove(account) {
             self.creds.delete(&c);
             self.creds.delete_smtp(&c);

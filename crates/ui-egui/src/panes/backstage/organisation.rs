@@ -1,8 +1,8 @@
-//! File › Info's card for an organisation's profile (issue #245): who set MailCraft up here and
+//! File › Info's card for an organisation's profile (issue #245): who set Promail up here and
 //! who to ask, where the profile was read, what it locks and holds to, what of it couldn't be
 //! taken; and the person's details its signature takes, for the account shown.
 
-use mailcraft_engine::AccountState;
+use promail_engine::AccountState;
 
 use super::*;
 
@@ -13,7 +13,7 @@ pub(super) fn show(s: &Session, t: &Tokens, a: &AccountState, ui: &mut Ui, acts:
     }
     let o = &s.org;
     let title = o.organisation.as_deref().map_or_else(|| tl!("Your organisation").to_string(), str::to_string);
-    let about = tl!("Your organisation set up MailCraft on this computer. What it locked, you can't change.");
+    let about = tl!("Your organisation set up Promail on this computer. What it locked, you can't change.");
     card(ui, t, &title, Some(about), |ui| {
         if let Some(c) = &o.contact {
             line(ui, t, tl!("Questions"), c);
@@ -21,14 +21,14 @@ pub(super) fn show(s: &Session, t: &Tokens, a: &AccountState, ui: &mut Ui, acts:
         if !s.organisation.sources.is_empty() {
             line(ui, t, tl!("Read from"), &s.organisation.sources.join("\n"));
         }
-        // What it locks, by the names the settings have in MailCraft.
+        // What it locks, by the names the settings have in Promail.
         let registry = s.registry();
         let mut locked: Vec<String> = o
             .settings
             .iter()
             .filter(|(_, g)| g.locked)
             .map(|(k, _)| {
-                let by = registry.all().iter().find(|c| c.setting.split(',').any(|f| mailcraft_engine::setting_key(f.trim()) == *k));
+                let by = registry.all().iter().find(|c| c.setting.split(',').any(|f| promail_engine::setting_key(f.trim()) == *k));
                 by.map_or_else(|| k.clone(), |c| tl!(c.label).to_string())
             })
             .collect();
@@ -88,8 +88,8 @@ fn details(t: &Tokens, a: &AccountState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let id = egui::Id::unique(("org-details", a.config.id.as_str()));
     let mut values: Vec<String> = ui
         .data_mut(|d| d.get_temp::<Vec<String>>(id))
-        .unwrap_or_else(|| mailcraft_engine::DETAILS.iter().map(|k| a.config.details.get(*k).cloned().unwrap_or_default()).collect());
-    values.resize(mailcraft_engine::DETAILS.len(), String::new());
+        .unwrap_or_else(|| promail_engine::DETAILS.iter().map(|k| a.config.details.get(*k).cloned().unwrap_or_default()).collect());
+    values.resize(promail_engine::DETAILS.len(), String::new());
     crate::widgets::Grid::new(("org-details-grid", a.config.id.as_str())).num_columns(2).spacing(vec2(12.0, 6.0)).show(ui, |g| {
         for (label, value) in labels.iter().zip(values.iter_mut()) {
             g.cell(|ui| ui.label(RichText::new(*label).color(t.dim)));
@@ -97,11 +97,11 @@ fn details(t: &Tokens, a: &AccountState, ui: &mut Ui, acts: &mut Vec<Action>) {
             g.end_row();
         }
     });
-    let saved: Vec<String> = mailcraft_engine::DETAILS.iter().map(|k| a.config.details.get(*k).cloned().unwrap_or_default()).collect();
+    let saved: Vec<String> = promail_engine::DETAILS.iter().map(|k| a.config.details.get(*k).cloned().unwrap_or_default()).collect();
     ui.add_space(4.0);
     if ui.add_enabled(values != saved, egui::Button::new(tl!("Save"))).clicked() {
         let mut params = json!({"account": a.config.id});
-        for (k, v) in mailcraft_engine::DETAILS.iter().zip(&values) {
+        for (k, v) in promail_engine::DETAILS.iter().zip(&values) {
             params[*k] = json!(v);
         }
         acts.push(Action::Run("account.details", params));

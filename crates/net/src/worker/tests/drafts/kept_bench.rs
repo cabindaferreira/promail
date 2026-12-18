@@ -2,7 +2,7 @@
 //! test, run by hand.
 //!
 //! ```text
-//! cargo test -p mailcraft-net --release --lib kept_drafts_filed_timed -- --ignored --nocapture
+//! cargo test -p promail-net --release --lib kept_drafts_filed_timed -- --ignored --nocapture
 //! ```
 //!
 //! `MC_KEPT` sets how many drafts (40), `MC_KEPT_KB` how big each is (1024 KB). Each is kept as

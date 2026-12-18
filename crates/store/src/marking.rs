@@ -28,7 +28,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Condvar, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use mailcraft_model::Flags;
+use promail_model::Flags;
 
 use crate::*;
 

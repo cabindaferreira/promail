@@ -5,16 +5,24 @@
 //! Only the little of Markdown chat answers use is read; anything else is shown as written.
 
 use egui::{RichText, Ui};
-use mailcraft_engine::model::MessageKey;
+use promail_engine::model::MessageKey;
 
 use crate::theme::Tokens;
 
 /// A run of text in a line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Span {
-    Text { text: String, bold: bool, italic: bool, code: bool },
+    Text {
+        text: String,
+        bold: bool,
+        italic: bool,
+        code: bool,
+    },
     /// A link to a web page: its words, its address.
-    Link { text: String, url: String },
+    Link {
+        text: String,
+        url: String,
+    },
     /// A message the model named: its number among the answer's (from 1).
     Message(usize),
 }
@@ -25,7 +33,11 @@ pub(crate) enum Block {
     Heading(u8, Vec<Span>),
     Paragraph(Vec<Span>),
     /// A list's item: how deep, its marker (`•`, `1.`), its words.
-    Item { depth: usize, marker: String, spans: Vec<Span> },
+    Item {
+        depth: usize,
+        marker: String,
+        spans: Vec<Span>,
+    },
     Quote(Vec<Span>),
     Code(String),
     /// A table: its rows (the first its header), each cell's words.
@@ -340,7 +352,15 @@ fn table(ui: &mut Ui, t: &Tokens, rows: &[Vec<Vec<Span>>], subjects: &dyn Fn(usi
 }
 
 /// One line of runs, wrapped: `size` and `strong` for a heading or a table's header.
-fn spans_row(ui: &mut Ui, t: &Tokens, spans: &[Span], size: Option<f32>, strong: bool, subjects: &dyn Fn(usize) -> String, opened: &mut Option<usize>) {
+fn spans_row(
+    ui: &mut Ui,
+    t: &Tokens,
+    spans: &[Span],
+    size: Option<f32>,
+    strong: bool,
+    subjects: &dyn Fn(usize) -> String,
+    opened: &mut Option<usize>,
+) {
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
         for s in spans {

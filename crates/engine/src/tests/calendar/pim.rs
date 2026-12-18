@@ -58,7 +58,7 @@ fn calendar_events_on_this_computer() {
 
     // All of it is kept.
     let root = s.store.as_ref().unwrap().root().to_path_buf();
-    let mut again = Session::open(Some(Store::open(&root).unwrap()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut again = Session::open(Some(Store::open(&root).unwrap()), promail_model::dates::Clock::new(NOW, 0));
     assert_eq!(again.find_event(&uid).unwrap().1.event.summary, "Grading");
     again.run("event.delete", &json!({"uid": uid})).unwrap();
     assert!(again.find_event(&uid).is_none());
@@ -88,9 +88,9 @@ fn the_calendar_keeps_local_times_across_summer_time() {
         list.as_array().unwrap().iter().find(|e| e["uid"] == uid.as_str()).unwrap()["start"].as_i64().unwrap()
     };
     let (oct, dec) = (at(&mut s, "2026-10-19"), at(&mut s, "2026-12-07"));
-    let day = |year, month, date| 86_400 * mailcraft_model::dates::days_from_civil(year, month, date);
+    let day = |year, month, date| 86_400 * promail_model::dates::days_from_civil(year, month, date);
     assert_eq!((oct, dec), (day(2026, 10, 19) + 13 * 3600, day(2026, 12, 7) + 14 * 3600));
-    assert_eq!((mailcraft_model::dates::civil(oct, &s.clock).hour, mailcraft_model::dates::civil(dec, &s.clock).hour), (9, 9));
+    assert_eq!((promail_model::dates::civil(oct, &s.clock).hour, promail_model::dates::civil(dec, &s.clock).hour), (9, 9));
     assert_eq!(s.local_midnight(day(2026, 12, 7) / 86_400), day(2026, 12, 7) + 5 * 3600, "December's days start at EST midnight");
     // A zone it doesn't know, or one that doesn't fit the clock: today's offset.
     s.set_zone(Some("Mars/Olympus"));
@@ -117,8 +117,8 @@ fn invitations_are_answered_and_sent() {
     assert_eq!(method, "REPLY");
     assert!(raw.contains("PARTSTAT=ACCEPTED") && raw.contains("mailto:riley@studio.example"), "{raw}");
     assert!(raw.to_ascii_lowercase().contains("text/calendar"), "sent as a calendar part");
-    let to = mailcraft_mime::parse(raw.as_bytes()).unwrap().to;
-    assert_eq!(to, [mailcraft_model::EmailAddress::new("Ana Lima", "ana@soundlab.example")], "to the organizer");
+    let to = promail_mime::parse(raw.as_bytes()).unwrap().to;
+    assert_eq!(to, [promail_model::EmailAddress::new("Ana Lima", "ana@soundlab.example")], "to the organizer");
     // As iMIP says (RFC 6047 §2.4), so Exchange takes it as an answer: inline beside the text,
     // with its method and character set, not a file.
     assert!(raw.contains("Content-Type: multipart/alternative") && raw.contains("text/calendar; charset=\"utf-8\"; method=\"REPLY\""), "{raw}");
@@ -126,11 +126,11 @@ fn invitations_are_answered_and_sent() {
 
     // Declining takes it out of the calendar.
     s.run("invite.respond", &json!({"answer": "declined"})).unwrap();
-    assert!(s.find_event("mix@sample.mailcraft").is_none());
+    assert!(s.find_event("mix@sample.promail").is_none());
     assert_eq!(sent_calendar(&s, "Sent", "Declined: Sound mix playback").0, "REPLY");
     // Accepting again puts it back.
     s.run("invite.respond", &json!({"answer": "tentative"})).unwrap();
-    let e = s.find_event("mix@sample.mailcraft").unwrap().1.event.clone();
+    let e = s.find_event("mix@sample.promail").unwrap().1.event.clone();
     assert!(e.attendees.iter().any(|a| a.email == "riley@studio.example" && a.partstat == "TENTATIVE"));
 }
 
@@ -156,16 +156,16 @@ fn own_events_invite_and_cancel_guests() {
 
     // A guest's answer comes back and is recorded.
     let mut reply = e.clone();
-    reply.attendees = vec![mailcraft_model::ical::Attendee {
+    reply.attendees = vec![promail_model::ical::Attendee {
         email: "zoe@studio.example".into(),
         name: "Zoe Park".into(),
         partstat: "ACCEPTED".into(),
         rsvp: false,
         ..Default::default()
     }];
-    let ics = mailcraft_model::ical::write(&[reply], Some("REPLY"), NOW).into_bytes();
+    let ics = promail_model::ical::write(&[reply], Some("REPLY"), NOW).into_bytes();
     let raw = calendar_mail(("Zoe Park", "zoe@studio.example"), "Accepted: Trailer review", "text/calendar; method=REPLY", ics, "<r1@x>");
-    let key = mailcraft_model::MessageKey { uid: 999, ..next_key(&s, "sample", "INBOX") };
+    let key = promail_model::MessageKey { uid: 999, ..next_key(&s, "sample", "INBOX") };
     let key = file_whole(&mut s, key, &raw);
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -184,9 +184,9 @@ fn own_events_invite_and_cancel_guests() {
 
 #[test]
 fn dav_results_merge_without_losing_local_changes() {
-    use mailcraft_model::ical::CalEvent;
-    use mailcraft_model::pim::{CalendarInfo, DavSync, StoredEvent};
-    let mut s = Session::open(Some(temp("dav-merge")), mailcraft_model::dates::Clock::new(NOW, 0));
+    use promail_model::ical::CalEvent;
+    use promail_model::pim::{CalendarInfo, DavSync, StoredEvent};
+    let mut s = Session::open(Some(temp("dav-merge")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let cal = "https://dav.example.org/cal/work/".to_string();
     let ev = |uid: &str, summary: &str, href: &str| StoredEvent {
@@ -266,10 +266,10 @@ fn dav_results_merge_without_losing_local_changes() {
     assert!(e.dirty && e.event.summary == "Review (moved again)", "{e:?}");
     // A server without calendars: the one on this computer stays.
     let none = DavSync { checked: NOW, ..Default::default() };
-    let mut s2 = Session::open(Some(temp("dav-none")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s2 = Session::open(Some(temp("dav-none")), promail_model::dates::Clock::new(NOW, 0));
     let id2 = s2.run("account.add", &json!({"email": "ann@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     s2.apply(Event::DavSynced { account: id2.clone(), sync: Box::new(none) });
-    assert_eq!(s2.pim.get(&id2).unwrap().calendars[0].id, mailcraft_model::pim::LOCAL);
+    assert_eq!(s2.pim.get(&id2).unwrap().calendars[0].id, promail_model::pim::LOCAL);
     assert_eq!(s2.pim.get(&id2).unwrap().caldav_home.as_deref(), Some(""), "remembered as none");
     // An event made on this computer, stored in the server's calendar (Exchange gives it a new
     // uid): one event after the merge, the server's.
@@ -318,12 +318,12 @@ fn notes_are_written_coloured_and_deleted() {
     // Kept with the account's calendar and contacts, across starts.
     let root = s.store.as_ref().unwrap().root().to_path_buf();
     drop(s);
-    let s = Session::open(Some(Store::open(&root).unwrap()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let s = Session::open(Some(Store::open(&root).unwrap()), promail_model::dates::Clock::new(NOW, 0));
     assert_eq!(s.notes("").len(), 3);
     drop(s);
 
     // An Exchange account: notes go to its Notes folder, and what the server says follows.
-    let mut s = Session::open(Some(temp("notes-ews")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("notes-ews")), promail_model::dates::Clock::new(NOW, 0));
     let id = s
         .run("account.add", &json!({"email": "zoe@contoso.example", "password": "pw", "ews": "https://mail.contoso.example/EWS/Exchange.asmx"}))
         .unwrap()["account"]
@@ -335,15 +335,15 @@ fn notes_are_written_coloured_and_deleted() {
     assert!(s.take_jobs().iter().any(|j| matches!(j, Job::SyncDav { .. })), "asks for a sync");
     assert!(s.pim[&id].notes[0].dirty);
     assert_eq!(made["uid"].as_str(), Some(s.pim[&id].notes[0].note.uid.as_str()), "it answers the new note's uid");
-    let stored = mailcraft_model::pim::StoredNote { href: "note:X1".into(), note: s.pim[&id].notes[0].note.clone(), ..Default::default() };
+    let stored = promail_model::pim::StoredNote { href: "note:X1".into(), note: s.pim[&id].notes[0].note.clone(), ..Default::default() };
     let server_copy =
-        mailcraft_model::pim::StoredNote { note: mailcraft_model::pim::Note { uid: "note:X1".into(), ..stored.note.clone() }, ..stored.clone() };
-    let other = mailcraft_model::pim::StoredNote {
+        promail_model::pim::StoredNote { note: promail_model::pim::Note { uid: "note:X1".into(), ..stored.note.clone() }, ..stored.clone() };
+    let other = promail_model::pim::StoredNote {
         href: "note:X2".into(),
-        note: mailcraft_model::pim::Note { uid: "note:X2".into(), text: "From Outlook".into(), color: 2, modified: 1, files: Vec::new() },
+        note: promail_model::pim::Note { uid: "note:X2".into(), text: "From Outlook".into(), color: 2, modified: 1, files: Vec::new() },
         ..Default::default()
     };
-    let sync = mailcraft_model::pim::DavSync { pushed_notes: vec![stored], notes: Some(vec![server_copy, other]), ..Default::default() };
+    let sync = promail_model::pim::DavSync { pushed_notes: vec![stored], notes: Some(vec![server_copy, other]), ..Default::default() };
     s.apply_dav(&id, &sync);
     let texts: Vec<String> = s.notes("").into_iter().map(|n| n.note.text.clone()).collect();
     assert_eq!(texts.len(), 2, "{texts:?}: the note sent isn't doubled");
@@ -403,12 +403,12 @@ fn calendars_can_be_hidden_and_shown_side_by_side() {
     let mut s = sample_session("calendar-views");
     let studio = crate::sample::STUDIO_CALENDAR;
     let names = |s: &Session| s.shown_calendars().into_iter().map(|c| c.1).collect::<Vec<_>>();
-    assert_eq!(names(&s), [mailcraft_model::pim::LOCAL, studio]);
+    assert_eq!(names(&s), [promail_model::pim::LOCAL, studio]);
     let (from, to) = (s.clock.now - 7 * 86_400, s.clock.now + 7 * 86_400);
     let in_studio = |s: &Session| s.agenda(from, to).iter().filter(|i| i.calendar == studio).count();
     assert_eq!(in_studio(&s), 2);
     s.run("calendar.show", &json!({"account": "sample", "calendar": studio})).unwrap();
-    assert_eq!(names(&s), [mailcraft_model::pim::LOCAL]);
+    assert_eq!(names(&s), [promail_model::pim::LOCAL]);
     assert_eq!(in_studio(&s), 0, "a hidden calendar's events aren't shown");
     assert!(s.agenda(from, to).iter().any(|i| i.summary == "Lunch with Jun"));
     s.run("calendar.show", &json!({"account": "sample", "calendar": studio, "shown": true})).unwrap();
@@ -434,7 +434,7 @@ fn reminders_come_snooze_and_go() {
     let mut s = sample_session("reminders");
     let tomorrow = s.clock.now - s.clock.now.rem_euclid(86_400) + 86_400;
     let (start, review_at) = (tomorrow + 9 * 3600, tomorrow + 14 * 3600);
-    let day = mailcraft_model::dates::day_string(start.div_euclid(86_400));
+    let day = promail_model::dates::day_string(start.div_euclid(86_400));
     let make = |s: &mut Session, summary: &str, time: &str, extra: Value| -> String {
         let mut p = json!({"summary": summary, "start": format!("{day}T{time}"), "end": format!("{day}T{}", if time == "09:00" { "10:00" } else { "15:00" })});
         if let (Some(o), Some(x)) = (p.as_object_mut(), extra.as_object()) {
@@ -514,16 +514,16 @@ fn the_work_week_is_monday_to_friday() {
     let r = s.run("calendar.view", &json!({"mode": "workWeek"})).unwrap();
     assert_eq!(r["mode"], "workweek");
     let (d0, d1) = s.cal_days();
-    assert_eq!((mailcraft_model::dates::day_string(d0), d1 - d0), ("2026-10-19".to_string(), 5));
+    assert_eq!((promail_model::dates::day_string(d0), d1 - d0), ("2026-10-19".to_string(), 5));
     s.run("calendar.goto", &json!({"step": 1})).unwrap();
-    assert_eq!(mailcraft_model::dates::day_string(s.cal_days().0), "2026-10-26");
+    assert_eq!(promail_model::dates::day_string(s.cal_days().0), "2026-10-26");
     // What the calendar shows is that week's: the sample's stand-up, Monday, Wednesday and Friday.
     let events = s.run("calendar.events", &json!({})).unwrap();
     let shown: Vec<(String, String)> = events
         .as_array()
         .unwrap()
         .iter()
-        .map(|e| (e["summary"].as_str().unwrap().to_string(), mailcraft_model::dates::day_string(e["start"].as_i64().unwrap().div_euclid(86_400))))
+        .map(|e| (e["summary"].as_str().unwrap().to_string(), promail_model::dates::day_string(e["start"].as_i64().unwrap().div_euclid(86_400))))
         .collect();
     let standup = |day: &str| ("Team stand-up".to_string(), day.to_string());
     assert_eq!(shown, [standup("2026-10-26"), standup("2026-10-28"), standup("2026-10-30")]);
@@ -565,7 +565,7 @@ fn a_calendar_server_given_by_hand() {
     );
     assert!(s.pim[&id].caldav_home.is_none() && s.pim[&id].dav_checked.is_none(), "looked for again");
     let saved = std::fs::read_to_string(s.store.as_ref().unwrap().root().join("accounts.json")).unwrap();
-    assert!(saved.contains("calendars/zoe/default") && !saved.contains("app-pw"), "the password stays out of MailCraft's files");
+    assert!(saved.contains("calendars/zoe/default") && !saved.contains("app-pw"), "the password stays out of Promail's files");
     // A new password alone: kept, and the calendars synced with it, no reconnecting.
     s.run("account.dav", &json!({"account": id, "password": "app-pw-2"})).unwrap();
     assert!(matches!(s.take_jobs().as_slice(), [Job::DavPassword { password, .. }, Job::SyncDav { .. }] if password.0 == "app-pw-2"));
@@ -579,13 +579,13 @@ fn a_calendar_server_given_by_hand() {
     {
         let p = s.pim_mut(&id);
         let old = "https://caldav.posteo.example/cal/work/".to_string();
-        p.calendars.push(mailcraft_model::pim::CalendarInfo { id: old.clone(), name: "Work".into(), ..Default::default() });
+        p.calendars.push(promail_model::pim::CalendarInfo { id: old.clone(), name: "Work".into(), ..Default::default() });
         for (uid, dirty) in [("synced", false), ("edited", true)] {
-            p.events.push(mailcraft_model::pim::StoredEvent {
+            p.events.push(promail_model::pim::StoredEvent {
                 calendar: old.clone(),
                 href: format!("{old}{uid}.ics"),
                 etag: "\"1\"".into(),
-                event: mailcraft_model::ical::CalEvent {
+                event: promail_model::ical::CalEvent {
                     uid: uid.into(),
                     summary: uid.into(),
                     start: 1_800_000_000,
@@ -595,11 +595,11 @@ fn a_calendar_server_given_by_hand() {
                 dirty,
             });
         }
-        p.deleted.push(mailcraft_model::pim::Tombstone { href: format!("{old}gone.ics"), ..Default::default() });
+        p.deleted.push(promail_model::pim::Tombstone { href: format!("{old}gone.ics"), ..Default::default() });
     }
     s.run("account.dav", &json!({"account": id, "caldav": "https://dav.other.example/"})).unwrap();
     let p = &s.pim[&id];
-    assert!(p.deleted.is_empty() && p.calendars.iter().all(|c| c.id == mailcraft_model::pim::LOCAL));
+    assert!(p.deleted.is_empty() && p.calendars.iter().all(|c| c.id == promail_model::pim::LOCAL));
     assert_eq!(p.events.iter().map(|e| (e.event.uid.as_str(), e.calendar.as_str(), e.href.as_str())).collect::<Vec<_>>(), [("edited", "local", "")]);
     s.take_jobs();
     // Cleared: found from the address again, with the mail's sign-in; its own password goes.
@@ -618,12 +618,8 @@ fn a_calendar_server_given_by_hand() {
 #[test]
 fn an_event_at_the_end_of_time_is_drawn_without_overflow() {
     let mut s = sample_session("calendar-end-of-time");
-    let e = mailcraft_model::ical::CalEvent { uid: "end".into(), summary: "End".into(), start: i64::MAX, end: i64::MAX, ..Default::default() };
-    s.pim_mut("sample").events.push(mailcraft_model::pim::StoredEvent {
-        calendar: mailcraft_model::pim::LOCAL.into(),
-        event: e,
-        ..Default::default()
-    });
+    let e = promail_model::ical::CalEvent { uid: "end".into(), summary: "End".into(), start: i64::MAX, end: i64::MAX, ..Default::default() };
+    s.pim_mut("sample").events.push(promail_model::pim::StoredEvent { calendar: promail_model::pim::LOCAL.into(), event: e, ..Default::default() });
     for mode in ["day", "week", "month"] {
         s.run("calendar.view", &json!({"mode": mode})).unwrap();
         assert!(s.run("calendar.events", &json!({})).is_ok());
@@ -637,7 +633,7 @@ fn an_event_at_the_end_of_time_is_drawn_without_overflow() {
 /// It read the mail folder chosen behind them, and the calendar wasn't read again.
 #[test]
 fn update_folder_outside_mail_reads_the_calendars_again() {
-    let mut s = Session::open(Some(temp("update-folder-pim")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("update-folder-pim")), promail_model::dates::Clock::new(NOW, 0));
     let id = s
         .run("account.add", &json!({"email": "zoe@studio.example", "password": "pw", "imapHost": "imap.example", "smtpHost": "smtp.example"}))
         .unwrap()["account"]
@@ -672,7 +668,7 @@ fn an_occurrence_called_off_says_which() {
         .to_string();
     let second = s.find_event(&uid).unwrap().1.event.start + 7 * 86_400;
     s.run("event.delete", &json!({"uid": uid, "occurrence": second})).unwrap();
-    let when = mailcraft_model::dates::full_time(second, &s.clock);
+    let when = promail_model::dates::full_time(second, &s.clock);
     let (method, raw) = sent_calendar(&s, "Sent", &format!("Cancelled: Stand-up ({when})"));
     assert_eq!(method, "CANCEL");
     assert!(raw.contains("RECURRENCE-ID") && raw.contains(&format!("Stand-up on {when} has been cancelled.")), "{raw}");
@@ -686,7 +682,7 @@ fn the_last_look_moves_only_when_a_sync_looked() {
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     s.pim_mut(&id).dav_checked = Some(NOW - 3_600);
-    use mailcraft_model::pim::DavSync;
+    use promail_model::pim::DavSync;
     let kept = DavSync { checked: NOW, homes_kept: true, ..Default::default() };
     s.apply(Event::DavSynced { account: id.clone(), sync: Box::new(kept) });
     assert_eq!(s.pim[&id].dav_checked, Some(NOW - 3_600));

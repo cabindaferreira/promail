@@ -1,10 +1,10 @@
 //! Message files put into a folder (issue #38), as Outlook takes `.msg` files dropped on one:
 //! `.eml` files as they are, Outlook's `.msg` made standard messages, each filed as mail received
-//! and read; and a `.msg` read to be shown, as a mail file opened with MailCraft. (With the
+//! and read; and a `.msg` read to be shown, as a mail file opened with Promail. (With the
 //! imports: they bring mail in from files too.)
 
-use mailcraft_model::job::MESSAGE_FILES_MAX;
-use mailcraft_model::{Flags, MessageKey};
+use promail_model::job::MESSAGE_FILES_MAX;
+use promail_model::{Flags, MessageKey};
 
 use super::*;
 
@@ -22,7 +22,7 @@ pub(crate) fn read_message_file(path: &str) -> std::result::Result<Vec<u8>, Stri
     // A message has a header: a field before its first blank line.
     let head = bytes.split(|b| *b == b'\n').next().unwrap_or_default();
     let field = head.iter().position(|b| *b == b':').is_some_and(|i| i > 0 && head[..i].iter().all(|b| b.is_ascii_graphic()));
-    if !field || mailcraft_mime::parse(&bytes).is_none() {
+    if !field || promail_mime::parse(&bytes).is_none() {
         return Err("not a message".into());
     }
     Ok(bytes)
@@ -30,7 +30,7 @@ pub(crate) fn read_message_file(path: &str) -> std::result::Result<Vec<u8>, Stri
 
 /// A file's name, for saying which one couldn't go in.
 pub(in crate::worker) fn file_name(path: &str) -> String {
-    mailcraft_model::file_name(path).to_string()
+    promail_model::file_name(path).to_string()
 }
 
 /// Read each file, and put the messages in with `put`: how many went in, and those that didn't.
@@ -62,7 +62,7 @@ pub(in crate::worker) fn file_here(store: &Store, sink: &Sink, account: &str, fo
 /// When message `raw` came, by its own header (none when it doesn't say).
 fn received(raw: &[u8], key: &MessageKey) -> Option<i64> {
     // No later than now: its header is its sender's word.
-    Some(mailcraft_mime::summary_from_header(raw, key.clone(), Flags::default(), 0, 0).date.min(now())).filter(|d| *d > 0)
+    Some(promail_mime::summary_from_header(raw, key.clone(), Flags::default(), 0, 0).date.min(now())).filter(|d| *d > 0)
 }
 
 impl Pool {
@@ -133,7 +133,7 @@ impl Worker {
                 failed.push((key, e.to_string()));
                 continue;
             }
-            let Some(raw) = self.store.read_body(&key).filter(|raw| !mailcraft_mime::is_text_first(raw)) else {
+            let Some(raw) = self.store.read_body(&key).filter(|raw| !promail_mime::is_text_first(raw)) else {
                 failed.push((key, "it isn't downloaded".to_string()));
                 continue;
             };

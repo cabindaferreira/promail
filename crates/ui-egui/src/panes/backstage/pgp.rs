@@ -1,11 +1,11 @@
 //! File › Info › Security: the account's OpenPGP keys (from a secret key file; the secret part
 //! stays in the system's keychain), whether its key goes along with its mail (Autocrypt), and the
-//! keys MailCraft has for the people it writes to.
+//! keys Promail has for the people it writes to.
 
 use super::*;
 
 /// How long a key is valid, in words.
-fn validity(s: &Session, k: &mailcraft_engine::pgp::KeyInfo) -> String {
+fn validity(s: &Session, k: &promail_engine::pgp::KeyInfo) -> String {
     match (k.revoked, k.expires) {
         (Some(at), _) => tf!("Withdrawn on {date}", date = day_shown(s, at)),
         (None, Some(at)) if at <= s.clock.now => tf!("It ran out on {date}", date = day_shown(s, at)),

@@ -123,12 +123,12 @@ impl MailApp {
         let (held, dropped) = ctx.input(|i| (i.raw.hovered_files.clone(), i.raw.dropped_files.clone()));
         // Message files go into the folder open, as Outlook files them; others are attached.
         let open = match &self.session.view {
-            mailcraft_engine::View::Folder { account, folder } => {
+            promail_engine::View::Folder { account, folder } => {
                 self.session.folder(account, folder).map(|f| (f.path.clone(), crate::i18n::folder(f)))
             }
             _ => None,
         };
-        let message = |p: &std::path::Path| mailcraft_engine::cmd::is_message_file(&p.to_string_lossy());
+        let message = |p: &std::path::Path| promail_engine::cmd::is_message_file(&p.to_string_lossy());
         let filing = open.as_ref().filter(|_| !held.is_empty() && held.iter().all(|f| f.path.as_deref().is_some_and(message)));
         if !held.is_empty() {
             let says = match filing {
@@ -146,7 +146,7 @@ impl MailApp {
         }
         let files: Vec<String> = real_files(dropped.iter().map(|f| f.path().to_path_buf())).iter().map(|p| p.to_string_lossy().to_string()).collect();
         let (messages, files): (Vec<String>, Vec<String>) =
-            files.into_iter().partition(|f| open.is_some() && mailcraft_engine::cmd::is_message_file(f));
+            files.into_iter().partition(|f| open.is_some() && promail_engine::cmd::is_message_file(f));
         if !messages.is_empty() {
             acts.push(Action::Run("file.addToFolder", json!({"paths": messages})));
         }
@@ -161,7 +161,7 @@ impl MailApp {
     }
 
     /// What message files dropped on a folder did, said; and an Outlook message file opened with
-    /// MailCraft, shown once it's read (issue #38).
+    /// Promail, shown once it's read (issue #38).
     pub(crate) fn files_filed(&mut self) {
         for f in self.session.take_filed() {
             let folder = self.session.folder(&f.account, &f.folder).map(crate::i18n::folder).unwrap_or_else(|| f.folder.clone());

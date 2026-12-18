@@ -4,8 +4,8 @@
 //! `pgp`, the one in use first); the engine sees the public parts, never a secret one. As with
 //! S/MIME certificates, older keys stay to read mail encrypted to them.
 
-use mailcraft_model::{PgpSignature, PgpWork, Private};
-use mailcraft_pgp as pgp;
+use promail_model::{PgpSignature, PgpWork, Private};
+use promail_pgp as pgp;
 
 use super::*;
 use crate::hex;
@@ -82,7 +82,7 @@ fn take(creds: &dyn Credentials, account: &AccountConfig, key: &pgp::Unlocked) -
     let mut l = list(creds, account);
     l.retain(|f| !f.eq_ignore_ascii_case(&fp));
     if l.len() >= KEYS_MAX {
-        return Err(format!("MailCraft keeps at most {KEYS_MAX} OpenPGP keys for an account: remove one first (File › Info › Security)"));
+        return Err(format!("Promail keeps at most {KEYS_MAX} OpenPGP keys for an account: remove one first (File › Info › Security)"));
     }
     creds.set_secret(account, &entry(&fp), &hex(&key.secret))?;
     l.insert(0, fp);
@@ -128,9 +128,9 @@ pub(crate) fn protect(raw: &[u8], secret: &[u8], sign: bool, encrypt_to: &[Vec<u
     let mut encrypt_with = |entity: &[u8]| {
         pgp::encrypt(entity, &keys, None, at, &mut rand_core::UnwrapErr(getrandom::SysRng)).map(String::into_bytes).map_err(|e| e.to_string())
     };
-    let signer: Option<mailcraft_mime::smime::Crypto<'_>> = if sign { Some(&mut sign_with) } else { None };
-    let encrypter: Option<mailcraft_mime::smime::Crypto<'_>> = if keys.is_empty() { None } else { Some(&mut encrypt_with) };
-    mailcraft_mime::pgp::protect(raw, signer, encrypter, hide_subject, &boundary)
+    let signer: Option<promail_mime::smime::Crypto<'_>> = if sign { Some(&mut sign_with) } else { None };
+    let encrypter: Option<promail_mime::smime::Crypto<'_>> = if keys.is_empty() { None } else { Some(&mut encrypt_with) };
+    promail_mime::pgp::protect(raw, signer, encrypter, hide_subject, &boundary)
 }
 
 /// `data` decrypted with the account's keys: the MIME entity inside (a text made one, for inline
@@ -155,7 +155,7 @@ pub(crate) fn decrypt(
             if to.is_empty() {
                 e.to_string()
             } else {
-                format!("it was encrypted to a key MailCraft doesn't have ({}): import that key too (File › Info › Security)", to.join(", "))
+                format!("it was encrypted to a key Promail doesn't have ({}): import that key too (File › Info › Security)", to.join(", "))
             }
         }
         other => other.to_string(),
@@ -165,7 +165,7 @@ pub(crate) fn decrypt(
         pgp::Check::Bad => PgpSignature::Bad,
         pgp::Check::Unknown(key_id) => PgpSignature::Unknown { key_id },
     });
-    let entity = if inline { mailcraft_mime::pgp::text_entity(&d.data, charset) } else { d.data };
+    let entity = if inline { promail_mime::pgp::text_entity(&d.data, charset) } else { d.data };
     Ok((entity, signature))
 }
 
@@ -211,7 +211,7 @@ fn work_on(creds: &dyn Credentials, account: &AccountConfig, work: PgpWork) -> O
 
 impl Pool {
     pub(crate) fn pgp(&mut self, account: AccountConfig, work: PgpWork) {
-        // A draft is sealed at once (it may be the last thing before MailCraft closes), then saved.
+        // A draft is sealed at once (it may be the last thing before Promail closes), then saved.
         if let PgpWork::SealDraft { raw, folder, replaces, keep } = work {
             return self.seal_pgp_draft(&account, raw, folder, replaces, keep);
         }
@@ -232,7 +232,7 @@ impl Pool {
 
     /// A draft encrypted to the account's own key, then saved (or kept, `keep`). Without the key
     /// it's saved as it is, and the user is told.
-    fn seal_pgp_draft(&mut self, account: &AccountConfig, raw: Private, folder: String, replaces: Option<mailcraft_model::MessageKey>, keep: bool) {
+    fn seal_pgp_draft(&mut self, account: &AccountConfig, raw: Private, folder: String, replaces: Option<promail_model::MessageKey>, keep: bool) {
         let sealed = list(self.creds.as_ref(), account)
             .first()
             .ok_or_else(|| "there's no OpenPGP key".to_string())
@@ -261,7 +261,7 @@ impl Pool {
 /// be sent waits for [`Event::Protected`]).
 enum Unstarted {
     Keys(String),
-    Decrypted(mailcraft_model::MessageKey),
+    Decrypted(promail_model::MessageKey),
     Protected(String, u64),
     /// A draft is sealed before any thread.
     Nothing,

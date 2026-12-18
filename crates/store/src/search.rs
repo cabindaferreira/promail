@@ -19,7 +19,7 @@
 //!                     docs (`format/pos.rs`), read only to settle a phrase
 //! ```
 //!
-//! A word is kept as its field's letter and the word [folded](mailcraft_model::search::fold):
+//! A word is kept as its field's letter and the word [folded](promail_model::search::fold):
 //! `b` the text, `n` the files' names, `a` whole addresses and their domains (so
 //! `ana@studio.example` needn't be checked against the text). A change ([`Writer::flush`]) writes
 //! its files under names the current meta doesn't use, in short transactions, then the meta: a
@@ -38,7 +38,7 @@
 //! One writer an account at a time ([`Held`]), across processes too: besides the store's own
 //! list, a writer of the folder layout's or a data file's index holds a lease, the system's lock
 //! on `<root>/.locks/search-<account>.lock` (`leases.rs`), let go however its process ends. A
-//! second copy of MailCraft (or the CLI, or a second store on the same folder) is told
+//! second copy of Promail (or the CLI, or a second store on the same folder) is told
 //! [`StoreError::Busy`] meanwhile, so its writer's clean-up never takes the first's uncommitted
 //! files: its indexer tries again every few seconds and says so once, its searches read the
 //! index as the first's commits leave it, and an index it finds damaged is left to the holder to
@@ -113,11 +113,11 @@ impl Field {
     }
 }
 
-impl From<mailcraft_model::search::TextField> for Field {
-    fn from(f: mailcraft_model::search::TextField) -> Field {
+impl From<promail_model::search::TextField> for Field {
+    fn from(f: promail_model::search::TextField) -> Field {
         match f {
-            mailcraft_model::search::TextField::Body => Field::Body,
-            mailcraft_model::search::TextField::Names => Field::Names,
+            promail_model::search::TextField::Body => Field::Body,
+            promail_model::search::TextField::Names => Field::Names,
         }
     }
 }
@@ -286,7 +286,7 @@ pub(crate) const PURGED: u8 = 8;
 pub(crate) const WHOLE: u8 = 16;
 
 /// A doc's flags from what search read of it (`cut`: its text was cut again to fit a page).
-pub(crate) fn doc_bits(doc: &mailcraft_model::search::IndexDoc, cut: bool) -> u8 {
+pub(crate) fn doc_bits(doc: &promail_model::search::IndexDoc, cut: bool) -> u8 {
     (if doc.has_text { HAS_TEXT } else { 0 }) | if doc.truncated || cut { TRUNCATED } else { 0 } | if doc.parts_cut { 0 } else { WHOLE }
 }
 
@@ -401,7 +401,7 @@ pub(crate) const SUBDIRS: [&str; 3] = ["docs", "t", "s"];
 /// Set an account's index aside (its meta renamed `meta.bin.bad`) to be made again: it didn't
 /// read back. The new one starts past its generation and segment numbers (`Writer::open`).
 /// Held for it, so no writer opens the index meanwhile (and writes the meta back); one held
-/// already (here, or by another copy of MailCraft) is left to its holder, who sets it aside when
+/// already (here, or by another copy of Promail) is left to its holder, who sets it aside when
 /// it finds it doesn't read back.
 pub fn set_aside(store: &Store, account: &str) -> Result<()> {
     let held = match Held::take(store, account) {
@@ -459,7 +459,7 @@ pub(crate) struct Held {
 
 impl Held {
     /// Hold `account`'s index, or say it's held already: by a writer of this store, or, through
-    /// its lease, by one of another store on the same folder (another copy of MailCraft).
+    /// its lease, by one of another store on the same folder (another copy of Promail).
     pub(crate) fn take(store: &Store, account: &str) -> Result<Held> {
         let busy = || StoreError::Busy { path: format!("{account}/search") };
         let mut g = store.search_writers.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -527,7 +527,7 @@ impl Store {
 pub(crate) const LOCKS: &str = ".locks";
 
 /// Whether `account`'s index is held for writing by this store: a [`StoreError::Busy`] while it
-/// isn't means another copy of MailCraft holds it (or did a moment ago).
+/// isn't means another copy of Promail holds it (or did a moment ago).
 pub fn held_here(store: &Store, account: &str) -> bool {
     store.search_writers.lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains_key(account)
 }
@@ -637,7 +637,7 @@ pub fn hostile_index(input: &[u8]) -> Store {
 /// page at a time), read texts, follow a commit, write, plan what brings it up to the mail, merge.
 #[doc(hidden)]
 pub fn exercise_index(store: &Store) {
-    let doc = mailcraft_model::search::IndexDoc {
+    let doc = promail_model::search::IndexDoc {
         text: "common ana@studio.example".into(),
         names: vec!["a.pdf".into()],
         files: 1,

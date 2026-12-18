@@ -2,15 +2,15 @@
 //! pool once the cache on disk has it (`FolderChanged`), keeps the folder in memory and the list;
 //! so does a message downloaded, its summary filled from it (`Filled`).
 
-use mailcraft_model::{Folder, MessageKey, Summary};
-use mailcraft_store::FolderState;
+use promail_model::{Folder, MessageKey, Summary};
+use promail_store::FolderState;
 
 use super::*;
 
 /// A session over a server account (an IMAP one, as added) whose Inbox of `n` unread messages is
 /// on disk and shown.
 fn server_inbox(n: u32) -> (Session, String) {
-    let mut s = Session::open(Some(Store::memory()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(Store::memory()), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     assert!(!s.account(&id).unwrap().is_local());
     let messages = (1..=n)
@@ -377,7 +377,7 @@ fn a_folder_count_reported_again_unchanged_keeps_the_one_counted_here() {
     // the refusal, then the folder synced as the server has it, with no count reported (it's the
     // pool's last, unchanged). The count is the server's (found in review: the folder pane said 2
     // while the list showed 3 unread, until the next full sync).
-    let read = Op::SetFlag { keys: vec![first.clone()], flag: mailcraft_model::Flag::Seen, on: true };
+    let read = Op::SetFlag { keys: vec![first.clone()], flag: promail_model::Flag::Seen, on: true };
     s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
     // A change on disk of something else meanwhile doesn't lose the count to go back to.
     s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });

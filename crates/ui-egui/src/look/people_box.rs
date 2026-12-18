@@ -7,8 +7,8 @@
 //! it what's typed after them.
 
 use egui::{Ui, vec2};
-use mailcraft_engine::Session;
-use mailcraft_engine::model::contacts::Contact;
+use promail_engine::Session;
+use promail_engine::model::contacts::Contact;
 
 use crate::theme::{self, Tokens};
 
@@ -36,9 +36,9 @@ impl PeopleBox {
     /// the dialog is drawn, which can't change the session): none while it isn't typed in, when
     /// what's typed is done, or Escape hid them.
     pub(crate) fn refresh(&mut self, s: &mut Session, text: &str) {
-        let token = mailcraft_engine::model::contacts::last_token(text);
+        let token = promail_engine::model::contacts::last_token(text);
         // Escape hid them for the box's text, or for what's typed after its chips.
-        let (_, at) = mailcraft_engine::model::addr::split_entries(text);
+        let (_, at) = promail_engine::model::addr::split_entries(text);
         let typed = text.get(at..).unwrap_or_default();
         if !self.typing || token.is_empty() || self.dismissed.as_deref().is_some_and(|d| d == text || d == typed) {
             self.suggestions.clear();
@@ -131,7 +131,7 @@ pub(crate) fn edit(
     if ui.memory(|m| m.has_focus(edit_id))
         && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), edit_id)
         && let Some(range) = state.cursor.char_range().filter(|r| r.is_empty())
-        && let Some((rest, at)) = mailcraft_engine::model::contacts::remove_recipient(value, range.primary.index.0)
+        && let Some((rest, at)) = promail_engine::model::contacts::remove_recipient(value, range.primary.index.0)
         && ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Backspace))
     {
         *value = rest;
@@ -156,7 +156,7 @@ pub(crate) fn edit(
     if let Some(i) = take
         && let Some(c) = suggestions.get(i)
     {
-        *value = mailcraft_engine::model::contacts::complete(value, &c.address);
+        *value = promail_engine::model::contacts::complete(value, &c.address);
         *index = 0;
         r.request_focus();
         if let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), r.id) {

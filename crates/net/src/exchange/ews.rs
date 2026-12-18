@@ -1,6 +1,6 @@
 //! Exchange Web Services: the transport for Exchange servers run by an organisation itself
 //! (on-premises Exchange 2010 SP2 and later) that don't offer IMAP, behind the same
-//! [`Job`](mailcraft_model::Job)/[`Event`](mailcraft_model::Event) interface as the others.
+//! [`Job`](promail_model::Job)/[`Event`](promail_model::Event) interface as the others.
 //!
 //! Every request is a SOAP call over HTTPS to the server's `/EWS/Exchange.asmx`, signed in with
 //! NTLMv2 ([`crate::ntlm`], on a connection kept open, as NTLM signs in the connection) or Basic
@@ -16,9 +16,9 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use mailcraft_mime as mime;
-use mailcraft_model::{Flag, Flags, Folder, FolderRole, MessageKey, Op, Summary, base64};
-use mailcraft_store::Store;
+use promail_mime as mime;
+use promail_model::{Flag, Flags, Folder, FolderRole, MessageKey, Op, Summary, base64};
+use promail_store::Store;
 
 use crate::http::{self, Conn, Request, Response};
 use crate::jmap::{self, Mailbox, State, VALIDITY};
@@ -27,7 +27,7 @@ pub use crate::xml::{El, esc, parse};
 use crate::{NetError, Result};
 
 /// The EWS address of an account whose server Autodiscover finds.
-pub const AUTODISCOVER: &str = mailcraft_model::EWS_AUTODISCOVER;
+pub const AUTODISCOVER: &str = promail_model::EWS_AUTODISCOVER;
 /// Largest answer accepted (message sources come base64-encoded inside).
 const MAX_ANSWER: usize = 96 << 20;
 /// Items asked about in one request.
@@ -161,7 +161,7 @@ pub struct Client {
     /// shared mailboxes it found: the calendars and contacts read next take them ([`Listed`]).
     pf_listed: RefCell<Option<Listed<(String, Vec<TreeFolder>)>>>,
     shared_listed: RefCell<Option<Listed<Vec<SharedMailbox>>>>,
-    /// The User-Agent every request names, instead of MailCraft's (issue #9: a server that lets
+    /// The User-Agent every request names, instead of Promail's (issue #9: a server that lets
     /// in only the clients it knows).
     user_agent: Option<String>,
     /// Those of [`NEWER`] the server refused (an older Exchange's schema): not asked again.
@@ -175,7 +175,7 @@ pub struct Client {
     /// Who's in each group asked about ([`Client::group_people`], issue #320), `None` for an
     /// address that isn't a group's: a calendar that can't be read is asked about once on a
     /// connection, not at every sync.
-    groups: RefCell<HashMap<String, Option<Vec<mailcraft_model::pim::GroupMember>>>>,
+    groups: RefCell<HashMap<String, Option<Vec<promail_model::pim::GroupMember>>>>,
 }
 
 /// Another mailbox the account opens (Outlook's shared mailboxes): its address and name.
@@ -189,7 +189,7 @@ pub struct SharedMailbox {
 const MAX_SHARED: usize = 20;
 /// Most other addresses of the account's a session knows (as many as an account has, and the
 /// name it signs in by).
-const MAX_ADDRESSES: usize = mailcraft_model::addr::identity::MAX_IDENTITIES + 1;
+const MAX_ADDRESSES: usize = promail_model::addr::identity::MAX_IDENTITIES + 1;
 
 /// A mailbox's special folders: their distinguished ids and roles. Its Archive folder is asked
 /// for apart, as one of [`NEWER`].
@@ -313,10 +313,10 @@ impl Client {
     }
 
     /// The same session naming itself `agent` to the server (`None`, or nothing usable: as
-    /// MailCraft).
+    /// Promail).
     #[must_use]
     pub fn with_agent(mut self, agent: Option<&str>) -> Client {
-        self.user_agent = agent.and_then(mailcraft_model::user_agent);
+        self.user_agent = agent.and_then(promail_model::user_agent);
         self
     }
 }
@@ -422,7 +422,7 @@ fn restriction(q: &WordQuery) -> String {
         parts.push(equal("<t:FieldURI FieldURI=\"item:HasAttachments\"/>", if a { "true" } else { "false" }));
     }
     let received = |op: &str, t: i64| {
-        let at = mailcraft_model::dates::utc_stamp(t);
+        let at = promail_model::dates::utc_stamp(t);
         format!(
             "<t:{op}><t:FieldURI FieldURI=\"item:DateTimeReceived\"/><t:FieldURIOrConstant><t:Constant Value=\"{at}\"/></t:FieldURIOrConstant></t:{op}>"
         )

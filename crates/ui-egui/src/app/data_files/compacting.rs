@@ -1,17 +1,17 @@
-//! Data files made smaller, as the window sees it: the idle policy told how long MailCraft has
+//! Data files made smaller, as the window sees it: the idle policy told how long Promail has
 //! been left alone, an idle compaction stopped as soon as the user does anything, the part that
-//! has a file to itself shown over the window while it lasts, and compacting as MailCraft closes
+//! has a file to itself shown over the window while it lasts, and compacting as Promail closes
 //! when that was chosen (File › Options › Data files). The File page's row is
 //! `panes/backstage/data_file.rs`; the dialogs are in `dialogs/closing.rs`.
 
 use std::collections::{HashMap, HashSet};
 
-use mailcraft_engine::Compacting;
-use mailcraft_engine::model::job::{CompactMode, CompactPhase, CompactPlan, ITEM_WEIGHT};
+use promail_engine::Compacting;
+use promail_engine::model::job::{CompactMode, CompactPhase, CompactPlan, ITEM_WEIGHT};
 
 use crate::*;
 
-/// The idle policy is told how long MailCraft has been left alone this often (seconds).
+/// The idle policy is told how long Promail has been left alone this often (seconds).
 pub(crate) const IDLE_TICK_S: f64 = 30.0;
 /// While a data file is compacted the window looks at how it goes this often.
 const FOLLOW_EVERY: std::time::Duration = std::time::Duration::from_millis(250);
@@ -33,7 +33,7 @@ pub(crate) struct CompactUi {
     /// The user did something in a window of its own (a message, its source) since the last frame:
     /// that's coming back too, though the main window saw nothing.
     pub(crate) acted_elsewhere: bool,
-    /// MailCraft closes once the compactions in [`CompactUi::waiting`] are done.
+    /// Promail closes once the compactions in [`CompactUi::waiting`] are done.
     pub(crate) closing: bool,
     /// The compactions closing waits for: those it began, and any that had its file to itself.
     pub(crate) waiting: HashSet<String>,
@@ -122,7 +122,7 @@ pub(crate) fn status(s: &Session, c: &CompactUi, now: f64) -> Option<(String, Op
 impl MailApp {
     /// Every frame: the idle policy told how long it's been since the user did anything (every
     /// [`IDLE_TICK_S`]), an idle compaction stopped when they do something, the part that has a
-    /// file to itself kept on screen, and MailCraft closed once what closing waited for is done.
+    /// file to itself kept on screen, and Promail closed once what closing waited for is done.
     pub(crate) fn follow_compaction(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
         let running = &self.session.compaction.running;
@@ -133,7 +133,7 @@ impl MailApp {
             c.exclusive_since.entry(a.clone()).or_insert(now);
         }
         c.stopped.retain(|a| running.contains_key(a));
-        // Anything the user does stops a compaction begun because MailCraft was left alone,
+        // Anything the user does stops a compaction begun because Promail was left alone,
         // where it can be stopped (what was compressed again is kept, and goes on another time).
         let mut stop = Vec::new();
         if acted {
@@ -189,7 +189,7 @@ impl MailApp {
             c.waiting.clear();
         }
         if c.closing && c.waiting.is_empty() {
-            // Done: MailCraft closes as it was asked to (what else closing says is still said).
+            // Done: Promail closes as it was asked to (what else closing says is still said).
             c.closing = false;
             c.answered = true;
             self.ui.dialog = None;
@@ -207,7 +207,7 @@ impl MailApp {
     /// Closing: data files are compacted first when that was chosen (File › Options), one has
     /// room to give back, and it's short; one that would take longer is offered by hand, with
     /// how long it takes. One that has its file to itself now can't be stopped: closing waits
-    /// for it (killed, the file is checked as MailCraft next opens). A long one is offered once
+    /// for it (killed, the file is checked as Promail next opens). A long one is offered once
     /// what closing waits for is done. Whether it asked.
     pub(crate) fn ask_compact_on_close(&mut self) -> bool {
         if self.ui.compact.dont_wait {
@@ -253,7 +253,7 @@ impl MailApp {
         true
     }
 
-    /// The answer to compacting as MailCraft closes: compact it by hand and close once that's
+    /// The answer to compacting as Promail closes: compact it by hand and close once that's
     /// done, or close now (a recompress or copy under way stops, what's done kept). The account
     /// comes with the answer: the dialog that asked has been put away by the time this runs (read
     /// from it, "Compact, then close" once closed at once with nothing compacted).

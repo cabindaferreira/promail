@@ -4,17 +4,17 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use mailcraft_mime::{self as mime, OutAttachment, Parsed, ReplyMode};
-use mailcraft_model::contacts::{Contact, ContactBook};
-use mailcraft_model::dates::{Clock, DateGroup};
-use mailcraft_model::job::{Secret, Vacation};
-use mailcraft_model::search::{Doc, Query, SummaryText, TextField, TextSource, Tri};
-use mailcraft_model::thread::{Thread, threads};
-use mailcraft_model::{
+use promail_mime::{self as mime, OutAttachment, Parsed, ReplyMode};
+use promail_model::contacts::{Contact, ContactBook};
+use promail_model::dates::{Clock, DateGroup};
+use promail_model::job::{Secret, Vacation};
+use promail_model::search::{Doc, Query, SummaryText, TextField, TextSource, Tri};
+use promail_model::thread::{Thread, threads};
+use promail_model::{
     AccountConfig, EmailAddress, Event, FailureKind, Flag, Folder, FolderRole, Job, MessageKey, Op, SharedSummary, Summary, SyncStatus, addr,
     sort_folders, sort_newest_first,
 };
-use mailcraft_store::{Filing, FolderMarks, FolderState, LongWrite, MarksAfter, OutboxItem, Store};
+use promail_store::{Filing, FolderMarks, FolderState, LongWrite, MarksAfter, OutboxItem, Store};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -39,11 +39,13 @@ mod promail_assistant;
 pub(crate) use promail_assistant::tidy as promail_assistant_tidy;
 mod promail_chat;
 mod promail_desempenho;
-pub use promail_chat::{COMPANY_SERVICE, ChatSaid, ChatService, Chats, SERVICES as CHAT_SERVICES, chat_address, chat_opens_inside, chat_origin, chat_service, parse_chat_said, same_origin};
 pub use promail_ai::{AiFound, merge_fields, merge_people};
 pub use promail_assistant::{
-    ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,
-    assistant_denied,
+    ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry, assistant_denied,
+};
+pub use promail_chat::{
+    COMPANY_SERVICE, ChatSaid, ChatService, Chats, SERVICES as CHAT_SERVICES, chat_address, chat_opens_inside, chat_origin, chat_service,
+    parse_chat_said, same_origin,
 };
 mod searching;
 mod security;
@@ -186,14 +188,14 @@ pub enum Undo {
     Ops { ops: Vec<(String, Vec<Op>)> },
     /// Follow-ups changed (flagged, cleared, marked complete, a reminder given): the flag,
     /// keyword and reminder changes that put them back, by account, and each message's due and
-    /// done days and reminder as MailCraft kept them.
+    /// done days and reminder as Promail kept them.
     FollowUp { ops: Vec<(String, Vec<Op>)>, days: Vec<FollowUpWas> },
     /// A folder deleted into Deleted Items: its account, where it went (`from`) and where it was
     /// (`to`).
     Folder { account: String, from: String, to: String },
 }
 
-/// A message's follow-up as MailCraft kept it, for Undo: by its follow-up id, its due and done
+/// A message's follow-up as Promail kept it, for Undo: by its follow-up id, its due and done
 /// days and when it reminded.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FollowUpWas {
@@ -243,7 +245,7 @@ pub struct Reading {
     pub aside: Vec<SharedSummary>,
     /// Who it says it's from doesn't add up: a lookalike of a domain the user deals with, or
     /// another address shown in the sender's name.
-    pub warning: Option<mailcraft_model::lookalike::SenderWarning>,
+    pub warning: Option<promail_model::lookalike::SenderWarning>,
     /// Signed or encrypted (S/MIME), and how that went.
     pub security: Option<Security>,
     /// What's shown is its text first, its files still coming (issue #24).
@@ -296,7 +298,7 @@ pub struct Session {
     /// A folder whose older mail is being fetched (Show more), until its list changes.
     pub showing_more: Option<(String, String)>,
     /// Accounts whose password to ask for now (issue #4: a portable copy keeps none, so each
-    /// start asks), once each while MailCraft runs; the window asks when nothing else is open.
+    /// start asks), once each while Promail runs; the window asks when nothing else is open.
     pub ask_password: Vec<String>,
     asked_password: HashSet<String>,
     /// Accounts whose sign-in a portable copy keeps in this computer's keychain, as the user
@@ -304,8 +306,8 @@ pub struct Session {
     pub remembered: HashSet<String>,
     /// Certificates to ask about now (issue #77): a mail server on this computer showed one no
     /// authority vouches for. The account, the server and the certificate's fingerprint; once
-    /// each while MailCraft runs, and the window asks when nothing else is open.
-    pub ask_certificate: Vec<(String, mailcraft_model::UntrustedCertificate)>,
+    /// each while Promail runs, and the window asks when nothing else is open.
+    pub ask_certificate: Vec<(String, promail_model::UntrustedCertificate)>,
     asked_certificate: HashSet<(String, String)>,
     /// The messages on screen, newest first.
     pub list: Vec<SharedSummary>,
@@ -335,7 +337,7 @@ pub struct Session {
     /// Promail: the AI's answers not yet taken by the window ([`Session::take_ai_answers`]).
     pub(crate) ai_answers: Vec<(u64, Result<String, String>)>,
     /// Promail: the assistant's model's replies not yet taken ([`Assistant::poll`]).
-    pub(crate) ai_replies: Vec<(u64, Result<mailcraft_model::ai::AiReply, String>)>,
+    pub(crate) ai_replies: Vec<(u64, Result<promail_model::ai::AiReply, String>)>,
     /// Promail: what the Chat module's page last said ([`Chats`]).
     pub chat: Chats,
     /// Messages closed or made way for with their drafts still on the way to a server (#53):
@@ -348,7 +350,7 @@ pub struct Session {
     /// The messages a draft answers or forwards, as last found ([`Session::drafted`]).
     pub(crate) drafted: writing::DraftedMemo,
     pub prefs: Prefs,
-    /// What the meeting mail MailCraft writes says, in the window's language (issue #235).
+    /// What the meeting mail Promail writes says, in the window's language (issue #235).
     pub mail_words: pim::invite::MailWords,
     pub clock: Clock,
     pub notices: Vec<Notice>,
@@ -363,7 +365,7 @@ pub struct Session {
     pub(crate) opened_files: Vec<opening::OpenedFile>,
     /// What the last changes can be put back to, newest last (Undo, Ctrl+Z).
     pub undo: Vec<Undo>,
-    /// How many changes have been remembered for Undo since MailCraft opened: tells the last
+    /// How many changes have been remembered for Undo since Promail opened: tells the last
     /// from a newer one once `undo` is full (its length stays the same then).
     pub undo_given: u64,
     /// Bumped whenever `list` changes.
@@ -387,16 +389,16 @@ pub struct Session {
     pub(crate) cache_order: Vec<(String, String)>,
     /// Promail: what each big cached folder's list was read from, page by page: read again
     /// (a sync said it changed), only the pages that changed are read
-    /// ([`mailcraft_store::Store::load_folder_again`]). Kept while its folder is cached.
-    pub(crate) list_pages: HashMap<(String, String), mailcraft_store::ListPages>,
+    /// ([`promail_store::Store::load_folder_again`]). Kept while its folder is cached.
+    pub(crate) list_pages: HashMap<(String, String), promail_store::ListPages>,
     /// How many pages of folders' lists were read from disk (a small list's head counted as
     /// one): what the performance tests hold the reads of a sync's reports to.
     pub(crate) list_pages_read: u64,
     /// Promail: what the computer has (`set_machine`), whether its profile is the whole
     /// program's, and the profile last applied.
-    pub(crate) machine: Option<mailcraft_model::load::Machine>,
+    pub(crate) machine: Option<promail_model::load::Machine>,
     pub(crate) load_global: bool,
-    pub(crate) performance_applied: Option<mailcraft_model::load::Tier>,
+    pub(crate) performance_applied: Option<promail_model::load::Tier>,
     /// Flag and category changes sent for a server account's mail, their echo still to come
     /// (`mailboxes/echo.rs`).
     pub(crate) echoes: mailboxes::Echoes,
@@ -491,9 +493,9 @@ pub struct Session {
     /// New mail to announce (desktop notifications), oldest first.
     pub new_mail: Vec<Summary>,
     /// Inbox rules, run on mail as it arrives (`rules.json`).
-    pub rules: Vec<mailcraft_model::organize::Rule>,
+    pub rules: Vec<promail_model::organize::Rule>,
     /// Snoozed messages and when they come back (`snoozes.json`).
-    pub snoozes: Vec<mailcraft_model::organize::Snooze>,
+    pub snoozes: Vec<promail_model::organize::Snooze>,
     /// When due snoozes were last looked for in their folders, and what has changed since: one
     /// not found waits for that, or a minute, not the next frame.
     pub(crate) snoozes_looked: organize::SnoozesLooked,
@@ -525,14 +527,14 @@ pub struct Session {
     pub print_typeface: Option<PrintTypeface>,
     /// The paper PDFs are laid out on: the system's default, else the region's (set by the
     /// window as it prints; A4 until then, and in the CLI).
-    pub print_paper: mailcraft_print::Paper,
+    pub print_paper: promail_print::Paper,
     /// Files the window handed over for a command ([`Session::hand`]), by number, newest last.
     pub(crate) handed: Vec<(u64, Vec<u8>)>,
     pub(crate) last_handed: u64,
     /// Pages to show in the browser (OAuth sign-in), oldest first.
     pub open_urls: Vec<String>,
     /// Each account's calendars and address books.
-    pub pim: HashMap<String, mailcraft_model::pim::Pim>,
+    pub pim: HashMap<String, promail_model::pim::Pim>,
     /// The accounts whose calendars and contacts couldn't be read: never saved over.
     pub(crate) pim_unread: HashSet<String>,
     /// The flagged mail of every folder, for the To-Do Bar's task list.
@@ -573,11 +575,11 @@ pub struct Session {
     registry: Arc<Registry>,
     next_id: u64,
     seed: u64,
-    /// The commit this build was made from (release builds: `MAILCRAFT_BUILD_SHA`), for
+    /// The commit this build was made from (release builds: `PROMAIL_BUILD_SHA`), for
     /// telling its test build from a later one of the same version.
     pub build_sha: Option<String>,
     /// This is a build of a release, which is offered releases only, never test builds
-    /// (`MAILCRAFT_UPDATE_CHANNEL=stable`).
+    /// (`PROMAIL_UPDATE_CHANNEL=stable`).
     pub updates_stable_only: bool,
     /// The organisation's profile as read (issue #245; empty: there's none), set by the app as
     /// it starts ([`Session::set_organisation`]).
@@ -670,7 +672,7 @@ impl Session {
     /// offset now, leaves today's offset for all dates.
     pub fn set_zone(&mut self, name: Option<&str>) {
         let (now, offset) = (self.clock.now, i64::from(self.clock.offset));
-        self.clock.zone = name.and_then(mailcraft_model::zone::Zone::named).filter(|z| z.offset_at(now) == offset);
+        self.clock.zone = name.and_then(promail_model::zone::Zone::named).filter(|z| z.offset_at(now) == offset);
     }
 
     pub fn notice(&mut self, text: impl Into<String>, error: bool) {
@@ -687,7 +689,7 @@ impl Session {
 
     /// A fresh `Content-ID` for a picture placed in a message.
     pub fn new_cid(&mut self) -> String {
-        format!("{:016x}@mailcraft", self.random())
+        format!("{:016x}@promail", self.random())
     }
 
     /// Add `bits` from the system's randomness to what Message-IDs are made from (a front end
@@ -710,7 +712,7 @@ impl Session {
     }
 }
 
-/// Bits this run of MailCraft draws at random (the system's, which hash maps are keyed with): the
+/// Bits this run of Promail draws at random (the system's, which hash maps are keyed with): the
 /// clock alone, in seconds, gave two sessions started in the same second the same Message-IDs,
 /// and a mail service that has seen one drops the other message as a copy. Where the system
 /// gives Rust none (the browser), the front end adds its own ([`Session::mix_random`]).

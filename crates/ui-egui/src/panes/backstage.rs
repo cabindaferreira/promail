@@ -6,7 +6,7 @@
 use std::collections::{HashMap, HashSet};
 
 use egui::{Margin, RichText, Sense, Ui, vec2};
-use mailcraft_engine::{AccountState, ReadingPane, Session, VacationState};
+use promail_engine::{AccountState, ReadingPane, Session, VacationState};
 use serde_json::json;
 
 use crate::icons::{self, Icon};
@@ -105,7 +105,7 @@ fn whose<'a>(emails: &'a [String], name: &'a str) -> &'a str {
 
 /// The day of `at` (a certificate or key running out, say), as the interface writes dates.
 fn day_shown(s: &Session, at: i64) -> String {
-    crate::i18n::date(&mailcraft_engine::model::dates::day_text(at.saturating_add(i64::from(s.clock.offset)).div_euclid(86_400), &s.clock))
+    crate::i18n::date(&promail_engine::model::dates::day_text(at.saturating_add(i64::from(s.clock.offset)).div_euclid(86_400), &s.clock))
 }
 
 /// What kind of account it is, for the picker.
@@ -203,13 +203,13 @@ pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) 
                     }
                 }
             }
-            // Close MailCraft (the desktop app; a browser tab is closed by the browser): apart from
+            // Close Promail (the desktop app; a browser tab is closed by the browser): apart from
             // the pages (it sat with Options and About).
             if st.has_files {
                 rail_divider(ui, &t);
             }
             if st.has_files && rail_item(ui, &t, Icon::Close, "Exit", false).clicked() {
-                // Exit ends MailCraft, where closing the window only hides it (issue #67).
+                // Exit ends Promail, where closing the window only hides it (issue #67).
                 st.quit_wanted = true;
                 ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
             }
@@ -483,16 +483,22 @@ fn open_cards(s: &Session, t: &Tokens, ui: &mut Ui, b: &mut Backstage, acts: &mu
         // Promail: the Outlook files found on this computer, to import with one click.
         let open_files: Vec<String> = s.accounts.iter().filter(|a| a.is_data_file()).map(|a| a.config.email.clone()).collect();
         if !crate::promail::found(ui.ctx()).is_empty() {
-            card(ui, t, "Importar do Outlook deste computador", Some("O histórico de email do Outlook, guardado em ficheiros .pst neste PC."), |ui| {
-                crate::promail::outlook_list(ui, t, &open_files, acts);
-            });
+            card(
+                ui,
+                t,
+                "Importar do Outlook deste computador",
+                Some("O histórico de email do Outlook, guardado em ficheiros .pst neste PC."),
+                |ui| {
+                    crate::promail::outlook_list(ui, t, &open_files, acts);
+                },
+            );
         }
         card(
             ui,
             t,
             tl!("Open a data file"),
             Some(tl!(
-                "Bring in an Outlook data file (.pst) or a MailCraft one (.mailcraft). It opens as a mailbox of its own, with its folders, kept on this computer."
+                "Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer."
             )),
             |ui| {
                 let files: Vec<&str> = s.accounts.iter().filter(|a| a.is_data_file()).map(|a| a.config.email.as_str()).collect();
@@ -500,14 +506,14 @@ fn open_cards(s: &Session, t: &Tokens, ui: &mut Ui, b: &mut Backstage, acts: &mu
                 // A row named for what it opens, what's open now under it (the faint status was its
                 // only label, beside a second "Open…").
                 let now = open_now.as_deref().unwrap_or(tl!("No data file is open."));
-                setting_row(ui, t, true, name(t, tl!("Outlook or MailCraft data file")), Some(note(t, now)), |ui| {
+                setting_row(ui, t, true, name(t, tl!("Outlook or Promail data file")), Some(note(t, now)), |ui| {
                     if ui.button(tl!("Open data file…")).clicked() {
                         acts.push(Action::OpenDataFile);
                     }
                 });
             },
         );
-        // Only where MailCraft keeps its mail in data files (not the sample mailbox's cache).
+        // Only where Promail keeps its mail in data files (not the sample mailbox's cache).
         if s.store.as_ref().is_some_and(|st| st.data_files_dir().is_some()) {
             card(
                 ui,
@@ -517,7 +523,7 @@ fn open_cards(s: &Session, t: &Tokens, ui: &mut Ui, b: &mut Backstage, acts: &mu
                     "An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server."
                 )),
                 |ui| {
-                    setting_row(ui, t, true, name(t, tl!("MailCraft data file (.mailcraft)")), None, |ui| {
+                    setting_row(ui, t, true, name(t, tl!("Promail data file (.promail)")), None, |ui| {
                         if ui.button(tl!("New data file…")).clicked() {
                             acts.push(Action::NewDataFile);
                         }
@@ -617,7 +623,7 @@ fn open_cards(s: &Session, t: &Tokens, ui: &mut Ui, b: &mut Backstage, acts: &mu
             t,
             false,
             name(t, tl!("Import rules")),
-            Some(note(t, tl!("Add the rules from a file saved by MailCraft. A rule for an account this computer doesn't have comes in turned off."))),
+            Some(note(t, tl!("Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off."))),
             |ui| {
                 if ui.button(tl!("Import…")).clicked() {
                     acts.push(Action::ImportRules);

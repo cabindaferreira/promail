@@ -1,5 +1,5 @@
-//! Connecting an AI assistant to MailCraft's MCP server (File › Options › AI agents): the entry
-//! that starts it (`mailcraft-cli mcp`), as Claude Desktop, Cursor, VS Code and Claude Code take
+//! Connecting an AI assistant to Promail's MCP server (File › Options › AI agents): the entry
+//! that starts it (`promail-cli mcp`), as Claude Desktop, Cursor, VS Code and Claude Code take
 //! it, and Claude Desktop's settings file with it added, everything else in it kept. Nothing here
 //! asks the network.
 
@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
-/// The name the assistant knows MailCraft's server by.
+/// The name the assistant knows Promail's server by.
 pub const SERVER_NAME: &str = "promail";
 
-/// The command-line program beside the app `app_exe` (`mailcraft.exe` → `mailcraft-cli.exe`):
+/// The command-line program beside the app `app_exe` (`promail.exe` → `promail-cli.exe`):
 /// where it's installed, else the first of the usual names there is beside it.
 pub fn cli_beside(app_exe: &Path) -> PathBuf {
     let dir = app_exe.parent().map(Path::to_path_buf).unwrap_or_default();
@@ -20,7 +20,7 @@ pub fn cli_beside(app_exe: &Path) -> PathBuf {
     if own.is_file() {
         return own;
     }
-    ["promail-cli", "mailcraft-cli"].iter().map(|n| dir.join(format!("{n}{ext}"))).find(|p| p.is_file()).unwrap_or(own)
+    ["promail-cli", "promail-cli"].iter().map(|n| dir.join(format!("{n}{ext}"))).find(|p| p.is_file()).unwrap_or(own)
 }
 
 /// The server's entry in an assistant's settings: the program, and `mcp`.
@@ -29,13 +29,13 @@ pub fn server_entry(cli: &Path) -> Value {
 }
 
 /// The settings to copy into an assistant's (Cursor, VS Code, Claude Desktop…): `mcpServers`
-/// with MailCraft's entry.
+/// with Promail's entry.
 pub fn config_snippet(cli: &Path) -> String {
     let v = json!({"mcpServers": {SERVER_NAME: server_entry(cli)}});
     serde_json::to_string_pretty(&v).unwrap_or_default()
 }
 
-/// The command that adds MailCraft to Claude Code.
+/// The command that adds Promail to Claude Code.
 pub fn claude_code_command(cli: &Path) -> String {
     format!("claude mcp add {SERVER_NAME} -- \"{}\" mcp", cli.display())
 }
@@ -54,7 +54,7 @@ pub fn claude_desktop_config() -> Option<PathBuf> {
     Some(dir.join("Claude").join("claude_desktop_config.json"))
 }
 
-/// Claude Desktop's settings `existing` (none: no file yet) with MailCraft's entry put in
+/// Claude Desktop's settings `existing` (none: no file yet) with Promail's entry put in
 /// `mcpServers`, everything else kept. Settings that aren't a JSON object, or whose
 /// `mcpServers` isn't one, are refused rather than written over.
 pub fn merged_config(existing: Option<&str>, cli: &Path) -> Result<String, String> {
@@ -74,13 +74,13 @@ pub fn merged_config(existing: Option<&str>, cli: &Path) -> Result<String, Strin
     Ok(text)
 }
 
-/// Whether Claude Desktop's settings at `path` start MailCraft's server with `cli` already.
+/// Whether Claude Desktop's settings at `path` start Promail's server with `cli` already.
 pub fn connected(path: &Path, cli: &Path) -> bool {
     let read = std::fs::read_to_string(path).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok());
     read.is_some_and(|v| v["mcpServers"][SERVER_NAME] == server_entry(cli))
 }
 
-/// Put MailCraft's entry in Claude Desktop's settings at `path` ([`merged_config`]): the file as
+/// Put Promail's entry in Claude Desktop's settings at `path` ([`merged_config`]): the file as
 /// it was kept beside it (`.bak`), the new one written whole before it takes the old one's place.
 pub fn connect_claude_desktop(path: &Path, cli: &Path) -> Result<(), String> {
     let shown = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());

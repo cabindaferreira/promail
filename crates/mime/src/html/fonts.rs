@@ -21,7 +21,7 @@ pub(crate) struct Font {
 use crate::html::{tag_attr as attr, void};
 
 /// A typeface's name from a CSS `font-family` list: the first, unquoted, or `None` for a
-/// generic one or MailCraft's own (Aptos).
+/// generic one or Promail's own (Aptos).
 pub(crate) fn family(v: &str) -> Option<String> {
     let first = v.split(',').next()?.trim().trim_matches(['"', '\'']).trim();
     let clean: String = first.chars().filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_')).take(64).collect();
@@ -243,8 +243,8 @@ mod tests {
 
     /// Issue #323: a message written in a font (the one chosen for new messages, and one picked
     /// for some of its words) is read in it, as it went (in Sent, in Drafts, at whoever it went
-    /// to): the reader showed and printed it in MailCraft's own. Words in no font of their own,
-    /// a generic one or MailCraft's own (Aptos), have none; a box's font is its text's, in a
+    /// to): the reader showed and printed it in Promail's own. Words in no font of their own,
+    /// a generic one or Promail's own (Aptos), have none; a box's font is its text's, in a
     /// table's cells too, and one set inside it is the text's there.
     #[test]
     fn a_message_is_read_in_the_typefaces_it_was_written_in() {
@@ -264,7 +264,7 @@ mod tests {
             "{sent}"
         );
         assert!(p.rich.iter().flatten().all(|s| s.size == Some(19)), "and its size, as before");
-        // MailCraft's own font: none of its own.
+        // Promail's own font: none of its own.
         let p = crate::tests::util::message(&crate::rich::to_html_in("Hello", &Styles::plain("Hello"), None, None));
         assert_eq!(fonts_of(&p), [("Hello".to_string(), None)]);
         // As others write it: quoted names, `<font face>`, a generic family inside one.
@@ -317,7 +317,7 @@ mod tests {
         assert_eq!(fonts.last().cloned().flatten(), None, "past those kept");
     }
 
-    /// The marks MailCraft writes, written by the sender or in pasted text, are no marks: a
+    /// The marks Promail writes, written by the sender or in pasted text, are no marks: a
     /// typeface's start and its index took the size of the first element marked; a size's mark
     /// set its size; each was taken out of the text it was in.
     #[test]

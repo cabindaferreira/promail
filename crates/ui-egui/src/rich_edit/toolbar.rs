@@ -104,7 +104,7 @@ pub(crate) fn ribbon(
     t: &Tokens,
     ed: &mut Editor,
     c: &mut Compose,
-    (signatures, templates): (&[String], &[mailcraft_engine::Template]),
+    (signatures, templates): (&[String], &[promail_engine::Template]),
     clock: &Clock,
     acts: &mut Vec<Action>,
 ) {
@@ -230,7 +230,7 @@ fn signature_menu(ui: &mut Ui, c: &Compose, signatures: &[String], acts: &mut Ve
 /// My templates (issue #327): each one, by its title (its first words on hover), put in at the
 /// cursor in place of the selection; a new one, from the selection when there is one; and the
 /// templates to edit.
-fn template_menu(ui: &mut Ui, c: &Compose, templates: &[mailcraft_engine::Template], sel: &Range<usize>, ops: &mut Vec<Op>, acts: &mut Vec<Action>) {
+fn template_menu(ui: &mut Ui, c: &Compose, templates: &[promail_engine::Template], sel: &Range<usize>, ops: &mut Vec<Op>, acts: &mut Vec<Action>) {
     egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
         for (i, tm) in templates.iter().enumerate() {
             // The organisation's first, then a line, then the person's.
@@ -488,7 +488,7 @@ fn format_bar(ui: &mut Ui, t: &Tokens, ed: &mut Editor, c: &mut Compose, acts: &
 /// The ways today's date and the time can go in: written out, as numbers, with the time, the
 /// time alone; the numbers and the clock as File › Options sets them (issue #46).
 pub(crate) fn date_choices(clock: &Clock) -> Vec<String> {
-    use mailcraft_engine::model::dates;
+    use promail_engine::model::dates;
     let now = dates::civil(clock.now, clock);
     let date = clock.style.order.day(now.year, now.month, now.day);
     let time = crate::i18n::date(&dates::hm(clock.now, clock));

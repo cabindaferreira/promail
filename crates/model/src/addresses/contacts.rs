@@ -339,7 +339,7 @@ mod tests {
 
     /// A full book: what the address book's search and the To box's suggestions cost per key.
     #[test]
-    #[ignore = "a measurement: cargo test --release -p mailcraft-model --lib contacts_per_key -- --ignored --nocapture"]
+    #[ignore = "a measurement: cargo test --release -p promail-model --lib contacts_per_key -- --ignored --nocapture"]
     fn contacts_per_key() {
         let me = vec!["me@studio.example".to_string()];
         let mut b = ContactBook::new();

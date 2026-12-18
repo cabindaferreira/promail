@@ -106,9 +106,9 @@ pub(super) fn notes(ui: &mut Ui, t: &Tokens, text: &str, acts: &mut Vec<Action>)
             egui::ScrollArea::vertical().id_salt("event-notes-read").max_height(NOTES_MAX_H).show(ui, |ui| {
                 ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
                 let mut blank = 0;
-                for line in mailcraft_engine::model::ical::note_lines(text) {
+                for line in promail_engine::model::ical::note_lines(text) {
                     // Runs of blank lines as one gap.
-                    if line.iter().all(|p| matches!(p, mailcraft_engine::model::ical::NotePart::Text(s) if s.trim().is_empty())) {
+                    if line.iter().all(|p| matches!(p, promail_engine::model::ical::NotePart::Text(s) if s.trim().is_empty())) {
                         blank += 1;
                         if blank == 1 {
                             ui.add_space(6.0);
@@ -119,10 +119,10 @@ pub(super) fn notes(ui: &mut Ui, t: &Tokens, text: &str, acts: &mut Vec<Action>)
                     ui.horizontal_wrapped(|ui| {
                         for part in line {
                             match part {
-                                mailcraft_engine::model::ical::NotePart::Text(s) => {
+                                promail_engine::model::ical::NotePart::Text(s) => {
                                     ui.label(RichText::new(s).color(t.text));
                                 }
-                                mailcraft_engine::model::ical::NotePart::Link { label, url } => {
+                                promail_engine::model::ical::NotePart::Link { label, url } => {
                                     let shown = if label == url { link_label(&url, 56) } else { label };
                                     if ui.link(shown).on_hover_text(&url).clicked() {
                                         acts.push(Action::OpenUrl(url));

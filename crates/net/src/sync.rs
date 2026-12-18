@@ -18,15 +18,15 @@
 
 use std::io::{Read, Write};
 
-use mailcraft_mime as mime;
-use mailcraft_model::{Flags, MessageKey, SharedSummary, Summary, sort_newest_first};
-use mailcraft_store::{FolderState, Store};
+use promail_mime as mime;
+use promail_model::{Flags, MessageKey, SharedSummary, Summary, sort_newest_first};
+use promail_store::{FolderState, Store};
 
 use crate::exchange::window::{kept_numbers, places};
 use crate::imap::{Client, Fetched, uid_set};
 use crate::{NetError, Result};
 
-pub use mailcraft_jmap::{SyncOptions, SyncReport, fill_from_source, keep_source};
+pub use promail_jmap::{SyncOptions, SyncReport, fill_from_source, keep_source};
 
 /// Downloading ahead, one message at a time: whether to go on after one failed. A message the
 /// server won't give (gone meanwhile, or failing on its side) is left for when it's opened, and
@@ -81,7 +81,7 @@ pub fn sync_folder<S: Read + Write>(c: &mut Client<S>, store: &Store, account: &
 
 /// A change to `account`'s cache, unless the account was removed since [`Store::removals`] said
 /// `seen` ([`Store::while_kept`]): an error then, which ends the sync.
-pub(crate) fn if_kept<T>(store: &Store, account: &str, seen: u64, write: impl FnOnce() -> mailcraft_store::Result<T>) -> Result<T> {
+pub(crate) fn if_kept<T>(store: &Store, account: &str, seen: u64, write: impl FnOnce() -> promail_store::Result<T>) -> Result<T> {
     Ok(store.while_kept(account, seen, write).ok_or_else(|| NetError::Closed("the account was removed".into()))??)
 }
 
@@ -260,9 +260,9 @@ pub enum SearchArg {
 /// `SENTBEFORE`, by the Date: the list dates IMAP mail by (issue #179). What IMAP can't ask
 /// (attachments, importance) is left to the list; `None` when nothing is left to ask.
 ///
-/// [`Query::server_period`]: mailcraft_model::search::Query::server_period
+/// [`Query::server_period`]: promail_model::search::Query::server_period
 pub fn imap_criteria(query: &str, period: Option<(Option<i64>, Option<i64>)>) -> Option<Vec<SearchArg>> {
-    use mailcraft_model::search::{Field, Query, Term};
+    use promail_model::search::{Field, Query, Term};
     let q = Query::parse(query);
     let mut out = Vec::new();
     // A day as a SEARCH date (`2-Nov-2026`); none outside the years a server takes.
@@ -334,12 +334,12 @@ pub fn imap_criteria(query: &str, period: Option<(Option<i64>, Option<i64>)>) ->
             }
             // Any keyword atom: Thunderbird's `to=20do` and `&x-moz-…` too (issue #28), which
             // were left out, so the server was asked without the category.
-            Term::Keyword(k) if mailcraft_model::is_keyword(k) => {
+            Term::Keyword(k) if promail_model::is_keyword(k) => {
                 not(&mut out);
                 out.extend([atom("KEYWORD"), atom(k)]);
             }
             // Complete and not flagged again (asked negated, it's checked here).
-            Term::Complete if !c.negated => out.extend([atom("KEYWORD"), atom(mailcraft_model::FOLLOW_UP_COMPLETE), atom("UNFLAGGED")]),
+            Term::Complete if !c.negated => out.extend([atom("KEYWORD"), atom(promail_model::FOLLOW_UP_COMPLETE), atom("UNFLAGGED")]),
             _ => {}
         }
     }
@@ -347,7 +347,7 @@ pub fn imap_criteria(query: &str, period: Option<(Option<i64>, Option<i64>)>) ->
 }
 
 /// The search box's query for Exchange's searches (issue #4): the words as KQL (Microsoft
-/// Graph's `$search`) or AQS (EWS's `QueryString`), which read the same for what MailCraft
+/// Graph's `$search`) or AQS (EWS's `QueryString`), which read the same for what Promail
 /// asks, and the read, flag and attachment conditions, which neither searches: those are asked
 /// as a filter when there are no words, and checked on what comes back.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -375,7 +375,7 @@ impl WordQuery {
 /// [`WordQuery`] for a search box query, with `period` ([`imap_criteria`]'s); `None` when
 /// nothing is left to ask.
 pub fn word_query(query: &str, period: Option<(Option<i64>, Option<i64>)>) -> Option<WordQuery> {
-    use mailcraft_model::search::{Field, Query, Term};
+    use promail_model::search::{Field, Query, Term};
     let q = Query::parse(query);
     let mut out = WordQuery::default();
     if let Some((after, before)) = period {
@@ -581,9 +581,7 @@ fn prefetch<S: Read + Write>(
         .messages
         .iter()
         .filter(|m| {
-            m.reaction == mailcraft_model::summary::REACTION_TO_READ
-                && m.size <= mailcraft_model::summary::REACTION_MAX_BYTES
-                && !store.has_body(&m.key)
+            m.reaction == promail_model::summary::REACTION_TO_READ && m.size <= promail_model::summary::REACTION_MAX_BYTES && !store.has_body(&m.key)
         })
         .take(200)
     {

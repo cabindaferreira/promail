@@ -588,9 +588,9 @@ fn marking_outlooks_tables_pushes_nothing_past_the_cap() {
     let columns = column.repeat(3);
     let copy = outlook_copy(&columns);
     assert!(copy.tables && copy.html.len() <= columns.len() && copy.html.contains(OUTLOOK_MARK), "{}", copy.html);
-    // The tree's mark is MailCraft's alone: a table that says it's Outlook's isn't.
+    // The tree's mark is Promail's alone: a table that says it's Outlook's isn't.
     let p = message(
-        "<!--[if mso]><table><tr><td>Hello</td></tr></table><![endif]--><table data-mailcraft-outlook><tr><td>SKU-1</td><td>$1,200.00</td></tr></table>",
+        "<!--[if mso]><table><tr><td>Hello</td></tr></table><![endif]--><table data-promail-outlook><tr><td>SKU-1</td><td>$1,200.00</td></tr></table>",
     );
     assert!(p.text.lines().any(|l| l.contains("SKU-1") && l.contains("$1,200.00")), "{:?}", p.text);
 }
@@ -658,7 +658,7 @@ fn megabytes_of_comments() -> impl Iterator<Item = (String, String)> {
     })
 }
 
-/// How long the hostile copies above take to read: `cargo test --release -p mailcraft-mime --lib
+/// How long the hostile copies above take to read: `cargo test --release -p promail-mime --lib
 /// how_long_hostile_copies_take -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]

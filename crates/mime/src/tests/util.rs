@@ -2,7 +2,7 @@
 //! tables laid out, a page as templates lay one out, a message's key, a picture.
 
 use crate::layout::{Block, Table};
-use mailcraft_model::MessageKey;
+use promail_model::MessageKey;
 
 /// A picture of one pixel (PNG, base64).
 pub(crate) const PNG_1X1: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";

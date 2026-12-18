@@ -2,7 +2,7 @@
 //! Outlook, Exchange and SOGo do; those that need a decision (someone not on the list, an answer
 //! to an earlier version, one not from the guest it names) wait for Record the answer.
 
-use mailcraft_model::ical::{Attendee, CalEvent};
+use promail_model::ical::{Attendee, CalEvent};
 
 use super::*;
 use super::{ZOE, deliver};
@@ -31,9 +31,9 @@ fn answer_of(s: &Session, uid: &str, email: &str) -> Option<String> {
 /// A message carrying `events` with `method` arriving in the sample Inbox, not opened (one tidied as
 /// it arrives isn't there to open).
 fn arrive(s: &mut Session, n: u32, from: (&str, &str), method: &str, events: &[CalEvent]) {
-    let ics = mailcraft_model::ical::write(events, Some(method), NOW);
+    let ics = promail_model::ical::write(events, Some(method), NOW);
     let raw = calendar_mail(from, &format!("{method} {n}"), &format!("text/calendar; method={method}"), ics.into_bytes(), &format!("<r{n}@x>"));
-    let key = mailcraft_model::MessageKey { uid: 9100 + n, ..next_key(s, "sample", "INBOX") };
+    let key = promail_model::MessageKey { uid: 9100 + n, ..next_key(s, "sample", "INBOX") };
     file_whole(s, key, &raw);
 }
 
@@ -48,7 +48,7 @@ fn a_guests_answer_is_recorded_as_it_arrives() {
     let own = meeting(&mut s);
     deliver(&mut s, 1, ZOE, "REPLY", &[reply(&own, ZOE, "ACCEPTED")], NOW);
     assert_eq!(answer_of(&s, &own.uid, ZOE.1).as_deref(), Some("ACCEPTED"), "recorded without asking");
-    assert!(s.find_event(&own.uid).unwrap().1.dirty || s.find_event(&own.uid).unwrap().1.calendar == mailcraft_model::pim::LOCAL);
+    assert!(s.find_event(&own.uid).unwrap().1.dirty || s.find_event(&own.uid).unwrap().1.calendar == promail_model::pim::LOCAL);
     let inv = s.invite().expect("the answer");
     assert!(inv.recorded && inv.problem.is_none(), "the card says so: {inv:?}");
     assert!(in_inbox(&mut s, "REPLY 1"), "tidied only as the option for answers says (off)");

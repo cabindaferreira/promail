@@ -2,7 +2,7 @@
 //! left (`pst_bench::import` with `MC_VERIFY`, its `kept:` line): numbers only, to set beside
 //! what the file holds (the fidelity design's table) without reading the file again.
 
-use mailcraft_model::Summary;
+use promail_model::Summary;
 use serde::Serialize;
 
 /// Attached messages are counted this deep (the import brings in up to 32 levels; no real file
@@ -21,7 +21,7 @@ pub(super) struct Kept {
     pub files: u64,
     pub empty_files: u64,
     pub files_with_cid: u64,
-    /// Pictures the text shows, and those without a name of their own (one MailCraft made up).
+    /// Pictures the text shows, and those without a name of their own (one Promail made up).
     pub inline: u64,
     pub inline_unnamed: u64,
     /// Attached messages by level (0: attached to the message itself), and the files inside them.
@@ -46,15 +46,15 @@ impl Kept {
         self.high += u64::from(m.importance > 0);
         self.received_apart += u64::from(m.received > 0 && m.received.abs_diff(m.date) > 3600);
         self.threaded += u64::from(m.thread_own != 0);
-        self.made_up_ids += u64::from(m.message_id.ends_with("@mailcraft.invalid"));
+        self.made_up_ids += u64::from(m.message_id.ends_with("@promail.invalid"));
         self.reports += u64::from(is_report(raw));
-        let Some(p) = mailcraft_mime::parse(raw) else { return };
+        let Some(p) = promail_mime::parse(raw) else { return };
         self.no_text += u64::from(p.text.trim().is_empty());
         self.replacement += u64::from(p.text.contains('\u{FFFD}'));
         for a in &p.attachments {
             if a.mime.eq_ignore_ascii_case("message/rfc822") {
                 self.attached[0] += 1;
-                if let Some(inner) = mailcraft_mime::attachment_data(raw, a.index) {
+                if let Some(inner) = promail_mime::attachment_data(raw, a.index) {
                     self.inside_of(&inner, 1);
                 }
             } else if a.inline {
@@ -70,7 +70,7 @@ impl Kept {
 
     /// The attached message `raw`, `level` down: the messages attached to it, and its other files.
     fn inside_of(&mut self, raw: &[u8], level: usize) {
-        let Some(p) = mailcraft_mime::parse(raw) else { return };
+        let Some(p) = promail_mime::parse(raw) else { return };
         for a in &p.attachments {
             if !a.mime.eq_ignore_ascii_case("message/rfc822") {
                 self.inside += 1;
@@ -78,7 +78,7 @@ impl Kept {
             }
             let Some(n) = self.attached.get_mut(level) else { continue };
             *n += 1;
-            if let Some(inner) = mailcraft_mime::attachment_data(raw, a.index) {
+            if let Some(inner) = promail_mime::attachment_data(raw, a.index) {
                 self.inside_of(&inner, level + 1);
             }
         }
@@ -87,8 +87,8 @@ impl Kept {
 
 /// Whether the source's own header says it is a report (the type may be folded onto a second line).
 fn is_report(raw: &[u8]) -> bool {
-    let head = raw.get(..mailcraft_mime::header_end(raw).map_or(raw.len(), |blank| blank.start)).unwrap_or(raw);
-    mailcraft_mime::header_fields(head, "Content-Type").any(|v| v.to_ascii_lowercase().starts_with("multipart/report"))
+    let head = raw.get(..promail_mime::header_end(raw).map_or(raw.len(), |blank| blank.start)).unwrap_or(raw);
+    promail_mime::header_fields(head, "Content-Type").any(|v| v.to_ascii_lowercase().starts_with("multipart/report"))
 }
 
 /// Every count from sources made by hand: files, pictures with and without names, attached
@@ -127,7 +127,7 @@ fn what_an_import_kept_is_counted() {
     (first.importance, first.date, first.received, first.thread_own) = (1, 1_700_000_000, 1_700_007_200, 7);
     kept.add(&first, mail.as_bytes());
     kept.add(&summary("2@b.example"), report.as_bytes());
-    let mut sent = summary("pst-a1-3@mailcraft.invalid");
+    let mut sent = summary("pst-a1-3@promail.invalid");
     (sent.date, sent.received) = (1_700_000_000, 1_700_000_600);
     kept.add(&sent, empty.as_bytes());
     let want = Kept {

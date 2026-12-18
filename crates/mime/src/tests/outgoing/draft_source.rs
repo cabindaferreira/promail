@@ -28,10 +28,10 @@ fn a_forwards_draft_names_its_message_in_its_summary() {
     let raw = build(&reply, &from, 1_700_000_000, "m@x").unwrap();
     assert_eq!(summary_from_full(&raw, here.clone(), Flags::default(), 1, 0).forward_of, "", "a reply is known by its In-Reply-To");
     for field in [
-        "X-MailCraft-Source: forward nonsense".to_string(),
-        "X-MailCraft-Source: forward a:x:2:INBOX".to_string(),
-        "X-MailCraft-Source: forwarded a:1:2:INBOX".to_string(),
-        format!("X-MailCraft-Source: forward a:1:2:{}", "F".repeat(9000)),
+        "X-Promail-Source: forward nonsense".to_string(),
+        "X-Promail-Source: forward a:x:2:INBOX".to_string(),
+        "X-Promail-Source: forwarded a:1:2:INBOX".to_string(),
+        format!("X-Promail-Source: forward a:1:2:{}", "F".repeat(9000)),
     ] {
         let raw = format!("From: a@b.example\r\nSubject: s\r\n{field}\r\n\r\nbody\r\n");
         let kept = summary_from_full(raw.as_bytes(), here.clone(), Flags::default(), 1, 0).forward_of;

@@ -1,7 +1,7 @@
 //! Alt+numpad character codes on Windows (issue #23): hold Alt, type a code on the numeric
 //! keypad, let go of Alt, and its character is typed (`0201` → É), in any text. Windows makes
 //! the character as Alt is let go, in its keyboard layout's code pages, and the window library
-//! hands it on (storytold/winit W36; before it the character was dropped, and MailCraft typed
+//! hands it on (storytold/winit W36; before it the character was dropped, and Promail typed
 //! one itself from tables of its own). What's done here is keep the code's digits from being
 //! anything else: with Alt held they'd be keys of their own.
 

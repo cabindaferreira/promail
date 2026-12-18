@@ -2,7 +2,7 @@
 //! response object (`AcceptItem`, `TentativelyAcceptItem`, `DeclineItem`) on the server's copy
 //! (a series', or one occurrence's), sent and a copy saved, as Outlook answers. The server then
 //! mails the organizer and keeps the answer on its copy, where Outlook on the web, phones and the
-//! organizer's tracking see it. Mailed by MailCraft alone, that copy stayed unanswered, and the
+//! organizer's tracking see it. Mailed by Promail alone, that copy stayed unanswered, and the
 //! next sync could take the answer here back.
 
 use super::*;

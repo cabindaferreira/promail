@@ -1,8 +1,8 @@
 //! Engine tests: meeting mail out of the Inbox once it's answered (issue #31), as Outlook's
 //! "Delete meeting requests and notifications from Inbox after responding".
 
-use mailcraft_model::ical::{Attendee, CalEvent};
-use mailcraft_model::pim::{DavSync, StoredEvent};
+use promail_model::ical::{Attendee, CalEvent};
+use promail_model::pim::{DavSync, StoredEvent};
 
 use super::*;
 use super::{ANA, WEEK, ZOE, deliver, invitation, me, parts, weekly_series};
@@ -196,7 +196,7 @@ fn a_newer_update_not_taken_in_stays() {
     assert!(has(&mut s, "INBOX", "REQUEST 1"));
 }
 
-/// The calendar's copy of a meeting is stamped (`DTSTAMP`) when MailCraft writes it to the
+/// The calendar's copy of a meeting is stamped (`DTSTAMP`) when Promail writes it to the
 /// server; with the organizer's clock ahead, that's before the invitation's own stamp. It's still
 /// the same version, so answering it from the calendar moves the invitation.
 #[test]

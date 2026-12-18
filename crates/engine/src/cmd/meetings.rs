@@ -2,7 +2,7 @@
 //! BigBlueButton, Jitsi or OpenTalk room's permanent link and access code), the hosts whose links
 //! join a meeting, and adding a room's meeting to an event (Outlook's Teams Meeting button).
 
-use mailcraft_model::ical::{CalEvent, HOSTS_MAX, MeetingLabels, MeetingRoom, ROOMS_MAX, host_entry};
+use promail_model::ical::{CalEvent, HOSTS_MAX, MeetingLabels, MeetingRoom, ROOMS_MAX, host_entry};
 
 use super::*;
 

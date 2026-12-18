@@ -1,8 +1,8 @@
-//! Keys held where MailCraft can't read them, and what their authorities say of them.
+//! Keys held where Promail can't read them, and what their authorities say of them.
 
 use serde::{Deserialize, Serialize};
 
-/// A certificate with its private key held where MailCraft can't read it.
+/// A certificate with its private key held where Promail can't read it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HeldKey {

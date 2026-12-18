@@ -7,10 +7,10 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use mailcraft_model::FolderRole;
-use mailcraft_model::pim::signature::{FoundDetails, signature_details};
-use mailcraft_model::search::{Doc, Query, SummaryText, Tri, WholeText};
-use mailcraft_model::summary::{MessageKey, SharedSummary};
+use promail_model::FolderRole;
+use promail_model::pim::signature::{FoundDetails, signature_details};
+use promail_model::search::{Doc, Query, SummaryText, Tri, WholeText};
+use promail_model::summary::{MessageKey, SharedSummary};
 
 use super::*;
 
@@ -121,9 +121,9 @@ impl PersonActivity {
         }
         let q = Query::parse(query);
         let words: Vec<String> =
-            mailcraft_model::search::fold_all(query).split(' ').filter(|w| !w.is_empty() && !w.contains(':')).map(str::to_string).collect();
+            promail_model::search::fold_all(query).split(' ').filter(|w| !w.is_empty() && !w.contains(':')).map(str::to_string).collect();
         let has = |text: &str| {
-            let t = mailcraft_model::search::fold_all(text);
+            let t = promail_model::search::fold_all(text);
             words.iter().all(|w| t.contains(w.as_str()))
         };
         let mail = |m: &SharedSummary| {
@@ -240,10 +240,10 @@ impl Session {
         out.addresses = theirs.clone();
 
         // By conversation, the newest first.
-        for t in mailcraft_model::thread::threads(&mail) {
+        for t in promail_model::thread::threads(&mail) {
             let mut messages: Vec<SharedSummary> = t.messages.iter().filter_map(|i| mail.get(*i)).cloned().collect();
             messages.sort_by_key(|m| std::cmp::Reverse(m.when()));
-            let subject = messages.first().map(|m| mailcraft_model::thread::base_subject(&m.subject).to_string()).unwrap_or_default();
+            let subject = messages.first().map(|m| promail_model::thread::base_subject(&m.subject).to_string()).unwrap_or_default();
             out.threads.push(PersonThread { subject, latest: messages.first().map_or(t.latest, |m| m.when()), messages });
         }
         out.threads.sort_by_key(|t| std::cmp::Reverse(t.latest));
@@ -279,14 +279,14 @@ impl Session {
                 out.not_downloaded += 1;
                 continue;
             };
-            let Some(parsed) = mailcraft_mime::parse(&raw) else { continue };
+            let Some(parsed) = promail_mime::parse(&raw) else { continue };
             let from_them = is_them(&m.from.email);
             for a in parsed.attachments.iter().filter(|a| !a.inline) {
                 if out.files.len() < FILES_MAX {
                     out.files.push(PersonFile { name: a.name.clone(), size: a.size, key: m.key.clone(), index: a.index, date: m.when(), from_them });
                 }
             }
-            for url in mailcraft_model::pim::ical::links_in(&parsed.text) {
+            for url in promail_model::pim::ical::links_in(&parsed.text) {
                 if out.links.len() < LINKS_MAX && links.insert(url.to_lowercase()) {
                     out.links.push(PersonLink { url, key: m.key.clone(), date: m.when() });
                 }

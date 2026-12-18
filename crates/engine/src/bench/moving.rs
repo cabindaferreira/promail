@@ -3,7 +3,7 @@
 //! data folder as the app's `--data` keeps it (the move changes it):
 //!
 //! ```text
-//! MC_DATA=C:\mc-bench\data-copy cargo test -p mailcraft-engine --release --lib bench::moving -- --ignored --nocapture
+//! MC_DATA=C:\mc-bench\data-copy cargo test -p promail-engine --release --lib bench::moving -- --ignored --nocapture
 //! ```
 //!
 //! It prints the move's time, the commits it made that waited for the disk, sealed and not

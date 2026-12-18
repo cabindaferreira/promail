@@ -1,14 +1,14 @@
 //! Signed and encrypted items: put back as the messages they were sent as.
 
-use mailcraft_mime::smime::{self, Protection};
-use mailcraft_model::EmailAddress;
+use promail_mime::smime::{self, Protection};
+use promail_model::EmailAddress;
 
 use super::super::super::item::{File, Item};
 use super::super::super::rebuild::{message, summary_of};
 use super::super::files_of;
 use crate::data_files::test_data::cms;
 
-/// What MailCraft signs, as the entity a signature covers.
+/// What Promail signs, as the entity a signature covers.
 const ENTITY: &[u8] = b"Content-Type: text/plain; charset=utf-8\r\n\r\nApproved.\r\n";
 
 /// An S/MIME item as Outlook keeps it: its content as its one file.
@@ -41,7 +41,7 @@ fn a_signed_item_comes_back_signed() {
     assert!(text.contains("Subject: Proof\r\n") && text.contains("riley@studio.example"), "{text}");
     assert_eq!(text.matches("MIME-Version:").count(), 1, "{text}");
     assert!(!text.contains("multipart/mixed"));
-    let key = mailcraft_model::MessageKey::default();
+    let key = promail_model::MessageKey::default();
     assert!(!summary_of(&raw, glance, key, 0).has_attachments, "the signature isn't a file");
     // A received one keeps its original header fields, not its original content's description.
     let mut it = smime_item("IPM.Note.SMIME.MultipartSigned", "multipart/signed", &signed_entity());

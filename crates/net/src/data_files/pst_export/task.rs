@@ -1,11 +1,11 @@
 //! A task as an Outlook task (`IPM.Task`, MS-OXOTASK 2.2.2): its title and notes, status, how far
 //! along it is, its start, due and done days, its priority (the item's importance), reminder and
 //! categories, how it repeats (PidLidTaskRecurrence, a RecurrencePattern: [`super::pattern`]) and
-//! its files. What Outlook has no place for (the to-do's properties MailCraft doesn't read, a rule
+//! its files. What Outlook has no place for (the to-do's properties Promail doesn't read, a rule
 //! no pattern says the same as) stays in its text as a to-do of its own (`pst_pim::rest`), which
 //! the import reads back.
 
-use mailcraft_model::pim::{Task, TaskPriority, TaskStatus};
+use promail_model::pim::{Task, TaskPriority, TaskStatus};
 
 use super::contact::{param, parts};
 use super::item::{PSETID_COMMON, PSETID_TASK, filetime};

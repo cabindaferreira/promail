@@ -124,19 +124,19 @@ pub struct Task {
     /// When it was last changed (Unix seconds).
     #[serde(default)]
     pub modified: i64,
-    /// Properties MailCraft doesn't read, kept as written (unfolded content lines): its files
+    /// Properties Promail doesn't read, kept as written (unfolded content lines): its files
     /// (`ATTACH`) among them, as an event keeps its own.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub extra: Vec<String>,
-    /// What the to-do it was read from said that MailCraft keeps less of (issue #201): written
-    /// back as it was while what MailCraft read of it is unchanged, so a task changed here
+    /// What the to-do it was read from said that Promail keeps less of (issue #201): written
+    /// back as it was while what Promail read of it is unchanged, so a task changed here
     /// doesn't lose its times of day, its other alarms or a status Outlook has no word for on the
     /// server.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<Box<TaskSource>>,
 }
 
-/// What a to-do said beyond what a task keeps ([`Task::source`]), each with what MailCraft read
+/// What a to-do said beyond what a task keeps ([`Task::source`]), each with what Promail read
 /// of it, to tell whether it changed since.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TaskSource {
@@ -235,7 +235,7 @@ pub struct StoredTask {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub dirty: bool,
     /// Its item on the server holds more than this task: occurrences of it changed on their own
-    /// (`RECURRENCE-ID`), which MailCraft doesn't keep. Shown, not changed here, so they aren't
+    /// (`RECURRENCE-ID`), which Promail doesn't keep. Shown, not changed here, so they aren't
     /// lost when it's written back.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub partial: bool,

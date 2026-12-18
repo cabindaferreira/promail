@@ -6,8 +6,8 @@
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 
-use mailcraft_model::addr;
-use mailcraft_model::pim::GroupMember;
+use promail_model::addr;
+use promail_model::pim::GroupMember;
 
 use super::*;
 

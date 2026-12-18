@@ -26,7 +26,7 @@ impl AddressForm {
     }
 
     /// For one of the account's addresses, as it is.
-    pub fn of(account: &str, i: &mailcraft_engine::model::Identity) -> AddressForm {
+    pub fn of(account: &str, i: &promail_engine::model::Identity) -> AddressForm {
         AddressForm {
             account: account.to_string(),
             address: i.email.clone(),

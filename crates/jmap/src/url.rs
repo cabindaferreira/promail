@@ -113,7 +113,7 @@ impl Url {
 }
 
 /// Percent-encode everything but RFC 3986's unreserved characters.
-pub use mailcraft_model::mailto::percent_encode as pct;
+pub use promail_model::mailto::percent_encode as pct;
 
 #[cfg(test)]
 mod tests {

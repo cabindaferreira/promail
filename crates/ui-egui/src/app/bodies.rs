@@ -4,7 +4,7 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use mailcraft_engine::{BodyWork, PreparedBody};
+use promail_engine::{BodyWork, PreparedBody};
 
 use crate::*;
 

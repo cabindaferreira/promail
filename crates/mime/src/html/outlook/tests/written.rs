@@ -19,7 +19,7 @@ fn a_message_hiding_something_from_outlook_is_read_as_it_came() {
     for (html, hidden) in [
         (r#"<style>.k{display:block !important}</style><div class="k" style="mso-hide:all">HideMe</div><p>Body</p>"#, true),
         (r#"<a href="https://x.example/" style="mso-hide:all;display:inline-block">HideMe</a><p>Body</p>"#, true),
-        (r#"<div data-mailcraft-hidden>HideMe</div><p>Body</p>"#, false),
+        (r#"<div data-promail-hidden>HideMe</div><p>Body</p>"#, false),
     ] {
         let p = message(html);
         assert_eq!(shown(&p).contains("HideMe"), !hidden, "{html}: {:?}", shown(&p));

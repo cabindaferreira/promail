@@ -10,7 +10,7 @@
 //! Its words are Portuguese, written here, as the rest of Promail's own.
 
 use egui::{Rect, RichText, Sense, Ui, vec2};
-use mailcraft_engine::{CHAT_SERVICES, COMPANY_SERVICE, Module, Session};
+use promail_engine::{CHAT_SERVICES, COMPANY_SERVICE, Module, Session};
 use serde_json::json;
 
 use crate::icons::{self, Icon};
@@ -162,7 +162,11 @@ fn not_set_up(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
             line(ui, t, "A sua empresa não usa o chat do Promail.");
             return;
         }
-        line(ui, t, "Escolha o serviço que já usa, ou o chat interno da sua empresa: abre aqui, dentro do Promail, com a sua conta. A palavra-passe é dada ao próprio serviço; o Promail não a vê nem a guarda.");
+        line(
+            ui,
+            t,
+            "Escolha o serviço que já usa, ou o chat interno da sua empresa: abre aqui, dentro do Promail, com a sua conta. A palavra-passe é dada ao próprio serviço; o Promail não a vê nem a guarda.",
+        );
         ui.add_space(10.0);
         services(s, ui, t, acts);
         ui.add_space(8.0);
@@ -181,9 +185,16 @@ pub(crate) fn services(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Acti
     // The address given, by the organisation or the person: there to come back to.
     let given = (!s.prefs.chat_url.is_empty()).then_some(("", "O chat da sua empresa", s.prefs.chat_url.as_str()));
     for (id, name, about) in given.into_iter().chain(company).chain(CHAT_SERVICES.iter().map(|c| (c.id, c.name, c.about))) {
-        let on = if id == COMPANY_SERVICE { now.is_some() && shown.is_none() && (s.prefs.chat_url.is_empty() || s.prefs.chat_service == COMPANY_SERVICE) } else if id.is_empty() { now.is_some() && s.prefs.chat_service.is_empty() } else { shown == Some(id) };
+        let on = if id == COMPANY_SERVICE {
+            now.is_some() && shown.is_none() && (s.prefs.chat_url.is_empty() || s.prefs.chat_service == COMPANY_SERVICE)
+        } else if id.is_empty() {
+            now.is_some() && s.prefs.chat_service.is_empty()
+        } else {
+            shown == Some(id)
+        };
         let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 44.0), Sense::hover());
-        let mut row = ui.new_child(egui::UiBuilder::new().id_salt(("chat-service", id)).max_rect(r).layout(crate::bidi::row_from_end(egui::Align::Center)));
+        let mut row =
+            ui.new_child(egui::UiBuilder::new().id_salt(("chat-service", id)).max_rect(r).layout(crate::bidi::row_from_end(egui::Align::Center)));
         let label = if on { "Em uso" } else { "Ligar" };
         let b = row.add_enabled(!on, egui::Button::new(label).min_size(vec2(72.0, 28.0)));
         widgets::named(&row, &b, &format!("{label}: {name}"), !on, None);
@@ -252,10 +263,13 @@ fn centered_card(ui: &mut Ui, t: &Tokens, add: impl FnOnce(&mut Ui)) {
         ui.add_space((ui.available_height() * 0.12).max(16.0));
         ui.vertical_centered(|ui| {
             let w = ui.available_width().min(460.0);
-            egui::Frame::new().fill(t.surface).corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 4)).inner_margin(egui::Margin::same(24)).show(ui, |ui| {
-                ui.set_width(w - 48.0);
-                ui.vertical_centered(add);
-            });
+            egui::Frame::new().fill(t.surface).corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 4)).inner_margin(egui::Margin::same(24)).show(
+                ui,
+                |ui| {
+                    ui.set_width(w - 48.0);
+                    ui.vertical_centered(add);
+                },
+            );
         });
     });
 }
@@ -384,7 +398,7 @@ pub const PAGE_SCRIPT: &str = r#"(function () {
   document.addEventListener("turbo:load", function () { style(); later(); });
 })();"#;
 
-/// The script put in the other services' pages ([`mailcraft_engine::CHAT_SERVICES`]): only the
+/// The script put in the other services' pages ([`promail_engine::CHAT_SERVICES`]): only the
 /// number of unread conversations they write in the page's title (`(3) WhatsApp`) is read,
 /// nothing of the conversations. More of them than before is announced, saying how many.
 pub const TITLE_SCRIPT: &str = r#"(function () {

@@ -26,7 +26,7 @@ fn account(dir: &Path) -> (Store, [MessageKey; 4]) {
     let plan = mail("INBOX/Projects", 1, "Old plan", "m3@example.com", OLD);
     let note = mail("Notes", 1, "Old note", "m1@example.com", OLD);
     let keys = [one.key.clone(), new.key.clone(), plan.key.clone(), note.key.clone()];
-    let state = |messages: Vec<mailcraft_model::Summary>| FolderState {
+    let state = |messages: Vec<promail_model::Summary>| FolderState {
         validity: 1,
         uid_next: 3,
         messages: messages.into_iter().map(Into::into).collect(),
@@ -35,7 +35,7 @@ fn account(dir: &Path) -> (Store, [MessageKey; 4]) {
     store.save_folder("a1", "INBOX", &state(vec![new, one])).unwrap();
     store.save_folder("a1", "INBOX/Projects", &state(vec![plan])).unwrap();
     store.save_folder("a1", "Notes", &state(vec![note])).unwrap();
-    let folder = |path: &str, role| mailcraft_model::Folder {
+    let folder = |path: &str, role| promail_model::Folder {
         account: "a1".into(),
         path: path.into(),
         delimiter: Some('/'),
@@ -46,12 +46,12 @@ fn account(dir: &Path) -> (Store, [MessageKey; 4]) {
     store
         .save_folders("a1", &[folder("INBOX", FolderRole::Inbox), folder("INBOX/Projects", FolderRole::Other), folder("Notes", FolderRole::Other)])
         .unwrap();
-    let mut pim = mailcraft_model::pim::Pim::default();
-    pim.cards.push(mailcraft_model::pim::StoredCard {
-        card: mailcraft_model::vcard::Card { uid: "c1".into(), name: "Ana Lima".into(), ..Default::default() },
+    let mut pim = promail_model::pim::Pim::default();
+    pim.cards.push(promail_model::pim::StoredCard {
+        card: promail_model::vcard::Card { uid: "c1".into(), name: "Ana Lima".into(), ..Default::default() },
         ..Default::default()
     });
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     (store, keys)
 }
 
@@ -112,7 +112,7 @@ fn a_folder_s_old_mail_is_archived_into_folders_of_the_same_names() {
 /// Which folders and messages a pick takes.
 #[test]
 fn a_pick_takes_a_folder_and_those_under_it_and_old_mail() {
-    let folder = |path: &str| mailcraft_model::Folder { path: path.into(), delimiter: Some('/'), selectable: true, ..Default::default() };
+    let folder = |path: &str| promail_model::Folder { path: path.into(), delimiter: Some('/'), selectable: true, ..Default::default() };
     let pick = Pick { folders: vec!["INBOX".into()], only: false, before: BEFORE };
     assert!(pick.takes(&folder("INBOX")) && pick.takes(&folder("INBOX/Projects")) && pick.takes(&folder("INBOX/Projects/2020")));
     assert!(!pick.takes(&folder("INBOX2")) && !pick.takes(&folder("Sent")), "a name that only starts the same isn't under it");
@@ -121,7 +121,7 @@ fn a_pick_takes_a_folder_and_those_under_it_and_old_mail() {
     // AutoArchive's (issue #180): the folders named alone, each by its own settings.
     let only = Pick { only: true, ..pick.clone() };
     assert!(only.takes(&folder("INBOX")) && !only.takes(&folder("INBOX/Projects")));
-    let at = |date, received| mailcraft_model::Summary { date, received, ..Default::default() };
+    let at = |date, received| promail_model::Summary { date, received, ..Default::default() };
     assert!(pick.old(&at(OLD, 0)) && !pick.old(&at(NEW, 0)));
     assert!(!pick.old(&at(OLD, NEW)), "by when it was received, when that's known");
     assert!(!pick.old(&at(0, 0)), "no date: never taken as old");

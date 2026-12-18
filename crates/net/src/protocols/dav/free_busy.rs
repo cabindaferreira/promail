@@ -2,7 +2,7 @@
 //! `VFREEBUSY` query POSTed to the user's scheduling outbox, each person's busy times read from
 //! the server's `schedule-response`, as Exchange's availability service gives them (issue #140).
 
-use mailcraft_model::pim::free_busy::{Busy, FreeBusyAnswer};
+use promail_model::pim::free_busy::{Busy, FreeBusyAnswer};
 
 use super::*;
 
@@ -23,9 +23,9 @@ impl Dav {
     /// couldn't say (not known, not shared).
     pub fn free_busy(&self, outbox: &str, me: &str, people: &[String], from: i64, to: i64, now: i64) -> Result<Vec<FreeBusyAnswer>> {
         if Url::parse(outbox).is_ok_and(|u| !u.https && !http::is_loopback(&u.host)) {
-            return Err(NetError::Tls(format!("{outbox} isn't https: MailCraft won't send the calendar password there")));
+            return Err(NetError::Tls(format!("{outbox} isn't https: Promail won't send the calendar password there")));
         }
-        let uid = format!("{:016x}@mailcraft", mailcraft_store::fnv64(&format!("{me} {from} {to} {now}")));
+        let uid = format!("{:016x}@promail", promail_store::fnv64(&format!("{me} {from} {to} {now}")));
         let body = ical::free_busy_request(me, people, from, to, &uid, now);
         let mut req = Request {
             method: "POST".into(),
@@ -118,12 +118,12 @@ END:VCALENDAR
         let a = schedule_answers(xml, &people);
         assert_eq!(a.len(), 3);
         assert_eq!(a[0].email, "zoe@studio.example");
-        let times: Vec<(i64, i64, mailcraft_model::ical::ShowAs)> = a[0].busy.iter().map(|b| (b.start, b.end, b.show_as)).collect();
+        let times: Vec<(i64, i64, promail_model::ical::ShowAs)> = a[0].busy.iter().map(|b| (b.start, b.end, b.show_as)).collect();
         assert_eq!(
             times,
             [
-                (1_795_424_400, 1_795_428_000, mailcraft_model::ical::ShowAs::Busy),
-                (1_795_442_400, 1_795_444_200, mailcraft_model::ical::ShowAs::Tentative)
+                (1_795_424_400, 1_795_428_000, promail_model::ical::ShowAs::Busy),
+                (1_795_442_400, 1_795_444_200, promail_model::ical::ShowAs::Tentative)
             ]
         );
         assert_eq!(a[0].error, None);

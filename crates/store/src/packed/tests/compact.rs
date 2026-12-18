@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
-use mailcraft_model::job::progress::Work;
+use promail_model::job::progress::Work;
 use redb::{ReadableDatabase, ReadableTable};
 
 use super::measure::{ms, percentile};
@@ -24,9 +24,9 @@ pub(super) fn old_store(t: &std::path::Path, kept: &Kept) -> Store {
     let (app, files) = (t.join("app"), t.join("Files"));
     std::fs::create_dir_all(&app).unwrap();
     std::fs::create_dir_all(&files).unwrap();
-    std::fs::write(app.join("datafiles.json"), br#"{"a1": "old.mailcraft"}"#).unwrap();
+    std::fs::write(app.join("datafiles.json"), br#"{"a1": "old.promail"}"#).unwrap();
     {
-        let db = redb::Database::create(files.join("old.mailcraft")).unwrap();
+        let db = redb::Database::create(files.join("old.promail")).unwrap();
         let tx = db.begin_write().unwrap();
         {
             let mut tables =
@@ -102,7 +102,7 @@ pub(super) fn damaged(s: &Store, key: &str) {
     let db = packs(s).db("a1", false).unwrap().unwrap();
     let tx = db.begin_write().unwrap();
     {
-        let mut note = b"\0MailCraft:pieces\0".to_vec();
+        let mut note = b"\0Promail:pieces\0".to_vec();
         note.extend_from_slice(&(200_000u64).to_le_bytes());
         tx.open_table(super::super::FILES).unwrap().insert(key, note.as_slice()).unwrap();
     }
@@ -287,7 +287,7 @@ fn a_recompress_never_brings_back_the_data_file_of_an_account_removed() {
         Removing { inner: Account { packs: p, account: "a1", reopened: p.reopened("a1"), kept: &kept_while }, store: &s, commits: AtomicU32::new(0) };
     let r = super::super::compact::recompress(&target, &AtomicBool::new(false), &mut |_| {});
     assert_eq!(r.map_err(|e| e.kind()).err(), Some(std::io::ErrorKind::NotFound), "stopped");
-    assert_eq!(data_files(&t), ["old.mailcraft"], "no file made");
+    assert_eq!(data_files(&t), ["old.promail"], "no file made");
     assert_eq!(p.file("a1"), None, "none named");
     drop(s);
 
@@ -304,7 +304,7 @@ fn a_recompress_never_brings_back_the_data_file_of_an_account_removed() {
         })
         .unwrap();
     assert_eq!(r, None);
-    assert_eq!(data_files(&t2), ["old.mailcraft"]);
+    assert_eq!(data_files(&t2), ["old.promail"]);
     assert_eq!(packs(&s).file("a1"), None);
     drop(s);
 }
@@ -566,13 +566,13 @@ fn fuzz_seed() -> Vec<u8> {
     let mut i = Vec::new();
     let line = b"QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ejAxMjM0\r\n";
     record(&mut i, b'F', "INBOX/1/1.eml", None, line, 40);
-    let mut note = b"\0MailCraft:pieces\0".to_vec();
+    let mut note = b"\0Promail:pieces\0".to_vec();
     note.extend_from_slice(&(line.len() as u64 * 100).to_le_bytes());
     record(&mut i, b'F', "INBOX/1/2.eml", None, &note, 1);
     record(&mut i, b'P', "INBOX/1/2.eml", Some(0), line, 50);
     record(&mut i, b'P', "INBOX/1/2.eml", Some(1), line, 50);
-    record(&mut i, b'F', "INBOX/1/3.eml", None, b"\0MailCraft:pieces\0\xff\xff\xff\xff\0\0\0\0", 1);
-    record(&mut i, b'F', "INBOX/1/4.eml", None, b"\0MailCraft:deflate\0\x03\0", 1);
+    record(&mut i, b'F', "INBOX/1/3.eml", None, b"\0Promail:pieces\0\xff\xff\xff\xff\0\0\0\0", 1);
+    record(&mut i, b'F', "INBOX/1/4.eml", None, b"\0Promail:deflate\0\x03\0", 1);
     record(&mut i, b'F', "search/a1/seg1", None, line, 30);
     record(&mut i, b'F', "Sent/1/1.eml", None, &noise(3000, 5), 1);
     record(&mut i, b'M', "recompress.cursor", None, b"INBOX/1/1.eml", 1);

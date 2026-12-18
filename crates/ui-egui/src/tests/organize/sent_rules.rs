@@ -1,7 +1,7 @@
 //! Issue #202: a rule for mail the user sends, made in the rule editor (Applies to: Mail you
 //! send) and said as such in the Rules dialog.
 
-use mailcraft_engine::model::organize::{Condition, RuleAction};
+use promail_engine::model::organize::{Condition, RuleAction};
 
 use super::*;
 

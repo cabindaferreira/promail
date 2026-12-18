@@ -19,7 +19,7 @@
 //! only when the user types an address into the account dialog. Everything fetched is hostile input: sizes are capped and
 //! a bad file is simply skipped.
 
-use mailcraft_model::{AccountConfig, DavSettings, DiscoverRules, Security, ServerConfig};
+use promail_model::{AccountConfig, DavSettings, DiscoverRules, Security, ServerConfig};
 
 use crate::xml::{self, El};
 
@@ -295,7 +295,7 @@ mod tests {
     }
 
     /// Live: real DNS and the real ISP database (only domain names are sent). Run by hand with
-    /// `cargo test -p mailcraft-net -- --ignored live_`.
+    /// `cargo test -p promail-net -- --ignored live_`.
     #[test]
     #[ignore = "needs the internet"]
     fn live_discovery() {

@@ -9,7 +9,7 @@ fn open_with_link(a: &mut MailApp) -> MessageKey {
     let mut inbox = store.load_folder("sample", "INBOX").unwrap();
     let key = MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: inbox.validity, uid: 9970 };
     let raw = b"From: Shop <news@shop.example>\r\nSubject: Fall\r\nContent-Type: text/html\r\n\r\n<p>See <a href=\"https://shop.example/coat?utm_source=news&id=7\">the winter coat</a> today.</p>";
-    inbox.messages.insert(0, mailcraft_engine::mime::summary_from_full(raw, key.clone(), Default::default(), 0, NOW).into());
+    inbox.messages.insert(0, promail_engine::mime::summary_from_full(raw, key.clone(), Default::default(), 0, NOW).into());
     store.save_folder("sample", "INBOX", &inbox).unwrap();
     store.write_body(&key, raw).unwrap();
     a.session.apply(MailEvent::FolderChanged { account: "sample".into(), folder: "INBOX".into() });
@@ -103,7 +103,7 @@ fn a_pictures_address_is_on_the_web_as_before() {
 /// and after; a line of other words or fonts, or at another zoom, has its own.
 #[test]
 fn a_lines_width_is_as_measured() {
-    use mailcraft_engine::mime::{Rise, Span};
+    use promail_engine::mime::{Rise, Span};
     let ctx = egui::Context::default();
     let words = ["Read", " the story ", "Fall", "save 20%", "", " ", "\u{e9}t\u{e9}", "\u{65e5}\u{672c}"];
     let mut lines: Vec<Vec<Span>> = Vec::new();
@@ -160,7 +160,7 @@ fn a_linked_picture_written_into_the_message_shows_and_opens_its_link() {
     let store = a.session.store.clone().unwrap();
     let mut inbox = store.load_folder("sample", "INBOX").unwrap();
     let key = MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: inbox.validity, uid: 9972 };
-    let png = mailcraft_engine::model::encoding::base64::encode(&super::super::pictures::png(275, 160));
+    let png = promail_engine::model::encoding::base64::encode(&super::super::pictures::png(275, 160));
     let html = format!(
         "<html><body dir=\"auto\"><div dir=\"ltr\">Open my shared album:<br><div>\
          <a style=\"border-radius:10px;display:block;width:275px;overflow:hidden;text-decoration:none;\" class=\"lp-rich-link\" rel=\"nofollow\" \
@@ -170,7 +170,7 @@ fn a_linked_picture_written_into_the_message_shows_and_opens_its_link() {
          <img src=\"data:image/png;base64,{png}\" /></td></tr></tbody></table></a></div></div></body></html>"
     );
     let raw = format!("From: Ana <ana@studio.example>\r\nSubject: My album\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{html}").into_bytes();
-    inbox.messages.insert(0, mailcraft_engine::mime::summary_from_full(&raw, key.clone(), Default::default(), 0, NOW).into());
+    inbox.messages.insert(0, promail_engine::mime::summary_from_full(&raw, key.clone(), Default::default(), 0, NOW).into());
     store.save_folder("sample", "INBOX", &inbox).unwrap();
     store.write_body(&key, &raw).unwrap();
     a.session.apply(MailEvent::FolderChanged { account: "sample".into(), folder: "INBOX".into() });
@@ -234,7 +234,7 @@ fn a_mailing_lists_way_out_is_a_link() {
         "From: Survey <noreply@lists.example>\r\nSubject: Tell us\r\nList-Unsubscribe: <mailto:leave@lists.example>, <{way_out}>\r\nContent-Type: text/plain\r\n\r\nHi\r\n"
     )
     .into_bytes();
-    inbox.messages.insert(0, mailcraft_engine::mime::summary_from_full(&raw, key.clone(), Default::default(), 0, NOW).into());
+    inbox.messages.insert(0, promail_engine::mime::summary_from_full(&raw, key.clone(), Default::default(), 0, NOW).into());
     store.save_folder("sample", "INBOX", &inbox).unwrap();
     store.write_body(&key, &raw).unwrap();
     a.session.apply(MailEvent::FolderChanged { account: "sample".into(), folder: "INBOX".into() });

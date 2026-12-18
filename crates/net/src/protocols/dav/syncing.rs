@@ -23,7 +23,7 @@ pub(super) fn resource_name(uid: &str, ext: &str) -> String {
         return format!("{uid}.{ext}");
     }
     let safe: String = uid.chars().map(|c| if plain(c) { c } else { '-' }).take(NAME_KEEP).collect();
-    format!("{safe}~{:016x}.{ext}", mailcraft_store::fnv64(uid))
+    format!("{safe}~{:016x}.{ext}", promail_store::fnv64(uid))
 }
 
 /// What a sync works with: the server, the account, and what the engine last saved.
@@ -32,7 +32,7 @@ struct Run<'a> {
     at: Where<'a>,
     pim: &'a Pim,
     now: i64,
-    local: mailcraft_model::zone::Zone,
+    local: promail_model::zone::Zone,
     /// Whether the calendar server schedules meetings itself.
     schedules: bool,
     /// The servers the homes are on: the only ones written to. An item from another one (the
@@ -49,7 +49,7 @@ impl Run<'_> {
 
 /// Sync an account's calendars and address books with its server. `pim` is what the engine
 /// last saved; nothing is written here: the result is for the engine to merge.
-pub fn sync(dav: &Dav, at: &Where, pim: &Pim, now: i64, local: mailcraft_model::zone::Zone) -> Result<DavSync> {
+pub fn sync(dav: &Dav, at: &Where, pim: &Pim, now: i64, local: promail_model::zone::Zone) -> Result<DavSync> {
     let mut out = DavSync::default();
     // Where the collections live (looked up once; again a day after finding none, or after
     // signing in again). An address the user gave is followed instead of looking, and what's
@@ -58,7 +58,7 @@ pub fn sync(dav: &Dav, at: &Where, pim: &Pim, now: i64, local: mailcraft_model::
     // A given address that holds nothing is said once and remembered as none, as one that wasn't
     // found is (looked at again a day on, or when it's changed); a refused sign-in stops the sync.
     // Google refusing the access token a permission it lacks (an account signed in before
-    // MailCraft asked for calendars) is said the same way: the rest syncs, and signing in again
+    // Promail asked for calendars) is said the same way: the rest syncs, and signing in again
     // looks again.
     let find = |kind: Kind, given: Option<&str>, errors: &mut Vec<String>| -> Result<Option<String>> {
         let given = given.filter(|g| !g.trim().is_empty());
@@ -158,9 +158,8 @@ pub fn sync(dav: &Dav, at: &Where, pim: &Pim, now: i64, local: mailcraft_model::
 fn server_default(dav: &Dav, pim: &Pim, out: &DavSync, schedules: bool) -> Option<Option<String>> {
     let (true, Some(home), Some(list)) = (schedules, &out.caldav_home, &out.calendars) else { return None };
     let was: std::collections::BTreeSet<&str> =
-        pim.calendars.iter().map(|c| c.id.as_str()).filter(|id| mailcraft_model::pim::is_server_calendar(id)).collect();
-    let now: std::collections::BTreeSet<&str> =
-        list.iter().map(|c| c.id.as_str()).filter(|id| mailcraft_model::pim::is_server_calendar(id)).collect();
+        pim.calendars.iter().map(|c| c.id.as_str()).filter(|id| promail_model::pim::is_server_calendar(id)).collect();
+    let now: std::collections::BTreeSet<&str> = list.iter().map(|c| c.id.as_str()).filter(|id| promail_model::pim::is_server_calendar(id)).collect();
     // An answer "later" than now (the clock set back since) isn't lately: asked again.
     let lately = pim.server_default_at.is_some_and(|at| (0..=86_400).contains(&out.checked.saturating_sub(at)));
     if pim.server_default.is_some() && was == now && lately {

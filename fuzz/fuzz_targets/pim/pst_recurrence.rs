@@ -13,8 +13,8 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_model::ical;
-use mailcraft_net::{pst, pst_export};
+use promail_model::ical;
+use promail_net::{pst, pst_export};
 
 fuzz_target!(|input: &[u8]| {
     let Some((start, pattern)) = input.split_first_chunk::<8>() else { return };

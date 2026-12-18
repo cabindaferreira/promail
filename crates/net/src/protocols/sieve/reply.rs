@@ -1,7 +1,7 @@
 //! How our script sends the automatic replies (issue #330): when, to the second, in UTC; how
 //! often to one sender; and for which of the account's addresses.
 
-use mailcraft_model::job::Vacation;
+use promail_model::job::Vacation;
 
 use super::sieve_str;
 
@@ -32,7 +32,7 @@ pub(super) fn action(v: &Vacation, addresses: &[String]) -> String {
 /// A test that the moment `t` has come (`after`), or hasn't yet: `currentdate` in UTC (RFC 5260,
 /// `:zone "+0000"`), its day, then its time on that day (`date` and `time` compare as text).
 pub(super) fn moment_test(t: i64, after: bool) -> String {
-    let day = sieve_str(&mailcraft_model::dates::day_string(t.div_euclid(86_400)));
+    let day = sieve_str(&promail_model::dates::day_string(t.div_euclid(86_400)));
     let s = t.rem_euclid(86_400);
     let time = sieve_str(&format!("{:02}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60));
     let (beyond, on) = if after { ("gt", "ge") } else { ("lt", "lt") };
@@ -43,7 +43,7 @@ pub(super) fn moment_test(t: i64, after: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::super::{KeptRules, script};
-    use mailcraft_model::job::Vacation;
+    use promail_model::job::Vacation;
 
     /// Friday 14:00 to Monday 08:30 (UTC): the day after the first, or that day from its time;
     /// the day before the last, or that day before its time.

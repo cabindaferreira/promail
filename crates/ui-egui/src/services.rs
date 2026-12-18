@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use mailcraft_engine::model::{Event, Job};
+use promail_engine::model::{Event, Job};
 
 use crate::VideoFrame;
 
@@ -20,11 +20,11 @@ pub trait Sendable {}
 #[cfg(target_arch = "wasm32")]
 impl<T: ?Sized> Sendable for T {}
 
-/// The network side: the desktop app plugs in `mailcraft-net`'s worker pool.
+/// The network side: the desktop app plugs in `promail-net`'s worker pool.
 pub trait Backend: Sendable {
     fn submit(&mut self, job: Job);
     fn poll(&mut self) -> Vec<Event>;
-    /// MailCraft is closing: work that writes to the data files (an import) is paused, and
+    /// Promail is closing: work that writes to the data files (an import) is paused, and
     /// waited for a few seconds at most.
     fn shutdown(&mut self) {}
 }
@@ -50,14 +50,14 @@ pub enum Printed {
     NotHere,
 }
 
-/// Where a build that updates itself is with the next version (`apps/mailcraft/src/self_update.rs`).
+/// Where a build that updates itself is with the next version (`apps/promail/src/self_update.rs`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum UpdateState {
     #[default]
     None,
     /// Being downloaded: the version (`0.25.0`), the bytes so far and the size (0 if unknown).
     Downloading { version: String, done: u64, total: u64 },
-    /// Downloaded and checked: installed as MailCraft closes; `asks` says what the system asks
+    /// Downloaded and checked: installed as Promail closes; `asks` says what the system asks
     /// on the way.
     Ready { version: String, asks: InstallAsks },
 }
@@ -73,8 +73,8 @@ pub enum UpdateCheckSaid {
     Failed(String),
 }
 
-/// How the install the updater started as MailCraft last closed ended, said at the next start
-/// (`apps/mailcraft/src/self_update.rs`).
+/// How the install the updater started as Promail last closed ended, said at the next start
+/// (`apps/promail/src/self_update.rs`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum UpdateOutcome {
     /// This is the version (`0.43.0`) it installed.
@@ -162,10 +162,10 @@ pub enum Picked {
     AccountPhoto(String),
 }
 
-/// What becomes of the window when it's closed and MailCraft is kept running.
+/// What becomes of the window when it's closed and Promail is kept running.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeptOnClose {
-    /// Hidden: MailCraft's icon in the system's notification area brings it back.
+    /// Hidden: Promail's icon in the system's notification area brings it back.
     Hidden,
     /// Minimized: where a hidden window couldn't be brought back (Wayland, no notification
     /// area), the taskbar does.
@@ -176,17 +176,17 @@ pub enum KeptOnClose {
 pub trait Services: Sendable {
     /// Unix seconds and the local UTC offset in seconds.
     fn clock(&self) -> (i64, i32);
-    /// Whether the window has no title bar of the system's and MailCraft's top bar is its title
+    /// Whether the window has no title bar of the system's and Promail's top bar is its title
     /// bar, with the window's buttons, its drag and its resize edges (Windows; issue #22).
     fn own_title_bar(&self) -> bool {
         false
     }
     /// Once a frame while [`Services::own_title_bar`]: keep the window borderless.
     fn keep_frame(&mut self) {}
-    /// MailCraft's own title bar is about to maximize or restore the window, in this frame.
+    /// Promail's own title bar is about to maximize or restore the window, in this frame.
     fn before_zoom(&mut self) {}
     /// Where the system's cursor is on the screen, in physical pixels, while a pen or a finger
-    /// drags the window by MailCraft's own title bar (Windows): the window follows it where it
+    /// drags the window by Promail's own title bar (Windows): the window follows it where it
     /// follows the pen. `None`: not known.
     fn pointer_on_screen(&mut self) -> Option<[i32; 2]> {
         None
@@ -197,8 +197,8 @@ pub trait Services: Sendable {
     }
     /// Promail: the classic Outlook's accounts on this computer, to import (Windows; nothing
     /// elsewhere). Read from the registry each time: callers keep it.
-    fn outlook(&self) -> mailcraft_engine::model::outlook::Found {
-        mailcraft_engine::model::outlook::Found::default()
+    fn outlook(&self) -> promail_engine::model::outlook::Found {
+        promail_engine::model::outlook::Found::default()
     }
     /// Files to attach (an empty list when cancelled).
     fn pick_files(&mut self) -> Vec<PathBuf>;
@@ -210,7 +210,7 @@ pub trait Services: Sendable {
     /// Quick print), else through the system's print dialog. The default: [`Printed::NotHere`].
     /// The paper PDFs are laid out on: the system's default, else its region's (Letter in the US,
     /// A4 in Germany). The default: none known (A4).
-    fn paper(&mut self) -> Option<mailcraft_engine::Paper> {
+    fn paper(&mut self) -> Option<promail_engine::Paper> {
         None
     }
     fn print_pdf(&mut self, path: &std::path::Path, title: &str, quick: bool) -> Result<Printed, String> {
@@ -221,16 +221,16 @@ pub trait Services: Sendable {
     fn update_state(&mut self) -> UpdateState {
         UpdateState::None
     }
-    /// How the update installed as MailCraft last closed ended, the first time it's asked after
+    /// How the update installed as Promail last closed ended, the first time it's asked after
     /// (once). The default: nothing to say.
     fn update_outcome(&mut self) -> Option<UpdateOutcome> {
         None
     }
-    /// Install the waiting version as MailCraft closes, then open it. False when there's none.
+    /// Install the waiting version as Promail closes, then open it. False when there's none.
     fn restart_to_update(&mut self) -> bool {
         false
     }
-    /// Leave the waiting version for later: not installed as MailCraft closes this time.
+    /// Leave the waiting version for later: not installed as Promail closes this time.
     fn keep_update_for_later(&mut self) {}
     /// Look for a newer version now, and download it inside the app (Promail's File › About).
     /// False when this build doesn't update itself (the release's page is offered instead).
@@ -243,10 +243,10 @@ pub trait Services: Sendable {
     }
     /// Show a desktop notification (new mail). The default does nothing.
     fn notify(&mut self, _title: &str, _body: &str) {}
-    /// [`Services::notify`] for new mail: clicked, MailCraft comes forward and shows `opens`
+    /// [`Services::notify`] for new mail: clicked, Promail comes forward and shows `opens`
     /// (issue #273), as [`Services::notification_clicked`] says; `sound`: with the system's new
     /// mail sound (issue #308). The default: a notification alone.
-    fn notify_about(&mut self, title: &str, body: &str, opens: Option<mailcraft_engine::model::MessageKey>, sound: bool) {
+    fn notify_about(&mut self, title: &str, body: &str, opens: Option<promail_engine::model::MessageKey>, sound: bool) {
         let _ = (opens, sound);
         self.notify(title, body);
     }
@@ -257,7 +257,7 @@ pub trait Services: Sendable {
     }
     /// A notification clicked since last asked: the message it was about (`Some(None)`: nothing
     /// in particular). The default: none ever is.
-    fn notification_clicked(&mut self) -> Option<Option<mailcraft_engine::model::MessageKey>> {
+    fn notification_clicked(&mut self) -> Option<Option<promail_engine::model::MessageKey>> {
         None
     }
     /// Where an installed Craft app is (`pdfcraft`, `wordcraft`…), if it is.
@@ -348,7 +348,7 @@ pub trait Services: Sendable {
     fn log_file(&self) -> Option<PathBuf> {
         None
     }
-    /// The folder MailCraft keeps its data in, and whether it can be moved from here (not when
+    /// The folder Promail keeps its data in, and whether it can be moved from here (not when
     /// it was chosen at start, or in the browser).
     fn data_folder(&self) -> Option<(PathBuf, bool)> {
         None
@@ -357,16 +357,16 @@ pub trait Services: Sendable {
     fn take_data_moved(&mut self) -> Option<Result<PathBuf, String>> {
         None
     }
-    /// Where the data moves when MailCraft next starts, if a move was asked for.
+    /// Where the data moves when Promail next starts, if a move was asked for.
     fn pending_data_move(&self) -> Option<PathBuf> {
         None
     }
-    /// The id of MailCraft's earlier Flatpak when this start brought its mail over (it stays
+    /// The id of Promail's earlier Flatpak when this start brought its mail over (it stays
     /// installed until it's removed).
     fn carried_over_from(&self) -> Option<&'static str> {
         None
     }
-    /// Ask for the data to move into `to` when MailCraft next starts (`None` forgets the move);
+    /// Ask for the data to move into `to` when Promail next starts (`None` forgets the move);
     /// the folder it will be in.
     fn move_data_folder(&mut self, _to: Option<&std::path::Path>) -> Result<Option<PathBuf>, String> {
         Err("not available".into())
@@ -397,14 +397,14 @@ pub trait Services: Sendable {
     fn kept_on_close(&self) -> Option<KeptOnClose> {
         None
     }
-    /// Whether MailCraft starts as the user signs in to the computer (issue #87), as the system
+    /// Whether Promail starts as the user signs in to the computer (issue #87), as the system
     /// has it; none: it can't be set from here (the browser, a portable copy, a sandbox).
     fn starts_at_sign_in(&self) -> Option<bool> {
         None
     }
-    /// MailCraft made to start as the user signs in, or not.
+    /// Promail made to start as the user signs in, or not.
     fn set_start_at_sign_in(&mut self, _on: bool) -> Result<(), String> {
-        Err("MailCraft can't start at sign-in from here".into())
+        Err("Promail can't start at sign-in from here".into())
     }
     /// Promail: whether the app lays a web view over the Chat module's pane (see
     /// [`MailApp::chat_web`](crate::MailApp::chat_web)); else the pane offers the browser.
@@ -428,10 +428,10 @@ pub trait Services: Sendable {
     fn random_bytes(&mut self) -> Option<[u8; 28]> {
         None
     }
-    /// Put a backup's files and settings in the place of what MailCraft keeps, and start again
+    /// Put a backup's files and settings in the place of what Promail keeps, and start again
     /// from them (the browser: the page loads anew). The default has nowhere to.
     fn restore(&mut self, _files: Vec<(String, Vec<u8>)>, _state: serde_json::Value) -> Result<(), String> {
-        Err("a backup is brought in where MailCraft runs in the browser".into())
+        Err("a backup is brought in where Promail runs in the browser".into())
     }
     /// Start choosing files for `_purpose` without waiting (the browser): they arrive through
     /// [`Services::take_picked`]. `false` (the default) means [`Services::pick_files`] answers
@@ -449,7 +449,7 @@ pub trait Services: Sendable {
         None
     }
     /// How much larger the system asks text to be (issue #306): Windows' Accessibility › Text
-    /// size, the desktop's interface font size on Linux; 1 for none. MailCraft's own Text size
+    /// size, the desktop's interface font size on Linux; 1 for none. Promail's own Text size
     /// scales it again.
     fn text_scale(&self) -> f32 {
         1.0

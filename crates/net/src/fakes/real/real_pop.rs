@@ -2,8 +2,8 @@
 //! account), run by hand: what the in-memory server can't prove about a real one's answers.
 //!
 //! ```text
-//! MAILCRAFT_REAL_POP="127.0.0.1:23110 127.0.0.1:23025 1200" \
-//!   cargo test -p mailcraft-net real_pop -- --ignored --nocapture
+//! PROMAIL_REAL_POP="127.0.0.1:23110 127.0.0.1:23025 1200" \
+//!   cargo test -p promail-net real_pop -- --ignored --nocapture
 //! ```
 //!
 //! The POP server, then the SMTP server that delivers to it, then how many messages to send (a
@@ -11,8 +11,8 @@
 
 use std::time::Instant;
 
-use mailcraft_model::AccountConfig;
-use mailcraft_store::Store;
+use promail_model::AccountConfig;
+use promail_store::Store;
 
 use super::real_servers::at;
 use crate::pop::{self, Keep};
@@ -20,14 +20,14 @@ use crate::pop::{self, Keep};
 /// Mail sent to a new mailbox comes down once, every message, and goes from the server when the
 /// account says so.
 #[test]
-#[ignore = "needs real POP and SMTP servers in MAILCRAFT_REAL_POP"]
+#[ignore = "needs real POP and SMTP servers in PROMAIL_REAL_POP"]
 fn real_pop_server() {
-    let Ok(v) = std::env::var("MAILCRAFT_REAL_POP") else {
-        eprintln!("MAILCRAFT_REAL_POP isn't set: skipped");
+    let Ok(v) = std::env::var("PROMAIL_REAL_POP") else {
+        eprintln!("PROMAIL_REAL_POP isn't set: skipped");
         return;
     };
     let mut parts = v.split_whitespace();
-    let mut next = || at(parts.next().expect("MAILCRAFT_REAL_POP: pop smtp [count]"));
+    let mut next = || at(parts.next().expect("PROMAIL_REAL_POP: pop smtp [count]"));
     let (pop_cfg, smtp) = (next(), next());
     let count: usize = parts.next().map_or(30, |n| n.parse().unwrap());
     let run = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
@@ -38,7 +38,7 @@ fn real_pop_server() {
         crate::smtp::send(&smtp, &me, "pw", &me, std::slice::from_ref(&me), raw.as_bytes()).unwrap();
     }
     eprintln!("sent {count} in {:?}", t.elapsed());
-    let dir = std::env::temp_dir().join(format!("mailcraft-real-pop-{run}"));
+    let dir = std::env::temp_dir().join(format!("promail-real-pop-{run}"));
     let store = Store::open(&dir).unwrap();
     let acc = AccountConfig { id: "p1".into(), email: me.clone(), pop: Some(pop_cfg), ..Default::default() };
     pop::folders(&store, "p1").unwrap();

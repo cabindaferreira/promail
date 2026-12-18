@@ -2,8 +2,8 @@
 //! the keyword it is kept as on the server; new, edit, delete; those on mail that aren't in the
 //! list yet), and a category made or changed.
 
-use mailcraft_engine::model::organize::Category;
-use mailcraft_engine::model::organize::keywords::{self, check_keyword};
+use promail_engine::model::organize::Category;
+use promail_engine::model::organize::keywords::{self, check_keyword};
 
 use super::*;
 
@@ -146,7 +146,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
             let bad = !wanted.is_empty() && check_keyword(wanted).is_err();
             let taken = s.category_with_keyword(wanted).filter(|c| editing.as_ref().is_none_or(|e| !c.name.eq_ignore_ascii_case(e)));
             if bad {
-                let why = if wanted.len() <= keywords::MAX_KEYWORD && mailcraft_engine::model::is_keyword(wanted) {
+                let why = if wanted.len() <= keywords::MAX_KEYWORD && promail_engine::model::is_keyword(wanted) {
                     tl!("That keyword has another use.")
                 } else {
                     tl!("Up to 50 letters, digits and symbols, without spaces, quotes, backslashes or ( ) { } ] % *")

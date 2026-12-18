@@ -104,10 +104,10 @@ fn a_forwards_draft_keeps_its_message() {
     let field = " =?utf-8?Q?forward_a:7:42:Entw=C3=BCrfe?=";
     let e = json!({
         "id": "m3", "size": 120, "keywords": {"$draft": true},
-        "headers": [{"name": "Subject", "value": " Fwd: Hi"}, {"name": "X-MailCraft-Source", "value": field}],
+        "headers": [{"name": "Subject", "value": " Fwd: Hi"}, {"name": "X-Promail-Source", "value": field}],
     });
     assert_eq!(email_summary(&e, key.clone()).forward_of, named, "listed by JMAP");
-    let raw = format!("Subject: Fwd: Hi\r\nX-MailCraft-Source:{field}\r\n\r\nSee below.\r\n");
+    let raw = format!("Subject: Fwd: Hi\r\nX-Promail-Source:{field}\r\n\r\nSee below.\r\n");
     let mut listed = Summary { key, subject: "Fwd: Hi".into(), ..Default::default() };
     fill_from_source(&mut listed, raw.as_bytes());
     assert_eq!(listed.forward_of, named, "from its source");
@@ -137,7 +137,7 @@ fn mailboxes_named_alike_never_share_a_path() {
 }
 
 #[test]
-#[ignore = "a measurement: cargo test --release -p mailcraft-jmap folders_cost -- --ignored --nocapture"]
+#[ignore = "a measurement: cargo test --release -p promail-jmap folders_cost -- --ignored --nocapture"]
 fn folders_cost() {
     // 20,000 mailboxes under 200 parents, a tenth of them named as another is.
     let boxes: Vec<Mailbox> = (0..20_000u32)

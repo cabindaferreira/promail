@@ -97,7 +97,7 @@ impl Worker {
             return Ok(t.access.clone());
         }
         let p = crate::oauth::provider_for_account(&self.acc)
-            .ok_or_else(|| NetError::Auth(format!("signing in with {id} isn't set up in this copy of MailCraft")))?;
+            .ok_or_else(|| NetError::Auth(format!("signing in with {id} isn't set up in this copy of Promail")))?;
         let t = crate::oauth::refresh(&p, &auth.secret).inspect_err(|e| {
             // The refresh token itself refused: only signing in again helps.
             if matches!(e, NetError::Auth(_)) {
@@ -165,7 +165,7 @@ impl Worker {
                 self.status(NetError::MailboxClosed(microsoft_imap_closed(&self.acc.email, self.acc.oauth_user.as_deref())).status());
             }
             // Microsoft's servers refuse passwords from mail apps: asking for it again only loops.
-            NetError::Auth(m) if mailcraft_model::microsoft_password_account(&self.acc) => {
+            NetError::Auth(m) if promail_model::microsoft_password_account(&self.acc) => {
                 self.conn = None;
                 self.auth_failed = true;
                 self.status(SyncStatus::Error { error: format!("{MICROSOFT_NO_PASSWORDS} ({m})"), kind: FailureKind::MicrosoftNoPasswords });
@@ -197,10 +197,10 @@ impl Worker {
             // Google wants an app password (2-Step Verification on): said plainly, so it can be
             // translated, where Google's English text with a help page was passed on (issue
             // #164). Google's own words are in the log above.
-            NetError::Auth(m) if mailcraft_model::google_wants_app_password(&m) => {
+            NetError::Auth(m) if promail_model::google_wants_app_password(&m) => {
                 self.conn = None;
                 self.auth_failed = true;
-                self.status(SyncStatus::NeedsPassword { error: mailcraft_model::GOOGLE_APP_PASSWORD_NEEDED.into() });
+                self.status(SyncStatus::NeedsPassword { error: promail_model::GOOGLE_APP_PASSWORD_NEEDED.into() });
             }
             // Taken already on this run: once more in a while before asking for it.
             NetError::Auth(m) if self.password_took && self.acc.oauth.is_none() => {
@@ -431,7 +431,7 @@ pub(crate) mod ended {
     use std::path::PathBuf;
     use std::sync::Mutex;
 
-    use mailcraft_store::Store;
+    use promail_store::Store;
 
     static ENDED: Mutex<Vec<(PathBuf, String)>> = Mutex::new(Vec::new());
 

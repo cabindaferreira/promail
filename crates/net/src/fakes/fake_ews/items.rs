@@ -339,7 +339,7 @@ fn asks_for(op: &El, uri: &str) -> bool {
 /// A message's body and the list of its files, without their bytes, as Exchange gives them when
 /// asked for (`item:Body`, `item:Attachments`): what its text first is made of (issue #24).
 fn body_and_files(raw: &[u8]) -> String {
-    let Some(p) = mailcraft_mime::parse(raw) else { return String::new() };
+    let Some(p) = promail_mime::parse(raw) else { return String::new() };
     let mut x = format!("<t:Body BodyType=\"Text\">{}</t:Body>", esc(&p.text));
     if !p.attachments.is_empty() {
         x.push_str("<t:Attachments>");

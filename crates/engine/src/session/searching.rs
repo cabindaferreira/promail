@@ -5,7 +5,7 @@
 //! account's index, kept up in the background ([`Job::Index`]), answers words; the text the
 //! index keeps settles phrases. Nothing of it reads a message's source unless it waits.
 
-use mailcraft_store::search::Reader;
+use promail_store::search::Reader;
 
 use super::*;
 
@@ -89,7 +89,7 @@ pub const AWAITING_WITHIN_DAYS: i64 = 30;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct IndexPass {
     /// The messages read of those it found to add.
-    pub work: mailcraft_model::job::Work,
+    pub work: promail_model::job::Work,
     /// The index's generation it wrote last.
     pub generation: u64,
     /// Messages that couldn't be read for search.
@@ -308,7 +308,7 @@ impl Session {
     /// The index passes under way, all told (`None`: none is): what the status bar shows, and
     /// how far a search that may be missing mail has to wait. An account being imported into
     /// has none (its import's end asks for one).
-    pub fn indexing_work(&self) -> Option<mailcraft_model::job::Work> {
+    pub fn indexing_work(&self) -> Option<promail_model::job::Work> {
         let mut under_way = self
             .indexing
             .passes
@@ -317,7 +317,7 @@ impl Session {
             .map(|(_, p)| p.work)
             .peekable();
         under_way.peek()?;
-        Some(under_way.fold(mailcraft_model::job::Work::default(), |all, w| mailcraft_model::job::Work {
+        Some(under_way.fold(promail_model::job::Work::default(), |all, w| promail_model::job::Work {
             done: all.done.saturating_add(w.done),
             total: all.total.saturating_add(w.total),
             bytes_done: all.bytes_done.saturating_add(w.bytes_done),
@@ -327,7 +327,7 @@ impl Session {
 
     /// What the search couldn't read of what was typed (a date that isn't one), in the order
     /// typed: left out of it, and said under the search box.
-    pub fn search_problems(&self) -> &[mailcraft_model::search::Problem] {
+    pub fn search_problems(&self) -> &[promail_model::search::Problem] {
         self.search_state.run.as_ref().map_or(&[], |r| r.query.problems.as_slice())
     }
 
@@ -385,12 +385,12 @@ impl Session {
         // `category:Work` means the Work category's keyword (`$label2`).
         // `is:categorized` means one of the categories.
         for c in &mut query.clauses {
-            if let mailcraft_model::search::Term::Keyword(k) = &mut c.term
+            if let promail_model::search::Term::Keyword(k) = &mut c.term
                 && let Some(cat) = self.category(k)
             {
                 *k = cat.keyword.clone();
             }
-            if let mailcraft_model::search::Term::Categorized(ks) = &mut c.term {
+            if let promail_model::search::Term::Categorized(ks) = &mut c.term {
                 *ks = self.prefs.categories.iter().map(|c| c.keyword.clone()).collect();
             }
         }
@@ -679,8 +679,8 @@ impl Session {
 
 /// Whether a search term looks for words in the senders, recipients or subject (alone or among
 /// others): what a server matches its own way (IMAP's FROM finds `ana` in "Joana").
-fn asks_field_words(t: &mailcraft_model::search::Term) -> bool {
-    use mailcraft_model::search::{Field, Term};
+fn asks_field_words(t: &promail_model::search::Term) -> bool {
+    use promail_model::search::{Field, Term};
     match t {
         Term::Words(f, _) | Term::Phrase(f, _) => matches!(f, Field::From | Field::To | Field::Subject),
         Term::AnyOf(any) => !any.is_empty() && any.iter().all(asks_field_words),
@@ -689,8 +689,8 @@ fn asks_field_words(t: &mailcraft_model::search::Term) -> bool {
 }
 
 /// Whether a search term asks for mail waiting for a reply (on its own or among others).
-fn asks_awaiting(t: &mailcraft_model::search::Term) -> bool {
-    use mailcraft_model::search::Term;
+fn asks_awaiting(t: &promail_model::search::Term) -> bool {
+    use promail_model::search::Term;
     match t {
         Term::Awaiting => true,
         Term::AnyOf(any) => any.iter().any(asks_awaiting),

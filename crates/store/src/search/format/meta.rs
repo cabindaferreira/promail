@@ -41,7 +41,7 @@ impl SegInfo {
 /// What the index is: the commit point, written last.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Meta {
-    /// The tokenizer its words were read with ([`TOKENIZER_VERSION`](mailcraft_model::search::TOKENIZER_VERSION)).
+    /// The tokenizer its words were read with ([`TOKENIZER_VERSION`](promail_model::search::TOKENIZER_VERSION)).
     pub(crate) tokenizer: u32,
     /// Counts the commits.
     pub(crate) generation: u64,

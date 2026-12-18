@@ -1,8 +1,8 @@
 //! The session: mailbox settings on the server (automatic replies), and the account's data file
-//! on this computer: how it's doing, and made smaller (`mailcraft_model::job::plan`).
+//! on this computer: how it's doing, and made smaller (`promail_model::job::plan`).
 
-use mailcraft_model::dates;
-use mailcraft_model::job::{CompactMode, CompactPhase, CompactPlan, CompactReport, DataFileHealth, Work, plan};
+use promail_model::dates;
+use promail_model::job::{CompactMode, CompactPhase, CompactPlan, CompactReport, DataFileHealth, Work, plan};
 
 use super::*;
 
@@ -57,12 +57,12 @@ impl Session {
     /// server is given.
     pub fn set_vacation(&mut self, account: &str, mut v: Vacation, times: [ReplyTime; 2]) -> CmdResult {
         for d in [&v.from, &v.until].into_iter().flatten() {
-            if !mailcraft_model::job::is_day(d) {
+            if !promail_model::job::is_day(d) {
                 return Err(CmdError::Params(format!("`{d}` is not a date (YYYY-MM-DD)")));
             }
         }
         for m in [&v.starts, &v.ends].into_iter().flatten() {
-            if mailcraft_model::job::moment(m).is_none() {
+            if promail_model::job::moment(m).is_none() {
                 return Err(CmdError::Params(format!("`{m}` is not a moment (YYYY-MM-DDTHH:MM:SSZ)")));
             }
         }
@@ -106,7 +106,7 @@ impl Session {
         {
             v.ends = ends.or_else(|| reply_moment(d, last, true, was.as_ref().and_then(|w| w.ends.as_deref()), &clock).map(dates::utc_stamp));
         }
-        let moment = |m: &Option<String>| m.as_deref().and_then(mailcraft_model::job::moment);
+        let moment = |m: &Option<String>| m.as_deref().and_then(promail_model::job::moment);
         if let (Some(s), Some(e)) = (moment(&v.starts), moment(&v.ends))
             && e <= s
         {
@@ -132,7 +132,7 @@ impl Session {
     }
 }
 
-/// How long MailCraft is left alone before a data file is looked at to be compacted.
+/// How long Promail is left alone before a data file is looked at to be compacted.
 pub const IDLE_AFTER_S: u64 = 600;
 /// A data file is looked at again for the idle policy at most this often (one whose compressing
 /// again was stopped part way goes on at the next idle, whatever this says).
@@ -216,7 +216,7 @@ impl Session {
     }
 
     /// Compact the account's data file now: by hand (File › Info › Compact now), as long as that
-    /// takes, or as MailCraft closes ([`CompactMode::Close`]: only when that's short).
+    /// takes, or as Promail closes ([`CompactMode::Close`]: only when that's short).
     pub fn compact_data_file(&mut self, account: &str, mode: CompactMode) -> CmdResult {
         self.account(account).ok_or_else(|| CmdError::Params(format!("no account `{account}`")))?;
         if !self.store.as_ref().is_some_and(|s| s.data_file(account).is_some()) {
@@ -230,7 +230,7 @@ impl Session {
         Ok(self.compaction_json(account))
     }
 
-    /// The data files worth compacting as MailCraft closes (File › Options › Data files: off
+    /// The data files worth compacting as Promail closes (File › Options › Data files: off
     /// unless chosen), by what was last measured of each: accounts kept in one that isn't being
     /// imported or compacted, with how closing would go about it ([`CompactPlan::InPlace`], or
     /// [`CompactPlan::TooLong`]: longer than closing waits, so it's offered by hand instead).
@@ -262,7 +262,7 @@ impl Session {
         self.jobs.push(Job::CompactDataFile { account: account.to_string(), mode });
     }
 
-    /// The idle policy: MailCraft left alone for `idle_s` seconds (the window says, from the time
+    /// The idle policy: Promail left alone for `idle_s` seconds (the window says, from the time
     /// of the last thing the user did). Each account kept in a data file that isn't syncing,
     /// importing or compacting, with no message being written, is measured, at most once a day
     /// (one whose compressing again was stopped part way, at each idle); one that needs it is then
@@ -425,7 +425,7 @@ fn reply_moment(day: &str, time: ReplyTime, end: bool, was: Option<&str>, clock:
         ReplyTime::At(h, m) => clock.utc(n.saturating_mul(86_400).saturating_add(i64::from(h) * 3600 + i64::from(m) * 60)),
         ReplyTime::Kept | ReplyTime::WholeDay => clock.midnight(n.saturating_add(i64::from(end))),
     };
-    let kept = was.and_then(mailcraft_model::job::moment).filter(|&t| match time {
+    let kept = was.and_then(promail_model::job::moment).filter(|&t| match time {
         ReplyTime::At(..) => t.div_euclid(60) == at.div_euclid(60),
         ReplyTime::WholeDay => false,
         ReplyTime::Kept => clock.local_day(if end { t.saturating_sub(1) } else { t }) == n,

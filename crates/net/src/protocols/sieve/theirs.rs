@@ -1,6 +1,6 @@
 //! Another program's automatic replies, read from its Sieve script (issue #243): a webmail's
 //! filters (SOGo's `sogo` script, for one) can hold a `vacation` action (RFC 5230) that runs in
-//! place of MailCraft's script, or with it when MailCraft's includes theirs. The server sends one
+//! place of Promail's script, or with it when Promail's includes theirs. The server sends one
 //! reply at a time: a script that would send two stops (Pigeonhole: "duplicate vacation action
 //! not allowed"), and the mail is only kept, none of the rules run.
 //!

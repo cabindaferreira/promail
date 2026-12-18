@@ -21,7 +21,7 @@ impl std::fmt::Debug for Autocrypt {
 /// The largest header value read (a key of a few kilobytes, in base64).
 const VALUE_MAX: usize = 256 << 10;
 
-/// The header's value (unfolded or not), when it's one MailCraft can use: `addr` and `keydata`
+/// The header's value (unfolded or not), when it's one Promail can use: `addr` and `keydata`
 /// there, nothing it doesn't know but `_`-names (which may be ignored, §2.1).
 pub fn parse(value: &str) -> Option<Autocrypt> {
     if value.len() > VALUE_MAX {
@@ -55,7 +55,7 @@ pub fn header(addr: &str, keydata: &[u8], mutual: bool) -> String {
         out.push_str("prefer-encrypt=mutual; ");
     }
     out.push_str("keydata=");
-    let text = mailcraft_model::base64::encode(keydata);
+    let text = promail_model::base64::encode(keydata);
     for line in text.as_bytes().chunks(72) {
         out.push_str("\r\n ");
         out.push_str(&String::from_utf8_lossy(line));

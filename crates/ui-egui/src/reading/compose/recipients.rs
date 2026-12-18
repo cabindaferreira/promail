@@ -18,7 +18,7 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use mailcraft_engine::model::addr;
+use promail_engine::model::addr;
 
 use crate::dialogs::Recipients;
 
@@ -166,7 +166,7 @@ const GROUP_ICON: f32 = 18.0;
 
 /// The label and width of an entry's chip, and the person in it (`None`: not an address); a
 /// group's chip (`group`) has its icon too.
-fn measured(ui: &Ui, t: &Tokens, entry: &str, group: bool) -> (String, Arc<egui::Galley>, f32, Option<mailcraft_engine::model::EmailAddress>) {
+fn measured(ui: &Ui, t: &Tokens, entry: &str, group: bool) -> (String, Arc<egui::Galley>, f32, Option<promail_engine::model::EmailAddress>) {
     let person = addr::parse_list(entry).ok().and_then(|list| list.into_iter().next());
     let label = person.as_ref().map_or_else(|| entry.to_string(), |p| p.display().to_string());
     let galley = ui.painter().layout_no_wrap(label.clone(), theme::regular(crate::sizes::BODY), t.text);
@@ -273,7 +273,7 @@ pub(crate) fn chips_and_typing<R>(
 
 /// How many of a box's chips fit on its one line before "+N more" and a small text box; all of
 /// them when they do with the text box at its usual width.
-fn fitting(ui: &Ui, t: &Tokens, measures: &[(String, Arc<egui::Galley>, f32, Option<mailcraft_engine::model::EmailAddress>)], width: f32) -> usize {
+fn fitting(ui: &Ui, t: &Tokens, measures: &[(String, Arc<egui::Galley>, f32, Option<promail_engine::model::EmailAddress>)], width: f32) -> usize {
     let widths: Vec<f32> = measures.iter().map(|m| m.2.min(width)).collect();
     let all: f32 = widths.iter().map(|w| w + 4.0).sum();
     if all + 4.0 + TYPING_MIN <= width {
@@ -324,7 +324,7 @@ struct Chip<'a> {
     entry: &'a str,
     /// All the box's entries (those selected with it go along).
     list: &'a [String],
-    measured: &'a (String, Arc<egui::Galley>, f32, Option<mailcraft_engine::model::EmailAddress>),
+    measured: &'a (String, Arc<egui::Galley>, f32, Option<promail_engine::model::EmailAddress>),
     /// How many people are in it, when it's a group's (issue #321).
     group: Option<usize>,
 }
@@ -464,7 +464,7 @@ fn email_of(entry: &str) -> String {
 /// What was done to `field`'s chips, done to the message's boxes. A chip put back to edit is
 /// the text being typed (what was being typed becomes a chip of its own); one moved to Bcc
 /// shows Bcc. Whether one was put back to edit (its box then takes the keyboard).
-pub(crate) fn apply(c: &mut mailcraft_engine::Compose, field: Recipients, done: Vec<ChipDone>) -> bool {
+pub(crate) fn apply(c: &mut promail_engine::Compose, field: Recipients, done: Vec<ChipDone>) -> bool {
     let mut editing = false;
     for d in done {
         let (mut list, typing) = entries(field.of(&mut c.to, &mut c.cc, &mut c.bcc));
@@ -555,7 +555,7 @@ fn take(list: &mut Vec<String>, at: &[usize]) -> Vec<String> {
 
 /// `new` put among `to`'s chips before its entry `at` (after the last when past them), before
 /// what's being typed there; Bcc shown for them.
-fn add_entries(c: &mut mailcraft_engine::Compose, to: Recipients, new: Vec<String>, at: usize) {
+fn add_entries(c: &mut promail_engine::Compose, to: Recipients, new: Vec<String>, at: usize) {
     if to == Recipients::Bcc {
         c.show_bcc = true;
     }

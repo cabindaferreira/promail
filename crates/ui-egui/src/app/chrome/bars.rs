@@ -28,7 +28,7 @@ impl MailApp {
     /// for the box beside the tabs has it on a row of its own under them.
     ///
     /// On Windows, Linux and the BSDs it is also the window's title bar ([`Services::own_title_bar`]): its free space
-    /// drags the window, MailCraft's mark is at its start and the window's buttons at its end.
+    /// drags the window, Promail's mark is at its start and the window's buttons at its end.
     pub(crate) fn top_bar(&mut self, ui: &mut Ui, acts: &mut Vec<Action>) {
         let own = self.services.own_title_bar();
         let inner = ui.max_rect();
@@ -166,14 +166,14 @@ impl MailApp {
                         let resp = ui.add_enabled(
                             searches,
                             crate::widgets::line_edit(query)
-                                .id(egui::Id::unique(("mailcraft-module-search", module as u8)))
+                                .id(egui::Id::unique(("promail-module-search", module as u8)))
                                 .hint_text(hint)
                                 .frame(egui::Frame::NONE)
                                 .desired_width(search_w - 60.0)
                                 .text_color(t.text),
                         );
                         #[cfg(test)]
-                        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique("mailcraft-top-search-input-rect"), resp.rect));
+                        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique("promail-top-search-input-rect"), resp.rect));
                         // Asked for again (Ctrl+E): the query selected, so what's typed replaces it.
                         crate::look::fields::focus_selecting_all(ui, &resp, query, &mut focus);
                         // Promail: in Chat, Enter searches the chat's messages, in its page.
@@ -207,8 +207,8 @@ impl MailApp {
             } else {
                 // Promail: the Assistant where the settings were (they're behind ☰).
                 crate::promail_menu::assistant_button(ui, &self.session, &t, acts);
-            crate::promail_topbar::notifications_button(ui, &self.session, &t, acts);
-            crate::promail_topbar::agenda_button(ui, &self.session, &t, acts);
+                crate::promail_topbar::notifications_button(ui, &self.session, &t, acts);
+                crate::promail_topbar::agenda_button(ui, &self.session, &t, acts);
             }
             // Quick access, as Outlook's title bar: Send / Receive all folders, and Undo the
             // last move, delete, flag or category (Ctrl+Z).

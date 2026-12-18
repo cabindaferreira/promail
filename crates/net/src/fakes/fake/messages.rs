@@ -102,7 +102,7 @@ impl Fake {
     }
 }
 
-/// `UID SEARCH`: the keys after it, a literal last (as MailCraft sends a UTF-8 word).
+/// `UID SEARCH`: the keys after it, a literal last (as Promail sends a UTF-8 word).
 fn search(b: &Mailbox, rest: &str, literal: Option<&[u8]>, max: u32) -> Done {
     let after = rest.splitn(3, ' ').nth(2).unwrap_or("");
     let mut keys = search_tokens(after);

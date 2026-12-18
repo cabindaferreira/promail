@@ -3,9 +3,9 @@
 //! it's imported; stopping an import; removing an account while its file is imported; and what
 //! an import came to, every loss by its reason.
 
-use mailcraft_engine::Changes;
-use mailcraft_engine::model::file_name;
-use mailcraft_engine::model::job::{DataFileFacts, ImportReport, SkipReason};
+use promail_engine::Changes;
+use promail_engine::model::file_name;
+use promail_engine::model::job::{DataFileFacts, ImportReport, SkipReason};
 
 use super::*;
 use crate::app::importing::{duration, inbox_of};
@@ -26,10 +26,10 @@ pub(crate) fn skip_line(reason: SkipReason, n: u64) -> String {
         SkipReason::EmbeddedTooDeep => tf!("{n} messages were attached too deep inside others", n = n),
         SkipReason::RecipientWithoutAddress => tf!("{n} recipients had no address", n = n),
         SkipReason::BodyNotConverted => tf!("{n} message texts couldn't be converted", n = n),
-        SkipReason::CharsetUnsupported => tf!("{n} message texts were in a character set MailCraft can't read", n = n),
+        SkipReason::CharsetUnsupported => tf!("{n} message texts were in a character set Promail can't read", n = n),
         SkipReason::FolderUnreadable => tf!("{n} folders couldn't be read", n = n),
         SkipReason::FolderTooDeep => tf!("{n} folders were nested too deep", n = n),
-        SkipReason::FolderLeftOut => tf!("{n} folders of a kind MailCraft has no place for", n = n),
+        SkipReason::FolderLeftOut => tf!("{n} folders of a kind Promail has no place for", n = n),
         SkipReason::ItemInFolderLeftOut => tf!("{n} items in those folders", n = n),
         SkipReason::ItemUnreadable => tf!("{n} contacts, calendar items, tasks or notes couldn't be read", n = n),
         SkipReason::ItemNotUsable => tf!("{n} items couldn't be used (such as an empty note)", n = n),
@@ -125,7 +125,7 @@ enum Offer {
     /// Open as `account` here already: gone to, gone on with, what's new read in (when it
     /// `changed` since its copy was read and that copy is `rereadable`), or another copy made.
     OpenAs { account: String, changed: bool, rereadable: bool },
-    /// MailCraft's copy beside it is an account in another data folder: taken over (as it was,
+    /// Promail's copy beside it is an account in another data folder: taken over (as it was,
     /// or with what's new read in), or another copy made.
     HeldElsewhere { changed: bool, rereadable: bool },
     /// The copy from before, the file changed since: opened as it was, or what's new read in.
@@ -156,15 +156,15 @@ impl Offer {
     }
 }
 
-/// That the file changed since MailCraft read it, and when what's new can't be read in, why.
+/// That the file changed since Promail read it, and when what's new can't be read in, why.
 fn changed_notes(ui: &mut Ui, t: &Tokens, rereadable: bool) {
-    say(ui, tl!("The file has changed since MailCraft read it.").to_string(), t.warn);
+    say(ui, tl!("The file has changed since Promail read it.").to_string(), t.warn);
     if !rereadable {
-        say(ui, tl!("MailCraft has no note of what came in from this file before, so its changes can't be read in.").to_string(), t.dim);
+        say(ui, tl!("Promail has no note of what came in from this file before, so its changes can't be read in.").to_string(), t.dim);
     }
 }
 
-/// The data file chosen to open, before it's imported: what it holds, where MailCraft's copy goes
+/// The data file chosen to open, before it's imported: what it holds, where Promail's copy goes
 /// (an Outlook file's beside it, never into the file itself) and whether there's room for it, the
 /// copy made there before, and the account it's open as already, if any.
 fn open_data_file(ui: &mut Ui, path: &str, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {
@@ -215,9 +215,9 @@ fn open_data_file(ui: &mut Ui, path: &str, s: &Session, t: &Tokens, acts: &mut V
 fn facts_notes(ui: &mut Ui, t: &Tokens, f: &DataFileFacts) -> bool {
     let outlook = f.is_pst();
     if !f.copy.is_empty() {
-        say(ui, tf!("MailCraft's copy of this file is beside it, with what was changed in MailCraft: {file}", file = f.copy), t.dim);
+        say(ui, tf!("Promail's copy of this file is beside it, with what was changed in Promail: {file}", file = f.copy), t.dim);
         if !f.copy_held_by.is_empty() {
-            say(ui, tf!("It's an account in another MailCraft data folder: {folder}", folder = f.copy_held_by), t.warn);
+            say(ui, tf!("It's an account in another Promail data folder: {folder}", folder = f.copy_held_by), t.warn);
             say(
                 ui,
                 tl!("Open it there, or take it over here: it's then this data folder's, and its account there should be removed.").to_string(),
@@ -230,15 +230,15 @@ fn facts_notes(ui: &mut Ui, t: &Tokens, f: &DataFileFacts) -> bool {
     } else if f.estimate > 0 && !f.destination.is_empty() {
         let about = widgets::human_bytes(f.estimate);
         let words = if outlook && f.elsewhere {
-            tf!("This file's folder can't be written: MailCraft's copy, about {size}, goes in {folder}.", size = about, folder = f.destination)
+            tf!("This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.", size = about, folder = f.destination)
         } else if outlook {
             tf!(
-                "MailCraft keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.",
+                "Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.",
                 size = about,
                 folder = f.destination
             )
         } else {
-            tf!("MailCraft makes its own copy, about {size}, in {folder}.", size = about, folder = f.destination)
+            tf!("Promail makes its own copy, about {size}, in {folder}.", size = about, folder = f.destination)
         };
         say(ui, words, t.dim);
     }
@@ -253,7 +253,7 @@ fn facts_notes(ui: &mut Ui, t: &Tokens, f: &DataFileFacts) -> bool {
         let words = if outlook && !f.elsewhere && !f.copy_changed {
             tl!("There isn't room for the copy beside the file. Free up space on that drive.")
         } else {
-            tl!("There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).")
+            tl!("There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).")
         };
         say(ui, words.to_string(), t.danger);
     }

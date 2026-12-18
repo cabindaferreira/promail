@@ -2,7 +2,7 @@
 //! again. Only the refresh token refused asks to sign in again: not a renewal the sign-in
 //! service failed, nor a renewed token refused after the server took it.
 
-use mailcraft_store::Store;
+use promail_store::Store;
 
 use super::*;
 

@@ -58,7 +58,7 @@ fn a_quiet_sync_of_a_large_folder_keeps_every_message_and_asks_for_none() {
 
 /// How long syncing a 50,000-message folder takes, first and again with nothing changed (the
 /// quickest of five). Run:
-/// `cargo test --release -p mailcraft-net --lib measure_ews_large_folder_sync -- --ignored --nocapture`.
+/// `cargo test --release -p promail-net --lib measure_ews_large_folder_sync -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_ews_large_folder_sync() {

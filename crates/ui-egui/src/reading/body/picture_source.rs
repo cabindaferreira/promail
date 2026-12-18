@@ -120,7 +120,7 @@ pub(crate) fn picture_texture(
         return Pic::Missing;
     }
     match s.pictures.get(src) {
-        Some(mailcraft_engine::Picture::Ready(bytes)) => {
+        Some(promail_engine::Picture::Ready(bytes)) => {
             let now = st.pictures.frame();
             if let Some(t) = st.web_pictures.get(src, now) {
                 return t.map_or(Pic::Missing, Pic::Ready);
@@ -129,7 +129,7 @@ pub(crate) fn picture_texture(
             st.web_pictures.keep_anyway(src.to_string(), t.clone(), now);
             t.map_or(Pic::Missing, Pic::Ready)
         }
-        Some(mailcraft_engine::Picture::Loading) => Pic::Loading,
+        Some(promail_engine::Picture::Loading) => Pic::Loading,
         _ => Pic::Missing,
     }
 }

@@ -58,7 +58,7 @@ impl Arrange {
 }
 
 /// Who a message is shown under: a name, else the address, else nothing.
-pub(super) fn person(a: Option<&mailcraft_model::EmailAddress>) -> String {
+pub(super) fn person(a: Option<&promail_model::EmailAddress>) -> String {
     a.map(|a| if a.name.trim().is_empty() { a.email.trim().to_string() } else { a.name.trim().to_string() }).unwrap_or_default()
 }
 

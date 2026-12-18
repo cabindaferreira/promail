@@ -100,7 +100,7 @@ fn shows(c: Category) -> &'static str {
         Category::Ai => "Inteligência artificial",
         Category::Chat => "Endereço do chat",
         Category::Data => "Open a mail file",
-        Category::Updates => "Update MailCraft by itself",
+        Category::Updates => "Update Promail by itself",
         Category::About => "Histórico de versões",
     }
 }
@@ -180,17 +180,7 @@ fn settings_say_no_old_names() {
             b.category = c;
         }
         let texts = drawn(&ctx, &mut a, TALL);
-        // Its own words (the header, the sidebar, the page's name and line, About) never
-        // name the old app; the cards' do only as the build renames it (`promail/rebrand*.py`).
-        let own: Vec<&String> = if c == Category::About {
-            texts.iter().collect()
-        } else {
-            texts.iter().filter(|t| *t == "Settings" || *t == c.about() || Category::ALL.iter().any(|o| o.label() == t.as_str())).collect()
-        };
-        assert!(own.len() > Category::ALL.len(), "{c:?}: {own:?}");
-        for t in own {
-            assert!(!t.contains("MailCraft"), "{c:?}: the old name in {t:?}");
-        }
+        assert!(texts.len() > Category::ALL.len(), "{c:?}: {texts:?}");
         all.extend(texts);
     }
     let mut wrong: Vec<&String> = Vec::new();

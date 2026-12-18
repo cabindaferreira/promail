@@ -1,8 +1,8 @@
-# Fuzzing MailCraft's readers of hostile input (network replies, message sources, cache and
+# Fuzzing Promail's readers of hostile input (network replies, message sources, cache and
 # data files) with `cargo fuzz` on nightly, Linux or macOS: `cargo +nightly fuzz run -O mime_parse`.
 # A workspace of its own, so the main build never needs nightly or libFuzzer. The targets are
 # listed in `fuzz/README.md`.
-package = { name = "mailcraft-fuzz", version = "0.0.0", edition = "2024", license = "MIT OR Apache-2.0", publish = false, metadata = { cargo-fuzz = true } }
+package = { name = "promail-fuzz", version = "0.0.0", edition = "2024", license = "MIT OR Apache-2.0", publish = false, metadata = { cargo-fuzz = true } }
 
 workspace = { members = ["."] }
 
@@ -44,20 +44,20 @@ bin = [
 
 [dependencies]
 libfuzzer-sys = "0.4"
-# The MailCraft crates under test, straight from this checkout.
-mailcraft-engine.path = "../crates/engine" # a backup of what the browser keeps
-mailcraft-jmap.path = "../crates/jmap" # the JMAP client
-mailcraft-mime.path = "../crates/mime" # MIME, HTML and markup
-mailcraft-model.path = "../crates/model" # iCalendar, vCard, search
-mailcraft-net.path = "../crates/net" # IMAP, WebDAV, .pst
-mailcraft-smime.path = "../crates/smime" # S/MIME
-mailcraft-pst.path = "../crates/pst" # the .pst reader and writer
-mailcraft-print.path = "../crates/print" # messages as PDF pages
-mailcraft-pgp.path = "../crates/pgp" # OpenPGP
+# The Promail crates under test, straight from this checkout.
+promail-engine.path = "../crates/engine" # a backup of what the browser keeps
+promail-jmap.path = "../crates/jmap" # the JMAP client
+promail-mime.path = "../crates/mime" # MIME, HTML and markup
+promail-model.path = "../crates/model" # iCalendar, vCard, search
+promail-net.path = "../crates/net" # IMAP, WebDAV, .pst
+promail-smime.path = "../crates/smime" # S/MIME
+promail-pst.path = "../crates/pst" # the .pst reader and writer
+promail-print.path = "../crates/print" # messages as PDF pages
+promail-pgp.path = "../crates/pgp" # OpenPGP
 rand_core = "0.10" # the decrypting generator
 crc32fast = "1" # the zips built around Office and OpenDocument parts (their CRCs are checked)
 getrandom = { version = "0.4", features = ["sys_rng"] } # its randomness
-mailcraft-store.path = "../crates/store" # the in-memory cache syncs write to, the search index
+promail-store.path = "../crates/store" # the in-memory cache syncs write to, the search index
 
 # `cargo fuzz ... -O` builds with this profile, debug assertions and overflow checks on.
 [profile.release]

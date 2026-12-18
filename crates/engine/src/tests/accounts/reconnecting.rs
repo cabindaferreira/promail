@@ -4,10 +4,10 @@ use super::*;
 
 /// What an account signs in and connects with, changed, starts it again; what only shows it
 /// doesn't. Its address, the sign-in name when it has no user name of its own, did nothing: the
-/// account went on with the old one until MailCraft was started again.
+/// account went on with the old one until Promail was started again.
 #[test]
 fn an_account_starts_again_when_what_it_connects_with_changes() {
-    let mut s = Session::open(Some(temp("reconnecting")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("reconnecting")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "riley@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let mut c = s.account(&id).unwrap().config.clone();
     c.username = String::new();
@@ -39,7 +39,7 @@ fn an_account_starts_again_when_what_it_connects_with_changes() {
 /// that isn't one, another account's, or one an account signs in as isn't taken.
 #[test]
 fn an_accounts_mistyped_address_is_corrected() {
-    let mut s = Session::open(Some(temp("address-corrected")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("address-corrected")), promail_model::dates::Clock::new(NOW, 0));
     let add = |s: &mut Session, v: serde_json::Value| s.run("account.add", &v).unwrap()["account"].as_str().unwrap().to_string();
     let id = add(&mut s, json!({"email": "monsur@shinetbd.example", "username": "monsur@shinestbd.example", "password": "pw", "pop": true}));
     let other = add(&mut s, json!({"email": "ana@studio.example", "password": "pw"}));

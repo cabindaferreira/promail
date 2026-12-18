@@ -1,6 +1,6 @@
-//! Where MailCraft's windows open and are kept: each kind's place and size from last time, kept
+//! Where Promail's windows open and are kept: each kind's place and size from last time, kept
 //! on a screen that's there and inside its work area, and noted as the window moves; and their
-//! title bars in MailCraft's light or dark.
+//! title bars in Promail's light or dark.
 
 use super::*;
 
@@ -78,14 +78,14 @@ pub(crate) fn reachable(window: egui::Rect, monitors: &[egui::Rect]) -> bool {
     })
 }
 
-/// Light or dark as chosen in MailCraft (none: as the system is), for the title bars the system
-/// draws on its windows: they followed the system alone, a dark bar on a light MailCraft (issue
+/// Light or dark as chosen in Promail (none: as the system is), for the title bars the system
+/// draws on its windows: they followed the system alone, a dark bar on a light Promail (issue
 /// #74). Said once a frame by the main window; each window tells the system when it changes.
 pub(crate) fn title_bars_in(ctx: &egui::Context, dark: Option<bool>) {
     ctx.data_mut(|d| d.insert_temp(egui::Id::unique("title-bars-in"), dark));
 }
 
-/// This window's title bar in MailCraft's light or dark ([`title_bars_in`]).
+/// This window's title bar in Promail's light or dark ([`title_bars_in`]).
 fn title_bar_follows(ctx: &egui::Context) {
     let Some(dark) = ctx.data(|d| d.get_temp::<Option<bool>>(egui::Id::unique("title-bars-in"))) else { return };
     // Told again over a window's first frames: one that's just opening doesn't take it yet (on
@@ -111,7 +111,7 @@ fn title_bar_follows(ctx: &egui::Context) {
 
 impl WindowPlace {
     /// Note where a window is now (nothing while it's minimized; while maximized, only that).
-    /// Every window comes by here each frame: its title bar is kept in MailCraft's light or dark.
+    /// Every window comes by here each frame: its title bar is kept in Promail's light or dark.
     ///
     /// On Wayland no window knows where it is (issue #310: KDE Plasma), so its size is noted
     /// without a place, the last place kept, as the system places it anyway; and maximized, as
@@ -439,7 +439,7 @@ pub(crate) fn forget_open(ctx: &egui::Context, viewport: egui::ViewportId) {
     ctx.data_mut(|d| {
         d.remove::<Option<WindowPlace>>(egui::Id::unique(("after-open", viewport)));
         d.remove::<Raised>(egui::Id::unique(("raised", viewport)));
-        // Its title bar told MailCraft's light or dark again ([`title_bar_follows`]): a window
+        // Its title bar told Promail's light or dark again ([`title_bar_follows`]): a window
         // that opens again under the same id (the Reminders window, issue #299) is a new one,
         // which egui first tells the system's.
         d.remove::<(Option<bool>, u8)>(egui::Id::unique(("title-bar-told", viewport)));

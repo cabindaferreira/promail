@@ -6,7 +6,7 @@ use super::*;
 /// Three meetings whose reminders are due at [`NOW`], then `events` past events (no reminder) and
 /// `tasks` tasks (none reminding) put in the sample account's calendar directly.
 fn big_calendar(a: &mut MailApp, events: usize, tasks: usize) -> Vec<String> {
-    let day = mailcraft_engine::model::dates::day_string(NOW.div_euclid(86_400));
+    let day = promail_engine::model::dates::day_string(NOW.div_euclid(86_400));
     let hm = |s: i64| format!("{day}T{:02}:{:02}", s.div_euclid(3600).rem_euclid(24), s.div_euclid(60).rem_euclid(60));
     let mut due = Vec::new();
     for n in 0..3 {
@@ -102,7 +102,7 @@ fn snooze_in_the_window_takes_the_choice_picked() {
 /// What the reminders cost a frame with 20,000 events and 5,000 tasks, three of them due (the
 /// window up), and a fingerprint of what the window draws (the same before and after a change
 /// that only makes it faster). Run in release under the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_reminders -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_reminders -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_reminders() {
@@ -251,7 +251,7 @@ fn a_meetings_reminder_joins_it() {
     let (mut a, _) = app("reminder-join");
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
-    let day = mailcraft_engine::model::dates::day_string(NOW.div_euclid(86_400));
+    let day = promail_engine::model::dates::day_string(NOW.div_euclid(86_400));
     let at = |s: i64| format!("{day}T{:02}:{:02}", s.div_euclid(3600).rem_euclid(24), s.div_euclid(60).rem_euclid(60));
     let link = "https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc%40thread.v2/0";
     a.run("event.create", json!({"summary": "Stand-up", "start": at(NOW + 600), "reminder": 15, "location": link}));
@@ -284,7 +284,7 @@ fn a_reminders_buttons_stand_clear_and_say_one_minute() {
     let (mut a, _) = app("reminder-buttons");
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
-    let day = mailcraft_engine::model::dates::day_string(NOW.div_euclid(86_400));
+    let day = promail_engine::model::dates::day_string(NOW.div_euclid(86_400));
     let at = |s: i64| format!("{day}T{:02}:{:02}", s.div_euclid(3600).rem_euclid(24), s.div_euclid(60).rem_euclid(60));
     let link = "https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc%40thread.v2/0";
     a.run("event.create", json!({"summary": "Stand-up", "start": at(NOW + 90), "reminder": 15, "location": link}));
@@ -349,7 +349,7 @@ fn an_events_reminders_each_have_a_list_in_its_form() {
     let p = f.params();
     assert_eq!(p["reminders"], json!([60, 15]));
     a.act(crate::Action::Submit("event.update", p));
-    let back = a.session.find_event(&e.uid).map(|(_, e)| mailcraft_engine::model::ical::reminders_minutes(&e.event));
+    let back = a.session.find_event(&e.uid).map(|(_, e)| promail_engine::model::ical::reminders_minutes(&e.event));
     assert_eq!(back, Some(vec![60, 15]));
     // On a calendar that keeps one an event: none offered past it.
     let Some(Dialog::Event(f)) = &mut a.ui.dialog else { return };
@@ -359,7 +359,7 @@ fn an_events_reminders_each_have_a_list_in_its_form() {
 }
 
 /// Issue #299: the Reminders window is a window of its own over other apps' windows, as Outlook's
-/// can be, shown without taking the keyboard from the app being worked in (drawn in MailCraft's
+/// can be, shown without taking the keyboard from the app being worked in (drawn in Promail's
 /// window, it was behind that app). File › Options › Calendar turns it off.
 #[test]
 fn the_reminders_window_comes_up_over_other_apps() {
@@ -392,7 +392,7 @@ fn the_reminders_window_comes_up_over_other_apps() {
 }
 
 /// Issue #299: with the window minimized, hidden or covered (a Mac's window behind another app's),
-/// eframe runs only `logic`: a reminder coming due then is told of at once, not when MailCraft is
+/// eframe runs only `logic`: a reminder coming due then is told of at once, not when Promail is
 /// switched to, and not told again when the window is drawn after.
 #[test]
 fn a_reminder_is_told_of_with_the_window_minimized() {
@@ -402,7 +402,7 @@ fn a_reminder_is_told_of_with_the_window_minimized() {
     a.services = Box::new(Ticking(now.clone(), shown.clone()));
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
-    let day = mailcraft_engine::model::dates::day_string(NOW.div_euclid(86_400));
+    let day = promail_engine::model::dates::day_string(NOW.div_euclid(86_400));
     let start = NOW + 3600;
     let at = format!("{day}T{:02}:{:02}", start.div_euclid(3600).rem_euclid(24), start.div_euclid(60).rem_euclid(60));
     a.run("event.create", json!({"summary": "Design review", "start": at, "reminder": 15}));
@@ -445,12 +445,12 @@ fn reminders_frame(ctx: &egui::Context, a: &mut MailApp) {
     out.textures_delta.clear();
 }
 
-/// Issue #299 (its comments): the Reminders window, a window of its own, looks as MailCraft does:
-/// its title bar told MailCraft's dark each time it opens (it was the system's light one); it's
+/// Issue #299 (its comments): the Reminders window, a window of its own, looks as Promail does:
+/// its title bar told Promail's dark each time it opens (it was the system's light one); it's
 /// as tall as its reminders, a few or many (it was as tall as a dozen with one); and it opens
 /// where it was last left (it opened in the middle of the screen).
 #[test]
-fn the_reminders_window_is_mailcrafts_own() {
+fn the_reminders_window_is_promails_own() {
     use std::cell::RefCell;
     use std::rc::Rc;
     const TITLE_BAR: f32 = 28.0;
@@ -503,7 +503,7 @@ fn the_reminders_window_is_mailcrafts_own() {
     let ctx = egui::Context::default();
     ctx.set_embed_viewports(false);
     reminders_frame(&ctx, &mut a);
-    let day = mailcraft_engine::model::dates::day_string(NOW.div_euclid(86_400));
+    let day = promail_engine::model::dates::day_string(NOW.div_euclid(86_400));
     let at = |s: i64| format!("{day}T{:02}:{:02}", s.div_euclid(3600).rem_euclid(24), s.div_euclid(60).rem_euclid(60));
     a.run("event.create", json!({"summary": "Stand-up", "start": at(NOW + 300), "reminder": 15}));
     for _ in 0..6 {
@@ -513,7 +513,7 @@ fn the_reminders_window_is_mailcrafts_own() {
     let tall = |w: &OwnWindow| w.inner.map_or(0.0, |r| r.height());
     {
         let w = own.borrow();
-        assert!(dark_told(&w), "its title bar told MailCraft's dark: {:?}", w.said);
+        assert!(dark_told(&w), "its title bar told Promail's dark: {:?}", w.said);
         // As tall as what it holds: Snooze at its foot, the margin under it.
         assert!(w.bottom <= tall(&w) && tall(&w) - w.bottom < 30.0, "one reminder: {} tall, drawn to {}", tall(&w), w.bottom);
     }

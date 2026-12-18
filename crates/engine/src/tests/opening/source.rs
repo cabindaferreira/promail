@@ -1,6 +1,6 @@
 //! Engine tests: a message's source in a window of its own (View message source, issue #27).
 
-use mailcraft_mime as mime;
+use promail_mime as mime;
 
 use super::*;
 use crate::session::source_lines as lines_of;
@@ -122,7 +122,7 @@ fn hostile_sources() {
 #[test]
 fn the_source_of_a_message_in_the_outbox() {
     let store = temp("source-outbox");
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     s.run("mail.new", &json!({})).unwrap();
@@ -131,7 +131,7 @@ fn the_source_of_a_message_in_the_outbox() {
     let Some(Job::Send { id: send_id, raw, from, recipients, .. }) = s.take_jobs().into_iter().find(|j| matches!(j, Job::Send { .. })) else {
         panic!("no send")
     };
-    let item = mailcraft_store::OutboxItem { id: send_id, from, recipients, queued: NOW, error: Some("offline".into()), ..Default::default() };
+    let item = promail_store::OutboxItem { id: send_id, from, recipients, queued: NOW, error: Some("offline".into()), ..Default::default() };
     store.outbox_add(&id, &item, &raw).unwrap();
     s.apply(Event::Queued { account: id.clone(), id: send_id, error: "offline".into(), kind: Default::default() });
     s.run("folder.outbox", &json!({})).unwrap();

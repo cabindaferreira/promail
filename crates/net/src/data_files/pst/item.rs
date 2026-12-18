@@ -1,6 +1,6 @@
 //! An item as read from the file: its properties, recipients and attachments.
 
-use mailcraft_model::thread;
+use promail_model::thread;
 
 use super::props::{Val, clean_name, code_page, is_address, one_off_address, read, val};
 use super::*;
@@ -44,7 +44,7 @@ pub(super) struct Item {
     /// A contact's, contact group's, appointment's, meeting request's or journal entry's own
     /// properties.
     pub(super) extra: Option<crate::pst_pim::Extra>,
-    /// Text of the item's, or of a message attached to it, is in a code page MailCraft can't read
+    /// Text of the item's, or of a message attached to it, is in a code page Promail can't read
     /// and lost all but its ASCII.
     pub(super) charset_unsupported: bool,
     /// Recipients of a header-less item left out for having no address anywhere.
@@ -262,13 +262,13 @@ fn flags_into<'a>(it: &mut Item, p: &dyn Fn(u16) -> Option<Val<'a>>, named: &cra
     // MSGFLAG_READ, MSGFLAG_UNSENT.
     it.flags = Flags { seen: flags & 0x1 != 0, draft: flags & 0x8 != 0, flagged: follow_up, answered: replied, forwarded, ..Default::default() };
     if complete {
-        it.flags.keywords.push(mailcraft_model::FOLLOW_UP_COMPLETE.to_string());
+        it.flags.keywords.push(promail_model::FOLLOW_UP_COMPLETE.to_string());
     }
-    // Its categories, as the keywords MailCraft keeps them as (a name that would make one of
+    // Its categories, as the keywords Promail keeps them as (a name that would make one of
     // the system's, `$Junk` say, is left out).
     if let Some(Val::Texts(names)) = named.keywords().and_then(p) {
-        let keywords = names.iter().filter(|n| !n.trim().is_empty()).map(|n| mailcraft_model::keyword_for(n));
-        for k in keywords.filter(|k| !mailcraft_model::organize::keywords::is_system_keyword(k)) {
+        let keywords = names.iter().filter(|n| !n.trim().is_empty()).map(|n| promail_model::keyword_for(n));
+        for k in keywords.filter(|k| !promail_model::organize::keywords::is_system_keyword(k)) {
             if it.flags.keywords.len() < MAX_KEYWORDS && !it.flags.keywords.contains(&k) {
                 it.flags.keywords.push(k);
             }
@@ -291,11 +291,11 @@ fn flags_into<'a>(it: &mut Item, p: &dyn Fn(u16) -> Option<Val<'a>>, named: &cra
             .into_iter()
             .flatten()
             .find_map(|id| p(id).and_then(|v| v.time()))
-            .filter(|at| mailcraft_model::organize::FOLLOW_UP_DAYS.contains(&at.div_euclid(86_400)));
+            .filter(|at| promail_model::organize::FOLLOW_UP_DAYS.contains(&at.div_euclid(86_400)));
     }
-    // Pinned in MailCraft before it went into the file (`pst_pim::PINNED`): Outlook keeps no pin.
+    // Pinned in Promail before it went into the file (`pst_pim::PINNED`): Outlook keeps no pin.
     if matches!(named.pinned().and_then(p), Some(Val::Bool(true))) {
-        it.flags.set_keyword(mailcraft_model::PINNED, true);
+        it.flags.set_keyword(promail_model::PINNED, true);
     }
 }
 
@@ -345,21 +345,21 @@ fn recipients_into<'a>(it: &mut Item, recipients: &[impl Fn(u16) -> Option<Val<'
 
 /// A flag's due day from its time (100 ns since 1601, at the day's midnight as Outlook keeps
 /// it, the export too): the local day it falls on, the nearest midnight's, as days since 1970.
-/// None out of [`FOLLOW_UP_DAYS`](mailcraft_model::organize::FOLLOW_UP_DAYS) (Outlook's
+/// None out of [`FOLLOW_UP_DAYS`](promail_model::organize::FOLLOW_UP_DAYS) (Outlook's
 /// 4501-01-01, "no date", among them).
 pub(super) fn due_day(v: &Val<'_>) -> Option<i64> {
     let Val::Time(t) = v else { return None };
     let seconds = t.checked_div(10_000_000)?.checked_sub(crate::data_files::outlook::EPOCH_1601)?;
     let day = seconds.checked_add(43_200)?.div_euclid(86_400);
-    mailcraft_model::organize::FOLLOW_UP_DAYS.contains(&day).then_some(day)
+    promail_model::organize::FOLLOW_UP_DAYS.contains(&day).then_some(day)
 }
 
 /// The day of a moment (100 ns since 1601, UTC), as days since 1970: None out of
-/// [`FOLLOW_UP_DAYS`](mailcraft_model::organize::FOLLOW_UP_DAYS).
+/// [`FOLLOW_UP_DAYS`](promail_model::organize::FOLLOW_UP_DAYS).
 pub(super) fn moment_day(v: &Val<'_>) -> Option<i64> {
     let Val::Time(t) = v else { return None };
     let day = t.checked_div(10_000_000)?.checked_sub(crate::data_files::outlook::EPOCH_1601)?.div_euclid(86_400);
-    mailcraft_model::organize::FOLLOW_UP_DAYS.contains(&day).then_some(day)
+    promail_model::organize::FOLLOW_UP_DAYS.contains(&day).then_some(day)
 }
 
 /// A body kept as compressed RTF (`PidTagRtfCompressed`) and no HTML: the HTML it wraps, or,
@@ -647,7 +647,7 @@ pub(super) fn link_of<'a>(p: &dyn Fn(u16) -> Option<Val<'a>>, class: &str) -> Go
     let web = matches!(p(0x3705), Some(Val::Int(7)));
     let given = given_name(&s);
     // The file's own name, else the path's last part.
-    let leaf = Some(mailcraft_model::file_name(&path)).filter(|l| !l.trim().is_empty()).map(str::to_string);
+    let leaf = Some(promail_model::file_name(&path)).filter(|l| !l.trim().is_empty()).map(str::to_string);
     let name = given.or(leaf).unwrap_or_else(|| "attachment".into());
     let name: String = name.chars().map(|c| if c.is_control() { ' ' } else { c }).take(MAX_LINK_NAME).collect();
     let cap = if super::lanes::is_pim(class) { super::out::MAX_PIM_FILE } else { MAX_ATTACHMENT };
@@ -695,7 +695,7 @@ impl LinkReads {
     }
 }
 
-/// The file at `path` on this computer, when it is one MailCraft may read for an import, of at
+/// The file at `path` on this computer, when it is one Promail may read for an import, of at
 /// most `cap` bytes (a bigger one isn't opened): a path on a local drive (`C:\…`, or `/…`
 /// elsewhere; never a network path, `\\server\…` or `//…`, whose read would reach another
 /// computer, nor a device's), with no `.` or `..` in it, that goes through no link or junction
@@ -703,7 +703,7 @@ impl LinkReads {
 /// `/sys` or `/dev`, whose files tell of the system (a process's environment).
 /// A drive letter the user mapped to a network share is read as a local drive is: it is the
 /// user's own share, not one a data file names, and it can't be told apart without a system call
-/// MailCraft has no safe wrapper for.
+/// Promail has no safe wrapper for.
 pub(super) fn read_linked(path: &str, cap: usize) -> Option<Vec<u8>> {
     if !local_path(path) {
         return None;

@@ -7,7 +7,7 @@ use egui::accesskit::Role;
 
 use super::*;
 use crate::mail_fonts::FontSource;
-use mailcraft_engine::mime::rich::{DEFAULT_SIZE, Style};
+use promail_engine::mime::rich::{DEFAULT_SIZE, Style};
 
 /// A computer with one font, "Testface" (egui's own sans, under another name).
 struct OneFont;
@@ -99,7 +99,7 @@ fn a_font_of_the_computers_is_picked_drawn_and_sent() {
 fn without_the_computers_fonts_text_in_one_is_drawn_in_the_editors() {
     let (mut a, ctx, _) = writing("fonts-none", None);
     assert!(font_box(&ctx, &mut a).is_none(), "no font box");
-    let style = mailcraft_engine::mime::rich::Style { font: Some("Tahoma".into()), ..Default::default() };
+    let style = promail_engine::mime::rich::Style { font: Some("Tahoma".into()), ..Default::default() };
     assert_eq!(crate::rich_edit::text_format(&style, None, DEFAULT_SIZE, &a.ui.tokens).font_id.family, egui::FontFamily::Proportional);
     let (mut b, ctx_b, _) = writing("fonts-not-here", Some(Arc::new(OneFont)));
     assert!(font_box(&ctx_b, &mut b).is_some());
@@ -157,7 +157,7 @@ fn the_font_for_new_messages_is_set_in_options_and_written_in() {
     let c = a.session.compose.clone().expect("a message is written");
     assert_eq!(c.font.as_deref(), Some("Testface"));
     assert_eq!(font_box(&ctx, &mut a).map(|(_, s)| s).as_deref(), Some("Testface"), "the font box shows the message's font");
-    let plain = mailcraft_engine::mime::rich::Style::default();
+    let plain = promail_engine::mime::rich::Style::default();
     let family = crate::mail_fonts::family("Testface", false).expect("offered here");
     assert_eq!(crate::rich_edit::text_format(&plain, c.font.as_deref(), DEFAULT_SIZE, &a.ui.tokens).font_id.family, family, "drawn in it");
 }
@@ -188,7 +188,7 @@ fn the_size_for_new_messages_is_set_in_options_and_written_in() {
         sized_frame(&ctx, &mut a, tall, vec![]);
     }
     let row = combo(&ctx, &mut a, tall, "Font size for new messages").expect("the row");
-    assert_eq!(row.1, "11", "MailCraft's own");
+    assert_eq!(row.1, "11", "Promail's own");
     // Down picks the next size; again, the one after.
     sized_frame(&ctx, &mut a, tall, vec![focus(row.0)]);
     sized_frame(&ctx, &mut a, tall, vec![]);
@@ -227,7 +227,7 @@ fn the_size_for_new_messages_is_set_in_options_and_written_in() {
 }
 
 /// The signature editor shows its text with no font of its own in the font for new messages
-/// (issue #267), as the signature goes in them; its size stays MailCraft's own.
+/// (issue #267), as the signature goes in them; its size stays Promail's own.
 #[test]
 fn the_signature_editor_shows_the_font_for_new_messages() {
     let (mut a, _) = app("sizes-signature");
@@ -238,7 +238,7 @@ fn the_signature_editor_shows_the_font_for_new_messages() {
 }
 
 /// Issue #323: a message written in a font (the one for new messages here) is read in it, in
-/// Drafts and Sent as at whoever it went to: the reader drew it in MailCraft's own. A font this
+/// Drafts and Sent as at whoever it went to: the reader drew it in Promail's own. A font this
 /// computer hasn't is drawn in the reader's own, never in a family nothing fills; code keeps its
 /// monospace.
 #[test]
@@ -247,16 +247,16 @@ fn a_message_written_in_a_font_is_read_in_it() {
     a.session.compose.as_mut().expect("written").font = Some("Testface".into());
     let (_, html, _) = a.session.compose.clone().expect("written").bodies();
     let raw = format!("From: riley@studio.example\r\nSubject: Plan\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{}", html.expect("sent as HTML"));
-    let read = mailcraft_engine::mime::parse(raw.as_bytes()).expect("it parses");
+    let read = promail_engine::mime::parse(raw.as_bytes()).expect("it parses");
     let family = crate::mail_fonts::family("Testface", false).expect("offered here");
     let spans: Vec<_> = read.rich.iter().flatten().filter(|s| !s.text.trim().is_empty()).collect();
     assert!(!spans.is_empty());
     for sp in spans {
         assert_eq!(crate::reading::body::span_font(sp).family, family, "{sp:?}");
     }
-    let tahoma = mailcraft_engine::mime::Span { text: "x".into(), font: Some("Tahoma".into()), ..Default::default() };
+    let tahoma = promail_engine::mime::Span { text: "x".into(), font: Some("Tahoma".into()), ..Default::default() };
     assert_eq!(crate::reading::body::span_font(&tahoma).family, egui::FontFamily::Proportional, "not on this computer");
-    let code = mailcraft_engine::mime::Span { code: true, font: Some("Testface".into()), ..tahoma };
+    let code = promail_engine::mime::Span { code: true, font: Some("Testface".into()), ..tahoma };
     assert_eq!(crate::reading::body::span_font(&code).family, egui::FontFamily::Monospace);
     frame(&ctx, &mut a, vec![]);
 }

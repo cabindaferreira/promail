@@ -2,7 +2,7 @@
 //! a task, people and tasks as lists, and the calendar's days as a list or as the views show
 //! them, each a PDF in the window's words.
 
-use mailcraft_print as print;
+use promail_print as print;
 
 use super::*;
 
@@ -40,7 +40,7 @@ fn header<'a>(doc: &'a print::Doc, name: &str) -> Option<&'a str> {
 }
 
 fn sample_uid(name: &str) -> String {
-    format!("{name}@sample.mailcraft")
+    format!("{name}@sample.promail")
 }
 
 /// A word in the window's language, as a test sees it: marked, and refused when it isn't one of
@@ -197,7 +197,7 @@ fn the_calendars_days_print_as_a_list_and_as_shown() {
     assert!(s.run("calendar.exportPdf", &json!({"style": "sideways", "path": "x.pdf"})).is_err());
 }
 
-/// Every word of MailCraft's own the PDFs say is one the window is asked for (so it's in every
+/// Every word of Promail's own the PDFs say is one the window is asked for (so it's in every
 /// language); written in a language read from the right, the lists' columns run from the right.
 #[test]
 fn printed_words_are_the_windows() {

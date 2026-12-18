@@ -8,9 +8,9 @@
 //! The preferences reach the disk only when the app next saves them, so the notes stay until
 //! they have: taking them notes their fingerprint in the preferences (`Prefs::follow_up_taken`),
 //! and at the next start notes whose fingerprint the saved preferences hold are emptied, while
-//! ones they don't (MailCraft ended before they were saved) are taken again.
+//! ones they don't (Promail ended before they were saved) are taken again.
 
-use mailcraft_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC, FOLLOW_UP_REMINDER_DOC, FollowUpDays, merge_follow_up, merge_reminders};
+use promail_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC, FOLLOW_UP_REMINDER_DOC, FollowUpDays, merge_follow_up, merge_reminders};
 
 use super::*;
 
@@ -26,7 +26,7 @@ fn fingerprint(days: &FollowUpDays) -> u64 {
         bytes.extend(b"reminders");
         bytes.extend(serde_json::to_vec(&days.reminder).unwrap_or_default());
     }
-    mailcraft_model::hash::fnv1a(&bytes)
+    promail_model::hash::fnv1a(&bytes)
 }
 
 /// The days of `days` not in `taken` with the same day.
@@ -50,7 +50,7 @@ impl Session {
     }
 
     /// `account`'s imported due and done days, taken into the preferences: those not taken
-    /// already since MailCraft started.
+    /// already since Promail started.
     pub(super) fn take_imported_follow_up(&mut self, account: &str) {
         let Some(days) = self.imported_follow_up(account) else { return };
         self.take_follow_up_days(account, days);

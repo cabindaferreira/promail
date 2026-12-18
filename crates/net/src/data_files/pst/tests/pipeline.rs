@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::Duration;
 
-use mailcraft_model::job::StopHow;
-use mailcraft_model::{Folder, FolderRole};
-use mailcraft_pst::write::{self, BatchMessage, NewAttachment, NewMessage, NewRecipient, RecipientType};
-use mailcraft_store::Store;
+use promail_model::job::StopHow;
+use promail_model::{Folder, FolderRole};
+use promail_pst::write::{self, BatchMessage, NewAttachment, NewMessage, NewRecipient, RecipientType};
+use promail_store::Store;
 
 use super::super::lanes::MAX_PANICS;
 use super::super::lanes::tests::Fault;
@@ -119,7 +119,7 @@ fn lanes(n: usize) -> ImportOptions {
 }
 
 /// Everything an import left in the store: the folder list, every folder's list, every source.
-pub(super) fn everything(store: &Store, account: &str) -> (Vec<Folder>, Vec<(String, mailcraft_store::FolderState)>, Vec<Vec<u8>>) {
+pub(super) fn everything(store: &Store, account: &str) -> (Vec<Folder>, Vec<(String, promail_store::FolderState)>, Vec<Vec<u8>>) {
     let folders = store.load_folders(account).unwrap();
     let mut lists = Vec::new();
     let mut sources = Vec::new();
@@ -164,7 +164,7 @@ fn parallel_import_is_identical_to_sequential() {
         everything(store, "p1")
             .2
             .iter()
-            .filter_map(|raw| mailcraft_mime::parse(raw))
+            .filter_map(|raw| promail_mime::parse(raw))
             .map(|p| p.message_id)
             .filter(|i| i.ends_with(".invalid"))
             .collect()
@@ -357,7 +357,7 @@ fn the_folders_planned_are_said_first_with_their_paths() {
     let o = ImportOptions { stop: stop.clone(), ..lanes(2) };
     import_with(&pst, &store, "o1", &o, &mut |p| {
         if p.read >= 300 {
-            stop.raise(mailcraft_model::job::StopHow::Pause);
+            stop.raise(promail_model::job::StopHow::Pause);
         }
     })
     .unwrap();
@@ -407,8 +407,8 @@ fn placed_by_scan(made: &[(String, FolderRole)], parent: Option<&str>, name: &st
     }
     let base = match (role, parent) {
         (FolderRole::Inbox, _) => "INBOX".to_string(),
-        (_, Some(p)) => format!("{p}/{}", mailcraft_model::utf7::encode(&name)),
-        (_, None) => mailcraft_model::utf7::encode(&name),
+        (_, Some(p)) => format!("{p}/{}", promail_model::utf7::encode(&name)),
+        (_, None) => promail_model::utf7::encode(&name),
     };
     let (mut path, mut n) = (base.clone(), 2);
     while made.iter().any(|f| f.0.eq_ignore_ascii_case(&path)) {

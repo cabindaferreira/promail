@@ -305,7 +305,7 @@ fn tel(n: &str) -> String {
 
 /// A PNG as an `<img src>` keeps it in the HTML.
 pub(crate) fn data_png(png: &[u8]) -> String {
-    format!("data:image/png;base64,{}", mailcraft_engine::model::base64::encode(png))
+    format!("data:image/png;base64,{}", promail_engine::model::base64::encode(png))
 }
 
 /// The table every template is in: no gaps, the fonts every computer has.

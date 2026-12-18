@@ -3,8 +3,8 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_mime as mime;
-use mailcraft_model::{Flags, MessageKey};
+use promail_mime as mime;
+use promail_model::{Flags, MessageKey};
 
 fuzz_target!(|raw: &[u8]| {
     let key = MessageKey { account: "a".into(), folder: "INBOX".into(), validity: 1, uid: 1 };
@@ -30,5 +30,5 @@ fuzz_target!(|raw: &[u8]| {
     }
     let _ = mime::is_text_first(raw);
     // As an export to a data file reads it: S/MIME, a report's status, attached messages.
-    let _ = mailcraft_net::pst_export::message_class(raw);
+    let _ = promail_net::pst_export::message_class(raw);
 });

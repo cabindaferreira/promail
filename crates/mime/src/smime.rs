@@ -1,7 +1,7 @@
 //! S/MIME's MIME (RFC 8551 §3): finding what protects a message, taking out exactly what was
 //! signed or the encrypted content, putting a message back together around what was inside, and
 //! writing `multipart/signed` and `application/pkcs7-mime` for sending. The cryptography is
-//! `mailcraft-smime`'s.
+//! `promail-smime`'s.
 //!
 //! Only a message protected as a whole counts (EFAIL, and signatures spoofed by parts placed
 //! around a signed one): a signed or encrypted part inside some other multipart is an attachment.
@@ -440,7 +440,7 @@ pub fn protect_headers(outer: &[u8], entity: &[u8], encrypted: bool, hide_subjec
     match hidden_subject.filter(|s| !s.trim().is_empty()) {
         // The content becomes the second part of a multipart/mixed, after the Legacy Display part.
         Some(subject) => {
-            let seed = mailcraft_model::hash::fnv1a(&entity);
+            let seed = promail_model::hash::fnv1a(&entity);
             let boundary = format!("=_hp{seed:016x}");
             out.extend_from_slice(format!("Content-Type: multipart/mixed; boundary=\"{boundary}\"; hp=\"{hp}\"\r\n\r\n").as_bytes());
             out.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
@@ -488,7 +488,7 @@ pub fn safe_to_sign(entity: &[u8]) -> bool {
 
 /// Base64 in lines of 76 (RFC 2045 §6.8), CRLF-ended.
 fn base64_lines(data: &[u8]) -> Vec<u8> {
-    let text = mailcraft_model::base64::encode(data).into_bytes();
+    let text = promail_model::base64::encode(data).into_bytes();
     let mut out = Vec::with_capacity(text.len() + text.len() / 38);
     for line in text.chunks(76) {
         out.extend_from_slice(line);

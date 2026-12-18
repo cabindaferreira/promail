@@ -1,6 +1,6 @@
 //! Certificates for the trust tests: an internal CA as a company's IT runs one, an issuing CA
 //! under it, servers they signed (with their keys, so a test can stand in for the server), and
-//! bytes no store can use. Made up for MailCraft's tests, valid until 2126, for `mail.corp.test`
+//! bytes no store can use. Made up for Promail's tests, valid until 2126, for `mail.corp.test`
 //! and 127.0.0.1; the CAs' keys were thrown away. Then two servers' own certificates (their keys
 //! thrown away too): one out of date, one made by hand; and one for an address to write to.
 

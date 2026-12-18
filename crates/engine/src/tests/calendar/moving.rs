@@ -92,8 +92,8 @@ fn what_cant_be_moved_says_why() {
     let mut invited = s.find_event(&weekly).unwrap().1.event.clone();
     invited.uid = "invited@soundlab.example".into();
     invited.rrule = None;
-    invited.organizer = Some(mailcraft_model::ical::Attendee { email: "ana@soundlab.example".into(), name: "Ana".into(), ..Default::default() });
-    invited.attendees = vec![mailcraft_model::ical::Attendee {
+    invited.organizer = Some(promail_model::ical::Attendee { email: "ana@soundlab.example".into(), name: "Ana".into(), ..Default::default() });
+    invited.attendees = vec![promail_model::ical::Attendee {
         email: "riley@studio.example".into(),
         name: "Riley".into(),
         partstat: "ACCEPTED".into(),

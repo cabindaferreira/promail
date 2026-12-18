@@ -99,7 +99,7 @@ fn a_new_template_starts_from_what_is_selected() {
 fn an_organisations_templates_are_listed_not_edited() {
     let (mut a, ctx) = writing("templates-org");
     let profile = json!({"templates": [{"title": "Data protection", "text": "How we keep your data."}]});
-    a.session.set_organisation(mailcraft_engine::policy::Organisation::from_sources(vec![("test".into(), profile, true)]));
+    a.session.set_organisation(promail_engine::policy::Organisation::from_sources(vec![("test".into(), profile, true)]));
     frame(&ctx, &mut a, vec![]);
     open_templates(&ctx, &mut a);
     let size = windows::layout::SIZE.with(std::cell::Cell::get);

@@ -11,7 +11,7 @@ use super::*;
 fn accounts(root: &Path) -> Vec<(String, String)> {
     fs::read(root.join("accounts.json"))
         .ok()
-        .and_then(|b| serde_json::from_slice::<Vec<mailcraft_model::AccountConfig>>(&b).ok())
+        .and_then(|b| serde_json::from_slice::<Vec<promail_model::AccountConfig>>(&b).ok())
         .unwrap_or_default()
         .into_iter()
         .map(|a| (crate::safe_segment(&a.id), a.email))
@@ -27,7 +27,7 @@ pub(super) fn stem(root: &Path, account: &str) -> String {
 
 fn stem_of(email: Option<&str>, account: &str) -> String {
     let stem = email.map(str::trim).filter(|e| !e.is_empty()).unwrap_or(account);
-    let stem = stem.strip_suffix(".pst").or_else(|| stem.strip_suffix(".ost")).or_else(|| stem.strip_suffix(".mailcraft")).unwrap_or(stem);
+    let stem = stem.strip_suffix(".pst").or_else(|| stem.strip_suffix(".ost")).or_else(|| stem.strip_suffix(".promail")).unwrap_or(stem);
     let stem: String = stem
         .chars()
         .map(|c| if c.is_control() || matches!(c, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*') { '_' } else { c })

@@ -1,7 +1,7 @@
 //! UI tests: the people suggested in a recipient box while an address is typed.
 
-use mailcraft_engine::model::pim::StoredCard;
-use mailcraft_engine::model::vcard::{Card, Typed};
+use promail_engine::model::pim::StoredCard;
+use promail_engine::model::vcard::{Card, Typed};
 
 use super::*;
 
@@ -56,7 +56,7 @@ fn suggestions_follow_the_text_and_the_address_book() {
 /// A frame of a new message with an address being typed in To, the suggestions showing, with
 /// 5,000 people saved, and a fingerprint of what it draws (the same before and after a change
 /// that only makes it faster). Run in release under the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_suggestions -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_suggestions -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_suggestions() {

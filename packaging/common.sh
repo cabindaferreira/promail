@@ -4,11 +4,11 @@
 #
 # Exports:
 #   ROOT                    workspace root
-#   VERSION                 [workspace.package] version from Cargo.toml (override: MAILCRAFT_VERSION,
+#   VERSION                 [workspace.package] version from Cargo.toml (override: PROMAIL_VERSION,
 #                           or the VERSION the shared release workflow sets for a run's override)
 #   DIST                    output directory for release artifacts (default: $ROOT/dist/release)
-#   MAILCRAFT_BUILD_SHA     git commit shown by `mailcraft --version` (default: BUILD_SHA, then git)
-#   MAILCRAFT_BUILD_DATE    UTC build date, YYYY-MM-DD (default: BUILD_DATE, then today)
+#   PROMAIL_BUILD_SHA     git commit shown by `promail --version` (default: BUILD_SHA, then git)
+#   PROMAIL_BUILD_DATE    UTC build date, YYYY-MM-DD (default: BUILD_DATE, then today)
 #   CARGO_TARGET_DIR        cargo's target dir (default: $ROOT/target)
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,7 +23,7 @@ workspace_version() {
   ' "$ROOT/Cargo.toml"
 }
 
-VERSION="${MAILCRAFT_VERSION:-${VERSION:-$(workspace_version)}}"
+VERSION="${PROMAIL_VERSION:-${VERSION:-$(workspace_version)}}"
 if [ -z "$VERSION" ]; then
   echo "error: could not read [workspace.package] version from $ROOT/Cargo.toml" >&2
   exit 1
@@ -35,12 +35,12 @@ mkdir -p "$DIST"
 export DIST
 
 # The shared release workflow (storytold/craft-common-actions) sets BUILD_SHA and BUILD_DATE.
-MAILCRAFT_BUILD_SHA="${MAILCRAFT_BUILD_SHA:-${BUILD_SHA:-}}"
-if [ -z "$MAILCRAFT_BUILD_SHA" ]; then
-  MAILCRAFT_BUILD_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
+PROMAIL_BUILD_SHA="${PROMAIL_BUILD_SHA:-${BUILD_SHA:-}}"
+if [ -z "$PROMAIL_BUILD_SHA" ]; then
+  PROMAIL_BUILD_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
 fi
-export MAILCRAFT_BUILD_SHA
-export MAILCRAFT_BUILD_DATE="${MAILCRAFT_BUILD_DATE:-${BUILD_DATE:-$(date -u +%Y-%m-%d)}}"
+export PROMAIL_BUILD_SHA
+export PROMAIL_BUILD_DATE="${PROMAIL_BUILD_DATE:-${BUILD_DATE:-$(date -u +%Y-%m-%d)}}"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
 
 # Emit a GitHub Actions warning (plain stderr outside Actions).

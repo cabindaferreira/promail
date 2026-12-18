@@ -180,12 +180,12 @@ fn a_deep_chain_rebuilds_and_opens_level_by_level() {
     let it = item_with_files(&At { layout: &forty, at: 0, reads: &reads }, &|_, _| None);
     let raw = to_raw(it, "deep@x.invalid").unwrap();
     // Search reads the text of four of them (`index_text`'s depth, counting each one's multipart).
-    let words = mailcraft_mime::index_doc(&raw).joined();
+    let words = promail_mime::index_doc(&raw).joined();
     assert!(words.contains("m4.eml") && !words.contains("m5"), "{words}");
     let mut level = raw;
     let mut depth = 0;
     loop {
-        let p = mailcraft_mime::parse(&level).expect("each level parses");
+        let p = promail_mime::parse(&level).expect("each level parses");
         assert_eq!(p.subject, format!("m{depth}"));
         let names: Vec<&str> = p.attachments.iter().map(|a| a.name.as_str()).collect();
         let Some(inner) = p.attachments.iter().find(|a| a.mime == "message/rfc822") else {
@@ -193,7 +193,7 @@ fn a_deep_chain_rebuilds_and_opens_level_by_level() {
             break;
         };
         assert_eq!(names, ["f1".to_string(), format!("m{}.eml", depth + 1)]);
-        level = mailcraft_mime::attachment_data(&level, inner.index).expect("its bytes");
+        level = promail_mime::attachment_data(&level, inner.index).expect("its bytes");
         depth += 1;
     }
     assert_eq!(depth, MAX_NESTING);
@@ -209,8 +209,8 @@ fn the_rebuild_stops_at_the_reader_s_depth() {
     }
     let mut level = to_raw(it, "deeper@x.invalid").unwrap();
     let mut depth = 0;
-    while let Some(inner) = mailcraft_mime::parse(&level).unwrap().attachments.into_iter().find(|a| a.mime == "message/rfc822") {
-        level = mailcraft_mime::attachment_data(&level, inner.index).unwrap();
+    while let Some(inner) = promail_mime::parse(&level).unwrap().attachments.into_iter().find(|a| a.mime == "message/rfc822") {
+        level = promail_mime::attachment_data(&level, inner.index).unwrap();
         depth += 1;
     }
     assert_eq!(depth, MAX_NESTING);

@@ -1,5 +1,5 @@
 //! One writer an account's index across processes: the lease at `<root>/.locks`, taken by a
-//! second store on the same folder (as another copy of MailCraft would), by another process,
+//! second store on the same folder (as another copy of Promail would), by another process,
 //! and after a holder that crashed.
 
 use std::io::BufRead;
@@ -14,7 +14,7 @@ fn base(name: &str) -> PathBuf {
 }
 
 /// A store on the folder layout or data files at `dir`: a second one on the same `dir` is
-/// another copy of MailCraft's.
+/// another copy of Promail's.
 fn on(kind: &str, dir: &Path) -> Store {
     match kind {
         "disk" => Store::open(dir).unwrap(),
@@ -138,7 +138,7 @@ fn the_leases_folder_is_never_an_account() {
 }
 
 /// What the child below is told: the folder it opens.
-const CHILD_DIR: &str = "MAILCRAFT_TEST_LEASE_CHILD";
+const CHILD_DIR: &str = "PROMAIL_TEST_LEASE_CHILD";
 
 /// Another process holds the index: refused here, and its commits read; killed (no drop runs,
 /// as in a crash), its lease is let go by the system and the writer here opens, with what it

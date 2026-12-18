@@ -1,11 +1,11 @@
 //! Contacts, contact groups, notes and tasks through a data file: exported as Outlook's items in
-//! its Contacts, Notes and Tasks folders, and read back by MailCraft's import field by field.
+//! its Contacts, Notes and Tasks folders, and read back by Promail's import field by field.
 
 use super::*;
 use crate::data_files::scratch::scratch;
-use mailcraft_model::pim::{Note, Pim, StoredCard, StoredNote, StoredTask, Task, TaskPriority, TaskStatus};
-use mailcraft_model::vcard::{Card, PostalAddress, Typed};
-use mailcraft_pst::write;
+use promail_model::pim::{Note, Pim, StoredCard, StoredNote, StoredTask, Task, TaskPriority, TaskStatus};
+use promail_model::vcard::{Card, PostalAddress, Typed};
+use promail_pst::write;
 
 fn typed(value: &str, kind: &str) -> Typed {
     Typed { value: value.into(), kind: kind.into() }
@@ -69,7 +69,7 @@ pub(super) fn account() -> Pim {
             "NICKNAME:Bee".into(),
             "URL;TYPE=work:https://lantern.example/".into(),
             format!("PHOTO:data:image/png;base64,{png}"),
-            "X-MAILCRAFT-ATTACH;X-FILENAME=\"cv; 2026.pdf\":data:application/pdf;base64,Y3Y=".into(),
+            "X-PROMAIL-ATTACH;X-FILENAME=\"cv; 2026.pdf\":data:application/pdf;base64,Y3Y=".into(),
         ],
         ..Default::default()
     };
@@ -89,7 +89,7 @@ pub(super) fn account() -> Pim {
         extra: vec!["KIND:group".into(), "MEMBER:mailto:cleo@example.com".into()],
         ..Default::default()
     };
-    let day = |d: u32| mailcraft_model::dates::days_from_civil(2026, 11, d) * 86_400;
+    let day = |d: u32| promail_model::dates::days_from_civil(2026, 11, d) * 86_400;
     let tasks = vec![
         Task {
             uid: "t1".into(),
@@ -157,11 +157,11 @@ fn by<T: Clone, K: Ord>(items: &[T], uid: impl Fn(&mut T), key: impl Fn(&T) -> K
 
 #[test]
 fn contacts_groups_notes_and_tasks_round_trip_inside_a_data_file() {
-    use mailcraft_pst::PropertyValue as V;
+    use promail_pst::PropertyValue as V;
     let dir = scratch("pst-export-pim-round-trip");
     let store = Store::open(dir.join("cache")).unwrap();
     let pim = account();
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     // No mail at all: the file is made for them.
     let file = dir.join("People.pst");
     let done = export(&store, "a1", "People", &file, NONE, &mut |_| {}).unwrap();
@@ -204,7 +204,7 @@ fn contacts_groups_notes_and_tasks_round_trip_inside_a_data_file() {
     let imported = crate::pst::import(&file, &back, "b1", &mut |_| {}).unwrap();
     assert_eq!((imported.messages, imported.contacts, imported.notes, imported.tasks), (0, 4, 2, 4), "{imported:?}");
     assert_eq!((imported.skipped, imported.skips.len()), (0, 0), "{imported:?}");
-    let got: Pim = back.load_account_doc("b1", mailcraft_model::pim::PIM_DOC).unwrap();
+    let got: Pim = back.load_account_doc("b1", promail_model::pim::PIM_DOC).unwrap();
     let cards = |p: &Pim| p.cards.iter().map(|c| c.card.clone()).collect::<Vec<_>>();
     let mut want = by(&cards(&pim), |c| c.uid.clear(), |c| c.name.clone());
     // A group whose note doesn't list its members gets the list, as one from Outlook does.
@@ -237,8 +237,8 @@ fn a_file_added_to_keeps_its_own_contacts() {
     write::create_with(&file, &["Inbox"], &first, &[]).unwrap();
     write::set_special_folder(&file, Special::Contacts, &["Kontakte"]).unwrap();
     let given = [
-        NewProperty::tagged(0x3001, mailcraft_pst::write::NewValue::Unicode("Zoe Park")),
-        NewProperty::tagged(0x3A06, mailcraft_pst::write::NewValue::Unicode("Zoe")),
+        NewProperty::tagged(0x3001, promail_pst::write::NewValue::Unicode("Zoe Park")),
+        NewProperty::tagged(0x3A06, promail_pst::write::NewValue::Unicode("Zoe")),
     ];
     let zoe = NewMessage { subject: "Zoe Park", message_class: "IPM.Contact", message_id: "", body: "", properties: &given, ..first };
     write::append_message(&file, &["Kontakte"], &zoe, &[]).unwrap();
@@ -248,16 +248,16 @@ fn a_file_added_to_keeps_its_own_contacts() {
     pim.cards.truncate(1);
     pim.tasks.clear();
     pim.notes.truncate(1);
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     // A mail folder named Notes, with a message in it.
     let raw = b"From: Ana <ana@studio.example>\r\nSubject: Field notes\r\nMessage-ID: <field@example.com>\r\nDate: Mon, 2 Nov 2026 10:00:00 +0000\r\n\r\nBody.\r\n";
     let key = MessageKey { account: "a1".into(), folder: "Notes".into(), validity: 1, uid: 1 };
     store.write_body(&key, raw).unwrap();
-    let summary = mime::summary_from_full(raw, key, mailcraft_model::Flags::default(), 10, 0);
+    let summary = mime::summary_from_full(raw, key, promail_model::Flags::default(), 10, 0);
     store
-        .save_folder("a1", "Notes", &mailcraft_store::FolderState { validity: 1, uid_next: 2, messages: vec![summary.into()], ..Default::default() })
+        .save_folder("a1", "Notes", &promail_store::FolderState { validity: 1, uid_next: 2, messages: vec![summary.into()], ..Default::default() })
         .unwrap();
-    let notes_folder = mailcraft_model::Folder { account: "a1".into(), path: "Notes".into(), selectable: true, ..Default::default() };
+    let notes_folder = promail_model::Folder { account: "a1".into(), path: "Notes".into(), selectable: true, ..Default::default() };
     store.save_folders("a1", &[notes_folder]).unwrap();
 
     for round in 0..2 {
@@ -269,7 +269,7 @@ fn a_file_added_to_keeps_its_own_contacts() {
         let back = Store::open(dir.join(format!("back{round}"))).unwrap();
         let imported = crate::pst::import(&file, &back, "b1", &mut |_| {}).unwrap();
         assert_eq!((imported.messages, imported.contacts, imported.notes), (2, 2, 1), "{imported:?}");
-        let got: mailcraft_model::pim::Pim = back.load_account_doc("b1", mailcraft_model::pim::PIM_DOC).unwrap();
+        let got: promail_model::pim::Pim = back.load_account_doc("b1", promail_model::pim::PIM_DOC).unwrap();
         let mut names: Vec<String> = got.cards.iter().map(|c| c.card.name.clone()).collect();
         names.sort();
         assert_eq!(names, ["Ana Lima", "Zoe Park"]);
@@ -291,12 +291,12 @@ fn a_file_added_to_takes_the_account_s_items_by_what_they_are() {
     write::create_with(&file, &["Inbox"], &first, &[]).unwrap();
     write::append_message(&file, &["Notes"], &NewMessage { message_id: "<field@example.com>", ..first }, &[]).unwrap();
     write::set_special_folder(&file, Special::Contacts, &["Kontakte"]).unwrap();
-    let name = [NewProperty::tagged(0x3001, mailcraft_pst::write::NewValue::Unicode("Sam Lee"))];
+    let name = [NewProperty::tagged(0x3001, promail_pst::write::NewValue::Unicode("Sam Lee"))];
     let sam = NewMessage { subject: "Sam Lee", message_class: "IPM.Contact", message_id: "", body: "", properties: &name, ..first };
     write::append_message(&file, &["Kontakte"], &sam, &[]).unwrap();
 
     let store = Store::open(dir.join("cache")).unwrap();
-    let day = |d: u32| mailcraft_model::dates::days_from_civil(2026, 11, d) * 86_400;
+    let day = |d: u32| promail_model::dates::days_from_civil(2026, 11, d) * 86_400;
     let card = Card {
         uid: "c1".into(),
         name: "Sam Lee".into(),
@@ -317,7 +317,7 @@ fn a_file_added_to_takes_the_account_s_items_by_what_they_are() {
         tasks: vec![water("t1", 4)],
         ..Default::default()
     };
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     let done = export(&store, "a1", "Mine", &file, NONE, &mut |_| {}).unwrap();
     assert_eq!((done.contacts, done.notes, done.tasks, done.pim_already), (1, 1, 1, 0), "{done:?}");
     assert_eq!(write::special_folder(&file, Special::Notes).unwrap(), Some(vec!["Notes (2)".to_string()]));
@@ -327,14 +327,14 @@ fn a_file_added_to_takes_the_account_s_items_by_what_they_are() {
     pim.cards[0].card.phones[0].value = "+1 2".into();
     pim.tasks[0].task.status = TaskStatus::Completed;
     pim.tasks.push(water("t2", 11));
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     let done = export(&store, "a1", "Mine", &file, NONE, &mut |_| {}).unwrap();
     assert_eq!((done.contacts, done.notes, done.tasks, done.pim_already, done.pim_replaced), (1, 0, 2, 1, 2), "{done:?}");
 
     let back = Store::open(dir.join("back")).unwrap();
     let imported = crate::pst::import(&file, &back, "b1", &mut |_| {}).unwrap();
     assert_eq!((imported.messages, imported.contacts, imported.notes, imported.tasks), (2, 2, 1, 2), "{imported:?}");
-    let got: Pim = back.load_account_doc("b1", mailcraft_model::pim::PIM_DOC).unwrap();
+    let got: Pim = back.load_account_doc("b1", promail_model::pim::PIM_DOC).unwrap();
     let mut phones: Vec<Vec<String>> = got.cards.iter().map(|c| c.card.phones.iter().map(|p| p.value.clone()).collect()).collect();
     phones.sort();
     assert_eq!(phones, [vec![], vec!["+1 2".to_string()]]);

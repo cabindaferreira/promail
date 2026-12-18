@@ -2,7 +2,7 @@
 //! runs (asking first or not), and each folder's old mail archived or deleted by its settings.
 //! Nothing archived or deleted mail by its age before.
 
-use mailcraft_model::{Flags, Folder, MessageKey, Summary};
+use promail_model::{Flags, Folder, MessageKey, Summary};
 
 use super::*;
 
@@ -12,7 +12,7 @@ const DAY: i64 = 86_400;
 /// Inbox/Projects an old one, its Sent an old one; all downloaded. Returns the session, the
 /// account, and the keys of the Inbox's old one, Projects' and Sent's.
 fn mailbox(name: &str) -> (Session, String, [MessageKey; 3]) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let folder =
         |path: &str, role| Folder { account: id.clone(), path: path.into(), delimiter: Some('/'), role, selectable: true, ..Default::default() };

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use mailcraft_model::AccountConfig;
+use promail_model::AccountConfig;
 
 #[cfg(test)]
 mod tests;
@@ -93,7 +93,7 @@ impl super::Sink {
     /// saved in the keychain, and why.
     pub(super) fn not_kept(&self, account: &str, what: &str, error: &str) {
         let message = format!("{what} could not be saved in the keychain: {error}");
-        self.emit(mailcraft_model::job::Event::Notice { account: account.to_string(), message });
+        self.emit(promail_model::job::Event::Notice { account: account.to_string(), message });
     }
 }
 
@@ -118,13 +118,13 @@ impl super::Worker {
                     // Found where a portable copy keeps it when asked: said, so that asked again
                     // (the server turning it down) the box to keep it starts ticked.
                     if creds.remembered(&self.acc) == Some(true) {
-                        self.sink.emit(mailcraft_model::job::Event::Remembered { account: self.acc.id.clone() });
+                        self.sink.emit(promail_model::job::Event::Remembered { account: self.acc.id.clone() });
                     }
                     p
                 }
                 None => {
                     self.no_password.store(true, std::sync::atomic::Ordering::Relaxed);
-                    self.status(mailcraft_model::job::SyncStatus::NeedsPassword { error: String::new() });
+                    self.status(promail_model::job::SyncStatus::NeedsPassword { error: String::new() });
                     return false;
                 }
             },

@@ -4,8 +4,8 @@
 //! over what the calendar has (events, and colleagues' free/busy times), so it works for every
 //! kind of account; the time found is marked in the calendar until the calendar is moved.
 
-use mailcraft_model::ical::ShowAs;
-use mailcraft_model::pim::work_hours::{merged, outside, overlap};
+use promail_model::ical::ShowAs;
+use promail_model::pim::work_hours::{merged, outside, overlap};
 
 use super::free_busy::{Covered, GuestTimes};
 use super::*;
@@ -86,7 +86,7 @@ impl Session {
         let Some(start) = found else {
             self.free_slot = None;
             let edge = if back { lo } else { hi };
-            let date = mailcraft_model::dates::day_string(self.clock.local_day(edge));
+            let date = promail_model::dates::day_string(self.clock.local_day(edge));
             // Their times reach no further: the calendar goes there, so they're asked for.
             if cut && edge > now {
                 self.cal_day = Some(self.clock.local_day(edge));
@@ -110,7 +110,7 @@ impl Session {
             "found": true,
             "start": slot.0,
             "end": slot.1,
-            "date": mailcraft_model::dates::day_string(self.clock.local_day(start)),
+            "date": promail_model::dates::day_string(self.clock.local_day(start)),
             "unknown": unknown,
         }))
     }

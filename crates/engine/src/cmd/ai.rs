@@ -1,7 +1,7 @@
 //! Commands: Promail's built-in AI settings (File › Options › Inteligência artificial). Its key
 //! is never a command's: the window hands it to the keychain itself ([`Session::set_ai_key`]).
 
-use mailcraft_model::ai::AiProvider;
+use promail_model::ai::AiProvider;
 
 use super::*;
 

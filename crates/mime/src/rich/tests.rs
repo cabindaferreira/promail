@@ -97,7 +97,7 @@ fn styles_bold(t: &str) -> Styles {
 }
 
 #[test]
-#[ignore = "a measurement: cargo test --release -p mailcraft-mime --lib rich_cost -- --ignored --nocapture"]
+#[ignore = "a measurement: cargo test --release -p promail-mime --lib rich_cost -- --ignored --nocapture"]
 fn rich_cost() {
     // 100,000 characters in 1,000 paragraphs, every word linked: Select All, Bold, then send.
     let text: String = (0..1000).map(|_| "word ".repeat(20)).collect::<Vec<_>>().join("\n");
@@ -126,8 +126,8 @@ fn rich_cost() {
     assert!(toggled && html.len() > n && plain.len() >= n);
 }
 
-/// A message's own typeface (issue #166) is first in its font list, before MailCraft's; a name
-/// can't end the quotes or the attribute, and one with nothing left of it leaves MailCraft's.
+/// A message's own typeface (issue #166) is first in its font list, before Promail's; a name
+/// can't end the quotes or the attribute, and one with nothing left of it leaves Promail's.
 #[test]
 fn a_message_in_a_typeface_of_its_own() {
     let s = Styles::plain("Hi");
@@ -155,10 +155,10 @@ fn a_message_is_written_in_its_own_size() {
     assert!(html.starts_with("<div style=\"font-family: Aptos, Calibri, 'Segoe UI', Arial, sans-serif; font-size: 14pt\">"), "{html}");
     assert!(html.contains("<span style=\"font-size:11pt\">small</span>"), "{html}");
     assert!(!html.contains("font-size:14pt"), "the message's own size isn't written again: {html}");
-    // MailCraft's own, as before.
+    // Promail's own, as before.
     let own = to_html_in(text, &s, None, None);
     assert!(own.contains("font-size: 11pt\">") && own.contains("font-size:14pt") && !own.contains("font-size:11pt"), "{own}");
-    // A size the box doesn't offer is MailCraft's own.
+    // A size the box doesn't offer is Promail's own.
     assert_eq!(to_html_in(text, &s, None, Some(13)), own);
     assert_eq!(to_html_in(text, &s, None, Some(0)), own);
     assert_eq!((font_size(Some(36)), font_size(Some(37)), font_size(None)), (Some(36), None, None));

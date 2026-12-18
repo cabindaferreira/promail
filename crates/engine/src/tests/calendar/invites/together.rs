@@ -2,7 +2,7 @@
 //! online meetings (#25), held invitations and the default calendar (#30), answered invitations
 //! out of the Inbox (#31) and the calendar's search (#33), on one event and one invitation.
 
-use mailcraft_model::ical::{self, Attendee, CalEvent, Privacy, ShowAs};
+use promail_model::ical::{self, Attendee, CalEvent, Privacy, ShowAs};
 
 use super::invite_placing::{OWN, account_parts, arrive, found, imap_session};
 use super::*;

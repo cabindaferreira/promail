@@ -1,8 +1,8 @@
-//! Commands: data files (Outlook's `.pst`, MailCraft's own) looked at, imported, stopped, gone on
+//! Commands: data files (Outlook's `.pst`, Promail's own) looked at, imported, stopped, gone on
 //! with, kept as they are or started again; and an account's own data file measured and made
 //! smaller.
 
-use mailcraft_model::job::{CompactMode, StopHow};
+use promail_model::job::{CompactMode, StopHow};
 
 use super::*;
 
@@ -50,10 +50,10 @@ pub(super) fn commands() -> Vec<CommandSpec> {
             let changes = crate::session::Changes::parse(p::str(v, "changes"))?;
             s.import_pst(&path, p::bool(v, "again").unwrap_or(false), changes, p::bool(v, "takeOver").unwrap_or(false))
         })
-        .params(r#"{"path": string (a .pst or .mailcraft data file; its mail goes into a new account on this computer, an Outlook file's copy beside it: archive.pst's in archive.mailcraft, gone on with when it's opened again), "again"?: bool (import it though it's already open as another account), "changes"?: "read" (the file changed since its copy was read, or it's open already: what it has new is added to the copy) | "keep" (the copy opened as it was read), "takeOver"?: bool (its copy is an account of another MailCraft data folder: take it over here; it's refused otherwise, naming that folder)}"#)
+        .params(r#"{"path": string (a .pst or .promail data file; its mail goes into a new account on this computer, an Outlook file's copy beside it: archive.pst's in archive.promail, gone on with when it's opened again), "again"?: bool (import it though it's already open as another account), "changes"?: "read" (the file changed since its copy was read, or it's open already: what it has new is added to the copy) | "keep" (the copy opened as it was read), "takeOver"?: bool (its copy is an account of another Promail data folder: take it over here; it's refused otherwise, naming that folder)}"#)
         .asks(),
         CommandSpec::new("account.newDataFile", "New data file", "File › Open & Export", |s, v| s.new_data_file(p::req_str(v, "path")?))
-            .params(r#"{"path": string (a new .mailcraft file, there not yet, in a folder that is)} (a mailbox of its own on this computer, as Outlook's New Outlook Data File: named after the file, Deleted Items in it, its mail kept in that file; removed, the file stays)"#),
+            .params(r#"{"path": string (a new .promail file, there not yet, in a folder that is)} (a mailbox of its own on this computer, as Outlook's New Outlook Data File: named after the file, Deleted Items in it, its mail kept in that file; removed, the file stays)"#),
         CommandSpec::new("account.stopImport", "Stop importing", "Folder pane › account menu", |s, v| {
             let how = match p::str(v, "how") {
                 None | Some("cancel") => StopHow::Cancel,
@@ -67,7 +67,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
             };
             s.stop_import(&accounts, how)
         })
-        .params(r#"{"account"?: string (default: the current one), "all"?: bool (every import), "how"?: "cancel" (kept, to go on when asked; the default) | "pause" (kept, to go on the next time MailCraft opens)}"#)
+        .params(r#"{"account"?: string (default: the current one), "all"?: bool (every import), "how"?: "cancel" (kept, to go on when asked; the default) | "pause" (kept, to go on the next time Promail opens)}"#)
         .when(importing),
         CommandSpec::new("account.resumeImport", "Continue importing", "Folder pane › account menu", |s, v| {
             let account = account_param(s, v)?;
@@ -152,18 +152,18 @@ pub(super) fn commands() -> Vec<CommandSpec> {
             };
             s.compact_data_file(&account, mode)
         }).leaves_body()
-        .params(r#"{"account"?: string, "mode"?: "manual" (as long as it takes; the default) | "close" (MailCraft closing: only when that's short)} (makes the account's data file smaller: in place, or by a copy when it's big and kept raw by an earlier build)"#),
-        toggle!("dataFile.compactOnClose", "Compact data files on close", "File › Options › Data files", compact_on_close, r#"{"on"?: bool (none: switch; on, a data file with room to give back is compacted as MailCraft closes when that's short)}"#).leaves_body(),
+        .params(r#"{"account"?: string, "mode"?: "manual" (as long as it takes; the default) | "close" (Promail closing: only when that's short)} (makes the account's data file smaller: in place, or by a copy when it's big and kept raw by an earlier build)"#),
+        toggle!("dataFile.compactOnClose", "Compact data files on close", "File › Options › Data files", compact_on_close, r#"{"on"?: bool (none: switch; on, a data file with room to give back is compacted as Promail closes when that's short)}"#).leaves_body(),
         CommandSpec::new("dataFile.cancelCompact", "Stop compacting", "Status bar", |s, v| {
             let account = account_param(s, v)?;
             s.cancel_compact(&account)
         }).leaves_body()
         .params(r#"{"account"?: string} (stops where it can: compressing again or copying; the part that has the file to itself can't be stopped)"#)
         .when(compacting),
-        CommandSpec::new("dataFile.idle", "MailCraft is idle", "Window", |s, v| {
+        CommandSpec::new("dataFile.idle", "Promail is idle", "Window", |s, v| {
             let seconds = p::u64(v, "seconds").ok_or_else(|| CmdError::Params("`seconds` (number) is required".into()))?;
             Ok(serde_json::json!({ "measuring": s.data_files_idle(seconds) }))
         }).leaves_body()
-        .params(r#"{"seconds": number (since the user last did anything)} (the window calls it now and then: data files that need it are compacted when MailCraft is left alone)"#),
+        .params(r#"{"seconds": number (since the user last did anything)} (the window calls it now and then: data files that need it are compacted when Promail is left alone)"#),
     ]
 }

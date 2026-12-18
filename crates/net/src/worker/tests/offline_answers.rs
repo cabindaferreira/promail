@@ -1,8 +1,8 @@
 //! What the pool answers itself for an account no thread can take a job for (working offline,
 //! not connected), and what it says when the keychain won't keep a password.
 
-use mailcraft_model::job::{Secret, Vacation};
-use mailcraft_model::{AccountConfig, Flags, MessageKey, ServerConfig, SyncStatus};
+use promail_model::job::{Secret, Vacation};
+use promail_model::{AccountConfig, Flags, MessageKey, ServerConfig, SyncStatus};
 
 use super::*;
 
@@ -130,7 +130,7 @@ fn an_account_offline_is_answered_by_the_pool() {
     assert_eq!(
         said(&mut pool, Job::SaveDraft { account: "a1".into(), raw: draft.clone(), folder: "Drafts".into(), replaces: None }),
         [
-            Event::DraftSaved { account: "a1".into(), message_id: mailcraft_mime::written_message_id(&draft), error: None },
+            Event::DraftSaved { account: "a1".into(), message_id: promail_mime::written_message_id(&draft), error: None },
             Event::DraftNotice {
                 account: "a1".into(),
                 message: "the draft is kept on this computer; it goes to Drafts when you're back online".into()
@@ -142,7 +142,7 @@ fn an_account_offline_is_answered_by_the_pool() {
     // Removed: an import into it said thrown away, and the account forgotten.
     let removed = said(&mut pool, Job::Remove { account: "a1".into() });
     assert!(
-        matches!(&removed[..], [Event::Imported { account, done: true, report: Some(r), .. }] if account == "a1" && r.stopped == Some(mailcraft_model::job::StopHow::Discard)),
+        matches!(&removed[..], [Event::Imported { account, done: true, report: Some(r), .. }] if account == "a1" && r.stopped == Some(promail_model::job::StopHow::Discard)),
         "{removed:?}"
     );
     assert!(pool.configs.is_empty() && pool.workers.is_empty());

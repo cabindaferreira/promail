@@ -5,9 +5,9 @@ use super::*;
 
 #[test]
 fn calendars_and_contacts_sync_and_autodiscover_finds_the_server() {
-    use mailcraft_model::ical::CalEvent;
-    use mailcraft_model::pim::{LOCAL, Pim, StoredCard, StoredEvent, Tombstone};
-    use mailcraft_model::vcard::{Card, Typed};
+    use promail_model::ical::CalEvent;
+    use promail_model::pim::{LOCAL, Pim, StoredCard, StoredEvent, Tombstone};
+    use promail_model::vcard::{Card, Typed};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     let cal = d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -83,7 +83,7 @@ fn calendars_and_contacts_sync_and_autodiscover_finds_the_server() {
 
 #[test]
 fn sticky_notes_sync_with_the_notes_folder() {
-    use mailcraft_model::pim::{Note, Pim, StoredNote};
+    use promail_model::pim::{Note, Pim, StoredNote};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -114,7 +114,7 @@ fn sticky_notes_sync_with_the_notes_folder() {
 
 #[test]
 fn someone_elses_calendar_opens_read_only() {
-    use mailcraft_model::pim::{Pim, shared_calendar_id};
+    use promail_model::pim::{Pim, shared_calendar_id};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -148,7 +148,7 @@ fn someone_elses_calendar_opens_read_only() {
 /// listed as shared for its times alone, as that one is, not as an error (issue #140).
 #[test]
 fn a_calendar_shared_for_subject_and_place_is_listed_for_its_times() {
-    use mailcraft_model::pim::{Pim, shared_calendar_id};
+    use promail_model::pim::{Pim, shared_calendar_id};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -175,7 +175,7 @@ fn a_calendar_shared_for_subject_and_place_is_listed_for_its_times() {
 /// identities, not one.
 #[test]
 fn meetings_reusing_one_uid_each_reach_the_calendar() {
-    use mailcraft_model::pim::Pim;
+    use promail_model::pim::Pim;
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     let cal = d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -200,8 +200,8 @@ fn meetings_reusing_one_uid_each_reach_the_calendar() {
 /// there; someone who didn't keeps theirs read-only.
 #[test]
 fn someone_elses_calendar_can_be_changed_by_an_editor() {
-    use mailcraft_model::ical::CalEvent;
-    use mailcraft_model::pim::{Pim, StoredEvent, Tombstone, shared_calendar_id};
+    use promail_model::ical::CalEvent;
+    use promail_model::pim::{Pim, StoredEvent, Tombstone, shared_calendar_id};
     let mut d = Data { editors: vec!["ana@contoso.example".into()], ..Default::default() };
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -254,7 +254,7 @@ fn someone_elses_calendar_can_be_changed_by_an_editor() {
 /// editor may change it, while each of its events does (as Outlook finds by trying).
 #[test]
 fn an_editor_is_known_by_the_events_rights_too() {
-    use mailcraft_model::pim::{Pim, shared_calendar_id};
+    use promail_model::pim::{Pim, shared_calendar_id};
     let mut d = Data { editors: vec!["ana@contoso.example".into()], item_rights_only: true, ..Default::default() };
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -331,7 +331,7 @@ fn public_folders_list_under_their_own_folder_and_sync() {
     assert_eq!(fs.messages.len(), 1);
     assert_eq!(fs.messages[0].subject, "Holiday hours");
     // Issue #1: the organisation's shared contacts and calendars come in, read-only.
-    let sync = crate::ews_pim::sync(&c, &mailcraft_model::pim::Pim::default(), 0).unwrap();
+    let sync = crate::ews_pim::sync(&c, &promail_model::pim::Pim::default(), 0).unwrap();
     let books = sync.books.clone().unwrap_or_default();
     let book = books.iter().find(|b| b.id.starts_with("public:")).unwrap();
     assert_eq!((book.name.as_str(), book.read_only), ("Team › Company contacts", true));
@@ -385,7 +385,7 @@ fn a_shared_mailboxs_calendar_is_read_with_it() {
     let server = serve(d);
     let c = crate::ews::Client::connect(&server.url, &format!("{DOMAIN}\\{USER}"), PASSWORD, "riley@contoso.example").unwrap();
     crate::ews::list_folders(&c, &mut crate::jmap::State::default(), "a1").unwrap();
-    let out = crate::ews_pim::sync(&c, &mailcraft_model::pim::Pim::default(), 1_792_000_000).unwrap();
+    let out = crate::ews_pim::sync(&c, &promail_model::pim::Pim::default(), 1_792_000_000).unwrap();
     let cals = out.calendars.clone().unwrap();
     let names: Vec<(&str, &str)> = cals.iter().map(|c| (c.id.as_str(), c.name.as_str())).collect();
     assert_eq!(names, [(crate::ews_pim::CALENDAR, "Agenda"), ("shared:sales@contoso.example", "Sales")], "{names:?}");
@@ -434,7 +434,7 @@ fn shared_mailboxes_open_by_themselves_or_by_hand() {
     }
     assert!(!paths.iter().any(|p| p.contains("Boss") || p.contains("Archive") || p.ends_with("Outbox")), "{paths:?}");
     assert!(!paths.iter().any(|p| p.contains("riley@")), "the account's own mailbox isn't a shared one");
-    assert_eq!(folders.iter().filter(|f| f.role == mailcraft_model::FolderRole::Inbox).count(), 1, "only the account's own Inbox is its Inbox");
+    assert_eq!(folders.iter().filter(|f| f.role == promail_model::FolderRole::Inbox).count(), 1, "only the account's own Inbox is its Inbox");
     // Each shared mailbox is a mailbox of its own (issue #1: it showed as one of the
     // account's folders): its folders say whose they are, and what each is there.
     let folder = |path: &str| folders.iter().find(|f| f.path == path).unwrap();
@@ -442,16 +442,16 @@ fn shared_mailboxes_open_by_themselves_or_by_hand() {
     assert_eq!((top.mailbox.as_deref(), top.depth()), (Some("sales@contoso.example"), 0));
     let shared_inbox = folder(&format!("{sales_top}/Inbox"));
     assert_eq!(shared_inbox.mailbox.as_deref(), Some("sales@contoso.example"));
-    assert_eq!((shared_inbox.role, shared_inbox.mailbox_role), (mailcraft_model::FolderRole::Other, mailcraft_model::FolderRole::Inbox));
+    assert_eq!((shared_inbox.role, shared_inbox.mailbox_role), (promail_model::FolderRole::Other, promail_model::FolderRole::Inbox));
     assert!(shared_inbox.is_fixed() && top.is_fixed(), "a shared mailbox's top folder and Inbox can't be renamed or deleted");
     let quotes = folder(&format!("{sales_top}/Inbox/Quotes"));
-    assert_eq!((quotes.mailbox.as_deref(), quotes.mailbox_role), (Some("sales@contoso.example"), mailcraft_model::FolderRole::Other));
+    assert_eq!((quotes.mailbox.as_deref(), quotes.mailbox_role), (Some("sales@contoso.example"), promail_model::FolderRole::Other));
     assert!(!quotes.is_fixed());
     assert_eq!(folder("Team/Inbox").mailbox.as_deref(), Some("team@contoso.example"));
     assert!(folder("INBOX").mailbox.is_none() && folder("Sales").mailbox.is_none(), "the account's own folders are its own");
     // Shown after the account's own folders, each mailbox together, its Inbox first.
     let mut sorted = folders.clone();
-    mailcraft_model::sort_folders(&mut sorted);
+    promail_model::sort_folders(&mut sorted);
     let order: Vec<&str> = sorted.iter().map(|f| f.path.as_str()).collect();
     assert_eq!(
         order,
@@ -484,8 +484,8 @@ fn shared_mailboxes_open_by_themselves_or_by_hand() {
 /// is still read, with its classification and status.
 #[test]
 fn private_and_show_as_go_to_exchange_and_back() {
-    use mailcraft_model::ical::{CalEvent, Privacy, ShowAs, privacy, set_privacy, set_show_as, show_as};
-    use mailcraft_model::pim::{LOCAL, Pim, StoredEvent};
+    use promail_model::ical::{CalEvent, Privacy, ShowAs, privacy, set_privacy, set_show_as, show_as};
+    use promail_model::pim::{LOCAL, Pim, StoredEvent};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     let cal = d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -526,13 +526,13 @@ fn private_and_show_as_go_to_exchange_and_back() {
     assert_eq!((privacy(&h.event), show_as(&h.event)), (Privacy::Private, ShowAs::Busy));
 }
 
-/// Issue #25: an online meeting added in MailCraft, through Exchange: EWS has no place for the
+/// Issue #25: an online meeting added in Promail, through Exchange: EWS has no place for the
 /// `CONFERENCE` property, so the link lives on in the place and the block in the notes: Join
 /// still finds it there, and Remove online meeting still takes it out.
 #[test]
 fn an_online_meeting_survives_exchange_in_its_place_and_notes() {
-    use mailcraft_model::ical::{CalEvent, MeetingLabels, MeetingRoom};
-    use mailcraft_model::pim::{LOCAL, Pim, StoredEvent};
+    use promail_model::ical::{CalEvent, MeetingLabels, MeetingRoom};
+    use promail_model::pim::{LOCAL, Pim, StoredEvent};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -565,8 +565,8 @@ fn an_online_meeting_survives_exchange_in_its_place_and_notes() {
 /// a room's meeting (in the place and notes) all go up and come back.
 #[test]
 fn private_show_as_and_a_meeting_together_through_exchange() {
-    use mailcraft_model::ical::{CalEvent, MeetingLabels, MeetingRoom, Privacy, ShowAs, privacy, set_privacy, set_show_as, show_as};
-    use mailcraft_model::pim::{LOCAL, Pim, StoredEvent};
+    use promail_model::ical::{CalEvent, MeetingLabels, MeetingRoom, Privacy, ShowAs, privacy, set_privacy, set_show_as, show_as};
+    use promail_model::pim::{LOCAL, Pim, StoredEvent};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -602,7 +602,7 @@ fn private_show_as_and_a_meeting_together_through_exchange() {
 /// event's reminder turned off instead.
 #[test]
 fn reminders_answered_here_are_answered_on_exchange() {
-    use mailcraft_model::pim::{Pim, ReminderAnswer};
+    use promail_model::pim::{Pim, ReminderAnswer};
     let nov4 = 1_793_782_800; // 2026-11-04 09:00 UTC
     let answer = |uid: &str, href: &str, series: bool, snooze_until: Option<i64>| ReminderAnswer {
         calendar: "calendar".into(),
@@ -667,7 +667,7 @@ fn reminders_answered_here_are_answered_on_exchange() {
 /// the event were gone. One for something no longer there is done.
 #[test]
 fn a_refused_delete_is_said_and_kept() {
-    use mailcraft_model::pim::{Pim, Tombstone, shared_calendar_id};
+    use promail_model::pim::{Pim, Tombstone, shared_calendar_id};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -698,7 +698,7 @@ fn a_refused_delete_is_said_and_kept() {
 /// said, at every sync. One refused for want of rights stays, as it may be allowed later.
 #[test]
 fn a_delete_of_an_id_that_isnt_one_is_said_once() {
-    use mailcraft_model::pim::{Pim, Tombstone, shared_calendar_id};
+    use promail_model::pim::{Pim, Tombstone, shared_calendar_id};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");
@@ -738,8 +738,8 @@ fn a_delete_of_an_id_that_isnt_one_is_said_once() {
 /// won't list, and public folders it won't, are said, and the calendar is read all the same.
 #[test]
 fn a_changed_contact_is_made_again_and_refusals_are_said() {
-    use mailcraft_model::pim::{Pim, StoredCard};
-    use mailcraft_model::vcard::Card;
+    use promail_model::pim::{Pim, StoredCard};
+    use promail_model::vcard::Card;
     let mut d = Data { pf_hierarchy: Some("PFHierarchy@contoso.example".into()), ..Default::default() };
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");
     let cal = d.folder("Calendar", None, Some("calendar"), "IPF.Appointment");

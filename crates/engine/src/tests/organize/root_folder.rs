@@ -4,8 +4,8 @@
 
 use super::*;
 
-fn folder(account: &str, path: &str, role: FolderRole) -> mailcraft_model::Folder {
-    mailcraft_model::Folder { account: account.into(), path: path.into(), delimiter: Some('.'), role, selectable: true, ..Default::default() }
+fn folder(account: &str, path: &str, role: FolderRole) -> promail_model::Folder {
+    promail_model::Folder { account: account.into(), path: path.into(), delimiter: Some('.'), role, selectable: true, ..Default::default() }
 }
 
 /// The account's folders as the folder pane lists them: each one's path and how far it's set in.
@@ -16,7 +16,7 @@ fn shown(s: &Session, id: &str) -> Vec<(String, usize)> {
 
 #[test]
 fn folders_under_inbox_are_top_folders() {
-    let mut s = Session::open(Some(temp("root-folder")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("root-folder")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let listed = |extra: &[&str]| {
         let mut folders = vec![

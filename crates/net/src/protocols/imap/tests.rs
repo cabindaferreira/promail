@@ -343,7 +343,7 @@ fn a_plain_expunge_spares_what_others_marked() {
 fn a_flag_change_told_in_passing_makes_no_message() {
     let s = b"* OK hi\r\n* 1 FETCH (UID 5 FLAGS () RFC822.SIZE 20 BODY[HEADER] {15}\r\nSubject: five\r\n)\r\n* 9 FETCH (UID 300 FLAGS (\\Seen) MODSEQ (991))\r\nM1 OK done\r\n";
     let mut c = Client::from_stream(Script::new(s)).unwrap();
-    let mut st = mailcraft_store::FolderState { validity: 1, ..Default::default() };
+    let mut st = promail_store::FolderState { validity: 1, ..Default::default() };
     crate::sync::fetch_headers(&mut c, &mut st, "a", "INBOX", &[5], &mut Default::default()).unwrap();
     assert_eq!(st.messages.iter().map(|m| (m.key.uid, m.subject.clone())).collect::<Vec<_>>(), [(5, "five".to_string())]);
 }
@@ -407,15 +407,15 @@ fn a_completion_in_another_language_is_still_done() {
 }
 
 /// Issue #123: NTLM (Outlook's Secure Password Authentication). A server that offers NTLM and not
-/// the password (`AUTH=PLAIN`) is signed in to with it, left to MailCraft or chosen: one that takes
+/// the password (`AUTH=PLAIN`) is signed in to with it, left to Promail or chosen: one that takes
 /// no password on the connection, and Cyrus with NTLM alone, which names no `LOGINDISABLED` and
 /// refuses `LOGIN`. It was "the server does not allow sign-in", or a refused password. The answer
 /// proves the password, which never crosses.
 #[test]
 fn ntlm_signs_in_where_a_password_isnt_taken() {
-    use mailcraft_model::SignInMethod;
+    use promail_model::SignInMethod;
     let challenge = crate::ntlm::make_challenge([9; 8], &[]);
-    let rest = format!("+ \r\n+ {}\r\nM1 OK [CAPABILITY IMAP4rev1 MOVE] signed in\r\n", mailcraft_model::base64::encode(&challenge));
+    let rest = format!("+ \r\n+ {}\r\nM1 OK [CAPABILITY IMAP4rev1 MOVE] signed in\r\n", promail_model::base64::encode(&challenge));
     let greetings =
         ["* OK [CAPABILITY IMAP4rev1 AUTH=NTLM AUTH=GSSAPI LOGINDISABLED] ready\r\n", "* OK [CAPABILITY IMAP4rev1 AUTH=NTLM SASL-IR] Cyrus\r\n"];
     for (greeting, method) in greetings.iter().flat_map(|g| [(g, SignInMethod::Automatic), (g, SignInMethod::Ntlm)]) {
@@ -435,7 +435,7 @@ fn ntlm_signs_in_where_a_password_isnt_taken() {
     // Refused: in the server's words, as a refused sign-in.
     let refused = format!(
         "* OK [CAPABILITY IMAP4rev1 AUTH=NTLM] ready\r\n+ \r\n+ {}\r\nM1 NO [AUTHENTICATIONFAILED] wrong password\r\n",
-        mailcraft_model::base64::encode(&challenge)
+        promail_model::base64::encode(&challenge)
     );
     let mut c = Client::from_stream(Script::new(refused.as_bytes())).unwrap();
     let e = c.login_as("riley", "nope", SignInMethod::Ntlm);
@@ -452,7 +452,7 @@ fn ntlm_signs_in_where_a_password_isnt_taken() {
 /// is sent.
 #[test]
 fn the_chosen_sign_in_is_the_one_used() {
-    use mailcraft_model::SignInMethod;
+    use promail_model::SignInMethod;
     let both = "* OK [CAPABILITY IMAP4rev1 AUTH=PLAIN AUTH=NTLM] ready\r\nM1 OK signed in\r\nM2 OK done\r\n";
     for method in [SignInMethod::Automatic, SignInMethod::Password] {
         let mut c = Client::from_stream(Script::new(both.as_bytes())).unwrap();

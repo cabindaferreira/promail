@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// MailCraft's own colour, the accent when none is chosen ([`theme::APP_COLOR`]).
+/// Promail's own colour, the accent when none is chosen ([`theme::APP_COLOR`]).
 const APP_RGB: [u8; 3] = [theme::APP_COLOR.r(), theme::APP_COLOR.g(), theme::APP_COLOR.b()];
 
 pub(super) mod agents;
@@ -179,7 +179,7 @@ fn switch_row(s: &Session, ui: &mut Ui, t: &Tokens, first: bool, w: Switch<'_>, 
     });
 }
 
-/// The accent colours as swatches (MailCraft's teal first), then any colour with a picker.
+/// The accent colours as swatches (Promail's teal first), then any colour with a picker.
 fn accent_choice(ui: &mut Ui, t: &Tokens, current: &str, acts: &mut Vec<Action>) {
     let names = [
         ("teal", tl!("Teal")),
@@ -200,7 +200,7 @@ fn accent_choice(ui: &mut Ui, t: &Tokens, current: &str, acts: &mut Vec<Action>)
             // Any colour: what's chosen now, or the accent in use, to start from.
             // A round swatch like the others, ringed only when it's the one chosen; a "+" on
             // it while it isn't (a block in the accent's colour read as a second chosen swatch).
-            let rgb = mailcraft_engine::accent_rgb(current).unwrap_or(APP_RGB);
+            let rgb = promail_engine::accent_rgb(current).unwrap_or(APP_RGB);
             let mine = current.starts_with('#');
             let (rect, r) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
             widgets::named(ui, &r, tl!("Any colour"), true, Some(mine));
@@ -228,7 +228,7 @@ fn accent_choice(ui: &mut Ui, t: &Tokens, current: &str, acts: &mut Vec<Action>)
         }
         let ordered: Vec<(&str, &str)> = if from_end { names.iter().rev().copied().collect() } else { names.to_vec() };
         for (code, label) in ordered {
-            let rgb = mailcraft_engine::accent_rgb(code).unwrap_or(APP_RGB);
+            let rgb = promail_engine::accent_rgb(code).unwrap_or(APP_RGB);
             let on = current == code || (code == "teal" && current.is_empty());
             let (rect, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
             widgets::named(ui, &resp, label, true, Some(on));

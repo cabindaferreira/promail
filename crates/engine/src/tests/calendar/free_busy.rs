@@ -1,9 +1,9 @@
 //! Issue #140: a colleague's calendar shared for its free/busy time alone shows those times,
 //! asked for while the calendar shows them, kept a few minutes, said when they can't be had.
 
-use mailcraft_model::ical::ShowAs;
-use mailcraft_model::pim::free_busy::{Busy, FreeBusyAnswer};
-use mailcraft_model::pim::{CalendarInfo, shared_calendar_id};
+use promail_model::ical::ShowAs;
+use promail_model::pim::free_busy::{Busy, FreeBusyAnswer};
+use promail_model::pim::{CalendarInfo, shared_calendar_id};
 
 use super::*;
 use crate::{AgendaItem, FreeBusyState, GuestTimes, Module};
@@ -30,7 +30,7 @@ pub(super) fn day(d: &str) -> i64 {
 /// `2026-11-03T09:00:00Z` in Unix seconds.
 pub(super) fn at(t: &str) -> i64 {
     let n = |a: usize, b: usize| t[a..b].parse::<u32>().unwrap();
-    mailcraft_model::dates::days_from_civil(i64::from(n(0, 4)), n(5, 7), n(8, 10)) * 86_400 + i64::from(n(11, 13) * 3600 + n(14, 16) * 60)
+    promail_model::dates::days_from_civil(i64::from(n(0, 4)), n(5, 7), n(8, 10)) * 86_400 + i64::from(n(11, 13) * 3600 + n(14, 16) * 60)
 }
 
 /// What the session asked for: (account, people, from, to).
@@ -96,7 +96,7 @@ fn times_are_asked_for_while_the_calendar_shows_them() {
     assert_eq!((items[0].summary.as_str(), items[0].calendar.as_str(), items[0].all_day), ("", id.as_str(), true), "the day away first");
     assert_eq!(items[0].show_as, ShowAs::OutOfOffice);
     assert_eq!((items[1].summary.as_str(), items[1].start, items[1].all_day), ("Budget review", at("2026-11-03T09:00:00Z"), false));
-    assert_eq!((items[2].summary.as_str(), items[2].privacy, items[2].status.as_str()), ("", mailcraft_model::ical::Privacy::Private, "TENTATIVE"));
+    assert_eq!((items[2].summary.as_str(), items[2].privacy, items[2].status.as_str()), ("", promail_model::ical::Privacy::Private, "TENTATIVE"));
     // Not an event of anyone's here: nothing to change or remind of.
     assert!(s.run("event.delete", &json!({"uid": items[1].uid})).is_err());
     assert!(s.due_reminders(at("2026-11-03T09:00:00Z")).iter().all(|r| r.summary != "Budget review"));
@@ -159,7 +159,7 @@ fn a_week_far_off_is_asked_for_at_once_and_a_failure_is_said_and_tried_again() {
 /// Issue #322: a meeting's Scheduling Assistant asking for a colleague's times on another week
 /// (its day) while the calendar shows theirs. Each answer took the place of the other's, so each
 /// asked again, without end: the Work week drew their times and none, by turns, as fast as the
-/// server answered, until MailCraft was restarted. Each keeps its own now, asked once.
+/// server answered, until Promail was restarted. Each keeps its own now, asked once.
 #[test]
 fn the_scheduling_assistant_and_the_calendar_dont_take_each_others_times() {
     let (mut s, account, id) = with_ana("free-busy-two-askers");
@@ -260,7 +260,7 @@ fn the_schedule_view_shows_a_day_and_its_peoples_times() {
 /// their calendar's; without them, the user's own do.
 #[test]
 fn a_colleagues_work_hours_come_with_their_times() {
-    use mailcraft_model::pim::work_hours::{WorkHours, WorkPeriod, WorkZone};
+    use promail_model::pim::work_hours::{WorkHours, WorkPeriod, WorkZone};
     let (mut s, account, id) = with_ana("free-busy-work-hours");
     let wednesday = (at("2026-11-04T00:00:00Z"), at("2026-11-05T00:00:00Z"));
     // Not answered yet: the user's own, 08:00 to 17:00 here (UTC).
@@ -281,12 +281,12 @@ fn a_colleagues_work_hours_come_with_their_times() {
 /// that doesn't schedule (Radicale) can't, and says why.
 #[test]
 fn a_calendar_server_that_schedules_gives_colleagues_times() {
-    let mut s = Session::open(Some(temp("free-busy-caldav")), mailcraft_model::dates::Clock::new(at("2026-11-04T12:00:00Z"), 0));
+    let mut s = Session::open(Some(temp("free-busy-caldav")), promail_model::dates::Clock::new(at("2026-11-04T12:00:00Z"), 0));
     let added = s.run("account.add", &json!({"email": "zoe@example.org", "username": "zoe", "password": "pw", "dav": "https://dav.example.org/"}));
     let account = added.unwrap()["account"].as_str().unwrap().to_string();
     let own = "https://dav.example.org/calendars/zoe/personal/".to_string();
     let synced = |s: &mut Session, schedules: bool| {
-        let sync = mailcraft_model::pim::DavSync {
+        let sync = promail_model::pim::DavSync {
             caldav_home: Some("https://dav.example.org/calendars/zoe/".into()),
             calendars: Some(vec![CalendarInfo { id: own.clone(), name: "Personal".into(), ..Default::default() }]),
             auto_schedule: Some(schedules),

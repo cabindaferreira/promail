@@ -2,7 +2,7 @@
 //! Sent once its copy is there, due and reminding as chosen; a reply from someone else marks it
 //! complete.
 
-use mailcraft_model::{Folder, MessageKey, Summary};
+use promail_model::{Folder, MessageKey, Summary};
 
 use super::*;
 
@@ -28,7 +28,7 @@ fn send(s: &mut Session, id: &str, follow_up: Value) -> String {
     let jobs = s.take_jobs();
     let Some(Job::Send { id: sent, raw, .. }) = jobs.iter().find(|j| matches!(j, Job::Send { .. })) else { panic!("{jobs:?}") };
     s.apply(Event::Sent { account: id.into(), id: *sent });
-    mailcraft_mime::written_message_id(raw).trim().to_string()
+    promail_mime::written_message_id(raw).trim().to_string()
 }
 
 /// A message in `folder` at `uid` from `from`, answering `answers` (a Message-ID; empty: none).
@@ -36,8 +36,8 @@ fn mail(id: &str, folder: &str, uid: u32, from: &str, message_id: &str, answers:
     Summary {
         key: MessageKey { account: id.into(), folder: folder.into(), validity: 7, uid },
         message_id: message_id.into(),
-        from: mailcraft_model::EmailAddress::new("", from),
-        to: vec![mailcraft_model::EmailAddress::new("", "riley@studio.example")],
+        from: promail_model::EmailAddress::new("", from),
+        to: vec![promail_model::EmailAddress::new("", "riley@studio.example")],
         in_reply_to: answers.into(),
         references: if answers.is_empty() { Vec::new() } else { vec![answers.into()] },
         subject: "Budget".into(),
@@ -62,15 +62,15 @@ fn flag_ops(s: &mut Session) -> Vec<Op> {
 #[test]
 fn a_message_flagged_while_written_is_flagged_in_sent_until_a_reply() {
     let (mut s, id) = account("follow-up-sent");
-    let today = mailcraft_model::dates::today(&s.clock);
-    let tomorrow = mailcraft_model::dates::day_string(today + 1);
+    let today = promail_model::dates::today(&s.clock);
+    let tomorrow = promail_model::dates::day_string(today + 1);
     let mid = send(&mut s, &id, json!({"due": "tomorrow", "reminder": format!("{tomorrow}T10:00")}));
     assert!(!mid.is_empty());
     assert!(s.compose.is_none(), "sent");
     let at = s.clock.utc((today + 1) * 86_400 + 10 * 3600);
 
     // Its copy comes into Sent (after a restart): flagged, due tomorrow, reminding at ten.
-    let mut s = Session::open(s.store.clone(), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(s.store.clone(), promail_model::dates::Clock::new(NOW, 0));
     let f = |p: &str, role| Folder { account: id.clone(), path: p.into(), role, selectable: true, ..Default::default() };
     s.apply(Event::Folders {
         account: id.clone(),
@@ -82,7 +82,7 @@ fn a_message_flagged_while_written_is_flagged_in_sent_until_a_reply() {
     assert!(m.flags.flagged);
     assert_eq!((s.follow_up_due(&m), s.message_reminder(&m)), (Some(today + 1), Some(at)));
     assert!(flag_ops(&mut s).contains(&Op::SetFlag { keys: vec![copy.clone()], flag: Flag::Flagged, on: true }), "on the server too");
-    assert!(s.run("edit.undo", &json!({})).is_err(), "MailCraft flagged it: nothing to undo");
+    assert!(s.run("edit.undo", &json!({})).is_err(), "Promail flagged it: nothing to undo");
 
     // The user's own mail naming it (another copy, a note to self) isn't a reply.
     file_in(&mut s, mail(&id, "INBOX", 1, "Riley@Studio.example", "<note@studio.example>", &mid), None);
@@ -157,7 +157,7 @@ fn the_samples_copy_is_flagged_as_its_sent() {
     s.run("folder.open", &json!({"account": "sample", "folder": "Sent"})).unwrap();
     let m = s.list.iter().find(|m| m.subject == "Storyboard").cloned().unwrap();
     assert!(m.flags.flagged);
-    let next_week = mailcraft_model::dates::FollowUp::NextWeek.due(&s.clock);
+    let next_week = promail_model::dates::FollowUp::NextWeek.due(&s.clock);
     assert_eq!(s.follow_up_due(&m), Some(next_week));
 }
 
@@ -166,11 +166,11 @@ fn the_samples_copy_is_flagged_as_its_sent() {
 fn compose_takes_a_follow_up() {
     let mut s = sample_session("follow-up-compose");
     s.run("mail.new", &json!({})).unwrap();
-    let today = mailcraft_model::dates::today(&s.clock);
+    let today = promail_model::dates::today(&s.clock);
     s.run("compose.update", &json!({"followUp": {"due": "2026-12-24", "reminder": "2026-12-23"}})).unwrap();
     let f = s.compose.as_ref().and_then(|c| c.follow_up).unwrap();
-    assert_eq!(f.due, Some(mailcraft_model::dates::days_from_civil(2026, 12, 24)));
-    assert_eq!(f.reminder, Some(s.clock.utc(mailcraft_model::dates::days_from_civil(2026, 12, 23) * 86_400 + 9 * 3600)));
+    assert_eq!(f.due, Some(promail_model::dates::days_from_civil(2026, 12, 24)));
+    assert_eq!(f.reminder, Some(s.clock.utc(promail_model::dates::days_from_civil(2026, 12, 23) * 86_400 + 9 * 3600)));
     s.run("compose.update", &json!({"followUp": {"due": "tomorrow"}})).unwrap();
     assert_eq!(s.compose.as_ref().and_then(|c| c.follow_up), Some(crate::SentFollowUp { due: Some(today + 1), reminder: None }));
     for bad in [json!({"followUp": {"due": "soon"}}), json!({"followUp": "tomorrow"}), json!({"followUp": {"reminder": "later"}, "subject": "x"})] {
@@ -184,7 +184,7 @@ fn compose_takes_a_follow_up() {
 /// What's watched comes from the disk: what can't be one is left out as it's read.
 #[test]
 fn the_watches_read_from_disk_are_sound() {
-    let long = "x".repeat(mailcraft_model::organize::MAX_FOLLOW_UP_ID + 1);
+    let long = "x".repeat(promail_model::organize::MAX_FOLLOW_UP_ID + 1);
     let read: Vec<crate::session::ReplyWatch> = serde_json::from_value(json!([
         {"account": "a", "messageId": "<ok@x>", "followUp": {"due": 20_400}, "since": NOW},
         {"account": "a", "messageId": "<far@x>", "followUp": {"due": i64::MAX}, "since": NOW},
@@ -209,12 +209,12 @@ fn on_exchange_the_sent_items_flag_is_the_servers() {
     );
     s.prefs.undo_send_secs = 0;
     s.take_jobs();
-    let today = mailcraft_model::dates::today(&s.clock);
-    let tomorrow = mailcraft_model::dates::day_string(today + 1);
+    let today = promail_model::dates::today(&s.clock);
+    let tomorrow = promail_model::dates::day_string(today + 1);
     let mid = send(&mut s, &id, json!({"due": "tomorrow", "reminder": format!("{tomorrow}T10:00")}));
     let copy = file_in(&mut s, mail(&id, "Sent Items", 1, "zoe@contoso.example", &mid, ""), None);
     let ops = flag_ops(&mut s);
-    let day = mailcraft_model::FollowUpDay { day: today + 1, at: s.clock.midnight(today + 1) };
+    let day = promail_model::FollowUpDay { day: today + 1, at: s.clock.midnight(today + 1) };
     let at = s.clock.utc((today + 1) * 86_400 + 10 * 3600);
     for want in [
         Op::SetFlag { keys: vec![copy.clone()], flag: Flag::Flagged, on: true },

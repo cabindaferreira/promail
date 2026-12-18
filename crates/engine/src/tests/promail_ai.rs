@@ -2,7 +2,7 @@
 //! handed to the network layer only with a key, their answers kept for the window, and a mail
 //! merge's messages each to one person, the message being written left as it was.
 
-use mailcraft_model::ai::AiProvider;
+use promail_model::ai::AiProvider;
 
 use super::*;
 use crate::policy::Organisation;
@@ -91,7 +91,7 @@ fn a_merge_sends_each_message_to_one_person() {
     s.run("mail.new", &json!({})).unwrap();
     s.run("compose.update", &json!({"to": "other@example.org", "body": "being written"})).unwrap();
     s.take_jobs();
-    let to = mailcraft_model::EmailAddress::new("Ana Lima", "ana@example.org");
+    let to = promail_model::EmailAddress::new("Ana Lima", "ana@example.org");
     let body = crate::merge_fields("Olá {primeiro_nome},\n\nObrigado.", &to.name, &to.email);
     s.send_merged(Some(&id), &to, "Convite", &body).unwrap();
     let jobs = s.take_jobs();
@@ -100,13 +100,13 @@ fn a_merge_sends_each_message_to_one_person() {
     };
     assert_eq!(recipients, vec!["ana@example.org".to_string()]);
     assert_eq!(sent_folder.as_deref(), Some("Sent"));
-    let p = mailcraft_mime::parse(&raw).unwrap();
+    let p = promail_mime::parse(&raw).unwrap();
     assert_eq!(p.subject, "Convite");
     assert!(p.text.contains("Olá Ana,") && p.text.contains("Zoe Park"), "{}", p.text);
     assert!(p.cc.is_empty() && p.to.len() == 1);
     // The message being written is as it was.
     let c = s.compose.as_ref().unwrap();
     assert_eq!((c.to.as_str(), c.body.starts_with("being written")), ("other@example.org", true));
-    assert!(s.send_merged(Some(&id), &mailcraft_model::EmailAddress::new("", "not an address"), "x", "y").is_err());
+    assert!(s.send_merged(Some(&id), &promail_model::EmailAddress::new("", "not an address"), "x", "y").is_err());
     assert!(s.send_merged(Some(&id), &to, " ", "y").is_err());
 }

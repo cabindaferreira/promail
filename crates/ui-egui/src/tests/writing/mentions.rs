@@ -2,7 +2,7 @@
 //! name suggest people as To does; the one taken is put in the text, a link to their address,
 //! and added to To.
 
-use mailcraft_engine::mime::rich::Styles;
+use promail_engine::mime::rich::Styles;
 
 use super::*;
 
@@ -26,7 +26,7 @@ fn writing(name: &str, body: &str) -> (MailApp, egui::Context) {
     (a, ctx)
 }
 
-fn message(a: &MailApp) -> mailcraft_engine::Compose {
+fn message(a: &MailApp) -> promail_engine::Compose {
     a.session.compose.clone().expect("a message is written")
 }
 
@@ -99,7 +99,7 @@ fn a_mention_in_the_text_takes_the_place_of_what_was_typed() {
     let (a, _) = writing("mention-middle", "Hi @zo there");
     let mut ed = crate::rich_edit::Editor::new(message(&a).id);
     let mut c = message(&a);
-    let zoe = mailcraft_engine::model::EmailAddress { name: "Zoe\nPark".into(), email: " zoe@studio.example".into() };
+    let zoe = promail_engine::model::EmailAddress { name: "Zoe\nPark".into(), email: " zoe@studio.example".into() };
     let at = crate::rich_edit::mention(&mut ed, &mut c, 3..6, &zoe);
     assert_eq!((c.body.as_str(), at), ("Hi @Zoe Park there", 13), "after the space that was there");
     assert_eq!(c.to, "Zoe Park <zoe@studio.example>; ");

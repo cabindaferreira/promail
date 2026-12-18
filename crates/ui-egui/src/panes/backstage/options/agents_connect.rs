@@ -1,9 +1,9 @@
-//! Options' AI agents card: connecting an assistant to MailCraft's MCP server. Claude Desktop in
+//! Options' AI agents card: connecting an assistant to Promail's MCP server. Claude Desktop in
 //! one click, its settings file changed only once the user confirms (and everything else in it
 //! kept); for Cursor, VS Code, Claude Code and the others, what to paste copied. The program
-//! they start (`mailcraft-cli mcp`) is shown. Nothing here asks the network.
+//! they start (`promail-cli mcp`) is shown. Nothing here asks the network.
 
-use mailcraft_engine::agents::setup;
+use promail_engine::agents::setup;
 
 use super::*;
 
@@ -27,17 +27,17 @@ pub(super) fn connect(t: &Tokens, ui: &mut Ui) {
     let shown = cli.display().to_string();
     if let Some(config) = setup::claude_desktop_config() {
         let about = tf!(
-            "Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.",
+            "Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.",
             path = config.display()
         );
         setting(ui, t, false, tl!("Connect to Claude Desktop"), Some(&about), |ui| {
             if st.confirming {
                 ui.horizontal(|ui| {
-                    ui.label(tl!("Add MailCraft to Claude Desktop?"));
+                    ui.label(tl!("Add Promail to Claude Desktop?"));
                     if ui.button(tl!("Connect")).clicked() {
                         st.confirming = false;
                         st.said = Some(match setup::connect_claude_desktop(&config, &cli) {
-                            Ok(()) => Ok(tl!("Claude Desktop is connected: restart it to use MailCraft").to_string()),
+                            Ok(()) => Ok(tl!("Claude Desktop is connected: restart it to use Promail").to_string()),
                             Err(e) => Err(tf!("Claude Desktop's settings weren't changed: {why}", why = e)),
                         });
                     }

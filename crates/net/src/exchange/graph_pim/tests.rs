@@ -26,7 +26,7 @@ fn recurrences_both_ways() {
     assert_eq!(rrule_of(&yearly).as_deref(), Some("FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=14"));
     assert_eq!(rrule_of(&json!({"pattern": {"type": "hourly"}})), None);
     // And back.
-    let start = mailcraft_jmap::utc_date("2026-10-05T09:00:00Z").unwrap();
+    let start = promail_jmap::utc_date("2026-10-05T09:00:00Z").unwrap();
     let r = recurrence_of("FREQ=WEEKLY;BYDAY=MO,WE;INTERVAL=2;UNTIL=20261231T235959Z", start).unwrap();
     assert_eq!(r["pattern"]["daysOfWeek"], json!(["monday", "wednesday"]));
     assert_eq!((r["pattern"]["interval"].as_u64(), r["range"]["endDate"].as_str()), (Some(2), Some("2026-12-31")));
@@ -63,12 +63,12 @@ fn recurrences_both_ways() {
     }
 }
 
-/// Issue #25: an online meeting added in MailCraft goes to Graph in the place and the
+/// Issue #25: an online meeting added in Promail goes to Graph in the place and the
 /// notes (Graph has no `CONFERENCE`); Exchange gives the notes back as HTML, and the block
 /// read from it is still found, joined and taken out.
 #[test]
 fn an_online_meeting_goes_through_graph_in_its_place_and_notes() {
-    use mailcraft_model::ical::{MeetingLabels, MeetingRoom};
+    use promail_model::ical::{MeetingLabels, MeetingRoom};
     let room = MeetingRoom::new("Jitsi", "https://meet.example.edu/rooms/abc-def-ghi", "42", "").unwrap();
     let mut e = CalEvent {
         uid: "g1".into(),

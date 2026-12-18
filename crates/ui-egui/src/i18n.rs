@@ -8,7 +8,7 @@
 //! in both columns, `#` comments.
 //!
 //! The language follows the system's (Windows display language, macOS preferred languages,
-//! `LANG`/`LC_*`; `MAILCRAFT_LANGUAGE` overrides) unless one is chosen in Settings.
+//! `LANG`/`LC_*`; `PROMAIL_LANGUAGE` overrides) unless one is chosen in Settings.
 //!
 //! # Adding a language
 //! Add `xx.tsv` next to `es.tsv` (translate from the *meaning* of the English, never from another
@@ -19,7 +19,7 @@ use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
-use mailcraft_engine::model::dates;
+use promail_engine::model::dates;
 
 /// The language setting that follows the system.
 pub const AUTO: &str = "auto";
@@ -87,7 +87,7 @@ fn unescape(text: &str) -> Result<String, String> {
 }
 
 /// A right-to-left language's translation with each of its paragraphs reading from the right, as
-/// it's written: one whose first word is in Latin letters ("MailCraft ישאל שוב…", "Ctrl+Enter
+/// it's written: one whose first word is in Latin letters ("Promail ישאל שוב…", "Ctrl+Enter
 /// שולח…") was laid out left to right, the sentence read back to front, its full stop at its
 /// start. A right-to-left mark (U+200F) before such a paragraph sets its direction (UAX #9, P2).
 /// A value filled in (`{n}`) doesn't count: it's isolated ([`fmt`]). One with no Hebrew or Arabic
@@ -271,7 +271,7 @@ impl Lang {
         all.sort_by_cached_key(|l| {
             // Latin letters, accented ones too, end before U+0250.
             let latin = l.name().chars().all(|c| !c.is_alphabetic() || (c as u32) < 0x250);
-            (l.code() != "en", !latin, mailcraft_engine::model::search::fold::fold_all(l.name()), l.name().to_string())
+            (l.code() != "en", !latin, promail_engine::model::search::fold::fold_all(l.name()), l.name().to_string())
         });
         all
     }
@@ -320,7 +320,7 @@ pub fn system_lang() -> Lang {
     }
     static SYSTEM: OnceLock<Lang> = OnceLock::new();
     *SYSTEM.get_or_init(|| {
-        if let Some(l) = std::env::var("MAILCRAFT_LANGUAGE").ok().and_then(|v| lang_from_tag(&v)) {
+        if let Some(l) = std::env::var("PROMAIL_LANGUAGE").ok().and_then(|v| lang_from_tag(&v)) {
             return l;
         }
         sys_locale::get_locales().take(16).find_map(|t| lang_from_tag(&t)).unwrap_or(Lang::EN)
@@ -336,7 +336,7 @@ pub fn set_current(lang: Lang) {
     CURRENT.set(lang);
 }
 
-/// A category's name as shown: one of the five MailCraft starts with, while it's still called
+/// A category's name as shown: one of the five Promail starts with, while it's still called
 /// that, in the language shown (they stayed English in every language); any other as it's named.
 pub fn category(name: &str) -> &str {
     const BUILT_IN: [&str; 5] = ["Important", "Work", "Personal", "To do", "Later"];
@@ -384,11 +384,11 @@ pub fn tfmt(template: &str, args: &[(&str, &str)]) -> String {
     fmt(tr(current(), template), args)
 }
 
-/// MailCraft's own words for a refusal, found in an error (Google asking for an app password,
+/// Promail's own words for a refusal, found in an error (Google asking for an app password,
 /// issue #164: after "sign-in failed: " where the server's refusal of a message passes it
 /// on), translated; `None` for a server's own words, which aren't.
 pub fn fixed_reason(error: &str) -> Option<String> {
-    [mailcraft_engine::model::GOOGLE_APP_PASSWORD_NEEDED].into_iter().find(|r| error.contains(r)).map(|r| t(r).to_string())
+    [promail_engine::model::GOOGLE_APP_PASSWORD_NEEDED].into_iter().find(|r| error.contains(r)).map(|r| t(r).to_string())
 }
 
 /// An error as shown: [`fixed_reason`] alone where it holds one, else as it is.
@@ -401,10 +401,14 @@ pub fn error(e: &str) -> String {
 pub fn notice(text: &str) -> String {
     // Not sent, and kept in the Outbox to try again: both halves in the user's language.
     if let Some(rest) = text.strip_prefix("Not sent: ")
-        && let Some(why) = rest.strip_suffix(mailcraft_engine::KEPT_IN_OUTBOX)
+        && let Some(why) = rest.strip_suffix(promail_engine::KEPT_IN_OUTBOX)
     {
         let why = fixed_reason(why).unwrap_or_else(|| why.to_string());
-        return format!("{} {}", tfmt("Not sent: {error}", &[("error", why.trim_end_matches('.'))]), t("It's kept in the Outbox, to try again, edit or delete."));
+        return format!(
+            "{} {}",
+            tfmt("Not sent: {error}", &[("error", why.trim_end_matches('.'))]),
+            t("It's kept in the Outbox, to try again, edit or delete.")
+        );
     }
     match (fixed_reason(text), text.starts_with("Not sent: ")) {
         (Some(r), true) => tfmt("Not sent: {error}", &[("error", &r)]),
@@ -449,7 +453,7 @@ pub fn heading(s: &str) -> String {
 
 /// A folder's name as shown: the name its server gives a special folder as it is (Exchange
 /// names them in the mailbox's language, as Outlook shows them), any other translated.
-pub fn folder(f: &mailcraft_engine::model::Folder) -> String {
+pub fn folder(f: &promail_engine::model::Folder) -> String {
     match f.server_name() {
         Some(n) => n.to_string(),
         None => tc("folder", &f.display_name()).to_string(),

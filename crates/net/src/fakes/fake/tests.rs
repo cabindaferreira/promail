@@ -2,8 +2,8 @@
 
 use std::time::{Duration, Instant};
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::{AccountConfig, Event, Flag, FolderRole, Job, MessageKey, Op, Security, ServerConfig, SyncStatus};
+use promail_model::job::Secret;
+use promail_model::{AccountConfig, Event, Flag, FolderRole, Job, MessageKey, Op, Security, ServerConfig, SyncStatus};
 
 use super::*;
 use crate::waiting::{events_until, eventually, until};
@@ -309,21 +309,21 @@ fn remote_changes_flags_moves_deletes_and_appends() {
 
 /// For looking at the app against a mail server that acts as Outlook.com does, on
 /// 127.0.0.1:1143 without TLS (user name anything, password `pw`, OAuth token `good-token`):
-/// `MAILCRAFT_FAKE_REFUSE` refuses every password with its text ("Basic authentication is
-/// disabled"); `MAILCRAFT_FAKE_CLOSED` (an address) takes that address's token but won't
-/// open its mailbox. Run: `cargo test -p mailcraft-net serve_imap_for_the_app -- --ignored`.
+/// `PROMAIL_FAKE_REFUSE` refuses every password with its text ("Basic authentication is
+/// disabled"); `PROMAIL_FAKE_CLOSED` (an address) takes that address's token but won't
+/// open its mailbox. Run: `cargo test -p promail-net serve_imap_for_the_app -- --ignored`.
 #[test]
 #[ignore = "a server for looking at the app, run by hand: it never ends"]
 fn serve_imap_for_the_app() {
     let st = State::new();
     {
         let mut s = st.lock().unwrap();
-        s.refuse_passwords = std::env::var("MAILCRAFT_FAKE_REFUSE").ok().filter(|v| !v.is_empty());
-        s.not_connected.extend(std::env::var("MAILCRAFT_FAKE_CLOSED").ok().filter(|v| !v.is_empty()));
+        s.refuse_passwords = std::env::var("PROMAIL_FAKE_REFUSE").ok().filter(|v| !v.is_empty());
+        s.not_connected.extend(std::env::var("PROMAIL_FAKE_CLOSED").ok().filter(|v| !v.is_empty()));
         s.add("INBOX", "Welcome", &[]);
-        // `MAILCRAFT_FAKE_COUNT`: that many more in the Inbox, oldest first ("Message 1" is
+        // `PROMAIL_FAKE_COUNT`: that many more in the Inbox, oldest first ("Message 1" is
         // the oldest; each body says `needle-<n>`), for more mail than is kept (issue #4).
-        let count: u32 = std::env::var("MAILCRAFT_FAKE_COUNT").ok().and_then(|n| n.parse().ok()).unwrap_or(0);
+        let count: u32 = std::env::var("PROMAIL_FAKE_COUNT").ok().and_then(|n| n.parse().ok()).unwrap_or(0);
         for n in 1..=count.min(20_000) {
             let day = 1 + n / 400;
             s.add_raw(
@@ -334,8 +334,8 @@ fn serve_imap_for_the_app() {
                 .into_bytes(),
             );
         }
-        // `MAILCRAFT_FAKE_EML`: messages to put in the Inbox (paths, separated by `;`).
-        for path in std::env::var("MAILCRAFT_FAKE_EML").unwrap_or_default().split(';').filter(|p| !p.is_empty()) {
+        // `PROMAIL_FAKE_EML`: messages to put in the Inbox (paths, separated by `;`).
+        for path in std::env::var("PROMAIL_FAKE_EML").unwrap_or_default().split(';').filter(|p| !p.is_empty()) {
             if let Ok(raw) = std::fs::read(path) {
                 s.add_raw("INBOX", raw);
             }
@@ -418,7 +418,7 @@ fn mailbox_settings_over_imap_and_managesieve() {
     let mut pool = crate::worker::Pool::new(store.clone(), std::sync::Arc::new(crate::worker::MemoryCredentials::default()));
     pool.sieve_port = sieve_port;
     // An alias of its own (issue #330: its mail is answered too).
-    let alias = mailcraft_model::Identity { email: "hello@studio.example".into(), ..Default::default() };
+    let alias = promail_model::Identity { email: "hello@studio.example".into(), ..Default::default() };
     let account = AccountConfig { identities: vec![alias], ..imap_account(imap_port, 1) };
     pool.submit(Job::Start { account, password: Some(Secret("pw".into())) });
     let seen = until(&pool, "online", |e| matches!(e, Event::Status { status: SyncStatus::Online { .. }, .. }));
@@ -426,7 +426,7 @@ fn mailbox_settings_over_imap_and_managesieve() {
 
     pool.submit(Job::GetVacation { account: "a1".into() });
     until(&pool, "replies read", |e| matches!(e, Event::Vacation { vacation: Some(v), error: None, .. } if !v.enabled));
-    let away = mailcraft_model::job::Vacation { enabled: true, subject: "Away".into(), text: "Back soon".into(), ..Default::default() };
+    let away = promail_model::job::Vacation { enabled: true, subject: "Away".into(), text: "Back soon".into(), ..Default::default() };
     pool.submit(Job::SetVacation { account: "a1".into(), vacation: away.clone() });
     until(&pool, "replies on", |e| matches!(e, Event::Vacation { vacation: Some(v), error: None, .. } if *v == away));
     assert_eq!(sieve.lock().unwrap().active.as_deref(), Some(crate::sieve::SCRIPT));
@@ -498,7 +498,7 @@ mod sieve_rules;
 
 /// Issue #4: an account kept online only syncs its folders and opens its mail as any other,
 /// but none of it reaches the disk: no data file, nothing downloaded ahead of reading, and
-/// once MailCraft closes, nothing of its mail is anywhere under the data folders. The other
+/// once Promail closes, nothing of its mail is anywhere under the data folders. The other
 /// account beside it keeps its mail as before (and shows the search finds what's kept).
 #[test]
 fn an_online_only_account_syncs_and_reads_with_nothing_on_disk() {
@@ -517,9 +517,9 @@ fn an_online_only_account_syncs_and_reads_with_nothing_on_disk() {
         online.lock().unwrap().add_raw("INBOX", mail(&format!("ONLINE-SUBJECT-{i}"), &format!("ONLINE-BODY-{i}")));
         kept.lock().unwrap().add_raw("INBOX", mail(&format!("KEPT-SUBJECT-{i}"), &format!("KEPT-BODY-{i}")));
     }
-    let t = std::env::temp_dir().join(format!("mailcraft-fake-online-only-{}", std::process::id()));
+    let t = std::env::temp_dir().join(format!("promail-fake-online-only-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&t);
-    let store = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let store = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     let account = |id: &str, port: u16, online_only: bool| AccountConfig {
         id: id.into(),
         email: format!("{id}@studio.example"),
@@ -556,7 +556,7 @@ fn an_online_only_account_syncs_and_reads_with_nothing_on_disk() {
     assert!(store.has_body(&key));
     assert_eq!(store.data_file("a1"), None, "no data file");
 
-    // MailCraft closes (its threads let the data files go).
+    // Promail closes (its threads let the data files go).
     let kept_file = store.data_file("a2").unwrap();
     drop(pool);
     drop(store);
@@ -566,8 +566,8 @@ fn an_online_only_account_syncs_and_reads_with_nothing_on_disk() {
         assert!(on_disk(&t, format!("KEPT-SUBJECT-{i}").as_bytes()) && on_disk(&t, format!("KEPT-BODY-{i}").as_bytes()), "{i}");
     }
     let files: Vec<String> =
-        std::fs::read_dir(t.join("MailCraft Files")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
-    assert_eq!(files, ["a2@studio.example.mailcraft"], "only the other account has a data file");
+        std::fs::read_dir(t.join("Promail Files")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+    assert_eq!(files, ["a2@studio.example.promail"], "only the other account has a data file");
     let _ = std::fs::remove_dir_all(&t);
 }
 
@@ -607,7 +607,7 @@ fn outbox_holds_mail_until_smtp_is_back() {
     assert!(store.outbox("a1")[1].error.as_deref().is_some_and(|e| e.contains("network")), "{:?}", store.outbox("a1"));
 
     // A message held back for tomorrow (Delay Delivery) isn't sent with them.
-    let later = mailcraft_store::OutboxItem {
+    let later = promail_store::OutboxItem {
         id: 3,
         from: "me@studio.example".into(),
         recipients: vec!["zoe@studio.example".into()],
@@ -720,9 +720,9 @@ fn the_outgoing_server_signs_in_with_its_own_user_name_and_password() {
     pool.submit(send(2));
     until(&pool, "sent", |e| matches!(e, Event::Sent { id: 2, .. }));
     let log = smtp_log.join().unwrap();
-    let own = mailcraft_model::base64::encode(b"\0relay-user\0smtp-secret");
+    let own = promail_model::base64::encode(b"\0relay-user\0smtp-secret");
     assert!(log.contains(&own), "SMTP signed in as relay-user: {log}");
-    assert!(!log.contains(&mailcraft_model::base64::encode(b"\0me@studio.example\0pw")), "not as the IMAP user");
+    assert!(!log.contains(&promail_model::base64::encode(b"\0me@studio.example\0pw")), "not as the IMAP user");
     pool.submit(Job::Remove { account: "a1".into() });
 }
 

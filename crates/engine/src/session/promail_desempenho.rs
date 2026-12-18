@@ -1,8 +1,8 @@
-//! Promail: how much of the computer Promail takes (`mailcraft_model::load`): the profile the
+//! Promail: how much of the computer Promail takes (`promail_model::load`): the profile the
 //! setting (or the organisation) and the computer pick, and what of it the session itself sets
 //! (how many summaries it keeps in memory, how many photos it asks for at once).
 
-use mailcraft_model::load::{self, Knobs, Machine, Tier};
+use promail_model::load::{self, Knobs, Machine, Tier};
 
 use super::*;
 

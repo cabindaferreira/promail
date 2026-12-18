@@ -43,13 +43,13 @@ fn a_big_message_comes_as_its_text_first() {
     let key = store.load_folder("a1", "INBOX").unwrap().messages[0].key.clone();
     assert!(!store.has_body(&key), "not downloaded ahead");
     pool.submit(Job::FetchBody { key: key.clone() });
-    let seen = until(&pool, "the whole of it", |e| matches!(e, Event::Body { key: k, raw } if *k == key && !mailcraft_mime::is_text_first(raw)));
+    let seen = until(&pool, "the whole of it", |e| matches!(e, Event::Body { key: k, raw } if *k == key && !promail_mime::is_text_first(raw)));
     let bodies = body_of(&seen, &key);
     assert_eq!(bodies.len(), 2, "its text, then all of it");
     let first = &bodies[0];
-    assert!(mailcraft_mime::is_text_first(first));
+    assert!(promail_mime::is_text_first(first));
     assert!(first.len() < 4096, "no bytes of the files: {}", first.len());
-    let p = mailcraft_mime::parse(first).unwrap();
+    let p = promail_mime::parse(first).unwrap();
     assert_eq!((p.subject.as_str(), p.from.email.as_str(), p.message_id.as_str()), ("Rushes", "sam@studio.example", "r1@studio.example"));
     assert!(p.text.contains("The notes, to read **now**."), "the HTML version: {}", p.text);
     let files: Vec<(&str, usize, bool)> = p.attachments.iter().map(|a| (a.name.as_str(), a.size, a.inline)).collect();
@@ -67,7 +67,7 @@ fn a_big_message_comes_as_its_text_first() {
     let key = store.load_folder("a1", "INBOX").unwrap().messages.iter().find(|m| m.key.uid == uid).unwrap().key.clone();
     pool.submit(Job::FetchBody { key: key.clone() });
     let seen = until(&pool, "the small one", |e| matches!(e, Event::Body { key: k, .. } if *k == key));
-    assert!(body_of(&seen, &key).iter().all(|b| !mailcraft_mime::is_text_first(b)));
+    assert!(body_of(&seen, &key).iter().all(|b| !promail_mime::is_text_first(b)));
 }
 
 /// A message opened while the main connection is in the middle of a slow folder comes at once,

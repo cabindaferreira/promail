@@ -46,7 +46,7 @@ fn a_pop_folder_made_here_keeps_the_counts_of_mail_read_here() {
     let mut pool = Pool::new(store.clone(), Arc::new(MemoryCredentials::default()));
     let inbox = Folder { account: "a1".into(), path: "INBOX".into(), selectable: true, unread: 3, total: 3, ..Default::default() };
     store.save_folders("a1", &[inbox]).unwrap();
-    let acc = AccountConfig { id: "a1".into(), pop: Some(mailcraft_model::ServerConfig::default()), ..Default::default() };
+    let acc = AccountConfig { id: "a1".into(), pop: Some(promail_model::ServerConfig::default()), ..Default::default() };
     let mut w = Worker::new(acc, Auth::shared("pw"), store.clone(), pool.sink.clone(), SyncOptions::default());
     // One read here, then a folder made.
     store.update_folder_counts("a1", &[("INBOX".into(), 2, 3)]).unwrap();

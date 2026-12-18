@@ -4,7 +4,7 @@
 //! (#206), and the meeting's own time across them all. A click moves the meeting there, its
 //! length kept. The guests' times come from the account's server (#242), asked for by the form.
 
-use mailcraft_engine::GuestTimes;
+use promail_engine::GuestTimes;
 
 use super::showing::AWAY;
 use super::*;

@@ -33,14 +33,14 @@ fn rooms_and_hosts_are_kept_and_checked() {
     assert!(s.prefs.meeting_rooms.iter().any(|r| r.url == "https://jitsi.example.org/Team"), "{:?}", s.prefs.meeting_rooms);
 
     // Another organisation's self-hosted Jitsi: its links join once its host is listed.
-    let e = mailcraft_model::ical::CalEvent { location: "https://video.partner.example/Kickoff".into(), ..Default::default() };
+    let e = promail_model::ical::CalEvent { location: "https://video.partner.example/Kickoff".into(), ..Default::default() };
     assert_eq!(s.join_link(&e), None);
     s.run("meetings.addHost", &json!({"host": "https://Video.Partner.example/"})).unwrap();
     s.run("meetings.addHost", &json!({"host": "video.partner.example"})).unwrap();
     assert_eq!(s.prefs.meeting_hosts, ["video.partner.example"], "once, as a host");
     assert_eq!(s.join_link(&e).as_deref(), Some("https://video.partner.example/Kickoff"));
     // The rooms' servers count too.
-    let other = mailcraft_model::ical::CalEvent { description: "Use https://jitsi.example.org/Other".into(), ..Default::default() };
+    let other = promail_model::ical::CalEvent { description: "Use https://jitsi.example.org/Other".into(), ..Default::default() };
     assert_eq!(s.join_link(&other).as_deref(), Some("https://jitsi.example.org/Other"));
     assert!(s.run("meetings.addHost", &json!({"host": "not a host"})).is_err());
     s.run("meetings.removeHost", &json!({"host": "VIDEO.partner.example"})).unwrap();

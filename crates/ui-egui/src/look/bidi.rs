@@ -3,7 +3,7 @@
 //! The Craft apps' egui (storytold/egui, `Cargo.toml`'s `[patch.crates-io]`) draws it itself:
 //! each line in the order it is seen (the Unicode Bidirectional Algorithm, UAX #9), Arabic
 //! joined by the shaper, brackets mirrored, right-to-left paragraphs against the right edge of a
-//! wrapped layout, and a text box's caret and selection where they belong. MailCraft hands it
+//! wrapped layout, and a text box's caret and selection where they belong. Promail hands it
 //! text as written, and decides only what egui can't know: where a single line it paints by hand
 //! (a subject, a name) belongs, and whether the interface font has the scripts.
 
@@ -254,7 +254,7 @@ mod tests {
     /// How long reading one paragraph's direction takes: a subject, and a message's long
     /// paragraph, each right to left.
     #[test]
-    #[ignore = "a measurement: cargo test --release -p mailcraft-ui-egui --lib measure_paragraph_rtl -- --ignored --nocapture"]
+    #[ignore = "a measurement: cargo test --release -p promail-ui-egui --lib measure_paragraph_rtl -- --ignored --nocapture"]
     fn measure_paragraph_rtl() {
         let subject = "أرفقنا الترجمة العربية للفيلم القصير (النسخة 2)";
         let paragraph = "أرفقنا الترجمة العربية للفيلم القصير (النسخة 2). راجعنا التوقيت مع ملف shot_list_v2 وعدد الأسطر 128. ".repeat(20);

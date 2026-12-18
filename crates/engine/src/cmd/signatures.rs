@@ -2,8 +2,8 @@
 //! replies and forwards (Outlook's Signatures and Stationery), and the Signature menu of a
 //! message being written (issue #11).
 
-use mailcraft_model::Signature;
-use mailcraft_model::signature::FIRST_SIGNATURE;
+use promail_model::Signature;
+use promail_model::signature::FIRST_SIGNATURE;
 
 use super::*;
 
@@ -29,7 +29,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
 }
 
 /// Longest signature HTML taken: its formatting, and its pictures written in.
-const SIGNATURE_HTML_MAX: usize = 200_000 + mailcraft_mime::SIGNATURE_PICTURES * (mailcraft_mime::SIGNATURE_PICTURE_MAX / 3 * 4 + 64);
+const SIGNATURE_HTML_MAX: usize = 200_000 + promail_mime::SIGNATURE_PICTURES * (promail_mime::SIGNATURE_PICTURE_MAX / 3 * 4 + 64);
 /// Longest signature text taken.
 const SIGNATURE_TEXT_MAX: usize = 10_000;
 
@@ -38,17 +38,17 @@ const SIGNATURE_TEXT_MAX: usize = 10_000;
 /// written, the editor showing its text.
 pub(crate) fn signature_param(v: &Value, name: String) -> Result<Signature, CmdError> {
     let mut sig = Signature { name, text: p::req_str(v, "signature")?.chars().take(SIGNATURE_TEXT_MAX).collect(), ..Default::default() };
-    sig.code = p::str(v, "code").map(mailcraft_mime::signature_code).unwrap_or_default();
+    sig.code = p::str(v, "code").map(promail_mime::signature_code).unwrap_or_default();
     let html = if sig.code.is_empty() { p::str(v, "html").map(str::to_string) } else { Some(sig.code.clone()) };
     if let Some(html) = html.filter(|h| !h.trim().is_empty()) {
         let html: String = html.chars().take(SIGNATURE_HTML_MAX).collect();
-        let (text, styles, pictures) = mailcraft_mime::signature_html(&html);
+        let (text, styles, pictures) = promail_mime::signature_html(&html);
         if !text.trim().is_empty() && !styles.is_plain() {
-            sig.html = mailcraft_mime::embed_pictures(&mailcraft_mime::rich::to_html(&text, &styles), &pictures);
+            sig.html = promail_mime::embed_pictures(&promail_mime::rich::to_html(&text, &styles), &pictures);
         }
         if !text.trim().is_empty() && (!styles.is_plain() || !sig.code.is_empty()) {
             // Without its pictures, nor the lines they had to themselves (a card's photo).
-            sig.text = text.replace(mailcraft_mime::rich::PICTURE, "").trim_start_matches(['\n', '\r']).chars().take(SIGNATURE_TEXT_MAX).collect();
+            sig.text = text.replace(promail_mime::rich::PICTURE, "").trim_start_matches(['\n', '\r']).chars().take(SIGNATURE_TEXT_MAX).collect();
         }
     }
     Ok(sig)

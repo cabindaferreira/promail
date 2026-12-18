@@ -1,19 +1,19 @@
 [package]
-name = "mailcraft-jmap"
+name = "promail-jmap"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "MailCraft's JMAP mail transport (RFC 8620/8621) over any HTTP client: the desktop's sockets or the browser's fetch (portable, wasm)"
+description = "Promail's JMAP mail transport (RFC 8620/8621) over any HTTP client: the desktop's sockets or the browser's fetch (portable, wasm)"
 
 [lints]
 workspace = true
 
 [dependencies]
-mailcraft-model = { workspace = true }
-mailcraft-mime = { workspace = true }
-mailcraft-store = { workspace = true }
+promail-model = { workspace = true }
+promail-mime = { workspace = true }
+promail-store = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }

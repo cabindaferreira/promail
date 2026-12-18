@@ -34,7 +34,7 @@ pub fn multistatus(xml: &str) -> Vec<Item> {
             X::Text(t) => reading.push_text(&t),
             X::CData(t) => reading.push_text(&t),
             X::GeneralRef(g) => {
-                if let Some(c) = mailcraft_mime::xml_ref_char(&g) {
+                if let Some(c) = promail_mime::xml_ref_char(&g) {
                     reading.text.push(c);
                 }
             }

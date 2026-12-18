@@ -195,7 +195,7 @@ impl Session {
             })
             .unwrap_or_default();
         let mut view = SourceView { key: key.clone(), subject, ..SourceView::default() };
-        // Exchange's text first (issue #24) is MailCraft's, not the message's: the source waits.
+        // Exchange's text first (issue #24) is Promail's, not the message's: the source waits.
         match self.body_raw(key).filter(|raw| !mime::is_text_first(raw)) {
             Some(raw) => view.fill(&raw),
             None => {

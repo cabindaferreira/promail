@@ -256,7 +256,7 @@ impl<S: Read + Write> Client<S> {
             let _ = self.cmd(&[Part::Text("UNSELECT")]);
         } else if self.selected.is_some() {
             // A failed EXAMINE leaves the selected state without expunging (RFC 3501 §6.3.1).
-            let _ = self.cmd(&[Part::Text("EXAMINE \"MailCraft no such folder\"")]);
+            let _ = self.cmd(&[Part::Text("EXAMINE \"Promail no such folder\"")]);
         }
         self.selected = None;
     }

@@ -3,9 +3,9 @@
 
 use std::time::Duration;
 
-use mailcraft_model::ical::ShowAs;
-use mailcraft_model::job::Secret;
-use mailcraft_model::{AccountConfig, DavSettings, MessageKey, SyncStatus};
+use promail_model::ical::ShowAs;
+use promail_model::job::Secret;
+use promail_model::{AccountConfig, DavSettings, MessageKey, SyncStatus};
 
 use super::*;
 use crate::fakes::fake_dav::{BOOK, CAL, PASSWORD, USER, serve};
@@ -47,16 +47,16 @@ fn syncs_calendars_and_contacts_from_the_bare_server_address() {
     let server = serve();
     {
         let mut d = server.data.lock().unwrap();
-        let event = mailcraft_model::ical::CalEvent {
+        let event = promail_model::ical::CalEvent {
             uid: "e1".into(),
             summary: "Dentist".into(),
             start: 1_800_000_000,
             end: 1_800_003_600,
             ..Default::default()
         };
-        d.put(&format!("{CAL}e1.ics"), &mailcraft_model::ical::write(&[event], None, 0));
-        let card = mailcraft_model::vcard::Card { uid: "c1".into(), name: "Zoe Park".into(), ..Default::default() };
-        d.put(&format!("{BOOK}c1.vcf"), &mailcraft_model::vcard::write(&card));
+        d.put(&format!("{CAL}e1.ics"), &promail_model::ical::write(&[event], None, 0));
+        let card = promail_model::vcard::Card { uid: "c1".into(), name: "Zoe Park".into(), ..Default::default() };
+        d.put(&format!("{BOOK}c1.vcf"), &promail_model::vcard::write(&card));
     }
     let mut pool = start("calendar-only-sync", &server.base, PASSWORD);
     let first = until(&pool, "the first sync", synced).pop().unwrap();
@@ -146,14 +146,14 @@ fn a_server_taking_digest_only_is_signed_in_to() {
     server.data.lock().unwrap().digest = Some("n1".into());
     {
         let mut d = server.data.lock().unwrap();
-        let event = mailcraft_model::ical::CalEvent {
+        let event = promail_model::ical::CalEvent {
             uid: "e1".into(),
             summary: "Dentist".into(),
             start: 1_800_000_000,
             end: 1_800_003_600,
             ..Default::default()
         };
-        d.put(&format!("{CAL}e1.ics"), &mailcraft_model::ical::write(&[event], None, 0));
+        d.put(&format!("{CAL}e1.ics"), &promail_model::ical::write(&[event], None, 0));
     }
     let mut pool = start("calendar-only-digest", &server.base, PASSWORD);
     let first = until(&pool, "the first sync", synced).pop().unwrap();
@@ -178,8 +178,8 @@ fn a_server_taking_digest_only_is_signed_in_to() {
 
 /// Where the account's calendars are, kept as the engine keeps it after a sync.
 fn save_home(pool: &Pool, base: &str) {
-    let pim = mailcraft_model::pim::Pim { caldav_home: Some(format!("{base}/dav/cal/")), ..Default::default() };
-    pool.store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    let pim = promail_model::pim::Pim { caldav_home: Some(format!("{base}/dav/cal/")), ..Default::default() };
+    pool.store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
 }
 
 /// Issue #242: colleagues' free/busy times from a server that schedules (RFC 6638), asked of the

@@ -2,8 +2,8 @@
 //! (`pst`, `pst_pim`) and the export (`pst_export`) read and write. Kept once, as the two must
 //! agree to the byte (an exported file is read back to check it).
 
-use mailcraft_model::ical::ShowAs;
-use mailcraft_pst::GuidValue;
+use promail_model::ical::ShowAs;
+use promail_pst::GuidValue;
 
 /// The end of most property sets' GUIDs.
 pub(crate) const OLE: [u8; 8] = [0xC0, 0, 0, 0, 0, 0, 0, 0x46];
@@ -51,7 +51,7 @@ pub(crate) const DAYS: [&str; 7] = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 
 /// A contact group's members kept at most.
 pub(crate) const MAX_MEMBERS: usize = 10_000;
-/// A contact's phone fields by the kind MailCraft keeps (MS-OXOCNTC: business and its second,
+/// A contact's phone fields by the kind Promail keeps (MS-OXOCNTC: business and its second,
 /// home and its second, mobile, fax, pager, other), in the order they're read.
 pub(crate) const PHONES: [(&str, &[u16]); 6] =
     [("work", &[0x3A08, 0x3A1B]), ("home", &[0x3A09, 0x3A2F]), ("cell", &[0x3A1C]), ("fax", &[0x3A24]), ("pager", &[0x3A21]), ("", &[0x3A1F])];

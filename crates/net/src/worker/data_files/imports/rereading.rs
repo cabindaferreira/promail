@@ -1,5 +1,5 @@
-//! Data files read again: an Outlook file whose copy MailCraft keeps beside it, changed since it
-//! was read, is read afresh into a store of its own (a folder beside MailCraft's data files,
+//! Data files read again: an Outlook file whose copy Promail keeps beside it, changed since it
+//! was read, is read afresh into a store of its own (a folder beside Promail's data files,
 //! gone once it's done), and what it has that the copy hasn't is added to the copy
 //! (`Store::merge_from`). The file itself is only read, as any import reads it. Stopped, paused
 //! or failed part-way, nothing of it is added and the account is as it was: it's read again from
@@ -7,8 +7,8 @@
 
 use std::path::Path;
 
-use mailcraft_model::job::{ImportPhase, ImportReport, SkipReason, StopHow};
-use mailcraft_store::Merged;
+use promail_model::job::{ImportPhase, ImportReport, SkipReason, StopHow};
+use promail_store::Merged;
 
 use super::*;
 
@@ -22,7 +22,7 @@ const NOTE_DOC: &str = "import.json";
 struct Relay<'t, 'a>(&'t mut Told<'a>);
 
 impl ImportSink for Relay<'_, '_> {
-    fn planned(&mut self, _: &[mailcraft_model::job::PlannedFolder]) {}
+    fn planned(&mut self, _: &[promail_model::job::PlannedFolder]) {}
 
     fn progress(&mut self, p: Progress) {
         self.0.last = p;
@@ -42,7 +42,7 @@ pub(super) fn run(store: &Store, sink: &Sink, account: &str, path: &str, stop: &
     let mut told = Told::new(sink, store, account, stop, store.data_file(account), false);
     told.say(ImportPhase::Planning);
     let dir = store.data_files_dir().unwrap_or_else(|| store.root().to_path_buf()).join(format!(".reread-{}", safe(account)));
-    // One left by a read cut off (MailCraft closed, the computer turned off) goes first.
+    // One left by a read cut off (Promail closed, the computer turned off) goes first.
     let _ = std::fs::remove_dir_all(&dir);
     let outcome = read_and_add(store, &mut told, &dir, path);
     if let Err(e) = std::fs::remove_dir_all(&dir)

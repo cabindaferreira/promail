@@ -1,7 +1,7 @@
 //! Store tests: a flag or category changed in a big folder's list ([`Store::apply_op`]), and
 //! marks kept on the store's thread for them ([`Store::mark_later`]).
 
-use mailcraft_model::{EmailAddress, Flag, Op};
+use promail_model::{EmailAddress, Flag, Op};
 
 use super::*;
 
@@ -97,7 +97,7 @@ fn a_thread_for_marks_that_cant_start_isnt_tried_on_every_mark() {
 }
 
 /// How long one message flagged in a folder of 50,000 takes, on disk, and what it writes:
-/// `cargo test --release -p mailcraft-store --lib a_flag_in_a_folder_of_50000_costs -- --ignored --nocapture`.
+/// `cargo test --release -p promail-store --lib a_flag_in_a_folder_of_50000_costs -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run alone with --ignored --nocapture"]
 fn a_flag_in_a_folder_of_50000_costs() {

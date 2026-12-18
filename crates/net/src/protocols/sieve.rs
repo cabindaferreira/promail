@@ -1,9 +1,9 @@
 //! Automatic replies and rules on IMAP servers: a small ManageSieve client (RFC 5804) that keeps
-//! a Sieve script (RFC 5228) named `mailcraft` with a `vacation` action (RFC 5230), limited to a
-//! date range with `currentdate` (RFC 5260) when one is set, and MailCraft's rules run on the
+//! a Sieve script (RFC 5228) named `promail` with a `vacation` action (RFC 5230), limited to a
+//! date range with `currentdate` (RFC 5260) when one is set, and Promail's rules run on the
 //! server (issue #243, [`rules`]).
 //!
-//! The script is MailCraft's own: the settings it was made from are kept in its first lines, so
+//! The script is Promail's own: the settings it was made from are kept in its first lines, so
 //! reading them back never means parsing Sieve. A script the user already runs stays in charge
 //! of their other rules: ours `include`s it (RFC 6609) and becomes the active one; with the
 //! replies off and no rule on, theirs is active again. A script another program keeps (a
@@ -13,9 +13,9 @@
 
 use std::io::{BufReader, Read, Write};
 
-use mailcraft_model::job::{Vacation, is_day, moment};
-use mailcraft_model::organize::{Rule, ServerRule, ServerRuleOp, ServerRules};
-use mailcraft_model::{Security, ServerConfig};
+use promail_model::job::{Vacation, is_day, moment};
+use promail_model::organize::{Rule, ServerRule, ServerRuleOp, ServerRules};
+use promail_model::{Security, ServerConfig};
 
 use crate::stream::{self, Stream};
 use crate::{NetError, Result};
@@ -23,10 +23,10 @@ use crate::{NetError, Result};
 /// ManageSieve's registered port.
 pub const PORT: u16 = 4190;
 /// Our script's name.
-pub const SCRIPT: &str = "mailcraft";
-const MARK: &str = "# mailcraft-vacation ";
-/// The line keeping MailCraft's rules on the server ([`KeptRules`]).
-const RULES: &str = "# mailcraft-rules ";
+pub const SCRIPT: &str = "promail";
+const MARK: &str = "# promail-vacation ";
+/// The line keeping Promail's rules on the server ([`KeptRules`]).
+const RULES: &str = "# promail-rules ";
 
 mod reply;
 mod rules;
@@ -234,7 +234,7 @@ impl<S: Read + Write> Client<S> {
     }
 
     pub fn login(&mut self, user: &str, pass: &str) -> Result<()> {
-        let token = mailcraft_model::base64::encode(format!("\0{user}\0{pass}").as_bytes());
+        let token = promail_model::base64::encode(format!("\0{user}\0{pass}").as_bytes());
         let r = self.run(&format!("AUTHENTICATE \"PLAIN\" {}", q(&token)))?;
         if r.ok { Ok(()) } else { Err(NetError::Auth(if r.text.is_empty() { "the Sieve server refused the password".into() } else { r.text })) }
     }
@@ -320,7 +320,7 @@ impl<S: Read + Write> Client<S> {
         if runs { self.activate(SCRIPT) } else { self.activate(theirs.as_deref().unwrap_or("")) }
     }
 
-    /// MailCraft's rules on the server (issue #243), in the order they run; and the user's other
+    /// Promail's rules on the server (issue #243), in the order they run; and the user's other
     /// script, which runs first, and whether ours runs at all (another program can make its own
     /// script the one that runs).
     pub fn server_rules(&mut self) -> Result<ServerRules> {
@@ -334,7 +334,7 @@ impl<S: Read + Write> Client<S> {
         })
     }
 
-    /// Change MailCraft's rules on the server: each op as the engine made it, from the rules as
+    /// Change Promail's rules on the server: each op as the engine made it, from the rules as
     /// last read (one changed elsewhere meanwhile is refused); written as Sieve with `cx`, the
     /// automatic replies kept as they are.
     pub fn set_server_rules(&mut self, ops: &[ServerRuleOp], cx: &RulesContext) -> Result<()> {
@@ -375,7 +375,7 @@ impl<S: Read + Write> Client<S> {
         Ok(v)
     }
 
-    /// Store the automatic replies and switch them on or off; MailCraft's rules on the server
+    /// Store the automatic replies and switch them on or off; Promail's rules on the server
     /// (issue #243) are kept as they are.
     pub fn set_vacation(&mut self, v: &Vacation) -> Result<()> {
         if v.enabled && !self.has_extension("vacation") {
@@ -416,7 +416,7 @@ fn sieve_str(s: &str) -> String {
     q(&s.replace('\r', ""))
 }
 
-/// Our script for these settings: the automatic replies and MailCraft's rules on the server
+/// Our script for these settings: the automatic replies and Promail's rules on the server
 /// (`kept`). The settings themselves (and the user's own script, which it includes) are kept in
 /// the first lines. The user's script runs first, then the replies, then the rules (a rule that
 /// stops doesn't keep a reply from going).
@@ -424,7 +424,7 @@ pub fn script(v: &Vacation, kept: &KeptRules, include: Option<&str>, addresses: 
     let settings = serde_json::to_string(v).unwrap_or_default().replace(['\r', '\n'], " ");
     let mut out = format!("{MARK}{settings}\r\n");
     if let Some(p) = include {
-        out.push_str(&format!("# mailcraft-previous {}\r\n", p.replace(['\r', '\n'], " ")));
+        out.push_str(&format!("# promail-previous {}\r\n", p.replace(['\r', '\n'], " ")));
     }
     if !kept.rules.is_empty() {
         // JSON escapes every line end: it stays one comment line.
@@ -480,7 +480,7 @@ pub fn script(v: &Vacation, kept: &KeptRules, include: Option<&str>, addresses: 
     out
 }
 
-/// MailCraft's rules kept in our script (none when it keeps none, or the line can't be read).
+/// Promail's rules kept in our script (none when it keeps none, or the line can't be read).
 pub fn read_rules(s: &str) -> KeptRules {
     s.lines().take(4).find_map(|l| l.strip_prefix(RULES)).and_then(|j| serde_json::from_str(j.trim()).ok()).unwrap_or_default()
 }
@@ -495,7 +495,7 @@ fn raw(r: &Rule) -> String {
     serde_json::to_string(&kept_rule(r)).unwrap_or_default()
 }
 
-/// MailCraft's rules on the server as the Rules dialog shows them, in order.
+/// Promail's rules on the server as the Rules dialog shows them, in order.
 fn listed(rules: &[Rule]) -> Vec<ServerRule> {
     rules
         .iter()
@@ -503,7 +503,7 @@ fn listed(rules: &[Rule]) -> Vec<ServerRule> {
         .map(|(i, r)| {
             let raw = raw(r);
             ServerRule {
-                id: format!("{}-{:016x}", i + 1, mailcraft_store::fnv64(&raw)),
+                id: format!("{}-{:016x}", i + 1, promail_store::fnv64(&raw)),
                 name: r.name.clone(),
                 priority: u32::try_from(i + 1).unwrap_or(u32::MAX),
                 enabled: r.enabled,
@@ -549,7 +549,7 @@ pub fn read_script(s: &str) -> Option<Vacation> {
 }
 
 fn read_previous(s: &str) -> Option<String> {
-    s.lines().take(3).find_map(|l| l.strip_prefix("# mailcraft-previous ").map(|p| p.trim().to_string())).filter(|p| !p.is_empty())
+    s.lines().take(3).find_map(|l| l.strip_prefix("# promail-previous ").map(|p| p.trim().to_string())).filter(|p| !p.is_empty())
 }
 
 #[cfg(test)]
@@ -663,9 +663,9 @@ NO {6}\r\nFAILED\r\n";
                         // PLAIN with the password, or XOAUTH2 with the token (its initial
                         // response the SASL string in base64, RFC 5804 §2.1).
                         let good = if up.contains("\"XOAUTH2\"") {
-                            format!("\"{}\"", mailcraft_model::base64::encode(b"user=me@studio.example\x01auth=Bearer token\x01\x01"))
+                            format!("\"{}\"", promail_model::base64::encode(b"user=me@studio.example\x01auth=Bearer token\x01\x01"))
                         } else {
-                            mailcraft_model::base64::encode(b"\0me@studio.example\0pw")
+                            promail_model::base64::encode(b"\0me@studio.example\0pw")
                         };
                         let _ = s.write_all(if line.contains(&good) { b"OK\r\n" as &[u8] } else { b"NO \"wrong password\"\r\n" });
                     } else if up.starts_with("LISTSCRIPTS") {

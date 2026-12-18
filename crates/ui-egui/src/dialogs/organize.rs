@@ -68,8 +68,8 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                     g.end_row();
                 }
                 let l = g.cell(|ui| ui.label(tl!("Condition")));
-                // What the server can run: Exchange's rules say less than MailCraft's; Sieve's
-                // say what MailCraft's do (issue #243).
+                // What the server can run: Exchange's rules say less than Promail's; Sieve's
+                // say what Promail's do (issue #243).
                 let exchange = f.server.as_ref().is_some_and(|t| s.account(&t.account).is_some_and(|a| a.config.ews.is_some()));
                 let tests: Vec<RuleTest> = RuleTest::ALL.into_iter().filter(|x| (!exchange || x.on_server()) && (!f.sent || x.for_sent())).collect();
                 g.cell(|ui| {
@@ -452,7 +452,7 @@ pub struct RuleForm {
     /// actions, "any" of them, the account it's for) is kept, and of what it shows only what was
     /// changed goes in.
     pub original: Option<Rule>,
-    /// A rule on an Exchange account's server (issue #139); `None`: MailCraft's own.
+    /// A rule on an Exchange account's server (issue #139); `None`: Promail's own.
     pub server: Option<ServerTarget>,
 }
 
@@ -631,8 +631,8 @@ impl RuleForm {
     }
 
     /// A rule on an account's server: a new one (moving to one of its folders, the first
-    /// offered), or `existing` as MailCraft can say it.
-    pub(crate) fn for_server(target: ServerTarget, existing: Option<&mailcraft_engine::model::organize::ServerRule>) -> RuleForm {
+    /// offered), or `existing` as Promail can say it.
+    pub(crate) fn for_server(target: ServerTarget, existing: Option<&promail_engine::model::organize::ServerRule>) -> RuleForm {
         let account = Some(target.account.clone());
         match existing.and_then(|r| r.rule.as_ref()) {
             Some(rule) => RuleForm { server: Some(target), ..RuleForm::from_rule(0, rule) },
@@ -694,7 +694,7 @@ fn rule_lines(ctx: &egui::Context, s: &Session) -> std::sync::Arc<RuleLines> {
 pub(super) fn folder_path_label(s: &Session, path: &str) -> String {
     // The folder's own delimiter; "/" (the commonest) for one not synced yet.
     let delimiter = s.accounts.iter().flat_map(|a| &a.folders).find(|f| f.path == path).map_or(Some('/'), |f| f.delimiter);
-    let decoded = mailcraft_engine::model::utf7::decode(path);
+    let decoded = promail_engine::model::utf7::decode(path);
     let parts: Vec<&str> = match delimiter {
         Some(d) => decoded.split(d).collect(),
         None => vec![decoded.as_str()],

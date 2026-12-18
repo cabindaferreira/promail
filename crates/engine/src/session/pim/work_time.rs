@@ -1,7 +1,7 @@
 //! Work time (issue #185), as Outlook's Calendar options keep it: the days of the week worked and
 //! the hours between, which the work week shows and the day and week views shade outside of.
 
-use mailcraft_model::pim::work_hours::{WorkPeriod, work_spans};
+use promail_model::pim::work_hours::{WorkPeriod, work_spans};
 
 use super::*;
 

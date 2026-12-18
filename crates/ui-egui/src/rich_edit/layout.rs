@@ -102,7 +102,7 @@ impl Card {
 pub(crate) enum CardFor {
     /// The signature's HTML code (issue #90).
     Signature,
-    /// The table pasted in at this place in [`mailcraft_engine::Compose::tables`] (issue #268).
+    /// The table pasted in at this place in [`promail_engine::Compose::tables`] (issue #268).
     Table(usize),
 }
 

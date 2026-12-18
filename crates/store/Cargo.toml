@@ -1,17 +1,17 @@
 [package]
-name = "mailcraft-store"
+name = "promail-store"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "MailCraft local-first cache: accounts, folders, per-folder sync state, message sources and pending offline changes on disk"
+description = "Promail local-first cache: accounts, folders, per-folder sync state, message sources and pending offline changes on disk"
 
 [lints]
 workspace = true
 
 [dependencies]
-mailcraft-model = { workspace = true }
+promail-model = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
@@ -29,7 +29,7 @@ redb = "=5.0.0"
 # turns flate2's zlib-rs on, whose fast level hardly shrinks base64 (attachments) at all.
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 miniz_oxide = "0.9"
-# The Documents folder (where "MailCraft Files" goes), wherever the system has put it.
+# The Documents folder (where "Promail Files" goes), wherever the system has put it.
 dirs = "7"
 
 [features]

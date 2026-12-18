@@ -1,6 +1,6 @@
-//! A mailbox's own rules, kept and run by its server, as MailCraft shows and changes them: an
-//! Exchange mailbox's Inbox rules (issue #139), and on an IMAP server MailCraft's rules written as
-//! Sieve through ManageSieve (issue #243). Each one as the server has it, and as MailCraft's own
+//! A mailbox's own rules, kept and run by its server, as Promail shows and changes them: an
+//! Exchange mailbox's Inbox rules (issue #139), and on an IMAP server Promail's rules written as
+//! Sieve through ManageSieve (issue #243). Each one as the server has it, and as Promail's own
 //! [`Rule`] when everything it does can be said as one, else shown as it is and only turned on or
 //! off, renamed, moved or deleted.
 
@@ -24,7 +24,7 @@ pub struct ServerRule {
     /// Made in a program that can do more than the server can say: it can't be changed here.
     #[serde(default)]
     pub not_supported: bool,
-    /// What it does as MailCraft's own rule, when all of it can be said so; `None`: shown, run
+    /// What it does as Promail's own rule, when all of it can be said so; `None`: shown, run
     /// and kept as it is.
     #[serde(default)]
     pub rule: Option<Rule>,
@@ -43,29 +43,29 @@ pub struct ServerRules {
     /// it, and with it Outlook's rules that are turned off or run only on its computer.
     pub outlook_list: bool,
     pub rules: Vec<ServerRule>,
-    /// Sieve: the user's other script, which MailCraft's runs first and leaves as it is (one
+    /// Sieve: the user's other script, which Promail's runs first and leaves as it is (one
     /// another program keeps, such as a webmail's filters).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub other_script: Option<String>,
-    /// Sieve: MailCraft's rules are kept on the server but don't run: another program made its
-    /// own script the one that runs. Saving a rule makes MailCraft's run again, with that one.
+    /// Sieve: Promail's rules are kept on the server but don't run: another program made its
+    /// own script the one that runs. Saving a rule makes Promail's run again, with that one.
     #[serde(default)]
     pub not_running: bool,
 }
 
-/// What a server that keeps no rules MailCraft can change says (an IMAP server without
+/// What a server that keeps no rules Promail can change says (an IMAP server without
 /// ManageSieve): its account has no rules on the server to show.
-pub const NO_SERVER_RULES: &str = "this server keeps no rules MailCraft can change (no ManageSieve)";
+pub const NO_SERVER_RULES: &str = "this server keeps no rules Promail can change (no ManageSieve)";
 
 /// A change to the mailbox's rules on the server.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
 pub enum ServerRuleOp {
-    /// A new rule, made of MailCraft's own (`now.rule`).
+    /// A new rule, made of Promail's own (`now.rule`).
     Create {
         now: ServerRule,
     },
-    /// `was` (as it was read) becomes `now`: what MailCraft can say of it changed when `now.rule`
+    /// `was` (as it was read) becomes `now`: what Promail can say of it changed when `now.rule`
     /// differs from `was.rule`, else only its name, order or switch.
     Set {
         was: ServerRule,

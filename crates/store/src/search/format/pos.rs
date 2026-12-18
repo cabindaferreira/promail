@@ -5,7 +5,7 @@
 //! then the places rising, the first as it is and each after as the step from the one before (no
 //! length: a block passed over is read to its end a byte at a time, cheaper than a byte more a
 //! doc a word, a third of most blocks). A place is the word's place among the doc's words (as a
-//! phrase reads them, [`placed_tokens`](mailcraft_model::search::placed_tokens)). The parts of
+//! phrase reads them, [`placed_tokens`](promail_model::search::placed_tokens)). The parts of
 //! dotted words ("site.word") are words of the postings but have no places, as no phrase starts
 //! or goes on at one: a doc that has the word only as a part has a block of no places, and a word
 //! no doc of the segment has whole has no places at all. The names' words go on from one name to

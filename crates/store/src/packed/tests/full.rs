@@ -90,7 +90,7 @@ fn a_database_refusing_after_a_failed_write_is_opened_again() {
 
 /// A data file let go of after a failed write while another thread still holds it (a writer
 /// waiting its turn, a reader): the next use waits for that one to let go, then opens it again,
-/// and it isn't said to be open in another copy of MailCraft while it can't. A second failure on
+/// and it isn't said to be open in another copy of Promail while it can't. A second failure on
 /// the old file doesn't let go of the one opened since. The file is counted as let go of once,
 /// and a checkpoint counting on what came before is refused with nothing written.
 #[test]

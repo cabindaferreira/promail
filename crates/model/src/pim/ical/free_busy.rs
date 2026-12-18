@@ -11,7 +11,7 @@ const MAX_BUSY: usize = 5_000;
 /// `organizer` (the account's own address, which the server checks is the user's).
 pub fn free_busy_request(organizer: &str, people: &[String], from: i64, to: i64, uid: &str, now: i64) -> String {
     let mailto = |a: &str| format!("mailto:{}", a.trim().replace(['\r', '\n', ':', ';', ','], ""));
-    let mut out = String::from("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//MailCraft//EN\r\nMETHOD:REQUEST\r\nBEGIN:VFREEBUSY\r\n");
+    let mut out = String::from("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Promail//EN\r\nMETHOD:REQUEST\r\nBEGIN:VFREEBUSY\r\n");
     out.push_str(&format!("UID:{}\r\nDTSTAMP:{}\r\nDTSTART:{}\r\nDTEND:{}\r\n", escape(uid), stamp(now), stamp(from), stamp(to)));
     out.push_str(&format!("ORGANIZER:{}\r\n", mailto(organizer)));
     for p in people {

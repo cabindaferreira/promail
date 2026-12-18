@@ -3,8 +3,8 @@
 //! part is shown or closed on its own.
 
 use egui::{Margin, Rect, RichText, Sense, Ui, pos2, vec2};
-use mailcraft_engine::model::dates;
-use mailcraft_engine::{AgendaItem, Session, TodoGroup, TodoItem, TodoWhat};
+use promail_engine::model::dates;
+use promail_engine::{AgendaItem, Session, TodoGroup, TodoItem, TodoWhat};
 use serde_json::json;
 
 use crate::icons::{self, Icon};
@@ -26,7 +26,7 @@ const SOON: i64 = 3600;
 /// narrower, its width is kept (`view.todoBar`).
 pub fn panel(s: &mut Session, st: &mut UiState, ui: &mut Ui, least: f32, acts: &mut Vec<Action>) {
     let bar = s.prefs.todo_bar;
-    let (narrowest, widest) = (f32::from(*mailcraft_engine::TODO_BAR_WIDTH.start()), f32::from(*mailcraft_engine::TODO_BAR_WIDTH.end()));
+    let (narrowest, widest) = (f32::from(*promail_engine::TODO_BAR_WIDTH.start()), f32::from(*promail_engine::TODO_BAR_WIDTH.end()));
     let room = ui.available_width() - least;
     if !bar.shown() || room < narrowest {
         return;
@@ -104,7 +104,7 @@ const SPLIT_LINE: f32 = 10.0;
 /// now); reached with Tab, Up and Down move it. `top` is where the appointments start, `room`
 /// the height the two share.
 fn split_line(ui: &mut Ui, t: &Tokens, (top, room): (f32, f32), kept: u8, st: &mut UiState, acts: &mut Vec<Action>) {
-    let (least, most) = (f32::from(*mailcraft_engine::TODO_BAR_SPLIT.start()) / 100.0, f32::from(*mailcraft_engine::TODO_BAR_SPLIT.end()) / 100.0);
+    let (least, most) = (f32::from(*promail_engine::TODO_BAR_SPLIT.start()) / 100.0, f32::from(*promail_engine::TODO_BAR_SPLIT.end()) / 100.0);
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), SPLIT_LINE), Sense::click_and_drag());
     widgets::named(ui, &resp, tl!("Line between the appointments and the tasks"), true, None);
     // The up-down pointer only over the line or while it's dragged, and the keyboard not put on

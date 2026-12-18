@@ -1,7 +1,7 @@
 //! Options' Calendar card (issue #185): the work time, the days worked and the hours between,
 //! which the work week shows and the calendar shades outside of.
 
-use mailcraft_engine::model::dates;
+use promail_engine::model::dates;
 
 use super::*;
 

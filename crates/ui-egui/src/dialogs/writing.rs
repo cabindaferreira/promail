@@ -84,7 +84,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
             true
         }
         Dialog::SendCheck(found) => {
-            use mailcraft_engine::SendCheck;
+            use promail_engine::SendCheck;
             ui.set_width(crate::sizes::DIALOG_M);
             title(ui, t, "Check before sending");
             let mut exposed = false;
@@ -248,7 +248,7 @@ pub struct NamesForm {
     pub default_source: String,
     /// Each account's address books: (source, name, the account's address).
     pub books: Vec<(String, String, String)>,
-    pub list: Vec<mailcraft_engine::model::EmailAddress>,
+    pub list: Vec<promail_engine::model::EmailAddress>,
     /// Each one's job title and department, as the directory gave them (issue #213), in the
     /// list's order: empty for one it didn't.
     pub details: Vec<(String, String)>,
@@ -328,9 +328,9 @@ impl Recipients {
 
 /// Add `a` to a recipient field (`a; b` as Outlook writes them), unless it's there: an address
 /// in the field the same as its own, not one it's a part of (`joann@…`) or in a name.
-pub(crate) fn add_to(field: &mut String, a: &mailcraft_engine::model::EmailAddress) {
+pub(crate) fn add_to(field: &mut String, a: &promail_engine::model::EmailAddress) {
     let email = a.email.trim().to_lowercase();
-    if email.is_empty() || mailcraft_engine::model::addr::parse_valid(field).iter().any(|x| x.email.to_lowercase() == email) {
+    if email.is_empty() || promail_engine::model::addr::parse_valid(field).iter().any(|x| x.email.to_lowercase() == email) {
         return;
     }
     let f = field.trim().trim_end_matches([';', ',']).trim().to_string();
@@ -539,7 +539,7 @@ pub(super) fn select_names(ui: &mut Ui, f: &mut NamesForm, t: &Tokens, acts: &mu
     }
     if f.consent {
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(tl!("Your organisation's directory needs your permission to be searched from MailCraft.")).color(t.dim).small());
+            ui.label(RichText::new(tl!("Your organisation's directory needs your permission to be searched from Promail.")).color(t.dim).small());
             if ui
                 .button(tl!("Allow searching the directory…"))
                 .on_hover_text(tl!("Microsoft asks in your browser; your mail's sign-in stays as it is"))
@@ -610,14 +610,14 @@ fn people_field(ui: &mut Ui, t: &Tokens, to: &mut String) {
         Some(i) => (to.get(..i).unwrap_or(""), to.get(i + 1..).unwrap_or("")),
         None => ("", to.as_str()),
     };
-    let mut people: Vec<mailcraft_engine::model::EmailAddress> = Vec::new();
+    let mut people: Vec<promail_engine::model::EmailAddress> = Vec::new();
     let mut unread: Vec<String> = Vec::new();
     // Read whole first: a name in quotes may hold a `;` of its own.
-    let whole = mailcraft_engine::model::addr::parse_list(done).ok().filter(|l| l.iter().all(|a| a.email.contains('@')));
+    let whole = promail_engine::model::addr::parse_list(done).ok().filter(|l| l.iter().all(|a| a.email.contains('@')));
     let parts: Vec<&str> = if whole.is_some() { Vec::new() } else { done.split(';').map(str::trim).filter(|p| !p.is_empty()).collect() };
     people.extend(whole.into_iter().flatten());
     for part in parts {
-        match mailcraft_engine::model::addr::parse_list(part) {
+        match promail_engine::model::addr::parse_list(part) {
             Ok(list) if !list.is_empty() && list.iter().all(|a| a.email.contains('@')) => people.extend(list),
             _ => unread.push(part.to_string()),
         }
@@ -663,7 +663,7 @@ fn people_field(ui: &mut Ui, t: &Tokens, to: &mut String) {
 #[cfg(test)]
 #[test]
 fn an_address_is_added_unless_it_is_there_whole() {
-    let ann = mailcraft_engine::model::EmailAddress::new("Ann", "ann@x.example");
+    let ann = promail_engine::model::EmailAddress::new("Ann", "ann@x.example");
     let added = |field: &str| {
         let mut f = field.to_string();
         add_to(&mut f, &ann);

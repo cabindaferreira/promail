@@ -34,7 +34,7 @@ impl Run<'_> {
                     name: name.clone(),
                     color: known.map_or(u8::try_from(n % 8).unwrap_or(0), |k| k.color),
                     // Its own colour, as the server's other programs show it (issue #337).
-                    server_color: c.props.get("calendar-color").and_then(|s| mailcraft_model::pim::server_color(s)),
+                    server_color: c.props.get("calendar-color").and_then(|s| promail_model::pim::server_color(s)),
                     read_only: c.writable == Some(false),
                     ctag: kept_tag.clone(),
                     foreign: c.foreign,
@@ -153,14 +153,14 @@ impl Run<'_> {
 /// (`RECURRENCE-ID`) aren't kept, and the task is marked so ([`StoredTask::partial`]) that it
 /// isn't written back without them; one with no uid (RFC 5545 asks for one) gets one made from
 /// its address, the same at every sync.
-fn server_tasks(read: Vec<mailcraft_model::pim::Task>, list: &str, href: &str, etag: &str) -> Vec<StoredTask> {
-    let is_override = |t: &mailcraft_model::pim::Task| t.extra.iter().any(|l| l.to_ascii_uppercase().starts_with("RECURRENCE-ID"));
+fn server_tasks(read: Vec<promail_model::pim::Task>, list: &str, href: &str, etag: &str) -> Vec<StoredTask> {
+    let is_override = |t: &promail_model::pim::Task| t.extra.iter().any(|l| l.to_ascii_uppercase().starts_with("RECURRENCE-ID"));
     let partial = read.len() > 1 || read.iter().any(is_override);
     read.into_iter()
         .filter(|t| !is_override(t))
         .map(|mut task| {
             if task.uid.trim().is_empty() {
-                task.uid = format!("{:016x}@caldav", mailcraft_store::fnv64(href));
+                task.uid = format!("{:016x}@caldav", promail_store::fnv64(href));
             }
             StoredTask { task, list: list.into(), href: href.into(), etag: etag.into(), dirty: false, partial }
         })
@@ -170,7 +170,7 @@ fn server_tasks(read: Vec<mailcraft_model::pim::Task>, list: &str, href: &str, e
 /// The tag kept for the next sync: none when it reads as this very second (or one just before
 /// or after: clocks differ a little). SOGo's is the time of the last change, in seconds, so a
 /// change in the second it was read in leaves it as it was, and was never read: a task changed
-/// in SOGo's web page as MailCraft synced stayed as it had been (a real Mailcow, issue #201).
+/// in SOGo's web page as Promail synced stayed as it had been (a real Mailcow, issue #201).
 /// With no tag kept, the next sync compares the items' etags.
 fn keepable(ctag: &str, now: i64) -> String {
     let recent = ctag.trim().parse::<i64>().is_ok_and(|t| t.abs_diff(now) <= 2);

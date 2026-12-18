@@ -44,7 +44,7 @@ pub enum Security {
     None,
 }
 
-/// How MailCraft signs in to a mail server with a password (issue #123), as Outlook's "Require
+/// How Promail signs in to a mail server with a password (issue #123), as Outlook's "Require
 /// logon using Secure Password Authentication" and "My outgoing server requires authentication"
 /// choose it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -206,7 +206,7 @@ pub struct AccountConfig {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub root_folder: Option<String>,
     /// Online only (issue #4): none of the account's mail is kept on this computer. Its folders,
-    /// messages, changes waiting for the server and Outbox are held in memory while MailCraft
+    /// messages, changes waiting for the server and Outbox are held in memory while Promail
     /// runs, and a message is downloaded when it's opened. Not for POP, whose mail has no other
     /// home, nor an account with no server ([`AccountConfig::keeps_online`]).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -215,16 +215,16 @@ pub struct AccountConfig {
     /// server says there's some, where a server can, and otherwise every two minutes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub check_every: Option<u32>,
-    /// It looks for new mail only when asked (issue #104): not as MailCraft starts, nor by
+    /// It looks for new mail only when asked (issue #104): not as Promail starts, nor by
     /// itself after, nor with Send / Receive for all accounts; Send / Receive on the account
     /// does, and so does sending, or opening a message not downloaded yet.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub check_by_hand: bool,
-    /// Calendars and contacts given by hand (issue #7), for a server MailCraft can't find from the
+    /// Calendars and contacts given by hand (issue #7), for a server Promail can't find from the
     /// address on its own, or one that wants a password of its own (an app password).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dav: Option<DavSettings>,
-    /// The User-Agent its Exchange (EWS) requests name instead of MailCraft's (issue #9), for a
+    /// The User-Agent its Exchange (EWS) requests name instead of Promail's (issue #9), for a
     /// server that lets in only the clients it knows. Checked by [`user_agent`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub user_agent: Option<String>,
@@ -374,7 +374,7 @@ pub fn files_sent_mail_itself(smtp_host: &str) -> bool {
     ["gmail.com", "googlemail.com"].iter().any(|d| lookalike::is_under(&h, d))
 }
 
-/// The OAuth provider that runs an IMAP server, when it's one MailCraft knows.
+/// The OAuth provider that runs an IMAP server, when it's one Promail knows.
 pub fn oauth_provider_for(imap_host: &str) -> Option<&'static str> {
     let h = imap_host.trim().to_ascii_lowercase();
     if h == "imap.gmail.com" || h == "imap.googlemail.com" {

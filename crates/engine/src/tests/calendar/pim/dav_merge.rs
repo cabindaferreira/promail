@@ -1,7 +1,7 @@
 //! A calendar server's sync of a lot of events merged here.
 
-use mailcraft_model::ical::CalEvent;
-use mailcraft_model::pim::{CalendarInfo, DavSync, StoredEvent};
+use promail_model::ical::CalEvent;
+use promail_model::pim::{CalendarInfo, DavSync, StoredEvent};
 
 use super::*;
 
@@ -34,11 +34,11 @@ fn served(n: usize) -> Vec<StoredEvent> {
 
 /// A first sync of a calendar of 5,000 events, then one that finds them unchanged, then one that
 /// reads them all again, timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_dav_merge -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_dav_merge -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_dav_merge() {
-    let mut s = Session::open(Some(temp("measure-dav-merge")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("measure-dav-merge")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "ana@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let events = served(20_000);
     let hrefs: Vec<String> = events.iter().map(|e| e.href.clone()).collect();
@@ -56,7 +56,7 @@ fn measure_dav_merge() {
 /// it; one changed here stays as it was changed; read again in full, nothing is doubled.
 #[test]
 fn a_merge_keeps_one_of_each_part() {
-    let mut s = Session::open(Some(temp("dav-merge-parts")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("dav-merge-parts")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "ana@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let mut events = served(3);
     let mut newer = events[1].clone();
@@ -79,7 +79,7 @@ fn a_merge_keeps_one_of_each_part() {
 /// with it. Made here and never stored, the changed occurrence stayed, as if stored, for good.
 #[test]
 fn an_occurrence_changed_here_and_refused_gives_way_to_the_series() {
-    let mut s = Session::open(Some(temp("dav-merge-refused-occurrence")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("dav-merge-refused-occurrence")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "ana@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let mut weekly = served(1);
     weekly[0].event.rrule = Some("FREQ=WEEKLY".into());

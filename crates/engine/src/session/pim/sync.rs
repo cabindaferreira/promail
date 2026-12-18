@@ -5,14 +5,14 @@
 
 use std::collections::HashSet;
 
-use mailcraft_model::pim::{LOCAL, StoredCard, StoredEvent};
+use promail_model::pim::{LOCAL, StoredCard, StoredEvent};
 
 use super::*;
 
 impl Session {
     /// Merge what a CalDAV / CardDAV sync found. Changes made here since stay (and go to the
     /// server next time); everything else follows the server.
-    pub fn apply_dav(&mut self, account: &str, sync: &mailcraft_model::pim::DavSync) {
+    pub fn apply_dav(&mut self, account: &str, sync: &promail_model::pim::DavSync) {
         if sync.people_only {
             self.apply_people(account, sync);
             return;
@@ -63,7 +63,7 @@ impl Session {
             !(refused.contains(e.event.uid.as_str())
                 && e.href.is_empty()
                 && e.event.recurrence_id.is_some()
-                && mailcraft_model::pim::is_server_calendar(&e.calendar))
+                && promail_model::pim::is_server_calendar(&e.calendar))
         });
         // What was stored: its address and version, and no longer to send (unless it changed
         // again meanwhile).
@@ -79,7 +79,7 @@ impl Session {
                 match p.deleted.iter_mut().find(|g| g.href == x.href) {
                     Some(g) => g.etag = x.etag.clone(),
                     None => {
-                        p.deleted.push(mailcraft_model::pim::Tombstone { href: x.href.clone(), etag: x.etag.clone(), calendar: x.calendar.clone() })
+                        p.deleted.push(promail_model::pim::Tombstone { href: x.href.clone(), etag: x.etag.clone(), calendar: x.calendar.clone() })
                     }
                 }
                 continue;
@@ -89,7 +89,7 @@ impl Session {
                 e.etag = x.etag.clone();
                 // Moved to another calendar while it was stored (issue #279): where it's stored
                 // now, still to be moved.
-                if e.calendar != x.calendar && mailcraft_model::pim::is_server_calendar(&e.calendar) {
+                if e.calendar != x.calendar && promail_model::pim::is_server_calendar(&e.calendar) {
                     e.dirty = true;
                     continue;
                 }
@@ -136,7 +136,7 @@ impl Session {
             if !found && !x.list.is_empty() {
                 match p.deleted.iter_mut().find(|g| g.href == x.href) {
                     Some(g) => g.etag = x.etag.clone(),
-                    None => p.deleted.push(mailcraft_model::pim::Tombstone { href: x.href.clone(), etag: x.etag.clone(), ..Default::default() }),
+                    None => p.deleted.push(promail_model::pim::Tombstone { href: x.href.clone(), etag: x.etag.clone(), ..Default::default() }),
                 }
             }
         }
@@ -171,12 +171,12 @@ impl Session {
             // The calendar on this computer goes once the server has calendars, unless it holds
             // events (they stay there), or none of the server's can be written to (issue #61).
             let keep_local = server.iter().all(|c| c.read_only) || p.events.iter().any(|e| e.calendar == LOCAL);
-            let mut list: Vec<mailcraft_model::pim::CalendarInfo> = server.clone();
+            let mut list: Vec<promail_model::pim::CalendarInfo> = server.clone();
             if keep_local && let Some(l) = p.calendars.iter().find(|c| c.id == LOCAL) {
                 list.push(l.clone());
             }
             // Calendars subscribed to by their links aren't the server's: they stay (issue #7).
-            list.extend(p.calendars.iter().filter(|c| mailcraft_model::pim::is_web_calendar(&c.id)).cloned());
+            list.extend(p.calendars.iter().filter(|c| promail_model::pim::is_web_calendar(&c.id)).cloned());
             // So do those of people opened since this sync began, read on their own (issue
             // #208): it doesn't know of them, and they went until the next one.
             let on_list: HashSet<String> = list.iter().map(|c| c.id.clone()).collect();
@@ -190,11 +190,11 @@ impl Session {
             // both, under one uid (a real Mailcow, issue #30). Taken one for the other, the
             // user's copy (the one to answer in) was gone. Their own calendars are read first,
             // so a copy gone from them doesn't keep the colleague's out.
-            let web = |e: &StoredEvent| mailcraft_model::pim::is_web_calendar(&e.calendar);
+            let web = |e: &StoredEvent| promail_model::pim::is_web_calendar(&e.calendar);
             // A colleague's is one listed as theirs, or one of the server's the user may only
             // read (a server that doesn't say whose it is), as where an invitation is put takes
             // it (`Pim::is_theirs`): taken out there, it would come back here.
-            let theirs = |c: &mailcraft_model::pim::CalendarInfo| (c.foreign || c.read_only) && !mailcraft_model::pim::is_web_calendar(&c.id);
+            let theirs = |c: &promail_model::pim::CalendarInfo| (c.foreign || c.read_only) && !promail_model::pim::is_web_calendar(&c.id);
             let foreign_ids: HashSet<&str> = list.iter().filter(|c| theirs(c)).map(|c| c.id.as_str()).collect();
             let foreign = |id: &str| foreign_ids.contains(id);
             let mine = |e: &StoredEvent| !foreign(&e.calendar) && !web(e);
@@ -237,7 +237,7 @@ impl Session {
             // read-only address books (the organisation's accounts, those recently contacted), and
             // new contacts had nowhere to go (issue #61).
             let keep_local = server.iter().all(|b| b.read_only) || p.cards.iter().any(|c| c.book == LOCAL);
-            let mut list: Vec<mailcraft_model::pim::BookInfo> = server.clone();
+            let mut list: Vec<promail_model::pim::BookInfo> = server.clone();
             if keep_local && let Some(l) = p.books.iter().find(|b| b.id == LOCAL) {
                 list.push(l.clone());
             }
@@ -296,7 +296,7 @@ impl Session {
     /// The calendars of people just opened, read on their own (issue #208): theirs taken in as
     /// a whole sync takes them, everything else left as it is. One closed again meanwhile isn't
     /// brought back; an event changed here stays.
-    fn apply_people(&mut self, account: &str, sync: &mailcraft_model::pim::DavSync) {
+    fn apply_people(&mut self, account: &str, sync: &promail_model::pim::DavSync) {
         let p = self.pim_mut(account);
         let open = p.shared.clone();
         for c in sync.calendars.iter().flatten().filter(|c| opened_by_hand(&open, &c.id)) {
@@ -326,9 +326,9 @@ impl Session {
 /// what's here, unless changed here (and sent next time); a task the server refused for good
 /// gives way to its copy. One changed here in a list that's gone goes to the default list.
 fn merge_task_lists(
-    p: &mut mailcraft_model::pim::Pim,
-    lists: &[mailcraft_model::pim::TaskList],
-    sync: &mailcraft_model::pim::DavSync,
+    p: &mut promail_model::pim::Pim,
+    lists: &[promail_model::pim::TaskList],
+    sync: &promail_model::pim::DavSync,
     kept: &HashSet<&str>,
     refused: &HashSet<&str>,
 ) {
@@ -356,7 +356,7 @@ fn merge_task_lists(
         p.tasks.retain(|t| &t.list != list || t.dirty || t.href.is_empty() || kept.contains(t.href.as_str()));
         // Changed here in this list: a copy of the same task in another list is another item.
         let changed_here: HashSet<String> = p.tasks.iter().filter(|t| t.dirty && &t.list == list).map(|t| t.task.uid.clone()).collect();
-        let mut taken: Vec<&mailcraft_model::pim::StoredTask> = Vec::new();
+        let mut taken: Vec<&promail_model::pim::StoredTask> = Vec::new();
         let mut uids: HashSet<&str> = HashSet::new();
         for x in sync.list_tasks.iter().filter(|x| &x.list == list).rev() {
             if !changed_here.contains(&x.task.uid) && uids.insert(x.task.uid.as_str()) {
@@ -371,7 +371,7 @@ fn merge_task_lists(
 /// Whether a calendar is that of someone opened here by hand (Open shared calendar, a calendar
 /// group), still open.
 fn opened_by_hand(shared: &[String], calendar: &str) -> bool {
-    mailcraft_model::pim::shared_calendar_owner(calendar).is_some_and(|e| shared.iter().any(|s| s == e))
+    promail_model::pim::shared_calendar_owner(calendar).is_some_and(|e| shared.iter().any(|s| s == e))
 }
 
 /// The events a server sent, each under the uid kept here for it. A meeting's uid is kept as

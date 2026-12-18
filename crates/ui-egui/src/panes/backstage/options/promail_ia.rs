@@ -3,7 +3,7 @@
 //! system's keychain, never shown again), a test, and the AI's windows. Its words are Portuguese,
 //! as `crate::promail_ia`'s.
 
-use mailcraft_engine::model::ai::AiProvider;
+use promail_engine::model::ai::AiProvider;
 
 use super::*;
 use crate::promail_ia::{self as ia, lock};

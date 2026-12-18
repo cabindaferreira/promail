@@ -15,7 +15,7 @@
 
 use std::collections::VecDeque;
 
-use mailcraft_store::search::{Bits, Field, PhraseFound, PhraseScan, Reader, ScanCursor};
+use promail_store::search::{Bits, Field, PhraseFound, PhraseScan, Reader, ScanCursor};
 
 use super::run::{SearchRun, UNIT_PAGES};
 use super::*;
@@ -168,7 +168,7 @@ impl Session {
             return false;
         }
         let reader = match &self.store {
-            Some(store) => match mailcraft_store::search::Reader::open(store, account) {
+            Some(store) => match promail_store::search::Reader::open(store, account) {
                 Ok(r) => r,
                 Err(e) => {
                     log::warn!("{account}: the search index couldn't be read: {e}");

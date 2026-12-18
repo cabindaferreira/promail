@@ -220,7 +220,7 @@ fn read_kept(store: &Store, account: &str, d: &Kept) -> Option<Vec<u8>> {
     }
 }
 
-/// Sources the list doesn't name (MailCraft stopped between writing one and the list, or between
+/// Sources the list doesn't name (Promail stopped between writing one and the list, or between
 /// writing the list and removing one): removed. Not while a damaged list is set aside, whose
 /// drafts they may be.
 pub(crate) fn sweep(store: &Store, account: &str, list: &[Kept]) {

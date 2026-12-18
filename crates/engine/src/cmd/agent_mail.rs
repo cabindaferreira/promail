@@ -1,5 +1,5 @@
 //! Commands: a message made, filled in and sent (or left open) in one step, as AI agents ask for
-//! it through MailCraft's MCP server (`session/agent_mail.rs`).
+//! it through Promail's MCP server (`session/agent_mail.rs`).
 
 use super::*;
 

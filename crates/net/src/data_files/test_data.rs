@@ -1,7 +1,7 @@
 //! What the data file tests (and the import worker's) make up the same way each time: times as
 //! Outlook keeps them, a plain message, a signed message's content.
 
-use mailcraft_pst::write::NewMessage;
+use promail_pst::write::NewMessage;
 
 use super::outlook::EPOCH_1601;
 

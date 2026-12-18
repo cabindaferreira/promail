@@ -3,9 +3,9 @@
 //! §3.2.3.4); on a server that moves nothing, an event stored there and deleted where it was,
 //! and a meeting left where it is.
 
-use mailcraft_model::ical::{self, Attendee, CalEvent};
-use mailcraft_model::pim::Pim;
-use mailcraft_model::zone::Zone;
+use promail_model::ical::{self, Attendee, CalEvent};
+use promail_model::pim::Pim;
+use promail_model::zone::Zone;
 
 use super::*;
 use crate::dav::{Dav, Where, sync};

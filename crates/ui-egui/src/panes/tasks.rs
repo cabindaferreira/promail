@@ -6,9 +6,9 @@
 //! Tasks folder; a CalDAV server's task lists, listed in the side pane, issue #201).
 
 use egui::{Align2, Margin, Rect, RichText, Sense, Ui, pos2, vec2};
-use mailcraft_engine::model::dates;
-use mailcraft_engine::model::pim::{TaskPriority, TaskStatus};
-use mailcraft_engine::{ListedTask, Session, TaskHeading, TaskLine, TasksOrder};
+use promail_engine::model::dates;
+use promail_engine::model::pim::{TaskPriority, TaskStatus};
+use promail_engine::{ListedTask, Session, TaskHeading, TaskLine, TasksOrder};
 use serde_json::json;
 
 use crate::icons::Icon;
@@ -63,7 +63,7 @@ pub fn nav(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
 }
 
 /// The CalDAV servers' task lists (issue #201), as Outlook lists its task folders: every task,
-/// or one list's alone; and a new one made (issue #294: a server with none kept MailCraft's
+/// or one list's alone; and a new one made (issue #294: a server with none kept Promail's
 /// tasks on this computer). Nothing when no account's calendars are on a CalDAV server.
 fn task_lists(s: &Session, ui: &mut Ui, acts: &mut Vec<Action>) {
     let lists = s.task_lists();
@@ -247,7 +247,7 @@ fn row(s: &Session, t: &Tokens, st: &mut UiState, ui: &mut Ui, r: &ListedTask<'_
     let start = mr.align(Align2::LEFT_CENTER);
     let done = task.is_done();
     let late = task.overdue(dates::today(&s.clock));
-    let indent = f32::from(sub.0.min(mailcraft_engine::SUBTASK_DEPTH_MAX)) * SUBTASK_INDENT;
+    let indent = f32::from(sub.0.min(promail_engine::SUBTASK_DEPTH_MAX)) * SUBTASK_INDENT;
     // The done box: a circle, ticked when done.
     let boxr = mr.rect(Rect::from_center_size(pos2(rect.min.x + indent + 14.0, rect.center().y), vec2(18.0, 18.0)));
     let tick = ui.interact(boxr.expand(4.0), ui.scope_id().with(("task-done", &task.uid)), Sense::click());

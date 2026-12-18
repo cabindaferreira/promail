@@ -5,7 +5,7 @@ use super::*;
 
 /// The attachments under the subject, wrapped into rows and scrolling past two, as Outlook's
 /// are; each one's × takes it out.
-pub(super) fn attachment_chips(ui: &mut Ui, t: &Tokens, keep_photo_location: bool, c: &mailcraft_engine::Compose, acts: &mut Vec<Action>) {
+pub(super) fn attachment_chips(ui: &mut Ui, t: &Tokens, keep_photo_location: bool, c: &promail_engine::Compose, acts: &mut Vec<Action>) {
     ui.horizontal(|ui| {
         ui.add_space(PAST_SEND + LABEL_W);
         let mut remove = None;

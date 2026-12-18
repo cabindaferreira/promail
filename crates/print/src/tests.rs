@@ -238,10 +238,10 @@ fn text_in_a_typeface_prints_in_it() {
     let font_of = |word: &str| laid.pages.iter().flatten().find(|p| p.text.trim() == word).map(|p| p.font);
     assert_eq!((font_of("Hello"), font_of("there"), font_of("bold"), font_of("more")), (Some(2), Some(0), Some(2), Some(0)));
     let p = pdf(&written, Some(fonts));
-    assert!(String::from_utf8_lossy(&p).contains("/BaseFont /MailCraftFont2"), "embedded");
+    assert!(String::from_utf8_lossy(&p).contains("/BaseFont /PromailFont2"), "embedded");
     objects_are_where_the_xref_says(&p);
     let p = pdf(&doc("Hello"), Some(fonts));
-    assert!(!String::from_utf8_lossy(&p).contains("MailCraftFont2"), "not when nothing is in it");
+    assert!(!String::from_utf8_lossy(&p).contains("PromailFont2"), "not when nothing is in it");
 }
 
 /// Hebrew printed backwards: a PDF draws a string's letters from the left, and they went in the

@@ -1,4 +1,4 @@
-//! A backup of what MailCraft keeps in the browser (issue #83): saved to a file, and brought
+//! A backup of what Promail keeps in the browser (issue #83): saved to a file, and brought
 //! back from one.
 
 use super::*;
@@ -50,7 +50,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, t: &Tokens, acts: &mut Vec<Actio
             let about = if f.password.is_empty() {
                 tl!("Without a password, anyone who has the file can read what's in it.")
             } else {
-                tl!("The file can't be opened without this password: MailCraft can't recover it.")
+                tl!("The file can't be opened without this password: Promail can't recover it.")
             };
             ui.add(egui::Label::new(RichText::new(about).color(t.faint).small()).wrap());
             if let Some(e) = &f.error {
@@ -75,13 +75,13 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, t: &Tokens, acts: &mut Vec<Actio
             ui.add(
                 egui::Label::new(
                     RichText::new(tl!(
-                        "This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again."
+                        "This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again."
                     ))
                     .color(t.dim),
                 )
                 .wrap(),
             );
-            let locked = mailcraft_engine::backup::locked(&f.data) == Some(true);
+            let locked = promail_engine::backup::locked(&f.data) == Some(true);
             let mut enter = false;
             if locked {
                 ui.add_space(8.0);

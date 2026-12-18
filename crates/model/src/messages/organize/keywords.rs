@@ -6,7 +6,7 @@
 //! other printable ASCII kept unless an IMAP atom can't hold it (or it is `=`, the escape),
 //! everything else written `=xx` for each UTF-8 byte, the whole lowercased; a key longer than 50
 //! characters (Dovecot's limit) is `&x-moz-` and the first 16 bytes of the name's SHA-256 in hex;
-//! a key another tag has already gets `_1`, `_2`… This is MailCraft's own code for that rule.
+//! a key another tag has already gets `_1`, `_2`… This is Promail's own code for that rule.
 
 use sha2::{Digest, Sha256};
 
@@ -22,7 +22,7 @@ const HASHED: &str = "&x-moz-";
 
 /// Keywords mail programs and servers set for their own purposes, not categories: the IANA
 /// "IMAP and JMAP Keywords" registry, those Thunderbird, Apple Mail, KMail and Dovecot set, and
-/// MailCraft's own. Compared without case.
+/// Promail's own. Compared without case.
 const SYSTEM: &[&str] = &[
     // IANA registry.
     "$Forwarded",
@@ -70,7 +70,7 @@ const SYSTEM: &[&str] = &[
     "$Sent",
     "$Error",
     "$ToDo",
-    // MailCraft's own.
+    // Promail's own.
     crate::PINNED,
     crate::FOLLOW_UP_COMPLETE,
 ];

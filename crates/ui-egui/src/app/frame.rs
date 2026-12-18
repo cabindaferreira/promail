@@ -39,7 +39,7 @@ impl MailApp {
             ctx.request_repaint();
         }
         // A notification clicked (issue #273), here or as its link handed over from the
-        // notification centre: MailCraft comes forward, at the message it named, minimized or in
+        // notification centre: Promail comes forward, at the message it named, minimized or in
         // the notification area too.
         if let Some(opens) = self.services.notification_clicked().or_else(|| self.ui.link_shows.take()) {
             self.show_window(ctx);
@@ -61,7 +61,7 @@ impl MailApp {
         self.flush_jobs();
     }
 
-    /// A window MailCraft minimized itself, brought back by the user (the Dock, the taskbar): egui
+    /// A window Promail minimized itself, brought back by the user (the Dock, the taskbar): egui
     /// is told it isn't minimized any more. egui notes a window minimized when it's told to
     /// minimize it, and on a Mac never asks again (asking can deadlock there, egui #3494): the
     /// window came back keeping its last frame and taking no input, as no pass drew it (issue
@@ -79,7 +79,7 @@ impl MailApp {
         }
     }
 
-    /// The window back from the notification area (its icon clicked, MailCraft started again).
+    /// The window back from the notification area (its icon clicked, Promail started again).
     pub fn show_window(&mut self, ctx: &egui::Context) {
         self.ui.in_tray = false;
         self.ui.minimized_away = None;
@@ -88,7 +88,7 @@ impl MailApp {
         ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
     }
 
-    /// Exit, from the notification area's icon: MailCraft closes as it does without one, asking
+    /// Exit, from the notification area's icon: Promail closes as it does without one, asking
     /// what it asks.
     pub fn exit(&mut self, ctx: &egui::Context) {
         self.ui.quit_wanted = true;
@@ -102,10 +102,10 @@ impl MailApp {
     /// itself (issue #117; none when that's off).
     pub fn tray_words(&self) -> (String, String, String, u32) {
         let unread = if self.session.prefs.tray_unread { self.session.inbox_unread() } else { 0 };
-        (self.ui.title_shown.clone(), tl!("Open MailCraft").to_string(), tl!("Exit").to_string(), unread)
+        (self.ui.title_shown.clone(), tl!("Open Promail").to_string(), tl!("Exit").to_string(), unread)
     }
 
-    /// MailCraft started with its window put away (issue #116): `hidden` in the notification
+    /// Promail started with its window put away (issue #116): `hidden` in the notification
     /// area, or minimized where a hidden window couldn't be brought back.
     pub fn started_away(&mut self, hidden: bool) {
         self.ui.in_tray = hidden;
@@ -128,7 +128,7 @@ impl MailApp {
 
     /// The window's GPU device is gone (a driver reset, after the computer slept): no frame can be
     /// drawn any more, so nobody could answer a question. Every message being written is kept as a
-    /// draft, and MailCraft closes without asking (as PhotoCraft does); it opens them again from
+    /// draft, and Promail closes without asking (as PhotoCraft does); it opens them again from
     /// Drafts. Once only, however often it's said.
     pub fn graphics_lost(&mut self, ctx: &egui::Context) {
         if self.ui.graphics_lost {
@@ -136,7 +136,7 @@ impl MailApp {
         }
         self.ui.graphics_lost = true;
         log::error!("graphics: the window can't be drawn any more; keeping what's being written as drafts and closing");
-        // Kept as MailCraft keeps them closing (on this computer at once, a server account's in
+        // Kept as Promail keeps them closing (on this computer at once, a server account's in
         // Drafts at the next connection): a save to a server could still be on its way as the
         // app ends, and be lost (found in review).
         let kept = self.session.keep_drafts();
@@ -194,7 +194,7 @@ impl MailApp {
                 self.ui.dialog = Some(Dialog::LostOnClose { unsent, changes, sending });
                 true
             } else if super::importing::ask_on_close(&self.session) {
-                // It pauses, and goes on as MailCraft opens again: said, not asked to be undone.
+                // It pauses, and goes on as Promail opens again: said, not asked to be undone.
                 self.ask_import_on_close();
                 true
             } else if self.ask_compact_on_close() {
@@ -386,12 +386,12 @@ impl MailApp {
         let said = if cfg!(all(unix, not(target_os = "macos"))) { Some(dark) } else { self.ui.dark };
         super::windows::title_bars_in(&ctx, said);
         // The text size (the comment on issue #267), as egui zooms every window: kept with the
-        // preferences, its keys MailCraft's commands rather than egui's own, which kept nothing.
+        // preferences, its keys Promail's commands rather than egui's own, which kept nothing.
         if ctx.options(|o| o.zoom_with_keyboard) {
             ctx.options_mut(|o| o.zoom_with_keyboard = false);
         }
         // Over the system's own text size (issue #306), within what the window can be laid out at
-        // (the system's 3 times and MailCraft's 2 would be 6).
+        // (the system's 3 times and Promail's 2 would be 6).
         let zoom = (f32::from(self.session.prefs.text_size) / 100.0 * self.services.text_scale()).clamp(0.5, 4.0);
         if let Some(font) = self.services.take_ui_font() {
             self.install_fonts(&ctx, font);
@@ -401,16 +401,15 @@ impl MailApp {
             ctx.set_zoom_factor(zoom);
         }
         // The theme: light or dark, with the accent colour and top bar chosen (issue #8).
-        let want = Tokens::themed(dark, mailcraft_engine::accent_rgb(&self.session.prefs.accent), self.session.prefs.plain_top_bar);
+        let want = Tokens::themed(dark, promail_engine::accent_rgb(&self.session.prefs.accent), self.session.prefs.plain_top_bar);
         if want != self.ui.tokens || ctx.global_style().visuals.panel_fill != self.ui.tokens.surface {
             self.ui.tokens = want;
             theme::apply(&ctx, &self.ui.tokens);
         }
         let file = self.keytips(&ctx);
         // Ctrl+, (⌘, on a Mac): Settings, as most apps have it.
-        let settings = self.ui.dialog.is_none()
-            && self.ui.backstage.is_none()
-            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Comma));
+        let settings =
+            self.ui.dialog.is_none() && self.ui.backstage.is_none() && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Comma));
         self.shortcuts(&ctx);
 
         let mut acts: Vec<Action> = Vec::new();
@@ -506,19 +505,19 @@ impl MailApp {
             } else {
                 self.ui.ribbon_rect = None;
             }
-            // A newer MailCraft ready to install (or a copy left from before): a bar of its own.
+            // A newer Promail ready to install (or a copy left from before): a bar of its own.
             if self.update_bar_wanted() {
                 egui::Panel::top("update-bar")
                     .frame(egui::Frame::new().fill(t.accent_soft).inner_margin(Margin::symmetric(12, 6)).stroke(egui::Stroke::new(1.0, t.border)))
                     .show(ui, |ui| self.update_bar(ui, acts));
             }
-            // How the update installed as MailCraft last closed ended.
+            // How the update installed as Promail last closed ended.
             if self.ui.update_outcome.is_some() {
                 egui::Panel::top("update-outcome-bar")
                     .frame(egui::Frame::new().fill(t.accent_soft).inner_margin(Margin::symmetric(12, 6)).stroke(egui::Stroke::new(1.0, t.border)))
                     .show(ui, |ui| self.update_outcome_bar(ui));
             }
-            // MailCraft's earlier Flatpak, whose mail came over at this start, still installed.
+            // Promail's earlier Flatpak, whose mail came over at this start, still installed.
             if self.ui.old_flatpak.is_some() {
                 egui::Panel::top("old-flatpak-bar")
                     .frame(egui::Frame::new().fill(t.accent_soft).inner_margin(Margin::symmetric(12, 6)).stroke(egui::Stroke::new(1.0, t.border)))
@@ -527,7 +526,7 @@ impl MailApp {
         } else {
             self.ui.top_bar_rect = None;
             self.ui.ribbon_rect = None;
-            // The File page keeps the window's title bar when it's MailCraft's: its mark, the
+            // The File page keeps the window's title bar when it's Promail's: its mark, the
             // window's buttons, and the space between to drag it by.
             if self.services.own_title_bar() {
                 egui::Panel::top("file-title-bar")
@@ -598,8 +597,11 @@ impl MailApp {
             // has its rooms down its own side).
             let notes = matches!(module, Module::Notes | Module::Chat);
             let mut expanded = !self.session.prefs.folder_pane_minimized && !notes;
-            let strip =
-                start("nav-min").resizable(false).show_separator_line(!modern).exact_size(52.0).frame(egui::Frame::new().fill(t.chrome).inner_margin(Margin::symmetric(4, 8)));
+            let strip = start("nav-min")
+                .resizable(false)
+                .show_separator_line(!modern)
+                .exact_size(52.0)
+                .frame(egui::Frame::new().fill(t.chrome).inner_margin(Margin::symmetric(4, 8)));
             // In a small window the folders and the list give way, so what's read or written
             // keeps a width it can be read in (it was a strip a word wide).
             let mail_beside = module == Module::Mail && self.session.prefs.reading_pane == ReadingPane::Right;
@@ -626,9 +628,12 @@ impl MailApp {
                     return;
                 }
                 // Mail, Calendar, Contacts, Tasks and Notes at the pane's bottom, as eM Client's.
-                egui::Panel::bottom("modules").show_separator_line(!modern).frame(egui::Frame::new().inner_margin(Margin::symmetric(0, 4))).show(ui, |ui| {
-                    module_switch(ui, &t, module, !modern, chat_badge, acts);
-                });
+                egui::Panel::bottom("modules").show_separator_line(!modern).frame(egui::Frame::new().inner_margin(Margin::symmetric(0, 4))).show(
+                    ui,
+                    |ui| {
+                        module_switch(ui, &t, module, !modern, chat_badge, acts);
+                    },
+                );
                 // Minimize, as Outlook's ‹ at the top of its folder pane: in Mail at the end of
                 // the folders' first row (issue #188: a row of its own left a strip above them),
                 // elsewhere above the pane, at its end (its left in Arabic and Hebrew, as Mail's).
@@ -793,13 +798,17 @@ impl MailApp {
         self.undo_bar(&ctx);
         self.send_receive_window(&ctx);
         // Calendar reminders: the desktop told of each as it comes, and their window, when it's
-        // in MailCraft's (`logic` opens one of its own).
+        // in Promail's (`logic` opens one of its own).
         self.remind(&ctx, false, &mut acts);
         self.after_drawing(&ctx, acts);
         self.tell_before_zooming(&ctx);
         let busy = self.session.accounts.iter().any(|a| matches!(a.status, SyncStatus::Connecting | SyncStatus::Syncing { .. }));
         let k = self.session.performance_knobs();
-        ctx.request_repaint_after(std::time::Duration::from_secs(if busy || self.ui.toast.is_some() { k.busy_repaint_secs } else { k.idle_repaint_secs }));
+        ctx.request_repaint_after(std::time::Duration::from_secs(if busy || self.ui.toast.is_some() {
+            k.busy_repaint_secs
+        } else {
+            k.idle_repaint_secs
+        }));
         // A message shown waits to be marked read: woken at its time (issue #304), a moment
         // past it (the clock counts whole seconds).
         if let Some(secs) = self.session.read_due_in() {

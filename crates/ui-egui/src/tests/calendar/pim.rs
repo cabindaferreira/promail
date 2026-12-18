@@ -90,12 +90,12 @@ fn calendar_and_people_forms_save_through_commands() {
     assert!(matches!(&a.ui.dialog, Some(Dialog::Contact(f)) if f.error.is_some()));
 }
 
-/// Gap 9: on a 12-hour clock, an event's and a task's time boxes show their times as MailCraft
+/// Gap 9: on a 12-hour clock, an event's and a task's time boxes show their times as Promail
 /// shows times elsewhere and take them as typed, on either clock; a time that isn't one keeps
 /// the form open with the reason.
 #[test]
 fn time_boxes_on_a_12_hour_clock() {
-    use mailcraft_engine::model::dates;
+    use promail_engine::model::dates;
     let (mut a, _) = app("pim-12-hour");
     a.run("view.dateFormat", json!({"hours12": true}));
     let mut d = Dialog::new_event(&a.session, Some(NOW + 3 * 86_400 + 3600));
@@ -173,14 +173,14 @@ fn people_lay_out_as_a_list_cards_or_a_phone_list() {
 /// shown (the column left it blank).
 #[test]
 fn the_people_list_names_address_books_as_the_side_pane_does() {
-    use mailcraft_engine::model::pim::{BookInfo, StoredCard};
+    use promail_engine::model::pim::{BookInfo, StoredCard};
     let (mut a, _) = app("people-book-names");
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
     let pim = a.session.pim.get_mut("sample").unwrap();
     for (id, name, who) in [("server", "", "Zed Nameless"), ("server-2", "Contacts", "Yara Servers")] {
         pim.books.push(BookInfo { id: id.into(), name: name.into(), ..Default::default() });
-        let card = mailcraft_engine::model::vcard::Card { uid: who.into(), name: who.into(), ..Default::default() };
+        let card = promail_engine::model::vcard::Card { uid: who.into(), name: who.into(), ..Default::default() };
         pim.cards.push(StoredCard { book: id.into(), card, ..Default::default() });
     }
     a.session.pim_revision += 1;
@@ -249,7 +249,7 @@ fn notes_are_written_on_and_kept() {
     assert!(a.session.notes("").iter().any(|n| n.note.uid == uid && n.note.text == "Water the plants"));
     // Ctrl+1 goes back to Mail.
     frame(&ctx, &mut a, vec![key(Key::Num1, Modifiers::COMMAND)]);
-    assert_eq!(a.session.module, mailcraft_engine::Module::Mail);
+    assert_eq!(a.session.module, promail_engine::Module::Mail);
 }
 
 /// A note with files shows them at its foot, in both themes; opening one saves it for another
@@ -319,7 +319,7 @@ fn invitations_read_and_the_new_footers_draw() {
     // The list's footer: a search, before and after asking the server; the close warning.
     a.run("search.run", serde_json::json!({"query": "zzz-nothing", "scope": "all"}));
     frame(&ctx, &mut a, vec![]);
-    a.session.server_search = Some(mailcraft_engine::ServerSearch { query: "zzz-nothing".into(), pending: 1, ..Default::default() });
+    a.session.server_search = Some(promail_engine::ServerSearch { query: "zzz-nothing".into(), pending: 1, ..Default::default() });
     frame(&ctx, &mut a, vec![]);
     a.ui.dialog = Some(Dialog::LostOnClose { unsent: 2, changes: 1, sending: 1 });
     frame(&ctx, &mut a, vec![]);
@@ -374,7 +374,7 @@ fn reminders_pop_up_snooze_and_dismiss() {
     assert!(!crate::reminders::showing(&a.ui.reminders));
     // Many at once, with long names, still draw.
     for n in 0..40 {
-        let p = json!({"summary": format!("{} {n}", "Very long meeting name ".repeat(8)), "start": mailcraft_engine::model::dates::day_string((start).div_euclid(86_400)) + "T23:59", "reminder": 20160});
+        let p = json!({"summary": format!("{} {n}", "Very long meeting name ".repeat(8)), "start": promail_engine::model::dates::day_string((start).div_euclid(86_400)) + "T23:59", "reminder": 20160});
         a.run("event.create", p);
     }
     frame(&ctx, &mut a, vec![]);
@@ -393,7 +393,7 @@ fn reminders_pop_up_snooze_and_dismiss() {
 /// calendar draws a private one with a lock and names one that came without a subject.
 #[test]
 fn the_event_form_sets_private_and_show_as() {
-    use mailcraft_engine::model::ical::{Privacy, ShowAs, privacy, show_as};
+    use promail_engine::model::ical::{Privacy, ShowAs, privacy, show_as};
     let (mut a, _) = app("event-private");
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
@@ -467,8 +467,8 @@ fn local_events_are_offered_to_the_server() {
     let id =
         a.session.run("account.add", &json!({"email": "riley@work.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     a.session.run("event.create", &json!({"account": id, "summary": "Dentist", "start": NOW + 3600, "end": NOW + 7200})).unwrap();
-    let cal = |id: &str, name: &str| mailcraft_engine::model::pim::CalendarInfo { id: id.into(), name: name.into(), ..Default::default() };
-    let sync = mailcraft_engine::model::pim::DavSync {
+    let cal = |id: &str, name: &str| promail_engine::model::pim::CalendarInfo { id: id.into(), name: name.into(), ..Default::default() };
+    let sync = promail_engine::model::pim::DavSync {
         caldav_home: Some("https://dav.example/riley/".into()),
         calendars: Some(vec![cal("https://dav.example/riley/work/", "Work"), cal("https://dav.example/riley/personal/", "Personal")]),
         checked: NOW,
@@ -515,7 +515,7 @@ fn a_contact_saved_from_the_form_keeps_its_extra_addresses_and_kinds() {
     let form = crate::pim_dialogs::ContactForm::edit(&before);
     a.act(crate::Action::Submit("contact.update", form.params()));
     let after = a.session.find_person(&uid).unwrap().card.clone();
-    let kinds = |c: &mailcraft_engine::model::vcard::Card| {
+    let kinds = |c: &promail_engine::model::vcard::Card| {
         let mut phones: Vec<(String, String)> = c.phones.iter().map(|p| (p.kind.clone(), p.value.clone())).collect();
         let mut places: Vec<(String, String)> = c.addresses.iter().map(|x| (x.kind.clone(), x.city.clone())).collect();
         phones.sort();
@@ -531,7 +531,7 @@ fn a_contact_saved_from_the_form_keeps_its_extra_addresses_and_kinds() {
 /// them ("Park") not an address.
 #[test]
 fn email_on_a_card_named_last_first_writes_to_that_person() {
-    use mailcraft_engine::model::addr::parse_list;
+    use promail_engine::model::addr::parse_list;
     let (mut a, _) = app("email-last-first");
     assert!(parse_list("Park, Ann <ann@studio.example>").is_err(), "the name as it went in");
     for act in crate::panes::people::write_to("Park, Ann", "ann@studio.example") {
@@ -646,7 +646,7 @@ fn an_events_form_moves_it_to_another_calendar() {
     crate::tests::windows::layout::SIZE.with(|s| s.set(egui::vec2(1280.0, 1400.0)));
     const WORK: &str = "https://dav.example/cal/work/";
     const HOME: &str = "https://dav.example/cal/home/";
-    let cal = |id: &str, name: &str| mailcraft_engine::model::pim::CalendarInfo { id: id.into(), name: name.into(), ..Default::default() };
+    let cal = |id: &str, name: &str| promail_engine::model::pim::CalendarInfo { id: id.into(), name: name.into(), ..Default::default() };
     {
         let p = a.session.pim.get_mut("sample").unwrap();
         p.caldav_home = Some("https://dav.example/cal/".into());
@@ -703,8 +703,8 @@ fn an_events_form_moves_it_to_another_calendar() {
 /// while it's what they made.
 #[test]
 fn a_full_card_goes_through_the_contact_form_unchanged() {
-    use mailcraft_engine::model::pim::StoredCard;
-    use mailcraft_engine::model::vcard;
+    use promail_engine::model::pim::StoredCard;
+    use promail_engine::model::vcard;
     let (mut a, _) = app("contact-full");
     let text = "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:zoe-full\r\nN:Park-Lee;Zoë;Marie;Dr.;PhD\r\nFN:Dr. Zoë Marie Park-Lee PhD\r\n\
 NICKNAME:Zo\r\nORG:Studio Lantern;Story\r\nTITLE:Director\r\nROLE:Producer\r\nEMAIL;type=INTERNET;type=WORK;type=pref:zoe@studio.example\r\n\

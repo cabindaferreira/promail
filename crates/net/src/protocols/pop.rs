@@ -12,9 +12,9 @@ use std::collections::{HashMap, HashSet};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::time::{Duration, Instant};
 
-use mailcraft_mime as mime;
-use mailcraft_model::{AccountConfig, Flags, Folder, FolderRole, MessageKey, Security, ServerConfig, Summary, sort_newest_first};
-use mailcraft_store::{Filing, FolderState, Store};
+use promail_mime as mime;
+use promail_model::{AccountConfig, Flags, Folder, FolderRole, MessageKey, Security, ServerConfig, Summary, sort_newest_first};
+use promail_store::{Filing, FolderState, Store};
 
 use crate::stream::{self, Stream};
 use crate::sync::{SyncReport, if_kept};
@@ -259,10 +259,10 @@ impl<S: Read + Write> Client<S> {
     }
 
     /// Sign in with the password as `method` says (issue #123): NTLM when asked for (Outlook's
-    /// Secure Password Authentication), else `USER` and `PASS`, as left to MailCraft too.
-    pub fn login_as(&mut self, user: &str, password: &str, method: mailcraft_model::SignInMethod) -> Result<()> {
+    /// Secure Password Authentication), else `USER` and `PASS`, as left to Promail too.
+    pub fn login_as(&mut self, user: &str, password: &str, method: promail_model::SignInMethod) -> Result<()> {
         match method {
-            mailcraft_model::SignInMethod::Ntlm => self.login_ntlm(user, password),
+            promail_model::SignInMethod::Ntlm => self.login_ntlm(user, password),
             _ => self.login(user, password),
         }
     }
@@ -279,7 +279,7 @@ impl<S: Read + Write> Client<S> {
         if goes_on(&l).is_none() {
             return Err(refused(&l));
         }
-        self.send(&mailcraft_model::base64::encode(&crate::ntlm::negotiate()))?;
+        self.send(&promail_model::base64::encode(&crate::ntlm::negotiate()))?;
         let l = self.line()?;
         let Some(challenge) = goes_on(&l) else { return Err(refused(&l)) };
         let answer =
@@ -293,7 +293,7 @@ impl<S: Read + Write> Client<S> {
                 return Err(e);
             }
         };
-        self.send(&mailcraft_model::base64::encode(&answer))?;
+        self.send(&promail_model::base64::encode(&answer))?;
         let l = self.line()?;
         if l.starts_with("+OK") { Ok(()) } else { Err(refused(&l)) }
     }

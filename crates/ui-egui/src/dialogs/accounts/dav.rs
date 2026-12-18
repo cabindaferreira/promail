@@ -1,5 +1,5 @@
 //! Calendars and contacts given by hand (issue #7): the CalDAV and CardDAV addresses of a server
-//! MailCraft can't find from the account's address, and its own user name and password (an app
+//! Promail can't find from the account's address, and its own user name and password (an app
 //! password, as some providers want for calendars).
 
 use super::*;
@@ -18,7 +18,7 @@ pub struct DavForm {
     /// typing again while the user name stays.
     pub kept: Option<String>,
     pub error: Option<String>,
-    /// Where MailCraft found the calendars and contacts itself (issue #176), shown under a field
+    /// Where Promail found the calendars and contacts itself (issue #176), shown under a field
     /// left empty: an empty field looked as if nothing was set.
     pub found_caldav: Option<String>,
     pub found_carddav: Option<String>,
@@ -26,7 +26,7 @@ pub struct DavForm {
 
 impl DavForm {
     /// The dialog for an account; `found`: where its calendars and contacts were found.
-    pub fn of(c: &mailcraft_engine::model::AccountConfig, found: (Option<String>, Option<String>)) -> DavForm {
+    pub fn of(c: &promail_engine::model::AccountConfig, found: (Option<String>, Option<String>)) -> DavForm {
         let d = c.dav.clone().unwrap_or_default();
         let given = |h: Option<String>| h.filter(|h| !h.trim().is_empty());
         DavForm {
@@ -61,7 +61,7 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut DavForm, t: &Tokens, acts: &mut Vec<Acti
     ui.set_width(crate::sizes::DIALOG_M);
     title(ui, t, "Calendars and contacts");
     let about = tl!(
-        "MailCraft looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it."
+        "Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it."
     );
     ui.add(egui::Label::new(RichText::new(about).color(t.dim)).wrap());
     ui.add_space(10.0);
@@ -102,7 +102,7 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut DavForm, t: &Tokens, acts: &mut Vec<Acti
     !cancel
 }
 
-/// Under a field left empty, where MailCraft found that server itself (issue #176).
+/// Under a field left empty, where Promail found that server itself (issue #176).
 fn found(ui: &mut Ui, t: &Tokens, typed: &str, found: Option<&str>) {
     if let Some(url) = found.filter(|_| typed.trim().is_empty()) {
         ui.add(egui::Label::new(RichText::new(tf!("Found: {url}", url = url)).color(t.dim).small()).truncate()).on_hover_text(url);

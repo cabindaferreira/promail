@@ -1,13 +1,13 @@
 //! Colleagues' free/busy times (issue #140) from Exchange's availability service: each person
 //! answered apart, their details when shared, why when there are none.
 
-use mailcraft_model::ical::ShowAs;
-use mailcraft_model::pim::free_busy::FreeBusyAnswer;
+use promail_model::ical::ShowAs;
+use promail_model::pim::free_busy::FreeBusyAnswer;
 
 use super::*;
 
 fn at(s: &str) -> i64 {
-    mailcraft_jmap::utc_date(s).unwrap()
+    promail_jmap::utc_date(s).unwrap()
 }
 
 /// Ana shares her details, Ben his times alone; Cleo shares nothing.

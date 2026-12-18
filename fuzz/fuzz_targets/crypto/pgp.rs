@@ -4,7 +4,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_pgp as pgp;
+use promail_pgp as pgp;
 
 /// The crate's GnuPG test key (Ana, Curve25519), unlocked once.
 fn ana() -> Option<&'static pgp::Unlocked> {
@@ -32,7 +32,7 @@ fuzz_target!(|input: &[u8]| {
     let _ = pgp::read_secret_key(input, "secret");
     let text = String::from_utf8_lossy(input);
     let _ = pgp::autocrypt::parse(&text);
-    let _ = mailcraft_mime::pgp::protection(input);
-    let _ = mailcraft_mime::pgp::autocrypt(input);
-    let _ = mailcraft_mime::pgp::key_parts(input);
+    let _ = promail_mime::pgp::protection(input);
+    let _ = promail_mime::pgp::autocrypt(input);
+    let _ = promail_mime::pgp::key_parts(input);
 });

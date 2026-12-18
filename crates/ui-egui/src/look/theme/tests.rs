@@ -1,7 +1,7 @@
 use super::*;
 
 /// Every place with solid scroll bars gets them through [`solid_scroll_bars`], which keeps
-/// MailCraft's scrolling: egui's own style turned the stretch past the ends back on (#338).
+/// Promail's scrolling: egui's own style turned the stretch past the ends back on (#338).
 #[test]
 fn solid_scroll_bars_keep_the_scrolling() {
     fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
@@ -181,14 +181,14 @@ fn a_pale_tint_stays_on_the_dark_page() {
     assert_eq!((text, bg), (Color32::BLACK, Some(Color32::from_rgb(0xff, 0xe6, 0xe6))));
 }
 
-/// Every theme a user can pick (issue #8): light and dark, MailCraft's teal, each named
+/// Every theme a user can pick (issue #8): light and dark, Promail's teal, each named
 /// accent and colours chosen freely (the hardest: white, black, yellow, pure green, grey),
 /// with the top bar coloured and plain.
 fn every_theme() -> Vec<(String, Tokens)> {
     let mut accents: Vec<(String, Option<[u8; 3]>)> = vec![("teal".into(), None)];
-    accents.extend(mailcraft_engine::ACCENTS.iter().map(|(n, _)| (n.to_string(), mailcraft_engine::accent_rgb(n))));
+    accents.extend(promail_engine::ACCENTS.iter().map(|(n, _)| (n.to_string(), promail_engine::accent_rgb(n))));
     for hex in ["#ffffff", "#000000", "#ffff00", "#00ff00", "#808080", "#ff00ff", "#0000ff", "#7fffd4"] {
-        accents.push((hex.into(), mailcraft_engine::accent_rgb(hex)));
+        accents.push((hex.into(), promail_engine::accent_rgb(hex)));
     }
     let mut out = Vec::new();
     for dark in [false, true] {
@@ -202,7 +202,7 @@ fn every_theme() -> Vec<(String, Tokens)> {
     out
 }
 
-/// MailCraft's own teal is the theme it always had, and its dark top bar is now deep enough
+/// Promail's own teal is the theme it always had, and its dark top bar is now deep enough
 /// for white on it.
 #[test]
 fn the_default_accent_is_the_theme_as_it_was() {

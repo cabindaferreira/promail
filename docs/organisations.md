@@ -9,7 +9,7 @@ Each setting is a **default** (people may change it) or **locked** (they can't).
 People see what it sets in **File › Info** (where it came from, what it locks, its rules, and
 what of it couldn't be taken), locked settings greyed out with **Set by your organisation**, and
 the organisation's name and logo in **File › About**, beside Promail's own. Through
-`mailcraft-cli` or an AI agent, a locked setting's command still says what it is; a change is
+`promail-cli` or an AI agent, a locked setting's command still says what it is; a change is
 refused.
 
 ## Where Promail reads it
@@ -24,11 +24,11 @@ In this order, a later one over an earlier one:
    |---|---|---|
    | Windows | `%ProgramData%\Promail\policies.json` | Administrators, SYSTEM or TrustedInstaller own it and its folder, and no one else may change, replace or delete it. Every user may make files in `%ProgramData%`, so one they made is refused. |
    | macOS | `/Library/Application Support/Promail/policies.json` | root owns it and its folder, and neither is writable by anyone else (`sudo chown root:wheel`, mode 644). |
-   | Linux, the BSDs | `/etc/mailcraft/policies.json` (FreeBSD: `/usr/local/etc/mailcraft/` too) | As on macOS. |
+   | Linux, the BSDs | `/etc/promail/policies.json` (FreeBSD: `/usr/local/etc/promail/` too) | As on macOS. |
 
    A **Flatpak** sees the computer's `/etc` only once its administrator allows it, once:
-   `flatpak override --system --filesystem=host-etc:ro io.github.zidan44.Promail`. Inside
-   it, root and every other user show as one, so keep `/etc/mailcraft` root's alone.
+   `flatpak override --system --filesystem=host-etc:ro io.github.cabindaferreira.Promail`. Inside
+   it, root and every other user show as one, so keep `/etc/promail` root's alone.
    On Windows, the file's owner is read through PowerShell: where PowerShell is held to its
    constrained language (AppLocker, WDAC), the file can't be checked and is refused, so use
    Group Policy there.
@@ -36,7 +36,7 @@ In this order, a later one over an earlier one:
    computer's. `packaging/windows/policy/` has Promail's ADMX template and its English
    strings: copy `Promail.admx` into `PolicyDefinitions` and `en-US\Promail.adml` into its
    `en-US` (or the domain's Central Store). **macOS:** a configuration profile for
-   `io.github.zidan44.Promail`, installed by an MDM (`packaging/macos/Promail.mobileconfig`
+   `io.github.cabindaferreira.Promail`, installed by an MDM (`packaging/macos/Promail.mobileconfig`
    is a sample), the user's then the computer's.
 
 A policy in the user's own `Software\Policies` (HKCU) holds against everyone who can't change

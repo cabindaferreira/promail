@@ -1,7 +1,7 @@
 //! A follow-up chosen while writing, kept with the message's draft (issue #297), as Outlook keeps
 //! the flag on the draft: saved in Drafts and opened again, the message still goes with it.
 //!
-//! It's kept in MailCraft's own data ([`DRAFT_FOLLOW_UPS`]) under the draft's Message-ID, never
+//! It's kept in Promail's own data ([`DRAFT_FOLLOW_UPS`]) under the draft's Message-ID, never
 //! in the message: a header written in a draft would go to the recipients with it. The draft's
 //! Message-ID comes back as it was written, from Drafts on a server too (the copy saved again is
 //! found by it, #53); each save is a new copy, and its follow-up moves to it.
@@ -36,7 +36,7 @@ impl Session {
     /// `c` is kept as a draft with Message-ID `mid`: its follow-up is kept with that draft, and
     /// none with the copy it replaces.
     pub(crate) fn keep_draft_follow_up(&mut self, c: &Compose, mid: &str) {
-        let (was, now) = (mailcraft_model::thread::norm_id(&c.draft_id), mailcraft_model::thread::norm_id(mid));
+        let (was, now) = (promail_model::thread::norm_id(&c.draft_id), promail_model::thread::norm_id(mid));
         let before = self.draft_follow_ups.len();
         self.draft_follow_ups.retain(|d| d.message_id != was && d.message_id != now);
         let mut changed = self.draft_follow_ups.len() != before;
@@ -54,13 +54,13 @@ impl Session {
 
     /// The follow-up kept with the draft with Message-ID `id`, if it has one.
     pub(crate) fn draft_follow_up(&self, id: &str) -> Option<SentFollowUp> {
-        let id = mailcraft_model::thread::norm_id(id);
+        let id = promail_model::thread::norm_id(id);
         self.draft_follow_ups.iter().find(|d| !id.is_empty() && d.message_id == id).map(|d| d.follow_up)
     }
 
     /// The draft with Message-ID `id` was sent: its follow-up went with it.
     pub(crate) fn forget_draft_follow_up(&mut self, id: &str) {
-        let id = mailcraft_model::thread::norm_id(id);
+        let id = promail_model::thread::norm_id(id);
         let before = self.draft_follow_ups.len();
         self.draft_follow_ups.retain(|d| d.message_id != id);
         if self.draft_follow_ups.len() != before {

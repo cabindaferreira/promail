@@ -1,5 +1,5 @@
-//! MailCraft OpenPGP (RFC 9580): the cryptography under PGP/MIME (RFC 3156) and inline PGP mail,
-//! with the MIME around it left to `mailcraft-mime`, on rPGP.
+//! Promail OpenPGP (RFC 9580): the cryptography under PGP/MIME (RFC 3156) and inline PGP mail,
+//! with the MIME around it left to `promail-mime`, on rPGP.
 //!
 //! * [`read_secret_key`] opens a secret key file (armored `.asc` or binary, with or without a
 //!   passphrase) into an [`Unlocked`] key: the key without its passphrase, to be kept where the

@@ -1,7 +1,7 @@
 //! Distribution groups (issues #320, #321) against the fake EWS server: who's in one, groups
 //! inside groups, and a group opened as someone's calendar.
 
-use mailcraft_model::pim::{Pim, shared_calendar_id};
+use promail_model::pim::{Pim, shared_calendar_id};
 
 use super::*;
 

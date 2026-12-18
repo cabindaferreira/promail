@@ -1,6 +1,6 @@
 use super::*;
 use crate::outgoing::{MAX_CID, seven_bit};
-use mailcraft_model::dates::Clock;
+use promail_model::dates::Clock;
 use util::{PNG_1X1, key};
 
 mod data_urls;
@@ -30,7 +30,7 @@ fn an_html_bodys_links_come_whole() {
         "<p>Hi</p><a href=\"{long}\">Join</a> <A HREF='https://x.example/a?b=1&amp;c=2'>x</A> <a href=https://y.example/u>y</a>             <a href = \"javascript:alert(1)\">no</a><a href=\"mailto:z@x.example\">m</a><a href=\"{long}\">again</a><a href>bare</a>"
     );
     assert_eq!(html_links(&html), [long.clone(), "https://x.example/a?b=1&c=2".into(), "https://y.example/u".into()]);
-    let cut = mailcraft_model::ical::CalEvent { description: html_to_text(&html), ..Default::default() }.join_link().unwrap_or_default();
+    let cut = promail_model::ical::CalEvent { description: html_to_text(&html), ..Default::default() }.join_link().unwrap_or_default();
     assert!(cut.len() < long.len(), "the text alone cuts it ({}), which is why the HTML is read", cut.len());
     assert!(html_links(&"<a href=\"".repeat(10_000)).is_empty());
     assert!(html_links("href").is_empty() && html_links("").is_empty());
@@ -47,7 +47,7 @@ fn a_teams_invitations_join_link_survives_as_text() {
             <div><a href=\"https://teams.microsoft.com/l/meetup-join/19%3ameeting_NjA3%40thread.v2/0?context=%7b%22Tid%22%3a%22c1%22%7d\">\
             <span>Join the meeting now</span></a></div><div>Meeting ID: 366 254 181 924</div></body></html>";
     let text = html_to_text(html);
-    let event = mailcraft_model::ical::CalEvent { description: text.clone(), ..Default::default() };
+    let event = promail_model::ical::CalEvent { description: text.clone(), ..Default::default() };
     let join = event.join_link().unwrap_or_default();
     assert!(join.starts_with("https://teams.microsoft.com/l/meetup-join/19%3ameeting_NjA3%40thread.v2/0?context="), "{join} in {text}");
     assert!(event.links().contains(&"https://aka.ms/JoinTeamsMeeting".to_string()), "{text}");
@@ -413,7 +413,7 @@ fn build_round_trips() {
 #[test]
 fn build_writes_the_same_bytes_as_before() {
     let digest = |raw: &[u8]| {
-        let mut h = mailcraft_model::hash::Fnv::new();
+        let mut h = promail_model::hash::Fnv::new();
         raw.split_inclusive(|b| *b == b'\n').filter(|l| !l.starts_with(b"X-Mailer:")).for_each(|l| h.add(l));
         h.value()
     };
@@ -554,7 +554,7 @@ fn helpers() {
     assert_eq!(sanitize_filename("..."), "attachment");
     assert_eq!(mime_from_name("X.JPG"), "image/jpeg");
     assert_eq!(new_message_id("z@studio.example", 255, 1), "ff.0000000000000001@studio.example");
-    assert_eq!(new_message_id("bad", -5, 0), "0.0000000000000000@mailcraft.invalid");
+    assert_eq!(new_message_id("bad", -5, 0), "0.0000000000000000@promail.invalid");
     assert_eq!(preview("a\n\n  b   c\n> q\n-- \nsig"), "a b c");
     assert_eq!(preview(&"x".repeat(500)).chars().count(), PREVIEW_CHARS + 1);
 }

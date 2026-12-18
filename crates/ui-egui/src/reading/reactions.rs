@@ -4,8 +4,8 @@
 use std::sync::Arc;
 
 use egui::{Sense, Ui, vec2};
-use mailcraft_engine::model::MessageKey;
-use mailcraft_engine::{Reactions, Session};
+use promail_engine::model::MessageKey;
+use promail_engine::{Reactions, Session};
 use serde_json::json;
 
 /// An emoji's size on a reaction's chip: a picture, bigger than the words beside it (not one of
@@ -22,7 +22,7 @@ pub(crate) fn react_button(ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
     egui::Popup::menu(&b).show(|ui| {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
-            for emoji in mailcraft_engine::mime::REACTIONS {
+            for emoji in promail_engine::mime::REACTIONS {
                 let (rect, resp) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::click());
                 if resp.hovered() {
                     ui.painter().rect_filled(rect, f32::from(crate::sizes::CONTROL_RADIUS), t.hover);

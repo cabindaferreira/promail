@@ -2,9 +2,9 @@
 
 use std::sync::atomic::{AtomicBool, AtomicUsize};
 
-use mailcraft_model::search::IndexDoc;
-use mailcraft_pst::write;
-use mailcraft_store::search;
+use promail_model::search::IndexDoc;
+use promail_pst::write;
+use promail_store::search;
 
 use super::*;
 use crate::fakes::measure::percentile;
@@ -65,7 +65,7 @@ fn found(s: &Store, word: &str) -> Vec<u32> {
 #[test]
 fn a_local_move_is_followed_without_reading() {
     let s = indexed_mail(3);
-    let ended = index_with(&s, &AtomicBool::new(false), 2, &mailcraft_mime::index_doc);
+    let ended = index_with(&s, &AtomicBool::new(false), 2, &promail_mime::index_doc);
     assert!(matches!(ended, Event::Indexed { work, finished: true, .. } if work.done == 3));
     let mut folders = s.load_folders("a1").unwrap();
     folders.push(Folder { account: "a1".into(), path: "Archive".into(), selectable: true, ..Default::default() });
@@ -75,11 +75,11 @@ fn a_local_move_is_followed_without_reading() {
     let mut moved = s.load_folder("a1", "INBOX").unwrap().find(2).unwrap().clone();
     moved.key = MessageKey { account: "a1".into(), folder: "Archive".into(), validity: 1, uid: 1 };
     s.write_body(&moved.key, &s.read_body(&key).unwrap()).unwrap();
-    let archive = mailcraft_store::FolderState { validity: 1, uid_next: 2, messages: vec![moved.into()], ..Default::default() };
+    let archive = promail_store::FolderState { validity: 1, uid_next: 2, messages: vec![moved.into()], ..Default::default() };
     s.save_folder("a1", "Archive", &archive).unwrap();
     s.apply_op("a1", &Op::Move { keys: vec![key], to: "Archive".into() }).unwrap();
     let reads = s.reads();
-    let ended = index_with(&s, &AtomicBool::new(false), 2, &mailcraft_mime::index_doc);
+    let ended = index_with(&s, &AtomicBool::new(false), 2, &promail_mime::index_doc);
     assert_eq!(s.reads(), reads, "no message read");
     assert!(matches!(ended, Event::Indexed { work, finished: true, .. } if work.total == 0), "{ended:?}");
     let mut r = search::Reader::open(&s, "a1").unwrap().unwrap();
@@ -104,7 +104,7 @@ fn big_sources_are_read_one_at_a_time() {
         most.fetch_max(n, Ordering::SeqCst);
         std::thread::sleep(Duration::from_millis(15));
         now.fetch_sub(1, Ordering::SeqCst);
-        mailcraft_mime::index_doc(raw)
+        promail_mime::index_doc(raw)
     };
     let ended = index_with(&s, &AtomicBool::new(false), 4, &extract);
     assert!(matches!(ended, Event::Indexed { work, finished: true, .. } if work.done == 12), "{ended:?}");
@@ -123,7 +123,7 @@ fn a_pass_stopped_partway_leaves_a_consistent_index() {
         if read.fetch_add(1, Ordering::Relaxed) == 9 {
             stop.store(true, Ordering::Relaxed);
         }
-        mailcraft_mime::index_doc(raw)
+        promail_mime::index_doc(raw)
     };
     let ended = index_with(&s, &stop, 1, &stopping);
     let Event::Indexed { work, finished: true, .. } = ended else { panic!("{ended:?}") };
@@ -131,7 +131,7 @@ fn a_pass_stopped_partway_leaves_a_consistent_index() {
     // to its tenth before the pass added the first (a busy machine).
     assert!((0..=10).contains(&work.done) && work.total == 40, "{work:?}");
     assert_eq!(found(&s, "common").len() as u64, work.done, "what it added is there");
-    let ended = index_with(&s, &AtomicBool::new(false), 4, &mailcraft_mime::index_doc);
+    let ended = index_with(&s, &AtomicBool::new(false), 4, &promail_mime::index_doc);
     assert!(matches!(ended, Event::Indexed { work: w, finished: true, .. } if w.total == 40 - work.done), "{ended:?}");
     assert_eq!(found(&s, "common").len(), 40);
     assert_eq!(found(&s, "word40"), [40], "once");
@@ -142,7 +142,7 @@ fn a_pass_stopped_partway_leaves_a_consistent_index() {
 /// account a new data file beside the one it kept.
 #[test]
 fn a_pass_writes_nothing_for_an_account_removed_meanwhile() {
-    let t = std::env::temp_dir().join(format!("mailcraft-index-removed-{}", std::process::id()));
+    let t = std::env::temp_dir().join(format!("promail-index-removed-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&t);
     let s = Store::open_packed(t.join("app"), t.join("Files")).unwrap();
     s.save_accounts(&[AccountConfig { id: "a1".into(), ..Default::default() }]).unwrap();
@@ -161,7 +161,7 @@ fn a_pass_writes_nothing_for_an_account_removed_meanwhile() {
             s.remove_account("a1").unwrap();
             stop.store(true, Ordering::Relaxed);
         }
-        mailcraft_mime::index_doc(raw)
+        promail_mime::index_doc(raw)
     };
     let _ = indexing::pass(&s, "a1", &[], &stop, 1, &removing, &mut |_| {});
     assert_eq!(s.data_file("a1"), None, "a removed account got a data file back");
@@ -177,7 +177,7 @@ fn a_message_that_breaks_the_extraction_is_counted() {
     let s = indexed_mail(5);
     let breaking = |raw: &[u8]| {
         assert!(!String::from_utf8_lossy(raw).contains("word3 "), "a message that breaks it");
-        mailcraft_mime::index_doc(raw)
+        promail_mime::index_doc(raw)
     };
     let ended = index_with(&s, &AtomicBool::new(false), 3, &breaking);
     assert!(matches!(ended, Event::Indexed { work, failed: 1, finished: true, .. } if work.done == 5), "{ended:?}");
@@ -210,8 +210,8 @@ fn no_pass_runs_during_an_import() {
 /// its end has nothing to add, and reads nothing.
 #[test]
 fn an_imported_file_leaves_nothing_to_index() {
-    use mailcraft_pst::write::NewMessage;
-    let t = std::env::temp_dir().join(format!("mailcraft-worker-import-index-{}", std::process::id()));
+    use promail_pst::write::NewMessage;
+    let t = std::env::temp_dir().join(format!("promail-worker-import-index-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&t);
     std::fs::create_dir_all(&t).unwrap();
     let file = t.join("in.pst");
@@ -311,7 +311,7 @@ fn wrong_about_files(s: &Store) {
         "--b\r\nContent-Type: application/pdf; name=\"plan.pdf\"\r\nContent-Disposition: attachment; filename=\"plan.pdf\"\r\n",
         "Content-Transfer-Encoding: base64\r\n\r\nJVBERi0=\r\n--b--\r\n",
     );
-    let summary = |uid: u32, files: bool| mailcraft_model::Summary {
+    let summary = |uid: u32, files: bool| promail_model::Summary {
         key: MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 7, uid },
         message_id: format!("{uid}@x"),
         size: 40,
@@ -325,7 +325,7 @@ fn wrong_about_files(s: &Store) {
     s.save_folder(
         "a1",
         "INBOX",
-        &mailcraft_store::FolderState { validity: 7, uid_next: 3, messages: messages.into_iter().map(Into::into).collect(), ..Default::default() },
+        &promail_store::FolderState { validity: 7, uid_next: 3, messages: messages.into_iter().map(Into::into).collect(), ..Default::default() },
     )
     .unwrap();
     for (uid, raw) in [(1, picture), (2, file)] {
@@ -339,7 +339,7 @@ fn wrong_about_files(s: &Store) {
 fn a_pass_end_outlives_the_next_pass_starting() {
     let indexed = |done, finished| Event::Indexed {
         account: "a1".into(),
-        work: mailcraft_model::job::Work { done, ..Default::default() },
+        work: promail_model::job::Work { done, ..Default::default() },
         generation: 1,
         failed: 0,
         finished,
@@ -398,15 +398,15 @@ fn a_pass_gives_way_to_read_marks() {
             tx.send(()).unwrap();
             read.lock().unwrap().take().unwrap().recv().unwrap();
         }
-        mailcraft_mime::index_doc(raw)
+        promail_mime::index_doc(raw)
     };
     let stop = AtomicBool::new(false);
     std::thread::scope(|sc| {
         let pass = sc.spawn(|| indexing::pass(&s, "a1", &[], &stop, 1, &extract, &mut |_| {}));
         started.recv().unwrap();
         let marks = s.pause_marks();
-        let seen = mailcraft_model::Flags { seen: true, ..Default::default() };
-        s.mark_later("a1", vec![mailcraft_store::FolderMarks { folder: "INBOX".into(), validity: 7, flags: vec![(key.uid, seen)] }], Vec::new());
+        let seen = promail_model::Flags { seen: true, ..Default::default() };
+        s.mark_later("a1", vec![promail_store::FolderMarks { folder: "INBOX".into(), validity: 7, flags: vec![(key.uid, seen)] }], Vec::new());
         go.send(()).unwrap();
         std::thread::sleep(Duration::from_millis(300));
         assert!(!pass.is_finished(), "the pass wrote its index with a read mark waiting");
@@ -416,7 +416,7 @@ fn a_pass_gives_way_to_read_marks() {
     });
     assert!(!s.marks_waiting());
     assert!(s.load_folder("a1", "INBOX").unwrap().messages.iter().any(|m| m.key.uid == 1 && m.flags.seen));
-    assert!(matches!(index_with(&s, &stop, 2, &mailcraft_mime::index_doc), Event::Indexed { work, .. } if work.total == 0), "all indexed");
+    assert!(matches!(index_with(&s, &stop, 2, &promail_mime::index_doc), Event::Indexed { work, .. } if work.total == 0), "all indexed");
 }
 
 /// A mark-read from the window while a pass writes a data file's index, the way the window makes
@@ -430,13 +430,13 @@ fn a_pass_gives_way_to_read_marks() {
 #[test]
 #[ignore = "a measurement: run alone with --ignored --nocapture"]
 fn a_mark_read_waits_little_for_an_index_pass() {
-    let t = std::env::temp_dir().join(format!("mailcraft-index-latency-{}", std::process::id()));
+    let t = std::env::temp_dir().join(format!("promail-index-latency-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&t);
     let s = Store::open_packed(t.join("app"), t.join("Files")).unwrap();
     s.save_accounts(&[AccountConfig { id: "a1".into(), ..Default::default() }]).unwrap();
     let n = 20_000u32;
-    let messages: Vec<mailcraft_model::Summary> = (1..=n)
-        .map(|uid| mailcraft_model::Summary {
+    let messages: Vec<promail_model::Summary> = (1..=n)
+        .map(|uid| promail_model::Summary {
             key: MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 7, uid },
             message_id: format!("m{uid}@x"),
             size: 6000,
@@ -448,12 +448,7 @@ fn a_mark_read_waits_little_for_an_index_pass() {
     s.save_folder(
         "a1",
         "INBOX",
-        &mailcraft_store::FolderState {
-            validity: 7,
-            uid_next: n + 1,
-            messages: messages.into_iter().map(Into::into).collect(),
-            ..Default::default()
-        },
+        &promail_store::FolderState { validity: 7, uid_next: n + 1, messages: messages.into_iter().map(Into::into).collect(), ..Default::default() },
     )
     .unwrap();
     let mut rng = crate::fakes::random::Rng::new(0x9E37_79B9_7F4A_7C15);
@@ -464,9 +459,9 @@ fn a_mark_read_waits_little_for_an_index_pass() {
     }
     let key = MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 7, uid: 1 };
     let mark = |on: bool| {
-        let flags = mailcraft_model::Flags { seen: on, ..Default::default() };
+        let flags = promail_model::Flags { seen: on, ..Default::default() };
         let t0 = Instant::now();
-        s.mark_later("a1", vec![mailcraft_store::FolderMarks { folder: "INBOX".into(), validity: 7, flags: vec![(key.uid, flags)] }], Vec::new());
+        s.mark_later("a1", vec![promail_store::FolderMarks { folder: "INBOX".into(), validity: 7, flags: vec![(key.uid, flags)] }], Vec::new());
         assert!(s.flush_marks());
         t0.elapsed().as_secs_f64() * 1000.0
     };
@@ -482,7 +477,7 @@ fn a_mark_read_waits_little_for_an_index_pass() {
         let (s, stop) = (s.clone(), stop.clone());
         std::thread::spawn(move || {
             let mut reports = 0u32;
-            indexing::pass(&s, "a1", &[], &stop, indexing::readers(), &mailcraft_mime::index_doc, &mut |_| reports += 1).unwrap();
+            indexing::pass(&s, "a1", &[], &stop, indexing::readers(), &promail_mime::index_doc, &mut |_| reports += 1).unwrap();
             reports
         })
     };

@@ -2,9 +2,9 @@
 //! message's whole content as its one attachment: a clear-signed one's `multipart/signed` entity
 //! (`IPM.Note.SMIME.MultipartSigned`), or an opaque-signed or encrypted one's CMS
 //! (`IPM.Note.SMIME`). Rebuilt with that as a file, its signature couldn't be checked nor its
-//! content decrypted; put back as the message's content, MailCraft's S/MIME reader does both.
+//! content decrypted; put back as the message's content, Promail's S/MIME reader does both.
 
-use mailcraft_mime::smime;
+use promail_mime::smime;
 
 use super::super::item::File;
 
@@ -49,7 +49,7 @@ pub(crate) fn message(built: &[u8], kind: Kind, content: &[u8]) -> Option<Vec<u8
     let mut out = smime::outer_headers(built);
     match kind {
         Kind::Signed => {
-            let head = mailcraft_mime::without_line_end(content.get(..mailcraft_mime::header_end(content)?.start)?);
+            let head = promail_mime::without_line_end(content.get(..promail_mime::header_end(content)?.start)?);
             let lines: Vec<&[u8]> = head.split(|b| *b == b'\n').map(|l| l.strip_suffix(b"\r").unwrap_or(l)).collect();
             let clean = |l: &&[u8]| l.len() <= MAX_LINE && l.iter().all(|b| *b == b'\t' || !b.is_ascii_control());
             let own = |l: &&[u8]| {

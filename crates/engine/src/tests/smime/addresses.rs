@@ -64,7 +64,7 @@ fn mail_from_another_address_is_signed_with_its_own_certificate() {
     s.apply(Event::Protected {
         account: "sample".into(),
         id,
-        raw: Some(mailcraft_model::Private(b"From: zoe@posteo.example\r\n\r\nsigned\r\n".to_vec())),
+        raw: Some(promail_model::Private(b"From: zoe@posteo.example\r\n\r\nsigned\r\n".to_vec())),
         error: None,
     });
     // From the account's own address: the one in use, as ever.
@@ -76,7 +76,7 @@ fn mail_from_another_address_is_signed_with_its_own_certificate() {
     s.apply(Event::Protected {
         account: "sample".into(),
         id,
-        raw: Some(mailcraft_model::Private(b"From: riley@studio.example\r\n\r\nsigned\r\n".to_vec())),
+        raw: Some(promail_model::Private(b"From: riley@studio.example\r\n\r\nsigned\r\n".to_vec())),
         error: None,
     });
 
@@ -114,7 +114,7 @@ fn a_draft_kept_encrypted_is_still_sent_encrypted() {
     )
     .unwrap();
     let outer = b"From: Riley <riley@studio.example>\r\nTo: ana@posteo.example\r\nSubject: Figures\r\nDate: Sat, 24 Oct 2026 09:00:00 +0000\r\nMessage-ID: <d1@studio.example>\r\n";
-    let raw = mailcraft_mime::smime::encrypted_message(outer, &sealed, true);
+    let raw = promail_mime::smime::encrypted_message(outer, &sealed, true);
     let key = open_raw(&mut s, 9371, &raw);
     let err = s.run("draft.edit", &json!({"key": key.to_id()})).unwrap_err().to_string();
     assert!(err.contains("encrypted") && s.compose.is_none(), "{err}");
@@ -144,15 +144,15 @@ fn a_protected_message_in_the_outbox_opens_as_it_was_written() {
     let store = s.store.clone().unwrap();
     let written = b"From: Riley <riley@studio.example>\r\nTo: ana@posteo.example\r\nSubject: Figures\r\nDate: Sat, 24 Oct 2026 09:00:00 +0000\r\n\
 Message-ID: <o1@studio.example>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nThe figures, as agreed.\r\n";
-    let (outer, entity) = mailcraft_mime::smime::entity_of(written);
+    let (outer, entity) = promail_mime::smime::entity_of(written);
     let signature = smime::sign(&entity, &riley(), LATER, &mut rand_core::UnwrapErr(getrandom::SysRng)).unwrap();
-    let signed = mailcraft_mime::smime::signed_message(&outer, &entity, &signature, "=_o1");
+    let signed = promail_mime::smime::signed_message(&outer, &entity, &signature, "=_o1");
     let sealed =
         smime::encrypt(&entity, std::slice::from_ref(&riley().chain[0]), smime::Cipher::Aes256Gcm, &mut rand_core::UnwrapErr(getrandom::SysRng))
             .unwrap();
-    let encrypted = mailcraft_mime::smime::encrypted_message(&outer, &sealed, true);
+    let encrypted = promail_mime::smime::encrypted_message(&outer, &sealed, true);
     let later = s.clock.now + 3600;
-    let item = |id: u64, not_before: i64| mailcraft_store::OutboxItem {
+    let item = |id: u64, not_before: i64| promail_store::OutboxItem {
         id,
         from: "riley@studio.example".into(),
         recipients: vec!["ana@posteo.example".into()],
@@ -169,7 +169,7 @@ Message-ID: <o1@studio.example>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain
     s.run("folder.outbox", &json!({})).unwrap();
     let key = |s: &Session, id: u64| {
         let row = s.outbox.iter().position(|(_, i)| i.id == id).unwrap();
-        mailcraft_model::MessageKey {
+        promail_model::MessageKey {
             account: "sample".into(),
             folder: crate::session::OUTBOX.into(),
             validity: 0,
@@ -215,9 +215,9 @@ fn a_lesser_certificate_doesnt_replace_the_one_kept() {
             "From: Riley <riley@studio.example>\r\nTo: riley@studio.example\r\nSubject: Note {n}\r\nDate: Sat, 24 Oct 2026 09:00:00 +0000\r\n\
 Message-ID: <k{n}@studio.example>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nNote.\r\n"
         );
-        let (outer, entity) = mailcraft_mime::smime::entity_of(raw.as_bytes());
+        let (outer, entity) = promail_mime::smime::entity_of(raw.as_bytes());
         let signature = smime::sign(&entity, who, LATER, &mut rand_core::UnwrapErr(getrandom::SysRng)).unwrap();
-        mailcraft_mime::smime::signed_message(&outer, &entity, &signature, "=_k")
+        promail_mime::smime::signed_message(&outer, &entity, &signature, "=_k")
     };
     let kept = |s: &Session| s.smime_settings("sample").known.get("riley@studio.example").cloned().unwrap();
     let (new_cert, old_cert) = (riley().chain[0].clone(), old.chain[0].clone());

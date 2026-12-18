@@ -161,7 +161,7 @@ impl Worker {
         if self.acc.check_by_hand {
             return Some(BY_HAND);
         }
-        self.acc.check_every.filter(|m| *m > 0).map(|m| MINUTE.saturating_mul(m.min(mailcraft_model::MAX_CHECK_MINUTES)))
+        self.acc.check_every.filter(|m| *m > 0).map(|m| MINUTE.saturating_mul(m.min(promail_model::MAX_CHECK_MINUTES)))
     }
 
     /// How long between reading every folder: an account looking less often than that reads them

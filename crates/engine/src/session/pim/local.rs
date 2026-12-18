@@ -3,7 +3,7 @@
 //! computer before the server's were found, and moving an event to another of the account's
 //! calendars (issue #279).
 
-use mailcraft_model::pim::{CalendarInfo, LOCAL, is_server_calendar};
+use promail_model::pim::{CalendarInfo, LOCAL, is_server_calendar};
 
 use super::*;
 
@@ -107,7 +107,7 @@ impl Session {
             return Err(CmdError::Disabled("moving an event to another calendar isn't done on this account's server yet".into()));
         }
         let parts: Vec<StoredEvent> = p.events.iter().filter(|e| e.event.uid == uid && e.calendar == from).cloned().collect();
-        if parts.iter().any(|e| mailcraft_model::ical::details_hidden(&e.event)) {
+        if parts.iter().any(|e| promail_model::ical::details_hidden(&e.event)) {
             return Err(CmdError::Params("only this event's time can be seen: it can't be moved".into()));
         }
         if to.id == LOCAL && parts.iter().any(|e| !e.href.is_empty() && !e.event.attendees.is_empty()) {
@@ -139,7 +139,7 @@ impl Session {
     }
 
     /// The calendar an account's new events and invitations go to (Default calendar); empty
-    /// for the one MailCraft picks (the account's own on its server).
+    /// for the one Promail picks (the account's own on its server).
     pub fn set_default_calendar(&mut self, account: Option<&str>, calendar: &str) -> CmdResult {
         let account = self.account_or_shown(account)?;
         let calendar = calendar.trim();
@@ -148,7 +148,7 @@ impl Session {
             p.chosen_calendar = None;
         } else {
             let c = super::calendar_named(p, calendar)?.ok_or_else(|| CmdError::Params(format!("no calendar `{calendar}`")))?;
-            if c.read_only || mailcraft_model::pim::is_web_calendar(&c.id) {
+            if c.read_only || promail_model::pim::is_web_calendar(&c.id) {
                 return Err(CmdError::Params(format!("`{}` can't be added to", c.name)));
             }
             // Only one of the account's own on its server, as the calendar pane offers: what's

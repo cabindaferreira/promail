@@ -41,7 +41,7 @@ fn calendar_with(name: &str, mode: &str, made: &[Value]) -> (MailApp, egui::Cont
     a.run("view.calendar", json!({}));
     a.run("calendar.view", json!({"mode": mode}));
     let day = a.session.cal_days().0 + if mode == "month" { 9 } else { 1 };
-    let date = mailcraft_engine::model::dates::day_string(day);
+    let date = promail_engine::model::dates::day_string(day);
     let mut uids = Vec::new();
     for p in made {
         let mut p = p.clone();
@@ -141,7 +141,7 @@ fn an_all_day_event_and_one_in_the_month_move_by_days() {
     assert_eq!(when(&a, &uids[1]), (lunch.0 + back, lunch.1 + back), "a week on, at noon");
 
     // In the week, the all-day strip: a day earlier.
-    a.run("calendar.goto", json!({"date": mailcraft_engine::model::dates::day_string(a.session.clock.utc(when(&a, &uids[0]).0).div_euclid(86_400))}));
+    a.run("calendar.goto", json!({"date": promail_engine::model::dates::day_string(a.session.clock.utc(when(&a, &uids[0]).0).div_euclid(86_400))}));
     a.run("calendar.view", json!({"mode": "week"}));
     for _ in 0..3 {
         texts(&ctx, &mut a, vec![]);
@@ -178,7 +178,7 @@ fn an_event_dropped_in_another_calendars_pane_goes_to_that_day() {
     let r = at(&drawn, "Colour grade");
     let calendar = a.session.find_event(&uids[0]).unwrap().1.calendar.clone();
     // Two days on, in the pane farthest from its own.
-    let (_, _, dd) = mailcraft_engine::model::dates::civil_from_days(day + 2);
+    let (_, _, dd) = promail_engine::model::dates::civil_from_days(day + 2);
     let left = at(&drawn, "All day").max.x;
     let target = drawn
         .iter()
@@ -302,7 +302,7 @@ fn the_calendar_runs_from_the_right_in_hebrew() {
     let first = a.session.cal_days().0;
     let xs: Vec<f32> = (0..7)
         .map(|i| {
-            let (_, _, dd) = mailcraft_engine::model::dates::civil_from_days(first + i);
+            let (_, _, dd) = promail_engine::model::dates::civil_from_days(first + i);
             let found = drawn.iter().filter(|d| d.seen() && d.text == dd.to_string() && d.rect.max.y < event.min.y && d.rect.max.x < hours.min.x);
             found.map(|d| d.rect.center().x).fold(f32::NAN, f32::max)
         })

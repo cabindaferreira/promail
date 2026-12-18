@@ -4,15 +4,15 @@
 use super::*;
 use crate::data_files::scratch::scratch;
 use crate::data_files::test_data::cms;
-use mailcraft_mime::smime::{self, Protection};
-use mailcraft_pst::{Attachment, AttachmentData};
+use promail_mime::smime::{self, Protection};
+use promail_pst::{Attachment, AttachmentData};
 
 /// The S/MIME fixtures were made on 2026-10-24; their certificates run for two years.
 const NOW: i64 = 1_792_900_000;
 
-fn riley() -> mailcraft_smime::Identity {
+fn riley() -> promail_smime::Identity {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../smime/testdata/riley-aes.p12");
-    mailcraft_smime::read_p12(&std::fs::read(path).unwrap(), "secret").unwrap()
+    promail_smime::read_p12(&std::fs::read(path).unwrap(), "secret").unwrap()
 }
 
 fn draft(subject: &str, body: &str, attachments: Vec<mime::OutAttachment>) -> mime::Draft {
@@ -45,8 +45,7 @@ fn round_trip(dir: &Path, raws: &[Vec<u8>]) -> (std::path::PathBuf, Store) {
     }
     let n = u32::try_from(messages.len()).unwrap();
     store.save_folder("a1", "INBOX", &FolderState { validity: 1, uid_next: n + 1, messages, ..Default::default() }).unwrap();
-    let inbox =
-        mailcraft_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     store.save_folders("a1", &[inbox]).unwrap();
     let path = dir.join("Mail.pst");
     let done = export(&store, "a1", "Mail", &path, NONE, &mut |_| {}).unwrap();
@@ -73,7 +72,7 @@ fn attachments_of(m: &Rc<Message>) -> Vec<Rc<Attachment>> {
     table.rows_matrix().map(|row| Attachment::read(m.clone(), row.id()).unwrap()).collect()
 }
 
-fn text(value: Option<&mailcraft_pst::PropertyValue>) -> Option<String> {
+fn text(value: Option<&promail_pst::PropertyValue>) -> Option<String> {
     value.and_then(crate::pst::text_of)
 }
 
@@ -82,7 +81,7 @@ fn text(value: Option<&mailcraft_pst::PropertyValue>) -> Option<String> {
 /// messages it was, down to the file.
 #[test]
 fn attached_messages_go_in_as_messages() {
-    use mailcraft_pst::PropertyValue as V;
+    use promail_pst::PropertyValue as V;
     let dir = scratch("pst-export-kinds-attached");
     let deep = build(&draft("Level 3", "The bottom.", vec![file("deep.txt", "text/plain", b"found it")]), "l3@studio.example");
     let two = build(&draft("Level 2", "Two.", vec![file("Level 3.eml", "message/rfc822", &deep)]), "l2@studio.example");
@@ -137,19 +136,13 @@ fn signed_and_encrypted_mail_goes_in_as_outlook_keeps_it() {
     let dir = scratch("pst-export-kinds-smime");
     let id = riley();
     let cert = id.certificate().to_vec();
-    let mut sign =
-        |entity: &[u8]| mailcraft_smime::sign(entity, &id, NOW, &mut rand_core::UnwrapErr(getrandom::SysRng)).map_err(|e| format!("{e:?}"));
+    let mut sign = |entity: &[u8]| promail_smime::sign(entity, &id, NOW, &mut rand_core::UnwrapErr(getrandom::SysRng)).map_err(|e| format!("{e:?}"));
     let plain = build(&draft("Signed", "Approved, with a file.", vec![file("terms.txt", "text/plain", b"the terms")]), "s1@studio.example");
     let signed = smime::protect(&plain, Some(&mut sign), None, false, false, "=_sig").unwrap();
     let Protection::Signed { content, .. } = smime::protection(&signed) else { panic!("not signed") };
     let mut encrypt = |entity: &[u8]| {
-        mailcraft_smime::encrypt(
-            entity,
-            std::slice::from_ref(&cert),
-            mailcraft_smime::Cipher::Aes256Cbc,
-            &mut rand_core::UnwrapErr(getrandom::SysRng),
-        )
-        .map_err(|e| format!("{e:?}"))
+        promail_smime::encrypt(entity, std::slice::from_ref(&cert), promail_smime::Cipher::Aes256Cbc, &mut rand_core::UnwrapErr(getrandom::SysRng))
+            .map_err(|e| format!("{e:?}"))
     };
     let secret =
         smime::protect(&build(&draft("Sealed", "Secret plans.", Vec::new()), "s2@studio.example"), None, Some(&mut encrypt), false, false, "=_e")
@@ -179,10 +172,10 @@ fn signed_and_encrypted_mail_goes_in_as_outlook_keeps_it() {
     let raw = imported(&back, "Signed");
     let Protection::Signed { content: back_content, signature } = smime::protection(&raw) else { panic!("not signed after the round trip") };
     assert_eq!(back_content, content);
-    assert!(mailcraft_smime::verify(&signature, Some(&back_content)).is_ok(), "the signature verifies");
+    assert!(promail_smime::verify(&signature, Some(&back_content)).is_ok(), "the signature verifies");
     let raw = imported(&back, "Sealed");
     let Protection::Encrypted(cms_back) = smime::protection(&raw) else { panic!("not encrypted after the round trip") };
-    let (entity, _) = mailcraft_smime::decrypt(&cms_back, &id, &mut rand_core::UnwrapErr(getrandom::SysRng)).unwrap();
+    let (entity, _) = promail_smime::decrypt(&cms_back, &id, &mut rand_core::UnwrapErr(getrandom::SysRng)).unwrap();
     assert!(String::from_utf8_lossy(&entity).contains("Secret plans."));
     assert_eq!(smime::protection(&imported(&back, "Opaque")), Protection::Opaque(cms));
 }
@@ -315,7 +308,7 @@ fn long_names_keep_their_extension_and_long_ids_their_pictures() {
     let dir = scratch("pst-export-kinds-long-names");
     let name = format!("{}.pdf", "report ".repeat(50));
     let cid = format!("{}@studio.example", "c".repeat(1200));
-    // By hand: MailCraft's own mail never carries such a Content-ID.
+    // By hand: Promail's own mail never carries such a Content-ID.
     let raw = format!(
         "From: Riley <riley@studio.example>\r\nTo: Ana <ana@studio.example>\r\nSubject: Long names\r\nMessage-ID: <long-names@studio.example>\r\n\
          MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n\

@@ -6,7 +6,7 @@
 use std::ops::Range;
 use std::sync::Arc;
 
-use mailcraft_model::search::IndexDoc;
+use promail_model::search::IndexDoc;
 
 use super::*;
 
@@ -44,7 +44,7 @@ pub(crate) const MAX_META: usize = 32 << 20;
 pub(crate) const MAX_TEXT_PAGE: usize = 8 << 20;
 /// Most bytes of a message's text kept ([`encode_blob`] cuts one past this): with its names, a
 /// page alone still goes in one background transaction and the reader's cache. A whole
-/// [`MAX_INDEX_CHARS`](mailcraft_model::search::MAX_INDEX_CHARS) of plain text fits.
+/// [`MAX_INDEX_CHARS`](promail_model::search::MAX_INDEX_CHARS) of plain text fits.
 pub(crate) const MAX_BLOB_TEXT: usize = BACKGROUND_COMMIT - MAX_NAMES_BYTES - (64 << 10);
 /// Most bytes of a message's files' names kept.
 const MAX_NAMES_BYTES: usize = 64 << 10;

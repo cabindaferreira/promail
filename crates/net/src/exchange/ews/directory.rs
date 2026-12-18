@@ -18,7 +18,7 @@ impl Client {
 
     /// [`Client::search_directory`] with each one's job title and department, as the full
     /// contact data asked for gives them (issue #213).
-    pub fn search_directory_full(&self, query: &str) -> Result<Vec<mailcraft_model::DirectoryPerson>> {
+    pub fn search_directory_full(&self, query: &str) -> Result<Vec<promail_model::DirectoryPerson>> {
         let q: String = query.trim().chars().filter(|c| !c.is_control()).take(MAX_QUERY).collect();
         if q.is_empty() {
             return Ok(Vec::new());
@@ -37,7 +37,7 @@ impl Client {
         }
         let mut found = Vec::new();
         m.all("Resolution", &mut found);
-        let mut out: Vec<mailcraft_model::DirectoryPerson> = Vec::new();
+        let mut out: Vec<promail_model::DirectoryPerson> = Vec::new();
         for r in found {
             let Some(b) = r.child("Mailbox") else { continue };
             let address = b.text_of("EmailAddress").map(str::trim).unwrap_or("");
@@ -52,7 +52,7 @@ impl Client {
                 let v = r.child("Contact").and_then(|c| c.text_of(name)).map(str::trim).unwrap_or("");
                 v.chars().filter(|c| !c.is_control()).take(256).collect()
             };
-            out.push(mailcraft_model::DirectoryPerson {
+            out.push(promail_model::DirectoryPerson {
                 name: directory_name(r),
                 email: address.to_string(),
                 title: field("JobTitle"),
@@ -73,7 +73,7 @@ impl Client {
     /// The organisation's meeting rooms (issue #293), as Outlook's Room Finder lists them: the
     /// rooms of each of its room lists (`GetRoomLists`, then `GetRooms`). None when it keeps no
     /// room lists; a list that can't be read is passed over.
-    pub fn rooms(&self) -> Result<Vec<mailcraft_model::pim::rooms::Room>> {
+    pub fn rooms(&self) -> Result<Vec<promail_model::pim::rooms::Room>> {
         let doc = self.call("<m:GetRoomLists/>")?;
         let r = doc.find("GetRoomListsResponse").ok_or_else(|| NetError::Protocol("no answer to GetRoomLists".into()))?;
         check_message(r)?;
@@ -88,11 +88,11 @@ impl Client {
             });
             match rooms {
                 Ok(rooms) => {
-                    out.extend(rooms.into_iter().map(|(name, email)| mailcraft_model::pim::rooms::Room { email, name, cutype: "ROOM".into() }))
+                    out.extend(rooms.into_iter().map(|(name, email)| promail_model::pim::rooms::Room { email, name, cutype: "ROOM".into() }))
                 }
                 Err(e) => log::info!("rooms of {list}: {e}"),
             }
-            if out.len() >= mailcraft_model::pim::rooms::ROOMS_MAX {
+            if out.len() >= promail_model::pim::rooms::ROOMS_MAX {
                 break;
             }
         }
@@ -114,7 +114,7 @@ fn addresses_in(list: Option<&El>, kind: &str) -> Vec<(String, String)> {
             let name: String = a.text_of("Name").unwrap_or("").chars().filter(|c| !c.is_control()).take(256).collect();
             Some((name.trim().to_string(), email.to_string()))
         })
-        .take(mailcraft_model::pim::rooms::ROOMS_MAX)
+        .take(promail_model::pim::rooms::ROOMS_MAX)
         .collect()
 }
 

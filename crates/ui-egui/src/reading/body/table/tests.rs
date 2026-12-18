@@ -580,7 +580,7 @@ fn a_frame_hashes_what_a_table_holds_once() {
     let hashed = || super::measure::HASHED.with(std::cell::Cell::get);
     let blocks = deep_tables(14);
     let Some(Block::Table(outer)) = blocks.first() else { panic!("a table") };
-    let session = Session::open(None, mailcraft_engine::model::dates::Clock::new(0, 0));
+    let session = Session::open(None, promail_engine::model::dates::Clock::new(0, 0));
     let (key, parsed) = (key(), mime::Parsed::default());
     let ctx = egui::Context::default();
     let mut st = UiState::default();
@@ -611,7 +611,7 @@ fn a_frame_hashes_what_a_table_holds_once() {
 
 /// Fonts installed again (another language's, one that came for Chinese) measure a line's width
 /// and a table's columns again: both were kept as measured in the fonts before, a centred line
-/// off-centre and columns the wrong width until MailCraft was started again.
+/// off-centre and columns the wrong width until Promail was started again.
 #[test]
 fn what_is_kept_is_measured_again_in_other_fonts() {
     let line = vec![mime::Span { text: "Read the story of the fall collection".into(), ..Default::default() }];

@@ -4,8 +4,8 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::{AccountConfig, SyncStatus};
+use promail_model::job::Secret;
+use promail_model::{AccountConfig, SyncStatus};
 
 use super::*;
 use crate::fake::{State, serve_tcp};
@@ -18,7 +18,7 @@ fn online(e: &Event) -> bool {
     matches!(e, Event::Status { status: SyncStatus::Online { .. }, .. })
 }
 
-fn start(name: &str, minutes: Option<u32>) -> (std::sync::Arc<std::sync::Mutex<State>>, Pool, mailcraft_store::Store) {
+fn start(name: &str, minutes: Option<u32>) -> (std::sync::Arc<std::sync::Mutex<State>>, Pool, promail_store::Store) {
     let st = State::new();
     let store = crate::fake::store(name);
     crate::fakes::fake_dav::looked_for_today(&store, "a1");
@@ -145,7 +145,7 @@ fn pool_done(mut pool: Pool) {
     pool.submit(Job::Remove { account: "a1".into() });
 }
 
-/// Issue #104: an account that looks only when asked isn't signed in as MailCraft starts, nor
+/// Issue #104: an account that looks only when asked isn't signed in as Promail starts, nor
 /// looks by itself; Send / Receive on it looks, and after that it doesn't look again by itself
 /// (here a minute is a tenth of a second: two "hours" go by).
 #[test]

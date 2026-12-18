@@ -142,7 +142,7 @@ impl Session {
     /// `spare`), which is built again with the merged list.
     fn rows_to_merge(&mut self, len: usize, spare: &mut Spare) -> Option<OldRows> {
         let plain = self.prefs.arrange == Arrange::Date && self.threads.is_empty() && self.search.is_some();
-        let today = mailcraft_model::dates::today(&self.clock);
+        let today = promail_model::dates::today(&self.clock);
         if !plain || self.nav.day != today || self.nav.msg_rows.len() != len {
             return None;
         }
@@ -172,7 +172,7 @@ impl Session {
         let headed = old_rows.as_ref().map_or(0, |r| r.rows.len()).saturating_add(fresh.len().saturating_mul(2));
         let mut rows =
             NewRows { rows: reuse(std::mem::take(&mut spare.rows), headed), msg_rows: reuse(std::mem::take(&mut spare.msg_rows), n), last: None };
-        let mut headings = Headings { clock: self.clock, today: mailcraft_model::dates::today(&self.clock), last: None };
+        let mut headings = Headings { clock: self.clock, today: promail_model::dates::today(&self.clock), last: None };
         let mut fresh = fresh.into_iter().peekable();
         for (i, m) in old.drain(..).enumerate() {
             let h = kept.get(i).copied().filter(|_| known).unwrap_or_else(|| key_hash(&m.key));

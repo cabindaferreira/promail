@@ -1,4 +1,4 @@
-use mailcraft_model::Flag;
+use promail_model::Flag;
 
 use super::*;
 use crate::tests::scratch;

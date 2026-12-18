@@ -13,8 +13,8 @@ use std::sync::atomic::AtomicU64;
 use std::sync::mpsc::{Receiver, SyncSender};
 use std::thread::JoinHandle;
 
-use mailcraft_store::StoreError;
-use mailcraft_store::search::{self, Ready, Writer};
+use promail_store::StoreError;
+use promail_store::search::{self, Ready, Writer};
 
 use super::*;
 
@@ -180,7 +180,7 @@ fn let_go(e: &StoreError) {
 pub(crate) mod held {
     use std::sync::Mutex;
 
-    use mailcraft_store::search::Writer;
+    use promail_store::search::Writer;
 
     static HELD: Mutex<Vec<(String, Writer)>> = Mutex::new(Vec::new());
 
@@ -297,8 +297,8 @@ impl Out<'_> {
 mod tests {
     use std::sync::mpsc::sync_channel;
 
-    use mailcraft_model::search::IndexDoc;
-    use mailcraft_store::search::Reader;
+    use promail_model::search::IndexDoc;
+    use promail_store::search::Reader;
 
     use super::*;
 

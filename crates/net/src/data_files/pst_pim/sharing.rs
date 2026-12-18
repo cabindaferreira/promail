@@ -84,7 +84,7 @@ pub(crate) fn put_before(lines: &[String], body: &mut String, html: &mut Option<
     }
     let said = lines.join("\n");
     // A message with HTML alone has its text made from it: made here, so it keeps the HTML's.
-    let own = if body.trim().is_empty() { html.as_deref().map(mailcraft_mime::html_to_text).unwrap_or_default() } else { std::mem::take(body) };
+    let own = if body.trim().is_empty() { html.as_deref().map(promail_mime::html_to_text).unwrap_or_default() } else { std::mem::take(body) };
     *body = if own.trim().is_empty() { said } else { format!("{said}\n\n{own}") };
     if let Some(h) = html.as_mut().filter(|h| !h.trim().is_empty()) {
         let escaped: Vec<String> = lines.iter().map(|l| l.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")).collect();

@@ -6,7 +6,7 @@ use super::*;
 /// How often a calendar-only account looks at its calendars, unless asked to look at set times.
 const CALENDAR_MINUTES: u32 = 15;
 /// How long a colleague's Exchange calendar found shared for its free/busy time alone is taken as
-/// that, not asked for again (issue #208); MailCraft started again asks at once.
+/// that, not asked for again (issue #208); Promail started again asks at once.
 const TIMES_ALONE_FOR: Duration = Duration::from_secs(3600);
 /// The longest a calendar-only account waits to try again after its server couldn't be reached.
 const MOST_BACKOFF: Duration = Duration::from_secs(300);
@@ -78,7 +78,7 @@ impl Worker {
             push_job(&mut self.queue, Job::SyncDav { account });
             return;
         };
-        let pim: mailcraft_model::pim::Pim = self.store.load_account_doc(&self.acc.id, mailcraft_model::pim::PIM_DOC).unwrap_or_default();
+        let pim: promail_model::pim::Pim = self.store.load_account_doc(&self.acc.id, promail_model::pim::PIM_DOC).unwrap_or_default();
         let sync = crate::ews_pim::read_people(c, &pim, &people, now());
         self.note_times_alone(&sync, &[]);
         self.sink.emit(Event::DavSynced { account: self.id(), sync: Box::new(sync) });
@@ -86,16 +86,16 @@ impl Worker {
 
     /// The colleagues open in `pim` whose calendars were found shared for their free/busy time
     /// alone lately ([`TIMES_ALONE_FOR`]): not asked for again.
-    fn sharing_times_alone(&self, pim: &mailcraft_model::pim::Pim) -> Vec<String> {
+    fn sharing_times_alone(&self, pim: &promail_model::pim::Pim) -> Vec<String> {
         let lately = |e: &String| self.times_alone.get(&e.to_ascii_lowercase()).is_some_and(|at| at.elapsed() < TIMES_ALONE_FOR);
         pim.shared.iter().filter(|e| lately(e)).cloned().collect()
     }
 
     /// What a read of colleagues' calendars found: those shared for their free/busy time alone
     /// noted (but `skipped`, which weren't asked), those that can be read forgotten.
-    fn note_times_alone(&mut self, sync: &mailcraft_model::pim::DavSync, skipped: &[String]) {
+    fn note_times_alone(&mut self, sync: &promail_model::pim::DavSync, skipped: &[String]) {
         for c in sync.calendars.iter().flatten() {
-            let Some(email) = mailcraft_model::pim::shared_calendar_owner(&c.id).map(str::to_ascii_lowercase) else { continue };
+            let Some(email) = promail_model::pim::shared_calendar_owner(&c.id).map(str::to_ascii_lowercase) else { continue };
             if !c.free_busy {
                 self.times_alone.remove(&email);
             } else if !skipped.iter().any(|s| s.eq_ignore_ascii_case(&email)) && self.times_alone.len() < 1000 {
@@ -107,7 +107,7 @@ impl Worker {
     /// An Exchange account's calendars and contacts, read or not. What the server wouldn't give
     /// is said with why, once and not at every sync (issue #80: the calendar stayed empty and
     /// nothing said so); a server that couldn't be reached is the mail's to say.
-    fn exchange_read(&mut self, read: Result<mailcraft_model::pim::DavSync>, pim: &mailcraft_model::pim::Pim) {
+    fn exchange_read(&mut self, read: Result<promail_model::pim::DavSync>, pim: &promail_model::pim::Pim) {
         match read {
             Ok(mut sync) => {
                 self.stamp(&mut sync, pim);
@@ -131,7 +131,7 @@ impl Worker {
 
     /// Whether the account's calendars and contacts have ever been read from its server.
     pub(in crate::worker) fn calendars_read_before(&self) -> bool {
-        let pim: mailcraft_model::pim::Pim = self.store.load_account_doc(&self.acc.id, mailcraft_model::pim::PIM_DOC).unwrap_or_default();
+        let pim: promail_model::pim::Pim = self.store.load_account_doc(&self.acc.id, promail_model::pim::PIM_DOC).unwrap_or_default();
         pim.dav_checked.is_some()
     }
 
@@ -196,8 +196,8 @@ impl Worker {
     /// and sent it again (on a real Stalwart, a task changed twice: its second change was refused
     /// as "changed on the server meanwhile", the server's copy kept). Waited for a while at most,
     /// as an engine that doesn't take it in (closing) mustn't stop the syncs.
-    fn pim_taken_in(&self) -> mailcraft_model::pim::Pim {
-        let load = || -> mailcraft_model::pim::Pim { self.store.load_account_doc(&self.acc.id, mailcraft_model::pim::PIM_DOC).unwrap_or_default() };
+    fn pim_taken_in(&self) -> promail_model::pim::Pim {
+        let load = || -> promail_model::pim::Pim { self.store.load_account_doc(&self.acc.id, promail_model::pim::PIM_DOC).unwrap_or_default() };
         let mut pim = load();
         while waiting_for_engine(pim.dav_pass, self.dav_sent, Instant::now()) && !self.closed {
             std::thread::sleep(Duration::from_millis(100));
@@ -209,7 +209,7 @@ impl Worker {
     /// Number this sync, after the last taken in and the last sent, and note it sent: when, if it
     /// stored or deleted anything (one that only read has nothing to send again, and the next
     /// needn't wait for it: a mail account's syncs share its thread).
-    fn stamp(&mut self, sync: &mut mailcraft_model::pim::DavSync, pim: &mailcraft_model::pim::Pim) {
+    fn stamp(&mut self, sync: &mut promail_model::pim::DavSync, pim: &promail_model::pim::Pim) {
         sync.pass = pim.dav_pass.max(self.dav_sent.0).saturating_add(1);
         let sent = !(sync.pushed_events.is_empty()
             && sync.pushed_tasks.is_empty()
@@ -283,8 +283,8 @@ impl Worker {
 }
 
 /// The system's time zone, for calendar times written without one (`UTC` when it can't say).
-fn system_zone() -> mailcraft_model::zone::Zone {
-    iana_time_zone::get_timezone().ok().and_then(|z| mailcraft_model::zone::Zone::named(&z)).unwrap_or_default()
+fn system_zone() -> promail_model::zone::Zone {
+    iana_time_zone::get_timezone().ok().and_then(|z| promail_model::zone::Zone::named(&z)).unwrap_or_default()
 }
 
 /// How long a sync waits at most for the engine to take in the one before (it does within a

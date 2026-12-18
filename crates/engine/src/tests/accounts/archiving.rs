@@ -1,7 +1,7 @@
 //! Engine tests: old mail archived to a data file on this computer (issue #179), as Outlook's
 //! Clean Up Old Items does. It could only be moved there by hand, folder by folder.
 
-use mailcraft_model::{Flags, Folder, MessageKey, Summary};
+use promail_model::{Flags, Folder, MessageKey, Summary};
 
 use super::*;
 
@@ -12,7 +12,7 @@ const BEFORE: i64 = NOW - 365 * 86_400;
 /// downloaded) and a new one, and whose Inbox/Projects holds an old one; the Inbox open. Returns
 /// the session, the account and the keys: Old, Older (not here), Plans, New.
 fn mailbox(name: &str) -> (Session, String, [MessageKey; 4]) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let folder =
         |path: &str, role| Folder { account: id.clone(), path: path.into(), delimiter: Some('/'), role, selectable: true, ..Default::default() };
@@ -228,7 +228,7 @@ fn mail_stays_when_the_archive_fails() {
 /// account removed meanwhile takes its archive with it.
 #[test]
 fn what_cant_be_archived_says_so() {
-    let mut s = Session::open(Some(temp("archive-refused")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("archive-refused")), promail_model::dates::Clock::new(NOW, 0));
     let file = s.run("account.importPst", &json!({"path": r"C:\Mail\Archive.pst"})).unwrap()["account"].as_str().unwrap().to_string();
     s.apply(Event::Imported { account: file.clone(), messages: 0, skipped: 0, done: true, error: None, report: None });
     s.take_jobs();

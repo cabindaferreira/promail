@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// The button for the system's own certificates, where MailCraft can use them (Windows' store,
+/// The button for the system's own certificates, where Promail can use them (Windows' store,
 /// the macOS Keychain).
 fn system_certificate(ui: &mut Ui, id: &str, acts: &mut Vec<Action>) {
     let label = if cfg!(windows) {
@@ -180,7 +180,7 @@ pub(super) fn defaults(s: &Session, t: &Tokens, ui: &mut Ui, a: &AccountState, a
             t,
             false,
             name(t, tl!("Encrypt when every recipient can receive it")),
-            Some(note(t, tl!("A new message is encrypted by itself while MailCraft has a certificate or OpenPGP key for everyone in it."))),
+            Some(note(t, tl!("A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it."))),
             |ui| {
                 let mut on = settings.auto_encrypt;
                 if widgets::switch(ui, t, &mut on, tl!("Encrypt when every recipient can receive it")).changed() {

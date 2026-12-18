@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use egui::{Margin, RichText, Sense, Stroke, Ui, vec2};
-use mailcraft_engine::model::outlook::{Account, Found, Kind};
+use promail_engine::model::outlook::{Account, Found, Kind};
 
 use crate::icons::{self, Icon};
 use crate::theme::{self, Tokens};
@@ -96,8 +96,15 @@ fn first_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::F
         }
         ui.add_space(10.0);
     }
-    if choice(ui, t, Icon::Plus, "Adicionar uma conta", "Gmail, Outlook.com, Yahoo ou o e-mail da sua empresa (IMAP, POP ou Microsoft 365).", !outlook_here)
-        .clicked()
+    if choice(
+        ui,
+        t,
+        Icon::Plus,
+        "Adicionar uma conta",
+        "Gmail, Outlook.com, Yahoo ou o e-mail da sua empresa (IMAP, POP ou Microsoft 365).",
+        !outlook_here,
+    )
+    .clicked()
     {
         acts.push(Action::Dialog(Dialog::add_account()));
     }
@@ -159,15 +166,17 @@ fn import_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::
     let pop = found.accounts.iter().any(|a| a.kind == Kind::Pop);
     let files_default = pop || found.accounts.is_empty();
     let card = |ui: &mut Ui, title: &str, add: &mut dyn FnMut(&mut Ui)| {
-        egui::Frame::new().fill(t.surface).stroke(Stroke::new(1.0, t.border)).corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 4)).inner_margin(Margin::same(16)).show(
-            ui,
-            |ui| {
+        egui::Frame::new()
+            .fill(t.surface)
+            .stroke(Stroke::new(1.0, t.border))
+            .corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 4))
+            .inner_margin(Margin::same(16))
+            .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.label(RichText::new(title).font(theme::semibold(crate::sizes::BODY + 1.0)).color(t.text));
                 ui.add_space(8.0);
                 add(ui);
-            },
-        );
+            });
         ui.add_space(12.0);
     };
     if !found.accounts.is_empty() {
@@ -202,7 +211,8 @@ fn import_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::
         ui.add_space(12.0);
     }
     let accounts: Vec<&Account> = found.accounts.iter().filter(|a| st.ticked.get(&a.email).copied().unwrap_or(true)).collect();
-    let picked_files: Vec<&crate::promail::Found> = files.iter().take(8).filter(|f| st.ticked.get(&f.path).copied().unwrap_or(files_default)).collect();
+    let picked_files: Vec<&crate::promail::Found> =
+        files.iter().take(8).filter(|f| st.ticked.get(&f.path).copied().unwrap_or(files_default)).collect();
     let n = accounts.len() + picked_files.len();
     ui.horizontal(|ui| {
         let label = if n == 0 { "Importar".to_string() } else { format!("Importar ({n})") };
@@ -227,7 +237,7 @@ fn account_row(ui: &mut Ui, t: &Tokens, a: &Account, on: &mut bool) {
     ui.horizontal(|ui| {
         ui.checkbox(on, "");
         let (r, _) = ui.allocate_exact_size(vec2(34.0, 34.0), Sense::hover());
-        let who = mailcraft_engine::model::EmailAddress::new(a.name.clone(), a.email.clone());
+        let who = promail_engine::model::EmailAddress::new(a.name.clone(), a.email.clone());
         crate::widgets::avatar(ui, r.center(), 17.0, &who.initials(), theme::avatar_color(&a.email, t.dark));
         ui.vertical(|ui| {
             ui.label(RichText::new(&a.email).color(t.text).strong());

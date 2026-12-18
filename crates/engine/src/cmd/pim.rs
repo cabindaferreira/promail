@@ -103,7 +103,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
                 return Err(CmdError::Disabled("this account's server lists no rooms".into()));
             }
             s.want_rooms(&account);
-            let listed = |rooms: &[mailcraft_model::pim::rooms::Room]| serde_json::to_value(rooms).unwrap_or_default();
+            let listed = |rooms: &[promail_model::pim::rooms::Room]| serde_json::to_value(rooms).unwrap_or_default();
             Ok(match s.rooms_of(&account) {
                 crate::RoomsState::Asking => json!({"account": account, "asking": true}),
                 crate::RoomsState::Known(rooms) => json!({"account": account, "rooms": listed(rooms)}),
@@ -135,13 +135,13 @@ pub(super) fn commands() -> Vec<CommandSpec> {
             r#"{"query": words, "quoted phrases", location:, subject:, notes:, organizer:/from:, attendee:/to:, category:, is:private, is:recurring, after:/before: YYYY-MM-DD, "when"?: "all"|"upcoming"|"past", "account"?: string, "calendar"?: string (id or name; default: every calendar shown), "limit"?: number}"#,
         ),
         CommandSpec::new("event.create", "New event", "Calendar › New event", |s, v| {
-            let mut e = event_from(s, v, mailcraft_model::ical::CalEvent::default())?;
+            let mut e = event_from(s, v, promail_model::ical::CalEvent::default())?;
             super::meetings::for_all(s, v, &mut e);
             let account = account_param(s, v)?;
             // With guests, the user organizes it.
             if !e.attendees.is_empty() && e.organizer.is_none() {
                 let me = s.account(&account).map(|a| (a.config.name.clone(), a.config.email.clone())).unwrap_or_default();
-                e.organizer = Some(mailcraft_model::ical::Attendee { email: me.1, name: me.0, partstat: "ACCEPTED".into(), rsvp: false, ..Default::default() });
+                e.organizer = Some(promail_model::ical::Attendee { email: me.1, name: me.0, partstat: "ACCEPTED".into(), rsvp: false, ..Default::default() });
             }
             let r = s.create_event(Some(&account), p::str(v, "calendar"), e.clone())?;
             if let Some(uid) = r.get("uid").and_then(Value::as_str) {
@@ -186,8 +186,8 @@ pub(super) fn commands() -> Vec<CommandSpec> {
             // Minutes from now, or `"beforeStart": n` (n minutes before it starts, as Outlook's
             // "0 minutes before start").
             let until = match (p::i64(v, "minutes"), p::i64(v, "beforeStart")) {
-                (Some(m), _) if (1..=mailcraft_model::ical::REMINDER_MAX_MINUTES).contains(&m) => now + m * 60,
-                (None, Some(b)) if (0..=mailcraft_model::ical::REMINDER_MAX_MINUTES).contains(&b) && r.start - b * 60 > now => r.start - b * 60,
+                (Some(m), _) if (1..=promail_model::ical::REMINDER_MAX_MINUTES).contains(&m) => now + m * 60,
+                (None, Some(b)) if (0..=promail_model::ical::REMINDER_MAX_MINUTES).contains(&b) && r.start - b * 60 > now => r.start - b * 60,
                 (None, Some(_)) => return Err(CmdError::Params("that time has passed".into())),
                 _ => return Err(CmdError::Params("`minutes` from 1 to four weeks, or `beforeStart`".into())),
             };
@@ -334,8 +334,8 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         .params(r#"{"account"?: string} (the meetings waiting for an answer in its Inbox and not in the calendar; "reading": messages still to be read for them)"#)
         .when(has_account),
         CommandSpec::new("invite.placeWaiting", "Put in the calendar", "Calendar › Home › Invitations in the Inbox", |s, v| {
-            let keys: Vec<mailcraft_model::MessageKey> =
-                v.get("keys").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).filter_map(mailcraft_model::MessageKey::from_id).collect()).unwrap_or_default();
+            let keys: Vec<promail_model::MessageKey> =
+                v.get("keys").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).filter_map(promail_model::MessageKey::from_id).collect()).unwrap_or_default();
             if keys.is_empty() {
                 return Err(CmdError::Params("`keys`: the invitations' messages".into()));
             }
@@ -414,7 +414,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         .params(r#"{"source": "all" | "people" | "book:<account>:<book id>"}"#),
         CommandSpec::new("contact.create", "New contact", "People › New contact", |s, v| {
             picture_kept(s, p::str(v, "account"), None, v)?;
-            let c = card_from(v, mailcraft_model::vcard::Card::default())?;
+            let c = card_from(v, promail_model::vcard::Card::default())?;
             s.create_card(p::str(v, "account"), c)
         })
         .params(
@@ -438,9 +438,9 @@ pub(super) fn commands() -> Vec<CommandSpec> {
             if let Some(existing) = s.people(&from.email).into_iter().find(|x| x.card.emails.iter().any(|e| e.value.eq_ignore_ascii_case(&from.email))) {
                 return Ok(json!({"uid": existing.card.uid, "existing": true}));
             }
-            let card = mailcraft_model::vcard::Card {
+            let card = promail_model::vcard::Card {
                 name: from.name.clone(),
-                emails: vec![mailcraft_model::vcard::Typed { value: from.email.clone(), kind: String::new() }],
+                emails: vec![promail_model::vcard::Typed { value: from.email.clone(), kind: String::new() }],
                 ..Default::default()
             };
             let account = s.reading.as_ref().map(|r| r.key.account.clone());
@@ -505,7 +505,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
 }
 
 /// The user organizes this event and it has guests to tell.
-pub(super) fn organized_by_me(s: &Session, e: &mailcraft_model::ical::CalEvent) -> bool {
+pub(super) fn organized_by_me(s: &Session, e: &promail_model::ical::CalEvent) -> bool {
     !e.attendees.is_empty() && s.organizes(e)
 }
 
@@ -517,7 +517,7 @@ fn mails_guests(s: &Session, v: &Value) -> bool {
     let mine = s.my_addresses();
     let guest = |email: &str| !mine.contains(&email.trim().to_ascii_lowercase());
     let given = p::str(v, "attendees")
-        .is_some_and(|list| mailcraft_model::addr::parse_list(list).map_or(true, |people| people.iter().any(|a| guest(&a.email))));
+        .is_some_and(|list| promail_model::addr::parse_list(list).map_or(true, |people| people.iter().any(|a| guest(&a.email))));
     let stored = p::str(v, "uid").is_some_and(|uid| {
         let event = match p::i64(v, "occurrence").filter(|_| repeats(s, uid)) {
             Some(at) => s.occurrence_event(uid, at),
@@ -529,9 +529,9 @@ fn mails_guests(s: &Session, v: &Value) -> bool {
 }
 
 /// Whether `event.delete` with `v` mails guests: as [`mails_guests`]. `notify: false` (which only
-/// deleting heeds) keeps MailCraft from telling them, not a server that tells them itself:
+/// deleting heeds) keeps Promail from telling them, not a server that tells them itself:
 /// Exchange's, through Graph, or a CalDAV server that schedules a meeting it wasn't told
-/// MailCraft does (RFC 6638 §3.2.2: it cancels for the organizer).
+/// Promail does (RFC 6638 §3.2.2: it cancels for the organizer).
 fn deleting_tells(s: &Session, v: &Value) -> bool {
     if !mails_guests(s, v) {
         return false;
@@ -539,7 +539,7 @@ fn deleting_tells(s: &Session, v: &Value) -> bool {
     let Some((account, e)) = p::str(v, "uid").and_then(|uid| s.find_event(uid)) else { return true };
     p::bool(v, "notify") != Some(false)
         || s.meeting_route(account, &e.event.uid) == crate::Route::Server
-        || (s.pim.get(account).is_some_and(|p| p.auto_schedule) && mailcraft_model::pim::is_server_calendar(&e.calendar) && !e.event.client_scheduled)
+        || (s.pim.get(account).is_some_and(|p| p.auto_schedule) && promail_model::pim::is_server_calendar(&e.calendar) && !e.event.client_scheduled)
 }
 
 /// The user's own meeting `uid`, changed: the guests hear of a change that's theirs to know, a
@@ -595,7 +595,7 @@ fn save_note_file(s: &mut Session, v: &Value) -> CmdResult {
 /// The `attendees` of a meeting whose times are asked for: their addresses.
 fn guests_param(v: &Value) -> Result<Vec<String>, CmdError> {
     let list = p::str(v, "attendees").ok_or_else(|| CmdError::Params("`attendees` is required".into()))?;
-    let people = mailcraft_model::addr::parse_list(list).map_err(|bad| CmdError::Params(format!("not an email address: {bad}")))?;
+    let people = promail_model::addr::parse_list(list).map_err(|bad| CmdError::Params(format!("not an email address: {bad}")))?;
     Ok(people.into_iter().take(100).map(|a| a.email).collect())
 }
 

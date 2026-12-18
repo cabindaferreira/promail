@@ -7,8 +7,8 @@
 use std::collections::HashMap;
 
 use egui::{RichText, Ui};
-use mailcraft_engine::model::EmailAddress;
-use mailcraft_engine::{Session, merge_fields, merge_people};
+use promail_engine::model::EmailAddress;
+use promail_engine::{Session, merge_fields, merge_people};
 
 use super::{WRITER, error, note, working};
 use crate::theme::Tokens;
@@ -366,7 +366,7 @@ fn progress(t: &Tokens, ui: &mut Ui, r: &mut Run, now: f64) {
 
 #[cfg(test)]
 mod tests {
-    use mailcraft_engine::model::Job;
+    use promail_engine::model::Job;
 
     use super::*;
 

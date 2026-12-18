@@ -111,12 +111,12 @@ impl Session {
             .prefs
             .folded_groups
             .keys()
-            .filter(|k| k.strip_prefix(&prefix).is_some_and(|f| mailcraft_model::is_within(f, from, d)))
+            .filter(|k| k.strip_prefix(&prefix).is_some_and(|f| promail_model::is_within(f, from, d)))
             .cloned()
             .collect();
         for k in moved {
             let Some(set) = self.prefs.folded_groups.remove(&k) else { continue };
-            let new = to.zip(k.strip_prefix(&prefix)).and_then(|(to, f)| mailcraft_model::rebase_path(f, from, to, d));
+            let new = to.zip(k.strip_prefix(&prefix)).and_then(|(to, f)| promail_model::rebase_path(f, from, to, d));
             if let Some(new) = new {
                 self.prefs.folded_groups.insert(format!("{prefix}{new}"), set);
             }

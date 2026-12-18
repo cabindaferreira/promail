@@ -286,7 +286,7 @@ pub(crate) fn message_viewport(key: &MessageKey) -> egui::ViewportId {
 }
 
 /// The title of a message being written in a window of its own: its subject, or Untitled.
-fn compose_title(c: &mailcraft_engine::Compose) -> String {
+fn compose_title(c: &promail_engine::Compose) -> String {
     let subject = if c.subject.trim().is_empty() { tl!("Untitled").to_string() } else { c.subject.trim().to_string() };
     window_title(tf!("{subject} – Message", subject = subject))
 }
@@ -299,7 +299,7 @@ pub(crate) fn window_title(text: impl AsRef<str>) -> String {
 }
 
 /// The title of a message opened in a window of its own: its subject, or that it has none.
-fn message_title(w: &mailcraft_engine::Reading) -> String {
+fn message_title(w: &promail_engine::Reading) -> String {
     let subject = w.parsed.as_ref().map(|p| p.subject.clone()).filter(|s| !s.trim().is_empty()).unwrap_or_else(|| tl!("(no subject)").to_string());
     window_title(tf!("{subject} – Message", subject = subject))
 }
@@ -320,9 +320,9 @@ const RAISE_FOR: f64 = 2.0;
 
 /// A message window just opened comes to the front when it's on screen (its second frame), and
 /// once more if the main window takes the focus from it in its first [`RAISE_FOR`] seconds with
-/// nothing clicked or typed there. The window of a mail file handed to a running MailCraft opened
+/// nothing clicked or typed there. The window of a mail file handed to a running Promail opened
 /// behind the main window, which that launch had just brought forward; so did one for a file
-/// MailCraft was started with: on X11 (Openbox), the main window, shown once it has drawn, took
+/// Promail was started with: on X11 (Openbox), the main window, shown once it has drawn, took
 /// the focus 40 ms after the message window had it.
 fn raise_once(ctx: &egui::Context, viewport: egui::ViewportId) {
     let id = egui::Id::unique(("raised", viewport));

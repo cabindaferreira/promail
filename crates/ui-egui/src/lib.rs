@@ -1,4 +1,4 @@
-//! MailCraft's egui front end: the familiar three-pane mail layout (folders, message list,
+//! Promail's egui front end: the familiar three-pane mail layout (folders, message list,
 //! reading pane) with a simplified ribbon, search box, inline compose and account dialogs.
 //!
 //! The UI is thin: it reads [`Session`] state and changes it through commands (by id), so the
@@ -29,16 +29,16 @@ mod keytips;
 mod look;
 mod panes;
 pub mod promail;
+pub mod promail_about;
 pub mod promail_avatar;
+pub mod promail_chat;
 pub mod promail_contact;
+pub mod promail_diagnostico;
+pub mod promail_ia;
 pub mod promail_import;
+pub mod promail_logo;
 pub mod promail_menu;
 pub mod promail_topbar;
-pub mod promail_logo;
-pub mod promail_about;
-pub mod promail_ia;
-pub mod promail_chat;
-pub mod promail_diagnostico;
 mod reading;
 mod rich_edit;
 /// Every dialog, for screenshots: in the tests, and in the app with `--features screens` alone.
@@ -46,7 +46,7 @@ mod rich_edit;
 pub mod screens;
 mod services;
 
-// Each part by its own name, wherever its file sits (`crate::list`, `mailcraft_ui_egui::theme`).
+// Each part by its own name, wherever its file sits (`crate::list`, `promail_ui_egui::theme`).
 use dialogs::pim_dialogs;
 pub use look::thumbs::VideoFrame;
 pub use look::{bidi, craft_fonts, faces, icons, mail_fonts, motion, sizes, theme};
@@ -58,8 +58,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use egui::{Align, Color32, Key, Layout, Margin, RichText, Sense, Ui, vec2};
-use mailcraft_engine::model::{MessageKey, SyncStatus};
-use mailcraft_engine::{CalMode, Module, ReadingPane, SearchScope, Session};
+use promail_engine::model::{MessageKey, SyncStatus};
+use promail_engine::{CalMode, Module, ReadingPane, SearchScope, Session};
 use serde_json::{Value, json};
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -73,18 +73,18 @@ pub use app::{
 pub(crate) use app::{Pane, SearchDrop, junk_menu, scope_label, use_editor};
 pub use dialogs::{AccountKind, Dialog};
 
-/// MailCraft's id: the Linux app id (its `.desktop` file and icon are named so), the macOS bundle
+/// Promail's id: the Linux app id (its `.desktop` file and icon are named so), the macOS bundle
 /// id and the Windows notifications' app id.
-pub const APP_ID: &str = "io.github.zidan44.MailCraft";
+pub const APP_ID: &str = "io.github.cabindaferreira.Promail";
 
-/// A window of MailCraft's own beyond the main one (a message being written, one popped out, a
+/// A window of Promail's own beyond the main one (a message being written, one popped out, a
 /// message's source), carrying [`APP_ID`]: without it a Wayland dock shows no icon for it and a
 /// compositor's window rules can't match it (as PhotoCraft's extra windows).
 pub(crate) fn os_window() -> egui::ViewportBuilder {
     egui::ViewportBuilder::default().with_app_id(APP_ID)
 }
 
-/// Wake MailCraft from another thread (work done, mail come): the main window's pass, which has
+/// Wake Promail from another thread (work done, mail come): the main window's pass, which has
 /// its windows of their own drawn after it. egui's `request_repaint` asks for the window whose
 /// pass is running, which, from another thread, may be a window of its own's (issue #287): the
 /// main window would then miss what woke it.
@@ -98,7 +98,9 @@ pub(crate) fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 use icons::Icon;
-pub use services::{Backend, InstallAsks, KeptOnClose, Lane, NullBackend, NullServices, Picked, Printed, Services, UpdateCheckSaid, UpdateOutcome, UpdateState, Work};
+pub use services::{
+    Backend, InstallAsks, KeptOnClose, Lane, NullBackend, NullServices, Picked, Printed, Services, UpdateCheckSaid, UpdateOutcome, UpdateState, Work,
+};
 use theme::Tokens;
 
 /// How the app reads HTML from the clipboard, set once at start (the clipboard is the
@@ -126,19 +128,19 @@ pub(crate) fn clipboard_html() -> Option<String> {
     CLIPBOARD_HTML.get().and_then(|read| read())
 }
 
-/// The user's folder `name` for files handed to other apps ([`mailcraft_engine::store::scratch_dir`]);
-/// in the tests, the test's own (the user's is shared with a running MailCraft and other runs).
+/// The user's folder `name` for files handed to other apps ([`promail_engine::store::scratch_dir`]);
+/// in the tests, the test's own (the user's is shared with a running Promail and other runs).
 pub(crate) fn scratch_dir(name: &str) -> Option<std::path::PathBuf> {
     #[cfg(test)]
     if let Some(own) = tests::own_scratch_dir(name) {
         return Some(own);
     }
-    mailcraft_engine::store::scratch_dir(name)
+    promail_engine::store::scratch_dir(name)
 }
 
 /// Whether the message being written shows in the reading pane: when it isn't popped out, or
 /// where windows of its own can't open (the browser).
-pub(crate) fn compose_inline(c: &mailcraft_engine::Compose, ctx: &egui::Context) -> bool {
+pub(crate) fn compose_inline(c: &promail_engine::Compose, ctx: &egui::Context) -> bool {
     !c.window || ctx.embed_viewports()
 }
 

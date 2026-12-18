@@ -1,10 +1,10 @@
 //! A message as it goes into the data file: its text, addresses and files from its source, and
 //! what the store keeps of it (read, flagged or its follow-up complete, answered, categories, when
-//! it's due) as the properties Outlook keeps them in, and its pinning as MailCraft's own.
+//! it's due) as the properties Outlook keeps them in, and its pinning as Promail's own.
 
 use super::files::{File, Spill};
 use super::*;
-use mailcraft_pst::{
+use promail_pst::{
     PS_PUBLIC_STRINGS,
     write::{Name, NewProperty, NewValue},
 };
@@ -99,20 +99,20 @@ pub(super) struct State {
     /// Its categories, by name.
     pub(super) categories: Vec<String>,
     /// Pinned to the top of its folder (`$Pinned`): Outlook's files have no pin, so it goes in
-    /// as MailCraft's own property (`pst_pim::PINNED`).
+    /// as Promail's own property (`pst_pim::PINNED`).
     pub(super) pinned: bool,
 }
 
 /// What the store keeps of `s`, a message in a folder of role `role`; `days`: when flagged ones
 /// are due and completed ones were done (local days, by [`Summary::follow_up_id`]), and when
 /// flagged ones remind.
-pub(super) fn state(s: &mailcraft_model::Summary, role: FolderRole, days: &FollowUpDays) -> State {
+pub(super) fn state(s: &promail_model::Summary, role: FolderRole, days: &FollowUpDays) -> State {
     let f = &s.flags;
     let categories = f
         .keywords
         .iter()
-        .filter(|k| !mailcraft_model::organize::keywords::is_system_keyword(k))
-        .map(|k| mailcraft_model::organize::keywords::readable(k))
+        .filter(|k| !promail_model::organize::keywords::is_system_keyword(k))
+        .map(|k| promail_model::organize::keywords::readable(k))
         .filter(|name| !name.trim().is_empty())
         .collect();
     // A day as its midnight: Outlook keeps a due date as the day's, not a moment in a time zone.
@@ -226,7 +226,7 @@ fn header_block(raw: &[u8]) -> String {
 /// What the message is beyond the writer's own list: its read, draft and follow-up state, its
 /// categories (`categories`, the names in `m.state`), how important and private it is, its
 /// header block, what it answers, when it was sent and that its addresses are SMTP ones; and
-/// whether it is pinned, which only MailCraft reads.
+/// whether it is pinned, which only Promail reads.
 pub(super) fn properties<'a>(m: &'a Owned, categories: &'a [&'a str]) -> Vec<NewProperty<'a>> {
     let int = |id, n| NewProperty::tagged(id, NewValue::Integer32(n));
     let text = |id, s: &'a str| NewProperty::tagged(id, NewValue::Unicode(s));
@@ -267,7 +267,7 @@ pub(super) fn properties<'a>(m: &'a Owned, categories: &'a [&'a str]) -> Vec<New
         } else {
             // Done (MS-OXOFLAG, MS-OXOTASK): PidLidTaskStatus, PidLidPercentComplete and
             // PidLidTaskComplete say so, with when (PidTagFlagCompleteTime,
-            // PidLidTaskDateCompleted) when MailCraft knows the day; the red flag's icon goes.
+            // PidLidTaskDateCompleted) when Promail knows the day; the red flag's icon goes.
             out.extend([
                 task(0x8101, NewValue::Integer32(TASK_COMPLETE)),
                 task(0x8102, NewValue::Floating64(1.0)),
@@ -278,7 +278,7 @@ pub(super) fn properties<'a>(m: &'a Owned, categories: &'a [&'a str]) -> Vec<New
             }
         }
         if let Some(due) = st.due {
-            // PidLidTaskStartDate and PidLidTaskDueDate: MailCraft keeps the day it's due only.
+            // PidLidTaskStartDate and PidLidTaskDueDate: Promail keeps the day it's due only.
             for lid in [0x8104, 0x8105] {
                 out.push(task(lid, NewValue::Time(due)));
             }
@@ -293,7 +293,7 @@ pub(super) fn properties<'a>(m: &'a Owned, categories: &'a [&'a str]) -> Vec<New
         out.push(NewProperty::named(PS_PUBLIC_STRINGS, Name::String("Keywords"), NewValue::MultipleUnicode(categories)));
     }
     if st.pinned {
-        // MS-OXPROPS has no pin: a PtypBoolean of MailCraft's, named in PS_PUBLIC_STRINGS as the
+        // MS-OXPROPS has no pin: a PtypBoolean of Promail's, named in PS_PUBLIC_STRINGS as the
         // PIM items' mark is, which Outlook keeps and ignores.
         out.push(NewProperty::named(PS_PUBLIC_STRINGS, Name::String(crate::pst_pim::PINNED), NewValue::Boolean(true)));
     }
@@ -331,7 +331,7 @@ mod tests {
     }
 
     /// Finding a 50 MB CRLF message's header block, which is near its start: the time it takes
-    /// (`cargo test --release -p mailcraft-net --lib header_block_of_a_big_message -- --ignored --nocapture`).
+    /// (`cargo test --release -p promail-net --lib header_block_of_a_big_message -- --ignored --nocapture`).
     #[test]
     #[ignore = "a measurement"]
     fn header_block_of_a_big_message() {
@@ -359,7 +359,7 @@ mod tests {
     /// A message without a `Date:` gets no submit time, not 1970-01-01.
     #[test]
     fn no_date_no_submit_time() {
-        let submit = |m: &Owned| properties(m, &[]).iter().any(|p| matches!(p.key, mailcraft_pst::write::PropertyKey::Tag(0x0039)));
+        let submit = |m: &Owned| properties(m, &[]).iter().any(|p| matches!(p.key, promail_pst::write::PropertyKey::Tag(0x0039)));
         let m = owned(b"Subject: x\r\nFrom: a@b\r\n\r\nbody", 0, State::default(), &Default::default(), None).unwrap();
         assert_eq!(m.date, 0);
         assert!(!submit(&m));
@@ -370,7 +370,7 @@ mod tests {
 
     #[test]
     fn state_from_a_summary() {
-        let mut s = mailcraft_model::Summary { message_id: "m1@example.com".into(), ..Default::default() };
+        let mut s = promail_model::Summary { message_id: "m1@example.com".into(), ..Default::default() };
         s.flags.flagged = true;
         s.flags.keywords = vec!["to=20do".into(), "$Junk".into(), "$label1".into(), "$Pinned".into()];
         let due = FollowUpDays { due: BTreeMap::from([("m1@example.com".to_string(), 1)]), ..Default::default() };
@@ -389,9 +389,9 @@ mod tests {
     /// known; no red flag. A flagged one is flagged, whatever keyword it has left.
     #[test]
     fn a_completed_follow_up_s_properties() {
-        use mailcraft_pst::write::PropertyKey as Key;
-        let mut s = mailcraft_model::Summary { message_id: "m1@example.com".into(), ..Default::default() };
-        s.flags.keywords = vec![mailcraft_model::FOLLOW_UP_COMPLETE.into()];
+        use promail_pst::write::PropertyKey as Key;
+        let mut s = promail_model::Summary { message_id: "m1@example.com".into(), ..Default::default() };
+        s.flags.keywords = vec![promail_model::FOLLOW_UP_COMPLETE.into()];
         let days = FollowUpDays {
             reminder: BTreeMap::new(),
             due: BTreeMap::from([("m1@example.com".to_string(), 3)]),
@@ -435,11 +435,11 @@ mod tests {
         assert!(props.iter().any(|p| matches!(p.key, Key::Tag(0x1095))) && !props.iter().any(|p| matches!(p.key, Key::Tag(0x1091))));
     }
 
-    /// A pinned message carries MailCraft's pin, a true PtypBoolean named in PS_PUBLIC_STRINGS;
+    /// A pinned message carries Promail's pin, a true PtypBoolean named in PS_PUBLIC_STRINGS;
     /// one that isn't, nothing of it.
     #[test]
     fn a_pinned_message_s_properties() {
-        use mailcraft_pst::write::PropertyKey as Key;
+        use promail_pst::write::PropertyKey as Key;
         let pin = |props: &[NewProperty<'_>]| {
             props
                 .iter()
@@ -447,13 +447,13 @@ mod tests {
                 .map(|p| matches!(p.value, NewValue::Boolean(true)))
                 .collect::<Vec<_>>()
         };
-        let mut s = mailcraft_model::Summary::default();
-        let message = |s: &mailcraft_model::Summary| {
+        let mut s = promail_model::Summary::default();
+        let message = |s: &promail_model::Summary| {
             owned(b"Subject: x\r\n\r\nbody", 0, state(s, FolderRole::Inbox, &FollowUpDays::default()), &Default::default(), None).unwrap()
         };
-        s.flags.set_keyword(mailcraft_model::PINNED, true);
+        s.flags.set_keyword(promail_model::PINNED, true);
         assert_eq!(pin(&properties(&message(&s), &[])), [true]);
-        s.flags.set_keyword(mailcraft_model::PINNED, false);
+        s.flags.set_keyword(promail_model::PINNED, false);
         let m = message(&s);
         assert!(pin(&properties(&m, &[])).is_empty());
     }

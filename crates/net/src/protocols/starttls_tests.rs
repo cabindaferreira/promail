@@ -8,7 +8,7 @@ use std::net::TcpListener;
 use std::sync::Arc;
 use std::thread::JoinHandle;
 
-use mailcraft_model::{Security, ServerConfig};
+use promail_model::{Security, ServerConfig};
 use rustls::{ServerConnection, StreamOwned};
 
 use crate::stream::Trusted;

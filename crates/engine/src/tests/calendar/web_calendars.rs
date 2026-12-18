@@ -131,7 +131,7 @@ fn a_calendar_is_subscribed_to_by_its_link() {
     // Refresh reads it now; kept across a restart, with its events.
     s.run("calendar.refreshSubscribed", &json!({})).unwrap();
     assert_eq!(fetches(&mut s).len(), 1);
-    let saved: mailcraft_model::pim::Pim = s.store.as_ref().unwrap().load_account_doc(&account, mailcraft_model::pim::PIM_DOC).unwrap();
+    let saved: promail_model::pim::Pim = s.store.as_ref().unwrap().load_account_doc(&account, promail_model::pim::PIM_DOC).unwrap();
     assert_eq!(saved.subscribed.first().map(|w| w.url.as_str()), Some("https://Holidays.example/de.ics"));
     assert!(saved.events.iter().any(|e| e.calendar == id && e.event.summary == "New Year's Day"));
 
@@ -155,13 +155,13 @@ fn a_subscribed_calendar_survives_the_accounts_sync() {
     read(&mut s, &account, &id, HOLIDAYS, "");
     assert_eq!(s.pim[&account].calendars.iter().find(|c| c.id == id).unwrap().name, "Feiertage");
 
-    let server = mailcraft_model::pim::CalendarInfo { id: "/cal/work/".into(), name: "Work".into(), ..Default::default() };
-    let mut clash = mailcraft_model::ical::parse(HOLIDAYS, 0).events.remove(0);
+    let server = promail_model::pim::CalendarInfo { id: "/cal/work/".into(), name: "Work".into(), ..Default::default() };
+    let mut clash = promail_model::ical::parse(HOLIDAYS, 0).events.remove(0);
     clash.summary = "Office closed".into();
-    let sync = mailcraft_model::pim::DavSync {
+    let sync = promail_model::pim::DavSync {
         calendars: Some(vec![server]),
         synced_calendars: vec!["/cal/work/".into()],
-        events: vec![mailcraft_model::pim::StoredEvent {
+        events: vec![promail_model::pim::StoredEvent {
             calendar: "/cal/work/".into(),
             href: "/cal/work/1.ics".into(),
             event: clash,

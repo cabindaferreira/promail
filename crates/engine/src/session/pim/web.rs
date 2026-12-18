@@ -3,7 +3,7 @@
 //! again from the link every few hours (as often as the calendar asks, within limits), and at
 //! once on Refresh.
 
-use mailcraft_model::pim::{CalendarInfo, StoredEvent, WebCalendar, calendar_link, is_web_calendar, web_calendar_id};
+use promail_model::pim::{CalendarInfo, StoredEvent, WebCalendar, calendar_link, is_web_calendar, web_calendar_id};
 
 use super::*;
 

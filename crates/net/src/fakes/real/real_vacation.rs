@@ -2,20 +2,20 @@
 //! run by hand, one server at a time:
 //!
 //! ```text
-//! MAILCRAFT_REAL_EWS="http://127.0.0.1:28080/EWS/Exchange.asmx ann@gro.test <password>" \
-//!   cargo test -p mailcraft-net real_vacation_ews -- --ignored --nocapture
+//! PROMAIL_REAL_EWS="http://127.0.0.1:28080/EWS/Exchange.asmx ann@gro.test <password>" \
+//!   cargo test -p promail-net real_vacation_ews -- --ignored --nocapture
 //! ```
 //!
 //! EWS: grommunio (`setup/grommunio.sh`). Replies are set first as Outlook sets them (from a day
-//! and a time, formatted), then saved from MailCraft.
+//! and a time, formatted), then saved from Promail.
 
-use mailcraft_model::job::Vacation;
+use promail_model::job::Vacation;
 
 /// What Outlook writes: Friday 14:00 to Monday 08:30, formatted, a link in it.
 const OUTLOOK_HTML: &str = "<html><body><p><b>Away</b> until <a href=\"https://example.org/back\">Monday</a></p><p>Ann</p></body></html>";
 
 fn ews() -> Option<(String, String, String)> {
-    let v = std::env::var("MAILCRAFT_REAL_EWS").ok()?;
+    let v = std::env::var("PROMAIL_REAL_EWS").ok()?;
     let mut parts = v.split_whitespace().map(str::to_string);
     Some((parts.next()?, parts.next()?, parts.next()?))
 }
@@ -31,10 +31,10 @@ fn ews_oof(c: &crate::ews::Client, user: &str) -> (String, String, String, Strin
 }
 
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_vacation_ews_keeps_times_and_formatting() {
     let Some((url, user, password)) = ews() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let c = crate::ews::Client::connect(&url, &user, &password, &user).unwrap();
@@ -68,30 +68,30 @@ fn real_vacation_ews_keeps_times_and_formatting() {
     c.set_vacation(&Vacation::default()).unwrap();
 }
 
-/// Sieve: the script MailCraft writes for replies with times of day, every address of the account
+/// Sieve: the script Promail writes for replies with times of day, every address of the account
 /// and never to lists, which the server compiles (a script it can't is refused), read back as
 /// written.
 ///
 /// ```text
-/// MAILCRAFT_REAL_SIEVE_VACATION="127.0.0.1:34190 ann@dv.test pw [alias]" \
-///   cargo test -p mailcraft-net real_vacation_sieve -- --ignored --nocapture
+/// PROMAIL_REAL_SIEVE_VACATION="127.0.0.1:34190 ann@dv.test pw [alias]" \
+///   cargo test -p promail-net real_vacation_sieve -- --ignored --nocapture
 /// ```
 ///
 /// The ManageSieve server (plain text: Dovecot's `setup/dovecot.sh`, Mailcow, or Stalwart with
 /// plain-text sign-in allowed), a user (an address) and password, and an address of theirs
 /// besides.
 #[test]
-#[ignore = "needs a real ManageSieve server in MAILCRAFT_REAL_SIEVE_VACATION"]
+#[ignore = "needs a real ManageSieve server in PROMAIL_REAL_SIEVE_VACATION"]
 fn real_vacation_sieve_scripts_are_compiled() {
-    let Ok(v) = std::env::var("MAILCRAFT_REAL_SIEVE_VACATION") else {
-        eprintln!("MAILCRAFT_REAL_SIEVE_VACATION not set: skipped");
+    let Ok(v) = std::env::var("PROMAIL_REAL_SIEVE_VACATION") else {
+        eprintln!("PROMAIL_REAL_SIEVE_VACATION not set: skipped");
         return;
     };
     let p: Vec<&str> = v.split_whitespace().collect();
     let (addr, user, password, alias) = match p.as_slice() {
         [a, u, pw] => (*a, *u, *pw, "alias@studio.example"),
         [a, u, pw, alias] => (*a, *u, *pw, *alias),
-        _ => panic!("MAILCRAFT_REAL_SIEVE_VACATION: host:port user password [alias]"),
+        _ => panic!("PROMAIL_REAL_SIEVE_VACATION: host:port user password [alias]"),
     };
     let server = super::real_servers::at(addr);
     let mut c = crate::sieve::Client::connect_trusting(&server, server.port, crate::stream::Trusted { certificates: &[], authorities: &[] }).unwrap();
@@ -115,7 +115,7 @@ fn real_vacation_sieve_scripts_are_compiled() {
     assert!(ours.contains("not anyof(exists \"list-id\""), "{ours}");
     assert_eq!(c.vacation().unwrap(), away);
     c.set_vacation(&Vacation { enabled: false, ..away.clone() }).unwrap();
-    // Another program's filters, run first: its reply turned on there after MailCraft's is said.
+    // Another program's filters, run first: its reply turned on there after Promail's is said.
     c.put("theirs330", "require [\"fileinto\"];\r\n").unwrap();
     c.activate("theirs330").unwrap();
     let plain = Vacation { starts: None, ends: None, from: None, until: None, ..away };

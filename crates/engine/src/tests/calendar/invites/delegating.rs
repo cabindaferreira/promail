@@ -3,7 +3,7 @@
 //! the user's answer `DELEGATED` with them; the user's copy stays, handed on and free. The
 //! organizer's copy takes the delegate in, and their answer then.
 
-use mailcraft_model::ical::{self, Attendee, CalEvent};
+use promail_model::ical::{self, Attendee, CalEvent};
 
 use super::*;
 use super::{ANA, WEEK, ZOE, deliver, invitation, me, parts, weekly_series};
@@ -156,7 +156,7 @@ fn a_delegates_invitation_is_answered_when_the_calendar_has_it_already() {
     let riley = Attendee { delegated_from: SAM.1.into(), ..me("NEEDS-ACTION") };
     let meeting = CalEvent { attendees: vec![sam, riley], dtstamp: NOW - 86_400, ..invitation("d9", "Grading", 3) };
     let p = s.pim_mut("sample");
-    p.events.push(mailcraft_model::pim::StoredEvent { calendar: mailcraft_model::pim::LOCAL.into(), event: meeting.clone(), ..Default::default() });
+    p.events.push(promail_model::pim::StoredEvent { calendar: promail_model::pim::LOCAL.into(), event: meeting.clone(), ..Default::default() });
     s.save_pim("sample");
     let passed = CalEvent { summary: "Grading, moved by Sam".into(), start: meeting.start + 3600, dtstamp: NOW, ..meeting.clone() };
     deliver(&mut s, 1, SAM, "REQUEST", &[passed], NOW);
@@ -179,14 +179,14 @@ fn a_delegates_invitation_is_answered_when_the_calendar_has_it_already() {
 /// server may not (Nextcloud and Stalwart don't): it doesn't delegate, and its copy stays.
 #[test]
 fn an_account_with_calendars_only_does_not_delegate() {
-    let mut s = Session::open(Some(temp("delegate-calendar-only")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("delegate-calendar-only")), promail_model::dates::Clock::new(NOW, 0));
     let p = json!({"email": "pat@example.org", "username": "pat", "password": "app-pw", "dav": "https://cloud.example.org/remote.php/dav"});
     let id = s.run("account.add", &p).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     let pat = Attendee { email: "pat@example.org".into(), partstat: "ACCEPTED".into(), ..Default::default() };
     let meeting = CalEvent { attendees: vec![pat], ..invitation("d10", "Budget", 1) };
-    s.pim_mut(&id).events.push(mailcraft_model::pim::StoredEvent {
-        calendar: mailcraft_model::pim::LOCAL.into(),
+    s.pim_mut(&id).events.push(promail_model::pim::StoredEvent {
+        calendar: promail_model::pim::LOCAL.into(),
         event: meeting.clone(),
         ..Default::default()
     });

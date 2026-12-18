@@ -4,7 +4,7 @@ mod autosave;
 mod offline;
 
 /// The draft in Drafts with `subject`.
-fn draft_key(s: &mut Session, subject: &str) -> mailcraft_model::MessageKey {
+fn draft_key(s: &mut Session, subject: &str) -> promail_model::MessageKey {
     s.run("folder.open", &json!({"account": "sample", "folder": "Drafts"})).unwrap();
     s.list.iter().find(|m| m.subject == subject).map(|m| m.key.clone()).unwrap_or_else(|| panic!("{subject} in Drafts"))
 }
@@ -24,8 +24,8 @@ fn a_draft_opens_again_as_it_was_saved() {
         let c = s.compose.as_mut().unwrap();
         // Bold words above the quote, and a change in the quote.
         c.body = format!("All **paid**.{}", c.body);
-        c.styles = mailcraft_mime::rich::Styles::plain(&c.body);
-        c.styles.restyle(&c.body, 0..4, |st| mailcraft_mime::rich::Style { bold: true, ..st.clone() });
+        c.styles = promail_mime::rich::Styles::plain(&c.body);
+        c.styles.restyle(&c.body, 0..4, |st| promail_mime::rich::Style { bold: true, ..st.clone() });
         let q = c.quote.clone().unwrap();
         let n = (0..q.cells()).find(|n| q.cell(*n).is_some_and(|(t, _)| t.contains("A warning"))).unwrap();
         c.in_quote_cell(n, |c| {
@@ -72,7 +72,7 @@ fn a_draft_opens_again_as_it_was_saved() {
     s.run("folder.open", &json!({"account": "sample", "folder": "Sent"})).unwrap();
     let sent = s.list.iter().find(|m| m.subject == "Re: Invoice").map(|m| m.key.clone()).expect("sent");
     let raw = String::from_utf8_lossy(&s.store.as_ref().unwrap().read_body(&sent).unwrap()).to_string();
-    assert!(!raw.contains("boss@studio.example") && !raw.contains(mailcraft_mime::SOURCE_HEADER), "{raw}");
+    assert!(!raw.contains("boss@studio.example") && !raw.contains(promail_mime::SOURCE_HEADER), "{raw}");
     // A forward's draft comes back a forward of the same message.
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": mill.to_id()})).unwrap();
@@ -84,7 +84,7 @@ fn a_draft_opens_again_as_it_was_saved() {
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
     s.run("draft.edit", &json!({"key": key.to_id()})).unwrap();
     let c = s.compose.as_ref().unwrap();
-    assert_eq!((c.source.as_ref(), c.mode), (Some(&mill), Some(mailcraft_mime::ReplyMode::Forward)));
+    assert_eq!((c.source.as_ref(), c.mode), (Some(&mill), Some(promail_mime::ReplyMode::Forward)));
     assert!(s.run("draft.edit", &json!({"key": "nonsense"})).is_err());
 }
 
@@ -129,8 +129,8 @@ fn a_draft_finds_its_quote_in_any_language() {
 fn a_draft_keeps_its_signature_code() {
     let mut s = sample_session("draft-signature-code");
     let png = crate::sample::sample_png();
-    let pic = mailcraft_mime::InlinePicture { cid: "photo".into(), name: "photo.png".into(), mime: "image/png".into(), data: png };
-    let img = mailcraft_mime::embed_pictures("<img src=\"cid:photo\" width=\"80\" alt=\"Riley\">", &[pic]);
+    let pic = promail_mime::InlinePicture { cid: "photo".into(), name: "photo.png".into(), mime: "image/png".into(), data: png };
+    let img = promail_mime::embed_pictures("<img src=\"cid:photo\" width=\"80\" alt=\"Riley\">", &[pic]);
     let code = format!("<table><tr><td>{img}</td><td><b>Riley Moreno</b><br>Producer</td></tr></table>");
     s.run("account.setSignature", &json!({"account": "sample", "signature": "", "code": code})).unwrap();
     s.run("mail.new", &json!({})).unwrap();
@@ -173,12 +173,12 @@ fn a_draft_saved_twice_to_a_server_replaces_its_copy() {
     // The server filed it; the next sync lists it.
     let mut drafts = store.load_folder(&id, "Drafts").unwrap();
     drafts.validity = 7;
-    let key = mailcraft_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 };
+    let key = promail_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 };
     drafts
         .messages
-        .push(mailcraft_mime::summary_from_full(&raw, key.clone(), mailcraft_model::Flags { draft: true, ..Default::default() }, 0, NOW).into());
+        .push(promail_mime::summary_from_full(&raw, key.clone(), promail_model::Flags { draft: true, ..Default::default() }, 0, NOW).into());
     store.save_folder(&id, "Drafts", &drafts).unwrap();
-    s.apply(Event::DraftSaved { account: id.clone(), message_id: mailcraft_mime::written_message_id(&raw), error: None });
+    s.apply(Event::DraftSaved { account: id.clone(), message_id: promail_mime::written_message_id(&raw), error: None });
     s.apply(Event::FolderChanged { account: id.clone(), folder: "Drafts".into() });
     s.run("compose.update", &json!({"body": "Second"})).unwrap();
     s.run("compose.saveDraft", &json!({})).unwrap();
@@ -189,9 +189,9 @@ fn a_draft_saved_twice_to_a_server_replaces_its_copy() {
     let (replaces, raw) = saved.expect("saved again");
     assert_eq!(replaces, Some(key.clone()), "the copy the server filed");
     // The server swapped them; the next sync lists the new one.
-    let key = mailcraft_model::MessageKey { uid: 2, ..key };
+    let key = promail_model::MessageKey { uid: 2, ..key };
     drafts.messages =
-        vec![mailcraft_mime::summary_from_full(&raw, key.clone(), mailcraft_model::Flags { draft: true, ..Default::default() }, 0, NOW).into()];
+        vec![promail_mime::summary_from_full(&raw, key.clone(), promail_model::Flags { draft: true, ..Default::default() }, 0, NOW).into()];
     store.save_folder(&id, "Drafts", &drafts).unwrap();
     s.apply(Event::FolderChanged { account: id.clone(), folder: "Drafts".into() });
     // Sent, the copy leaves Drafts, and the count of what the server has with it (it said there
@@ -209,7 +209,7 @@ fn a_draft_saved_twice_to_a_server_replaces_its_copy() {
     assert_eq!(s.more_on_server(), None, "nothing more on the server");
 }
 
-/// The mark on MailCraft's own copy of a draft on an IMAP server (gap 7) stays in that copy: a
+/// The mark on Promail's own copy of a draft on an IMAP server (gap 7) stays in that copy: a
 /// draft opened from it, saved again and sent carries it neither in its next copy nor in what's
 /// sent, both built anew from what the draft says.
 #[test]
@@ -223,11 +223,11 @@ fn the_mark_on_a_drafts_copy_goes_nowhere_else() {
     let mark = "0123456789abcdef0123456789abcdef";
     let raw = format!(
         "{}: {mark}\r\nFrom: zoe@example.org\r\nTo: ann@example.org\r\nSubject: Plans\r\nMessage-ID: <plans@example.org>\r\n\r\nFirst\r\n",
-        mailcraft_mime::COPY_HEADER
+        promail_mime::COPY_HEADER
     );
-    let key = mailcraft_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 };
-    let flags = mailcraft_model::Flags { draft: true, ..Default::default() };
-    let summary = mailcraft_mime::summary_from_full(raw.as_bytes(), key.clone(), flags, 0, NOW);
+    let key = promail_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 };
+    let flags = promail_model::Flags { draft: true, ..Default::default() };
+    let summary = promail_mime::summary_from_full(raw.as_bytes(), key.clone(), flags, 0, NOW);
     file_in(&mut s, summary, Some(raw.as_bytes()));
     s.run("draft.edit", &json!({"key": key.to_id()})).unwrap();
     s.run("compose.update", &json!({"body": "Second"})).unwrap();
@@ -241,7 +241,7 @@ fn the_mark_on_a_drafts_copy_goes_nowhere_else() {
     for (what, raw) in [("the next copy", saved), ("what's sent", sent)] {
         let raw = String::from_utf8_lossy(raw);
         assert!(raw.contains("Second"), "{what}: {raw}");
-        assert!(!raw.contains(mailcraft_mime::COPY_HEADER) && !raw.contains(mark), "{what}: {raw}");
+        assert!(!raw.contains(promail_mime::COPY_HEADER) && !raw.contains(mark), "{what}: {raw}");
     }
 }
 
@@ -308,7 +308,7 @@ fn reading_another_message_keeps_the_one_written_inline_in_drafts() {
 }
 
 /// Found in review: two saves of one message on the way to the server, and the first said done:
-/// the next save, or the draft kept as MailCraft closed, was made a new draft (another Message-ID,
+/// the next save, or the draft kept as Promail closed, was made a new draft (another Message-ID,
 /// replacing nothing), and Drafts ended with two. It's the same draft until the last save is said
 /// done; a message closed meanwhile is held until then too.
 #[test]
@@ -320,7 +320,7 @@ fn a_draft_saved_twice_on_the_way_stays_one_draft() {
             Job::SaveDraft { raw, .. } | Job::KeepDraft { raw, .. } => Some(raw),
             _ => None,
         });
-        mailcraft_mime::written_message_id(&raw.expect("a draft saved"))
+        promail_mime::written_message_id(&raw.expect("a draft saved"))
     };
     s.run("mail.new", &json!({"account": id})).unwrap();
     s.run("compose.update", &json!({"to": "ann@example.org", "subject": "Plans", "body": "One"})).unwrap();
@@ -333,9 +333,9 @@ fn a_draft_saved_twice_on_the_way_stays_one_draft() {
     s.run("compose.update", &json!({"body": "One two three"})).unwrap();
     s.save_draft().unwrap();
     assert_eq!(saved(&mut s), first, "the next save, the same draft");
-    // Kept as MailCraft closes: the same draft too.
+    // Kept as Promail closes: the same draft too.
     assert_eq!(s.keep_drafts(), 1);
-    assert_eq!(saved(&mut s), first, "kept as MailCraft closes, the same draft");
+    assert_eq!(saved(&mut s), first, "kept as Promail closes, the same draft");
     // Closed with two saves on the way: held until the last is said done.
     s.apply(Event::DraftSaved { account: id.clone(), message_id: first.clone(), error: None });
     s.run("compose.update", &json!({"body": "One two three four"})).unwrap();
@@ -352,7 +352,7 @@ fn a_draft_saved_twice_on_the_way_stays_one_draft() {
 /// Issue #53: a server account's message closed with Close › keep in Drafts, or made way for in
 /// the reading pane, while its draft is still on the way to the server, is held until the server
 /// or this computer has kept the draft; when neither could, it comes back in a window, saying
-/// why, instead of being lost. Held, it's still kept as a draft if MailCraft closes.
+/// why, instead of being lost. Held, it's still kept as a draft if Promail closes.
 #[test]
 fn a_message_is_held_until_its_draft_is_kept() {
     let (mut s, id) = server_account(
@@ -363,7 +363,7 @@ fn a_message_is_held_until_its_draft_is_kept() {
     // Two messages to read.
     let mut keys = Vec::new();
     for uid in 1..=2u32 {
-        let key = mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 3, uid };
+        let key = promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 3, uid };
         let raw = format!(
             "From: Ann <ann@example.org>\r\nTo: zoe@example.org\r\nSubject: Plans {uid}\r\nMessage-ID: <p{uid}@example.org>\r\n\r\nShall we?\r\n"
         );
@@ -373,7 +373,7 @@ fn a_message_is_held_until_its_draft_is_kept() {
     s.take_jobs();
     let saved_id = |s: &mut Session| {
         let raw = s.take_jobs().into_iter().find_map(|j| if let Job::SaveDraft { raw, .. } = j { Some(raw) } else { None });
-        mailcraft_mime::written_message_id(&raw.expect("a draft saved"))
+        promail_mime::written_message_id(&raw.expect("a draft saved"))
     };
     let write = |s: &mut Session, body: &str| {
         s.run("mail.new", &json!({"account": id})).unwrap();
@@ -389,7 +389,7 @@ fn a_message_is_held_until_its_draft_is_kept() {
     assert!(s.notices.last().is_some_and(|n| n.text == "Draft saved"));
     s.run("compose.discard", &json!({})).unwrap();
 
-    // Saved with Save, then MailCraft closed (or the graphics lost) before the server answered:
+    // Saved with Save, then Promail closed (or the graphics lost) before the server answered:
     // kept as the same draft, its Message-ID and the copy it replaces, not a second one (found in
     // review: built again with a new Message-ID and nothing to replace).
     write(&mut s, "Open and on its way");
@@ -399,7 +399,7 @@ fn a_message_is_held_until_its_draft_is_kept() {
     assert_eq!(s.keep_drafts(), 1);
     let kept = s.take_jobs().into_iter().find_map(|j| if let Job::KeepDraft { raw, replaces, .. } = j { Some((raw, replaces)) } else { None });
     let (kept, kept_replaces) = kept.expect("kept");
-    assert_eq!(mailcraft_mime::written_message_id(&kept), mailcraft_mime::written_message_id(&sent));
+    assert_eq!(promail_mime::written_message_id(&kept), promail_mime::written_message_id(&sent));
     assert_eq!(kept_replaces, replaces);
     s.run("compose.discard", &json!({})).unwrap();
 
@@ -426,7 +426,7 @@ fn a_message_is_held_until_its_draft_is_kept() {
     s.composes.clear();
 
     // Written in the reading pane, made way for by another message read: held the same way, and
-    // kept as a draft if MailCraft closes meanwhile.
+    // kept as a draft if Promail closes meanwhile.
     s.run("view.newMailWindow", &json!({"on": false})).unwrap();
     s.run("list.open", &json!({"key": keys[0].to_id()})).unwrap();
     write(&mut s, "Third");
@@ -434,14 +434,14 @@ fn a_message_is_held_until_its_draft_is_kept() {
     s.run("list.open", &json!({"key": keys[1].to_id()})).unwrap();
     let on_its_way = s.take_jobs().into_iter().find_map(|j| if let Job::SaveDraft { raw, replaces, .. } = j { Some((raw, replaces)) } else { None });
     let on_its_way = on_its_way.expect("a draft saved");
-    let third = mailcraft_mime::written_message_id(&on_its_way.0);
+    let third = promail_mime::written_message_id(&on_its_way.0);
     assert!(s.compose.is_none() && s.saving.len() == 1);
     assert_eq!(s.keep_drafts(), 1);
     assert!(s.saving.is_empty(), "kept: let go of");
     // Kept as the very draft on its way (its Message-ID and the copy it replaces), so if the save
     // gets there too it's one draft, not two (found in review: built again with a new Message-ID).
     let kept = s.take_jobs().into_iter().find_map(|j| if let Job::KeepDraft { raw, replaces, .. } = j { Some((raw, replaces)) } else { None });
-    assert_eq!(kept.as_ref(), Some(&on_its_way), "kept as MailCraft closes");
+    assert_eq!(kept.as_ref(), Some(&on_its_way), "kept as Promail closes");
     // The save on its way failing after that: the draft is on this computer already.
     s.apply(Event::DraftSaved { account: id.clone(), message_id: third, error: Some("no connection".into()) });
     assert!(s.composes.is_empty());
@@ -459,7 +459,7 @@ fn a_message_is_held_until_its_draft_is_kept() {
         .collect();
     assert!(kept.len() == 1 && kept[0].contains("Subject: Many 0\r\n"), "{kept:?}");
 
-    // The account removed while messages are held: they go with it, not kept as MailCraft closes
+    // The account removed while messages are held: they go with it, not kept as Promail closes
     // into a removed account's folder (found in review).
     assert!(!s.saving.is_empty());
     s.run("account.remove", &json!({"account": id})).unwrap();
@@ -468,7 +468,7 @@ fn a_message_is_held_until_its_draft_is_kept() {
 }
 
 /// Issue #52: a message whose reply was left in Drafts is known to have one (the list marks it
-/// `[Draft]`, as Outlook does), from MailCraft's start on and once the draft is saved; one opened
+/// `[Draft]`, as Outlook does), from Promail's start on and once the draft is saved; one opened
 /// and left empty isn't kept, so isn't marked; the draft deleted, the mark goes.
 #[test]
 fn a_message_answered_by_a_draft_is_known() {
@@ -490,8 +490,8 @@ fn a_message_answered_by_a_draft_is_known() {
     // Known from the start, Drafts never opened.
     let store = s.store.clone().unwrap();
     drop(s);
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
-    assert!(answered(&s), "read from Drafts as MailCraft starts");
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
+    assert!(answered(&s), "read from Drafts as Promail starts");
     assert!(std::sync::Arc::ptr_eq(&s.drafted(), &s.drafted()), "asked again, Drafts the same: as found");
     // The draft deleted: no more.
     let key = draft_key(&mut s, &subject);
@@ -502,7 +502,7 @@ fn a_message_answered_by_a_draft_is_known() {
 
 /// Gap 8: a message whose forward was left in Drafts is marked `[Draft]` as one whose reply
 /// was, though a forward has no In-Reply-To: its draft's copy names it, and Drafts' list keeps
-/// that. Known from MailCraft's start on; a forward on its way to a server marks it too; a
+/// that. Known from Promail's start on; a forward on its way to a server marks it too; a
 /// forward naming a message that isn't there marks nothing; the draft sent or deleted, the mark
 /// goes.
 #[test]
@@ -525,7 +525,7 @@ fn a_message_forwarded_by_a_draft_is_known() {
     let [sent, deleted, replied] = [&fresh[0], &fresh[1], &fresh[2]];
     let others = |s: &mut Session| marked(s).into_iter().filter(|k| !before.contains(k)).collect::<Vec<_>>();
     // Two forwards and a reply, kept in Drafts as they're closed.
-    let begin = |s: &mut Session, m: &mailcraft_model::Summary, how: &str| {
+    let begin = |s: &mut Session, m: &promail_model::Summary, how: &str| {
         s.run("list.open", &json!({"key": m.key.to_id()})).unwrap();
         s.run(how, &json!({})).unwrap();
         s.run("compose.update", &json!({"to": "ann@x.example"})).unwrap();
@@ -548,25 +548,25 @@ fn a_message_forwarded_by_a_draft_is_known() {
     // Known from the start, Drafts never opened.
     let store = s.store.clone().unwrap();
     drop(s);
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     let mut got = others(&mut s);
     got.sort();
-    assert_eq!(got, want, "read from Drafts as MailCraft starts");
+    assert_eq!(got, want, "read from Drafts as Promail starts");
 
     // A forward naming a message that isn't there (gone, or never in this list): nothing more.
     let raw = "From: me@x.example\r\nTo: ann@x.example\r\nSubject: Fwd: gone\r\nMessage-ID: <gone@x.example>\r\n\
-        X-MailCraft-Source: forward sample:1:999999:INBOX\r\n\r\nSee below.\r\n";
+        X-Promail-Source: forward sample:1:999999:INBOX\r\n\r\nSee below.\r\n";
     s.file_locally("sample", "Drafts", raw.as_bytes(), false).unwrap();
     let mut got = others(&mut s);
     got.sort();
     assert_eq!(got, want, "nothing else marked");
-    let gone = mailcraft_model::MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: 1, uid: 999_999 };
+    let gone = promail_model::MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: 1, uid: 999_999 };
     assert!(s.drafted().forwards(&gone), "known, its message not listed");
 
     // A forward on its way to a server (held, out of sight) marks its message too.
     let held = fresh[3].key.clone();
     let c =
-        crate::Compose { account: "sample".into(), source: Some(held.clone()), mode: Some(mailcraft_mime::ReplyMode::Forward), ..Default::default() };
+        crate::Compose { account: "sample".into(), source: Some(held.clone()), mode: Some(promail_mime::ReplyMode::Forward), ..Default::default() };
     s.saving.push(c);
     assert!(others(&mut s).contains(&held), "a forward held for its save");
     s.saving.clear();
@@ -610,7 +610,7 @@ fn every_change_to_a_reply_is_something_written() {
     s.compose.as_mut().unwrap().mark_made();
     assert!(!s.compose_written(), "as made");
     let changes: Vec<(&str, fn(&mut crate::Compose))> = vec![
-        ("bold", |c| c.styles.restyle(&c.body, 0..1, |st| mailcraft_mime::rich::Style { bold: true, ..st.clone() })),
+        ("bold", |c| c.styles.restyle(&c.body, 0..1, |st| promail_mime::rich::Style { bold: true, ..st.clone() })),
         ("from", |c| c.account = "other".into()),
         ("delay", |c| c.send_after = Some(NOW + 3600)),
         ("encrypt", |c| (c.encrypt, c.encrypt_auto) = (true, false)),
@@ -676,8 +676,8 @@ fn a_draft_keeps_a_name_with_a_comma() {
 #[test]
 fn a_draft_finds_what_it_answers_however_its_id_is_kept() {
     let mut s = sample_session("draft-answers-id");
-    let key = mailcraft_model::MessageKey { uid: 9811, ..next_key(&s, "sample", "INBOX") };
-    let kept = mailcraft_model::Summary {
+    let key = promail_model::MessageKey { uid: 9811, ..next_key(&s, "sample", "INBOX") };
+    let kept = promail_model::Summary {
         key: key.clone(),
         message_id: " <plan 7@studio.test> ".into(),
         subject: "Plan".into(),
@@ -686,16 +686,16 @@ fn a_draft_finds_what_it_answers_however_its_id_is_kept() {
     };
     file_in(&mut s, kept, None);
     let raw = b"From: Riley <riley@studio.example>\r\nTo: ann@x.example\r\nSubject: Re: Plan\r\nMessage-ID: <d7@studio.example>\r\nIn-Reply-To: <plan7@studio.test>\r\n\r\nOn it.\r\n";
-    let at = mailcraft_model::MessageKey { uid: 9812, ..next_key(&s, "sample", "Drafts") };
+    let at = promail_model::MessageKey { uid: 9812, ..next_key(&s, "sample", "Drafts") };
     let draft = file_whole(&mut s, at, raw);
     s.run("draft.edit", &json!({"key": draft.to_id()})).unwrap();
     let c = s.compose.as_ref().unwrap();
-    assert_eq!((c.source.as_ref(), c.mode), (Some(&key), Some(mailcraft_mime::ReplyMode::Reply)));
+    assert_eq!((c.source.as_ref(), c.mode), (Some(&key), Some(promail_mime::ReplyMode::Reply)));
 }
 
 /// What opening a draft saved elsewhere takes (no word of the message it answers but its
 /// In-Reply-To), the message it answers in a folder of 50,000 whose list is read already, behind
-/// others of 20,000 that aren't (`cargo test -p mailcraft-engine --release
+/// others of 20,000 that aren't (`cargo test -p promail-engine --release
 /// measure_a_draft_finding_what_it_answers -- --ignored --nocapture`).
 #[test]
 #[ignore = "a measurement: run in release"]
@@ -706,8 +706,8 @@ fn measure_a_draft_finding_what_it_answers() {
         let mut st = store.load_folder("sample", folder).unwrap_or_default();
         st.validity = 7;
         st.messages = (1..=n)
-            .map(|uid| mailcraft_model::Summary {
-                key: mailcraft_model::MessageKey { account: "sample".into(), folder: folder.into(), validity: 7, uid },
+            .map(|uid| promail_model::Summary {
+                key: promail_model::MessageKey { account: "sample".into(), folder: folder.into(), validity: 7, uid },
                 message_id: format!("m{uid:08}.{}@studio.example", folder.len()),
                 date: NOW - i64::from(uid) * 60,
                 ..Default::default()
@@ -716,20 +716,20 @@ fn measure_a_draft_finding_what_it_answers() {
             .collect();
         store.save_folder("sample", folder, &st).unwrap();
     };
-    let s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     let folders: Vec<String> = s.accounts[0].folders.iter().map(|f| f.path.clone()).filter(|f| f != "Drafts").collect();
     for f in &folders {
         fill(f, 20_000);
     }
     let last = folders.last().unwrap().clone();
     fill(&last, 50_000);
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     s.run("folder.open", &json!({"account": "sample", "folder": last})).unwrap();
     let raw = format!(
         "From: Riley <riley@studio.example>\r\nTo: ann@x.example\r\nSubject: Re: Report\r\nMessage-ID: <d1@studio.example>\r\nIn-Reply-To: <m00049999.{}@studio.example>\r\n\r\nOn it.\r\n",
         last.len()
     );
-    let at = mailcraft_model::MessageKey { uid: 9801, ..next_key(&s, "sample", "Drafts") };
+    let at = promail_model::MessageKey { uid: 9801, ..next_key(&s, "sample", "Drafts") };
     let key = file_whole(&mut s, at, raw.as_bytes());
     let runs = 5u32;
     let began = std::time::Instant::now();

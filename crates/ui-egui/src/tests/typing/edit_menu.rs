@@ -16,7 +16,7 @@ impl crate::ClipboardRead for Board {
     }
 }
 
-/// A frame `t` seconds in, its input `events` and then `item` done in it, then MailCraft's
+/// A frame `t` seconds in, its input `events` and then `item` done in it, then Promail's
 /// clipboard keys, as a Mac window's input hooks run them; what it copied. Seconds apart, so the
 /// text box's undo keeps each change apart.
 fn at(ctx: &egui::Context, a: &mut MailApp, board: &mut Board, t: f64, events: Vec<Event>, item: Option<EditItem>) -> Option<String> {

@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// A vCard 4.0 card with every part of a name, several of a kind and properties MailCraft has
+/// A vCard 4.0 card with every part of a name, several of a kind and properties Promail has
 /// no field for, as RFC 6350 has them.
 pub(super) const FULL_4: &str = "BEGIN:VCARD\r\nVERSION:4.0\r\nPRODID:-//Other//Client//EN\r\n\
 UID:urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1\r\nKIND:individual\r\n\

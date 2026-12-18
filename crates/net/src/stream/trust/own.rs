@@ -4,7 +4,7 @@
 //! this computer.
 
 use super::*;
-use mailcraft_model::UntrustedCertificate;
+use promail_model::UntrustedCertificate;
 
 /// What an account trusts besides the authorities everyone does (issues #77 and #105): the
 /// certificates the user trusted when asked, by their fingerprints, and those imported from
@@ -16,7 +16,7 @@ pub struct Trusted<'a> {
 }
 
 impl<'a> Trusted<'a> {
-    pub fn of(account: &'a mailcraft_model::AccountConfig) -> Trusted<'a> {
+    pub fn of(account: &'a promail_model::AccountConfig) -> Trusted<'a> {
         Trusted { certificates: &account.trusted_certificates, authorities: &account.trusted_authorities }
     }
 
@@ -86,7 +86,7 @@ pub(crate) fn public_service(host: &str) -> bool {
     PUBLIC_SERVICES.iter().any(|d| host == *d || host.strip_suffix(d).is_some_and(|rest| rest.ends_with('.')))
 }
 
-/// Whether a certificate for `names` ([`mailcraft_smime::cert::server_names`]) is for `host`
+/// Whether a certificate for `names` ([`promail_smime::cert::server_names`]) is for `host`
 /// (RFC 6125 §6.4): the whole name in any case, or `*` standing for its leftmost label alone
 /// (never over a name with no dot left, as `*.com`); an address only as that address.
 pub(crate) fn names_host(names: &[String], host: &str) -> bool {
@@ -132,12 +132,12 @@ impl Own {
         let imported: Vec<Vec<u8>> = trusted
             .authorities
             .iter()
-            .take(mailcraft_model::MAX_TRUSTED_AUTHORITIES)
-            .filter_map(|b| mailcraft_mime::decode_base64(b))
-            .filter(|der| !der.is_empty() && der.len() <= mailcraft_model::MAX_AUTHORITY_BYTES)
+            .take(promail_model::MAX_TRUSTED_AUTHORITIES)
+            .filter_map(|b| promail_mime::decode_base64(b))
+            .filter(|der| !der.is_empty() && der.len() <= promail_model::MAX_AUTHORITY_BYTES)
             // Only what's shown in Server settings (and can be taken back there), and nothing the
             // system distrusts.
-            .filter(|der| mailcraft_smime::cert::info(der).is_ok() && !usual.distrusted.contains(&der[..]))
+            .filter(|der| promail_smime::cert::info(der).is_ok() && !usual.distrusted.contains(&der[..]))
             .collect();
         let mut roots = RootCertStore::empty();
         roots.add_parsable_certificates(imported.iter().map(|der| CertificateDer::from(der.clone())));
@@ -146,7 +146,7 @@ impl Own {
         let mut bad = RootCertStore::empty();
         bad.add_parsable_certificates(usual.distrusted.iter().map(|d| CertificateDer::from(d.clone())));
         let beneath_distrusted = (!bad.is_empty()).then(|| verifier(bad, Arc::new(Distrusted::new())).ok()).flatten();
-        let pinned = trusted.certificates.iter().take(mailcraft_model::MAX_TRUSTED_CERTIFICATES).cloned().collect();
+        let pinned = trusted.certificates.iter().take(promail_model::MAX_TRUSTED_CERTIFICATES).cloned().collect();
         let refused = std::sync::Mutex::new(None);
         Arc::new(Own { usual, pinned, imported, anchored, beneath_distrusted, host: host.to_string(), here, refused })
     }
@@ -195,8 +195,8 @@ impl Own {
         if !self.here && public_service(&self.host) {
             return Err(refusal);
         }
-        let info = mailcraft_smime::cert::info(end_entity).ok();
-        let names = mailcraft_smime::cert::server_names(end_entity);
+        let info = promail_smime::cert::info(end_entity).ok();
+        let names = promail_smime::cert::server_names(end_entity);
         if !self.here {
             // What anyone can check of a certificate nobody vouches for: that it's in date, and
             // for this server. Wrong there, it's for whoever runs the server to put right.

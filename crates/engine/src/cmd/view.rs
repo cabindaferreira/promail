@@ -44,7 +44,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
                 .ok_or_else(|| CmdError::Params(format!("`{given}` isn't one of the accent colours or a colour as #rrggbb")))?;
             Ok(json!({"color": s.prefs.accent}))
         }).setting("accent")
-        .params(r##"{"color": "teal"|"blue"|"indigo"|"violet"|"rose"|"red"|"orange"|"green"|"#rrggbb" ("" or "teal": MailCraft's own)}"##),
+        .params(r##"{"color": "teal"|"blue"|"indigo"|"violet"|"rose"|"red"|"orange"|"green"|"#rrggbb" ("" or "teal": Promail's own)}"##),
         toggle!("view.plainTopBar", "Plain top bar", "File › Options › Personalize", plain_top_bar),
         toggle!("view.classicLayout", "Classic layout", "File › Options › Personalize", classic_layout),
         toggle!("view.webPhotos", "Photos from the internet", "File › Options › Personalize", web_photos),
@@ -52,7 +52,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         CommandSpec::new("view.dateFormat", "Dates and times", "File › Options › General", |s, v| {
             let mut style = s.prefs.date_style;
             if let Some(code) = p::str(v, "order") {
-                style.order = mailcraft_model::dates::DateOrder::from_code(code)
+                style.order = promail_model::dates::DateOrder::from_code(code)
                     .ok_or_else(|| CmdError::Params(format!("`{code}` isn't one of iso, dmy, mdy, dmy. and ymd. (with dots)")))?;
             }
             style.hours12 = p::bool(v, "hours12").unwrap_or(style.hours12);
@@ -66,7 +66,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
             s.prefs.system_title_bar = p::bool(v, "on").unwrap_or(!s.prefs.system_title_bar);
             Ok(json!({"on": s.prefs.system_title_bar, "atNextStart": true}))
         }).setting("system_title_bar")
-        .params(r#"{"on"?: bool} (Windows; when MailCraft starts again)"#),
+        .params(r#"{"on"?: bool} (Windows; when Promail starts again)"#),
         CommandSpec::new("view.arrange", "Arrange by", "View › Arrangement", |s, v| {
             let by = p::req_str(v, "by")?;
             s.prefs.arrange =
@@ -134,26 +134,26 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         CommandSpec::new("options.composeFont", "Font for new messages", "File › Options › Mail", |s, v| {
             s.prefs.compose_font = match v.get("font") {
                 Some(serde_json::Value::String(name)) => {
-                    Some(mailcraft_mime::rich::font_name(name).ok_or_else(|| CmdError::Params(format!("`{name}` isn't a font's name")))?)
+                    Some(promail_mime::rich::font_name(name).ok_or_else(|| CmdError::Params(format!("`{name}` isn't a font's name")))?)
                 }
                 Some(serde_json::Value::Null) | None => None,
                 Some(_) => return Err(CmdError::Params("`font` is a font's name or null".into())),
             };
             Ok(json!({ "font": s.prefs.compose_font }))
         }).setting("compose_font")
-        .params(r#"{"font"?: string (an installed typeface: new messages, replies and forwards are written in it) | null (MailCraft's own)}"#),
+        .params(r#"{"font"?: string (an installed typeface: new messages, replies and forwards are written in it) | null (Promail's own)}"#),
         CommandSpec::new("options.composeSize", "Font size for new messages", "File › Options › Mail", |s, v| {
             s.prefs.compose_size = match v.get("size") {
                 Some(serde_json::Value::Null) | None => None,
                 Some(z) => {
                     let z = z.as_u64().and_then(|z| u8::try_from(z).ok());
-                    let ok = mailcraft_mime::rich::font_size(z).ok_or_else(|| CmdError::Params(format!("`size` is one of {:?} or null", mailcraft_mime::rich::SIZES)))?;
-                    (ok != mailcraft_mime::rich::DEFAULT_SIZE).then_some(ok)
+                    let ok = promail_mime::rich::font_size(z).ok_or_else(|| CmdError::Params(format!("`size` is one of {:?} or null", promail_mime::rich::SIZES)))?;
+                    (ok != promail_mime::rich::DEFAULT_SIZE).then_some(ok)
                 }
             };
             Ok(json!({ "size": s.prefs.compose_size }))
         }).setting("compose_size")
-        .params(r#"{"size"?: number (points: 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28 or 36; new messages, replies and forwards are written in it) | null (MailCraft's own, 11)}"#),
+        .params(r#"{"size"?: number (points: 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28 or 36; new messages, replies and forwards are written in it) | null (Promail's own, 11)}"#),
         toggle!(
             "options.composeHtml",
             "Compose messages in HTML",
@@ -209,8 +209,8 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         })
         .key("Mod+0")
         .setting("text_size"),
-        toggle!("view.closeToTray", "Keep MailCraft running when its window is closed", "File › Options › General", close_to_tray),
-        toggle!("view.startInTray", "Start MailCraft with its window put away", "File › Options › General", start_in_tray),
+        toggle!("view.closeToTray", "Keep Promail running when its window is closed", "File › Options › General", close_to_tray),
+        toggle!("view.startInTray", "Start Promail with its window put away", "File › Options › General", start_in_tray),
         toggle!("view.trayUnread", "The unread count on the notification area's icon", "File › Options › General", tray_unread),
         toggle!("view.newMailWindow", "New messages in their own window", "File › Options › Mail", new_mail_window),
         toggle!("view.replyWindow", "Replies and forwards in their own window", "File › Options › Mail", reply_window),
@@ -247,10 +247,10 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         .params(r#"{"actions"?: ["delete"|"archive"|"flag"|"read"|"pin"] (up to 4; [] for none)}"#),
         toggle!("calendar.tentativeInvites", "Invitations into the calendar as tentative", "File › Options › Calendar", tentative_invites),
         toggle!("calendar.recordAnswers", "Record guests' answers as they arrive", "File › Options › Calendar", record_answers),
-        // AI agents (issue #255): whether they may use MailCraft, whether they may ask to run
+        // AI agents (issue #255): whether they may use Promail, whether they may ask to run
         // commands, the accounts kept from them, and the commands they may run without the
         // window asking first. None is an agent's own to run.
-        toggle!("options.agents", "Let AI agents use MailCraft", "File › Options › AI agents", agents),
+        toggle!("options.agents", "Let AI agents use Promail", "File › Options › AI agents", agents),
         toggle!("options.agentsRun", "Let AI agents ask to run commands", "File › Options › AI agents", agents_run),
         toggle!("options.agentsAlwaysAll", "Always allow every command", "File › Options › AI agents", agents_always_all),
         CommandSpec::new("options.agentsAccount", "Accounts AI agents read", "File › Options › AI agents", |s, v| {
@@ -334,7 +334,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         ),
         CommandSpec::new("todo.complete", "Mark complete", "To-Do Bar", |s, v| {
             let key = p::req_str(v, "key")?;
-            let key = mailcraft_model::MessageKey::from_id(key).ok_or_else(|| CmdError::Params(format!("`{key}` isn't a message")))?;
+            let key = promail_model::MessageKey::from_id(key).ok_or_else(|| CmdError::Params(format!("`{key}` isn't a message")))?;
             s.todo_complete(&key)
         })
         .params(r#"{"key": string (a flagged message of the To-Do Bar's task list)}"#),
@@ -343,7 +343,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         ),
         CommandSpec::new("todo.open", "Open", "To-Do Bar", |s, v| {
             let key = p::req_str(v, "key")?;
-            let key = mailcraft_model::MessageKey::from_id(key).ok_or_else(|| CmdError::Params(format!("`{key}` isn't a message")))?;
+            let key = promail_model::MessageKey::from_id(key).ok_or_else(|| CmdError::Params(format!("`{key}` isn't a message")))?;
             if s.todo_message(&key).is_none() {
                 return Err(CmdError::Params(format!("`{}` isn't flagged", key.to_id())));
             }
@@ -437,7 +437,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
             let on = s.account(id).is_some_and(|a| a.config.keeps_online());
             Ok(json!({"account": id, "on": on}))
         })
-        .params(r#"{"account": string, "on"?: bool (default: the other way; keep none of its mail on this computer, only in memory while MailCraft runs)}"#),
+        .params(r#"{"account": string, "on"?: bool (default: the other way; keep none of its mail on this computer, only in memory while Promail runs)}"#),
         CommandSpec::new("account.checkEvery", "Check for new mail every", "File › Options › Mail", |s, v| {
             let id = p::req_str(v, "account")?;
             // Only when asked (issue #104).
@@ -451,9 +451,9 @@ pub(super) fn commands() -> Vec<CommandSpec> {
                 return Ok(json!({"account": id, "byHand": true}));
             }
             let minutes = p::u64(v, "minutes").ok_or_else(|| CmdError::Params("`minutes` is required (0: automatically)".into()))?;
-            let minutes = u32::try_from(minutes).ok().filter(|m| *m <= mailcraft_model::MAX_CHECK_MINUTES);
+            let minutes = u32::try_from(minutes).ok().filter(|m| *m <= promail_model::MAX_CHECK_MINUTES);
             let Some(minutes) = minutes else {
-                return Err(CmdError::Params(format!("`minutes` can be at most {}", mailcraft_model::MAX_CHECK_MINUTES)));
+                return Err(CmdError::Params(format!("`minutes` can be at most {}", promail_model::MAX_CHECK_MINUTES)));
             };
             let mut c = s.config_of(id)?;
             if !c.has_server() {
@@ -498,7 +498,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         // Promail: how much of the computer it takes (Settings › General › Performance).
         CommandSpec::new("view.performance", "Performance", "Settings › General", |s, v| {
             let value = p::req_str(v, "value")?.trim().to_ascii_lowercase();
-            if value != "auto" && mailcraft_model::load::Tier::parse(&value).is_none() {
+            if value != "auto" && promail_model::load::Tier::parse(&value).is_none() {
                 return Err(CmdError::Params(format!("`{value}` isn't auto, low, normal or high")));
             }
             s.prefs.performance = if value == "auto" { String::new() } else { value };
@@ -558,7 +558,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         ),
         CommandSpec::new("view.trustSender", "Show pictures from a sender", "File › Options › Privacy", |s, v| {
             let who = p::req_str(v, "address")?.trim().to_ascii_lowercase();
-            if !mailcraft_model::addr::is_valid_email(&who) {
+            if !promail_model::addr::is_valid_email(&who) {
                 return Err(CmdError::Params(format!("`{who}` is not an email address")));
             }
             if p::bool(v, "on").unwrap_or(true) {
@@ -646,7 +646,7 @@ fn external_tag(s: &mut Session, v: &Value) -> CmdResult {
         };
         let mut domains: Vec<String> = Vec::new();
         for w in words.iter().map(|w| w.trim()).filter(|w| !w.is_empty()) {
-            let d = mailcraft_model::lookalike::clean_domain(w)
+            let d = promail_model::lookalike::clean_domain(w)
                 .ok_or_else(|| CmdError::Params(format!("`{}` isn't a domain", w.chars().take(80).collect::<String>())))?;
             if !domains.contains(&d) {
                 domains.push(d);

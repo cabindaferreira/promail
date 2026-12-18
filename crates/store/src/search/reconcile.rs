@@ -11,7 +11,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::hash::Hasher;
 
-use mailcraft_model::hash::Fnv;
+use promail_model::hash::Fnv;
 
 use super::*;
 

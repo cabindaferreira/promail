@@ -1,6 +1,6 @@
 //! A message's follow-up on Exchange, as Outlook keeps it (MS-OXOFLAG): flagged with a due day,
 //! or marked complete. The day is kept twice: as a date (`PidLidTaskDueDate`, its midnight with
-//! no time zone, as MailCraft keeps days) and as the instant the day starts where the user is
+//! no time zone, as Promail keeps days) and as the instant the day starts where the user is
 //! (`PidLidCommonEnd`); the start day the same way. EWS's own `item:Flag` would say the same,
 //! but only Exchange 2013 and later know it: these properties every Exchange (and Gromox) keeps.
 //!
@@ -8,8 +8,8 @@
 //! when it reminds, `PidLidReminderSignalTime` (`PidLidReminderTime` with it, which Outlook
 //! shows). Dismissed, it's no longer set.
 
-use mailcraft_model::dates::utc_stamp;
-use mailcraft_model::{FOLLOW_UP_COMPLETE, FollowUpDay, Op};
+use promail_model::dates::utc_stamp;
+use promail_model::{FOLLOW_UP_COMPLETE, FollowUpDay, Op};
 
 use super::El;
 
@@ -63,7 +63,7 @@ pub(super) fn reminder(it: &El) -> Option<i64> {
     if !named_value(it, COMMON, "Common", 0x8503).is_some_and(|v| v.trim().eq_ignore_ascii_case("true")) {
         return None;
     }
-    let time = |id| named_value(it, COMMON, "Common", id).and_then(mailcraft_jmap::utc_date);
+    let time = |id| named_value(it, COMMON, "Common", id).and_then(promail_jmap::utc_date);
     time(0x8560).or_else(|| time(0x8502))
 }
 
@@ -71,7 +71,7 @@ pub(super) fn reminder(it: &El) -> Option<i64> {
 /// midnight with no time zone; one kept as a local midnight in UTC (as some clients write it) is
 /// read as the nearest midnight.
 pub(super) fn due_day(it: &El) -> Option<i64> {
-    named_value(it, TASK, "Task", 0x8105).and_then(mailcraft_jmap::utc_date).map(|t| mailcraft_model::pim::task_day(t).div_euclid(86_400))
+    named_value(it, TASK, "Task", 0x8105).and_then(promail_jmap::utc_date).map(|t| promail_model::pim::task_day(t).div_euclid(86_400))
 }
 
 /// The flag status `PidTagFlagStatus` (`0x1090`): 2 flagged, 1 complete.
@@ -141,25 +141,25 @@ pub(super) fn updates(op: &Op) -> Option<String> {
 /// each read back as a sync reads a message's flag.
 ///
 /// ```text
-/// MAILCRAFT_REAL_EWS="http://127.0.0.1:18080/EWS/Exchange.asmx user@domain password" \
-///   cargo test -p mailcraft-net real_ews_follow_up -- --ignored --nocapture
+/// PROMAIL_REAL_EWS="http://127.0.0.1:18080/EWS/Exchange.asmx user@domain password" \
+///   cargo test -p promail-net real_ews_follow_up -- --ignored --nocapture
 /// ```
 #[cfg(test)]
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_follow_up() {
-    let Some((url, user, password)) = std::env::var("MAILCRAFT_REAL_EWS").ok().and_then(|v| {
+    let Some((url, user, password)) = std::env::var("PROMAIL_REAL_EWS").ok().and_then(|v| {
         let mut p = v.split_whitespace().map(str::to_string);
         Some((p.next()?, p.next()?, p.next()?))
     }) else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let c = super::Client::connect(&url, &user, &password, &user).unwrap();
     let made = c
         .call_one(
             "<m:CreateItem MessageDisposition=\"SaveOnly\"><m:SavedItemFolderId><t:DistinguishedFolderId Id=\"inbox\"/></m:SavedItemFolderId>\
-             <m:Items><t:Message><t:Subject>MailCraft follow-up test</t:Subject><t:Body BodyType=\"Text\">x</t:Body></t:Message></m:Items></m:CreateItem>",
+             <m:Items><t:Message><t:Subject>Promail follow-up test</t:Subject><t:Body BodyType=\"Text\">x</t:Body></t:Message></m:Items></m:CreateItem>",
         )
         .unwrap();
     let id = made.find("ItemId").and_then(|i| i.attr("Id")).unwrap().to_string();
@@ -182,7 +182,7 @@ fn real_ews_follow_up() {
         eprintln!("read: {it:?}");
         super::flags(&it)
     };
-    let day = mailcraft_model::dates::days_from_civil(2026, 11, 25);
+    let day = promail_model::dates::days_from_civil(2026, 11, 25);
     // Flagged, due the 25th (it starts an hour east of UTC).
     change(&format!("{}{}", status(2), days(Some(FollowUpDay { day, at: day * 86_400 - 3600 }))));
     let f = read();

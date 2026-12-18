@@ -7,7 +7,7 @@
 //! the card's other properties) stays in the item's text as a card of its own (`pst_pim::rest`),
 //! which the import reads back.
 
-use mailcraft_model::vcard::{Card, PostalAddress, Typed};
+use promail_model::vcard::{Card, PostalAddress, Typed};
 
 use super::item::filetime;
 use super::pim::{File, Item, PSETID_ADDRESS, Value, crlf, lid, tag};
@@ -88,7 +88,7 @@ fn picture(params: &str, value: &str) -> Option<(String, Vec<u8>)> {
     encoded.then(|| mime::decode_base64(value)).flatten().map(|data| (format!("image/{kind}"), data))
 }
 
-/// The card's files: its picture and those it carries (`X-MAILCRAFT-ATTACH`), and the lines that
+/// The card's files: its picture and those it carries (`X-PROMAIL-ATTACH`), and the lines that
 /// are neither, kept as they are. `photo`: whether a picture can be one (a group's can't).
 fn files(card: &Card, photo: bool) -> (Vec<File>, Vec<String>) {
     let (mut files, mut rest) = (Vec::new(), Vec::new());
@@ -98,7 +98,7 @@ fn files(card: &Card, photo: bool) -> (Vec<File>, Vec<String>) {
             "PHOTO" if photo && !files.iter().any(|f: &File| f.picture) => {
                 picture(params, value).map(|(mime, data)| File { name: "ContactPicture.jpg".into(), mime, data, picture: true })
             }
-            "X-MAILCRAFT-ATTACH" => data_uri(value).map(|(mime, data)| File {
+            "X-PROMAIL-ATTACH" => data_uri(value).map(|(mime, data)| File {
                 name: param(params, "X-FILENAME").filter(|n| !n.trim().is_empty()).unwrap_or("attachment").to_string(),
                 mime,
                 data,
@@ -136,13 +136,13 @@ fn names(card: &Card, name: &str) -> Vec<(super::pim::Key, Value)> {
     props
 }
 
-/// A birthday MailCraft keeps (`YYYY-MM-DD`) as its day's midnight in UTC; `None` for one without a
+/// A birthday Promail keeps (`YYYY-MM-DD`) as its day's midnight in UTC; `None` for one without a
 /// year (`--MM-DD`) or that isn't a day.
 fn birthday(b: &str) -> Option<i64> {
     let mut it = b.split('-');
     let (y, m, d) = (it.next()?.parse::<i64>().ok()?, it.next()?.parse::<u32>().ok()?, it.next()?.parse::<u32>().ok()?);
     ((1601..=9999).contains(&y) && (1..=12).contains(&m) && (1..=31).contains(&d) && it.next().is_none())
-        .then(|| mailcraft_model::dates::days_from_civil(y, m, d).saturating_mul(86_400))
+        .then(|| promail_model::dates::days_from_civil(y, m, d).saturating_mul(86_400))
 }
 
 fn contact(card: &Card, now: i64) -> Item {
@@ -217,7 +217,7 @@ fn contact(card: &Card, now: i64) -> Item {
         props.push(lid(PSETID_ADDRESS, 0x8015, Value::Bool(true)));
     }
     rest.extra = extra;
-    let lines = mailcraft_model::vcard::property_lines(&rest);
+    let lines = promail_model::vcard::property_lines(&rest);
     Item {
         class: "IPM.Contact",
         subject: name,
@@ -278,14 +278,14 @@ fn group_item(card: &Card, now: i64) -> Item {
     if !addresses.is_empty() {
         // PidLidDistributionListChecksum: the CRC of MS-OXRTFCP 2.1.3.2 (no inversion), over the
         // members' entry ids one after another (MS-OXOCNTC 2.2.2.2.3).
-        let sum = mailcraft_pst::crc(&wrapped.concat());
+        let sum = promail_pst::crc(&wrapped.concat());
         props.extend([
             lid(PSETID_ADDRESS, 0x8054, Value::Bins(one_offs)),
             lid(PSETID_ADDRESS, 0x8055, Value::Bins(wrapped)),
             lid(PSETID_ADDRESS, 0x804C, Value::Int(i32::from_le_bytes(sum.to_le_bytes()))),
         ]);
     }
-    let lines = mailcraft_model::vcard::property_lines(&rest);
+    let lines = promail_model::vcard::property_lines(&rest);
     Item {
         class: "IPM.DistList",
         subject: name,

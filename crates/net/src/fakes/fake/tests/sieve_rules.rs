@@ -1,8 +1,8 @@
-//! Issue #243: MailCraft's rules run by an IMAP server through Sieve, against a ManageSieve server
-//! here: kept in MailCraft's script beside its automatic replies, the user's own filters
+//! Issue #243: Promail's rules run by an IMAP server through Sieve, against a ManageSieve server
+//! here: kept in Promail's script beside its automatic replies, the user's own filters
 //! included and left as they are, and run only while a rule or the replies are on.
 
-use mailcraft_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
+use promail_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
 
 use super::*;
 
@@ -79,12 +79,12 @@ fn rules_run_on_an_imap_server_through_sieve() {
     assert_eq!(got.other_script.as_deref(), Some("roundcube"), "theirs still named");
 
     // The automatic replies turned on and off: the rule stays.
-    let away = mailcraft_model::job::Vacation { enabled: true, subject: "Away".into(), text: "Back soon".into(), ..Default::default() };
+    let away = promail_model::job::Vacation { enabled: true, subject: "Away".into(), text: "Back soon".into(), ..Default::default() };
     pool.submit(Job::SetVacation { account: "a1".into(), vacation: away.clone() });
     until(&pool, "replies on", |e| matches!(e, Event::Vacation { vacation: Some(v), error: None, .. } if *v == away));
     let script = ours("replies on");
     assert!(script.contains("vacation :days 7") && script.contains("orders@shop.example"), "{script}");
-    pool.submit(Job::SetVacation { account: "a1".into(), vacation: mailcraft_model::job::Vacation { enabled: false, ..away } });
+    pool.submit(Job::SetVacation { account: "a1".into(), vacation: promail_model::job::Vacation { enabled: false, ..away } });
     until(&pool, "replies off", |e| matches!(e, Event::Vacation { vacation: Some(v), error: None, .. } if !v.enabled));
     assert!(ours("replies off").contains("orders@shop.example"));
     assert_eq!(active().as_deref(), Some(crate::sieve::SCRIPT), "the rule still runs");
@@ -108,7 +108,7 @@ fn rules_run_on_an_imap_server_through_sieve() {
     let (_, error) = rules(&mut pool, set(vec![ServerRuleOp::Delete { was }]));
     assert!(error.as_deref().is_some_and(|e| e.contains("changed meanwhile")), "{error:?}");
 
-    // Another program made its own script run: MailCraft's rule, turned on, isn't running.
+    // Another program made its own script run: Promail's rule, turned on, isn't running.
     let (got, _) = rules(&mut pool, Job::GetServerRules { account: "a1".into() });
     let was = got.unwrap().rules.remove(0);
     let now = ServerRule { enabled: true, rule: was.rule.clone().map(|r| Rule { enabled: true, ..r }), ..was.clone() };
@@ -122,7 +122,7 @@ fn rules_run_on_an_imap_server_through_sieve() {
 }
 
 /// Issue #243, as on Mailcow: SOGo's "Manage everything in SOGo" made its own script run, with
-/// its automatic reply on. MailCraft shows that reply as SOGo's, and that its own script doesn't
+/// its automatic reply on. Promail shows that reply as SOGo's, and that its own script doesn't
 /// run; it won't turn on a reply of its own beside SOGo's (the server stops a script sending two,
 /// and runs no rule); asked, its rules run again, SOGo's filters and reply with them.
 #[test]
@@ -167,8 +167,8 @@ fn another_programs_reply_is_shown_and_never_doubled() {
     let (got, _) = rules(&mut pool, Job::GetServerRules { account: "a1".into() });
     assert!(got.is_some_and(|g| g.not_running), "the rules don't run");
 
-    // A reply of MailCraft's own beside SOGo's: refused, nothing changed.
-    let away = mailcraft_model::job::Vacation { enabled: true, text: "Out".into(), ..Default::default() };
+    // A reply of Promail's own beside SOGo's: refused, nothing changed.
+    let away = promail_model::job::Vacation { enabled: true, text: "Out".into(), ..Default::default() };
     let (_, error) = vacation(&mut pool, Job::SetVacation { account: "a1".into(), vacation: away });
     assert!(error.as_deref().is_some_and(|e| e.contains("one at a time")), "{error:?}");
     assert_eq!(sieve.lock().unwrap().active.as_deref(), Some("sogo"));
@@ -205,7 +205,7 @@ fn a_rule_by_a_folders_role_is_written_before_the_folders_are_listed() {
     pool.sieve_port = sieve_port;
     let account = AccountConfig { check_by_hand: true, ..imap_account(imap_port, 1) };
     pool.submit(Job::Start { account, password: Some(Secret("pw".into())) });
-    let op = new_rule("Old news", vec![Condition::Subject("newsletter".into())], vec![RuleAction::MoveToRole(mailcraft_model::FolderRole::Archive)]);
+    let op = new_rule("Old news", vec![Condition::Subject("newsletter".into())], vec![RuleAction::MoveToRole(promail_model::FolderRole::Archive)]);
     let (got, error) = rules(&mut pool, set(vec![op]));
     assert_eq!(error, None);
     assert_eq!(got.map(|g| g.rules.len()), Some(1));

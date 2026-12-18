@@ -1,17 +1,17 @@
-//! Issue #243: MailCraft's rules run by a real Sieve server (Dovecot with Pigeonhole in Docker;
+//! Issue #243: Promail's rules run by a real Sieve server (Dovecot with Pigeonhole in Docker;
 //! never a real account), run by hand:
 //!
 //! ```text
-//! MAILCRAFT_REAL_SIEVE="127.0.0.1:31143 user password 34190" \
-//!   cargo test -p mailcraft-net real_sieve -- --ignored --nocapture
+//! PROMAIL_REAL_SIEVE="127.0.0.1:31143 user password 34190" \
+//!   cargo test -p promail-net real_sieve -- --ignored --nocapture
 //! ```
 //!
 //! The IMAP server, a user and password, and its ManageSieve port. The server checks each script
-//! MailCraft writes (a script it can't compile is refused); the rules are read back as written.
+//! Promail writes (a script it can't compile is refused); the rules are read back as written.
 
-use mailcraft_model::job::{Secret, Vacation};
-use mailcraft_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
-use mailcraft_model::{Event, Job, SyncStatus};
+use promail_model::job::{Secret, Vacation};
+use promail_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
+use promail_model::{Event, Job, SyncStatus};
 
 use super::real_servers::{at, imap_account};
 use crate::worker::{MemoryCredentials, Pool};
@@ -27,15 +27,15 @@ fn rules(pool: &mut Pool, job: Job) -> (Option<ServerRules>, Option<String>) {
 }
 
 #[test]
-#[ignore = "needs a real IMAP server with ManageSieve in MAILCRAFT_REAL_SIEVE"]
+#[ignore = "needs a real IMAP server with ManageSieve in PROMAIL_REAL_SIEVE"]
 fn real_sieve_rules() {
-    let Ok(v) = std::env::var("MAILCRAFT_REAL_SIEVE") else {
-        eprintln!("MAILCRAFT_REAL_SIEVE isn't set: skipped");
+    let Ok(v) = std::env::var("PROMAIL_REAL_SIEVE") else {
+        eprintln!("PROMAIL_REAL_SIEVE isn't set: skipped");
         return;
     };
     let p: Vec<&str> = v.split_whitespace().collect();
-    let [imap, user, password, port] = p.as_slice() else { panic!("MAILCRAFT_REAL_SIEVE: imap user password sieve-port") };
-    let store = mailcraft_store::Store::open(std::env::temp_dir().join(format!("mailcraft-real-sieve-{}", std::process::id()))).unwrap();
+    let [imap, user, password, port] = p.as_slice() else { panic!("PROMAIL_REAL_SIEVE: imap user password sieve-port") };
+    let store = promail_store::Store::open(std::env::temp_dir().join(format!("promail-real-sieve-{}", std::process::id()))).unwrap();
     let mut pool = Pool::new(store, std::sync::Arc::new(MemoryCredentials::default()));
     pool.sieve_port = port.parse().unwrap();
     pool.submit(Job::Start { account: imap_account("s1", user, &at(imap)), password: Some(Secret((*password).into())) });
@@ -57,7 +57,7 @@ fn real_sieve_rules() {
         let (left, error) = rules(&mut pool, set(old));
         assert_eq!((left.map(|l| l.rules.len()), error), (Some(0), None));
     }
-    // Every test and action MailCraft writes, which the server compiles.
+    // Every test and action Promail writes, which the server compiles.
     let shop = rule(
         "Shop",
         vec![Condition::From("shop.example".into()), Condition::Subject("Your order".into())],

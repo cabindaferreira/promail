@@ -308,7 +308,7 @@ fn long_exdate_line() -> String {
     cal(&format!("{STUDIO_EASTERN}{}", event(&lines)))
 }
 
-/// How long that calendar takes to read: `cargo test --release -p mailcraft-model --lib
+/// How long that calendar takes to read: `cargo test --release -p promail-model --lib
 /// how_long_a_long_exdate_line_takes -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]

@@ -46,7 +46,7 @@ fn an_accounts_picture_is_its_photo_else_its_addresss_else_its_initials() {
     let mut png = std::io::Cursor::new(Vec::new());
     image::DynamicImage::ImageRgba8(face).write_to(&mut png, image::ImageFormat::Png).unwrap();
     let png = png.into_inner();
-    let uri = format!("data:image/png;base64,{}", mailcraft_engine::model::base64::encode(&png));
+    let uri = format!("data:image/png;base64,{}", promail_engine::model::base64::encode(&png));
     a.run("contact.create", json!({"name": "Riley", "emails": [c.email], "photo": uri}));
     a.session.pim_revision += 1;
     a.session.want_photos(&[]);

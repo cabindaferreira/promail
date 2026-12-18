@@ -50,8 +50,8 @@ impl Session {
                 continue;
             }
             // Not others' calendars, nor ones subscribed to (a holiday list's alarms are its own).
-            let own = |c: &&mailcraft_model::pim::CalendarInfo| {
-                mailcraft_model::pim::shared_calendar_owner(&c.id).is_none() && !mailcraft_model::pim::is_web_calendar(&c.id)
+            let own = |c: &&promail_model::pim::CalendarInfo| {
+                promail_model::pim::shared_calendar_owner(&c.id).is_none() && !promail_model::pim::is_web_calendar(&c.id)
             };
             for cal in p.calendars.iter().filter(own) {
                 // Only the series with a reminder somewhere (an exception may have its own).
@@ -176,8 +176,8 @@ impl Session {
         let p = self.pim_mut(account);
         let writable = |cal: &str| {
             cal != LOCAL
-                && mailcraft_model::pim::shared_calendar_owner(cal).is_none()
-                && !mailcraft_model::pim::is_web_calendar(cal)
+                && promail_model::pim::shared_calendar_owner(cal).is_none()
+                && !promail_model::pim::is_web_calendar(cal)
                 && !p.calendars.iter().any(|c| c.id == cal && c.read_only)
         };
         // The occurrence's own copy (a changed one), else its series.
@@ -191,10 +191,10 @@ impl Session {
         let Some(stored) = p.events.get(i).cloned() else { return };
         if exchange {
             p.reminder_answers.retain(|a| !(a.uid == uid && a.occurrence == occurrence));
-            if p.reminder_answers.len() >= mailcraft_model::pim::MAX_REMINDER_ANSWERS {
+            if p.reminder_answers.len() >= promail_model::pim::MAX_REMINDER_ANSWERS {
                 p.reminder_answers.remove(0);
             }
-            p.reminder_answers.push(mailcraft_model::pim::ReminderAnswer {
+            p.reminder_answers.push(promail_model::pim::ReminderAnswer {
                 calendar: stored.calendar.clone(),
                 href: stored.href.clone(),
                 uid: uid.to_string(),

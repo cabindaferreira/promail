@@ -6,7 +6,7 @@
 //!
 //! One is shared: every store on the folder layout ([`Store::open`]) holds the folders lease
 //! (`folders.lock`) shared for its life, and data files bringing those folders in take it alone
-//! (`packed.rs`), so folders another copy of MailCraft is writing are never moved from under it.
+//! (`packed.rs`), so folders another copy of Promail is writing are never moved from under it.
 //! The app's store on the folder layout ([`Store::open_alone`]) holds it alone, so a second
 //! window there (where the single-instance check can't keep it out) doesn't write the folder
 //! states and `ops.json` the first writes whole.
@@ -74,7 +74,7 @@ pub(crate) fn folders(root: &Path) -> PathBuf {
 
 /// What a store on the folder layout at `root` holds for its life, shared by its clones and let
 /// go with the last of them: the folders lease, shared with any other such store, or held
-/// `alone` (the app's: no other copy of MailCraft writes its folder states and `ops.json`
+/// `alone` (the app's: no other copy of Promail writes its folder states and `ops.json`
 /// meanwhile). An error while another holds it alone, or data files are bringing those folders
 /// in.
 #[cfg(not(target_arch = "wasm32"))]
@@ -91,11 +91,11 @@ pub(crate) fn folder_layout(_root: &Path, _alone: bool) -> Result<Option<Arc<Lea
     Ok(None)
 }
 
-/// The folders at `root` are another copy of MailCraft's (its folder layout's, or its data files'
+/// The folders at `root` are another copy of Promail's (its folder layout's, or its data files'
 /// bringing them in): [`StoreError::is_open_elsewhere`].
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn in_another_copy(root: &Path) -> StoreError {
-    io_err(root)(crate::open_elsewhere("its mail is open in another copy of MailCraft".into()))
+    io_err(root)(crate::open_elsewhere("its mail is open in another copy of Promail".into()))
 }
 
 /// Said once a file: the file system can't lock it.
@@ -104,7 +104,7 @@ fn no_locks(path: &Path, e: &io::Error) {
     static SAID: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
     let mut said = SAID.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if said.get_or_insert_with(HashSet::new).insert(path.to_path_buf()) {
-        log::warn!("{}: can't be locked ({e}): another copy of MailCraft isn't kept from writing at the same time", path.display());
+        log::warn!("{}: can't be locked ({e}): another copy of Promail isn't kept from writing at the same time", path.display());
     }
 }
 

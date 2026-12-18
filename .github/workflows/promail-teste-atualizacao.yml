@@ -53,7 +53,7 @@ jobs:
           $upd = 'C:\Users\promailteste\AppData\Roaming\Promail\updates'
           New-Item -ItemType Directory -Force $upd | Out-Null
           Copy-Item "dl/$env:PACOTE" (Join-Path $upd $env:PACOTE)
-          # What Promail's helper runs (apps/mailcraft/src/self_update/install.rs, task_step), as that user.
+          # What Promail's helper runs (apps/promail/src/self_update/install.rs, task_step), as that user.
           $script = @'
           $ran = $false
           try {

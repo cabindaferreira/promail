@@ -3,9 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use mailcraft_model::job::{
-    Blocked, DataFileFacts, DataSource, ImportPhase, ImportProgress, ImportReport, ImportStage, PlannedFolder, StopHow, Work,
-};
+use promail_model::job::{Blocked, DataFileFacts, DataSource, ImportPhase, ImportProgress, ImportReport, ImportStage, PlannedFolder, StopHow, Work};
 
 use super::*;
 use crate::session::REMOVE_BACKSTOP;
@@ -53,8 +51,8 @@ fn refusal(e: CmdError) -> String {
     }
 }
 
-fn inbox(account: &str) -> mailcraft_model::Folder {
-    mailcraft_model::Folder { account: account.into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() }
+fn inbox(account: &str) -> promail_model::Folder {
+    promail_model::Folder { account: account.into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() }
 }
 
 /// An import from its start: followed with its progress and the time left (no notices), stopped
@@ -122,7 +120,7 @@ fn an_import_is_followed_from_start_to_end() {
     assert!(s.run("account.resumeImport", &json!({"account": id})).is_err(), "done: nothing to go on with");
 }
 
-/// An import paused as MailCraft closed (or cut short) goes on by itself the next time it opens,
+/// An import paused as Promail closed (or cut short) goes on by itself the next time it opens,
 /// a POP account's connection still waiting for it; one the user stopped, or one blocked, waits
 /// on them: its account's folders aren't changed until it's gone on with or kept.
 #[test]
@@ -150,7 +148,7 @@ fn an_import_interrupted_goes_on_and_one_stopped_waits_after_a_restart() {
     let store = s.store.clone().unwrap();
     drop(s);
 
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     let mut going_on: Vec<(String, String)> = s
         .take_jobs()
         .into_iter()
@@ -269,7 +267,7 @@ fn removing_an_importing_account_waits_for_its_import() {
     assert!(s.import_state(&other).is_some_and(|st| st.live));
 }
 
-/// A removal whose import never said it stopped: finished the next time MailCraft opens, or
+/// A removal whose import never said it stopped: finished the next time Promail opens, or
 /// after enough other events.
 #[test]
 fn a_removal_left_waiting_is_finished() {
@@ -279,7 +277,7 @@ fn a_removal_left_waiting_is_finished() {
     store.save_folders(&id, &[inbox(&id)]).unwrap();
     s.run("account.remove", &json!({"account": id})).unwrap();
     drop(s);
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     assert!(s.account(&id).is_none());
     assert!(!store.account_path(&id).exists());
     assert!(!sources(&s).contains_key(&id));
@@ -304,7 +302,7 @@ fn a_removal_left_waiting_is_finished() {
     assert_ne!(import(&mut s, "C:/Mail/Next.pst"), id, "its id isn't given again yet");
     drop(s);
     // The next start removes it, and only then forgets it.
-    let s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     assert!(!store.account_path(&id).exists());
     assert!(!sources(&s).contains_key(&id));
 }
@@ -388,19 +386,19 @@ fn no_notices_or_rules_after_a_cancel_and_continue() {
     .unwrap();
     let id = import(&mut s, "C:/Mail/Zoe.pst");
     let archive =
-        mailcraft_model::Folder { account: id.clone(), path: "Archive".into(), role: FolderRole::Archive, selectable: true, ..Default::default() };
+        promail_model::Folder { account: id.clone(), path: "Archive".into(), role: FolderRole::Archive, selectable: true, ..Default::default() };
     s.apply(Event::Folders { account: id.clone(), folders: vec![inbox(&id), archive] });
     let store = s.store.clone().unwrap();
-    let m = |uid: u32| mailcraft_model::Summary {
-        key: mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 1, uid },
+    let m = |uid: u32| promail_model::Summary {
+        key: promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 1, uid },
         subject: format!("m{uid}"),
-        from: mailcraft_model::EmailAddress::new("Zoe Park", "zoe@studio.example"),
+        from: promail_model::EmailAddress::new("Zoe Park", "zoe@studio.example"),
         date: NOW,
         ..Default::default()
     };
     let save = |uids: std::ops::RangeInclusive<u32>| {
         let messages = uids.rev().map(m).map(Into::into).collect();
-        store.save_folder(&id, "INBOX", &mailcraft_store::FolderState { validity: 1, uid_next: 99, highest_modseq: 0, messages, window: 0 }).unwrap();
+        store.save_folder(&id, "INBOX", &promail_store::FolderState { validity: 1, uid_next: 99, highest_modseq: 0, messages, window: 0 }).unwrap();
     };
     let came_in = |s: &mut Session| s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
     // The first part of the Inbox, then stopped and gone on with: the rest comes in.
@@ -470,11 +468,11 @@ fn a_data_file_already_open_is_caught() {
 #[test]
 fn a_data_file_account_with_nothing_in_it_is_found() {
     let store = temp("import-orphan");
-    let pst = |id: &str, file: &str| mailcraft_model::AccountConfig { id: id.into(), name: file.into(), email: file.into(), ..Default::default() };
+    let pst = |id: &str, file: &str| promail_model::AccountConfig { id: id.into(), name: file.into(), email: file.into(), ..Default::default() };
     store.save_accounts(&[pst("a1", "Lost.pst"), pst("a2", "Noted.pst"), pst("a3", "Fine.pst")]).unwrap();
     store.save_account_doc("a2", "import.json", &json!({"version": 1})).unwrap();
     store.save_folders("a3", &[inbox("a3")]).unwrap();
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     let lost = s.import_state("a1").unwrap();
     assert_eq!((lost.live, lost.progress.phase, lost.progress.blocked.clone()), (false, ImportPhase::Blocked, Some(Blocked::SourceMissing)));
     assert!(s.import_state("a2").is_none() && s.import_state("a3").is_none());
@@ -493,7 +491,7 @@ fn a_data_file_account_with_nothing_in_it_is_found() {
 #[test]
 fn an_import_s_own_note_decides_over_the_record() {
     let store = temp("import-notes");
-    let pst = |id: &str, file: &str| mailcraft_model::AccountConfig { id: id.into(), name: file.into(), email: file.into(), ..Default::default() };
+    let pst = |id: &str, file: &str| promail_model::AccountConfig { id: id.into(), name: file.into(), email: file.into(), ..Default::default() };
     let ids = ["a1", "a2", "a3", "a4", "a5"];
     store.save_accounts(&ids.map(|a| pst(a, &format!("{a}.pst")))).unwrap();
     for a in ids {
@@ -507,7 +505,7 @@ fn an_import_s_own_note_decides_over_the_record() {
     store.save_account_doc("a5", "import.json", &json!({"state": 7})).unwrap();
     let row = |path: &str| DataSource { path: path.into(), stage: ImportStage::Running, ..Default::default() };
     store.save_doc("imports.json", &std::collections::BTreeMap::from([("a1".to_string(), row("C:/Mail/a1.pst"))])).unwrap();
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     let going_on: Vec<(String, String)> = s
         .take_jobs()
         .into_iter()

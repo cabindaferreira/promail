@@ -11,9 +11,9 @@ pub(super) fn shared_section(
     t: &Tokens,
     ui: &mut Ui,
     acts: &mut Vec<Action>,
-    a: &mailcraft_engine::AccountState,
+    a: &promail_engine::AccountState,
     top: &Folder,
-    sections: &[mailcraft_engine::PaneSection],
+    sections: &[promail_engine::PaneSection],
     at: usize,
 ) {
     let key = folder_key(&a.config.id, &top.path);
@@ -40,7 +40,7 @@ pub(super) fn section_drag(
     t: &Tokens,
     resp: &egui::Response,
     rect: egui::Rect,
-    sections: &[mailcraft_engine::PaneSection],
+    sections: &[promail_engine::PaneSection],
     at: usize,
     acts: &mut Vec<Action>,
 ) {
@@ -66,7 +66,7 @@ pub(super) fn section_drag(
 }
 
 /// Move up and Move down in a mailbox's menu.
-pub(super) fn move_items(ui: &mut Ui, sections: &[mailcraft_engine::PaneSection], at: usize, acts: &mut Vec<Action>) {
+pub(super) fn move_items(ui: &mut Ui, sections: &[promail_engine::PaneSection], at: usize, acts: &mut Vec<Action>) {
     let Some(me) = sections.get(at) else { return };
     if sections.len() < 2 {
         return;
@@ -88,10 +88,10 @@ pub(super) fn shared_header(
     t: &Tokens,
     ui: &mut Ui,
     acts: &mut Vec<Action>,
-    a: &mailcraft_engine::AccountState,
+    a: &promail_engine::AccountState,
     top: &Folder,
     open: bool,
-    sections: &[mailcraft_engine::PaneSection],
+    sections: &[promail_engine::PaneSection],
     at: usize,
 ) -> bool {
     let size = super::rows::sizes(ui);

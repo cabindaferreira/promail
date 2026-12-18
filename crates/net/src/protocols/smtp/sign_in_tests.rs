@@ -1,6 +1,6 @@
 //! Signing in to an outgoing server as the account says (issue #123): the password, NTLM
 //! (Outlook's Secure Password Authentication) or no sign-in; and what's said when the server
-//! offers nothing MailCraft can use.
+//! offers nothing Promail can use.
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
@@ -42,7 +42,7 @@ fn server_as(auth: &'static str, ntlm_verdict: &'static str, one_hello: bool) ->
             } else if line == "AUTH NTLM" {
                 "334 \r\n".into()
             } else if line.starts_with("TlRMTVNTUAAB") {
-                format!("334 {}\r\n", mailcraft_model::base64::encode(&crate::ntlm::make_challenge(CHALLENGE, &[])))
+                format!("334 {}\r\n", promail_model::base64::encode(&crate::ntlm::make_challenge(CHALLENGE, &[])))
             } else if line.starts_with("TlRMTVNTUAAD") {
                 ntlm_verdict.into()
             } else if line.starts_with("AUTH") {
@@ -82,7 +82,7 @@ fn send_ok(port: u16, method: SignInMethod, lines: &Arc<Mutex<Vec<String>>>) {
 }
 
 /// A server that takes NTLM alone (an Exchange server whose plain passwords are turned off) is
-/// signed in to with it, left to MailCraft or chosen: the answer proves the password, which
+/// signed in to with it, left to Promail or chosen: the answer proves the password, which
 /// never crosses. It was refused ("No compatible authentication mechanism was found").
 #[test]
 fn ntlm_is_used_when_its_all_the_server_takes() {
@@ -128,7 +128,7 @@ fn the_chosen_method_is_the_one_used() {
 }
 
 /// A server that offers no sign-in (a company's, taking mail from inside it) is sent to without
-/// one, left to MailCraft or with No sign-in chosen; MailCraft signed in anyway, and couldn't
+/// one, left to Promail or with No sign-in chosen; Promail signed in anyway, and couldn't
 /// send at all. Chosen, the password is asked for and said not to be offered.
 #[test]
 fn a_server_that_offers_no_sign_in_is_sent_to_without_one() {
@@ -146,10 +146,10 @@ fn a_server_that_offers_no_sign_in_is_sent_to_without_one() {
     assert!(matches!(&e, NetError::Auth(m) if m.contains("offers no sign-in") && m.contains("No sign-in")), "{e:?}");
 }
 
-/// Offering only methods MailCraft doesn't speak, the server is said to, naming them: it was
+/// Offering only methods Promail doesn't speak, the server is said to, naming them: it was
 /// "No compatible authentication mechanism was found".
 #[test]
-fn methods_mailcraft_doesnt_speak_are_named() {
+fn methods_promail_doesnt_speak_are_named() {
     let (port, lines) = server("CRAM-MD5 GSSAPI", "");
     let e = send_with(port, SignInMethod::Automatic).unwrap_err();
     assert!(matches!(&e, NetError::Auth(m) if m.contains("CRAM-MD5, GSSAPI")), "{e:?}");

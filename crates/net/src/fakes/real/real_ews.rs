@@ -2,8 +2,8 @@
 //! real account), run by hand: what the in-memory server can't prove about a real one's answers.
 //!
 //! ```text
-//! MAILCRAFT_REAL_EWS="http://127.0.0.1:18080/EWS/Exchange.asmx user@domain password" \
-//!   cargo test -p mailcraft-net real_ews -- --ignored --nocapture --test-threads 1
+//! PROMAIL_REAL_EWS="http://127.0.0.1:18080/EWS/Exchange.asmx user@domain password" \
+//!   cargo test -p promail-net real_ews -- --ignored --nocapture --test-threads 1
 //! ```
 //!
 //! One at a time: they share the mailbox, and one's folders made meanwhile made another's count
@@ -15,15 +15,15 @@
 
 use std::time::{Duration, Instant};
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::pim::Pim;
-use mailcraft_model::{AccountConfig, Event, Job, SyncStatus};
+use promail_model::job::Secret;
+use promail_model::pim::Pim;
+use promail_model::{AccountConfig, Event, Job, SyncStatus};
 
 use crate::worker::{MemoryCredentials, Pool};
 
 /// `url user password` from the environment, or `None` (the test is skipped).
 fn server() -> Option<(String, String, String)> {
-    let v = std::env::var("MAILCRAFT_REAL_EWS").ok()?;
+    let v = std::env::var("PROMAIL_REAL_EWS").ok()?;
     let mut parts = v.split_whitespace().map(str::to_string);
     Some((parts.next()?, parts.next()?, parts.next()?))
 }
@@ -37,17 +37,17 @@ fn server() -> Option<(String, String, String)> {
 ///
 /// ```text
 /// SSL_CERT_FILE=<the test server's authority, PEM> \
-///   MAILCRAFT_REAL_EWS_NTLM=https://127.0.0.1:38443/EWS/Exchange.asmx \
-///   cargo test -p mailcraft-net real_ews_ntlm -- --ignored --nocapture
+///   PROMAIL_REAL_EWS_NTLM=https://127.0.0.1:38443/EWS/Exchange.asmx \
+///   cargo test -p promail-net real_ews_ntlm -- --ignored --nocapture
 /// ```
 ///
 /// The test authority is trusted through `SSL_CERT_FILE`, as a company's is through its
 /// computers' store.
 #[test]
-#[ignore = "needs the EWS NTLM test server in MAILCRAFT_REAL_EWS_NTLM"]
+#[ignore = "needs the EWS NTLM test server in PROMAIL_REAL_EWS_NTLM"]
 fn real_ews_ntlm_with_extended_protection() {
-    let Ok(url) = std::env::var("MAILCRAFT_REAL_EWS_NTLM") else {
-        eprintln!("MAILCRAFT_REAL_EWS_NTLM not set: skipped");
+    let Ok(url) = std::env::var("PROMAIL_REAL_EWS_NTLM") else {
+        eprintln!("PROMAIL_REAL_EWS_NTLM not set: skipped");
         return;
     };
     assert!(std::env::var_os("SSL_CERT_FILE").is_some(), "SSL_CERT_FILE: the test server's ca.pem");
@@ -63,10 +63,10 @@ fn real_ews_ntlm_with_extended_protection() {
 
 /// The calendar and the contacts a real server holds are read, each whole.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_calendar_and_contacts() {
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let c = crate::ews::Client::connect(&url, &user, &password, &user).unwrap();
@@ -96,10 +96,10 @@ fn real_ews_calendar_and_contacts() {
 /// A mailbox with a dozen folders of mail to bring in has its calendar and contacts once the
 /// Inbox is in, not after the last folder (issue #80: the calendar stayed empty meanwhile).
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_calendar_comes_with_the_inbox() {
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let store = crate::fake::store("real-ews-first");
@@ -144,11 +144,11 @@ fn real_ews_calendar_comes_with_the_inbox() {
 /// server and read back as made, its folder told by its path; turned off and renamed, then
 /// deleted. Any rules already there are left as they are.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_inbox_rules() {
-    use mailcraft_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
+    use promail_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let store = crate::fake::store("real-ews-rules");
@@ -167,7 +167,7 @@ fn real_ews_inbox_rules() {
         panic!("no {what}");
     };
     wait(&mut pool, "online", &|e| matches!(e, Event::Status { status: SyncStatus::Online { .. }, .. }));
-    let junk = store.load_folders("x1").unwrap().into_iter().find(|f| f.role == mailcraft_model::FolderRole::Junk).expect("Junk Email").path;
+    let junk = store.load_folders("x1").unwrap().into_iter().find(|f| f.role == promail_model::FolderRole::Junk).expect("Junk Email").path;
     let rules = |pool: &mut Pool, job: Job| -> (Option<ServerRules>, Option<String>) {
         pool.submit(job);
         match wait(pool, "the rules", &|e| matches!(e, Event::ServerRules { .. })) {
@@ -179,17 +179,17 @@ fn real_ews_inbox_rules() {
     eprintln!("before: {before:?} {error:?}");
     let before = before.expect("the server's rules");
     let new = Rule {
-        name: "MailCraft test".into(),
+        name: "Promail test".into(),
         enabled: true,
         account: None,
-        conditions: vec![Condition::Subject("mailcraft-rule-test".into())],
+        conditions: vec![Condition::Subject("promail-rule-test".into())],
         match_all: true,
         actions: vec![RuleAction::MoveTo(junk.clone())],
         stop: true,
         sent: false,
     };
     let now = ServerRule {
-        name: "MailCraft test".into(),
+        name: "Promail test".into(),
         priority: before.rules.len() as u32 + 1,
         enabled: true,
         rule: Some(new.clone()),
@@ -200,16 +200,16 @@ fn real_ews_inbox_rules() {
         rules(&mut pool, Job::SetServerRules { account: "x1".into(), ops, drop_outlook_list: before.outlook_list, keywords: Vec::new() });
     eprintln!("made: {after:?} {error:?}");
     assert_eq!(error, None);
-    let made = after.unwrap().rules.into_iter().find(|r| r.name == "MailCraft test").expect("on the server");
-    let back = made.rule.clone().expect("read back as MailCraft's own");
+    let made = after.unwrap().rules.into_iter().find(|r| r.name == "Promail test").expect("on the server");
+    let back = made.rule.clone().expect("read back as Promail's own");
     assert_eq!((back.conditions, back.actions, back.stop), (new.conditions, new.actions, true), "its folder by its path");
-    let now = ServerRule { name: "MailCraft test (off)".into(), enabled: false, ..made.clone() };
+    let now = ServerRule { name: "Promail test (off)".into(), enabled: false, ..made.clone() };
     let (after, error) = rules(
         &mut pool,
         Job::SetServerRules { account: "x1".into(), ops: vec![ServerRuleOp::Set { was: made, now }], drop_outlook_list: false, keywords: Vec::new() },
     );
     assert_eq!(error, None);
-    let off = after.unwrap().rules.into_iter().find(|r| r.name == "MailCraft test (off)").expect("renamed");
+    let off = after.unwrap().rules.into_iter().find(|r| r.name == "Promail test (off)").expect("renamed");
     assert!(!off.enabled);
     let (after, error) = rules(
         &mut pool,
@@ -220,15 +220,15 @@ fn real_ews_inbox_rules() {
 }
 
 /// Issue #214 on a real server: rules as Outlook makes them (from people, sent to people, several
-/// words) are made on the server as another program would, read as MailCraft's own, and edited:
+/// words) are made on the server as another program would, read as Promail's own, and edited:
 /// a person changed, the other kept as the server wrote them. Deleted at the end; any rules
 /// already there are left as they are.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_rules_made_in_outlook() {
-    use mailcraft_model::organize::{Condition, ServerRule, ServerRuleOp, ServerRules};
+    use promail_model::organize::{Condition, ServerRule, ServerRuleOp, ServerRules};
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let domain = user.split('@').nth(1).unwrap_or("ews.test").to_string();
@@ -238,17 +238,17 @@ fn real_ews_rules_made_in_outlook() {
     };
     let made = [
         (
-            "MailCraft people",
+            "Promail people",
             format!("<t:FromAddresses>{}{}</t:FromAddresses>", address("Ann Lowe", "ann"), address("Bob Hart", "bob")),
             "<t:MoveToFolder><t:DistinguishedFolderId Id=\"junkemail\"/></t:MoveToFolder><t:StopProcessingRules>true</t:StopProcessingRules>",
         ),
         (
-            "MailCraft words",
+            "Promail words",
             "<t:ContainsSubjectStrings><t:String>mc-order</t:String><t:String>mc-shipped</t:String></t:ContainsSubjectStrings>".into(),
             "<t:MarkAsRead>true</t:MarkAsRead>",
         ),
         (
-            "MailCraft sent to",
+            "Promail sent to",
             format!(
                 "<t:ContainsSubjectStrings><t:String>mc-invoice</t:String></t:ContainsSubjectStrings><t:SentToAddresses>{}</t:SentToAddresses>",
                 address("Bob Hart", "bob")
@@ -302,13 +302,13 @@ fn real_ews_rules_made_in_outlook() {
         eprintln!("{}: {:?}\n  {}", r.name, r.rule.as_ref().map(|r| (&r.conditions, r.match_all, &r.actions)), r.raw);
     }
     let find = |rules: &ServerRules, name: &str| rules.rules.iter().find(|r| r.name == name).cloned().unwrap_or_else(|| panic!("{name} isn't there"));
-    let people = find(&read, "MailCraft people");
-    let rule = people.rule.clone().expect("from people: said as MailCraft's own");
+    let people = find(&read, "Promail people");
+    let rule = people.rule.clone().expect("from people: said as Promail's own");
     let (ann, bob) = (format!("ann@{domain}"), format!("bob@{domain}"));
     assert_eq!((rule.conditions.clone(), rule.match_all), (vec![Condition::From(ann.clone()), Condition::From(bob.clone())], false));
-    let words = find(&read, "MailCraft words").rule.expect("several words: said as MailCraft's own");
+    let words = find(&read, "Promail words").rule.expect("several words: said as Promail's own");
     assert_eq!((words.conditions, words.match_all), (vec![Condition::Subject("mc-order".into()), Condition::Subject("mc-shipped".into())], false));
-    let sent_to = find(&read, "MailCraft sent to").rule.expect("sent to people: said as MailCraft's own");
+    let sent_to = find(&read, "Promail sent to").rule.expect("sent to people: said as Promail's own");
     assert_eq!(sent_to.conditions, [Condition::Subject("mc-invoice".into()), Condition::To(bob.clone())]);
 
     // Ann changed for Carol: Bob kept as the server wrote him.
@@ -330,27 +330,27 @@ fn real_ews_rules_made_in_outlook() {
     );
     assert_eq!(error, None);
     let after = after.unwrap();
-    let people = find(&after, "MailCraft people");
+    let people = find(&after, "Promail people");
     eprintln!("changed: {}", people.raw);
     assert_eq!(people.rule.as_ref().map(|r| (r.conditions.clone(), r.match_all)), Some((changed.conditions, false)));
     assert!(people.raw.contains(&bob_was), "Bob kept as he was: {}", people.raw);
 
-    let ops = ["MailCraft people", "MailCraft words", "MailCraft sent to"].map(|n| ServerRuleOp::Delete { was: find(&after, n) }).to_vec();
+    let ops = ["Promail people", "Promail words", "Promail sent to"].map(|n| ServerRuleOp::Delete { was: find(&after, n) }).to_vec();
     let (gone, error) = rules(&mut pool, Job::SetServerRules { account: "x1".into(), ops, drop_outlook_list: false, keywords: Vec::new() });
     assert_eq!(error, None);
-    assert!(gone.unwrap().rules.iter().all(|r| !r.name.starts_with("MailCraft ")), "gone again");
+    assert!(gone.unwrap().rules.iter().all(|r| !r.name.starts_with("Promail ")), "gone again");
 }
 
 /// A rule moving mail to a folder by its id, read before the account's folders were ever listed
 /// (an account just added; here one that looks only when asked, in a cache of its own): its
-/// folder told by its path, as MailCraft's own, not made in another program. Made on the server
+/// folder told by its path, as Promail's own, not made in another program. Made on the server
 /// as another program would, deleted at the end.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_rules_read_before_the_folders_are_listed() {
-    use mailcraft_model::organize::{RuleAction, ServerRuleOp};
+    use promail_model::organize::{RuleAction, ServerRuleOp};
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let c = crate::ews::Client::connect(&url, &user, &password, &user).unwrap();
@@ -360,7 +360,7 @@ fn real_ews_rules_read_before_the_folders_are_listed() {
     let junk = junk.find("FolderId").and_then(|f| f.attr("Id")).expect("Junk Email's id").to_string();
     c.call(&format!(
         "<m:UpdateInboxRules><m:RemoveOutlookRuleBlob>true</m:RemoveOutlookRuleBlob><m:Operations><t:CreateRuleOperation><t:Rule>\
-         <t:DisplayName>MailCraft unlisted</t:DisplayName><t:Priority>1</t:Priority><t:IsEnabled>true</t:IsEnabled>\
+         <t:DisplayName>Promail unlisted</t:DisplayName><t:Priority>1</t:Priority><t:IsEnabled>true</t:IsEnabled>\
          <t:Conditions><t:ContainsSubjectStrings><t:String>mc-unlisted</t:String></t:ContainsSubjectStrings></t:Conditions>\
          <t:Actions><t:MoveToFolder><t:FolderId Id=\"{junk}\"/></t:MoveToFolder></t:Actions></t:Rule></t:CreateRuleOperation></m:Operations></m:UpdateInboxRules>"
     ))
@@ -382,7 +382,7 @@ fn real_ews_rules_read_before_the_folders_are_listed() {
     };
     let (read, error) = rules(Job::GetServerRules { account: "x1".into() });
     assert_eq!(error, None);
-    let made = read.and_then(|r| r.rules.into_iter().find(|r| r.name == "MailCraft unlisted")).expect("on the server");
+    let made = read.and_then(|r| r.rules.into_iter().find(|r| r.name == "Promail unlisted")).expect("on the server");
     let actions = made.rule.as_ref().map(|r| r.actions.clone());
     let (_, error) = rules(Job::SetServerRules {
         account: "x1".into(),
@@ -391,19 +391,19 @@ fn real_ews_rules_read_before_the_folders_are_listed() {
         keywords: Vec::new(),
     });
     assert_eq!(error, None);
-    let path = store.load_folders("x1").unwrap_or_default().into_iter().find(|f| f.role == mailcraft_model::FolderRole::Junk).map(|f| f.path);
+    let path = store.load_folders("x1").unwrap_or_default().into_iter().find(|f| f.role == promail_model::FolderRole::Junk).map(|f| f.path);
     assert_eq!(actions, path.map(|p| vec![RuleAction::MoveTo(p)]), "its folder by its path");
-    assert!(actions.is_some(), "MailCraft's own, not made in another program");
+    assert!(actions.is_some(), "Promail's own, not made in another program");
 }
 
 /// Free/busy times (issue #140) from a real availability service: an answer for each person
 /// asked about, in order, whatever the server makes of them (what it can't give is said per
 /// person, never a failure of the whole). Printed for a look.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_free_busy() {
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let c = crate::ews::Client::connect(&url, &user, &password, &user).unwrap();
@@ -425,10 +425,10 @@ fn real_ews_free_busy() {
 /// The message is made in the Inbox's subfolder `Filed` (made when there is none), then deleted
 /// again.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_new_mail_in_any_folder() {
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let c = crate::ews::Client::connect(&url, &user, &password, &user).unwrap();
@@ -496,16 +496,16 @@ fn real_ews_new_mail_in_any_folder() {
 /// days, status, priority, reminder, categories and notes; changed (done, its start and
 /// reminder taken off) it's changed in place; deleted, it's gone. What it leaves is its own.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_tasks() {
-    use mailcraft_model::pim::{StoredTask, Task, TaskPriority, TaskStatus, Tombstone};
+    use promail_model::pim::{StoredTask, Task, TaskPriority, TaskStatus, Tombstone};
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
-    let day = |d: u32| mailcraft_model::dates::days_from_civil(2026, 11, d) * 86_400;
+    let day = |d: u32| promail_model::dates::days_from_civil(2026, 11, d) * 86_400;
     let c = crate::ews::Client::connect(&url, &user, &password, &user).unwrap();
-    let title = format!("MailCraft task {}", std::process::id());
+    let title = format!("Promail task {}", std::process::id());
     let task = Task {
         uid: "t-real".into(),
         title: title.clone(),
@@ -556,10 +556,10 @@ fn real_ews_tasks() {
 /// listed with what it answers, and opened its text comes first, then all of it, with no failure
 /// said in its place. The message is made in the Inbox from its source, then deleted again.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_big_reply_comes_as_its_text_first() {
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let c = crate::ews::Client::connect(&url, &user, &password, &user).unwrap();
@@ -580,7 +580,7 @@ fn real_ews_big_reply_comes_as_its_text_first() {
              <m:Items><t:Message><t:MimeContent>{}</t:MimeContent>\
              <t:ExtendedProperty><t:ExtendedFieldURI PropertyTag=\"0x0E07\" PropertyType=\"Integer\"/><t:Value>1</t:Value></t:ExtendedProperty>\
              </t:Message></m:Items></m:CreateItem>",
-            mailcraft_model::base64::encode(raw.as_bytes())
+            promail_model::base64::encode(raw.as_bytes())
         ))
         .unwrap();
     let item = made.find("ItemId").and_then(|i| i.attr("Id")).map(str::to_string).expect("made");
@@ -604,7 +604,7 @@ fn real_ews_big_reply_comes_as_its_text_first() {
     pool.submit(Job::FetchBody { key: m.key.clone() });
     let (mut bodies, mut failed) = (Vec::new(), Vec::new());
     let end = Instant::now() + Duration::from_secs(120);
-    while !bodies.last().is_some_and(|b: &Vec<u8>| !mailcraft_mime::is_text_first(b)) && failed.is_empty() {
+    while !bodies.last().is_some_and(|b: &Vec<u8>| !promail_mime::is_text_first(b)) && failed.is_empty() {
         assert!(Instant::now() < end, "opened within two minutes");
         match pool.wait(Duration::from_millis(100)) {
             Some(Event::Body { key, raw }) if key == m.key => bodies.push(raw),
@@ -617,11 +617,11 @@ fn real_ews_big_reply_comes_as_its_text_first() {
         crate::ews::esc(&item)
     ));
     assert!(failed.is_empty(), "{failed:?}");
-    eprintln!("came as {:?}", bodies.iter().map(|b| (b.len(), mailcraft_mime::is_text_first(b))).collect::<Vec<_>>());
+    eprintln!("came as {:?}", bodies.iter().map(|b| (b.len(), promail_mime::is_text_first(b))).collect::<Vec<_>>());
     assert!(m.has_attachments && m.size > 1 << 20, "{} bytes", m.size);
     assert_eq!(bodies.len(), 2, "its text, then all of it");
-    assert!(mailcraft_mime::is_text_first(&bodies[0]));
-    let first = mailcraft_mime::parse(&bodies[0]).unwrap();
+    assert!(promail_mime::is_text_first(&bodies[0]));
+    let first = promail_mime::parse(&bodies[0]).unwrap();
     assert!(first.text.contains("The notes for the rushes."), "{}", first.text);
     assert_eq!(m.in_reply_to, format!("asked{tag}@ews.test"), "what it answers, listed");
 }
@@ -630,10 +630,10 @@ fn real_ews_big_reply_comes_as_its_text_first() {
 /// messages made in a folder of their own (`Unread`, made when there's none), marked read with
 /// one change, then deleted again.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_folder_marked_read() {
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let c = crate::ews::Client::connect(&url, &user, &password, &user).unwrap();
@@ -689,7 +689,7 @@ fn real_ews_folder_marked_read() {
             break f.path;
         }
     };
-    pool.submit(Job::Apply { account: "x5".into(), op: mailcraft_model::Op::MarkFolderRead { path } });
+    pool.submit(Job::Apply { account: "x5".into(), op: promail_model::Op::MarkFolderRead { path } });
     let end = Instant::now() + Duration::from_secs(60);
     while unread(&c) > 0 && Instant::now() < end {
         let _ = pool.wait(Duration::from_millis(200));
@@ -706,10 +706,10 @@ fn real_ews_folder_marked_read() {
 /// Tuesday afternoon with a subject of its own and its third deleted, read as the series with
 /// the third taken out and the moved one standing for the second; then deleted again.
 #[test]
-#[ignore = "needs a real Exchange server in MAILCRAFT_REAL_EWS"]
+#[ignore = "needs a real Exchange server in PROMAIL_REAL_EWS"]
 fn real_ews_changed_occurrences() {
     let Some((url, user, password)) = server() else {
-        eprintln!("MAILCRAFT_REAL_EWS not set: skipped");
+        eprintln!("PROMAIL_REAL_EWS not set: skipped");
         return;
     };
     let c = crate::ews::Client::connect(&url, &user, &password, &user).unwrap();
@@ -764,7 +764,7 @@ fn real_ews_changed_occurrences() {
     ));
     let sync = sync.unwrap();
     assert!(sync.errors.is_empty(), "{:?}", sync.errors);
-    let t = |s: &str| mailcraft_jmap::utc_date(s).unwrap();
+    let t = |s: &str| promail_jmap::utc_date(s).unwrap();
     let ours: Vec<_> = sync.events.iter().map(|e| &e.event).filter(|e| e.summary.starts_with("Series 204")).collect();
     for e in &ours {
         eprintln!("{:?} start {} recurrence-id {:?} exdates {:?} rule {:?} uid {}", e.summary, e.start, e.recurrence_id, e.exdates, e.rrule, e.uid);
@@ -779,6 +779,6 @@ fn real_ews_changed_occurrences() {
     );
     assert_eq!(moved.uid, series.uid, "the series' own");
     let seen: Vec<i64> =
-        mailcraft_model::pim::ical::occurrences(&ours, t("2026-10-05T00:00:00Z"), t("2026-11-20T00:00:00Z")).iter().map(|o| o.start).collect();
+        promail_model::pim::ical::occurrences(&ours, t("2026-10-05T00:00:00Z"), t("2026-11-20T00:00:00Z")).iter().map(|o| o.start).collect();
     assert_eq!(seen, ["2026-10-05T09:00:00Z", "2026-10-13T14:00:00Z", "2026-10-26T09:00:00Z", "2026-11-02T09:00:00Z", "2026-11-09T09:00:00Z"].map(t));
 }

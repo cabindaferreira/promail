@@ -84,7 +84,7 @@ fn percentiles_are_nearest_ranks() {
 /// The system's counts of this process are read (PowerShell on Windows, `/proc` on Linux): what
 /// the measurements print. Not run with the tests: a system that doesn't answer isn't a fault here.
 #[test]
-#[ignore = "asks the system: cargo test -p mailcraft-store --lib packed::tests::measure::the_system_counts_the_process -- --ignored"]
+#[ignore = "asks the system: cargo test -p promail-store --lib packed::tests::measure::the_system_counts_the_process -- --ignored"]
 fn the_system_counts_the_process() {
     if cfg!(any(windows, target_os = "linux")) {
         let p = Process::now().expect("the system's counts");

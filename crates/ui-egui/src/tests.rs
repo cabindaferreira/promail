@@ -3,13 +3,13 @@
 
 use egui::{Event, Key, Modifiers, RawInput};
 
-use mailcraft_engine::model::dates::Clock;
+use promail_engine::model::dates::Clock;
 
-use mailcraft_engine::model::{Event as MailEvent, MessageKey, Summary, SyncStatus};
+use promail_engine::model::{Event as MailEvent, MessageKey, Summary, SyncStatus};
 
-use mailcraft_engine::store::{FolderState, Store};
+use promail_engine::store::{FolderState, Store};
 
-use mailcraft_engine::{ReadingPane, Session, sample};
+use promail_engine::{ReadingPane, Session, sample};
 
 use serde_json::json;
 
@@ -51,16 +51,16 @@ macro_rules! stub_services {
 
 /// A backend that keeps the jobs it's given (the tests look at them).
 #[derive(Clone, Default)]
-struct Jobs(std::sync::Arc<std::sync::Mutex<Vec<mailcraft_engine::model::Job>>>);
+struct Jobs(std::sync::Arc<std::sync::Mutex<Vec<promail_engine::model::Job>>>);
 
 impl Jobs {
-    fn take(&self) -> Vec<mailcraft_engine::model::Job> {
+    fn take(&self) -> Vec<promail_engine::model::Job> {
         self.0.lock().map(|mut j| std::mem::take(&mut *j)).unwrap_or_default()
     }
 }
 
 impl crate::Backend for Jobs {
-    fn submit(&mut self, job: mailcraft_engine::model::Job) {
+    fn submit(&mut self, job: promail_engine::model::Job) {
         if let Ok(mut j) = self.0.lock() {
             j.push(job);
         }
@@ -118,10 +118,10 @@ impl Drop for Scratch {
 
 thread_local!(static SCRATCH: std::cell::RefCell<Scratch> = std::cell::RefCell::default());
 
-/// A scratch folder for the test, `mailcraft-ui-<name>-<pid>` in the temporary folder: what a
+/// A scratch folder for the test, `promail-ui-<name>-<pid>` in the temporary folder: what a
 /// run before left there is removed now, and the folder with all in it once the test is over.
 pub(crate) fn scratch(name: &str) -> std::path::PathBuf {
-    let folder = std::env::temp_dir().join(format!("mailcraft-ui-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("promail-ui-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     SCRATCH.with(|s| s.borrow_mut().folders.push(folder.clone()));
     folder
@@ -352,7 +352,7 @@ pub(crate) fn arrive(a: &mut MailApp, uid: u32, raw: &[u8]) -> MessageKey {
     let store = a.session.store.clone().unwrap();
     let mut inbox = store.load_folder("sample", "INBOX").unwrap();
     let key = MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: inbox.validity, uid };
-    inbox.messages.insert(0, mailcraft_engine::mime::summary_from_full(raw, key.clone(), Default::default(), 0, NOW).into());
+    inbox.messages.insert(0, promail_engine::mime::summary_from_full(raw, key.clone(), Default::default(), 0, NOW).into());
     store.save_folder("sample", "INBOX", &inbox).unwrap();
     store.write_body(&key, raw).unwrap();
     a.session.apply(MailEvent::FolderChanged { account: "sample".into(), folder: "INBOX".into() });
@@ -368,14 +368,14 @@ pub(crate) fn with_raw(a: &mut MailApp, uid: u32, raw: &[u8]) -> MessageKey {
 
 /// A message with these files put first in the Inbox, and the Inbox shown.
 pub(crate) fn with_files(a: &mut MailApp, uid: u32, files: Vec<(String, &str, Vec<u8>)>) -> MessageKey {
-    use mailcraft_engine::mime::{self, Draft, OutAttachment};
+    use promail_engine::mime::{self, Draft, OutAttachment};
     let d = Draft {
         subject: format!("Files {uid}"),
         body: "Here they are.".into(),
         attachments: files.into_iter().map(|(name, mime, data)| OutAttachment { name, mime: mime.into(), data, ..Default::default() }).collect(),
         ..Default::default()
     };
-    let raw = mime::build(&d, &mailcraft_engine::model::EmailAddress::new("Sam", "sam@studio.example"), NOW, &format!("<files{uid}@x>")).unwrap();
+    let raw = mime::build(&d, &promail_engine::model::EmailAddress::new("Sam", "sam@studio.example"), NOW, &format!("<files{uid}@x>")).unwrap();
     with_raw(a, uid, &raw)
 }
 
@@ -444,8 +444,8 @@ pub(crate) fn tour() {
             Dialog::ConfirmDeleteContact { uid: "zoe".into(), name: "Zoe Park".into() },
             Dialog::EmptySubject,
             Dialog::SendCheck(vec![
-                mailcraft_engine::SendCheck::Lookalike { address: "orders@printsh0p.example".into(), like: "printshop.example".into() },
-                mailcraft_engine::SendCheck::Exposed { count: 12 },
+                promail_engine::SendCheck::Lookalike { address: "orders@printsh0p.example".into(), like: "printshop.example".into() },
+                promail_engine::SendCheck::Exposed { count: 12 },
             ]),
             Dialog::CheckNames(Box::new(crate::dialogs::CheckNamesForm {
                 asks: vec![crate::dialogs::NameChoice {
@@ -458,7 +458,7 @@ pub(crate) fn tour() {
             Dialog::edit_account(&a.session.accounts[0].config),
             Dialog::vacation(
                 "sample",
-                &mailcraft_engine::model::job::Vacation {
+                &promail_engine::model::job::Vacation {
                     enabled: true,
                     subject: "Away".into(),
                     text: "Back soon".into(),
@@ -471,7 +471,7 @@ pub(crate) fn tour() {
             ),
             Dialog::vacation(
                 "sample",
-                &mailcraft_engine::model::job::Vacation {
+                &promail_engine::model::job::Vacation {
                     enabled: true,
                     text: "Back soon".into(),
                     external: Some("Out of office".into()),
@@ -526,11 +526,11 @@ pub(crate) fn tour() {
             Dialog::MailboxClosed {
                 account: "sample".into(),
                 email: "zoe@hotmail.com".into(),
-                error: format!("{}. Turn on IMAP on Outlook.com.", mailcraft_engine::model::MICROSOFT_IMAP_CLOSED),
+                error: format!("{}. Turn on IMAP on Outlook.com.", promail_engine::model::MICROSOFT_IMAP_CLOSED),
             },
             Dialog::TrustCertificate {
                 account: "sample".into(),
-                shown: Box::new(mailcraft_engine::model::UntrustedCertificate {
+                shown: Box::new(promail_engine::model::UntrustedCertificate {
                     host: "127.0.0.1".into(),
                     fingerprint: "0a1b2c3d".repeat(8),
                     ..Default::default()
@@ -538,7 +538,7 @@ pub(crate) fn tour() {
             },
             Dialog::TrustCertificate {
                 account: "sample".into(),
-                shown: Box::new(mailcraft_engine::model::UntrustedCertificate {
+                shown: Box::new(promail_engine::model::UntrustedCertificate {
                     host: "mail.corp.test".into(),
                     fingerprint: "0a1b2c3d".repeat(8),
                     remote: true,
@@ -563,9 +563,9 @@ pub(crate) fn tour() {
                 error: Some("Old mail is being archived already: wait until that's done.".into()),
                 ..crate::dialogs::ArchiveForm::new(&a.session, "sample")
             })),
-            Dialog::AutoArchive(Box::new(crate::dialogs::AutoArchiveForm::new(&a.session, r"C:\Users\riley\Documents\MailCraft Files\archive.pst"))),
+            Dialog::AutoArchive(Box::new(crate::dialogs::AutoArchiveForm::new(&a.session, r"C:\Users\riley\Documents\Promail Files\archive.pst"))),
             Dialog::AutoArchiveDue,
-            Dialog::Restore(crate::dialogs::RestoreForm { name: "MailCraft backup 2026-11-13.mailcraft-backup".into(), ..Default::default() }),
+            Dialog::Restore(crate::dialogs::RestoreForm { name: "Promail backup 2026-11-13.promail-backup".into(), ..Default::default() }),
             Dialog::PgpKey { account: "sample".into(), path: "ana-secret.asc".into(), passphrase: String::new() },
             Dialog::SmartCard { account: "sample".into(), module: "/usr/lib/opensc-pkcs11.so".into(), pin: "1234".into(), system: false },
             Dialog::SmartCard { account: "sample".into(), module: String::new(), pin: String::new(), system: true },
@@ -593,7 +593,7 @@ pub(crate) fn tour() {
                 text: "line one
 line two"
                     .into(),
-                warning: Some(mailcraft_engine::model::lookalike::SenderWarning::Lookalike {
+                warning: Some(promail_engine::model::lookalike::SenderWarning::Lookalike {
                     domain: "printsh0p.example".into(),
                     like: "printshop.example".into(),
                 }),
@@ -603,7 +603,7 @@ line two"
                 title: "favour.eml".into(),
                 header: vec![("From".into(), "Zoe Park".into())],
                 text: "Are you at your desk?".into(),
-                warning: Some(mailcraft_engine::model::lookalike::SenderWarning::NameOfKnownPerson {
+                warning: Some(promail_engine::model::lookalike::SenderWarning::NameOfKnownPerson {
                     name: "Zoe Park".into(),
                     known: "zoe@studio.example".into(),
                     real: "zoe.park.director@gmail.com".into(),
@@ -637,7 +637,7 @@ line two"
     }
     // The Outbox: its folder row, list and reading pane.
     let store = a.session.store.clone().unwrap();
-    let item = mailcraft_engine::store::OutboxItem {
+    let item = promail_engine::store::OutboxItem {
         id: 5,
         from: "riley@studio.example".into(),
         recipients: vec!["ann@x.example".into()],
@@ -723,8 +723,8 @@ pub(crate) fn pim_tour(a: &mut MailApp, ctx: &egui::Context) {
     }
     // Follow Up › Custom… on its flagged mail (issue #160).
     let flagged = a.session.todo_items().into_iter().find_map(|i| match i.what {
-        mailcraft_engine::TodoWhat::Mail { key } => Some(key),
-        mailcraft_engine::TodoWhat::Task { .. } => None,
+        promail_engine::TodoWhat::Mail { key } => Some(key),
+        promail_engine::TodoWhat::Task { .. } => None,
     });
     if let Some(key) = flagged {
         a.ui.dialog = crate::pim_dialogs::FollowUpForm::new(&a.session, &key).map(|f| Dialog::FollowUp(Box::new(f)));
@@ -749,9 +749,9 @@ pub(crate) fn pim_tour(a: &mut MailApp, ctx: &egui::Context) {
     a.ui.dialog = None;
     // The calendar's search: what it finds, each switch, and nothing found.
     for (q, when) in [
-        ("a", mailcraft_engine::EventWhen::All),
-        ("stand-up", mailcraft_engine::EventWhen::Past),
-        ("nothing-like-it", mailcraft_engine::EventWhen::Upcoming),
+        ("a", promail_engine::EventWhen::All),
+        ("stand-up", promail_engine::EventWhen::Past),
+        ("nothing-like-it", promail_engine::EventWhen::Upcoming),
     ] {
         a.ui.cal_search.query = q.into();
         a.ui.cal_search.when = when;
@@ -807,7 +807,7 @@ impl crate::Services for Recorder {
         self.0.lock().unwrap().push((title.into(), body.into()));
     }
     fn clipboard_picture(&mut self) -> Option<Vec<u8>> {
-        Some(mailcraft_engine::sample::sample_png())
+        Some(promail_engine::sample::sample_png())
     }
     fn can_drag_out(&self) -> bool {
         true

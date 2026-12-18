@@ -4,7 +4,7 @@
 
 use super::files::{File, StoredFile};
 use super::*;
-use mailcraft_pst::write::{self, AttachmentContent, EmbeddedMessage};
+use promail_pst::write::{self, AttachmentContent, EmbeddedMessage};
 
 /// What a message's attachments borrow while its batch is written: the recipients and
 /// properties of each message attached to it and the sources of its big files, in the order its

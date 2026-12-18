@@ -2,15 +2,15 @@
 //! to formatted lines and to columns (and those to text again),
 //! quoted under a reply as it came, and searched for its
 //! pictures and links (and the trackers among them, links cleaned, text it hides); plus the plain-text markup
-//! MailCraft writes itself.
+//! Promail writes itself.
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_mime::{self as mime, markup, rich};
+use promail_mime::{self as mime, markup, rich};
 
 fuzz_target!(|input: &[u8]| {
     let page = String::from_utf8_lossy(input);
-    // The ways MailCraft reads a received HTML body.
+    // The ways Promail reads a received HTML body.
     let _ = mime::html_to_rich(&page);
     let _ = mime::html_to_text(&page);
     let _ = mime::html_images(&page);
@@ -45,7 +45,7 @@ fuzz_target!(|input: &[u8]| {
     let _ = mime::embed_pictures(&rich::to_html(&text, &styles), &pictures);
     // Copied from older Word or Outlook: its pictures' files read (as any bytes).
     let _ = mime::local_pictures(&page, |src| Some(("image/png".to_string(), src.as_bytes().to_vec())));
-    // The same input taken as MailCraft's own plain-text markup.
+    // The same input taken as Promail's own plain-text markup.
     let _ = rich::from_markup(&page);
     let _ = markup::to_text(&page);
     let _ = markup::to_html(&page);

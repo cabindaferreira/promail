@@ -1,10 +1,10 @@
 //! The session: what an import's own note inside the account's data file (its checkpoint,
 //! written by the network side as it imports) says of where it got. It decides over
 //! `imports.json`, which is written apart from it: an import the user cancelled isn't gone on
-//! with by itself because MailCraft closed before it heard so, and a data file's account whose
+//! with by itself because Promail closed before it heard so, and a data file's account whose
 //! record was lost is found from its note.
 
-use mailcraft_model::job::{DataSource, ImportStage};
+use promail_model::job::{DataSource, ImportStage};
 
 use super::*;
 

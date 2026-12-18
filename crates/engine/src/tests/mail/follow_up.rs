@@ -1,7 +1,7 @@
 //! Engine tests: a follow-up marked complete (Mark Complete) stays so, with the day it was done,
 //! until it's flagged again or cleared; Undo puts back what it changed, the days too.
 
-use mailcraft_model::FOLLOW_UP_COMPLETE;
+use promail_model::FOLLOW_UP_COMPLETE;
 
 use super::*;
 
@@ -17,7 +17,7 @@ fn a_follow_up_marked_complete_stays_so() {
     let mut s = sample_session("complete");
     let k = key_of(&s, "Character turnarounds");
     let turnaround = |s: &Session| s.list.iter().find(|m| m.subject == "Character turnarounds").cloned().unwrap();
-    let today = mailcraft_model::dates::today(&s.clock);
+    let today = promail_model::dates::today(&s.clock);
     s.run("list.select", &k).unwrap();
     s.run("mail.flag", &json!({"due": "2026-12-01"})).unwrap();
     let due = s.follow_up_due(&turnaround(&s));
@@ -103,7 +103,7 @@ fn a_flag_set_again_elsewhere_wins_over_a_stale_complete_mark() {
     let due = s.follow_up_due(&turnaround(&s));
     assert!(due.is_some());
     let key = turnaround(&s).key.clone();
-    s.apply_op(&key.account.clone(), mailcraft_model::Op::SetKeyword { keys: vec![key], keyword: FOLLOW_UP_COMPLETE.into(), on: true });
+    s.apply_op(&key.account.clone(), promail_model::Op::SetKeyword { keys: vec![key], keyword: FOLLOW_UP_COMPLETE.into(), on: true });
     let m = turnaround(&s);
     assert!(m.flags.flagged && m.flags.has(FOLLOW_UP_COMPLETE) && !m.flags.follow_up_complete());
     assert_eq!(s.run("search.run", &json!({"query": "is:complete"})).unwrap()["results"], 0);
@@ -121,7 +121,7 @@ fn a_flag_set_again_elsewhere_wins_over_a_stale_complete_mark() {
 /// the reading pane never labels it.
 #[test]
 fn the_preferences_days_read_from_disk_are_days() {
-    let long = "x".repeat(mailcraft_model::organize::MAX_FOLLOW_UP_ID + 1);
+    let long = "x".repeat(promail_model::organize::MAX_FOLLOW_UP_ID + 1);
     let read = json!({
         "followUp": {"due@x": 20_400, "far@x": i64::MAX, (long.clone()): 20_400},
         "followUpDone": {"done@x": 20_390, "early@x": i64::MIN, "": 20_390},
@@ -137,19 +137,18 @@ fn the_preferences_days_read_from_disk_are_days() {
 /// flagged. An IMAP account's stay on this computer, and nothing is sent for them.
 #[test]
 fn an_exchange_accounts_follow_up_days_are_the_servers() {
-    use mailcraft_model::{Flags, FollowUpDay, MessageKey, Summary};
+    use promail_model::{Flags, FollowUpDay, MessageKey, Summary};
     // An hour east of UTC: a day's local midnight isn't its UTC one.
-    let mut s = Session::open(Some(temp("follow-up-ews")), mailcraft_model::dates::Clock::new(NOW, 3600));
+    let mut s = Session::open(Some(temp("follow-up-ews")), promail_model::dates::Clock::new(NOW, 3600));
     let id = s
         .run("account.add", &json!({"email": "zoe@contoso.example", "password": "pw", "ews": "https://mail.contoso.example/EWS/Exchange.asmx"}))
         .unwrap()["account"]
         .as_str()
         .unwrap()
         .to_string();
-    let inbox =
-        mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     s.apply(Event::Folders { account: id.clone(), folders: vec![inbox] });
-    let today = mailcraft_model::dates::today(&s.clock);
+    let today = promail_model::dates::today(&s.clock);
     let key = MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 1, uid: 1 };
     let flags = Flags { flagged: true, follow_up_due: Some(today + 3), ..Default::default() };
     file_in(
@@ -181,7 +180,7 @@ fn an_exchange_accounts_follow_up_days_are_the_servers() {
     // the fresh flag's days taken off, then the day sent again.
     s.run("mail.flag", &json!({"complete": true})).unwrap();
     sent(&mut s);
-    s.run("mail.flag", &json!({"due": mailcraft_model::dates::day_string(today + 3)})).unwrap();
+    s.run("mail.flag", &json!({"due": promail_model::dates::day_string(today + 3)})).unwrap();
     let ops = sent(&mut s);
     let none = ops.iter().position(|o| *o == Op::SetFollowUp { keys: vec![key.clone()], due: None });
     let again = ops.iter().position(|o| *o == Op::SetFollowUp { keys: vec![key.clone()], due: day(&s, today + 3) });
@@ -192,7 +191,7 @@ fn an_exchange_accounts_follow_up_days_are_the_servers() {
     let ops = sent(&mut s);
     let at = |want: &Op| ops.iter().position(|o| o == want);
     let off = at(&Op::SetFollowUp { keys: vec![key.clone()], due: None });
-    let unflag = at(&Op::SetFlag { keys: vec![key.clone()], flag: mailcraft_model::Flag::Flagged, on: false });
+    let unflag = at(&Op::SetFlag { keys: vec![key.clone()], flag: promail_model::Flag::Flagged, on: false });
     assert!(off.is_some() && off < unflag, "{ops:?}");
 
     // An IMAP account: kept here, nothing sent.

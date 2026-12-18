@@ -30,7 +30,7 @@ fn the_rules_list_is_worked_from_above_and_says_what_a_rule_is_for() {
 /// smoothly as one does, the pointer left resting on the list: the last rule stays at the list's
 /// end, as a wheel that stops hard leaves it. The list went on a third of its height further,
 /// blank under the last rule, as the panes did before #150: a dialog's scroll style put back the
-/// stretch past the end that MailCraft's style turns off.
+/// stretch past the end that Promail's style turns off.
 #[test]
 fn scrolling_past_the_last_rule_leaves_no_room_under_it() {
     let (mut a, _) = app("rules-overscroll");

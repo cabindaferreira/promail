@@ -1,7 +1,7 @@
 //! The To-Do Bar beside the mail (issue #79): where it shows, what's in it, and what a click in
 //! it does.
 
-use mailcraft_engine::TodoGroup;
+use promail_engine::TodoGroup;
 
 use super::*;
 
@@ -49,7 +49,7 @@ fn the_bar_is_beside_the_mail() {
     assert_eq!(a.session.prefs.todo_bar.width, 320, "its width is as it was left");
     // What's coming up is from the calendars: the first of it is in the bar.
     let s = &a.session;
-    let today = mailcraft_engine::model::dates::today(&s.clock);
+    let today = promail_engine::model::dates::today(&s.clock);
     let coming = s.agenda(s.local_midnight(today), s.local_midnight(today + 7)).into_iter().find(|it| !it.task && it.end > s.clock.now).unwrap();
     in_bar(&ctx, &mut a, &coming.summary, edge);
 
@@ -105,7 +105,7 @@ fn clicks_in_the_bar_go_where_outlooks_do() {
     settle(&ctx, &mut a);
     let made = a.session.tasks("invoice");
     assert_eq!(made.len(), 1, "the task typed is made");
-    let today = mailcraft_engine::model::dates::today(&a.session.clock);
+    let today = promail_engine::model::dates::today(&a.session.clock);
     assert_eq!(made[0].task.due.map(|d| d.div_euclid(86_400)), Some(today), "due today, as Outlook's");
     assert!(a.ui.todo_new.is_empty(), "the box is ready for the next");
     in_bar(&ctx, &mut a, "Send the invoice", edge);
@@ -141,9 +141,9 @@ fn clicks_in_the_bar_go_where_outlooks_do() {
     let day = in_bar(&ctx, &mut a, "15", edge);
     click(&ctx, &mut a, day.center());
     settle(&ctx, &mut a);
-    assert_eq!(a.session.module, mailcraft_engine::Module::Mail);
+    assert_eq!(a.session.module, promail_engine::Module::Mail);
     let picked = a.ui.todo_day.expect("the day picked");
-    assert_eq!(mailcraft_engine::model::dates::civil_from_days(picked).2, 15);
+    assert_eq!(promail_engine::model::dates::civil_from_days(picked).2, 15);
     // Clicked again: what's coming up, as before.
     click(&ctx, &mut a, day.center());
     settle(&ctx, &mut a);
@@ -151,9 +151,9 @@ fn clicks_in_the_bar_go_where_outlooks_do() {
     // Double-clicked: the calendar, on that day (#79).
     click(&ctx, &mut a, day.center());
     click(&ctx, &mut a, day.center());
-    assert_eq!(a.session.module, mailcraft_engine::Module::Calendar);
-    assert_eq!(a.session.cal_mode, mailcraft_engine::CalMode::Day);
-    let (_, _, d) = mailcraft_engine::model::dates::civil_from_days(a.session.cal_day());
+    assert_eq!(a.session.module, promail_engine::Module::Calendar);
+    assert_eq!(a.session.cal_mode, promail_engine::CalMode::Day);
+    let (_, _, d) = promail_engine::model::dates::civil_from_days(a.session.cal_day());
     assert_eq!(d, 15);
 }
 
@@ -163,7 +163,7 @@ fn clicks_in_the_bar_go_where_outlooks_do() {
 fn busy_days_are_the_ones_with_events() {
     let (a, _) = app("todo-bar-busy");
     let s = &a.session;
-    let today = mailcraft_engine::model::dates::today(&s.clock);
+    let today = promail_engine::model::dates::today(&s.clock);
     let busy = crate::calendar::busy_days(s, today - 14, today + 28);
     let day_of = |t: i64| s.clock.local(t).div_euclid(86_400);
     let events: Vec<_> = s.agenda(s.local_midnight(today - 14), s.local_midnight(today + 28)).into_iter().filter(|it| !it.task).collect();
@@ -247,13 +247,13 @@ fn a_day_picked_shows_its_events() {
     a.run("view.todoBar", json!({"part": "calendar", "on": true}));
     a.run("view.todoBar", json!({"part": "appointments", "on": true}));
     settle(&ctx, &mut a);
-    let today = mailcraft_engine::model::dates::today(&a.session.clock);
+    let today = promail_engine::model::dates::today(&a.session.clock);
     // A day this month with an event of the sample's, past or to come, and one with none.
     let events = |a: &MailApp, d: i64| -> Vec<String> {
         let all = a.session.agenda(a.session.local_midnight(d), a.session.local_midnight(d + 1));
         all.into_iter().filter(|i| !i.task && i.status != "CANCELLED").map(|i| i.summary).collect()
     };
-    let (_, _, dd) = mailcraft_engine::model::dates::civil_from_days(today);
+    let (_, _, dd) = promail_engine::model::dates::civil_from_days(today);
     let first = today - i64::from(dd) + 1;
     let busy = (first..first + 28).find(|d| *d != today && !events(&a, *d).is_empty()).expect("a day with an event");
     let free = (first..first + 28).find(|d| *d != today && events(&a, *d).is_empty()).expect("a day with none");
@@ -271,7 +271,7 @@ fn a_day_picked_shows_its_events() {
     assert!(shown.iter().any(|s| s == "Nothing on this day"), "{shown:?}");
     // Today clicked: what's coming up again.
     let edge = SIZE.x - f32::from(a.session.prefs.todo_bar.width);
-    let (_, _, td) = mailcraft_engine::model::dates::civil_from_days(today);
+    let (_, _, td) = promail_engine::model::dates::civil_from_days(today);
     let day = in_bar(&ctx, &mut a, &td.to_string(), edge);
     click(&ctx, &mut a, day.center());
     settle(&ctx, &mut a);
@@ -285,7 +285,7 @@ fn the_whole_week_is_listed() {
     let (mut a, _) = app("todo-bar-week");
     let ctx = egui::Context::default();
     a.run("view.todoBar", json!({"part": "appointments", "on": true}));
-    let today = mailcraft_engine::model::dates::today(&a.session.clock);
+    let today = promail_engine::model::dates::today(&a.session.clock);
     // Twelve, two a day for six days from tomorrow.
     for n in 0..12 {
         let at = a.session.local_midnight(today + 1 + n / 2) + 9 * 3600 + (n % 2) * 3 * 3600;
@@ -365,7 +365,7 @@ fn a_rows_menu_follows_it_up() {
     pick(&ctx, &mut a, "Follow up");
     pick(&ctx, &mut a, "Next week");
     settle(&ctx, &mut a);
-    let next_week = mailcraft_engine::model::dates::FollowUp::NextWeek.due(&a.session.clock);
+    let next_week = promail_engine::model::dates::FollowUp::NextWeek.due(&a.session.clock);
     assert_eq!(task(&a).and_then(|t| t.due).map(|d| d.div_euclid(86_400)), Some(next_week));
     open_menu(&ctx, &mut a, title);
     pick(&ctx, &mut a, "Delete");
@@ -402,7 +402,7 @@ fn the_line_between_appointments_and_tasks_is_dragged() {
     let moved = in_bar(&ctx, &mut a, "Tasks", edge);
     assert!((moved.min.y - tasks.min.y - 120.0).abs() < 12.0, "the tasks start where it was let go: {tasks:?} {moved:?}");
     // Kept with the settings.
-    let kept: mailcraft_engine::Prefs = serde_json::from_value(serde_json::to_value(&a.session.prefs).unwrap()).unwrap();
+    let kept: promail_engine::Prefs = serde_json::from_value(serde_json::to_value(&a.session.prefs).unwrap()).unwrap();
     assert_eq!(kept.todo_bar.split, split);
     // From the keyboard: Shift+Tab from the new task's box reaches the line, Up moves it up a
     // step.
@@ -481,7 +481,7 @@ fn appointments_say_how_long_and_how_soon() {
     let at = |a: &MailApp, ahead: i64| {
         let local = a.session.clock.local(a.session.clock.now + ahead);
         let (day, secs) = (local.div_euclid(86_400), local.rem_euclid(86_400));
-        format!("{}T{:02}:{:02}", mailcraft_engine::model::dates::day_string(day), secs / 3600, secs % 3600 / 60)
+        format!("{}T{:02}:{:02}", promail_engine::model::dates::day_string(day), secs / 3600, secs % 3600 / 60)
     };
     let (soon, later) = (at(&a, 20 * 60), at(&a, 2 * 3600));
     let end = at(&a, 20 * 60 + 90 * 60);
@@ -516,8 +516,8 @@ fn appointment_titles_line_up() {
     let ctx = egui::Context::default();
     a.run("view.todoBar", json!({"width": 360}));
     a.run("view.todoBar", json!({"part": "appointments", "on": true}));
-    let tomorrow = mailcraft_engine::model::dates::today(&a.session.clock) + 1;
-    let day = mailcraft_engine::model::dates::day_string(tomorrow);
+    let tomorrow = promail_engine::model::dates::today(&a.session.clock) + 1;
+    let day = promail_engine::model::dates::day_string(tomorrow);
     for (title, start, end) in [("Colour review", "10:30", "11:00"), ("Training day", "12:20", "14:20"), ("Sound check", "14:40", "15:30")] {
         a.session.run("event.create", &json!({"summary": title, "start": format!("{day}T{start}"), "end": format!("{day}T{end}")})).unwrap();
     }
@@ -544,15 +544,15 @@ fn appointment_titles_line_up() {
 /// today, isn't among the bar's appointments; the user's own meeting is.
 #[test]
 fn a_colleagues_calendar_stays_out_of_the_bar() {
-    use mailcraft_engine::model::ical::CalEvent;
-    use mailcraft_engine::model::pim::{CalendarInfo, StoredEvent, shared_calendar_id};
+    use promail_engine::model::ical::CalEvent;
+    use promail_engine::model::pim::{CalendarInfo, StoredEvent, shared_calendar_id};
     let (mut a, _) = app("todo-bar-own");
     let ctx = egui::Context::default();
     a.run("view.todoBar", json!({"width": 360}));
     a.run("view.todoBar", json!({"part": "appointments", "on": true}));
     let s = &mut a.session;
     let now = s.clock.now;
-    let today = s.local_midnight(mailcraft_engine::model::dates::today(&s.clock));
+    let today = s.local_midnight(promail_engine::model::dates::today(&s.clock));
     let account = s.accounts[0].config.id.clone();
     let ana = shared_calendar_id("ana@contoso.example");
     let p = s.pim_mut(&account);
@@ -561,7 +561,7 @@ fn a_colleagues_calendar_stays_out_of_the_bar() {
         CalEvent { uid: "h1".into(), summary: "Ana on holiday".into(), start: today, end: today + 86_400, all_day: true, ..Default::default() };
     p.events.push(StoredEvent { calendar: ana, event: holiday, ..Default::default() });
     let mine = CalEvent { uid: "m1".into(), summary: "Edit review".into(), start: now + 3600, end: now + 7200, ..Default::default() };
-    p.events.push(StoredEvent { calendar: mailcraft_engine::model::pim::LOCAL.into(), event: mine, ..Default::default() });
+    p.events.push(StoredEvent { calendar: promail_engine::model::pim::LOCAL.into(), event: mine, ..Default::default() });
     settle(&ctx, &mut a);
     let edge = SIZE.x - 360.0;
     let shown: Vec<String> = drawn(&ctx, &mut a, SIZE).into_iter().filter(|(_, r)| r.left() >= edge).map(|(s, _)| s).collect();
@@ -570,7 +570,7 @@ fn a_colleagues_calendar_stays_out_of_the_bar() {
     // Nor is the day of a holiday of hers with nothing of the user's on it bold in the bar's
     // month, as it is in the Calendar's.
     let s = &mut a.session;
-    let day = mailcraft_engine::model::dates::today(&s.clock) + 3;
+    let day = promail_engine::model::dates::today(&s.clock) + 3;
     let free = !crate::calendar::busy_days(s, day, day + 1).contains(&day);
     let start = s.local_midnight(day);
     let ana = shared_calendar_id("ana@contoso.example");

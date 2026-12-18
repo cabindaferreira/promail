@@ -1,7 +1,7 @@
 //! Issue #197: Mark All as Read marks the folder, all of it: not a search's results or one tab
 //! of Focused / Other alone, and on a server, the unread mail past what's kept here too.
 
-use mailcraft_model::{Flags, Folder, MessageKey, Op, Summary};
+use promail_model::{Flags, Folder, MessageKey, Op, Summary};
 
 use super::*;
 
@@ -38,7 +38,7 @@ fn a_folder_named_is_marked_where_it_is() {
     let projects = s.accounts[0].folders.iter().find(|f| f.path.starts_with("Projects")).map(|f| f.path.clone()).unwrap();
     let key = s.folder_state("sample", &projects).messages.first().map(|m| m.key.clone());
     if let Some(k) = key {
-        s.apply_op("sample", Op::SetFlag { keys: vec![k], flag: mailcraft_model::Flag::Seen, on: false });
+        s.apply_op("sample", Op::SetFlag { keys: vec![k], flag: promail_model::Flag::Seen, on: false });
     }
     let inbox_unread = unread_in(&mut s, "sample", "INBOX");
     s.run("mail.markAllRead", &json!({"account": "sample", "folder": projects})).unwrap();
@@ -61,9 +61,9 @@ fn a_servers_unread_mail_past_whats_kept_is_marked_there() {
     let key = |uid| MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid };
     let mail = |uid: u32, seen: bool| -> Summary {
         let raw = format!("From: Ana <ana@x.example>\r\nSubject: Note {uid}\r\nMessage-ID: <{uid}@x>\r\n\r\nHi.\r\n");
-        mailcraft_mime::summary_from_header(raw.as_bytes(), key(uid), Flags { seen, ..Default::default() }, 0, NOW)
+        promail_mime::summary_from_header(raw.as_bytes(), key(uid), Flags { seen, ..Default::default() }, 0, NOW)
     };
-    let st = mailcraft_store::FolderState {
+    let st = promail_store::FolderState {
         validity: 9,
         uid_next: 3,
         highest_modseq: 0,

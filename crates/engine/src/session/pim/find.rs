@@ -2,7 +2,7 @@
 //! search is), in every calendar shown or the one asked for. A recurring series is found once,
 //! at its next occurrence (or, when it's over, its last).
 
-use mailcraft_model::ical::{EventQuery, Privacy, ShowAs};
+use promail_model::ical::{EventQuery, Privacy, ShowAs};
 
 use super::*;
 

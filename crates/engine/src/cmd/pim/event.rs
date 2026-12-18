@@ -3,7 +3,7 @@
 use super::*;
 
 /// An event from command params, starting from `e` (what's not given stays).
-pub(crate) fn event_from(s: &Session, v: &Value, mut e: mailcraft_model::ical::CalEvent) -> Result<mailcraft_model::ical::CalEvent, CmdError> {
+pub(crate) fn event_from(s: &Session, v: &Value, mut e: promail_model::ical::CalEvent) -> Result<promail_model::ical::CalEvent, CmdError> {
     let when = |k: &str| -> Result<Option<(i64, bool)>, CmdError> {
         match p::str(v, k) {
             Some(x) => {
@@ -54,7 +54,7 @@ pub(crate) fn event_from(s: &Session, v: &Value, mut e: mailcraft_model::ical::C
         }
     }
     if let Some(list) = p::str(v, "attendees") {
-        let people = mailcraft_model::addr::parse_list(list).map_err(|bad| CmdError::Params(format!("not an email address: {bad}")))?;
+        let people = promail_model::addr::parse_list(list).map_err(|bad| CmdError::Params(format!("not an email address: {bad}")))?;
         let before = std::mem::take(&mut e.attendees);
         e.attendees = people
             .into_iter()
@@ -64,7 +64,7 @@ pub(crate) fn event_from(s: &Session, v: &Value, mut e: mailcraft_model::ical::C
                 // A room or equipment stays one; one a server listed is invited as one (issue
                 // #293), for that server to answer for it.
                 let cutype = known.map(|k| k.cutype.clone()).filter(|c| !c.is_empty()).or_else(|| s.room_kind(&a.email).map(str::to_string));
-                mailcraft_model::ical::Attendee {
+                promail_model::ical::Attendee {
                     partstat: known.map_or_else(|| "NEEDS-ACTION".to_string(), |k| k.partstat.clone()),
                     rsvp: known.is_none_or(|k| k.rsvp),
                     cutype: cutype.unwrap_or_default(),
@@ -80,13 +80,13 @@ pub(crate) fn event_from(s: &Session, v: &Value, mut e: mailcraft_model::ical::C
     }
     // Its reminder: minutes before it starts, or none.
     match v.get("reminder") {
-        Some(Value::Null) => mailcraft_model::ical::set_reminder(&mut e, None),
-        Some(Value::String(x)) if matches!(x.trim(), "" | "none") => mailcraft_model::ical::set_reminder(&mut e, None),
+        Some(Value::Null) => promail_model::ical::set_reminder(&mut e, None),
+        Some(Value::String(x)) if matches!(x.trim(), "" | "none") => promail_model::ical::set_reminder(&mut e, None),
         Some(x) => match x.as_i64().or_else(|| x.as_str().and_then(|t| t.trim().parse().ok())) {
             // The same as it has: left as it is (written again, it moved in the event's lines,
             // and an event saved unchanged was a change, issue #102).
-            Some(m) if mailcraft_model::ical::reminder_minutes(&e) == Some(m) => {}
-            Some(m) if (0..=mailcraft_model::ical::REMINDER_MAX_MINUTES).contains(&m) => mailcraft_model::ical::set_reminder(&mut e, Some(m)),
+            Some(m) if promail_model::ical::reminder_minutes(&e) == Some(m) => {}
+            Some(m) if (0..=promail_model::ical::REMINDER_MAX_MINUTES).contains(&m) => promail_model::ical::set_reminder(&mut e, Some(m)),
             _ => return Err(CmdError::Params("`reminder` is minutes before it starts (0 to four weeks) or none".into())),
         },
         None => {}
@@ -97,27 +97,27 @@ pub(crate) fn event_from(s: &Session, v: &Value, mut e: mailcraft_model::ical::C
         let wrong = || {
             CmdError::Params(format!(
                 "`reminders` is a list of at most {} times, minutes before it starts (0 to four weeks)",
-                mailcraft_model::ical::REMINDERS_MAX
+                promail_model::ical::REMINDERS_MAX
             ))
         };
-        let list = x.as_array().filter(|l| l.len() <= mailcraft_model::ical::REMINDERS_MAX).ok_or_else(wrong)?;
+        let list = x.as_array().filter(|l| l.len() <= promail_model::ical::REMINDERS_MAX).ok_or_else(wrong)?;
         let minutes = list
             .iter()
-            .map(|m| m.as_i64().filter(|m| (0..=mailcraft_model::ical::REMINDER_MAX_MINUTES).contains(m)).ok_or_else(wrong))
+            .map(|m| m.as_i64().filter(|m| (0..=promail_model::ical::REMINDER_MAX_MINUTES).contains(m)).ok_or_else(wrong))
             .collect::<Result<Vec<i64>, CmdError>>()?;
-        mailcraft_model::ical::set_reminders(&mut e, &minutes);
+        promail_model::ical::set_reminders(&mut e, &minutes);
     }
     // Private, and how it shows its time (issue #32): a classification set elsewhere stays
     // unless one is asked for.
     if let Some(x) = p::str(v, "privacy") {
         let privacy =
-            mailcraft_model::ical::Privacy::from_code(x).ok_or_else(|| CmdError::Params(format!("`{x}` is not public, private or confidential")))?;
-        mailcraft_model::ical::set_privacy(&mut e, privacy);
+            promail_model::ical::Privacy::from_code(x).ok_or_else(|| CmdError::Params(format!("`{x}` is not public, private or confidential")))?;
+        promail_model::ical::set_privacy(&mut e, privacy);
     }
     if let Some(x) = p::str(v, "showAs") {
-        let show = mailcraft_model::ical::ShowAs::from_code(x)
+        let show = promail_model::ical::ShowAs::from_code(x)
             .ok_or_else(|| CmdError::Params(format!("`{x}` is not free, workingElsewhere, tentative, busy or oof")))?;
-        mailcraft_model::ical::set_show_as(&mut e, show);
+        promail_model::ical::set_show_as(&mut e, show);
     }
     match repeat_param(v)? {
         // No repeat: none of a file's added dates either.
@@ -125,7 +125,7 @@ pub(crate) fn event_from(s: &Session, v: &Value, mut e: mailcraft_model::ical::C
         Some(rule) => {
             e.rrule = rule;
             // A last day (the form's "Until"): the end of that day where the event is (issue #103).
-            mailcraft_model::ical::until_where_it_is(&mut e);
+            promail_model::ical::until_where_it_is(&mut e);
         }
         None => {}
     }

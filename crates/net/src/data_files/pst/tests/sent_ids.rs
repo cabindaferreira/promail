@@ -8,9 +8,9 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use mailcraft_model::Folder;
-use mailcraft_model::job::{SkipReason, StopHow};
-use mailcraft_store::{FolderState, Store};
+use promail_model::Folder;
+use promail_model::job::{SkipReason, StopHow};
+use promail_store::{FolderState, Store};
 
 use super::super::item::Item;
 use super::super::lanes::tests::Fault;
@@ -182,7 +182,7 @@ fn sent_ids(store: &Store) -> Vec<(usize, Option<String>)> {
         .iter()
         .map(|m| {
             let k = m.subject.rsplit('-').next().unwrap().parse().unwrap();
-            (k, Some(m.message_id.clone()).filter(|id| !id.ends_with("@mailcraft.invalid")))
+            (k, Some(m.message_id.clone()).filter(|id| !id.ends_with("@promail.invalid")))
         })
         .collect();
     ids.sort();
@@ -206,7 +206,7 @@ fn sent_items_get_their_ids_back_whatever_stops_the_import() {
     assert_eq!((done.stats.ids_given, done.stats.ids_taken_back), (n, taken_back));
     let fourth = whole.load_folder("a1", SENT).unwrap().messages.into_iter().find(|m| m.subject == "Report 1-4").unwrap();
     let source = whole.read_body(&fourth.key).unwrap();
-    assert_eq!(mailcraft_mime::parse(&source).unwrap().message_id, "s4@run.example");
+    assert_eq!(promail_mime::parse(&source).unwrap().message_id, "s4@run.example");
 
     let four = store_at(&dir, "four");
     import_with(&pst, &four, "a1", &opts(4, true, None), &mut |_| {}).unwrap();
@@ -299,18 +299,18 @@ fn lanes_note_replies_and_give_sent_items_their_ids() {
     };
     let replies = [note("r1@ana.example", "a@studio.example", index(7, &[2])), note("r2@ana.example", "", index(8, &[2]))];
     let read = made(&replies, None);
-    assert_eq!(read[0].1, Some((mailcraft_model::thread::index_keys(&index(7, &[])).own, "a@studio.example".into())));
+    assert_eq!(read[0].1, Some((promail_model::thread::index_keys(&index(7, &[])).own, "a@studio.example".into())));
     assert_eq!(read[1].1, None, "no In-Reply-To");
     let mut ids = SentIds::default();
     for (raw, reply, _) in read {
-        ids.note(reply, &mailcraft_mime::parse(&raw).unwrap().message_id);
+        ids.note(reply, &promail_mime::parse(&raw).unwrap().message_id);
     }
     let frozen = Arc::new(ids.freeze());
     let sent = [note("", "", index(7, &[])), note("", "", index(8, &[])), note("own@studio.example", "", index(7, &[]))];
     let got = made(&sent, Some(&frozen));
-    let id_of = |raw: &[u8]| mailcraft_mime::parse(raw).unwrap().message_id;
+    let id_of = |raw: &[u8]| promail_mime::parse(raw).unwrap().message_id;
     assert_eq!((id_of(&got[0].0), got[0].2.as_deref()), ("a@studio.example".to_string(), Some("a@studio.example")));
-    assert!(id_of(&got[1].0).ends_with("@mailcraft.invalid"), "nothing answers it");
+    assert!(id_of(&got[1].0).ends_with("@promail.invalid"), "nothing answers it");
     assert_eq!((id_of(&got[2].0), got[2].2.as_deref()), ("own@studio.example".to_string(), None), "an id of its own");
     assert!(got.iter().all(|g| g.1.is_none()), "replies in the Sent Items folder aren't noted");
 }

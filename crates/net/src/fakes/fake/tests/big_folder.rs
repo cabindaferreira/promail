@@ -40,7 +40,7 @@ fn measure_a_big_folder_synced_without_condstore() {
     let again_took = began.elapsed();
     let fs = store.load_folder("a1", "INBOX").unwrap();
     assert_eq!((first.new, again.new, again.changed, again.removed, fs.messages.len()), (50_000, 10, 500, 50, 49_960));
-    let digest = mailcraft_model::hash::fnv1a(format!("{:?}", fs.messages).as_bytes());
+    let digest = promail_model::hash::fnv1a(format!("{:?}", fs.messages).as_bytes());
     println!(
         "MEASURE sync of {N} kept without CONDSTORE: first {:.0} ms, every flag asked {:.0} ms (list {digest:016x})",
         first_took.as_secs_f64() * 1000.0,

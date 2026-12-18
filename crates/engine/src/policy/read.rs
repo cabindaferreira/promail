@@ -444,7 +444,7 @@ fn templates(v: &Value, at: &str, ignored: &mut Vec<String>) -> Vec<OrgTemplate>
     out
 }
 
-/// HTML as given, kept to [`TEXT_MAX`] characters (it's shown and sent as MailCraft cleans any).
+/// HTML as given, kept to [`TEXT_MAX`] characters (it's shown and sent as Promail cleans any).
 fn text_html(v: Option<&Value>, at: &str, ignored: &mut Vec<String>) -> String {
     text(v, at, TEXT_MAX, ignored).unwrap_or_default()
 }

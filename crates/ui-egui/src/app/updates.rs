@@ -1,6 +1,6 @@
-//! A newer MailCraft on its way, in a build that updates itself (`apps/mailcraft/src/self_update.rs`):
+//! A newer Promail on its way, in a build that updates itself (`apps/promail/src/self_update.rs`):
 //! the Activity panel says how far its download is; once it's downloaded and checked, a bar above the
-//! panes (and the system's notification, if MailCraft isn't in front) offers to restart into it;
+//! panes (and the system's notification, if Promail isn't in front) offers to restart into it;
 //! and closing asks first, so it never installs an update, or pauses a download, without a word.
 
 use crate::*;
@@ -22,8 +22,8 @@ impl MailApp {
         {
             self.ui.update_told = Some(version.clone());
             if !ctx.input(|i| i.focused) {
-                let title = tf!("MailCraft {version} is ready", version = version);
-                self.services.notify(&title, tl!("Restart MailCraft to install it now, or it installs when you close MailCraft."));
+                let title = tf!("Promail {version} is ready", version = version);
+                self.services.notify(&title, tl!("Restart Promail to install it now, or it installs when you close Promail."));
             }
         }
         self.ui.update_said = self.services.update_check_said();
@@ -41,7 +41,7 @@ impl MailApp {
         !self.ui.update_answered && self.ui.update != UpdateState::None
     }
 
-    /// Ask, as MailCraft is about to close, what becomes of the update.
+    /// Ask, as Promail is about to close, what becomes of the update.
     pub(crate) fn ask_update_on_close(&mut self) {
         self.ui.dialog = Some(Dialog::UpdateOnClose(self.ui.update.clone()));
         self.ui.dialog_for = None;
@@ -80,7 +80,7 @@ impl MailApp {
                 && self.ui.update_later.as_deref() != Some(version.as_str())
             {
                 let mut text =
-                    tf!("MailCraft {version} is ready. Restart now to install it, or it installs when you close MailCraft.", version = version);
+                    tf!("Promail {version} is ready. Restart now to install it, or it installs when you close Promail.", version = version);
                 if let Some(asked) = asks.say() {
                     text.push(' ');
                     text.push_str(asked);
@@ -89,23 +89,23 @@ impl MailApp {
                 if widgets::accent_button(ui, Icon::Sync, "Restart now", &t, true).clicked() {
                     acts.push(Action::RestartToUpdate);
                 }
-                if ui.button(tl!("Later")).on_hover_text(tl!("It installs when you close MailCraft.")).clicked() {
+                if ui.button(tl!("Later")).on_hover_text(tl!("It installs when you close Promail.")).clicked() {
                     self.ui.update_later = Some(version.clone());
                 }
             }
         });
     }
 
-    /// The bar saying how the update installed as MailCraft last closed ended (Dismiss): this is
+    /// The bar saying how the update installed as Promail last closed ended (Dismiss): this is
     /// the new version, or that one didn't install and is offered again (as EffectCraft's updater
     /// says at its first start after an update).
     pub(crate) fn update_outcome_bar(&mut self, ui: &mut Ui) {
         let Some(outcome) = &self.ui.update_outcome else { return };
         let t = self.ui.tokens;
         let (icon, color, text) = match outcome {
-            crate::UpdateOutcome::Updated { version } => (Icon::Sync, t.accent, tf!("MailCraft is updated to {version}.", version = version)),
+            crate::UpdateOutcome::Updated { version } => (Icon::Sync, t.accent, tf!("Promail is updated to {version}.", version = version)),
             crate::UpdateOutcome::NotInstalled { version } => {
-                (Icon::Info, t.danger, tf!("MailCraft {version} didn't install. It's offered again.", version = version))
+                (Icon::Info, t.danger, tf!("Promail {version} didn't install. It's offered again.", version = version))
             }
         };
         ui.horizontal_wrapped(|ui| {
@@ -119,8 +119,8 @@ impl MailApp {
         });
     }
 
-    /// The bar saying the mail came over from MailCraft's earlier Flatpak (its id before 0.36),
-    /// and how to remove that one, which MailCraft can't from inside its sandbox (Dismiss).
+    /// The bar saying the mail came over from Promail's earlier Flatpak (its id before 0.36),
+    /// and how to remove that one, which Promail can't from inside its sandbox (Dismiss).
     pub(crate) fn old_flatpak_bar(&mut self, ui: &mut Ui) {
         let Some(old) = self.ui.old_flatpak else { return };
         let t = self.ui.tokens;
@@ -129,7 +129,7 @@ impl MailApp {
             let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
             icons::paint(ui.painter(), r, Icon::Info, t.accent);
             let text =
-                tf!("Your mail came over from MailCraft's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}", id = old);
+                tf!("Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}", id = old);
             ui.add(egui::Label::new(RichText::new(text).color(t.text)).selectable(true));
             if ui.button(tl!("Dismiss")).clicked() {
                 self.ui.old_flatpak = None;

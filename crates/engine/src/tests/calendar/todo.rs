@@ -109,7 +109,7 @@ fn tasks_and_flagged_mail_are_listed_by_when_they_are_due() {
     assert_eq!(mail(&s.todo_items()).iter().map(|(t, ..)| t.as_str()).collect::<Vec<_>>(), ["Shot list v2"]);
 
     // A task done leaves it; one made is on it, under its day.
-    let (y, m, d) = mailcraft_model::dates::civil_from_days(mailcraft_model::dates::today(&s.clock));
+    let (y, m, d) = promail_model::dates::civil_from_days(promail_model::dates::today(&s.clock));
     let today = format!("{y:04}-{m:02}-{d:02}");
     let uid = s.run("task.create", &json!({"title": "Send the invoice", "due": today})).unwrap()["uid"].as_str().unwrap().to_string();
     let made = s.todo_items().into_iter().find(|i| i.what == TodoWhat::Task { uid: uid.clone() }).unwrap();
@@ -128,7 +128,7 @@ fn tasks_and_flagged_mail_are_listed_by_when_they_are_due() {
 #[test]
 fn things_go_under_the_day_they_are_due() {
     // Thursday 12 November 2026; weeks begin on Monday.
-    let thu = mailcraft_model::dates::days_from_civil(2026, 11, 12);
+    let thu = promail_model::dates::days_from_civil(2026, 11, 12);
     let of = |d: i64| TodoGroup::of(Some(thu + d), thu);
     assert_eq!(TodoGroup::of(None, thu), TodoGroup::NoDate);
     assert_eq!((of(-400), of(-1), of(0), of(1)), (TodoGroup::Overdue, TodoGroup::Overdue, TodoGroup::Today, TodoGroup::Tomorrow));
@@ -187,7 +187,7 @@ fn a_folder_flagged_at_once_keeps_its_newest_however_the_list_is_arranged() {
 }
 
 /// What flagging every message of a folder of 20,000 does to the bar's list, on the window's
-/// thread (`cargo test --release -p mailcraft-engine --lib flagging_a_big_folder -- --ignored
+/// thread (`cargo test --release -p promail-engine --lib flagging_a_big_folder -- --ignored
 /// --nocapture`).
 #[test]
 #[ignore = "a measurement: run in release"]
@@ -213,8 +213,8 @@ fn flagged_replies_are_listed_without_their_prefix() {
     let mut s = sample_session("todo-prefixes");
     for subject in ["RE: [Ticket#4] Printer jam", "FW: Fwd: Budget", "Re:"] {
         let key = next_key(&s, "sample", "INBOX");
-        let flags = mailcraft_model::Flags { flagged: true, ..Default::default() };
-        file_in(&mut s, mailcraft_model::Summary { key, subject: subject.into(), flags, ..Default::default() }, None);
+        let flags = promail_model::Flags { flagged: true, ..Default::default() };
+        file_in(&mut s, promail_model::Summary { key, subject: subject.into(), flags, ..Default::default() }, None);
     }
     read_all(&mut s);
     let titles: Vec<String> = mail(&s.todo_items()).into_iter().map(|(t, ..)| t).collect();
@@ -239,8 +239,8 @@ fn flagged_mail_is_followed_up_from_the_bar_wherever_it_is() {
         assert_eq!(group(&s), Some(want), "{due}");
     }
     // A day of its own (Custom…).
-    let later = mailcraft_model::dates::today(&s.clock) + 40;
-    s.run("todo.flag", &json!({"key": elsewhere, "due": mailcraft_model::dates::day_string(later)})).unwrap();
+    let later = promail_model::dates::today(&s.clock) + 40;
+    s.run("todo.flag", &json!({"key": elsewhere, "due": promail_model::dates::day_string(later)})).unwrap();
     let item = s.todo_items().into_iter().find(|i| matches!(&i.what, TodoWhat::Mail { key } if key.to_id() == elsewhere)).unwrap();
     assert_eq!((item.due, item.group), (Some(later), TodoGroup::Later));
     s.run("edit.undo", &json!({})).unwrap();
@@ -264,8 +264,8 @@ fn flagged_mail_is_followed_up_from_the_bar_wherever_it_is() {
 /// with the user's as someone else's. The Calendar shows them all as before.
 #[test]
 fn the_bars_appointments_are_the_users_own() {
-    use mailcraft_model::ical::CalEvent;
-    use mailcraft_model::pim::{CalendarInfo, LOCAL, StoredEvent, shared_calendar_id};
+    use promail_model::ical::CalEvent;
+    use promail_model::pim::{CalendarInfo, LOCAL, StoredEvent, shared_calendar_id};
     let mut s = sample_session("todo-own");
     let account = s.accounts[0].config.id.clone();
     let ana = shared_calendar_id("ana@contoso.example");

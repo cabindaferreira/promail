@@ -1,6 +1,6 @@
 //! Meeting messages and a calendar server that schedules (RFC 6638; see `ical::scheduling`).
 //!
-//! MailCraft stays the one that mails invitations, changes, cancellations and answers, so each
+//! Promail stays the one that mails invitations, changes, cancellations and answers, so each
 //! guest gets one and the organizer one answer wherever they are; the server is told to send
 //! none (`SCHEDULE-AGENT=CLIENT`). On such a server they wait for it ([`Notice`]): an
 //! invitation or change goes with the version the server stored (SOGo raises its `SEQUENCE`, and
@@ -8,17 +8,17 @@
 //! deleted the meeting (so a guest taking it in doesn't delete a copy the server still keeps, and
 //! answer "declined" through it). A guest's answer to a meeting the server put in the calendar
 //! itself (a colleague's on the same server) is the server's to take on, as it does whatever it's
-//! told; one to a meeting MailCraft put there from the invitation's mail is mailed.
+//! told; one to a meeting Promail put there from the invitation's mail is mailed.
 //!
 //! Exchange (EWS, and Microsoft 365 through Graph) gives the user's answer to a meeting in their
-//! own calendar there itself, and mails it to the organizer: MailCraft gives it with the copy,
+//! own calendar there itself, and mails it to the organizer: Promail gives it with the copy,
 //! and mails only what it can't.
 //!
-//! Microsoft Graph sends the invitations of a meeting stored there itself: MailCraft doesn't. Nor
+//! Microsoft Graph sends the invitations of a meeting stored there itself: Promail doesn't. Nor
 //! does an account with calendars and contacts only (issue #61), which has no mail to send them
 //! with: on a server that schedules, the server sends them and the answers.
 
-use mailcraft_model::pim::{EWS_CALENDAR, MAX_NOTICES, Notice, is_server_calendar};
+use promail_model::pim::{EWS_CALENDAR, MAX_NOTICES, Notice, is_server_calendar};
 
 use super::*;
 
@@ -29,7 +29,7 @@ pub enum Route {
     Now,
     /// By mail, once the calendar server has the change (a [`Notice`]).
     Wait,
-    /// Not by MailCraft: the server sends it.
+    /// Not by Promail: the server sends it.
     Server,
 }
 
@@ -97,11 +97,11 @@ impl Session {
             && event.recurrence_id.is_none()
             && !self.pim.get(account).is_some_and(|p| p.events.iter().any(|e| e.event.uid == event.uid));
         let href = if deleted { copy.iter().find(|e| !e.href.is_empty()).map(|e| e.href.clone()).unwrap_or_default() } else { String::new() };
-        // Never stored there: nothing to wait for, and nobody but MailCraft tells the organizer.
+        // Never stored there: nothing to wait for, and nobody but Promail tells the organizer.
         let nothing_stored = deleted && href.is_empty();
         // Exchange (EWS, Graph) gives an answer to a meeting in the account's own calendar itself,
         // as Outlook gives it there (on its copy, sent with the copy), and mails the organizer:
-        // MailCraft doesn't, beside it. One with no copy there (never stored, or deleted) is
+        // Promail doesn't, beside it. One with no copy there (never stored, or deleted) is
         // mailed now; one its copy can't take (the user's own there) once the sync says so
         // (`DavSync::mail_answers`).
         if matches!(stat, "ACCEPTED" | "TENTATIVE" | "DECLINED") && self.answers_on_server(account, calendar) {
@@ -152,7 +152,7 @@ impl Session {
         self.save_pim(account);
     }
 
-    /// After a sync of the account's calendars: the guest copies MailCraft put there learnt, and
+    /// After a sync of the account's calendars: the guest copies Promail put there learnt, and
     /// the messages whose change the server now has, sent.
     pub(crate) fn after_dav_sync(&mut self, account: &str) {
         let Some(p) = self.pim.get_mut(account) else { return };

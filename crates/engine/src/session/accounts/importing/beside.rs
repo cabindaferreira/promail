@@ -1,22 +1,22 @@
-//! The session: an Outlook data file opened as a mailbox (File › Open & Export) keeps MailCraft's
-//! copy beside it (`archive.pst` → `archive.mailcraft`), and MailCraft never writes into the file
-//! itself: everything changed in MailCraft is in the copy. Opened again once its account was
+//! The session: an Outlook data file opened as a mailbox (File › Open & Export) keeps Promail's
+//! copy beside it (`archive.pst` → `archive.promail`), and Promail never writes into the file
+//! itself: everything changed in Promail is in the copy. Opened again once its account was
 //! removed, the file goes on with that copy. Changed since the copy read it, the user says
 //! whether to read what's new into the copy ([`Changes::Read`]: added, nothing of the copy
 //! changed otherwise) or to open the copy as it was read ([`Changes::Keep`]). A folder that can't
 //! be written has the copy go with the other data files, and the user is told where. A copy
-//! that's an account of another MailCraft data folder (the CLI's, a `--data` run), one still
+//! that's an account of another Promail data folder (the CLI's, a `--data` run), one still
 //! there that still names it, isn't opened here unless the user takes it over: the user is told
 //! which folder has it.
 
 use std::path::Path;
 
-use mailcraft_model::job::{Blocked, DataSource, ImportPhase, ImportProgress, ImportReport, ImportStage};
-use mailcraft_store::Found;
+use promail_model::job::{Blocked, DataSource, ImportPhase, ImportProgress, ImportReport, ImportStage};
+use promail_store::Found;
 
 use super::*;
 
-/// What becomes of an Outlook data file changed since MailCraft's copy of it was read.
+/// What becomes of an Outlook data file changed since Promail's copy of it was read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Changes {
     /// Read the file again into the copy: what it has new is added.
@@ -45,7 +45,7 @@ impl Changes {
     }
 }
 
-/// Whether `path` names an Outlook data file (its copy goes beside it), not MailCraft's own.
+/// Whether `path` names an Outlook data file (its copy goes beside it), not Promail's own.
 pub(super) fn is_outlook(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
     lower.ends_with(".pst") || lower.ends_with(".ost")
@@ -53,9 +53,9 @@ pub(super) fn is_outlook(path: &str) -> bool {
 
 /// Why a copy with no note of what came in from its file isn't read into again.
 pub(super) const NO_NOTE: &str =
-    "MailCraft has no note of what came in from this file before, so its changes can't be told from what was deleted in MailCraft and aren't read in";
+    "Promail has no note of what came in from this file before, so its changes can't be told from what was deleted in Promail and aren't read in";
 
-/// Whether an id read from a file can be an account's: as MailCraft gives them.
+/// Whether an id read from a file can be an account's: as Promail gives them.
 fn usable_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 32 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
@@ -84,27 +84,27 @@ impl Session {
                 f.copy = copy;
             }
         }
-        self.notice(format!("{file}: MailCraft's copy beside it is an account in another MailCraft data folder, {folder}"), true);
+        self.notice(format!("{file}: Promail's copy beside it is an account in another Promail data folder, {folder}"), true);
         CmdError::Params(format!(
-            "MailCraft's copy beside this file is an account in another MailCraft data folder ({folder}): open it there, or pass takeOver: true to take it over here"
+            "Promail's copy beside this file is an account in another Promail data folder ({folder}): open it there, or pass takeOver: true to take it over here"
         ))
     }
 
-    /// `account`'s data file is MailCraft's copy beside the Outlook file at `path` (a new one when
+    /// `account`'s data file is Promail's copy beside the Outlook file at `path` (a new one when
     /// `fresh`, another copy of a file open already); one that can't go there goes with the other
     /// data files, and the user is told where. The copy found there, when there is one.
     pub(super) fn place_copy(&mut self, account: &str, path: &str, fresh: bool) -> Option<Found> {
         if !is_outlook(path) {
             return None;
         }
-        let place = |s: &mailcraft_store::Store| {
+        let place = |s: &promail_store::Store| {
             if fresh { s.place_new_beside(account, Path::new(path)) } else { s.place_beside(account, Path::new(path)) }
         };
         let beside = self.store.as_ref().and_then(place)?;
         if beside.elsewhere {
             let file = file_name(path);
             let folder = beside.path.display().to_string();
-            self.notice(format!("{file}'s folder can't be written: MailCraft's copy of it goes in {folder}"), false);
+            self.notice(format!("{file}'s folder can't be written: Promail's copy of it goes in {folder}"), false);
         }
         beside.found
     }
@@ -125,14 +125,14 @@ impl Session {
         {
             // Its mail can't be this account's: it goes again, and the copy stays as it was.
             let _ = self.drop_account(id, Leaves::DataFile);
-            return Err(CmdError::Failed(format!("MailCraft's copy of this file couldn't be opened: {e}")));
+            return Err(CmdError::Failed(format!("Promail's copy of this file couldn't be opened: {e}")));
         }
         // Its folder list not read, it would open with no folders, saying nothing: it goes again.
         let mut folders = match store.load_folders(id) {
             Ok(f) => f,
             Err(e) => {
                 let _ = self.drop_account(id, Leaves::DataFile);
-                return Err(CmdError::Failed(format!("MailCraft's copy of this file couldn't be opened: {e}")));
+                return Err(CmdError::Failed(format!("Promail's copy of this file couldn't be opened: {e}")));
             }
         };
         sort_folders(&mut folders);
@@ -166,7 +166,7 @@ impl Session {
                     self.queue_reread(id, path);
                 } else if found.changed {
                     let file = file_name(path);
-                    self.notice(format!("{file} has changed since MailCraft read it: its copy is opened as it was read"), false);
+                    self.notice(format!("{file} has changed since Promail read it: its copy is opened as it was read"), false);
                 }
                 false
             }
@@ -179,7 +179,7 @@ impl Session {
     }
 
     /// Whether what's new in `account`'s data file can be read into it: its copy notes what came
-    /// in from the file before (one opened before MailCraft noted it doesn't, and what's new in
+    /// in from the file before (one opened before Promail noted it doesn't, and what's new in
     /// the file couldn't be told from what was deleted here).
     pub fn can_read_changes(&self, account: &str) -> bool {
         self.store.as_ref().is_some_and(|s| s.has_seen(account))
@@ -243,7 +243,7 @@ impl Session {
         }
     }
 
-    /// A read of the file again that stopped as MailCraft closed, or for want of room: nothing
+    /// A read of the file again that stopped as Promail closed, or for want of room: nothing
     /// of it was added, and it's over (asked for again, it reads the file from the start).
     pub(super) fn reread_stopped(&mut self, account: &str, progress: &ImportProgress) {
         let Some(st) = self.importing.running.remove(account) else { return };

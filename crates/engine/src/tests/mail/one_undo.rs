@@ -1,14 +1,14 @@
 //! One action over mail of several accounts (All Inboxes) is one Undo; and Delete All, and a
 //! folder deleted into Deleted Items, are undone as a move is.
 
-use mailcraft_model::{Flags, Folder, MessageKey, Summary};
+use promail_model::{Flags, Folder, MessageKey, Summary};
 
 use super::*;
 
 /// Two accounts kept on this computer (a move there is done at once), each with one message in
 /// its Inbox, shown together.
 fn all_inboxes(name: &str) -> (Session, Vec<String>) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let store = s.store.clone().unwrap();
     let mut ids = Vec::new();
     for (n, email) in ["zoe@example.org", "ben@example.org"].into_iter().enumerate() {
@@ -17,8 +17,8 @@ fn all_inboxes(name: &str) -> (Session, Vec<String>) {
         let folder = |path: &str, role| Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() };
         s.apply(Event::Folders { account: id.clone(), folders: vec![folder("INBOX", FolderRole::Inbox), folder("Trash", FolderRole::Trash)] });
         let key = MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: 1 };
-        let m: Summary = mailcraft_mime::summary_from_full(raw.as_bytes(), key.clone(), Flags::default(), 0, NOW);
-        let st = mailcraft_store::FolderState { validity: 9, uid_next: 2, highest_modseq: 0, messages: vec![m.into()], window: 0 };
+        let m: Summary = promail_mime::summary_from_full(raw.as_bytes(), key.clone(), Flags::default(), 0, NOW);
+        let st = promail_store::FolderState { validity: 9, uid_next: 2, highest_modseq: 0, messages: vec![m.into()], window: 0 };
         store.save_folder(&id, "INBOX", &st).unwrap();
         store.write_body(&key, raw.as_bytes()).unwrap();
         s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
@@ -80,7 +80,7 @@ fn a_move_one_account_cant_make_moves_nothing() {
 
 /// Six accounts on servers, each with one message in its Inbox, shown together.
 fn six_servers(name: &str) -> (Session, Vec<String>) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let store = s.store.clone().unwrap();
     let mut ids = Vec::new();
     for n in 0..6 {
@@ -90,7 +90,7 @@ fn six_servers(name: &str) -> (Session, Vec<String>) {
         s.apply(Event::Folders { account: id.clone(), folders: vec![folder("INBOX", FolderRole::Inbox), folder("Trash", FolderRole::Trash)] });
         let key = MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: 1 };
         let m = Summary { key, subject: format!("Note {n}"), message_id: format!("{n}@x.example"), date: NOW - 60, ..Default::default() };
-        let st = mailcraft_store::FolderState { validity: 9, uid_next: 2, highest_modseq: 0, messages: vec![m.into()], window: 0 };
+        let st = promail_store::FolderState { validity: 9, uid_next: 2, highest_modseq: 0, messages: vec![m.into()], window: 0 };
         store.save_folder(&id, "INBOX", &st).unwrap();
         s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
         ids.push(id);

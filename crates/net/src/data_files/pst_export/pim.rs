@@ -14,9 +14,9 @@
 //! had here. What Outlook has no place for stays in the item's text, as the import reads it back
 //! (`pst_pim::rest`).
 
-use mailcraft_model::hash::Fnv;
-use mailcraft_model::pim::{NOTE_COLORS, NOTE_YELLOW, Note, Pim};
-use mailcraft_pst::{
+use promail_model::hash::Fnv;
+use promail_model::pim::{NOTE_COLORS, NOTE_YELLOW, Note, Pim};
+use promail_pst::{
     GuidValue, PS_PUBLIC_STRINGS,
     write::{self, Name, NewValue, SpecialFolder as Special},
 };
@@ -259,7 +259,7 @@ fn owner_key(account: &str) -> String {
 /// `now` is when the export runs (Unix seconds), a card's time; `owner`: whose calendar it is.
 fn items(pim: &Pim, now: i64, owner: &super::calendar::Owner, account: &str) -> Vec<(Special, Vec<Item>)> {
     let key = owner_key(account);
-    let events: Vec<&mailcraft_model::ical::CalEvent> = pim.events.iter().map(|e| &e.event).collect();
+    let events: Vec<&promail_model::ical::CalEvent> = pim.events.iter().map(|e| &e.event).collect();
     let calendar = super::calendar::items(&events, now, owner).into_iter().map(|(uid, item)| item.marked(&uid, &key)).collect();
     let contacts: Vec<Item> = pim.cards.iter().map(|c| super::contact::item(&c.card, now).marked(&c.card.uid, &key)).collect();
     let notes = pim.notes.iter().map(|n| note(&n.note, now).marked(&n.note.uid, &key)).collect();
@@ -310,7 +310,7 @@ pub(super) fn write(
         return Ok(done);
     }
     if !*created {
-        write::create_empty(path, mailcraft_pst::Format::Unicode).map_err(|e| e.to_string())?;
+        write::create_empty(path, promail_pst::Format::Unicode).map_err(|e| e.to_string())?;
         *created = true;
     }
     for (role, items) in all {
@@ -415,7 +415,7 @@ pub(super) fn top_folders(path: &Path) -> io::Result<Vec<(String, String)>> {
 }
 
 /// What a mark says: the item's uid, the account whose it is ([`owner_key`]; none in a mark an
-/// earlier MailCraft wrote, two lines, whose account can't be known) and the digest, each on a
+/// earlier Promail wrote, two lines, whose account can't be known) and the digest, each on a
 /// line of its own (a uid has no line ends).
 fn parts(mark: &str) -> (&str, Option<&str>, &str) {
     let Some((rest, digest)) = mark.rsplit_once('\n') else { return (mark, None, "") };
@@ -431,7 +431,7 @@ fn uid_of(mark: &str) -> &str {
 }
 
 /// Whether a folder whose items carry `marks` has the item marked `mark` as it is now: marked so,
-/// or by an earlier MailCraft with its uid and digest and no account.
+/// or by an earlier Promail with its uid and digest and no account.
 fn has(marks: &HashSet<&str>, mark: &str) -> bool {
     let (uid, _, digest) = parts(mark);
     marks.contains(mark) || marks.contains(format!("{uid}\n{digest}").as_str())
@@ -465,7 +465,7 @@ fn earlier_copies(had: &[(String, NodeId)], items: &[Item], owner: &str) -> Earl
     earlier
 }
 
-/// The marks of the items in the folder at `names` of the file at `path` (those MailCraft
+/// The marks of the items in the folder at `names` of the file at `path` (those Promail
 /// exported: the file's own have none, and are never taken for the account's), each with its
 /// node; none when there is no such folder. What is there and can't be read is an error, never
 /// none: a list of folders or of items, a folder on the way that may be the one named, an item

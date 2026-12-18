@@ -1,8 +1,8 @@
 //! The session: flagging mail for follow-up (Follow Up › a day, Mark Complete, Clear Flag),
 //! with the days and the reminder kept on the server that keeps them or here.
 
-use mailcraft_model::FOLLOW_UP_COMPLETE;
-use mailcraft_model::organize::MAX_FOLLOW_UP;
+use promail_model::FOLLOW_UP_COMPLETE;
+use promail_model::organize::MAX_FOLLOW_UP;
 
 use super::*;
 
@@ -62,7 +62,7 @@ impl Session {
 
     /// Whether `account`'s server keeps a flag's days on the message (gap 9), as Outlook sets
     /// them: Exchange through EWS, Exchange Online through Microsoft Graph. IMAP and JMAP keep
-    /// none: MailCraft keeps those itself.
+    /// none: Promail keeps those itself.
     pub(crate) fn server_keeps_follow_up(&self, account: &str) -> bool {
         self.account(account).is_some_and(|a| !a.is_local() && (a.config.ews.is_some() || a.config.graph.is_some()))
     }
@@ -71,7 +71,7 @@ impl Session {
     /// haven't it already. The changes that put back the days they had, by account.
     fn send_follow_up(&mut self, sel: &[SharedSummary], due: Option<i64>) -> Vec<(String, Vec<Op>)> {
         let clock = self.clock;
-        let day = |d: Option<i64>| d.map(|day| mailcraft_model::FollowUpDay { day, at: clock.midnight(day) });
+        let day = |d: Option<i64>| d.map(|day| promail_model::FollowUpDay { day, at: clock.midnight(day) });
         let mut send: BTreeMap<String, Vec<MessageKey>> = BTreeMap::new();
         let mut back: BTreeMap<(String, Option<i64>), Vec<MessageKey>> = BTreeMap::new();
         for m in sel.iter().filter(|m| m.flags.follow_up_due != due && self.server_keeps_follow_up(&m.key.account)) {
@@ -115,7 +115,7 @@ impl Session {
         back.into_iter().map(|((a, was), keys)| (a, vec![Op::SetReminder { keys, at: was }])).collect()
     }
 
-    /// Each of `sel`'s due and done days and reminder as MailCraft keeps them, for Undo to put
+    /// Each of `sel`'s due and done days and reminder as Promail keeps them, for Undo to put
     /// back.
     fn follow_up_days_of<S: std::borrow::Borrow<Summary>>(&self, sel: &[S]) -> Vec<FollowUpWas> {
         sel.iter()
@@ -144,7 +144,7 @@ impl Session {
         }
     }
 
-    /// Undo: the days and reminders MailCraft keeps put back as they were.
+    /// Undo: the days and reminders Promail keeps put back as they were.
     pub(super) fn follow_up_back(&mut self, days: Vec<FollowUpWas>) {
         for w in days {
             put_day(&mut self.prefs.follow_up, w.id.clone(), w.due);
@@ -201,7 +201,7 @@ impl Session {
         self.remember_follow_up(undo, was);
         let mut out = serde_json::json!({ "flagged": true, "count": sel.len() });
         if let Some(due) = due {
-            out["due"] = serde_json::json!(due.map(mailcraft_model::dates::day_string));
+            out["due"] = serde_json::json!(due.map(promail_model::dates::day_string));
         }
         if let Some(at) = reminder {
             out["reminder"] = serde_json::json!(at);
@@ -280,7 +280,7 @@ impl Session {
     /// [`Session::complete_messages`]'s changes, with nothing for Undo: the changes that put the
     /// flags back, by account.
     fn complete(&mut self, sel: &[&Summary]) -> Vec<(String, Vec<Op>)> {
-        let today = mailcraft_model::dates::today(&self.clock);
+        let today = promail_model::dates::today(&self.clock);
         let flagged = keys_by_account(sel.iter().filter(|m| m.flags.flagged).map(|m| m.key.clone()));
         let marked = keys_by_account(sel.iter().filter(|m| !m.flags.has(FOLLOW_UP_COMPLETE)).map(|m| m.key.clone()));
         for m in sel {

@@ -1,10 +1,10 @@
-//! A calendar server that schedules meetings itself (RFC 6638): MailCraft tells it to leave the
-//! user's to MailCraft, and marks a guest's copy it puts there, once answered (SOGo answers for
+//! A calendar server that schedules meetings itself (RFC 6638): Promail tells it to leave the
+//! user's to Promail, and marks a guest's copy it puts there, once answered (SOGo answers for
 //! any answer changed in a guest's copy, whatever it says).
 
-use mailcraft_model::ical::{self, Attendee, CalEvent};
-use mailcraft_model::pim::{Pim, StoredEvent};
-use mailcraft_model::zone::Zone;
+use promail_model::ical::{self, Attendee, CalEvent};
+use promail_model::pim::{Pim, StoredEvent};
+use promail_model::zone::Zone;
 
 use super::*;
 use crate::dav::{Dav, Where, sync};
@@ -45,7 +45,7 @@ fn stored(d: &Data, uid: &str) -> (String, String) {
     d.items.iter().find(|(_, (_, v))| v.contains(&format!("UID:{uid}"))).map(|(h, (_, v))| (h.clone(), v.replace("\r\n ", ""))).expect("stored")
 }
 
-/// The user's own meeting goes to a server that schedules saying MailCraft sends its
+/// The user's own meeting goes to a server that schedules saying Promail sends its
 /// invitations (on the organizer, which SOGo reads, and on every guest, which the others read);
 /// on one that doesn't, nothing is said. An event without guests says nothing either.
 #[test]
@@ -112,7 +112,7 @@ fn the_servers_default_calendar_is_asked_once_and_again_as_calendars_change() {
         assert_eq!((set_back.default_calendar, asked(&server)), (Some(cal.clone()), 3), "the clock set back: asked again");
         pim.server_default_at = Some(100);
         // A calendar gone since (or one new): asked again.
-        pim.calendars.push(mailcraft_model::pim::CalendarInfo { id: format!("{}/dav/cal/gone/", server.base), ..Default::default() });
+        pim.calendars.push(promail_model::pim::CalendarInfo { id: format!("{}/dav/cal/gone/", server.base), ..Default::default() });
         let changed = sync(&Dav::new(USER, PASSWORD), &AT, &pim, 300, Zone::UTC).unwrap();
         assert_eq!((changed.default_calendar, asked(&server)), (Some(cal.clone()), 4), "the calendars changed: asked again");
         assert!(!changed.default_calendar_failed);
@@ -132,7 +132,7 @@ fn the_servers_default_calendar_is_asked_once_and_again_as_calendars_change() {
 }
 
 /// An invitation from elsewhere put in the calendar here: the server never had the meeting, so
-/// the copy is marked as the guest's own, and the server leaves its answers to MailCraft. A
+/// the copy is marked as the guest's own, and the server leaves its answers to Promail. A
 /// meeting the server put in the calendar itself (a colleague's) is answered over its copy, as
 /// it is: the server takes the answer on.
 #[test]
@@ -162,7 +162,7 @@ fn a_guests_copy_is_marked_unless_the_server_put_it_there() {
     assert!(ical::is_guest_copy(&back.event) && back.event.client_scheduled);
 }
 
-/// A guest's own copy answered again is stored over, still saying MailCraft answers (known
+/// A guest's own copy answered again is stored over, still saying Promail answers (known
 /// from the list as well as from the mark: an update from the organizer's mail replaces the
 /// copy). One not answered yet waits for the answer: SOGo answers itself for any answer changed
 /// in a copy it has, none for a copy stored new with it.
@@ -215,7 +215,7 @@ fn whether_it_schedules_is_read_from_the_dav_header() {
     assert!(!crate::dav::schedules_in(&[("X-DAV".into(), "calendar-auto-schedule".into())]));
 }
 
-/// The organizer's MailCraft takes a guest's answer in from the mail while the server wrote
+/// The organizer's Promail takes a guest's answer in from the mail while the server wrote
 /// another guest's in its copy (SOGo writes a colleague's): the same version, so the server's
 /// copy is stored again with the answer taken in, rather than kept without it (a real Mailcow:
 /// the outside guest's answer was lost). A change made here too isn't lost that way: said.
@@ -282,7 +282,7 @@ fn a_guests_copy_the_server_asks_again_is_left_to_it() {
     assert!(server.data.lock().unwrap().items[&href].1.contains("PARTSTAT=NEEDS-ACTION:mailto:me@studio.example"));
 }
 
-/// The same crossing, with an answer the organizer's MailCraft had read before, changed on the
+/// The same crossing, with an answer the organizer's Promail had read before, changed on the
 /// server since (the colleague declined in SOGo): the newer answer stays, and the one taken in
 /// here is added. Storing the user's copy's answers over the server's put the colleague back to
 /// "accepted", in the organizer's calendar and, through SOGo, in the colleague's own.
@@ -337,7 +337,7 @@ fn a_guests_answer_crossing_another_guests_is_stored() {
         event: mine.clone(),
         dirty: true,
     });
-    pim.notices.push(mailcraft_model::pim::Notice {
+    pim.notices.push(promail_model::pim::Notice {
         uid: "theirs".into(),
         method: "REPLY".into(),
         answer: "DECLINED".into(),

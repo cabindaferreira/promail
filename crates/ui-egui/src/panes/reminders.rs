@@ -3,8 +3,8 @@
 //! notification when one comes.
 
 use egui::{RichText, Ui, vec2};
-use mailcraft_engine::model::dates;
-use mailcraft_engine::{DueReminder, Session};
+use promail_engine::model::dates;
+use promail_engine::{DueReminder, Session};
 use serde_json::json;
 
 use crate::theme::Tokens;
@@ -163,14 +163,14 @@ fn fit_height(ui: &Ui, wanted: f32) {
 }
 
 /// Whether the Reminders window is a window of its own over other apps' (the setting, where the
-/// system has windows), drawn from `logic`; else it's in MailCraft's.
+/// system has windows), drawn from `logic`; else it's in Promail's.
 pub(crate) fn in_own_window(ctx: &egui::Context, s: &Session) -> bool {
     s.prefs.reminders_on_top && !ctx.embed_viewports()
 }
 
 /// The window, when something is due: a window of its own over other apps' ([`in_own_window`]),
-/// else in MailCraft's. The window of its own opens where it was last left (`places`), its title
-/// bar in MailCraft's light or dark, as MailCraft's other windows are (issue #299: it opened in
+/// else in Promail's. The window of its own opens where it was last left (`places`), its title
+/// bar in Promail's light or dark, as Promail's other windows are (issue #299: it opened in
 /// the middle of the screen, in the system's light).
 pub fn show(
     ctx: &egui::Context,

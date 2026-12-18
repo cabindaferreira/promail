@@ -23,9 +23,9 @@ fn a_headerless_item_gets_thread_and_sensitivity_headers() {
     assert!(!lines.iter().any(|l| l.to_ascii_lowercase().starts_with("bcc")), "{lines:#?}");
     let index_line = lines.iter().find(|l| l.starts_with("Thread-Index: ")).unwrap();
     let kept = crate::ews::unb64(&index_line["Thread-Index: ".len()..]).unwrap();
-    assert_eq!(kept.len(), 22 + 5 * mailcraft_model::thread::MAX_INDEX_BLOCKS, "whole blocks, as many as threading reads");
+    assert_eq!(kept.len(), 22 + 5 * promail_model::thread::MAX_INDEX_BLOCKS, "whole blocks, as many as threading reads");
     assert_eq!(kept[..], index[..kept.len()]);
-    assert_ne!(mailcraft_model::thread::index_keys(&kept), Default::default(), "threading reads what's kept");
+    assert_ne!(promail_model::thread::index_keys(&kept), Default::default(), "threading reads what's kept");
     assert!(lines.contains(&"Sensitivity: Company-Confidential".to_string()), "{lines:#?}");
     let m = mailparse_header(&raw, "Thread-Topic");
     assert_eq!(m, "Plan Bcc: evil@example.com for the café");

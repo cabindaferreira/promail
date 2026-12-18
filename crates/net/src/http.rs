@@ -388,9 +388,9 @@ impl Conn {
 fn write_request<S: Write>(s: &mut S, req: &Request, url: &Url, keep: bool) -> Result<()> {
     let host = if url.port == default_port(url.https) { url.host.clone() } else { format!("{}:{}", url.host, url.port) };
     let mut head = format!("{} {} HTTP/1.1\r\nHost: {host}\r\nConnection: {}\r\n", req.method, url.path, if keep { "keep-alive" } else { "close" });
-    // MailCraft's own name, unless the request gives another (an account's own User-Agent).
+    // Promail's own name, unless the request gives another (an account's own User-Agent).
     if !req.headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("User-Agent")) {
-        head.push_str(&format!("User-Agent: MailCraft/{}\r\n", env!("CARGO_PKG_VERSION")));
+        head.push_str(&format!("User-Agent: Promail/{}\r\n", env!("CARGO_PKG_VERSION")));
     }
     if !req.headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("Accept")) {
         head.push_str("Accept: */*\r\n");
@@ -613,7 +613,7 @@ pub fn form(pairs: &[(&str, &str)]) -> Vec<u8> {
 }
 
 /// Percent-encode everything but the unreserved characters (RFC 3986 §2.3).
-pub use mailcraft_jmap::pct;
+pub use promail_jmap::pct;
 
 #[cfg(test)]
 pub(crate) mod tests;

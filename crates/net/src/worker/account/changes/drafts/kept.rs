@@ -6,7 +6,7 @@ use super::*;
 /// What an account's worker files of the drafts kept on this computer. Each stays in the kept
 /// drafts' file until it's filed, or replaced there by a newer version (found in review: taken
 /// out of it as the connection was made, the drafts still to file were held in memory only, and
-/// lost when MailCraft closed meanwhile).
+/// lost when Promail closed meanwhile).
 #[derive(Default)]
 pub(crate) struct KeptDrafts {
     /// Connected, with the kept drafts still to read ([`Worker::queue_kept_drafts`]).

@@ -5,8 +5,8 @@
 //! the original under a reply as it came, with what was changed in it; and the message it
 //! answers, which gets its Replied flag once it's sent. Saving it again replaces the saved copy.
 
-use mailcraft_model::messages::quoted::{self, Field};
-use mailcraft_model::thread::norm_id;
+use promail_model::messages::quoted::{self, Field};
+use promail_model::thread::norm_id;
 
 use super::signatures::{signature_block, style_signature};
 use super::*;

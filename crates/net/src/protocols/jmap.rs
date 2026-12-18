@@ -1,18 +1,18 @@
-//! JMAP on the desktop: the portable transport in `mailcraft-jmap`, run over this crate's HTTP
+//! JMAP on the desktop: the portable transport in `promail-jmap`, run over this crate's HTTP
 //! client (each request waits for its answer, so the transport's futures are ready at once),
 //! plus push over the session's EventSource (RFC 8620 §7.3).
 
-use mailcraft_model::{Folder, MessageKey, Op, Summary};
-use mailcraft_store::Store;
+use promail_model::{Folder, MessageKey, Op, Summary};
+use promail_store::Store;
 
-pub use mailcraft_jmap::{FOUND_MAX, Mailbox, State, VALIDITY, block_on, folders, name_special, session_url, utc_date};
+pub use promail_jmap::{FOUND_MAX, Mailbox, State, VALIDITY, block_on, folders, name_special, session_url, utc_date};
 
 use crate::sync::{SyncOptions, SyncReport};
 use crate::{NetError, Result, http};
 
-impl From<mailcraft_jmap::Error> for NetError {
-    fn from(e: mailcraft_jmap::Error) -> NetError {
-        use mailcraft_jmap::Error as E;
+impl From<promail_jmap::Error> for NetError {
+    fn from(e: promail_jmap::Error) -> NetError {
+        use promail_jmap::Error as E;
         match e {
             E::Io(m) => NetError::Io(std::io::Error::other(m)),
             E::Tls(m) => NetError::Tls(m),
@@ -27,9 +27,9 @@ impl From<mailcraft_jmap::Error> for NetError {
     }
 }
 
-impl From<NetError> for mailcraft_jmap::Error {
-    fn from(e: NetError) -> mailcraft_jmap::Error {
-        use mailcraft_jmap::Error as E;
+impl From<NetError> for promail_jmap::Error {
+    fn from(e: NetError) -> promail_jmap::Error {
+        use promail_jmap::Error as E;
         match e {
             NetError::Io(e) => E::Io(e.to_string()),
             NetError::Tls(m) => E::Tls(m),
@@ -49,21 +49,21 @@ impl From<NetError> for mailcraft_jmap::Error {
 /// This crate's HTTP client, for the portable transport.
 pub struct Blocking;
 
-impl mailcraft_jmap::Http for Blocking {
-    async fn send(&self, req: mailcraft_jmap::Request) -> mailcraft_jmap::Result<mailcraft_jmap::Response> {
+impl promail_jmap::Http for Blocking {
+    async fn send(&self, req: promail_jmap::Request) -> promail_jmap::Result<promail_jmap::Response> {
         let r = http::Request { method: req.method, url: req.url, headers: req.headers, body: req.body, max: req.max };
         let resp = http::send(&r)?;
-        Ok(mailcraft_jmap::Response { status: resp.status, body: resp.body })
+        Ok(promail_jmap::Response { status: resp.status, body: resp.body })
     }
 }
 
 /// A signed-in JMAP session.
-pub struct Client(mailcraft_jmap::Client<Blocking>);
+pub struct Client(promail_jmap::Client<Blocking>);
 
 impl Client {
     /// Fetch the session and check it offers mail. `bearer` signs in with an OAuth access token.
     pub fn connect(url: &str, user: &str, secret: &str, bearer: bool) -> Result<Client> {
-        Ok(Client(block_on(mailcraft_jmap::Client::connect(Blocking, url, user, secret, bearer))?))
+        Ok(Client(block_on(promail_jmap::Client::connect(Blocking, url, user, secret, bearer))?))
     }
 
     /// Carry a new OAuth access token from now on.
@@ -84,18 +84,18 @@ impl Client {
     }
 
     /// The automatic replies (RFC 8621 §8); an error when the server offers none.
-    pub fn vacation(&self) -> Result<mailcraft_model::job::Vacation> {
+    pub fn vacation(&self) -> Result<promail_model::job::Vacation> {
         Ok(block_on(self.0.vacation())?)
     }
 
-    pub fn set_vacation(&self, v: &mailcraft_model::job::Vacation) -> Result<()> {
+    pub fn set_vacation(&self, v: &promail_model::job::Vacation) -> Result<()> {
         Ok(block_on(self.0.set_vacation(v))?)
     }
 }
 
 /// Refresh the folder list (and the mailbox ids behind it).
 pub fn list_folders(c: &Client, st: &mut State, account: &str) -> Result<Vec<Folder>> {
-    Ok(block_on(mailcraft_jmap::list_folders(&c.0, st, account))?)
+    Ok(block_on(promail_jmap::list_folders(&c.0, st, account))?)
 }
 
 /// [`sync_folder_as`] for an account as it is now (the tests').
@@ -108,7 +108,7 @@ pub fn sync_folder(c: &Client, st: &mut State, store: &Store, account: &str, fol
 /// removed `seen` times: a removal since, while the sync talks to the server, has it write
 /// nothing of the account again.
 pub fn sync_folder_as(c: &Client, st: &mut State, store: &Store, account: &str, folder: &str, opts: &SyncOptions, seen: u64) -> Result<SyncReport> {
-    Ok(block_on(mailcraft_jmap::sync_folder_as(&c.0, st, store, account, folder, opts, seen))?)
+    Ok(block_on(promail_jmap::sync_folder_as(&c.0, st, store, account, folder, opts, seen))?)
 }
 
 /// What the server finds in a folder for a search (issue #4), brought into its list (unless the
@@ -122,31 +122,31 @@ pub fn find_on_server(
     filter: &serde_json::Value,
     cap: usize,
 ) -> Result<(Vec<MessageKey>, usize)> {
-    Ok(block_on(mailcraft_jmap::find_on_server(&c.0, st, store, (account, seen), folder, filter, cap))?)
+    Ok(block_on(promail_jmap::find_on_server(&c.0, st, store, (account, seen), folder, filter, cap))?)
 }
 
 /// Download one message's source (and cache it, unless the account was removed since it had been
 /// removed `seen` times).
 pub fn fetch_body(c: &Client, st: &State, store: &Store, key: &MessageKey, seen: u64) -> Result<(Vec<u8>, Option<Summary>)> {
-    Ok(block_on(mailcraft_jmap::fetch_body(&c.0, st, store, key, seen))?)
+    Ok(block_on(promail_jmap::fetch_body(&c.0, st, store, key, seen))?)
 }
 
 /// Apply one change on the server.
 pub fn apply_remote(c: &Client, st: &State, op: &Op) -> Result<()> {
-    Ok(block_on(mailcraft_jmap::apply_remote(&c.0, st, op))?)
+    Ok(block_on(promail_jmap::apply_remote(&c.0, st, op))?)
 }
 
 /// The addresses the account's mail is sent from, as the server keeps them.
-pub fn identities(c: &Client) -> Result<Vec<mailcraft_model::Identity>> {
+pub fn identities(c: &Client) -> Result<Vec<promail_model::Identity>> {
     Ok(block_on(c.0.identities())?)
 }
 
 /// Store a message in a folder (a draft, or the copy of a sent message).
 pub fn append(c: &Client, st: &State, folder: &str, raw: &[u8], keywords: &[&str]) -> Result<String> {
-    Ok(block_on(mailcraft_jmap::append(&c.0, st, folder, raw, keywords))?)
+    Ok(block_on(promail_jmap::append(&c.0, st, folder, raw, keywords))?)
 }
 
 /// Send a message: stored in the Sent folder, then submitted.
 pub fn send(c: &Client, st: &State, sent: Option<&str>, raw: &[u8], from: &str, recipients: &[String]) -> Result<()> {
-    Ok(block_on(mailcraft_jmap::send(&c.0, st, sent, raw, from, recipients))?)
+    Ok(block_on(promail_jmap::send(&c.0, st, sent, raw, from, recipients))?)
 }

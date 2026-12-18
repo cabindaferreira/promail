@@ -1,9 +1,9 @@
 //! POP over a large maildrop, measured (run by hand, in release):
-//! `cargo test --release -p mailcraft-net --lib pop::tests::measure -- --ignored --nocapture`
+//! `cargo test --release -p promail-net --lib pop::tests::measure -- --ignored --nocapture`
 
 use std::time::Instant;
 
-use mailcraft_model::Summary;
+use promail_model::Summary;
 
 use super::*;
 
@@ -35,7 +35,7 @@ fn measure_first_download() {
     for on_disk in [false, true] {
         for count in [5_000, 10_000] {
             let server = fake::serve((0..count).map(|i| (format!("id{i}"), letter(i))).collect());
-            let dir = std::env::temp_dir().join(format!("mailcraft-pop-first-{}-{count}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("promail-pop-first-{}-{count}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let store = if on_disk { Store::open(&dir).unwrap() } else { Store::memory() };
             let cfg = ServerConfig { host: "127.0.0.1".into(), port: server.port, security: Security::None };
@@ -63,7 +63,7 @@ fn measure_first_download() {
 fn measure_bookkeeping() {
     let ids: Vec<String> = (0..N).map(|i| format!("{i:0>12}{:0>12x}", i * 7919)).collect();
     let server = fake::serve(ids.iter().map(|id| (id.clone(), Vec::new())).collect());
-    let dir = std::env::temp_dir().join(format!("mailcraft-pop-measure-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-pop-measure-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let store = Store::open(&dir).unwrap();
     let cfg = ServerConfig { host: "127.0.0.1".into(), port: server.port, security: Security::None };

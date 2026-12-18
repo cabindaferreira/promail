@@ -3,9 +3,9 @@
 //! Only visible rows are laid out, so long folders scroll smoothly.
 
 use egui::{Color32, Rect, RichText, Sense, Ui, pos2, vec2};
-use mailcraft_engine::model::search::Problem;
-use mailcraft_engine::model::{FolderRole, Summary, addr, dates};
-use mailcraft_engine::{ListFilter, Row, SearchScope, Session};
+use promail_engine::model::search::Problem;
+use promail_engine::model::{FolderRole, Summary, addr, dates};
+use promail_engine::{ListFilter, Row, SearchScope, Session};
 use serde_json::json;
 
 use crate::icons::{self, Icon};
@@ -285,7 +285,7 @@ fn search_status(s: &Session, t: &theme::Tokens, ui: &mut Ui) {
             ui.label(RichText::new(tl!("Searching…")).color(t.dim).small());
         }
         if missing {
-            let text = match s.indexing_work().and_then(|w| w.permille(mailcraft_engine::model::job::ITEM_WEIGHT)) {
+            let text = match s.indexing_work().and_then(|w| w.permille(promail_engine::model::job::ITEM_WEIGHT)) {
                 Some(p) => tf!("Some results may be missing: still indexing ({percent}%)", percent = progress::percent(p)),
                 None => tl!("Some results may be missing: still indexing").to_string(),
             };
@@ -387,7 +387,7 @@ fn list_body(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>)
     let t = st.tokens;
     let sep = ui.available_rect_before_wrap();
     ui.painter().line_segment([sep.left_top(), sep.right_top()], egui::Stroke::new(1.0, t.border));
-    let sent_view = matches!(s.view_role(), Some(FolderRole::Sent | FolderRole::Drafts)) || s.view == mailcraft_engine::View::Outbox;
+    let sent_view = matches!(s.view_role(), Some(FolderRole::Sent | FolderRole::Drafts)) || s.view == promail_engine::View::Outbox;
     // The single-line list's columns, named over its rows (issue #345).
     let cols = s.prefs.single_line.then(|| columns::header(s, st, ui, sent_view, acts));
     let cols = cols.as_ref();
@@ -466,7 +466,7 @@ fn list_body(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>)
         let drafted = if sent_view { Default::default() } else { s.drafted() };
         // A search over several folders, or the unified Inbox: each row says where it is.
         let several_folders =
-            s.search.as_ref().is_some_and(|(_, scope)| *scope != SearchScope::Current) || matches!(s.view, mailcraft_engine::View::Unified { .. });
+            s.search.as_ref().is_some_and(|(_, scope)| *scope != SearchScope::Current) || matches!(s.view, promail_engine::View::Unified { .. });
         // Tab stops on one row: the list's focus, else the first message.
         let tab_stop = s.focus.as_ref().filter(|k| s.row_index_of(k).is_some()).or_else(|| {
             // The first message shown (the list's first may be under a folded heading).
@@ -565,7 +565,7 @@ const FOCUS_ROW_SECS: f64 = 1.0;
 /// takes it, as a clicked row does, so a screen reader reads the message reached: the keyboard
 /// stayed on the window, and nothing was read. The row keeps its arrows, which move the list's
 /// focus (egui's own would also take the keyboard to the row below: two rows a press).
-fn row_keyboard(s: &Session, st: &mut UiState, ui: &Ui, key: &mailcraft_engine::model::MessageKey, resp: &egui::Response) {
+fn row_keyboard(s: &Session, st: &mut UiState, ui: &Ui, key: &promail_engine::model::MessageKey, resp: &egui::Response) {
     let now = ui.input(|i| i.time);
     let moved = st.focus_row_at.is_some_and(|at| now - at < FOCUS_ROW_SECS) && s.focus.as_ref() == Some(key);
     if moved || resp.clicked() {
@@ -626,7 +626,7 @@ fn footer(s: &Session, t: &theme::Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
 
 /// Arrange the list by…, as a menu (the list's own and the View tab's).
 pub(crate) fn arrange_menu(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
-    for a in mailcraft_engine::Arrange::ALL {
+    for a in promail_engine::Arrange::ALL {
         if ui.selectable_label(s.prefs.arrange == a, tl!(a.label())).clicked() {
             acts.push(Action::Run("view.arrange", json!({"by": a.code()})));
             ui.close();

@@ -7,7 +7,7 @@ mod filed_once;
 mod kept_bench;
 mod kept_files;
 
-/// A worker stopped (working offline, its settings or password changed, MailCraft closing) with
+/// A worker stopped (working offline, its settings or password changed, Promail closing) with
 /// a draft still to save keeps it on this computer and says so, so the message held for it goes
 /// (found in review: the queue was dropped, and the message stayed held, unseen, all session).
 #[test]
@@ -25,7 +25,7 @@ fn a_worker_stopped_keeps_the_drafts_it_had_still_to_save() {
         pool.poll().into_iter().any(|e| matches!(e, Event::DraftSaved { message_id, error: None, .. } if message_id == "plans@studio.example"));
     assert!(saved, "said kept");
     assert_eq!(kept_raws(&store, "a1").unwrap(), std::slice::from_ref(&draft));
-    // Kept again (MailCraft closing kept it too): once.
+    // Kept again (Promail closing kept it too): once.
     keep_draft(&store, "a1", "Drafts", None, draft, true, &Order::default()).unwrap();
     assert_eq!(kept_raws(&store, "a1").unwrap().len(), 1);
     assert_eq!(store.kept_draft_ids("a1").len(), 1, "the one it replaced has no source left");
@@ -91,8 +91,8 @@ fn a_restart_keeps_the_drafts_on_their_way_first() {
     pool.submit(Job::Remove { account: "a1".into() });
 }
 
-/// Found in review: saved, written on, and MailCraft closed while the save was still on its way:
-/// the save, kept as the worker stopped, replaced the draft kept as MailCraft closed (the same
+/// Found in review: saved, written on, and Promail closed while the save was still on its way:
+/// the save, kept as the worker stopped, replaced the draft kept as Promail closed (the same
 /// Message-ID), and what was written after the save was lost. The one kept on close stays, and so
 /// it does when the save fails on its way after it.
 #[test]
@@ -137,7 +137,7 @@ pub(super) fn on_the_server(st: &Arc<Mutex<crate::fake::State>>) -> Vec<String> 
 }
 
 /// Found in review: the drafts kept on this computer were taken out of their file as the account
-/// connected, and held in the worker's memory only until each was filed: MailCraft closing
+/// connected, and held in the worker's memory only until each was filed: Promail closing
 /// meanwhile (the pool doesn't wait for its workers) lost every one still to file, and the one
 /// on its way. Each stays in the file until it's filed.
 #[test]
@@ -149,14 +149,14 @@ fn kept_drafts_stay_kept_until_each_is_filed() {
         keep_draft(&store, "a1", "Drafts", None, t.clone().into_bytes(), false, &Order::default()).unwrap();
     }
     // The first draft's APPEND held by the server, until the test lets it go: on its way as
-    // MailCraft closes, however long a busy computer takes to close.
+    // Promail closes, however long a busy computer takes to close.
     let (hold, holding) = crate::fake::Hold::on("APPEND");
     st.lock().unwrap().hold_on = Some(hold);
     let mut pool = Pool::new(store.clone(), Arc::new(MemoryCredentials::default()));
     pool.submit(Job::Start { account, password: Some(Secret("pw".into())) });
     holding.came();
     pool.shutdown();
-    assert_eq!(kept_texts(&store), texts, "every draft not filed yet kept as MailCraft closes");
+    assert_eq!(kept_texts(&store), texts, "every draft not filed yet kept as Promail closes");
     // The one on its way gets there, and is kept no more; the others wait for the next run.
     holding.go(crate::fake::LetGo::Answer);
     eventually("the first filed", || on_the_server(&st).len() == 1 && kept_texts(&store).len() == 2);
@@ -184,14 +184,14 @@ pub(super) fn until_waiting(pool: &Pool) -> Vec<Event> {
     events_until(pool, "the account's thread to wait", |_| pool.idle("a1"))
 }
 
-/// A draft kept as MailCraft closed, in a pool's files that the next run reads.
+/// A draft kept as Promail closed, in a pool's files that the next run reads.
 fn closed_with(store: &Store, raw: &[u8]) {
     let mut pool = Pool::new(store.clone(), Arc::new(MemoryCredentials::default()));
     pool.submit(Job::KeepDraft { account: "a1".into(), raw: raw.to_vec(), folder: "Drafts".into(), replaces: None });
     pool.shutdown();
 }
 
-/// Found in review: the draft kept as MailCraft closed was marked so in the kept drafts' file,
+/// Found in review: the draft kept as Promail closed was marked so in the kept drafts' file,
 /// and the next run's save of the same draft, reopened from Drafts and saved offline, was said
 /// kept and dropped: what was written that run was lost. A later run's save is newer.
 #[test]
@@ -206,7 +206,7 @@ fn the_next_runs_save_offline_replaces_the_draft_kept_on_close() {
 }
 
 /// The same with the account online and its server not answering: the save fails, and is kept
-/// over the draft kept as MailCraft closed the run before.
+/// over the draft kept as Promail closed the run before.
 #[test]
 fn the_next_runs_failed_save_replaces_the_draft_kept_on_close() {
     let store = crate::fake::store("next-run-failed");
@@ -290,7 +290,7 @@ fn a_save_filed_after_work_offline_says_nothing_of_the_account() {
     pool.submit(Job::Remove { account: "a1".into() });
 }
 
-/// Kept as the newest version (Keep all, or a held message let go) while MailCraft runs on: a
+/// Kept as the newest version (Keep all, or a held message let go) while Promail runs on: a
 /// save made after it is newer, and replaces it.
 #[test]
 fn a_save_made_after_a_draft_is_kept_replaces_it() {

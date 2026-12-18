@@ -5,8 +5,8 @@
 //! open or save.
 
 use egui::{Color32, Margin, RichText, Sense, Ui, vec2};
-use mailcraft_engine::Session;
-use mailcraft_engine::model::dates;
+use promail_engine::Session;
+use promail_engine::model::dates;
 use serde_json::json;
 
 use crate::icons::{self, Icon};
@@ -110,7 +110,7 @@ pub(crate) fn save_edit(st: &mut UiState, acts: &mut Vec<Action>) {
 
 /// One note: its paper, its text (or the text box, while written on), when it last changed.
 /// True when the pointer pressed on it.
-fn note(s: &Session, t: &Tokens, st: &mut UiState, ui: &mut Ui, n: &mailcraft_engine::NoteRef, size: f32, acts: &mut Vec<Action>) -> bool {
+fn note(s: &Session, t: &Tokens, st: &mut UiState, ui: &mut Ui, n: &promail_engine::NoteRef, size: f32, acts: &mut Vec<Action>) -> bool {
     let uid = &n.note.uid;
     let editing = st.note_edit.as_ref().is_some_and(|(u, _)| u == uid);
     let picked = editing || st.note_picked.as_deref() == Some(uid.as_str());
@@ -226,7 +226,7 @@ fn note(s: &Session, t: &Tokens, st: &mut UiState, ui: &mut Ui, n: &mailcraft_en
 /// A note's files, when it has some: a paperclip and their number at its foot (left of its folded
 /// corner), whose menu lists each with its size, to open or save. True when the pointer pressed
 /// on it.
-fn files(ui: &mut Ui, n: &mailcraft_engine::NoteRef<'_>, inner: egui::Rect, id: egui::Id, acts: &mut Vec<Action>) -> bool {
+fn files(ui: &mut Ui, n: &promail_engine::NoteRef<'_>, inner: egui::Rect, id: egui::Id, acts: &mut Vec<Action>) -> bool {
     let files = n.note.kept_files();
     if files.is_empty() {
         return false;

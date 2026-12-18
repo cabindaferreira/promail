@@ -2,7 +2,7 @@
 //! the server's copy (EWS's response objects, Graph's `accept`, `tentativelyAccept` and
 //! `decline`): whose place in the meeting is the user's, and what giving it came to.
 
-use mailcraft_model::ical::{Attendee, CalEvent};
+use promail_model::ical::{Attendee, CalEvent};
 
 /// What giving the user's answer on the server's copy did.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,7 +14,7 @@ pub(crate) enum Answer {
     /// Declined there: the server takes a declined meeting, or occurrence, out of the calendar.
     Declined,
     /// The server's copy isn't a meeting the user is invited to (one put in the calendar from the
-    /// invitation's mail is the user's own there): the answer is for MailCraft to mail.
+    /// invitation's mail is the user's own there): the answer is for Promail to mail.
     Unanswerable,
 }
 

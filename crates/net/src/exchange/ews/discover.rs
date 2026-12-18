@@ -87,5 +87,5 @@ pub fn autodiscover_as(email: &str, user: &str, password: &str, base: Option<&st
             _ => return Err(last),
         }
     }
-    Err(NetError::No("Autodiscover sent MailCraft round in circles".into()))
+    Err(NetError::No("Autodiscover sent Promail round in circles".into()))
 }

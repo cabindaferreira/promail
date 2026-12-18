@@ -8,7 +8,7 @@ use super::*;
 /// categories are property 0x8000; its one file, when it has one, the bytes of 0x3701 (an
 /// attachment's data), of the type 0x370E says, or, when 0x3705 says a link, the link its
 /// pathnames (0x370D, 0x3708) name, as one not on this computer (nothing is read).
-pub fn rebuilt<'a>(props: &[(u16, Val<'a>)], recipients: &[Vec<(u16, Val<'a>)>]) -> Result<(Vec<u8>, mailcraft_model::Summary), String> {
+pub fn rebuilt<'a>(props: &[(u16, Val<'a>)], recipients: &[Vec<(u16, Val<'a>)>]) -> Result<(Vec<u8>, promail_model::Summary), String> {
     fn find<'a>(list: &[(u16, Val<'a>)], id: u16) -> Option<Val<'a>> {
         list.iter().find(|(i, _)| *i == id).map(|(_, v)| v.clone())
     }
@@ -26,7 +26,7 @@ pub fn rebuilt<'a>(props: &[(u16, Val<'a>)], recipients: &[Vec<(u16, Val<'a>)>])
         _ => Vec::new(),
     };
     let it = item::item_of(&|id| find(props, id), &rows, files, &crate::pst_pim::Named::for_fuzzing());
-    let (raw, glance) = rebuild::message(it, "fuzz@mailcraft.invalid")?;
+    let (raw, glance) = rebuild::message(it, "fuzz@promail.invalid")?;
     let key = MessageKey { account: "f1".into(), folder: "INBOX".into(), validity: 1, uid: 1 };
     let summary = rebuild::summary_of(&raw, glance, key, u32::try_from(raw.len()).unwrap_or(u32::MAX));
     Ok((raw, summary))
@@ -35,7 +35,7 @@ pub fn rebuilt<'a>(props: &[(u16, Val<'a>)], recipients: &[Vec<(u16, Val<'a>)>])
 /// A repeating appointment's pattern (PidLidAppointmentRecur) as the import reads it, its first
 /// occurrence starting at `start` (Unix seconds): the series as an event, and its changed
 /// occurrences as events of their own. For the fuzz target.
-pub fn repeating(pattern: &[u8], start: i64) -> Vec<mailcraft_model::ical::CalEvent> {
+pub fn repeating(pattern: &[u8], start: i64) -> Vec<promail_model::ical::CalEvent> {
     let x = crate::pst_pim::Extra { start: Some(start), end: Some(start.saturating_add(3600)), recurrence: pattern.to_vec(), ..Default::default() };
     let from = EmailAddress::default();
     let series = crate::pst_pim::event_of(&x, "Series", "", &from, &[], "u".into());

@@ -58,7 +58,7 @@ impl Session {
             .iter()
             .filter(|a| {
                 let c = &a.config;
-                c.ews.is_some() || (c.graph.is_some() && !mailcraft_model::microsoft_consumer(c.oauth_user.as_deref().unwrap_or(&c.email)))
+                c.ews.is_some() || (c.graph.is_some() && !promail_model::microsoft_consumer(c.oauth_user.as_deref().unwrap_or(&c.email)))
             })
             .map(|a| a.config.id.clone())
             .collect()
@@ -176,7 +176,7 @@ impl Session {
         &mut self,
         account: &str,
         query: &str,
-        people: &[mailcraft_model::DirectoryPerson],
+        people: &[promail_model::DirectoryPerson],
         error: Option<String>,
         consent: bool,
     ) {
@@ -191,7 +191,7 @@ impl Session {
         // Forgotten since (a refresh): a stale answer isn't kept.
         let Some(a) = self.directory.answers.get_mut(&k) else { return };
         if error.is_none() {
-            let fine = |p: &&mailcraft_model::DirectoryPerson| mailcraft_model::addr::parse_list(&p.email).is_ok_and(|l| l.len() == 1);
+            let fine = |p: &&promail_model::DirectoryPerson| promail_model::addr::parse_list(&p.email).is_ok_and(|l| l.len() == 1);
             a.people = people.iter().filter(fine).map(|p| EmailAddress::new(p.name.clone(), p.email.clone())).collect();
             let details = &mut self.directory.details;
             for p in people.iter().filter(fine).filter(|p| !p.title.is_empty() || !p.department.is_empty()) {

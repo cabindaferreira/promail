@@ -1,7 +1,7 @@
 //! The calendar's dates: month names, days written out, and the actions that show a day, as
 //! each place wrote them by hand before they shared one helper.
 
-use mailcraft_engine::model::dates::{self, civil_from_days, days_from_civil};
+use promail_engine::model::dates::{self, civil_from_days, days_from_civil};
 
 use super::*;
 
@@ -46,7 +46,7 @@ fn month_names_and_days_written_out_as_before() {
 #[test]
 fn an_invitation_says_its_day() {
     const WEEKDAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    use mailcraft_engine::model::dates::{DateOrder, DateStyle, zone::Zone};
+    use promail_engine::model::dates::{DateOrder, DateStyle, zone::Zone};
     let orders = [DateOrder::Iso, DateOrder::DayMonthYear, DateOrder::MonthDayYear, DateOrder::DayMonthYearDots, DateOrder::YearMonthDayDots];
     let zones =
         [Clock::new(NOW, 0), Clock::new(NOW, -14 * 3600), Clock::new(NOW, 14 * 3600), Clock::new(NOW, 0).in_zone(Zone::named("America/New_York"))];
@@ -60,7 +60,7 @@ fn an_invitation_says_its_day() {
                     clock.style = DateStyle { order, hours12, full_in_list: false };
                     let s = Session::open(None, clock);
                     for day in (-800_000i64..3_000_000).step_by(9_973).chain([-1, 0, 1, 20_740]) {
-                        let mut e = mailcraft_engine::model::ical::CalEvent {
+                        let mut e = promail_engine::model::ical::CalEvent {
                             all_day: true,
                             start: day * 86_400,
                             end: (day + 1) * 86_400,
@@ -93,7 +93,7 @@ fn an_invitation_says_its_day() {
     crate::i18n::set_current(crate::i18n::Lang::EN);
     assert!(checked > 100_000, "{checked}");
     let s = Session::open(None, Clock::new(NOW, 0));
-    let e = mailcraft_engine::model::ical::CalEvent { all_day: true, start: 20_740 * 86_400, end: 20_741 * 86_400, ..Default::default() };
+    let e = promail_engine::model::ical::CalEvent { all_day: true, start: 20_740 * 86_400, end: 20_741 * 86_400, ..Default::default() };
     assert_eq!(crate::reading::invite_when(&e, &s), "Wed Oct 14");
 }
 
@@ -121,7 +121,7 @@ fn a_day_is_shown_as_before() {
     }
 }
 
-/// Audit #476: in the smallest window MailCraft goes to, the month view shows all six of its
+/// Audit #476: in the smallest window Promail goes to, the month view shows all six of its
 /// weeks: each day's number inside the calendar's pane (the last weeks were drawn below its edge,
 /// out of reach). And in a roomy window its rows aren't squeezed.
 #[test]
@@ -183,13 +183,13 @@ fn a_month_in_a_date_and_a_weekday_heading() {
     let mut inbox = store.load_folder("sample", "INBOX").unwrap();
     let key = MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: inbox.validity, uid: 9971 };
     let raw = b"From: Ana <ana@studio.example>\r\nSubject: Monday's cut\r\n\r\nHi";
-    inbox.messages.insert(0, mailcraft_engine::mime::summary_from_full(raw, key, Default::default(), 0, NOW - 2 * 86_400).into());
+    inbox.messages.insert(0, promail_engine::mime::summary_from_full(raw, key, Default::default(), 0, NOW - 2 * 86_400).into());
     store.save_folder("sample", "INBOX", &inbox).unwrap();
     a.session.apply(MailEvent::FolderChanged { account: "sample".into(), folder: "INBOX".into() });
     a.run("folder.open", json!({"account": "sample", "folder": "INBOX"}));
     a.ui.language = "ru".into();
     let headings: Vec<&'static str> =
-        a.session.rows().iter().filter_map(|r| if let mailcraft_engine::Row::Header(h) = r { Some(*h) } else { None }).collect();
+        a.session.rows().iter().filter_map(|r| if let promail_engine::Row::Header(h) = r { Some(*h) } else { None }).collect();
     let mut drawn = Vec::new();
     for _ in 0..3 {
         drawn = drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 800.0));
@@ -311,11 +311,11 @@ fn a_small_months_letters_tell_the_days_apart() {
     for lang in crate::i18n::Lang::all() {
         crate::i18n::set_current(lang);
         let letters: std::collections::BTreeSet<String> =
-            mailcraft_engine::model::dates::WEEKDAYS.iter().map(|d| crate::calendar::weekday_letter(d)).collect();
+            promail_engine::model::dates::WEEKDAYS.iter().map(|d| crate::calendar::weekday_letter(d)).collect();
         assert!(letters.len() >= 4, "{}: {letters:?}", lang.code());
     }
     crate::i18n::set_current(crate::i18n::Lang::from_code("ar").unwrap_or(crate::i18n::Lang::EN));
-    let arabic: Vec<String> = mailcraft_engine::model::dates::WEEKDAYS.iter().map(|d| crate::calendar::weekday_letter(d)).collect();
+    let arabic: Vec<String> = promail_engine::model::dates::WEEKDAYS.iter().map(|d| crate::calendar::weekday_letter(d)).collect();
     assert_eq!(arabic.concat(), "نثرخجسح", "Monday to Sunday");
     crate::i18n::set_current(crate::i18n::Lang::EN);
 }

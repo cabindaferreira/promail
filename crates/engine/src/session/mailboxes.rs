@@ -129,14 +129,14 @@ impl Session {
         }
         match &self.view {
             View::Folder { account, folder } => {
-                self.folder(account, folder).map(Folder::display_name).unwrap_or_else(|| mailcraft_model::utf7::decode(folder))
+                self.folder(account, folder).map(Folder::display_name).unwrap_or_else(|| promail_model::utf7::decode(folder))
             }
             View::Unified { role } => match role {
                 FolderRole::Inbox => "All Inboxes".to_string(),
                 r => format!("All {}", r.label().unwrap_or("folders")),
             },
             View::Outbox => "Outbox".to_string(),
-            View::Empty => "MailCraft".to_string(),
+            View::Empty => "Promail".to_string(),
         }
     }
 
@@ -175,13 +175,13 @@ impl Session {
 
     /// Have a folder's list in the cache. One that can't be read is left out, not kept as empty:
     /// a flag changed in it then saved the empty list over the folder's mail.
-    pub(super) fn load_cached(&mut self, account: &str, folder: &str) -> Result<(), mailcraft_store::StoreError> {
+    pub(super) fn load_cached(&mut self, account: &str, folder: &str) -> Result<(), promail_store::StoreError> {
         let k = (account.to_string(), folder.to_string());
         if !self.cache.contains_key(&k) {
             // Not read while a compaction has its data file to itself: read once it's given back.
             if self.compaction.exclusive(account) {
                 let busy = std::io::Error::new(std::io::ErrorKind::WouldBlock, "this data file is being compacted; it's ready in a moment");
-                return Err(mailcraft_store::StoreError::Io { path: account.to_string(), source: busy });
+                return Err(promail_store::StoreError::Io { path: account.to_string(), source: busy });
             }
             // Nor while read marks of it wait to be written (marked, then let go of from the
             // cache): the read would wait for their commit in the window's frame, seconds now and
@@ -189,7 +189,7 @@ impl Session {
             if self.store.as_ref().is_some_and(|s| s.marks_waiting_for(account, Some(folder))) {
                 self.marks_deferred.entry(k).or_insert(false);
                 let busy = std::io::Error::new(std::io::ErrorKind::WouldBlock, "its read marks are being saved; it's ready in a moment");
-                return Err(mailcraft_store::StoreError::Io { path: account.to_string(), source: busy });
+                return Err(promail_store::StoreError::Io { path: account.to_string(), source: busy });
             }
             // Read before (and changed since, or let go of): the pages that changed alone.
             let st = match &self.store {
@@ -439,7 +439,7 @@ impl Session {
         self.compose.as_ref().is_some_and(|c| self.written(c))
     }
 
-    /// Whether anything was written in `c` (beyond its signature, or what MailCraft put in it).
+    /// Whether anything was written in `c` (beyond its signature, or what Promail put in it).
     pub fn written(&self, c: &Compose) -> bool {
         // A reply, forward or draft as it was made: nothing written in it (#52).
         if c.unchanged() {
@@ -738,6 +738,6 @@ fn fill_name(known: &mut EmailAddress, directory: &EmailAddress) {
 
 /// Whether `e` is a folder's list not read for now, to be read in a moment (its data file had to
 /// itself by a compaction, its read marks being written): nothing to tell.
-pub(super) fn read_soon(e: &mailcraft_store::StoreError) -> bool {
-    matches!(e, mailcraft_store::StoreError::Io { source, .. } if source.kind() == std::io::ErrorKind::WouldBlock)
+pub(super) fn read_soon(e: &promail_store::StoreError) -> bool {
+    matches!(e, promail_store::StoreError::Io { source, .. } if source.kind() == std::io::ErrorKind::WouldBlock)
 }

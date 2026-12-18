@@ -1,6 +1,6 @@
 //! Spelling as you type (issue #174), as Outlook checks it: a word the dictionary doesn't know
 //! is underlined with a red wavy line, and its right-click menu offers the dictionary's
-//! suggestions, Ignore all (until MailCraft closes) and Add to dictionary (kept with the
+//! suggestions, Ignore all (until Promail closes) and Add to dictionary (kept with the
 //! preferences). The text is checked in the interface's language, when there's a dictionary for
 //! it (English always: SCOWL's, embedded from craft-i18n, or in a build without it the Craft
 //! apps' own word list; others from the Hunspell dictionaries the system has); a word being
@@ -15,7 +15,7 @@ use std::ops::Range;
 
 use craft_proof::ProofLang;
 use egui::{Color32, Galley, Pos2, Rect, RichText, Stroke, Ui};
-use mailcraft_engine::Compose;
+use promail_engine::Compose;
 
 use super::carets::Carets;
 use super::{Editor, replace, typing_style};
@@ -106,7 +106,7 @@ impl Marks {
         self.key = Some(key);
         self.marks.clear();
         let mut at = 0usize;
-        let header = mailcraft_engine::mime::markup::header_lines(text);
+        let header = promail_engine::mime::markup::header_lines(text);
         for (i, line) in text.split('\n').enumerate() {
             let n = line.chars().count();
             let quoted = line.trim_start().starts_with('>') || header.get(i).copied().unwrap_or(false);
@@ -160,7 +160,7 @@ impl Offer {
     }
 }
 
-/// Ignore a word until MailCraft closes (Ignore all).
+/// Ignore a word until Promail closes (Ignore all).
 pub(super) fn ignore(word: &str) {
     craft_proof::ignore_word(word);
 }
@@ -306,7 +306,7 @@ Can you send the framess?";
         assert_eq!(marks("Ask Qwzorbit about it", None), ["Qwzorbit"], "taken out again");
     }
 
-    /// Ignore all: the word is taken as spelled right until MailCraft closes (a word no other
+    /// Ignore all: the word is taken as spelled right until Promail closes (a word no other
     /// test uses: the checker's list is the process's).
     #[test]
     fn a_word_ignored_is_marked_no_more() {
@@ -357,7 +357,7 @@ Can you send the framess?";
     fn frame(
         ctx: &egui::Context,
         ed: &mut super::super::Editor,
-        c: &mut mailcraft_engine::Compose,
+        c: &mut promail_engine::Compose,
         events: Vec<egui::Event>,
     ) -> (Vec<crate::Action>, Vec<egui::Shape>) {
         let t = crate::theme::Tokens::light();
@@ -385,15 +385,15 @@ Can you send the framess?";
 
     /// Issue #174, in the editor: a misspelled word is underlined; its right-click menu's first
     /// suggestion takes its place; Add to dictionary asks for the command, Ignore all takes the
-    /// line off until MailCraft closes.
+    /// line off until Promail closes.
     #[test]
     fn the_editor_underlines_and_corrects_a_misspelled_word() {
         crate::i18n::set_current(crate::i18n::Lang::EN);
         follow(true, &BTreeSet::new());
         let ctx = egui::Context::default();
         let mut ed = super::super::Editor::new(7);
-        let mut c = mailcraft_engine::Compose { body: "See you tomorow then".into(), ..Default::default() };
-        c.styles = mailcraft_engine::mime::rich::Styles::plain(&c.body);
+        let mut c = promail_engine::Compose { body: "See you tomorow then".into(), ..Default::default() };
+        c.styles = promail_engine::mime::rich::Styles::plain(&c.body);
         let (_, shapes) = frame(&ctx, &mut ed, &mut c, vec![]);
         let line = underline_at(&shapes).expect("the word underlined");
         let word = line + egui::vec2(8.0, -6.0);
@@ -417,7 +417,7 @@ Can you send the framess?";
 
         // Another: Add to dictionary asks for the command with it.
         c.body = "Ask Qwzorbat now".into();
-        c.styles = mailcraft_engine::mime::rich::Styles::plain(&c.body);
+        c.styles = promail_engine::mime::rich::Styles::plain(&c.body);
         let (_, shapes) = frame(&ctx, &mut ed, &mut c, vec![]);
         let word = underline_at(&shapes).expect("underlined") + egui::vec2(8.0, -6.0);
         let right =

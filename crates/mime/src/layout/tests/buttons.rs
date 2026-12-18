@@ -131,7 +131,7 @@ fn hostile_buttons() -> String {
 #[test]
 fn hostile_buttons_are_survived() {
     let html = hostile_buttons();
-    let b = mailcraft_model::work::linear(html.len(), || html_layout(&html));
+    let b = promail_model::work::linear(html.len(), || html_layout(&html));
     let found = buttons(&b);
     assert!(!found.is_empty() && found.len() <= MAX_BUTTONS, "{}", found.len());
     let c = &found[0].rows[0][0];
@@ -149,7 +149,7 @@ fn hostile_buttons_are_survived() {
 /// A newsletter laid out in nested tables, its style sheet written into every element (long
 /// `style`s, as `inline_css` leaves them), boxes of two boxes nested deep, and the hostile buttons
 /// above, timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-mime --lib measure_layout_newsletter -- --ignored --nocapture`.
+/// `cargo test --release -p promail-mime --lib measure_layout_newsletter -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_layout_newsletter() {
@@ -187,7 +187,7 @@ fn measure_layout_newsletter() {
 
 /// A newsletter of 1,500 cells of about 130 characters laid out, then made the text to edit under
 /// a reply ([`flatten`]), timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-mime --lib measure_flatten -- --ignored --nocapture`.
+/// `cargo test --release -p promail-mime --lib measure_flatten -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_flatten() {

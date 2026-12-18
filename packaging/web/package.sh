@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build the browser version and zip it:  $DIST/mailcraft-web-<version>.zip
+# Build the browser version and zip it:  $DIST/promail-web-<version>.zip
 #
 # Usage: packaging/web/package.sh [--skip-build]
 #
 # Needs: trunk (cargo install trunk --locked) and the wasm32-unknown-unknown target. The zip holds
-# a self-contained static site in mailcraft-web-<version>/ that works from any URL path and inside
+# a self-contained static site in promail-web-<version>/ that works from any URL path and inside
 # an <iframe>. Hosting notes: packaging/web/README.md.
 #
 # Fonts: with CRAFT_FONTS_DIR set (an absolute path to a storytold/craft-fonts checkout), the
@@ -17,7 +17,7 @@ HERE="$ROOT/packaging/web"
 
 if [ "${1:-}" != "--skip-build" ]; then
   command -v trunk >/dev/null || { echo "error: trunk not found (cargo install trunk --locked)" >&2; exit 1; }
-  (cd "$ROOT/apps/mailcraft-web" && trunk build --release)
+  (cd "$ROOT/apps/promail-web" && trunk build --release)
 fi
 
 SITE="$ROOT/dist/web"
@@ -28,7 +28,7 @@ if grep -Eq '(src|href)="/[^/]' "$SITE/index.html"; then
   exit 1
 fi
 
-NAME="mailcraft-web-$VERSION"
+NAME="promail-web-$VERSION"
 WORK="$CARGO_TARGET_DIR/web-package"
 rm -rf "$WORK"
 mkdir -p "$WORK/$NAME"

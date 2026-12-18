@@ -22,7 +22,7 @@ fn a_memory_cache_names_its_changes_without_their_bytes() {
 /// before, the whole cache copied, measured and serialised (`web.rs`, `save`); now, the changed
 /// paths asked for.
 #[test]
-#[ignore = "measurement: cargo test --release -p mailcraft-store --lib autosave -- --ignored --nocapture"]
+#[ignore = "measurement: cargo test --release -p promail-store --lib autosave -- --ignored --nocapture"]
 fn measure_an_unchanged_autosave() {
     let s = Store::memory();
     // About 3 MB of documents, the most local storage is given.

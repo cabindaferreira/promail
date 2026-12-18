@@ -24,7 +24,7 @@ use super::*;
 /// What a window of its own draws in its pass; the actions it asks for go in the list.
 pub(crate) type Draw = std::sync::Arc<dyn Fn(&mut MailApp, &mut Ui, &mut Vec<Action>) + Send + Sync>;
 
-/// MailCraft's window state, shared with the passes of its windows of their own.
+/// Promail's window state, shared with the passes of its windows of their own.
 #[cfg(not(target_arch = "wasm32"))]
 pub type SharedApp = Arc<Mutex<MailApp>>;
 
@@ -46,7 +46,7 @@ impl MailApp {
         app
     }
 
-    /// The shared window state, for one pass. A panic let go while it was held (to end MailCraft)
+    /// The shared window state, for one pass. A panic let go while it was held (to end Promail)
     /// leaves it as it was, to be closed.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn lock(app: &Mutex<MailApp>) -> MutexGuard<'_, MailApp> {
@@ -124,7 +124,7 @@ impl MailApp {
 /// eframe draws a window of its own: its pass, with the window state locked.
 #[cfg(not(target_arch = "wasm32"))]
 fn own_pass(app: &Weak<Mutex<MailApp>>, ui: &mut Ui, draw: &Draw) {
-    // MailCraft closing.
+    // Promail closing.
     let Some(app) = app.upgrade() else { return };
     let mut app = match app.try_lock() {
         Ok(app) => app,

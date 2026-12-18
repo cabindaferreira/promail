@@ -6,7 +6,7 @@ use super::*;
 fn event(s: &mut Session, uid: &str, start: i64, end: i64) {
     let mut e = CalEvent { uid: uid.into(), summary: format!("Event {uid}"), start, end, dtstamp: NOW, ..Default::default() };
     ical::set_reminder(&mut e, Some(15));
-    s.pim_mut("sample").events.push(StoredEvent { calendar: mailcraft_model::pim::LOCAL.into(), event: e, ..Default::default() });
+    s.pim_mut("sample").events.push(StoredEvent { calendar: promail_model::pim::LOCAL.into(), event: e, ..Default::default() });
 }
 
 fn key(uid: &str, at: i64) -> String {

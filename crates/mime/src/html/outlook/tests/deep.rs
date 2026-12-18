@@ -24,7 +24,7 @@ fn boxes_left_open() -> String {
     BOX_LEFT_OPEN.repeat(400_000 / BOX_LEFT_OPEN.len())
 }
 
-/// How long those take to read: `cargo test --release -p mailcraft-mime --lib
+/// How long those take to read: `cargo test --release -p promail-mime --lib
 /// how_long_deep_copies_take -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]

@@ -2,7 +2,7 @@
 //! has no calendar of its own (Exchange says "No mailbox with such guid"): its people's are
 //! opened instead, as Outlook does; and in a message's To, a group can be replaced by its people.
 
-use mailcraft_model::pim::GroupMember;
+use promail_model::pim::GroupMember;
 
 use super::*;
 

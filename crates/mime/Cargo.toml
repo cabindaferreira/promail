@@ -1,17 +1,17 @@
 [package]
-name = "mailcraft-mime"
+name = "promail-mime"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "MailCraft MIME: parse messages for the list and reading pane, build outgoing mail, reply and forward drafts"
+description = "Promail MIME: parse messages for the list and reading pane, build outgoing mail, reply and forward drafts"
 
 [lints]
 workspace = true
 
 [dependencies]
-mailcraft-model = { workspace = true }
+promail-model = { workspace = true }
 mail-parser = { workspace = true }
 # Base64 and quoted-printable outside a parsed message (mail-parser 1.0 decodes with it too).
 encodify = "1.0"
@@ -38,6 +38,6 @@ test-support = []
 
 [dev-dependencies]
 # The work of the passes over hostile mail counted, held in proportion to it (`work::linear`).
-mailcraft-model = { workspace = true, features = ["count-work"] }
+promail-model = { workspace = true, features = ["count-work"] }
 # Property tests: several attachments from one parse are each one's own (tests/one_parse.rs).
 proptest = "1"

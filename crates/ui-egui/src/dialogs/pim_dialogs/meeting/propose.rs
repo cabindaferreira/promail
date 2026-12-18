@@ -2,7 +2,7 @@
 //! sent to the organizer, with an answer of Tentative or Decline beside it if wanted, as
 //! Outlook's.
 
-use mailcraft_engine::model::ical::CalEvent;
+use promail_engine::model::ical::CalEvent;
 
 use super::pattern::form_day;
 use super::*;

@@ -4,7 +4,7 @@
 //! complete, and it no longer waits there.
 //!
 //! What's watched is kept by Message-ID ([`REPLY_WATCHES`]): the copy is found in the account's
-//! Sent folder as it changes (filed by MailCraft, by the server, or after a restart), and a
+//! Sent folder as it changes (filed by Promail, by the server, or after a restart), and a
 //! reply in any folder its mail is read in as that changes, by its `In-Reply-To` or
 //! `References`. An automatic answer (an out-of-office, RFC 3834's `Auto-Submitted`) or mail
 //! sent in bulk isn't a reply: it was never someone answering.
@@ -60,9 +60,9 @@ impl ReplyWatch {
 /// Whether a follow-up kept under `message_id` (read from the disk) can be one: a Message-ID as
 /// kept for a follow-up, its day and its reminder's on days a follow-up may have.
 pub(super) fn sound(message_id: &str, f: SentFollowUp) -> bool {
-    let day = |d: i64| mailcraft_model::organize::FOLLOW_UP_DAYS.contains(&d);
+    let day = |d: i64| promail_model::organize::FOLLOW_UP_DAYS.contains(&d);
     !message_id.trim().is_empty()
-        && message_id.len() <= mailcraft_model::organize::MAX_FOLLOW_UP_ID
+        && message_id.len() <= promail_model::organize::MAX_FOLLOW_UP_ID
         && f.due.is_none_or(day)
         && f.reminder.is_none_or(|at| day(at.div_euclid(86_400)))
 }
@@ -80,7 +80,7 @@ impl Session {
     /// its copy is looked for in Sent, then a reply to it.
     pub(crate) fn watch_for_reply(&mut self, c: &Compose, raw: &[u8], at: i64) {
         let Some(follow_up) = c.follow_up else { return };
-        let message_id = mailcraft_mime::written_message_id(raw).trim().to_string();
+        let message_id = promail_mime::written_message_id(raw).trim().to_string();
         let watch = ReplyWatch { account: c.account.clone(), message_id, follow_up, flagged: false, since: at };
         if !watch.sound() {
             return;
@@ -98,7 +98,7 @@ impl Session {
     /// watched under it (it goes again under another), and its follow-up goes with the message
     /// being written.
     pub(crate) fn take_watch(&mut self, id: &str) -> Option<SentFollowUp> {
-        let id = mailcraft_model::thread::norm_id(id);
+        let id = promail_model::thread::norm_id(id);
         let at = self.reply_watches.iter().position(|w| !w.flagged && !id.is_empty() && w.message_id == id)?;
         let w = self.reply_watches.remove(at);
         self.save_reply_watches();
@@ -146,7 +146,7 @@ impl Session {
             return false;
         }
         for (m, f) in &found {
-            // Not on Undo: MailCraft did it, as the message was written to have it.
+            // Not on Undo: Promail did it, as the message was written to have it.
             self.flag_for_follow_up(std::slice::from_ref(m), Some(f.due), Some(f.reminder));
             if let Some(w) = self.reply_watches.iter_mut().find(|w| w.message_id == m.message_id.trim()) {
                 w.flagged = true;

@@ -157,7 +157,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                     }
                     now |= top.double_clicked();
                 }
-                for f in acc.folders.iter().filter(|f| !mailcraft_engine::model::is_within(&f.path, folder, d) && folder_matches(f, &needle)) {
+                for f in acc.folders.iter().filter(|f| !promail_engine::model::is_within(&f.path, folder, d) && folder_matches(f, &needle)) {
                     let picked = chosen.as_ref().is_some_and(|c| c.as_deref() == Some(f.path.as_str()));
                     // Under the account's row.
                     let row = folder_row(ui, t, crate::panes::nav::role_icon(f.look()), &crate::i18n::folder(f), f.depth() + 1, picked);
@@ -296,5 +296,5 @@ fn folder_row(ui: &mut Ui, t: &Tokens, icon: Icon, name: &str, depth: usize, pic
 fn folder_matches(f: &Folder, needle: &str) -> bool {
     needle.is_empty()
         || crate::i18n::folder(f).to_lowercase().contains(needle)
-        || mailcraft_engine::model::utf7::decode(&f.path).to_lowercase().contains(needle)
+        || promail_engine::model::utf7::decode(&f.path).to_lowercase().contains(needle)
 }

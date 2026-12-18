@@ -76,7 +76,7 @@ fn states() -> Vec<(&'static str, Vec<String>)> {
     a.run("compose.discard", json!({}));
     // With an OpenPGP key of its own: Sign and Encrypt, and who can read it encrypted.
     let secret = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../pgp/testdata/riley-secret.asc")).unwrap();
-    let k = mailcraft_engine::pgp::read_secret_key(&secret, "").unwrap();
+    let k = promail_engine::pgp::read_secret_key(&secret, "").unwrap();
     let event = MailEvent::PgpKeys { account: "sample".into(), keys: vec![k.public], imported: Some(k.info.fingerprint), error: None };
     a.session.apply(event);
     a.run("mail.new", json!({}));
@@ -99,7 +99,7 @@ fn states() -> Vec<(&'static str, Vec<String>)> {
     a.run("mail.new", json!({"account": file}));
     a.run("compose.update", json!({"to": "ann@example.org", "subject": "Plans"}));
     settle(&mut a, "blocked", wide);
-    a.ui.compose_alert = Some(crate::reading::ComposeAlert::Blocked(mailcraft_engine::SendBlock::DataFile));
+    a.ui.compose_alert = Some(crate::reading::ComposeAlert::Blocked(promail_engine::SendBlock::DataFile));
     settle(&mut a, "blocked-alert", wide);
     out
 }
@@ -131,7 +131,7 @@ fn the_message_form_draws_in_each_state() {
     assert!(has("two", "Also being written:") && has("two", "First thoughts"), "{:?}", get("two"));
     assert!(has("window", "Window") || has("window", "ann@example.org"), "{:?}", get("window"));
     assert!(has("signed", "Sign") && has("signed", "Encrypt"), "{:?}", get("signed"));
-    let why = crate::reading::send_block_text(mailcraft_engine::SendBlock::DataFile);
+    let why = crate::reading::send_block_text(promail_engine::SendBlock::DataFile);
     assert!(has("blocked", &why) && has("blocked", "Add an account"), "{:?}", get("blocked"));
     assert_eq!(get("blocked-alert").iter().filter(|t| *t == "Add an account").count(), 2, "in the bar and in the alert");
 }
@@ -191,12 +191,12 @@ fn a_message_being_written_is_flagged_to_follow_up() {
         click(ctx, a, at);
     };
     let follow_up = |a: &MailApp| a.session.compose.as_ref().and_then(|c| c.follow_up);
-    let today = mailcraft_engine::model::dates::today(&a.session.clock);
+    let today = promail_engine::model::dates::today(&a.session.clock);
     pick(&ctx, &mut a, "Options");
     pick(&ctx, &mut a, "Follow up");
     pick(&ctx, &mut a, "Tomorrow");
-    assert_eq!(follow_up(&a), Some(mailcraft_engine::SentFollowUp { due: Some(today + 1), reminder: None }));
-    let day = mailcraft_engine::model::dates::day_short(today + 1, &a.session.clock);
+    assert_eq!(follow_up(&a), Some(promail_engine::SentFollowUp { due: Some(today + 1), reminder: None }));
+    let day = promail_engine::model::dates::day_short(today + 1, &a.session.clock);
     let said = format!("Follow up · Due {day}");
     for _ in 0..3 {
         drawn(&ctx, &mut a, wide);
@@ -208,13 +208,13 @@ fn a_message_being_written_is_flagged_to_follow_up() {
     pick(&ctx, &mut a, "Custom…");
     let Some(Dialog::FollowUp(f)) = a.ui.dialog.as_mut() else { panic!("the Custom form: {:?}", a.ui.dialog.is_some()) };
     assert_eq!((f.subject.as_str(), &f.target), ("Budget", &crate::pim_dialogs::follow_up::FollowUpTarget::Compose));
-    assert_eq!(f.due, mailcraft_engine::model::dates::day_string(today + 1), "as it's flagged");
+    assert_eq!(f.due, promail_engine::model::dates::day_string(today + 1), "as it's flagged");
     f.due = "2026-12-24".into();
     f.remind = true;
     f.reminder_date = "2026-12-23".into();
     pick(&ctx, &mut a, "OK");
     let f = follow_up(&a).expect("flagged");
-    assert_eq!(f.due, Some(mailcraft_engine::model::dates::days_from_civil(2026, 12, 24)));
+    assert_eq!(f.due, Some(promail_engine::model::dates::days_from_civil(2026, 12, 24)));
     assert!(f.reminder.is_some());
 
     // Clear flag: not flagged, nothing said on the row.

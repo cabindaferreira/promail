@@ -1,10 +1,10 @@
 //! Pinning into a data file and back: Outlook's files have no pin, so a pinned message carries
-//! MailCraft's own property (`pst_pim::PINNED`), in the Unicode format and the ANSI one, and the
+//! Promail's own property (`pst_pim::PINNED`), in the Unicode format and the ANSI one, and the
 //! import pins it again; a message without it comes in unpinned.
 
 use super::*;
 use crate::data_files::scratch::scratch;
-use mailcraft_pst::{NamedPropertyGuid, NamedPropertyId, PropertyValue as V, PstStore, write};
+use promail_pst::{NamedPropertyGuid, NamedPropertyId, PropertyValue as V, PstStore, write};
 
 /// The account's Inbox: "Pinned" pinned (and in a category), "Loose" not.
 fn account(dir: &Path) -> Store {
@@ -17,7 +17,7 @@ fn account(dir: &Path) -> Store {
         mime::summary_from_full(&raw, key, flags, 10, 0)
     };
     let mut pinned = Flags { seen: true, keywords: vec!["to=20do".into()], ..Default::default() };
-    pinned.set_keyword(mailcraft_model::PINNED, true);
+    pinned.set_keyword(promail_model::PINNED, true);
     let inbox = FolderState {
         validity: 1,
         uid_next: 3,
@@ -25,8 +25,7 @@ fn account(dir: &Path) -> Store {
         ..Default::default()
     };
     store.save_folder("a1", "INBOX", &inbox).unwrap();
-    let inbox =
-        mailcraft_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     store.save_folders("a1", &[inbox]).unwrap();
     store
 }
@@ -96,7 +95,7 @@ fn pinning_goes_into_an_ansi_data_file_and_back() {
     let dir = scratch("pst-export-pinned-ansi");
     let store = account(&dir);
     let file = dir.join("Old.pst");
-    write::create_empty(&file, mailcraft_pst::Format::Ansi).unwrap();
+    write::create_empty(&file, promail_pst::Format::Ansi).unwrap();
     assert_eq!(export(&store, "a1", "Riley's mail", &file, NONE, &mut |_| {}).unwrap().messages, 2);
     assert_eq!(format_of(&file), Format::Ansi);
     let got = pins(read_file(&file));
@@ -107,12 +106,12 @@ fn pinning_goes_into_an_ansi_data_file_and_back() {
     );
 }
 
-/// A file written without MailCraft's pin (Outlook's, say) comes in unpinned, and so does one
+/// A file written without Promail's pin (Outlook's, say) comes in unpinned, and so does one
 /// whose pin says false.
 #[test]
 fn a_message_without_the_pin_comes_in_unpinned() {
-    use mailcraft_pst::PS_PUBLIC_STRINGS;
-    use mailcraft_pst::write::{Name, NewValue};
+    use promail_pst::PS_PUBLIC_STRINGS;
+    use promail_pst::write::{Name, NewValue};
     let dir = scratch("pst-export-unpinned");
     let file = dir.join("Theirs.pst");
     let message = |subject, message_id, properties| write::NewMessage { properties, ..plain_message(subject, message_id) };
@@ -121,7 +120,7 @@ fn a_message_without_the_pin_comes_in_unpinned() {
         BatchMessage { message: message("Plain", "<plain@example.com>", &[]), attachments: &[] },
         BatchMessage { message: message("Unpinned", "<unpinned@example.com>", &unpinned), attachments: &[] },
     ];
-    write::create_empty(&file, mailcraft_pst::Format::Unicode).unwrap();
+    write::create_empty(&file, promail_pst::Format::Unicode).unwrap();
     write::append(&file, &["Inbox"], &batch).unwrap();
     assert_eq!(imported(&file, &dir, "b1"), [("Plain".into(), false, vec![]), ("Unpinned".into(), false, vec![])]);
 }

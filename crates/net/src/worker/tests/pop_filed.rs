@@ -1,8 +1,8 @@
 //! Issue #57: what's filed in a POP account's folders shows at once. Those folders are only on
 //! this computer, so nothing reads them again by itself.
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::{AccountConfig, Flags, Security, ServerConfig, SyncStatus};
+use promail_model::job::Secret;
+use promail_model::{AccountConfig, Flags, Security, ServerConfig, SyncStatus};
 
 use super::*;
 

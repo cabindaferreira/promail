@@ -84,7 +84,7 @@ impl Session {
                         f.account.clone_from(&config.id);
                     }
                 }
-                mailcraft_model::arrange_folders(&mut folders, config.root_folder.as_deref(), config.is_imap());
+                promail_model::arrange_folders(&mut folders, config.root_folder.as_deref(), config.is_imap());
                 self.accounts.push(AccountState {
                     config,
                     folders,
@@ -105,7 +105,7 @@ impl Session {
                 local.push(a.config.id.clone());
             }
         }
-        // Imports interrupted, stopped or being removed when MailCraft last closed.
+        // Imports interrupted, stopped or being removed when Promail last closed.
         self.load_imports();
         let local: Vec<String> = local.into_iter().filter(|id| self.account(id).is_some()).collect();
         // Counted again on opening, unless big: a big data file's counts were kept as it came in
@@ -200,7 +200,7 @@ impl Session {
         if server.is_empty() {
             return Err(CmdError::Params("the calendar server's address is required".into()));
         }
-        let dav = mailcraft_model::DavSettings { caldav: server.clone(), carddav: server, username: None };
+        let dav = promail_model::DavSettings { caldav: server.clone(), carddav: server, username: None };
         let config = AccountConfig {
             name: name.to_string(),
             email: email.to_string(),
@@ -239,7 +239,7 @@ impl Session {
         let name = if a.config.name.trim().is_empty() { a.config.email.clone() } else { a.config.name.clone() };
         // When flagged messages are due, and when completed ones were done, which only this
         // computer keeps, go into the file too.
-        let follow_up = mailcraft_model::organize::FollowUpDays {
+        let follow_up = promail_model::organize::FollowUpDays {
             due: self.prefs.follow_up.clone(),
             done: self.prefs.follow_up_done.clone(),
             reminder: self.prefs.mail_reminders.clone(),
@@ -392,7 +392,7 @@ impl Session {
         self.forget_transfers(id);
         self.forget_archiving(id);
         self.cache.retain(|(a, _), _| a != id);
-        // Its messages held for their drafts go with it: kept as MailCraft closes, they'd be
+        // Its messages held for their drafts go with it: kept as Promail closes, they'd be
         // written into a removed account's folder, and sent up by a later one of the same id.
         self.saving.retain(|c| c.account != id);
         self.forget_echoes(id);
@@ -447,12 +447,12 @@ impl Session {
     /// password in the keychain.
     pub fn use_microsoft_sign_in(&mut self, id: &str) -> CmdResult {
         let a = self.account_mut(id).ok_or_else(|| CmdError::Params(format!("no account `{id}`")))?;
-        if !mailcraft_model::microsoft_password_account(&a.config) {
+        if !promail_model::microsoft_password_account(&a.config) {
             return Err(CmdError::Params("this account doesn't sign in to Microsoft with a password".into()));
         }
         a.config.oauth = Some("microsoft".into());
         // Outlook.com's own servers, where the address is one of Microsoft's.
-        if a.config.imap.host.trim().is_empty() || mailcraft_model::microsoft_consumer(&a.config.email) && a.config.pop.is_none() {
+        if a.config.imap.host.trim().is_empty() || promail_model::microsoft_consumer(&a.config.email) && a.config.pop.is_none() {
             let guess = AccountConfig::guess(&a.config.email);
             a.config.imap = guess.imap;
             a.config.smtp = guess.smtp;
@@ -471,12 +471,12 @@ impl Session {
     pub fn use_graph(&mut self, id: &str) -> CmdResult {
         let a = self.account(id).ok_or_else(|| CmdError::Params(format!("no account `{id}`")))?;
         let c = a.config.clone();
-        let microsoft = c.oauth.as_deref() == Some("microsoft") || mailcraft_model::microsoft_password_account(&c);
+        let microsoft = c.oauth.as_deref() == Some("microsoft") || promail_model::microsoft_password_account(&c);
         if c.graph.is_some() || c.jmap.is_some() || c.ews.is_some() || c.pop.is_some() || !microsoft {
             return Err(CmdError::Params("only a Microsoft account connected over IMAP can move to Microsoft Graph".into()));
         }
         if !self.oauth_available.iter().any(|p| p == "microsoft") {
-            return Err(CmdError::Params("signing in with Microsoft isn't set up in this copy of MailCraft".into()));
+            return Err(CmdError::Params("signing in with Microsoft isn't set up in this copy of Promail".into()));
         }
         let at = self.accounts.iter().position(|x| x.config.id == id).unwrap_or(0);
         // What's being written from it stays its: from the account as it is after, with the
@@ -495,7 +495,7 @@ impl Session {
             // And its other addresses.
             identities: c.identities,
             oauth: Some("microsoft".into()),
-            graph: Some(mailcraft_model::GRAPH_URL.to_string()),
+            graph: Some(promail_model::GRAPH_URL.to_string()),
             ..Default::default()
         };
         let new = self.add_account(config, None)?;
@@ -514,7 +514,7 @@ impl Session {
         Ok(serde_json::json!({ "account": new, "graph": true }))
     }
 
-    /// What closing MailCraft would lose (issue #4): online-only accounts' mail still waiting to
+    /// What closing Promail would lose (issue #4): online-only accounts' mail still waiting to
     /// be sent, and their changes not yet on the server, held in memory only.
     pub fn lost_on_close(&self) -> (usize, usize) {
         let online: Vec<&str> = self.accounts.iter().filter(|a| a.config.keeps_online()).map(|a| a.config.id.as_str()).collect();
@@ -589,14 +589,14 @@ impl Session {
     /// (`$label2`), and a name not in the list the keyword Thunderbird makes of it
     /// (`category:"To do list"` → `to=20do=20list`, issue #28); the server knows no names.
     pub fn server_query(&self, q: &str) -> String {
-        mailcraft_model::search::Query::with_keywords(q, |v| match self.category(v) {
+        promail_model::search::Query::with_keywords(q, |v| match self.category(v) {
             Some(c) => Some(c.keyword.clone()),
-            None if !mailcraft_model::is_keyword(v) => Some(mailcraft_model::keyword_for(v)),
+            None if !promail_model::is_keyword(v) => Some(promail_model::keyword_for(v)),
             None => None,
         })
     }
 
-    /// Ask for MailCraft's releases (File › About › Check for updates).
+    /// Ask for Promail's releases (File › About › Check for updates).
     pub(crate) fn check_updates(&mut self) {
         self.update = UpdateCheck::Checking;
         self.jobs.push(Job::CheckUpdates);
@@ -639,7 +639,7 @@ impl Session {
         let other_user = config.is_calendar_only() && a.config.username != config.username;
         a.config = config.clone();
         // Its root folder changed (issue #353): its folders where they now go, at once.
-        mailcraft_model::arrange_folders(&mut a.folders, config.root_folder.as_deref(), config.is_imap());
+        promail_model::arrange_folders(&mut a.folders, config.root_folder.as_deref(), config.is_imap());
         let server = config.has_server();
         self.save_accounts();
         if other_user {
@@ -679,9 +679,9 @@ impl Session {
         if username.is_some() && password.is_none() && before.username != username {
             return Err(CmdError::Params("the calendar server's password is required".into()));
         }
-        let dav = mailcraft_model::DavSettings { caldav, carddav, username };
+        let dav = promail_model::DavSettings { caldav, carddav, username };
         let changed = config.dav.clone().unwrap_or_default() != dav || password.is_some();
-        config.dav = (dav != mailcraft_model::DavSettings::default()).then_some(dav);
+        config.dav = (dav != promail_model::DavSettings::default()).then_some(dav);
         // Refused before its password is queued: else the account, unchanged, would be marked
         // as needing encryption when the job is held back.
         if let Some(why) = self.org_refuses_servers(&config) {

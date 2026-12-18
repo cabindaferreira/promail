@@ -2,9 +2,9 @@
 //! a list of tasks alone (Nextcloud's), and a calendar that takes to-dos with its events
 //! (SOGo's, Radicale's), read once for both.
 
-use mailcraft_model::ical::{self, CalEvent};
-use mailcraft_model::pim::{Pim, StoredTask, Task, Tombstone};
-use mailcraft_model::zone::Zone;
+use promail_model::ical::{self, CalEvent};
+use promail_model::pim::{Pim, StoredTask, Task, Tombstone};
+use promail_model::zone::Zone;
 
 use super::*;
 use crate::dav::{Dav, Where, sync};
@@ -31,7 +31,7 @@ fn server_with_tasks() -> Server {
 }
 
 /// What the engine keeps after a sync, as these tests need it.
-fn kept_after(pim: &mut Pim, s: &mailcraft_model::pim::DavSync) {
+fn kept_after(pim: &mut Pim, s: &promail_model::pim::DavSync) {
     pim.calendars = s.calendars.clone().unwrap_or_default();
     pim.events = s.events.clone();
     pim.task_lists = s.task_lists.clone().unwrap_or_default();
@@ -153,7 +153,7 @@ fn a_new_task_stored_already_is_read_not_refused() {
     assert!(again.list_tasks.iter().any(|t| t.task.uid == "twice" && t.href == format!("{tasks_list}twice.ics")), "read in this sync");
 }
 
-/// What other programs store that MailCraft's tasks don't hold: a to-do with no uid gets one,
+/// What other programs store that Promail's tasks don't hold: a to-do with no uid gets one,
 /// the same at every sync; one with an occurrence changed on its own (`RECURRENCE-ID`) comes as
 /// the task alone, marked so, and isn't written back (its occurrence would be lost) even when
 /// marked changed.
@@ -189,7 +189,7 @@ BEGIN:VTODO\r\nUID:weekly\r\nRECURRENCE-ID;VALUE=DATE:20270111\r\nSUMMARY:Water 
 }
 
 /// Found on a real Mailcow: SOGo's collection tag is the time of its last change in seconds,
-/// so a task changed in its web page in the second MailCraft read the tag left the tag as it
+/// so a task changed in its web page in the second Promail read the tag left the tag as it
 /// was, and the change was never read. A tag that reads as the second of the sync isn't kept:
 /// the next sync looks at the items.
 #[test]
@@ -248,7 +248,7 @@ fn a_read_only_list_is_marked() {
     assert_eq!(ro, [false, true]);
 }
 
-/// Issue #294: a server with no task list (a new Nextcloud account's) keeps none of MailCraft's
+/// Issue #294: a server with no task list (a new Nextcloud account's) keeps none of Promail's
 /// tasks. One asked for is made at the next sync, a list of to-dos alone named as asked, and read
 /// in the same sync; one named as another there is made beside it, and the server's refusal said.
 #[test]

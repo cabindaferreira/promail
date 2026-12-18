@@ -4,7 +4,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_net::pst;
+use promail_net::pst;
 
 fuzz_target!(|input: &[u8]| {
     if let Some(same) = pst::checkpoint_from_bytes(input) {

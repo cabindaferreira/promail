@@ -4,7 +4,7 @@
 //! a pass of the index may put summaries right):
 //!
 //! ```text
-//! MC_CACHE=C:\mc-bench\cache cargo test -p mailcraft-engine --release --lib bench::files -- --ignored --nocapture
+//! MC_CACHE=C:\mc-bench\cache cargo test -p promail-engine --release --lib bench::files -- --ignored --nocapture
 //! ```
 //!
 //! It prints the three counts (numbers only) and fails when they differ.

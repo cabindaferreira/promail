@@ -1,7 +1,7 @@
 //! A repeating event's occurrences against the fake Graph: one deleted here is deleted there,
 //! and those the series has lost there are read as taken out.
 
-use mailcraft_model::pim::{Pim, StoredEvent};
+use promail_model::pim::{Pim, StoredEvent};
 
 use super::*;
 
@@ -15,7 +15,7 @@ fn weekly() -> Data {
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"));
     d.calendars.push(("CAL1".into(), "Calendar".into()));
-    let at = |t: i64| serde_json::json!({"dateTime": mailcraft_model::dates::utc_date_time(t), "timeZone": "UTC"});
+    let at = |t: i64| serde_json::json!({"dateTime": promail_model::dates::utc_date_time(t), "timeZone": "UTC"});
     d.events.push(serde_json::json!({
         "id": "EV-weekly", "iCalUId": "weekly-1", "calendar": "CAL1", "subject": "Stand-up", "changeKey": "ck1",
         "start": at(FIRST), "end": at(FIRST + 1800),
@@ -27,7 +27,7 @@ fn weekly() -> Data {
         .map(|n| {
             let original = FIRST + n * WEEK;
             let start = if n == 2 { original + 2 * 3600 } else { original };
-            serde_json::json!({"id": format!("EV-weekly-{}", n + 1), "start": at(start), "originalStart": mailcraft_model::dates::utc_stamp(original)})
+            serde_json::json!({"id": format!("EV-weekly-{}", n + 1), "start": at(start), "originalStart": promail_model::dates::utc_stamp(original)})
         })
         .collect();
     d.instances.push(("EV-weekly".into(), instances));
@@ -96,7 +96,7 @@ fn an_occurrence_already_gone_on_graph_is_done() {
 #[test]
 fn changed_occurrences_go_both_ways_through_graph() {
     let mut d = weekly();
-    let at = |t: i64| serde_json::json!({"dateTime": mailcraft_model::dates::utc_date_time(t), "timeZone": "UTC"});
+    let at = |t: i64| serde_json::json!({"dateTime": promail_model::dates::utc_date_time(t), "timeZone": "UTC"});
     let fourth = FIRST + 3 * WEEK;
     let changed = d.instances[0].1.iter_mut().find(|o| o["id"] == "EV-weekly-4").unwrap();
     for (k, v) in [
@@ -122,7 +122,7 @@ fn changed_occurrences_go_both_ways_through_graph() {
     let series = read.events.iter().find(|e| e.href == "EV-weekly").unwrap().clone();
     let second = FIRST + WEEK;
     let mut moved = StoredEvent { href: String::new(), etag: String::new(), dirty: true, ..series.clone() };
-    moved.event = mailcraft_model::ical::CalEvent {
+    moved.event = promail_model::ical::CalEvent {
         recurrence_id: Some(second),
         rrule: None,
         exdates: Vec::new(),
@@ -133,7 +133,7 @@ fn changed_occurrences_go_both_ways_through_graph() {
     };
     // And one the series there has lost (the fifth).
     let lost = StoredEvent {
-        event: mailcraft_model::ical::CalEvent { recurrence_id: Some(FIRST + 4 * WEEK), start: FIRST + 4 * WEEK, ..moved.event.clone() },
+        event: promail_model::ical::CalEvent { recurrence_id: Some(FIRST + 4 * WEEK), start: FIRST + 4 * WEEK, ..moved.event.clone() },
         ..moved.clone()
     };
     let pim = Pim { events: vec![series, moved, lost], ..Default::default() };

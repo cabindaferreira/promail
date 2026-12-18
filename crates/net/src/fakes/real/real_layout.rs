@@ -1,8 +1,8 @@
 //! Issue #41 through a real server, run by hand:
 //!
 //! ```text
-//! MAILCRAFT_REAL_LAYOUT="127.0.0.1:3025 127.0.0.1:3143 ben@studio.test benpw" \
-//!   cargo test -p mailcraft-net real_newsletter_layout -- --ignored --nocapture
+//! PROMAIL_REAL_LAYOUT="127.0.0.1:3025 127.0.0.1:3143 ben@studio.test benpw" \
+//!   cargo test -p promail-net real_newsletter_layout -- --ignored --nocapture
 //! ```
 //!
 //! A newsletter of blocks stacked one on another, as the tester's, sent over SMTP and read back
@@ -12,15 +12,15 @@
 use super::real_servers::{at, delivered};
 
 #[test]
-#[ignore = "needs real SMTP and IMAP servers in MAILCRAFT_REAL_LAYOUT"]
+#[ignore = "needs real SMTP and IMAP servers in PROMAIL_REAL_LAYOUT"]
 fn real_newsletter_layout() {
-    use mailcraft_mime::layout::Block;
-    let Ok(v) = std::env::var("MAILCRAFT_REAL_LAYOUT") else {
-        eprintln!("MAILCRAFT_REAL_LAYOUT isn't set: skipped");
+    use promail_mime::layout::Block;
+    let Ok(v) = std::env::var("PROMAIL_REAL_LAYOUT") else {
+        eprintln!("PROMAIL_REAL_LAYOUT isn't set: skipped");
         return;
     };
     let p: Vec<&str> = v.split_whitespace().collect();
-    let [smtp, imap, user, password] = p.as_slice() else { panic!("MAILCRAFT_REAL_LAYOUT: smtp imap user password") };
+    let [smtp, imap, user, password] = p.as_slice() else { panic!("PROMAIL_REAL_LAYOUT: smtp imap user password") };
     let id = std::process::id();
     let block = |text: &str| {
         format!(
@@ -41,7 +41,7 @@ fn real_newsletter_layout() {
     let mut c = crate::imap::Client::connect(&at(imap)).unwrap();
     c.login(user, password).unwrap();
     let (uid, got) = delivered(&mut c, &format!("Stacked {id}"));
-    let p = mailcraft_mime::parse(&got).unwrap();
+    let p = promail_mime::parse(&got).unwrap();
     let Some(Block::Table(outer)) = p.layout.first() else { panic!("no layout: {:?}", p.layout) };
     let blocks: Vec<_> = outer.rows[0][0].blocks.iter().filter_map(|b| if let Block::Table(t) = b { Some(t) } else { None }).collect();
     eprintln!("{} blocks; room {:?}", blocks.len(), blocks.iter().map(|t| (t.spacing, t.padding, t.rows[0][0].padding)).collect::<Vec<_>>());
@@ -51,8 +51,8 @@ fn real_newsletter_layout() {
     );
     assert_eq!(outer.rows[0][0].blocks.len(), 3, "nothing between the blocks");
     assert!(!p.text.chars().any(|c| ('\u{2500}'..='\u{257F}').contains(&c)), "{}", p.text);
-    let key = mailcraft_model::MessageKey { account: "r".into(), folder: "INBOX".into(), validity: 1, uid };
-    let s = mailcraft_mime::summary_from_full(&got, key, mailcraft_model::Flags::default(), 0, 0);
+    let key = promail_model::MessageKey { account: "r".into(), folder: "INBOX".into(), validity: 1, uid };
+    let s = promail_mime::summary_from_full(&got, key, promail_model::Flags::default(), 0, 0);
     eprintln!("preview: {}", s.preview);
     assert!(s.preview.starts_with("Banner First block, line one. Centred block"), "{}", s.preview);
 }

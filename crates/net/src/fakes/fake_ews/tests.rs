@@ -2,9 +2,9 @@
 
 use std::time::{Duration, Instant};
 
-use mailcraft_model::job::{Secret, Vacation};
-use mailcraft_model::{AccountConfig, Event, Flag, Job, Op, SyncStatus};
-use mailcraft_store::Store;
+use promail_model::job::{Secret, Vacation};
+use promail_model::{AccountConfig, Event, Flag, Job, Op, SyncStatus};
+use promail_store::Store;
 
 use super::*;
 use crate::fakes::exchange_e2e::{Exchange, OnServer, an_exchange_account_end_to_end};
@@ -518,7 +518,7 @@ fn sending_and_automatic_replies_dont_wait_for_a_long_sync() {
             sent_folder: Some("Sent Items".into()),
         });
     }
-    let away = mailcraft_model::job::Vacation { enabled: true, text: "Away".into(), ..Default::default() };
+    let away = promail_model::job::Vacation { enabled: true, text: "Away".into(), ..Default::default() };
     pool.submit(Job::SetVacation { account: "a1".into(), vacation: away.clone() });
     let done = |seen: &[Event]| -> Vec<u64> { seen.iter().filter_map(|e| if let Event::Sent { id, .. } = e { Some(*id) } else { None }).collect() };
     let set = |e: &Event| matches!(e, Event::Vacation { vacation: Some(v), error: None, .. } if *v == away);
@@ -527,7 +527,7 @@ fn sending_and_automatic_replies_dont_wait_for_a_long_sync() {
     assert!(failed.is_empty(), "{failed:?}");
     assert_eq!(done(&seen), [8, 9, 10]);
     assert_eq!(data.lock().unwrap().held, 1, "the sync still held");
-    let subjects: Vec<String> = data.lock().unwrap().sent.iter().map(|r| mailcraft_mime::parse(r).map(|p| p.subject).unwrap_or_default()).collect();
+    let subjects: Vec<String> = data.lock().unwrap().sent.iter().map(|r| promail_mime::parse(r).map(|p| p.subject).unwrap_or_default()).collect();
     assert_eq!(subjects, ["Quick answer", "Second", "Third", "Fourth"]);
     // Let go, the sync carries on, and finishes (Sent Items read again once however many went).
     data.lock().unwrap().hold = false;
@@ -581,10 +581,10 @@ fn special_folders_keep_the_names_exchange_gives_them() {
     let server = serve(d);
     let c = crate::ews::Client::connect(&server.url, &format!("{DOMAIN}\\{USER}"), PASSWORD, "riley@contoso.example").unwrap();
     let folders = crate::ews::list_folders(&c, &mut crate::jmap::State::default(), "a1").unwrap();
-    let named = |role: mailcraft_model::FolderRole| folders.iter().find(|f| f.role == role).map(|f| (f.path.clone(), f.display_name())).unwrap();
-    assert_eq!(named(mailcraft_model::FolderRole::Inbox), ("INBOX".to_string(), "Postvak IN".to_string()));
-    assert_eq!(named(mailcraft_model::FolderRole::Sent).1, "Verzonden items");
-    assert_eq!(named(mailcraft_model::FolderRole::Trash).1, "Verwijderde items");
+    let named = |role: promail_model::FolderRole| folders.iter().find(|f| f.role == role).map(|f| (f.path.clone(), f.display_name())).unwrap();
+    assert_eq!(named(promail_model::FolderRole::Inbox), ("INBOX".to_string(), "Postvak IN".to_string()));
+    assert_eq!(named(promail_model::FolderRole::Sent).1, "Verzonden items");
+    assert_eq!(named(promail_model::FolderRole::Trash).1, "Verwijderde items");
     let own = folders.iter().find(|f| f.path == "Afgehandeld").unwrap();
     assert_eq!((own.name.as_deref(), own.display_name().as_str()), (None, "Afgehandeld"));
 }
@@ -592,12 +592,12 @@ fn special_folders_keep_the_names_exchange_gives_them() {
 /// For looking at the app against an Exchange server whose mailbox was made in Dutch, with
 /// a shared mailbox mapped to it, on 127.0.0.1:8085 without TLS (`CONTOSO\riley`, password
 /// `pw`): add the account with `"ews": "http://127.0.0.1:8085/EWS/Exchange.asmx"`.
-/// Run: `cargo test -p mailcraft-net serve_ews_for_the_app -- --ignored`.
+/// Run: `cargo test -p promail-net serve_ews_for_the_app -- --ignored`.
 #[test]
 #[ignore = "a server for looking at the app, run by hand: it never ends"]
 fn serve_ews_for_the_app() {
-    // `MAILCRAFT_FAKE_OPEN`: signed in by a front in front of it (gap 5's Kerberos one).
-    let mut d = Data { open: std::env::var_os("MAILCRAFT_FAKE_OPEN").is_some(), ..Default::default() };
+    // `PROMAIL_FAKE_OPEN`: signed in by a front in front of it (gap 5's Kerberos one).
+    let mut d = Data { open: std::env::var_os("PROMAIL_FAKE_OPEN").is_some(), ..Default::default() };
     let inbox = d.folder("Postvak IN", None, Some("inbox"), "IPF.Note");
     d.folder("Concepten", None, Some("drafts"), "IPF.Note");
     d.folder("Verzonden items", None, Some("sentitems"), "IPF.Note");
@@ -607,9 +607,9 @@ fn serve_ews_for_the_app() {
     d.folder("Afgehandeld", None, None, "IPF.Note");
     d.deliver(&inbox, &mail("Weekly report", "o1"), false, "2026-10-19T08:00:00Z");
     d.deliver(&inbox, &mail("Re: Weekly report", "o2"), false, "2026-10-19T09:00:00Z");
-    // `MAILCRAFT_FAKE_COUNT`: that many older ones in Afgehandeld ("Message 1" the oldest,
+    // `PROMAIL_FAKE_COUNT`: that many older ones in Afgehandeld ("Message 1" the oldest,
     // each body `needle-<n>`), for more mail than is kept (gap #7).
-    let count: u32 = std::env::var("MAILCRAFT_FAKE_COUNT").ok().and_then(|n| n.parse().ok()).unwrap_or(0);
+    let count: u32 = std::env::var("PROMAIL_FAKE_COUNT").ok().and_then(|n| n.parse().ok()).unwrap_or(0);
     let done = d.by_name("Afgehandeld").map(|f| f.id.clone()).unwrap_or_default();
     for n in 1..=count.min(20_000) {
         let raw = format!(
@@ -685,8 +685,8 @@ fn serve_ews_for_the_app() {
     // bob@contoso.example): this week, a meeting he shares the subject of on Tuesday morning, a
     // tentative hour on Wednesday, Thursday away.
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
-    let monday = now.div_euclid(86_400) - i64::from(mailcraft_model::dates::weekday_index(now.div_euclid(86_400)));
-    let when = |day: i64, hour: i64| mailcraft_model::dates::utc_date_time((monday + day) * 86_400 + hour * 3600);
+    let monday = now.div_euclid(86_400) - i64::from(promail_model::dates::weekday_index(now.div_euclid(86_400)));
+    let when = |day: i64, hour: i64| promail_model::dates::utc_date_time((monday + day) * 86_400 + hour * 3600);
     d.busy("bob@contoso.example", &when(1, 9), &when(1, 11), "Busy", Some("Budget review"));
     d.busy("bob@contoso.example", &when(2, 14), &when(2, 15), "Tentative", None);
     d.busy("bob@contoso.example", &when(3, 0), &when(4, 0), "OOF", None);

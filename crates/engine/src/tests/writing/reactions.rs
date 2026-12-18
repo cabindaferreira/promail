@@ -1,13 +1,13 @@
 //! Issue #39: reactions (RFC 9078), sent from the message shown and gathered under it.
 
-use mailcraft_model::MessageKey;
+use promail_model::MessageKey;
 
 use super::*;
 
 /// Put a message in the sample's Inbox, its source kept.
 fn put(s: &mut Session, uid: u32, raw: &[u8]) -> MessageKey {
     let key = MessageKey { uid, ..next_key(s, "sample", "INBOX") };
-    let summary = mailcraft_mime::summary_from_full(raw, key, mailcraft_model::Flags::default(), 0, NOW - 3600);
+    let summary = promail_mime::summary_from_full(raw, key, promail_model::Flags::default(), 0, NOW - 3600);
     file_in(s, summary, Some(raw))
 }
 
@@ -39,7 +39,7 @@ fn reactions_are_sent_and_gathered_under_the_message() {
     assert!(s.run("mail.react", &json!({"emoji": "ok"})).is_err(), "only emoji");
     let r = s.run("mail.react", &json!({"emoji": "👍"})).unwrap();
     assert_eq!(r["to"], json!(["sam@studio.test", "ben@studio.test"]));
-    let sent = s.account("sample").and_then(|a| a.folder(mailcraft_model::FolderRole::Sent)).map(|f| f.path.clone()).unwrap();
+    let sent = s.account("sample").and_then(|a| a.folder(promail_model::FolderRole::Sent)).map(|f| f.path.clone()).unwrap();
     let kept = s.store.clone().unwrap().load_folder("sample", &sent).unwrap();
     let mine = kept.messages.iter().find(|m| m.reaction == "👍").expect("filed in Sent Items");
     assert_eq!(mine.in_reply_to, "plan-1@studio.test");
@@ -54,7 +54,7 @@ fn reactions_are_sent_and_gathered_under_the_message() {
 }
 
 /// What gathering a message's reactions takes with a list of 50,000 and a Sent Items of 20,000
-/// cached, every one an answer to something (`cargo test -p mailcraft-engine --release
+/// cached, every one an answer to something (`cargo test -p promail-engine --release
 /// measure_reactions_of_a_big_list -- --ignored --nocapture`): the reading pane asks every frame.
 #[test]
 #[ignore = "a measurement: run in release"]
@@ -66,7 +66,7 @@ fn measure_reactions_of_a_big_list() {
         let mut st = store.load_folder("sample", folder).unwrap();
         st.validity = 7;
         st.messages = (1..=n)
-            .map(|uid| mailcraft_model::Summary {
+            .map(|uid| promail_model::Summary {
                 key: MessageKey { account: "sample".into(), folder: folder.into(), validity: 7, uid },
                 subject: format!("Re: Report {uid}"),
                 message_id: format!("m{uid:08}.{folder}@studio.example"),
@@ -80,7 +80,7 @@ fn measure_reactions_of_a_big_list() {
     };
     fill("Projects", 50_000);
     fill(sent, 20_000);
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     s.run("folder.open", &json!({"account": "sample", "folder": sent})).unwrap();
     s.run("folder.open", &json!({"account": "sample", "folder": "Projects"})).unwrap();
     assert!(s.cache.contains_key(&("sample".to_string(), sent.to_string())), "Sent Items is cached");
@@ -139,8 +139,8 @@ fn the_reactions_stamp_moves_when_a_sent_reaction_is_filled_in() {
     let key = put(&mut s, 9631, plan.as_bytes());
     let me = s.accounts[0].config.email.clone();
     let sent = MessageKey { uid: 9632, ..next_key(&s, "sample", "Sent") };
-    let whole = mailcraft_mime::summary_from_full(&reacted(&me, "👍", 32), sent, mailcraft_model::Flags::default(), 0, NOW - 60);
-    let listed = mailcraft_model::Summary { in_reply_to: String::new(), references: Vec::new(), reaction: String::new(), ..whole.clone() };
+    let whole = promail_mime::summary_from_full(&reacted(&me, "👍", 32), sent, promail_model::Flags::default(), 0, NOW - 60);
+    let listed = promail_model::Summary { in_reply_to: String::new(), references: Vec::new(), reaction: String::new(), ..whole.clone() };
     file_in(&mut s, listed, None);
     s.run("folder.open", &json!({"account": "sample", "folder": "Sent"})).unwrap();
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();

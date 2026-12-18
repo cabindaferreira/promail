@@ -62,13 +62,13 @@ impl Session {
             let key = MessageKey { account: account.clone(), folder: OUTBOX.to_string(), validity: 0, uid: u32::try_from(n + 1).unwrap_or(u32::MAX) };
             let raw = store.outbox_raw(account, item.id).unwrap_or_default();
             let size = u32::try_from(raw.len()).unwrap_or(u32::MAX);
-            let flags = mailcraft_model::Flags { seen: true, ..Default::default() };
+            let flags = promail_model::Flags { seen: true, ..Default::default() };
             let mut m = mime::summary_from_full(&raw, key, flags, size, item.queued);
             m.preview = match &item.error {
                 // Refused for good: it isn't tried again as it is, so not "yet".
                 Some(e) if item.refused => format!("Not sent, and not tried again until it's changed: {e}"),
                 Some(e) if e != "offline" => format!("Not sent yet: {e}"),
-                _ if item.not_before > self.clock.now => format!("Will be sent {}", mailcraft_model::dates::full_time(item.not_before, &self.clock)),
+                _ if item.not_before > self.clock.now => format!("Will be sent {}", promail_model::dates::full_time(item.not_before, &self.clock)),
                 _ => "Waiting to be sent".to_string(),
             };
             out.push(m);

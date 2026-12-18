@@ -59,7 +59,7 @@ pub enum CtrlEnter {
 }
 
 /// What opens at the start (issue #172): the first account's Inbox (Outlook's first mailbox), All
-/// Inboxes, the folder open when MailCraft last closed, or a folder chosen.
+/// Inboxes, the folder open when Promail last closed, or a folder chosen.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", tag = "open")]
 pub enum StartIn {
@@ -145,7 +145,7 @@ pub struct Prefs {
     pub calendar_months: u8,
     /// The days and hours worked (issue #185): the work week shows those days, and the day and
     /// week views shade the hours outside.
-    pub work_time: mailcraft_model::pim::work_hours::WorkPeriod,
+    pub work_time: promail_model::pim::work_hours::WorkPeriod,
     /// How long a time free for everyone is looked for (issue #186), in minutes.
     pub free_time_minutes: u16,
     /// The address book Select Names opens with (Outlook's "Show this address list first"):
@@ -197,7 +197,7 @@ pub struct Prefs {
     /// Send / Receive asked for (F9) opens its progress window. Off unless asked for, as
     /// Outlook's: the status bar says how it goes, and opens the window when clicked.
     pub open_send_receive: bool,
-    /// The accent colour (issue #8): empty for MailCraft's teal, a named one ([`ACCENTS`]), or
+    /// The accent colour (issue #8): empty for Promail's teal, a named one ([`ACCENTS`]), or
     /// any colour as `#rrggbb`. The window adjusts it to read well in light and dark.
     pub accent: String,
     /// The top bar in plain pane colours instead of the accent colour (issue #8, as Office's
@@ -229,12 +229,12 @@ pub struct Prefs {
     /// In the dark theme, messages are still shown on a light background, with the colours they
     /// were written in (issue #109, as Outlook can keep them).
     pub light_messages: bool,
-    /// Windows: the system's title bar above MailCraft's top bar, instead of the top bar being the
-    /// title bar (issue #22). Read as MailCraft starts.
+    /// Windows: the system's title bar above Promail's top bar, instead of the top bar being the
+    /// title bar (issue #22). Read as Promail starts.
     pub system_title_bar: bool,
     /// How dates and times are written: the order of a date's parts, the clock, and whether the
     /// list gives every message its whole date and time (issue #46).
-    pub date_style: mailcraft_model::dates::DateStyle,
+    pub date_style: promail_model::dates::DateStyle,
     /// Ask before deleting permanently.
     pub confirm_permanent_delete: bool,
     /// Desktop notifications for new mail in an Inbox.
@@ -254,11 +254,11 @@ pub struct Prefs {
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty", deserialize_with = "checked_words")]
     pub dictionary: BTreeSet<String>,
     /// The typeface new messages, replies and forwards are written in (issue #166), as Outlook's
-    /// "New mail messages" font; `None`: MailCraft's own.
+    /// "New mail messages" font; `None`: Promail's own.
     #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "checked_font")]
     pub compose_font: Option<String>,
     /// The size, in points, new messages, replies and forwards are written in (issue #267), with
-    /// the font; `None`: MailCraft's own ([`mime::rich::DEFAULT_SIZE`]).
+    /// the font; `None`: Promail's own ([`mime::rich::DEFAULT_SIZE`]).
     #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "checked_size")]
     pub compose_size: Option<u8>,
     /// Compose messages in HTML (issue #305), as Outlook's "Compose messages in this format": new
@@ -270,20 +270,20 @@ pub struct Prefs {
     /// find a signature by); off (#354), it goes in as Outlook puts one, without.
     pub signature_line: bool,
     /// The interface's text size in percent (the comment on issue #267): everything in the
-    /// window drawn larger or smaller, as a browser zooms; 100 is MailCraft's own.
+    /// window drawn larger or smaller, as a browser zooms; 100 is Promail's own.
     #[serde(default = "normal_text", skip_serializing_if = "is_normal_text", deserialize_with = "checked_text_size")]
     pub text_size: u16,
-    /// Closing the window leaves MailCraft running in the notification area, where the app
+    /// Closing the window leaves Promail running in the notification area, where the app
     /// has one (issue #67): mail is still checked and announced.
     pub close_to_tray: bool,
-    /// With `close_to_tray`, MailCraft starts with its window put away as a close puts it
+    /// With `close_to_tray`, Promail starts with its window put away as a close puts it
     /// (issue #116): at sign-in, it checks for mail and announces it with no window coming up.
-    /// Read as MailCraft starts.
+    /// Read as Promail starts.
     pub start_in_tray: bool,
     /// The notification area's icon shows the Inboxes' unread mail (issue #117).
     pub tray_unread: bool,
     /// The categories offered, in order.
-    pub categories: Vec<mailcraft_model::organize::Category>,
+    pub categories: Vec<promail_model::organize::Category>,
     /// Split the Inbox into Focused and Other.
     pub focused_inbox: bool,
     /// Senders the user moved: `true` always Focused, `false` always Other.
@@ -314,7 +314,7 @@ pub struct Prefs {
     /// Minutes between saves of a message being written while it changes (issue #327), as
     /// Outlook's 3 by default; 0: never.
     pub save_drafts_minutes: u32,
-    /// What updating MailCraft by itself does (issue #207): as the copy was installed, releases
+    /// What updating Promail by itself does (issue #207): as the copy was installed, releases
     /// only, or never.
     pub updates: crate::policy::Updates,
     /// What opens at the start (issue #172).
@@ -331,7 +331,7 @@ pub struct Prefs {
     /// Outlook, Exchange and SOGo do (issue #236): one that's genuine, from a guest on the list,
     /// for the meeting as it is. Any other waits for Record the answer.
     pub record_answers: bool,
-    /// AI agents may use MailCraft through its MCP server (issue #255): read the mail, calendar,
+    /// AI agents may use Promail through its MCP server (issue #255): read the mail, calendar,
     /// tasks and people, and run the commands the user allows in the window. Off until turned on
     /// (File › Options › AI agents).
     pub agents: bool,
@@ -351,7 +351,7 @@ pub struct Prefs {
     pub agents_hidden: Vec<String>,
     /// Promail: the built-in AI's settings (File › Options › Inteligência artificial); its key
     /// is in the keychain, never here.
-    pub ai: mailcraft_model::ai::AiSettings,
+    pub ai: promail_model::ai::AiSettings,
     /// Promail: a key for the AI is kept in the keychain.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub ai_key: bool,
@@ -401,7 +401,7 @@ pub struct Prefs {
     #[serde(default, deserialize_with = "checked_days")]
     pub follow_up: BTreeMap<String, i64>,
     /// When follow-ups were marked complete (Follow Up › Mark Complete): Message-ID → local day.
-    /// The mark itself is the message's [`FOLLOW_UP_COMPLETE`](mailcraft_model::FOLLOW_UP_COMPLETE)
+    /// The mark itself is the message's [`FOLLOW_UP_COMPLETE`](promail_model::FOLLOW_UP_COMPLETE)
     /// keyword; the day goes into an Outlook data file with it.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty", deserialize_with = "checked_days")]
     pub follow_up_done: BTreeMap<String, i64>,
@@ -422,11 +422,11 @@ pub struct Prefs {
     /// everything changes at once).
     pub animations: bool,
     /// The Reminders window comes up over other apps' windows, without taking the keyboard
-    /// (issue #299: drawn in MailCraft's window, it was behind the app being worked in).
+    /// (issue #299: drawn in Promail's window, it was behind the app being worked in).
     pub reminders_on_top: bool,
-    /// Compact data files as MailCraft closes, when one has room to give back and that takes
+    /// Compact data files as Promail closes, when one has room to give back and that takes
     /// no longer than closing waits for (File › Options › Data files; off unless chosen: it's
-    /// done when MailCraft is left alone, or by hand, either way).
+    /// done when Promail is left alone, or by hand, either way).
     pub compact_on_close: bool,
     /// AutoArchive (issue #180): when it runs, and what it does with each folder's old mail.
     pub auto_archive: AutoArchive,
@@ -480,9 +480,9 @@ pub struct Prefs {
     /// permanent link and access code), added to a meeting with Add online meeting; the first is
     /// the one added unless another is picked.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub meeting_rooms: Vec<mailcraft_model::ical::MeetingRoom>,
+    pub meeting_rooms: Vec<promail_model::ical::MeetingRoom>,
     /// More hosts whose links join a meeting (`jitsi.example.org`, `example.edu/rooms/`), for
-    /// self-hosted servers other organisations run ([`mailcraft_model::ical::host_entry`]).
+    /// self-hosted servers other organisations run ([`promail_model::ical::host_entry`]).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub meeting_hosts: Vec<String>,
     /// Add the first room's meeting to every new meeting with guests (Outlook's "Add online
@@ -537,7 +537,7 @@ impl Default for Prefs {
             calendars_side_by_side: false,
             schedule_work_hours: false,
             calendar_months: 1,
-            work_time: mailcraft_model::pim::work_hours::WorkPeriod::default(),
+            work_time: promail_model::pim::work_hours::WorkPeriod::default(),
             free_time_minutes: 30,
             address_book: "all".into(),
             keep_messages: 1000,
@@ -567,7 +567,7 @@ impl Default for Prefs {
             renderer: String::new(),
             light_messages: false,
             system_title_bar: false,
-            date_style: mailcraft_model::dates::DateStyle::default(),
+            date_style: promail_model::dates::DateStyle::default(),
             confirm_permanent_delete: true,
             ctrl_enter: CtrlEnter::Ask,
             undo_send_secs: 0,
@@ -589,7 +589,7 @@ impl Default for Prefs {
             close_to_tray: false,
             start_in_tray: false,
             tray_unread: true,
-            categories: mailcraft_model::organize::default_categories(),
+            categories: promail_model::organize::default_categories(),
             focused_inbox: false,
             focus_overrides: std::collections::BTreeMap::new(),
             show_html: true,
@@ -606,7 +606,7 @@ impl Default for Prefs {
             agents_always: Vec::new(),
             agents_always_all: false,
             agents_hidden: Vec::new(),
-            ai: mailcraft_model::ai::AiSettings::default(),
+            ai: promail_model::ai::AiSettings::default(),
             ai_key: false,
             org_applied: BTreeMap::new(),
             answered_invites: AnsweredInvites::Delete,
@@ -674,21 +674,21 @@ impl Prefs {
 }
 
 /// Follow-up days read from disk: only what are days (a key too long or empty, a day out of
-/// [`FOLLOW_UP_DAYS`](mailcraft_model::organize::FOLLOW_UP_DAYS), past
-/// [`MAX_FOLLOW_UP`](mailcraft_model::organize::MAX_FOLLOW_UP) are left out).
+/// [`FOLLOW_UP_DAYS`](promail_model::organize::FOLLOW_UP_DAYS), past
+/// [`MAX_FOLLOW_UP`](promail_model::organize::MAX_FOLLOW_UP) are left out).
 fn checked_days<'de, D: serde::Deserializer<'de>>(d: D) -> Result<BTreeMap<String, i64>, D::Error> {
     let read = <BTreeMap<String, i64> as serde::Deserialize>::deserialize(d)?;
     let mut kept = BTreeMap::new();
-    mailcraft_model::organize::merge_follow_up(&mut kept, read);
+    promail_model::organize::merge_follow_up(&mut kept, read);
     Ok(kept)
 }
 
 /// Flags' reminders read from disk: only times on the days a follow-up may have, by a key that
-/// may be a follow-up's ([`merge_reminders`](mailcraft_model::organize::merge_reminders)).
+/// may be a follow-up's ([`merge_reminders`](promail_model::organize::merge_reminders)).
 fn checked_reminders<'de, D: serde::Deserializer<'de>>(d: D) -> Result<BTreeMap<String, i64>, D::Error> {
     let read = <BTreeMap<String, i64> as serde::Deserialize>::deserialize(d)?;
     let mut kept = BTreeMap::new();
-    mailcraft_model::organize::merge_reminders(&mut kept, read);
+    promail_model::organize::merge_reminders(&mut kept, read);
     Ok(kept)
 }
 
@@ -720,14 +720,14 @@ pub fn dictionary_word(w: &str) -> Option<String> {
 /// ([`mime::rich::font_name`]).
 fn checked_font<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
     let read = <Option<String> as serde::Deserialize>::deserialize(d)?;
-    Ok(read.as_deref().and_then(mailcraft_mime::rich::font_name))
+    Ok(read.as_deref().and_then(promail_mime::rich::font_name))
 }
 
 /// The size for new messages read from disk: only one the size box offers
 /// ([`mime::rich::SIZES`]).
 fn checked_size<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u8>, D::Error> {
     let read = <Option<serde_json::Value> as serde::Deserialize>::deserialize(d)?;
-    Ok(mailcraft_mime::rich::font_size(read.and_then(|v| v.as_u64()).and_then(|v| u8::try_from(v).ok())))
+    Ok(promail_mime::rich::font_size(read.and_then(|v| v.as_u64()).and_then(|v| u8::try_from(v).ok())))
 }
 
 /// The dictionary's words read from disk: only what are words, up to [`DICTIONARY_MAX`].

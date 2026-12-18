@@ -155,10 +155,10 @@ impl Shrinks {
     }
 }
 
-/// The only account of the data folder at `root` (its data files in "MailCraft Files"), and its
+/// The only account of the data folder at `root` (its data files in "Promail Files"), and its
 /// data file.
 fn only_data_file(root: &Path) -> (Store, String, PathBuf) {
-    let s = Store::open_packed(root, root.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(root, root.join("Promail Files")).unwrap();
     let accounts = s.load_accounts().unwrap();
     assert_eq!(accounts.len(), 1, "one account in {}", root.display());
     let id = accounts[0].id.clone();
@@ -323,7 +323,7 @@ fn a_data_file_copied_to_a_new_one() {
 }
 
 /// A real data file compressed again, as the app will before compacting it: `MC_DATA` names a
-/// copy of a data folder with one account (its data files in "MailCraft Files"). The file's health
+/// copy of a data folder with one account (its data files in "Promail Files"). The file's health
 /// before and after, the run's report and its time.
 #[test]
 #[ignore = "needs a copy of a real data folder in MC_DATA"]

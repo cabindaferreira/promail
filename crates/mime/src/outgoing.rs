@@ -7,12 +7,12 @@ pub mod reply;
 use super::*;
 
 /// The header a draft's copy names the message it answers or forwards in ([`Draft::source`]).
-pub const SOURCE_HEADER: &str = "X-MailCraft-Source";
+pub const SOURCE_HEADER: &str = "X-Promail-Source";
 
-/// The header on each copy of a draft MailCraft files on an IMAP server: a random mark of that
+/// The header on each copy of a draft Promail files on an IMAP server: a random mark of that
 /// copy's own, which tells it from another program's copy of the draft. Never in a draft opened
 /// again to be written, nor in what's sent: both are built anew from what the draft says.
-pub const COPY_HEADER: &str = "X-MailCraft-Copy";
+pub const COPY_HEADER: &str = "X-Promail-Copy";
 
 /// What a saved message asks of its sending: its importance (high 1, low -1), whether it asks
 /// for a read receipt, and the message it answers or forwards ([`SOURCE_HEADER`]). For a draft
@@ -147,7 +147,7 @@ pub(super) fn b_list(v: &[EmailAddress]) -> mail_builder::headers::address::Addr
 /// A fresh Message-ID: `<time.seed@domain>`. The caller supplies the randomness (`seed`), so this
 /// stays deterministic and wasm-safe.
 pub fn new_message_id(from_email: &str, time: i64, seed: u64) -> String {
-    let domain = from_email.rsplit_once('@').map(|(_, d)| d).filter(|d| !d.is_empty()).unwrap_or("mailcraft.invalid");
+    let domain = from_email.rsplit_once('@').map(|(_, d)| d).filter(|d| !d.is_empty()).unwrap_or("promail.invalid");
     format!("{:x}.{:016x}@{}", time.max(0), seed, domain)
 }
 
@@ -185,15 +185,15 @@ pub fn build<'d>(d: &'d Draft, from: &EmailAddress, date: i64, message_id: &str)
         b = b.reply_to(b_list(&d.reply_to));
     }
     // Ids written as they're kept (a draft's could come from anywhere): no line breaks.
-    let in_reply_to = mailcraft_model::thread::norm_id(&d.in_reply_to);
+    let in_reply_to = promail_model::thread::norm_id(&d.in_reply_to);
     if !in_reply_to.is_empty() {
         b = b.in_reply_to(in_reply_to);
     }
-    let references: Vec<String> = d.references.iter().map(|r| mailcraft_model::thread::norm_id(r)).filter(|r| !r.is_empty()).collect();
+    let references: Vec<String> = d.references.iter().map(|r| promail_model::thread::norm_id(r)).filter(|r| !r.is_empty()).collect();
     if !references.is_empty() {
         b = b.references(references);
     }
-    b = b.header("X-Mailer", mail_builder::headers::raw::Raw::new(format!("MailCraft {}", env!("CARGO_PKG_VERSION"))));
+    b = b.header("X-Mailer", mail_builder::headers::raw::Raw::new(format!("Promail {}", env!("CARGO_PKG_VERSION"))));
     // Importance as RFC 2156 says, and as X-Priority, which most mail programs read.
     let raw = mail_builder::headers::raw::Raw::new;
     match d.importance.signum() {
@@ -335,5 +335,5 @@ pub(super) fn seven_bit(data: &[u8]) -> bool {
 
 /// FNV-1a, for boundaries.
 pub(super) fn fnv(s: &str) -> u64 {
-    mailcraft_model::hash::fnv1a(s.as_bytes())
+    promail_model::hash::fnv1a(s.as_bytes())
 }

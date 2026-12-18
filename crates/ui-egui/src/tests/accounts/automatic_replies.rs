@@ -1,7 +1,7 @@
 //! UI tests: an account's automatic replies (issue #330).
 
 use super::*;
-use mailcraft_engine::model::job::Vacation;
+use promail_engine::model::job::Vacation;
 
 /// The replies' dialog drawn for `v`, and the words in it.
 fn dialog_words(name: &str, v: &Vacation, exchange: bool) -> Vec<String> {
@@ -25,7 +25,7 @@ fn a_formatted_reply_says_changing_its_words_saves_it_as_plain_text() {
     assert!(!dialog_words("replies-plain", &plain, true).iter().any(|t| t == note));
 }
 
-/// On an IMAP server MailCraft's script sends them: it says lists and bulk mail get none; the
+/// On an IMAP server Promail's script sends them: it says lists and bulk mail get none; the
 /// interval is said without "a day" (it's a week there, once on Exchange).
 #[test]
 fn an_imap_servers_replies_say_lists_get_none() {
@@ -44,7 +44,7 @@ fn an_imap_servers_replies_say_lists_get_none() {
     assert!(words.iter().any(|t| t.starts_with("Each sender gets one reply, not one for every message.")), "{words:?}");
 }
 
-/// Another program's reply turned on beside MailCraft's, in filters ours include: the dialog
+/// Another program's reply turned on beside Promail's, in filters ours include: the dialog
 /// says the server may send neither, and to turn one off.
 #[test]
 fn another_programs_reply_beside_ours_is_said_in_the_dialog() {
@@ -58,12 +58,12 @@ fn another_programs_reply_beside_ours_is_said_in_the_dialog() {
 /// ended aren't said there.
 #[test]
 fn replies_being_sent_are_a_bar_with_turn_off() {
-    use mailcraft_engine::model::Event as MailEvent;
+    use promail_engine::model::Event as MailEvent;
     let (mut a, _) = app("replies-bar");
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
     a.session.prefs.work_offline = false;
-    let id = a.session.add_account(mailcraft_engine::model::AccountConfig::guess("zoe@studio.example"), None).unwrap();
+    let id = a.session.add_account(promail_engine::model::AccountConfig::guess("zoe@studio.example"), None).unwrap();
     a.session.apply(MailEvent::Status { account: id.clone(), status: SyncStatus::Online { at: NOW } });
     let size = egui::vec2(1280.0, 800.0);
     let words = |a: &mut MailApp| {
@@ -72,7 +72,7 @@ fn replies_being_sent_are_a_bar_with_turn_off() {
         }
         drawn_text(&ctx, a, size).into_iter().map(|d| d.text).collect::<Vec<_>>()
     };
-    let stamp = mailcraft_engine::model::dates::utc_stamp;
+    let stamp = promail_engine::model::dates::utc_stamp;
     let replies = |starts: i64, ends: i64| Vacation {
         enabled: true,
         text: "Away".into(),
@@ -89,7 +89,7 @@ fn replies_being_sent_are_a_bar_with_turn_off() {
     let w = words(&mut a);
     assert!(w.iter().any(|t| t.starts_with("zoe@studio.example: until ")), "{w:?}");
     click_named(&ctx, &mut a, "Turn off");
-    assert!(matches!(a.session.account(&id).map(|x| &x.vacation), Some(mailcraft_engine::VacationState::Loading)), "sent to the server");
+    assert!(matches!(a.session.account(&id).map(|x| &x.vacation), Some(promail_engine::VacationState::Loading)), "sent to the server");
     let off = Vacation { enabled: false, ..replies(NOW - 3600, NOW + 86_400) };
     a.session.apply(MailEvent::Vacation { account: id.clone(), vacation: Some(off), error: None });
     assert!(!words(&mut a).iter().any(|t| t == "Automatic replies are on"), "gone once off");
@@ -114,7 +114,7 @@ fn an_empty_date_box_says_how_to_write_a_day_in_the_windows_language() {
         frame(&ctx, &mut a, vec![]);
     }
     let words = drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 900.0));
-    use mailcraft_engine::model::dates::DateOrder;
+    use promail_engine::model::dates::DateOrder;
     let hints: Vec<&str> = DateOrder::ALL.iter().map(|o| crate::pim_dialogs::date_pattern(*o)).collect();
     crate::i18n::set_current(crate::i18n::Lang::EN);
     assert_eq!(words.iter().filter(|t| *t == "JJJJ-MM-TT").count(), 2, "both days' boxes: {words:?}");

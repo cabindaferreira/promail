@@ -1,14 +1,14 @@
-//! MailCraft's own copies of a draft on an IMAP server. Each copy it files carries a random mark
+//! Promail's own copies of a draft on an IMAP server. Each copy it files carries a random mark
 //! of its own ([`COPY_HEADER`]), remembered with the draft's Message-ID before the copy goes, so
-//! a later filing of the draft (kept on this computer as MailCraft closed while its save got there
+//! a later filing of the draft (kept on this computer as Promail closed while its save got there
 //! too) replaces exactly that copy, even kept at another size than sent (a server that adds
 //! headers). Another program's copy under the same Message-ID, built anew without the mark, stays.
 
 use super::*;
 
-use mailcraft_mime::COPY_HEADER;
+use promail_mime::COPY_HEADER;
 
-/// The drafts MailCraft filed on an account's IMAP server, by Message-ID and the mark on the copy
+/// The drafts Promail filed on an account's IMAP server, by Message-ID and the mark on the copy
 /// ([`Worker::copies_of`]).
 const FILED_DRAFTS: &str = "drafts-filed.json";
 /// Drafts filed remembered, at most (the oldest forgotten).
@@ -42,12 +42,12 @@ pub(super) fn marked(raw: &[u8], mark: &str) -> Vec<u8> {
 
 /// Whether a copy's header (`head`) carries one of `marks`.
 fn has_mark(head: &[u8], marks: &[String]) -> bool {
-    let end = mailcraft_mime::header_end(head).map_or(head.len(), |blank| blank.start).min(MAX_HEADER);
-    mailcraft_mime::header_fields(head.get(..end).unwrap_or_default(), COPY_HEADER).any(|value| marks.iter().any(|m| !m.is_empty() && *m == value))
+    let end = promail_mime::header_end(head).map_or(head.len(), |blank| blank.start).min(MAX_HEADER);
+    promail_mime::header_fields(head.get(..end).unwrap_or_default(), COPY_HEADER).any(|value| marks.iter().any(|m| !m.is_empty() && *m == value))
 }
 
 impl Worker {
-    /// A draft filed on the server, its copy marked `mark`, remembered as MailCraft's own
+    /// A draft filed on the server, its copy marked `mark`, remembered as Promail's own
     /// ([`Self::copies_of`]); not for an account removed since the worker started.
     pub(super) fn filed_draft(&self, message_id: &str, mark: &str) {
         if message_id.is_empty() || mark.is_empty() {
@@ -69,7 +69,7 @@ impl Worker {
         }
     }
 
-    /// MailCraft's own copies of a draft (its Message-ID) in `folder` on an IMAP server, as it
+    /// Promail's own copies of a draft (its Message-ID) in `folder` on an IMAP server, as it
     /// filed them, but the copy the filing replaces (`but`), which goes as any replaced copy does:
     /// found by the header, then each one's Message-ID and mark read to be sure (a server's search
     /// may match the words of it, and another program may have saved the draft again with the
@@ -112,7 +112,7 @@ impl Worker {
         })
     }
 
-    /// The copy a draft filed replaces, and MailCraft's own earlier copies of it (`own`), gone
+    /// The copy a draft filed replaces, and Promail's own earlier copies of it (`own`), gone
     /// from the folder ([`old_copies_gone`]). Only the former's failure is the filing's: an
     /// earlier copy left is a copy too many, and filing the draft again would only add another.
     pub(super) fn remove_copies(&mut self, own: &[MessageKey], replaces: Option<MessageKey>, trash: Option<&str>) -> Result<()> {
@@ -131,7 +131,7 @@ impl Worker {
 }
 
 /// Earlier copies of a draft gone from their folder, and nothing else: removed exactly with
-/// UIDPLUS's `UID EXPUNGE`; without it only marked deleted, which MailCraft doesn't show, for the
+/// UIDPLUS's `UID EXPUNGE`; without it only marked deleted, which Promail doesn't show, for the
 /// folder's next expunge. A plain `EXPUNGE` removes whatever else is marked deleted there, another
 /// program's mail too, and moving each to Trash fills it with every version saved (found in
 /// review: every save without UIDPLUS did the one, then the other).

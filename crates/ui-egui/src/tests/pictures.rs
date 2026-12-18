@@ -34,7 +34,7 @@ fn pictures_show_at_their_size_and_resize() {
     let ctx = egui::Context::default();
     a.session.prefs.new_mail_window = false;
     // The message as wide as the window.
-    a.session.prefs.reading_pane = mailcraft_engine::ReadingPane::Off;
+    a.session.prefs.reading_pane = promail_engine::ReadingPane::Off;
     frame(&ctx, &mut a, vec![]);
     a.run("mail.new", json!({}));
     frame(&ctx, &mut a, vec![]);
@@ -95,7 +95,7 @@ impl crate::Services for Clip {
 fn a_picture_goes_into_the_signature() {
     let (mut a, _) = app("signature-picture-pasted");
     let ctx = egui::Context::default();
-    a.services = Box::new(Clip(mailcraft_engine::sample::sample_png()));
+    a.services = Box::new(Clip(promail_engine::sample::sample_png()));
     a.session.prefs.new_mail_window = false;
     frame(&ctx, &mut a, vec![]);
     a.ui.dialog = Some(Dialog::Signature(Box::new(crate::dialogs::SignatureForm::new(&a.session, "sample", false))));
@@ -104,11 +104,11 @@ fn a_picture_goes_into_the_signature() {
     frame(&ctx, &mut a, vec![]);
     let Some(Dialog::Signature(f)) = a.ui.dialog.as_ref() else { panic!("the editor is open") };
     assert_eq!(f.compose.inline.len(), 1);
-    assert!(f.compose.body.contains(mailcraft_engine::mime::rich::PICTURE));
+    assert!(f.compose.body.contains(promail_engine::mime::rich::PICTURE));
     // Saved (its Save button is the dialog's first).
     let Some(Dialog::Signature(f)) = a.ui.dialog.take() else { panic!() };
     let text = f.compose.body.trim_end().to_string();
-    let html = mailcraft_engine::mime::embed_pictures(&mailcraft_engine::mime::rich::to_html(&text, &f.compose.styles), &f.compose.inline);
+    let html = promail_engine::mime::embed_pictures(&promail_engine::mime::rich::to_html(&text, &f.compose.styles), &f.compose.inline);
     a.run("account.setSignature", json!({"account": "sample", "signature": text, "html": html}));
     a.run("mail.new", json!({}));
     frame(&ctx, &mut a, vec![]);
@@ -117,7 +117,7 @@ fn a_picture_goes_into_the_signature() {
     assert!(c.bodies().1.is_some_and(|h| h.contains("cid:signature1.")));
     // Too big for a signature: said, and left out.
     a.ui.dialog = Some(Dialog::Signature(Box::new(crate::dialogs::SignatureForm::new(&a.session, "sample", false))));
-    a.services = Box::new(Clip(vec![0; mailcraft_engine::mime::SIGNATURE_PICTURE_MAX + 1]));
+    a.services = Box::new(Clip(vec![0; promail_engine::mime::SIGNATURE_PICTURE_MAX + 1]));
     a.act(crate::Action::SignaturePicture { paste: true });
     let Some(Dialog::Signature(f)) = a.ui.dialog.as_ref() else { panic!() };
     assert_eq!(f.compose.inline.len(), 1, "only the one it had");
@@ -131,13 +131,13 @@ fn a_logo_pasted_with_a_signature_comes_along() {
     let ctx = egui::Context::default();
     a.session.prefs.new_mail_window = false;
     // The picture written into the HTML, as Word writes it (`data:`).
-    let logo = mailcraft_engine::mime::InlinePicture {
+    let logo = promail_engine::mime::InlinePicture {
         cid: "x".into(),
         name: "x.png".into(),
         mime: "image/png".into(),
-        data: mailcraft_engine::sample::sample_png(),
+        data: promail_engine::sample::sample_png(),
     };
-    let png = mailcraft_engine::mime::embed_pictures("src=\"cid:x\"", &[logo]);
+    let png = promail_engine::mime::embed_pictures("src=\"cid:x\"", &[logo]);
     let html = format!("<p class=MsoNormal><![if !vml]><img width=120 height=36 {png}><![endif]></p><p class=MsoNormal><b>Riley Moreno</b></p>");
     crate::TEST_CLIPBOARD_HTML.with(|h| *h.borrow_mut() = Some(html));
     frame(&ctx, &mut a, vec![]);
@@ -146,7 +146,7 @@ fn a_logo_pasted_with_a_signature_comes_along() {
     frame(&ctx, &mut a, vec![]);
     let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!("the editor is open") };
     f.compose.body.clear();
-    f.compose.styles = mailcraft_engine::mime::rich::Styles::default();
+    f.compose.styles = promail_engine::mime::rich::Styles::default();
     let id = crate::rich_edit::body_id(&f.compose);
     ctx.memory_mut(|m| m.request_focus(id));
     frame(&ctx, &mut a, vec![]);

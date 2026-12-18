@@ -2,11 +2,11 @@
 //! and documents, contact groups and journal entries; and what contacts and calendar items carry:
 //! changed occurrences of a repeating appointment, pictures and files.
 
-use mailcraft_model::EmailAddress;
-use mailcraft_model::job::SkipReason;
-use mailcraft_model::pim::{PIM_DOC, Pim};
-use mailcraft_pst::write;
-use mailcraft_store::Store;
+use promail_model::EmailAddress;
+use promail_model::job::SkipReason;
+use promail_model::pim::{PIM_DOC, Pim};
+use promail_pst::write;
+use promail_store::Store;
 
 use super::super::ImportOptions;
 use super::super::item::{File, Item};
@@ -39,9 +39,9 @@ fn meeting(class: &str) -> Item {
 
 /// The calendar a message carries.
 fn calendar_of(raw: &[u8]) -> String {
-    let p = mailcraft_mime::parse(raw).unwrap();
+    let p = promail_mime::parse(raw).unwrap();
     let ics = p.attachments.iter().find(|a| a.mime.starts_with("text/calendar")).expect("a calendar");
-    String::from_utf8(mailcraft_mime::attachment_data(raw, ics.index).unwrap()).unwrap()
+    String::from_utf8(promail_mime::attachment_data(raw, ics.index).unwrap()).unwrap()
 }
 
 /// A meeting request, cancellation and answer carry their calendar again, with the method that
@@ -58,7 +58,7 @@ fn meeting_items_carry_their_calendar() {
     let ics = calendar_of(&raw);
     assert!(ics.contains("METHOD:CANCEL") && ics.contains("STATUS:CANCELLED"), "{ics}");
     let (raw, _) = message(meeting("IPM.Schedule.Meeting.Resp.Tent"), "id@x.invalid").unwrap();
-    let ics = mailcraft_model::ical::parse(&calendar_of(&raw), 0);
+    let ics = promail_model::ical::parse(&calendar_of(&raw), 0);
     let e = &ics.events[0];
     assert_eq!(e.organizer.as_ref().map(|o| o.email.as_str()), Some("ana@posteo.example"));
     assert_eq!(e.attendees.iter().map(|a| (a.email.as_str(), a.partstat.as_str())).collect::<Vec<_>>(), [("riley@studio.example", "TENTATIVE")]);
@@ -123,7 +123,7 @@ fn posts_and_documents_are_mail_and_other_kinds_are_counted() {
         let m = list.iter().find(|m| m.subject == class).expect(class);
         assert_eq!(m.from.email, "riley@studio.example");
         let raw = s.load_body(&m.key).unwrap().unwrap();
-        assert!(mailcraft_mime::parse(&raw).unwrap().text.contains(&format!("Text of {class}")), "{class}");
+        assert!(promail_mime::parse(&raw).unwrap().text.contains(&format!("Text of {class}")), "{class}");
     }
     let pim: Pim = s.load_account_doc("d1", PIM_DOC).unwrap();
     assert!(pim.cards.iter().any(|c| c.card.emails.iter().any(|e| e.value == "ana@posteo.example")));
@@ -160,7 +160,7 @@ fn contact_groups_and_journal_entries_come_in() {
     assert_eq!(card.name, "Crew");
     assert_eq!(card.extra, ["KIND:group", "MEMBER:mailto:ana@posteo.example", "MEMBER:mailto:ben@studio.example"]);
     assert_eq!(card.note, "Ana <ana@posteo.example>\nben@studio.example");
-    let text = mailcraft_model::vcard::write(card);
+    let text = promail_model::vcard::write(card);
     assert!(text.contains("KIND:group\r\n") && text.contains("MEMBER:mailto:ben@studio.example\r\n"), "{text}");
     assert_eq!(pim.notes[0].note.text, "Call with the printer\n2023-11-14 22:13–22:58 UTC\nProofs on Monday.\nPaper: matte.");
 }
@@ -200,7 +200,7 @@ fn notes_and_journal_entries_keep_their_files() {
             .note
             .kept_files()
             .iter()
-            .map(|f| (f.file_name().to_string(), f.mime.to_string(), mailcraft_mime::decode_base64(f.base64).unwrap()))
+            .map(|f| (f.file_name().to_string(), f.mime.to_string(), promail_mime::decode_base64(f.base64).unwrap()))
             .collect()
     };
     let note = files(0);
@@ -209,7 +209,7 @@ fn notes_and_journal_entries_keep_their_files() {
         [("swatch.pdf", "application/pdf"), ("Proofs.eml", "message/rfc822")]
     );
     assert_eq!(note[0].2, b"%PDF-1.7 swatch");
-    assert_eq!(mailcraft_mime::parse(&note[1].2).unwrap().subject, "Proofs");
+    assert_eq!(promail_mime::parse(&note[1].2).unwrap().subject, "Proofs");
     assert_eq!(files(1).iter().map(|(n, _, d)| (n.as_str(), d.len())).collect::<Vec<_>>(), [("minutes.pdf", 16)]);
 }
 
@@ -221,7 +221,7 @@ fn every_task_comes_in() {
     let s = scratch_store("tasks");
     let mut progress = |_| {};
     let mut out = Out::new(&s, "d1", &ImportOptions::default(), &mut progress);
-    let day = mailcraft_model::dates::days_from_civil(2026, 11, 5) * 86_400;
+    let day = promail_model::dates::days_from_civil(2026, 11, 5) * 86_400;
     let task = |class: &str, subject: &str, x: Extra, files: Vec<File>| Item {
         class: class.into(),
         subject: subject.into(),
@@ -247,13 +247,13 @@ fn every_task_comes_in() {
     let done = out.finish();
     assert_eq!((done.tasks, done.events, done.messages, done.skipped), (4, 0, 1, 0));
     let pim: Pim = s.load_account_doc("d1", PIM_DOC).unwrap();
-    let tasks: Vec<&mailcraft_model::pim::Task> = pim.tasks.iter().map(|t| &t.task).collect();
+    let tasks: Vec<&promail_model::pim::Task> = pim.tasks.iter().map(|t| &t.task).collect();
     assert_eq!(tasks.iter().map(|t| t.title.as_str()).collect::<Vec<_>>(), ["No day at all", "Due", "Done", "Asked of me"]);
-    assert_eq!((tasks[0].due, tasks[0].status, tasks[0].modified), (None, mailcraft_model::pim::TaskStatus::Waiting, 1_700_000_000));
+    assert_eq!((tasks[0].due, tasks[0].status, tasks[0].modified), (None, promail_model::pim::TaskStatus::Waiting, 1_700_000_000));
     assert!(tasks[0].extra.iter().any(|l| l.starts_with("ATTACH;") && l.contains("brief.pdf")), "{:?}", tasks[0].extra);
-    assert_eq!((tasks[1].due, tasks[1].percent, tasks[1].status), (Some(day), 40, mailcraft_model::pim::TaskStatus::InProgress));
-    assert_eq!((tasks[2].status, tasks[2].completed), (mailcraft_model::pim::TaskStatus::Completed, Some(day)));
-    assert!(tasks.iter().all(|t| t.priority == mailcraft_model::pim::TaskPriority::High && t.notes == "Notes"));
+    assert_eq!((tasks[1].due, tasks[1].percent, tasks[1].status), (Some(day), 40, promail_model::pim::TaskStatus::InProgress));
+    assert_eq!((tasks[2].status, tasks[2].completed), (promail_model::pim::TaskStatus::Completed, Some(day)));
+    assert!(tasks.iter().all(|t| t.priority == promail_model::pim::TaskPriority::High && t.notes == "Notes"));
     assert!(pim.events.is_empty());
 }
 
@@ -284,7 +284,7 @@ fn changed_occurrences_and_files_come_in() {
     let s = scratch_store("pim-files");
     let mut progress = |_| {};
     let mut out = Out::new(&s, "d1", &ImportOptions::default(), &mut progress);
-    let at = |d: u32, h: i64| mailcraft_model::dates::days_from_civil(2026, 10, d) * 86_400 + h * 3600;
+    let at = |d: u32, h: i64| promail_model::dates::days_from_civil(2026, 10, d) * 86_400 + h * 3600;
     let (pattern, start) = crate::pst_pim::tests::series(0x3009);
     let own = exception(at(19, 8), at(19, 8), "Bring the proofs.", vec![data("proofs.pdf", "application/pdf", 4)]);
     let timeless = File::Message(Box::new(Item {
@@ -327,11 +327,11 @@ fn changed_occurrences_and_files_come_in() {
     assert_eq!((quiet.recurrence_id, quiet.start, quiet.description.as_str()), (Some(at(19, 7)), at(19, 8), "Bring the proofs."));
     assert_eq!(files_of(&quiet.extra), ["ATTACH;FMTTYPE=application/pdf;ENCODING=BASE64;VALUE=BINARY;X-FILENAME=\"proofs.pdf\""]);
     // Written as a calendar file, the series and its changed occurrences read back together.
-    let ics = mailcraft_model::ical::write(&pim.events.iter().map(|e| e.event.clone()).collect::<Vec<_>>(), None, 0);
-    let back = mailcraft_model::ical::parse(&ics, 0);
+    let ics = promail_model::ical::write(&pim.events.iter().map(|e| e.event.clone()).collect::<Vec<_>>(), None, 0);
+    let back = promail_model::ical::parse(&ics, 0);
     assert_eq!(back.events.iter().map(|e| e.recurrence_id).collect::<Vec<_>>(), [None, Some(at(12, 7)), Some(at(19, 7))]);
     let card = &pim.cards[0].card;
-    assert_eq!(card.extra, ["PHOTO:data:image/jpeg;base64,/9j/", "X-MAILCRAFT-ATTACH;X-FILENAME=\"cv.pdf\":data:application/pdf;base64,eHg="]);
+    assert_eq!(card.extra, ["PHOTO:data:image/jpeg;base64,/9j/", "X-PROMAIL-ATTACH;X-FILENAME=\"cv.pdf\":data:application/pdf;base64,eHg="]);
 }
 
 /// A contact's picture is told by its attachment's flag, in a contact only.
@@ -352,8 +352,8 @@ fn a_contact_s_picture() {
     assert!(matches!(photo(&flagged, "IPM.Contact", &big), Some(Got::Left(SkipReason::AttachmentTooBig))));
 }
 
-/// The files kept on cards and events stay within what MailCraft reads back: the contacts and
-/// calendar written out as one `.vcf` and one `.ics` (as MailCraft writes them) read back whole,
+/// The files kept on cards and events stay within what Promail reads back: the contacts and
+/// calendar written out as one `.vcf` and one `.ics` (as Promail writes them) read back whole,
 /// every card and event with every file that was kept; those past the cap are counted.
 #[test]
 fn kept_files_read_back_from_the_exported_files() {
@@ -382,11 +382,11 @@ fn kept_files_read_back_from_the_exported_files() {
     let lost = done.skips.get(&SkipReason::AttachmentTooBig).copied().unwrap_or(0);
     assert_eq!(lost, 12 - 8, "eight fit in what's kept");
     let pim: Pim = s.load_account_doc("d1", PIM_DOC).unwrap();
-    let vcf: String = pim.cards.iter().map(|c| mailcraft_model::vcard::write(&c.card)).collect();
-    let ics = mailcraft_model::ical::write(&pim.events.iter().map(|e| e.event.clone()).collect::<Vec<_>>(), None, 0);
+    let vcf: String = pim.cards.iter().map(|c| promail_model::vcard::write(&c.card)).collect();
+    let ics = promail_model::ical::write(&pim.events.iter().map(|e| e.event.clone()).collect::<Vec<_>>(), None, 0);
     assert!(vcf.len() > 1 << 20 && ics.len() > 1 << 20, "past the old limits: {} {}", vcf.len(), ics.len());
-    let cards = mailcraft_model::vcard::parse(&vcf);
-    let events = mailcraft_model::ical::parse(&ics, 0).events;
+    let cards = promail_model::vcard::parse(&vcf);
+    let events = promail_model::ical::parse(&ics, 0).events;
     assert_eq!((cards.len(), events.len()), (6, 6));
     let files = |extra: &[String]| extra.iter().filter(|l| crate::pst_pim::is_file_line(l)).count();
     let kept = cards.iter().map(|c| files(&c.extra)).sum::<usize>() + events.iter().map(|e| files(&e.extra)).sum::<usize>();
@@ -398,12 +398,12 @@ fn kept_files_read_back_from_the_exported_files() {
 /// from the file's own named properties; the mail beside them stays mail.
 #[test]
 fn a_data_files_tasks_come_in() {
-    use mailcraft_pst::GuidValue;
-    use mailcraft_pst::write::{BatchMessage, Name, NewMessage, NewProperty, NewValue};
+    use promail_pst::GuidValue;
+    use promail_pst::write::{BatchMessage, Name, NewMessage, NewProperty, NewValue};
     let dir = scratch("pst-tasks-file");
     let pst = dir.join("tasks.pst");
     let task_set = GuidValue::new(0x0006_2003, 0, 0, [0xC0, 0, 0, 0, 0, 0, 0, 0x46]);
-    let day = mailcraft_model::dates::days_from_civil(2026, 11, 5) * 86_400;
+    let day = promail_model::dates::days_from_civil(2026, 11, 5) * 86_400;
     fn message<'a>(subject: &'a str, id: &'a str, class: &'a str, properties: &'a [NewProperty<'a>]) -> NewMessage<'a> {
         NewMessage {
             subject,
@@ -437,10 +437,10 @@ fn a_data_files_tasks_come_in() {
     let done = super::super::import(&pst, &store, "t1", &mut |_| {}).unwrap();
     assert_eq!((done.messages, done.tasks, done.events, done.skipped), (1, 2, 0, 0), "{done:?}");
     let pim: Pim = store.load_account_doc("t1", PIM_DOC).unwrap();
-    let mut got: Vec<(String, Option<i64>, mailcraft_model::pim::TaskStatus, mailcraft_model::pim::TaskPriority)> =
+    let mut got: Vec<(String, Option<i64>, promail_model::pim::TaskStatus, promail_model::pim::TaskPriority)> =
         pim.tasks.iter().map(|t| (t.task.title.clone(), t.task.due, t.task.status, t.task.priority)).collect();
     got.sort_by(|a, b| a.0.cmp(&b.0));
-    use mailcraft_model::pim::{TaskPriority as P, TaskStatus as S};
+    use promail_model::pim::{TaskPriority as P, TaskStatus as S};
     assert_eq!(
         got,
         [("Book the stage".to_string(), Some(day), S::InProgress, P::High), ("Renew the licences".to_string(), None, S::Waiting, P::Normal)]
@@ -454,7 +454,7 @@ fn a_data_files_tasks_come_in() {
 /// comes in.
 #[test]
 fn what_was_thrown_away_stays_out_of_the_address_book_and_calendar() {
-    use mailcraft_pst::write::NewMessage;
+    use promail_pst::write::NewMessage;
     let dir = scratch("pst-trash");
     let pst = dir.join("trash.pst");
     fn message<'a>(subject: &'a str, id: &'a str, class: &'a str) -> NewMessage<'a> {

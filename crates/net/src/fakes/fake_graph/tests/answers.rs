@@ -1,8 +1,8 @@
 //! Meetings answered on a Microsoft 365 account against the fake Graph: each answer given on the
-//! server's copy, as Outlook gives it there, and mailed by MailCraft only where that copy can't
+//! server's copy, as Outlook gives it there, and mailed by Promail only where that copy can't
 //! take one.
 
-use mailcraft_model::pim::{Pim, StoredEvent};
+use promail_model::pim::{Pim, StoredEvent};
 use serde_json::json;
 
 use super::*;
@@ -15,7 +15,7 @@ const ME: &str = "me@contoso.example";
 /// A meeting Zoe organizes with the user invited, not answered yet, as Graph has it in the user's
 /// calendar: `extra` its other fields.
 fn meeting(id: &str, subject: &str, start: i64, extra: Value) -> Value {
-    let at = |t: i64| json!({"dateTime": mailcraft_model::dates::utc_date_time(t), "timeZone": "UTC"});
+    let at = |t: i64| json!({"dateTime": promail_model::dates::utc_date_time(t), "timeZone": "UTC"});
     let mut v = json!({
         "id": id, "iCalUId": format!("uid-{id}"), "calendar": "CAL1", "subject": subject, "changeKey": "ck1",
         "start": at(start), "end": at(start + 1800),
@@ -39,9 +39,9 @@ fn answered(read: &[StoredEvent], href: &str, partstat: &str) -> StoredEvent {
 
 /// Accepted, tentatively accepted and declined here, each answer goes as Graph's own on its copy
 /// (the series, one occurrence's instance), sent to the organizer unless they asked for none,
-/// and isn't left for MailCraft to mail; read back, the answers stay, the declined meeting and
+/// and isn't left for Promail to mail; read back, the answers stay, the declined meeting and
 /// occurrence gone from the calendar. A copy that's the user's own there (put in the calendar
-/// from the invitation's mail) can't take one: it's said, for MailCraft to mail.
+/// from the invitation's mail) can't take one: it's said, for Promail to mail.
 #[test]
 fn answers_are_given_on_graphs_copies() {
     let mut d = Data::default();
@@ -53,11 +53,11 @@ fn answers_are_given_on_graphs_copies() {
     d.events.push(meeting("EV-quiet", "Town hall", FIRST + 3600, json!({"responseRequested": false})));
     d.events.push(meeting("EV-no", "Offsite", FIRST + 7200, json!({})));
     d.events.push(meeting("EV-own", "Lunch", FIRST + 10_800, json!({"isOrganizer": true, "responseStatus": {"response": "organizer"}})));
-    let at = |t: i64| json!({"dateTime": mailcraft_model::dates::utc_date_time(t), "timeZone": "UTC"});
+    let at = |t: i64| json!({"dateTime": promail_model::dates::utc_date_time(t), "timeZone": "UTC"});
     let instances = (0..4)
         .map(|n| {
             let start = FIRST + n * WEEK;
-            json!({"id": format!("EV-weekly-{}", n + 1), "start": at(start), "originalStart": mailcraft_model::dates::utc_stamp(start),
+            json!({"id": format!("EV-weekly-{}", n + 1), "start": at(start), "originalStart": promail_model::dates::utc_stamp(start),
                 "responseStatus": {"response": "notResponded"}})
         })
         .collect();
@@ -69,7 +69,7 @@ fn answers_are_given_on_graphs_copies() {
     let series = answered(&read.events, "EV-weekly", "ACCEPTED");
     let second = FIRST + WEEK;
     let mut one = StoredEvent { href: String::new(), etag: String::new(), ..answered(&read.events, "EV-weekly", "DECLINED") };
-    one.event = mailcraft_model::ical::CalEvent { recurrence_id: Some(second), rrule: None, start: second, end: second + 1800, ..one.event };
+    one.event = promail_model::ical::CalEvent { recurrence_id: Some(second), rrule: None, start: second, end: second + 1800, ..one.event };
     let pim = Pim {
         events: vec![
             series,

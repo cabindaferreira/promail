@@ -1,4 +1,4 @@
-//! Engine tests: what the system hands MailCraft as its mail app, `mailto:` links and the
+//! Engine tests: what the system hands Promail as its mail app, `mailto:` links and the
 //! `.eml`, `.ics` and `.vcf` files a user opens with it.
 
 use super::*;
@@ -8,7 +8,7 @@ struct TempFolder(std::path::PathBuf);
 
 impl TempFolder {
     fn new(label: &str) -> TempFolder {
-        let folder = std::env::temp_dir().join(format!("mailcraft-open-{}-{label}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("promail-open-{}-{label}", std::process::id()));
         if folder.exists() {
             std::fs::remove_dir_all(&folder).unwrap();
         }
@@ -138,7 +138,7 @@ fn calendar_and_contacts_files_are_added() {
 /// With no account there's nowhere to put them: said, not crashed.
 #[test]
 fn without_an_account_nothing_is_added() {
-    let mut s = Session::open(None, mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(None, promail_model::dates::Clock::new(NOW, 0));
     let scratch = TempFolder::new("no-account");
     let card = scratch.put("one.vcf", b"BEGIN:VCARD\r\nFN:Solo\r\nEND:VCARD\r\n");
     assert!(matches!(open_path(&mut s, &card), Err(CmdError::Disabled(_))));
@@ -148,7 +148,7 @@ fn without_an_account_nothing_is_added() {
 
 /// Issue #38: message files dropped on the window go into the folder open, filed by the network
 /// layer, which says how many went in; anything but a folder open (All Inboxes), or no files,
-/// is refused. An Outlook `.msg` opened with MailCraft is read by the network layer and shown
+/// is refused. An Outlook `.msg` opened with Promail is read by the network layer and shown
 /// when it comes.
 #[test]
 fn message_files_go_into_the_folder_open_and_a_msg_is_shown_when_read() {
@@ -190,7 +190,7 @@ fn message_files_go_into_the_folder_open_and_a_msg_is_shown_when_read() {
         (Some("message"), Some("Quarterly figures"), Some("Quarterly figures.msg"))
     );
     // In a message window of its own, as one opened from a folder is (issue #56).
-    let key = shown["key"].as_str().and_then(mailcraft_model::MessageKey::from_id).unwrap();
+    let key = shown["key"].as_str().and_then(promail_model::MessageKey::from_id).unwrap();
     assert_eq!(s.opened_file_name(&key), Some("Quarterly figures.msg"));
     assert!(s.windows.iter().any(|w| w.key == key && w.parsed.as_ref().is_some_and(|p| p.text.contains("Hello."))));
     s.apply(Event::MessageFileRead { path: at.display().to_string(), raw: Err("the file is damaged".into()) });
@@ -249,7 +249,7 @@ fn a_message_file_opens_in_a_window_of_its_own_and_leaves_no_trace() {
     s.take_jobs();
 
     let shown = open_path(&mut s, &path).unwrap();
-    let key = shown["key"].as_str().and_then(mailcraft_model::MessageKey::from_id).unwrap();
+    let key = shown["key"].as_str().and_then(promail_model::MessageKey::from_id).unwrap();
     assert_eq!(s.opened_file_name(&key), Some("inspect me.eml"));
     let w = s.windows.iter().find(|w| w.key == key).cloned().unwrap();
     let p = w.parsed.clone().unwrap();
@@ -309,10 +309,10 @@ fn a_message_file_opens_in_a_window_of_its_own_and_leaves_no_trace() {
 }
 
 /// The words of laid-out blocks, table cells included.
-fn texts(b: &mailcraft_mime::layout::Block) -> Vec<String> {
+fn texts(b: &promail_mime::layout::Block) -> Vec<String> {
     match b {
-        mailcraft_mime::layout::Block::Text(lines) => lines.iter().flatten().map(|sp| sp.text.clone()).collect(),
-        mailcraft_mime::layout::Block::Table(t) => t.rows.iter().flatten().flat_map(|c| c.blocks.iter().flat_map(texts)).collect(),
+        promail_mime::layout::Block::Text(lines) => lines.iter().flatten().map(|sp| sp.text.clone()).collect(),
+        promail_mime::layout::Block::Table(t) => t.rows.iter().flatten().flat_map(|c| c.blocks.iter().flat_map(texts)).collect(),
     }
 }
 
@@ -341,7 +341,7 @@ fn a_message_prints_as_it_is_laid_out() {
     );
     let path = scratch.put("shipped.eml", source.as_bytes());
     let shown = open_path(&mut s, &path).unwrap();
-    let key = shown["key"].as_str().and_then(mailcraft_model::MessageKey::from_id).unwrap();
+    let key = shown["key"].as_str().and_then(promail_model::MessageKey::from_id).unwrap();
     s.reading = s.windows.iter().find(|w| w.key == key).cloned();
     let p = s.reading.as_ref().and_then(|r| r.parsed.clone()).unwrap();
     assert!(!p.layout.is_empty(), "laid out in columns");
@@ -388,7 +388,7 @@ fn base64_decode(text: &str) -> Vec<u8> {
 /// Save all attachments of a message with 30 files of 600 KB, and the PDF of one with 40
 /// pictures of its own beside a 12 MB file, timed (a parse per file, or per picture, before).
 /// Run under the heavy lock:
-/// `cargo test -p mailcraft-engine --lib measure_attachments_parsed_once -- --ignored --nocapture`.
+/// `cargo test -p promail-engine --lib measure_attachments_parsed_once -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
 fn measure_attachments_parsed_once() {
@@ -408,7 +408,7 @@ fn measure_attachments_parsed_once() {
     let scratch = TempFolder::new("measure");
     let open = |s: &mut Session, name: &str, source: &str| {
         let path = scratch.put(name, source.as_bytes());
-        let key = open_path(s, &path).unwrap()["key"].as_str().and_then(mailcraft_model::MessageKey::from_id).unwrap();
+        let key = open_path(s, &path).unwrap()["key"].as_str().and_then(promail_model::MessageKey::from_id).unwrap();
         s.reading = s.windows.iter().find(|w| w.key == key).cloned();
         scratch.0.clone()
     };

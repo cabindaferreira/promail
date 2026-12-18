@@ -168,9 +168,15 @@ pub(super) fn chat(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action
     let about = "O endereço da página dele: Mattermost, Rocket.Chat, Zulip, Nextcloud Talk, Campfire ou outro que se use no navegador.";
     let said = if locked { format!("{about} · {}", tl!("Set by your organisation")) } else { about.to_string() };
     if !locked {
-        card(ui, &t, "Serviço de mensagens", Some("Abre no módulo Chat, com a sua conta. O Promail não vê as conversas nem a palavra-passe"), |ui| {
-            crate::promail_chat::services(s, ui, &t, acts);
-        });
+        card(
+            ui,
+            &t,
+            "Serviço de mensagens",
+            Some("Abre no módulo Chat, com a sua conta. O Promail não vê as conversas nem a palavra-passe"),
+            |ui| {
+                crate::promail_chat::services(s, ui, &t, acts);
+            },
+        );
     }
     card(ui, &t, "O chat da sua empresa", Some("Cada empresa usa o chat interno que preferir"), |ui| {
         options::setting(ui, &t, true, "Endereço do chat", Some(&said), |ui| {
@@ -195,46 +201,52 @@ pub(super) fn chat(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action
 pub(super) fn performance(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
     let locked = s.setting_locked("performance");
-    let now = mailcraft_engine::model::load::Tier::parse(&s.prefs.performance).map_or("auto", |t| t.code());
+    let now = promail_engine::model::load::Tier::parse(&s.prefs.performance).map_or("auto", |t| t.code());
     let found = match s.machine() {
         Some(m) => format!("{}: modo {}", m.said(), m.tier().name()),
         None => "Capacidade do PC ainda não detetada".to_string(),
     };
     let about = if locked { format!("{found} · {}", tl!("Set by your organisation")) } else { found };
-    card(ui, &t, "Desempenho", Some("Quanto do PC o Promail usa: em PCs modestos gasta menos memória e processador, para não atrasar os outros programas"), |ui| {
-        options::setting(ui, &t, true, "Desempenho", Some(&about), |ui| {
-            let choices = [("auto", "Automático (recomendado)"), ("low", "Leve"), ("normal", "Normal"), ("high", "Máximo")];
-            let shown = choices.iter().find(|(c, _)| *c == now).map_or(choices[0].1, |(_, l)| *l);
-            ui.add_enabled_ui(!locked, |ui| {
-                egui::ComboBox::from_id_salt("promail-performance").selected_text(shown).show_ui(ui, |ui| {
+    card(
+        ui,
+        &t,
+        "Desempenho",
+        Some("Quanto do PC o Promail usa: em PCs modestos gasta menos memória e processador, para não atrasar os outros programas"),
+        |ui| {
+            options::setting(ui, &t, true, "Desempenho", Some(&about), |ui| {
+                let choices = [("auto", "Automático (recomendado)"), ("low", "Leve"), ("normal", "Normal"), ("high", "Máximo")];
+                let shown = choices.iter().find(|(c, _)| *c == now).map_or(choices[0].1, |(_, l)| *l);
+                ui.add_enabled_ui(!locked, |ui| {
+                    egui::ComboBox::from_id_salt("promail-performance").selected_text(shown).show_ui(ui, |ui| {
+                        for (code, label) in choices {
+                            if ui.selectable_label(code == now, label).clicked() && code != now {
+                                acts.push(Action::Run("view.performance", json!({"value": code})));
+                            }
+                        }
+                    });
+                });
+            });
+            // What draws the window: from the next start.
+            let drawn = if s.prefs.renderer.is_empty() { "auto" } else { s.prefs.renderer.as_str() };
+            options::setting(ui, &t, false, "Desenho da janela", Some("Aplica-se quando o Promail for aberto de novo"), |ui| {
+                let choices = [
+                    ("auto", "Automático (recomendado)"),
+                    ("dx12", "Placa gráfica (DirectX 12)"),
+                    ("cpu", "Processador (sem placa, rápido)"),
+                    ("gl", "Placa gráfica antiga (OpenGL)"),
+                    ("warp", "Processador pelo Windows (WARP, lento)"),
+                ];
+                let shown = choices.iter().find(|(c, _)| *c == drawn).map_or(choices[0].1, |(_, l)| *l);
+                egui::ComboBox::from_id_salt("promail-renderer").selected_text(shown).show_ui(ui, |ui| {
                     for (code, label) in choices {
-                        if ui.selectable_label(code == now, label).clicked() && code != now {
-                            acts.push(Action::Run("view.performance", json!({"value": code})));
+                        if ui.selectable_label(code == drawn, label).clicked() && code != drawn {
+                            acts.push(Action::Run("view.renderer", json!({"value": code})));
                         }
                     }
                 });
             });
-        });
-        // What draws the window: from the next start.
-        let drawn = if s.prefs.renderer.is_empty() { "auto" } else { s.prefs.renderer.as_str() };
-        options::setting(ui, &t, false, "Desenho da janela", Some("Aplica-se quando o Promail for aberto de novo"), |ui| {
-            let choices = [
-                ("auto", "Automático (recomendado)"),
-                ("dx12", "Placa gráfica (DirectX 12)"),
-                ("cpu", "Processador (sem placa, rápido)"),
-                ("gl", "Placa gráfica antiga (OpenGL)"),
-                ("warp", "Processador pelo Windows (WARP, lento)"),
-            ];
-            let shown = choices.iter().find(|(c, _)| *c == drawn).map_or(choices[0].1, |(_, l)| *l);
-            egui::ComboBox::from_id_salt("promail-renderer").selected_text(shown).show_ui(ui, |ui| {
-                for (code, label) in choices {
-                    if ui.selectable_label(code == drawn, label).clicked() && code != drawn {
-                        acts.push(Action::Run("view.renderer", json!({"value": code})));
-                    }
-                }
-            });
-        });
-    });
+        },
+    );
 }
 
 /// Each account's signature, a button away (the editor has the templates).

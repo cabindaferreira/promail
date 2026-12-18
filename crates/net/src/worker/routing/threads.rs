@@ -32,7 +32,7 @@ impl Pool {
     /// (`Event::OpenUrl`), the refresh token goes to the keychain, then the account starts.
     pub(super) fn sign_in(&mut self, account: AccountConfig) {
         let Some(p) = crate::oauth::provider_for_account(&account) else {
-            let error = format!("signing in with {} isn't set up in this copy of MailCraft", account.oauth.as_deref().unwrap_or("that provider"));
+            let error = format!("signing in with {} isn't set up in this copy of Promail", account.oauth.as_deref().unwrap_or("that provider"));
             return self.sink.emit(Event::Status { account: account.id, status: SyncStatus::NeedsPassword { error } });
         };
         let (sink, creds, id) = (self.sink.clone(), self.creds.clone(), account.id.clone());
@@ -162,7 +162,7 @@ impl Pool {
     }
 
     /// Export to a data file on a thread of its own.
-    pub(super) fn export_pst(&mut self, account: String, path: String, name: String, follow_up: mailcraft_model::organize::FollowUpDays) {
+    pub(super) fn export_pst(&mut self, account: String, path: String, name: String, follow_up: promail_model::organize::FollowUpDays) {
         // With the changes made just before it.
         self.edits.flush();
         let (sink, store, id) = (self.sink.clone(), self.store.clone(), account.clone());
@@ -227,7 +227,7 @@ impl Pool {
         account: String,
         path: String,
         pick: crate::pst_export::Pick,
-        follow_up: mailcraft_model::organize::FollowUpDays,
+        follow_up: promail_model::organize::FollowUpDays,
     ) {
         // With the changes made just before it.
         self.edits.flush();
@@ -278,7 +278,7 @@ impl Pool {
 
     /// Promail: `ask` put to the AI provider on a thread of its own, with the key the keychain
     /// keeps; the answer comes back as [`Event::AiAnswer`].
-    pub(super) fn ask_ai(&self, id: u64, ask: mailcraft_model::ai::AiAsk) {
+    pub(super) fn ask_ai(&self, id: u64, ask: promail_model::ai::AiAsk) {
         let (sink, creds) = (self.sink.clone(), self.creds.clone());
         let spawned = spawn("mail-ai", move || {
             let answer = match creds.get_secret(&super::ai_account(), super::AI_SECRET) {
@@ -293,7 +293,7 @@ impl Pool {
     }
 
     /// Promail's assistant: the model's turn for `ask`, on a thread of its own.
-    pub(super) fn chat_ai(&self, id: u64, ask: mailcraft_model::ai::AiAsk) {
+    pub(super) fn chat_ai(&self, id: u64, ask: promail_model::ai::AiAsk) {
         let (sink, creds) = (self.sink.clone(), self.creds.clone());
         let spawned = spawn("mail-ai", move || {
             let reply = match creds.get_secret(&super::ai_account(), super::AI_SECRET) {
@@ -307,7 +307,7 @@ impl Pool {
         }
     }
 
-    /// The releases MailCraft could update to, read on a thread of its own.
+    /// The releases Promail could update to, read on a thread of its own.
     pub(super) fn check_updates(&self) {
         let sink = self.sink.clone();
         let spawned = std::thread::Builder::new().name("mail-updates".into()).spawn(move || {
@@ -324,7 +324,7 @@ impl Pool {
 
     /// The servers for an address being set up (autoconfiguration), looked for on a thread of
     /// its own.
-    pub(super) fn discover(&self, email: String, rules: mailcraft_model::DiscoverRules) {
+    pub(super) fn discover(&self, email: String, rules: promail_model::DiscoverRules) {
         let (sink, asked) = (self.sink.clone(), email.clone());
         let spawned = spawn("mail-discover", move || {
             let found = crate::autoconfig::discover_by(&email, &rules);

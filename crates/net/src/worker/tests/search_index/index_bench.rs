@@ -2,7 +2,7 @@
 //! app's way meanwhile: an ignored test, run by hand on a copy (the marks change it).
 //!
 //! ```text
-//! MC_DATA=D:\copy cargo test -p mailcraft-net --release --lib index_bench -- --ignored --nocapture
+//! MC_DATA=D:\copy cargo test -p promail-net --release --lib index_bench -- --ignored --nocapture
 //! ```
 //!
 //! `MC_FRESH=1` sets the account's index aside first, so the pass reads every message;
@@ -17,8 +17,8 @@
 
 use std::path::PathBuf;
 
-use mailcraft_model::Flags;
-use mailcraft_store::FolderMarks;
+use promail_model::Flags;
+use promail_store::FolderMarks;
 
 use super::*;
 
@@ -72,7 +72,7 @@ fn index_bench() {
         log::set_max_level(log::LevelFilter::Info);
     }
     let data = PathBuf::from(env("MC_DATA").expect("MC_DATA: a copy of a data folder"));
-    let s = Store::open_packed(data.clone(), data.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(data.clone(), data.join("Promail Files")).unwrap();
     let account = s.load_accounts().unwrap().first().map(|a| a.id.clone()).expect("an account in MC_DATA");
     if env("MC_FRESH").is_some() {
         search::set_aside(&s, &account).unwrap();
@@ -108,7 +108,7 @@ fn index_bench() {
         let pass = std::thread::Builder::new()
             .name("mail-index".into())
             .spawn_scoped(sc, || {
-                indexing::pass(&s, &account, &[], &stop, readers, &mailcraft_mime::index_doc, &mut |_| reports += 1).unwrap();
+                indexing::pass(&s, &account, &[], &stop, readers, &promail_mime::index_doc, &mut |_| reports += 1).unwrap();
             })
             .unwrap();
         while !pass.is_finished() {

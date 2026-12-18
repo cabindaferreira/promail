@@ -3,8 +3,8 @@
 //! closing while it runs, and what it came to; every state and question drawn in light, dark and
 //! right to left.
 
-use mailcraft_engine::model::Job;
-use mailcraft_engine::model::job::{
+use promail_engine::model::Job;
+use promail_engine::model::job::{
     Blocked, DataFileFacts, DataFileKind, ImportPhase, ImportProgress, ImportReport, PlannedFolder, SkipReason, StopHow, Work,
 };
 
@@ -261,7 +261,7 @@ fn closing_while_importing_says_it_goes_on() {
     a.ui.dialog = None;
     frame(&ctx, &mut a, vec![]);
     assert!(a.session.take_jobs().iter().all(|j| !matches!(j, Job::StopImport { .. })));
-    // Close MailCraft: the import is paused, and the window closes.
+    // Close Promail: the import is paused, and the window closes.
     close(&ctx, &mut a);
     assert!(matches!(a.ui.dialog, Some(Dialog::ImportOnClose { .. })), "asked again");
     a.act(Action::Run("account.stopImport", json!({"all": true, "how": "pause"})));
@@ -390,7 +390,7 @@ fn facts(free: u64) -> DataFileFacts {
 }
 
 /// A file picked again is looked at afresh: room freed since a "no room" answer lets it be
-/// imported without restarting MailCraft (the first answer was kept for the session).
+/// imported without restarting Promail (the first answer was kept for the session).
 #[test]
 fn a_data_file_picked_again_is_looked_at_again() {
     let (mut a, _) = app("import-again");
@@ -490,11 +490,11 @@ fn an_import_is_drawn_right_to_left() {
     }
 }
 
-fn inbox(account: &str) -> mailcraft_engine::model::Folder {
-    mailcraft_engine::model::Folder {
+fn inbox(account: &str) -> promail_engine::model::Folder {
+    promail_engine::model::Folder {
         account: account.into(),
         path: "INBOX".into(),
-        role: mailcraft_engine::model::FolderRole::Inbox,
+        role: promail_engine::model::FolderRole::Inbox,
         selectable: true,
         ..Default::default()
     }
@@ -516,7 +516,7 @@ fn an_outlook_files_copy_is_beside_it_and_found_again() {
         estimate: 3 << 20,
         need: if copy.is_empty() { 4 << 20 } else { 0 },
         free: Some(8 << 30),
-        destination: if elsewhere { "C:/Users/me/Documents/MailCraft Files".into() } else { "D:/Mail".into() },
+        destination: if elsewhere { "C:/Users/me/Documents/Promail Files".into() } else { "D:/Mail".into() },
         elsewhere,
         copy: copy.into(),
         copy_changed: changed,
@@ -533,20 +533,20 @@ fn an_outlook_files_copy_is_beside_it_and_found_again() {
     assert!(has(&texts, "Import"));
     let texts = show(&mut a, facts("", false, true));
     assert!(has(&texts, "This file's folder can't be written"), "{texts:?}");
-    let texts = show(&mut a, facts("D:/Mail/Old.mailcraft", false, false));
-    assert!(has(&texts, "with what was changed in MailCraft: D:/Mail/Old.mailcraft") && has(&texts, "Open"), "{texts:?}");
+    let texts = show(&mut a, facts("D:/Mail/Old.promail", false, false));
+    assert!(has(&texts, "with what was changed in Promail: D:/Mail/Old.promail") && has(&texts, "Open"), "{texts:?}");
     assert!(!has(&texts, "The file has changed") && !has(&texts, "Free there"), "{texts:?}");
-    let texts = show(&mut a, facts("D:/Mail/Old.mailcraft", true, false));
-    assert!(has(&texts, "The file has changed since MailCraft read it."), "{texts:?}");
+    let texts = show(&mut a, facts("D:/Mail/Old.promail", true, false));
+    assert!(has(&texts, "The file has changed since Promail read it."), "{texts:?}");
     assert!(has(&texts, "Read the changes in") && has(&texts, "Open as it was"), "{texts:?}");
     // A copy with no note of what came in from the file: opened as it was only.
-    let texts = show(&mut a, DataFileFacts { copy_rereadable: false, ..facts("D:/Mail/Old.mailcraft", true, false) });
+    let texts = show(&mut a, DataFileFacts { copy_rereadable: false, ..facts("D:/Mail/Old.promail", true, false) });
     assert!(has(&texts, "its changes can't be read in") && has(&texts, "Open as it was"), "{texts:?}");
     assert!(!has(&texts, "Read the changes in"), "{texts:?}");
     // A copy that's an account in another data folder: said which, and taken over only when asked.
-    let held = |changed: bool| DataFileFacts { copy_held_by: "E:/Other MailCraft".into(), ..facts("D:/Mail/Old.mailcraft", changed, false) };
+    let held = |changed: bool| DataFileFacts { copy_held_by: "E:/Other Promail".into(), ..facts("D:/Mail/Old.promail", changed, false) };
     let texts = show(&mut a, held(false));
-    assert!(has(&texts, "It's an account in another MailCraft data folder: E:/Other MailCraft"), "{texts:?}");
+    assert!(has(&texts, "It's an account in another Promail data folder: E:/Other Promail"), "{texts:?}");
     assert!(has(&texts, "Take it over") && has(&texts, "Import another copy") && !has(&texts, "Take it over and read"), "{texts:?}");
     let texts = show(&mut a, held(true));
     assert!(has(&texts, "Take it over and read the changes in") && !has(&texts, "Open as it was"), "{texts:?}");
@@ -555,7 +555,7 @@ fn an_outlook_files_copy_is_beside_it_and_found_again() {
 /// What the folder pane's outline of the folders still to come costs a frame, for a plan of
 /// 3,000 folders of which all but ten are in; and a fingerprint of what it draws (the same
 /// before and after a change that only makes it faster). Run in release under the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_import_outline -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_import_outline -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_import_outline() {
@@ -568,8 +568,8 @@ fn measure_import_outline() {
         .collect();
     a.session.apply(MailEvent::ImportPlanned { account: id.clone(), folders: plan.clone() });
     let base = a.session.accounts[0].folders.first().cloned().unwrap();
-    let have: Vec<mailcraft_engine::model::Folder> =
-        plan.iter().skip(10).map(|p| mailcraft_engine::model::Folder { path: p.path.clone(), ..base.clone() }).collect();
+    let have: Vec<promail_engine::model::Folder> =
+        plan.iter().skip(10).map(|p| promail_engine::model::Folder { path: p.path.clone(), ..base.clone() }).collect();
     let t = crate::theme::Tokens::light();
     let outline = |a: &MailApp| {
         let input = RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(260.0, 900.0))), ..Default::default() };
@@ -601,12 +601,12 @@ impl crate::Services for SavesAs {
 }
 
 /// Issue #360: File › Open & Export's New data file makes an empty data file where it's saved, a
-/// name given without its ending taking `.mailcraft`: a mailbox of its own on this computer, in
+/// name given without its ending taking `.promail`: a mailbox of its own on this computer, in
 /// the folder pane at once, the File page closed.
 #[test]
 fn a_new_data_file_is_made_where_its_saved() {
     let dir = scratch("new-data-file-window");
-    let store = scratch_store(Store::open_packed(dir.join("app"), dir.join("MailCraft Files")).unwrap());
+    let store = scratch_store(Store::open_packed(dir.join("app"), dir.join("Promail Files")).unwrap());
     sample::seed_if_empty(&store, NOW).unwrap();
     let s = Session::open(Some(store), Clock::new(NOW, 0));
     let mut a = MailApp::new(s, Box::new(NullBackend), Box::new(SavesAs(dir.join("Kept mail"))));
@@ -615,7 +615,7 @@ fn a_new_data_file_is_made_where_its_saved() {
     let texts = drawn(&ctx, &mut a);
     assert!(has(&texts, "Make a data file") && has(&texts, "New data file…"), "{texts:?}");
     a.act(Action::NewDataFile);
-    assert!(dir.join("Kept mail.mailcraft").is_file(), "made where it was saved, its ending added: {:?}", a.session.notices);
+    assert!(dir.join("Kept mail.promail").is_file(), "made where it was saved, its ending added: {:?}", a.session.notices);
     assert!(a.ui.backstage.is_none(), "the File page closes");
     assert!(a.session.accounts.iter().any(|x| x.config.name == "Kept mail" && x.is_data_file()));
     assert!(has(&drawn(&ctx, &mut a), "Kept mail"), "in the folder pane");

@@ -1,8 +1,8 @@
-//! Issue #40: a reminder dismissed or snoozed in MailCraft is told to the server, so the user's
+//! Issue #40: a reminder dismissed or snoozed in Promail is told to the server, so the user's
 //! other programs (Outlook) don't show it again; and one dismissed elsewhere isn't shown here.
 
-use mailcraft_model::ical::{self, CalEvent};
-use mailcraft_model::pim::{CalendarInfo, DavSync, ReminderAnswer, StoredEvent};
+use promail_model::ical::{self, CalEvent};
+use promail_model::pim::{CalendarInfo, DavSync, ReminderAnswer, StoredEvent};
 
 use super::*;
 
@@ -29,7 +29,7 @@ fn with_reminder(uid: &str, href: &str, daily: bool) -> StoredEvent {
 
 /// A session with one account whose calendar holds `events`, as its server's sync gave them.
 fn account_with(name: &str, events: Vec<StoredEvent>, exchange: bool) -> (Session, String) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "ana@studio.test", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     if exchange && let Some(a) = s.accounts.iter_mut().find(|a| a.config.id == id) {
         a.config.graph = Some("https://graph.microsoft.com/v1.0".into());
@@ -152,8 +152,8 @@ fn a_dismissal_on_caldav_acknowledges_the_alarm() {
 fn a_tasks_reminder_stays_here_and_an_event_with_its_uid_is_told() {
     let (mut s, id) = account_with("reminder-task-uid", vec![with_reminder("same", "/cal/same.ics", false)], false);
     let reminds = NOW + 600;
-    let task = mailcraft_model::pim::Task { uid: "same".into(), title: "Call back".into(), reminder: Some(reminds), ..Default::default() };
-    s.pim_mut(&id).tasks.push(mailcraft_model::pim::StoredTask { task, ..Default::default() });
+    let task = promail_model::pim::Task { uid: "same".into(), title: "Call back".into(), reminder: Some(reminds), ..Default::default() };
+    s.pim_mut(&id).tasks.push(promail_model::pim::StoredTask { task, ..Default::default() });
     s.clock.now = NOW + 3600 - 10 * 60;
     let keys: Vec<String> = s.due_reminders(s.clock.now).into_iter().map(|r| r.key).collect();
     let (of_task, of_event) = (format!("{id}|same|{reminds}"), format!("{id}|same|{}", NOW + 3600));

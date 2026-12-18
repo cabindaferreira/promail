@@ -4,7 +4,7 @@
 //!
 //! The answers are untrusted text: their size is capped, and only their text is taken.
 
-use mailcraft_model::ai::{AiAsk, AiCall, AiProvider, AiReply, AiRole, AiTool, AiTurn};
+use promail_model::ai::{AiAsk, AiCall, AiProvider, AiReply, AiRole, AiTool, AiTurn};
 use serde_json::{Value, json};
 
 use crate::http::{Request, Response, send};
@@ -357,9 +357,10 @@ pub fn suggested_model(resp: &Response, asked: &str) -> Option<String> {
     }
     let body = String::from_utf8_lossy(&resp.body);
     let lower = body.to_ascii_lowercase();
-    let at = lower.find(" use models/").map(|i| i + " use models/".len()).or_else(|| {
-        lower.find("no longer available").and_then(|_| lower.find(" use ").map(|i| i + " use ".len()))
-    })?;
+    let at = lower
+        .find(" use models/")
+        .map(|i| i + " use models/".len())
+        .or_else(|| lower.find("no longer available").and_then(|_| lower.find(" use ").map(|i| i + " use ".len())))?;
     let name: String =
         body[at..].trim_start_matches("models/").chars().take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | '_')).collect();
     let name = name.trim_end_matches('.').to_string();
@@ -386,7 +387,8 @@ fn model_refused(resp: &Response) -> bool {
         return false;
     }
     let b = String::from_utf8_lossy(&resp.body).to_ascii_lowercase();
-    b.contains("model name format") || (b.contains("model") && (b.contains("not found") || b.contains("no longer available") || b.contains("not supported")))
+    b.contains("model name format")
+        || (b.contains("model") && (b.contains("not found") || b.contains("no longer available") || b.contains("not supported")))
 }
 
 /// The best of the models Google lists for this key: a Gemini one that writes text
@@ -454,7 +456,7 @@ pub fn converse(ask: &AiAsk, key: &str) -> Result<AiReply, String> {
 
 #[cfg(test)]
 mod tests {
-    use mailcraft_model::ai::{AiResult, AiSettings};
+    use promail_model::ai::{AiResult, AiSettings};
 
     use super::*;
 
@@ -655,7 +657,10 @@ mod tests {
             {"name": "models/text-embedding-9", "supportedGenerationMethods": ["embedContent"]}
         ]});
         assert_eq!(pick_gemini_model(&listing).as_deref(), Some("gemini-3.5-flash-lite"));
-        assert_eq!(pick_gemini_model(&json!({"models": [{"name": "models/gemini-3.0-pro", "supportedGenerationMethods": ["generateContent"]}]})).as_deref(), Some("gemini-3.0-pro"));
+        assert_eq!(
+            pick_gemini_model(&json!({"models": [{"name": "models/gemini-3.0-pro", "supportedGenerationMethods": ["generateContent"]}]})).as_deref(),
+            Some("gemini-3.0-pro")
+        );
         assert_eq!(pick_gemini_model(&json!({})), None);
     }
 

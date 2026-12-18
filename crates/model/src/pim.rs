@@ -297,7 +297,7 @@ pub struct Pim {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub task_lists: Vec<TaskList>,
     /// Task lists to make on the server, by name, at the next sync (issue #294: one with none kept
-    /// MailCraft's tasks on this computer).
+    /// Promail's tasks on this computer).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub new_task_lists: Vec<String>,
 
@@ -335,7 +335,7 @@ pub struct Pim {
     /// be put in the calendar once it's known (issue #30); kept, so a restart doesn't lose them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub held: Vec<HeldInvite>,
-    /// Invitations MailCraft itself put in the calendar on this computer as they arrived (their
+    /// Invitations Promail itself put in the calendar on this computer as they arrived (their
     /// uids), because the account had no calendar on its server yet: they move there when it
     /// has one (issue #30).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -345,11 +345,11 @@ pub struct Pim {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub keep_here: bool,
     /// The calendar server sends meeting invitations and answers itself when events are stored
-    /// (it says `calendar-auto-schedule`, RFC 6638): MailCraft tells it to leave them to
-    /// MailCraft, and mails them once the server has the meeting ([`Notice`]).
+    /// (it says `calendar-auto-schedule`, RFC 6638): Promail tells it to leave them to
+    /// Promail, and mails them once the server has the meeting ([`Notice`]).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub auto_schedule: bool,
-    /// Meetings (their uids) whose copy in the user's calendar on such a server MailCraft put
+    /// Meetings (their uids) whose copy in the user's calendar on such a server Promail put
     /// there as a guest, from the invitation's mail (`ical::GUEST_COPY`): answers to them go by
     /// mail, as the server never had them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -396,7 +396,7 @@ pub struct ReminderAnswer {
 /// A meeting message (iTIP) waiting for the calendar server: the organizer's invitation or
 /// change goes with the version the server stored (SOGo raises its `SEQUENCE`), a cancellation
 /// once the server deleted the meeting, and a guest's answer once it's known whether the server
-/// takes it to the organizer itself (a meeting it put in the calendar) or MailCraft mails it.
+/// takes it to the organizer itself (a meeting it put in the calendar) or Promail mails it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Notice {
     pub uid: String,
@@ -412,7 +412,7 @@ pub struct Notice {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub href: String,
     /// A guest's answer goes by mail whatever the server's copy says (the user's own copy was
-    /// a guest copy MailCraft put there).
+    /// a guest copy Promail put there).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub by_mail: bool,
 }
@@ -505,7 +505,7 @@ pub struct DavSync {
     pub answered: Vec<(String, i64)>,
     /// Answers to meetings given here that the server can't give on its copy (Exchange's copy
     /// of a meeting put in its calendar from the invitation's mail is the user's own there): for
-    /// MailCraft to mail the organizer, by uid and occurrence (`None`: the whole meeting).
+    /// Promail to mail the organizer, by uid and occurrence (`None`: the whole meeting).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mail_answers: Vec<(String, Option<i64>)>,
     /// Only the calendars of people just opened ([`crate::Job::ReadShared`], issue #208): theirs

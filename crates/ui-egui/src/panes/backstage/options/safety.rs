@@ -32,7 +32,7 @@ pub(in crate::panes::backstage) fn senders(s: &Session, t: &Tokens, ui: &mut Ui,
             // looked unlike the rows under it, and a mistake was a notice in the corner).
             let id = egui::Id::unique(("junk-add", list));
             let mut text: String = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_default();
-            let ok = mailcraft_engine::junk_entry(&text).is_some();
+            let ok = promail_engine::junk_entry(&text).is_some();
             let why = tl!("Type an address (name@example.com) or a domain (@example.com).");
             if crate::widgets::add_row(ui, &mut text, tl!("name@example.com or @example.com"), ok, why) {
                 acts.push(Action::Run("junk.edit", json!({"list": list, "entry": text.trim()})));
@@ -93,7 +93,7 @@ pub(in crate::panes::backstage) fn safety(s: &Session, t: &Tokens, ui: &mut Ui, 
             |ui| {
                 let options = [tl!("Always"), tl!("People you don't know"), tl!("Never")];
                 let values = {
-                    use mailcraft_engine::SenderAddresses as A;
+                    use promail_engine::SenderAddresses as A;
                     [A::Always, A::Strangers, A::Never]
                 };
                 let now = values.iter().position(|v| *v == s.prefs.sender_addresses).unwrap_or(1);

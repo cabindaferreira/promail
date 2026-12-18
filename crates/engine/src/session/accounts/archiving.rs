@@ -15,7 +15,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::*;
 
-/// The most a server's search brings of one folder at a time (`mailcraft_jmap::FOUND_MAX`, what
+/// The most a server's search brings of one folder at a time (`promail_jmap::FOUND_MAX`, what
 /// every kind of server is held to): a folder that found this many may have more.
 const FOUND_PER_FOLDER: usize = 500;
 /// The most rounds one archive takes: 200,000 messages of a folder.
@@ -145,7 +145,7 @@ impl Session {
             if !path.to_ascii_lowercase().ends_with(".pst") {
                 return Err(CmdError::Params("the archive is an Outlook data file: its name ends in .pst".into()));
             }
-            // A name alone would be written wherever MailCraft happened to start.
+            // A name alone would be written wherever Promail happened to start.
             if !whole_path(&path) {
                 return Err(CmdError::Params("give the archive file's whole path, or pick it with Browse".into()));
             }
@@ -215,7 +215,7 @@ impl Session {
     /// what comes is checked here).
     fn archive_search(&mut self) {
         let Some(a) = self.archiving.as_ref() else { return };
-        let day = mailcraft_model::dates::day_string(self.clock.local_day(a.before));
+        let day = promail_model::dates::day_string(self.clock.local_day(a.before));
         let sent = self.server_query(&format!("before:{day}"));
         let (account, folders) = (a.account.clone(), a.folders.clone());
         self.searches = self.searches.wrapping_add(1).max(1);
@@ -323,7 +323,7 @@ impl Session {
             folders: a.roots.clone(),
             only: a.only,
             before: a.before,
-            follow_up: mailcraft_model::organize::FollowUpDays {
+            follow_up: promail_model::organize::FollowUpDays {
                 due: self.prefs.follow_up.clone(),
                 done: self.prefs.follow_up_done.clone(),
                 reminder: self.prefs.mail_reminders.clone(),
@@ -399,7 +399,7 @@ impl Session {
             a.so_far = a.written.saturating_add(messages);
             return;
         }
-        let file = mailcraft_model::file_name(path).to_string();
+        let file = promail_model::file_name(path).to_string();
         if let Some(e) = error {
             self.archiving = None;
             self.notice(format!("Old mail couldn't be archived, so it stays where it was: {e}"), true);
@@ -432,7 +432,7 @@ impl Session {
     /// An archive done: said, the file shown in the folder list, and AutoArchive's next one.
     fn archive_end(&mut self, a: Archiving, missed: usize, folders: usize) {
         let count = a.gone.len();
-        let file = mailcraft_model::file_name(&a.path).to_string();
+        let file = promail_model::file_name(&a.path).to_string();
         let said = match (a.delete, count) {
             (true, 0) => None,
             (true, 1) => Some("1 old message deleted".to_string()),

@@ -4,7 +4,7 @@
 use super::*;
 
 fn session(name: &str, wait: u64) -> Session {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap();
     s.run("options.undoSend", &json!({"seconds": wait})).unwrap();
     s.take_jobs();

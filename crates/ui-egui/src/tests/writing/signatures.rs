@@ -28,7 +28,7 @@ fn an_outlook_signature_file_becomes_the_code() {
     let ctx = egui::Context::default();
     let folder = dir.join("Signatures");
     std::fs::create_dir_all(folder.join("Andr\u{e9} Moss_files")).unwrap();
-    let png = mailcraft_engine::sample::sample_png();
+    let png = promail_engine::sample::sample_png();
     std::fs::write(folder.join("Andr\u{e9} Moss_files").join("image001.png"), &png).unwrap();
     std::fs::write(dir.join("secret.png"), &png).unwrap();
     let mut htm = b"<html xmlns:v=\"urn:schemas-microsoft-com:vml\"><head><meta http-equiv=Content-Type content=\"text/html; charset=windows-1252\">\
@@ -54,7 +54,7 @@ fn an_outlook_signature_file_becomes_the_code() {
 
     // To the formatted editor and back: the text and look, then the code again.
     let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!() };
-    let code = mailcraft_engine::mime::code_with_pictures(f.code.as_deref().unwrap_or(""), &f.pictures);
+    let code = promail_engine::mime::code_with_pictures(f.code.as_deref().unwrap_or(""), &f.pictures);
     a.run("account.setSignature", json!({"account": "sample", "signature": "", "code": code}));
     let config = a.session.default_signature("sample", false).unwrap();
     assert!(config.code.contains("data:image/png;base64,"), "kept with its picture");
@@ -138,7 +138,11 @@ fn a_new_signature_is_used_and_esc_keeps_it() {
     f.name = "Nova".into();
     f.compose.set_text("Riley · Promail".into());
     frame(&ctx, &mut a, vec![]);
-    frame(&ctx, &mut a, vec![egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }]);
+    frame(
+        &ctx,
+        &mut a,
+        vec![egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }],
+    );
     frame(&ctx, &mut a, vec![]);
     assert!(a.ui.dialog.is_none(), "closed");
     let config = a.session.account("sample").unwrap().config.clone();
@@ -333,11 +337,11 @@ fn the_drawn_signature_is_one_thing_in_the_text() {
         drawn_text(&ctx, a, size)
     };
     assert!(pieces(&mut a).iter().any(|d| d.text == "Show pictures"));
-    assert!(!a.session.take_jobs().iter().any(|j| matches!(j, mailcraft_engine::model::Job::FetchUrl { .. })));
+    assert!(!a.session.take_jobs().iter().any(|j| matches!(j, promail_engine::model::Job::FetchUrl { .. })));
     a.run("compose.signaturePictures", json!({}));
     let jobs = a.session.take_jobs();
     assert!(
-        matches!(jobs.as_slice(), [mailcraft_engine::model::Job::FetchUrl { url }] if url == "https://studio.example/logo.png"),
+        matches!(jobs.as_slice(), [promail_engine::model::Job::FetchUrl { url }] if url == "https://studio.example/logo.png"),
         "its one picture, asked for: {jobs:?}"
     );
     a.run("compose.discard", json!({}));
@@ -512,7 +516,7 @@ fn png_of(w: u32, h: u32) -> Vec<u8> {
 #[test]
 fn ready_made_signatures_are_filled_and_kept() {
     use crate::dialogs::signature_templates::{Accent, Details, TEMPLATES};
-    use mailcraft_engine::mime;
+    use promail_engine::mime;
     // With nothing known: the words that say what goes there.
     let empty = Details::from_map(&Default::default());
     for tpl in &TEMPLATES {
@@ -641,7 +645,7 @@ fn a_ready_made_signatures_logo_and_photo_are_replaced() {
     a.act(crate::Action::SignatureTemplatePicture { photo: true });
     let f = form(&a);
     let src = f.pictures.first().unwrap().clone();
-    let png = mailcraft_engine::mime::decode_base64(src.trim_start_matches("data:image/png;base64,")).unwrap();
+    let png = promail_engine::mime::decode_base64(src.trim_start_matches("data:image/png;base64,")).unwrap();
     let img = image::load_from_memory(&png).unwrap().to_rgba8();
     assert_eq!(img.dimensions(), (192, 192));
     assert_eq!(img.get_pixel(0, 0)[3], 0, "round: nothing in its corners");
@@ -712,9 +716,9 @@ fn ready_made_signatures_are_tables_with_inline_styles_in_the_colour_chosen() {
     let card = TEMPLATES.iter().find(|t| t.name == "Cartão com fotografia").unwrap();
     assert_ne!(card.html(&details, Accent::nth(0)).replace("#1F4E79", "#C8101E"), card.html(&details, Accent::nth(1)), "its icons too");
     let red = card.html(&details, Accent::nth(1));
-    let (_, pictures) = mailcraft_engine::mime::code_without_pictures(&red);
+    let (_, pictures) = promail_engine::mime::code_without_pictures(&red);
     let icon = pictures.iter().find_map(|p| {
-        let png = mailcraft_engine::mime::decode_base64(p.trim_start_matches("data:image/png;base64,"))?;
+        let png = promail_engine::mime::decode_base64(p.trim_start_matches("data:image/png;base64,"))?;
         let img = image::load_from_memory(&png).ok()?.to_rgba8();
         (img.width() == 32).then_some(img)
     });
@@ -856,7 +860,11 @@ fn a_template_with_a_photo_is_filled_used_and_alternated() {
     assert!(has(&texts, "Em uso nos e-mails novos e nas respostas."), "{texts:?}");
     // Typed in its box, as anywhere.
     let all = named(&ctx, &mut a, size);
-    let name_box = all.iter().find(|n| n.label.as_deref() == Some("Nome") && n.rect.is_some_and(|r| r.height() > 24.0)).and_then(|n| n.rect).expect("a box for the name");
+    let name_box = all
+        .iter()
+        .find(|n| n.label.as_deref() == Some("Nome") && n.rect.is_some_and(|r| r.height() > 24.0))
+        .and_then(|n| n.rect)
+        .expect("a box for the name");
     click(&ctx, &mut a, name_box.center());
     let select = Event::Key { key: egui::Key::A, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND };
     frame(&ctx, &mut a, vec![select, Event::Text("João Ferreira".into())]);
@@ -870,9 +878,11 @@ fn a_template_with_a_photo_is_filled_used_and_alternated() {
     acts_on(&mut a, |f, s, acts| assert!(f.use_template(s, nth("Cartão com fotografia"), acts)));
     let f = form(&a);
     assert!(f.code.as_deref().unwrap().contains("João Ferreira"));
-    let full = mailcraft_engine::mime::code_with_pictures(f.code.as_deref().unwrap(), &f.pictures);
+    let full = promail_engine::mime::code_with_pictures(f.code.as_deref().unwrap(), &f.pictures);
     let photo = crate::dialogs::signature_templates::PHOTO_ALT;
-    assert!(full.contains(photo) && !full.contains(&mailcraft_engine::model::base64::encode(include_bytes!("../../look/signature/placeholder-photo.png"))));
+    assert!(
+        full.contains(photo) && !full.contains(&promail_engine::model::base64::encode(include_bytes!("../../look/signature/placeholder-photo.png")))
+    );
     acts_on(&mut a, |f, s, acts| assert!(f.use_template(s, nth("Compacta para respostas"), acts)));
     for _ in 0..3 {
         frame(&ctx, &mut a, vec![]);
@@ -916,7 +926,7 @@ fn a_copied_signature_is_pasted_with_its_photo() {
     frame(&ctx, &mut a, vec![]);
     a.ui.dialog = Dialog::signature(&a.session);
     frame(&ctx, &mut a, vec![]);
-    let photo = mailcraft_engine::model::base64::encode(&png_of(1600, 1600));
+    let photo = promail_engine::model::base64::encode(&png_of(1600, 1600));
     let url = "https://lh3.example/photo.png?a=1&b=2";
     crate::TEST_CLIPBOARD_HTML.with(|h| {
         *h.borrow_mut() = Some(format!(
@@ -928,8 +938,8 @@ fn a_copied_signature_is_pasted_with_its_photo() {
     click_named(&ctx, &mut a, "Colar assinatura");
     let f = form(&a);
     assert_eq!((f.name.as_str(), f.pictures.len(), f.web.as_slice()), ("Assinatura colada", 1, &[url.to_string()][..]));
-    assert!(matches!(a.session.pictures.get(url), Some(mailcraft_engine::Picture::Loading)), "asked for");
-    a.session.pictures.insert(url.into(), mailcraft_engine::Picture::Ready(std::sync::Arc::new(png_of(120, 40))));
+    assert!(matches!(a.session.pictures.get(url), Some(promail_engine::Picture::Loading)), "asked for");
+    a.session.pictures.insert(url.into(), promail_engine::Picture::Ready(std::sync::Arc::new(png_of(120, 40))));
     for _ in 0..3 {
         frame(&ctx, &mut a, vec![]);
     }

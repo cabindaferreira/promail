@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use mailcraft_engine::model::search::{Field, Query, hits};
+use promail_engine::model::search::{Field, Query, hits};
 
 use super::*;
 

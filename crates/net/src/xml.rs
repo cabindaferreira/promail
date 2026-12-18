@@ -50,7 +50,7 @@ impl El {
     }
 
     /// The element written back as XML, every element under `prefix` (EWS's `t`): what an answer
-    /// gave, to send it back as it came (an Exchange rule's conditions MailCraft can't edit,
+    /// gave, to send it back as it came (an Exchange rule's conditions Promail can't edit,
     /// issue #139). Text between child elements isn't kept by [`parse`], nor written.
     pub fn write(&self, prefix: &str) -> String {
         let mut out = String::new();
@@ -121,7 +121,7 @@ pub fn parse(xml: &str) -> El {
                         })
                         .map(|a| {
                             let mut value = String::new();
-                            push_in_xml(&mut value, &mailcraft_mime::decode_xml_refs(&a.value));
+                            push_in_xml(&mut value, &promail_mime::decode_xml_refs(&a.value));
                             (local(a.key.as_ref()).to_string(), value)
                         })
                         .collect(),
@@ -143,7 +143,7 @@ pub fn parse(xml: &str) -> El {
                 }
             }
             X::GeneralRef(g) => {
-                if let (Some(c), Some(top)) = (mailcraft_mime::xml_ref_char(&g), stack.last_mut()) {
+                if let (Some(c), Some(top)) = (promail_mime::xml_ref_char(&g), stack.last_mut()) {
                     push_in_xml(&mut top.text, c.encode_utf8(&mut [0; 4]));
                 }
             }

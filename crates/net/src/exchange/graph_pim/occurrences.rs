@@ -7,7 +7,7 @@
 //! one deleted here came back at the next sync, and Outlook on the web and phones still showed
 //! it.
 
-use mailcraft_model::dates::utc_stamp;
+use promail_model::dates::utc_stamp;
 
 use super::*;
 
@@ -38,7 +38,7 @@ pub(super) fn instance(c: &Client, calendar: &str, series: &str, at: i64, fields
     // Started then by the series (one moved since too), else the one the series started nearest
     // then (an all-day one's start where it's held), or starting nearest then when Graph doesn't
     // say.
-    let original = |i: &Value| i.get("originalStart").and_then(Value::as_str).and_then(mailcraft_jmap::utc_date);
+    let original = |i: &Value| i.get("originalStart").and_then(Value::as_str).and_then(promail_jmap::utc_date);
     if let Some(i) = list.iter().find(|i| original(i) == Some(at)) {
         return Ok(Some(i.clone()));
     }
@@ -104,7 +104,7 @@ pub(super) fn read_series(c: &Client, events: &mut Vec<StoredEvent>, me: &[&str]
             let mut out = cancelled(&e.event, &body);
             out.retain(|at| !e.event.exdates.contains(at));
             e.event.exdates.extend(out);
-            let mine = mailcraft_model::pim::shared_calendar_owner(&e.calendar).is_none();
+            let mine = promail_model::pim::shared_calendar_owner(&e.calendar).is_none();
             parts.extend(changed(e, &body, if mine { me } else { &[] }));
         }
     }
@@ -150,7 +150,7 @@ impl Days {
     fn occurrence(&self, oid: &str) -> Option<i64> {
         let day = day_of(oid.rsplit('.').next()?)? + self.shift;
         let from = day.saturating_mul(86_400);
-        mailcraft_model::ical::occurrences(std::slice::from_ref(&self.series), from, from.saturating_add(86_400))
+        promail_model::ical::occurrences(std::slice::from_ref(&self.series), from, from.saturating_add(86_400))
             .into_iter()
             .map(|o| o.start)
             .find(|at| at.div_euclid(86_400) == day)
@@ -159,7 +159,7 @@ impl Days {
 
 /// A day (`YYYY-MM-DD`, what follows ignored) as days since 1970.
 fn day_of(d: &str) -> Option<i64> {
-    mailcraft_jmap::utc_date(&format!("{}T00:00:00Z", d.get(..10)?)).map(|t| t.div_euclid(86_400))
+    promail_jmap::utc_date(&format!("{}T00:00:00Z", d.get(..10)?)).map(|t| t.div_euclid(86_400))
 }
 
 /// The changed occurrences (exceptions) Graph's `master` of the series `series` names
@@ -170,7 +170,7 @@ fn changed(series: &StoredEvent, master: &Value, me: &[&str]) -> Vec<StoredEvent
     let days = Days::of(&series.event, master);
     let list = master.get("exceptionOccurrences").and_then(Value::as_array).into_iter().flatten().take(MAX_CANCELLED);
     list.filter_map(|x| {
-        let at = x.get("originalStart").and_then(Value::as_str).and_then(mailcraft_jmap::utc_date);
+        let at = x.get("originalStart").and_then(Value::as_str).and_then(promail_jmap::utc_date);
         let at = at.or_else(|| x.get("occurrenceId").and_then(Value::as_str).and_then(|o| days.occurrence(o)))?;
         let href = s(x, "id");
         let mut event = event_of(x).filter(|_| !href.is_empty())?;

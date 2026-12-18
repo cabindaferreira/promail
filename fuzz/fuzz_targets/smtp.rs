@@ -1,15 +1,15 @@
 //! An SMTP server's side of a submission: the input is everything the server sends, read by the
 //! client through the greeting, `EHLO`, a sign-in (a password, NTLM, an OAuth token), `MAIL`,
-//! `RCPT`, `DATA` and `QUIT`, as MailCraft sends a message. Each sign-in reads the same bytes.
+//! `RCPT`, `DATA` and `QUIT`, as Promail sends a message. Each sign-in reads the same bytes.
 #![no_main]
 
 use std::io::{self, Read, Write};
 use std::time::Duration;
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_model::SignInMethod;
-use mailcraft_net::smtp::{self, SignIn};
-use mailcraft_net::stream::Timeouts;
+use promail_model::SignInMethod;
+use promail_net::smtp::{self, SignIn};
+use promail_net::stream::Timeouts;
 
 /// The server: its bytes read in small pieces (as a socket hands them over), writes dropped.
 struct Server<'a> {

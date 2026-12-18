@@ -9,7 +9,7 @@ mod hostile;
 
 const NOW: i64 = 1_800_000_000;
 
-/// The system's generator, as MailCraft's code is given it.
+/// The system's generator, as Promail's code is given it.
 fn rng() -> rand_core::UnwrapErr<getrandom::SysRng> {
     rand_core::UnwrapErr(getrandom::SysRng)
 }

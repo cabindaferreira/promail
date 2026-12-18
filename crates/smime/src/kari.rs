@@ -52,7 +52,7 @@ fn kdf_hash(oid: &Oid) -> Option<Hash> {
         SHA256_KDF | COFACTOR_SHA256_KDF => Some(Hash::Sha256),
         SHA384_KDF | COFACTOR_SHA384_KDF => Some(Hash::Sha384),
         SHA512_KDF | COFACTOR_SHA512_KDF => Some(Hash::Sha512),
-        // SHA-224 isn't among the digests MailCraft has: unsupported.
+        // SHA-224 isn't among the digests Promail has: unsupported.
         SHA224_KDF | COFACTOR_SHA224_KDF => None,
         _ => None,
     }

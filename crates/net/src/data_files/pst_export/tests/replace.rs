@@ -4,10 +4,10 @@
 
 use super::*;
 use crate::data_files::scratch::scratch;
-use mailcraft_model::ical::CalEvent;
-use mailcraft_model::pim::{Note, Pim, StoredCard, StoredEvent, StoredNote, StoredTask, Task};
-use mailcraft_model::vcard::Card;
-use mailcraft_pst::write;
+use promail_model::ical::CalEvent;
+use promail_model::pim::{Note, Pim, StoredCard, StoredEvent, StoredNote, StoredTask, Task};
+use promail_model::vcard::Card;
+use promail_pst::write;
 
 /// Two of each: an event, a contact, a note and a task.
 fn account() -> Pim {
@@ -75,11 +75,11 @@ fn exported_again_in_place(label: &str, ansi: bool) {
     let dir = scratch(&format!("pst-export-replace-{label}"));
     let file = dir.join("Out.pst");
     if ansi {
-        write::create_empty(&file, mailcraft_pst::Format::Ansi).unwrap();
+        write::create_empty(&file, promail_pst::Format::Ansi).unwrap();
     }
     let store = Store::open(dir.join("cache")).unwrap();
     let mut pim = account();
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     let done = export(&store, "a1", "Mine", &file, NONE, &mut |_| {}).unwrap();
     assert_eq!((done.events, done.contacts, done.notes, done.tasks, done.pim_already, done.pim_replaced), (2, 2, 2, 2, 0, 0), "{done:?}");
     let before = items(&file);
@@ -89,7 +89,7 @@ fn exported_again_in_place(label: &str, ansi: bool) {
     pim.cards[0].card.name = "Ana Lima-Costa".into();
     pim.notes[0].note.text = "Shopping list".into();
     pim.tasks[0].task.title = "Book the big stage".into();
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     let done = export(&store, "a1", "Mine", &file, NONE, &mut |_| {}).unwrap();
     assert_eq!((done.events, done.contacts, done.notes, done.tasks, done.pim_already, done.pim_replaced), (1, 1, 1, 1, 4, 4), "{done:?}");
     assert_eq!(format_of(&file), if ansi { Format::Ansi } else { Format::Unicode });
@@ -108,7 +108,7 @@ fn exported_again_in_place(label: &str, ansi: bool) {
     let back = Store::open(dir.join("back")).unwrap();
     let imported = crate::pst::import(&file, &back, "b1", &mut |_| {}).unwrap();
     assert_eq!((imported.events, imported.contacts, imported.notes, imported.tasks), (2, 2, 2, 2), "{imported:?}");
-    let got: Pim = back.load_account_doc("b1", mailcraft_model::pim::PIM_DOC).unwrap();
+    let got: Pim = back.load_account_doc("b1", promail_model::pim::PIM_DOC).unwrap();
     let sorted = |mut v: Vec<String>| {
         v.sort();
         v
@@ -142,7 +142,7 @@ fn two_accounts_in_one_file_keep_their_own_copies() {
     let dir = scratch("pst-export-replace-two");
     let file = dir.join("Out.pst");
     let store = Store::open(dir.join("cache")).unwrap();
-    let person = |email: &str, name: &str, partstat: &str| mailcraft_model::ical::Attendee {
+    let person = |email: &str, name: &str, partstat: &str| promail_model::ical::Attendee {
         email: email.into(),
         name: name.into(),
         partstat: partstat.into(),
@@ -167,12 +167,12 @@ fn two_accounts_in_one_file_keep_their_own_copies() {
         card: Card { uid: "shared-card".into(), name: name.into(), ..Default::default() },
         ..Default::default()
     };
-    let config = |id: &str, email: &str| mailcraft_model::AccountConfig { id: id.into(), email: email.into(), ..Default::default() };
+    let config = |id: &str, email: &str| promail_model::AccountConfig { id: id.into(), email: email.into(), ..Default::default() };
     store.save_accounts(&[config("a1", "riley@studio.example"), config("a2", "ana@studio.example")]).unwrap();
     let mut one = Pim { events: vec![meeting("NEEDS-ACTION")], cards: vec![card("Sam Ortiz")], ..Default::default() };
     let two = Pim { events: vec![meeting("ACCEPTED")], cards: vec![card("Sam Ortiz-Vega")], ..Default::default() };
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &one).unwrap();
-    store.save_account_doc("a2", mailcraft_model::pim::PIM_DOC, &two).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &one).unwrap();
+    store.save_account_doc("a2", promail_model::pim::PIM_DOC, &two).unwrap();
     let counts = |account: &str| {
         let d = export(&store, account, "Both", &file, NONE, &mut |_| {}).unwrap();
         (d.events, d.contacts, d.pim_already, d.pim_replaced)
@@ -190,7 +190,7 @@ fn two_accounts_in_one_file_keep_their_own_copies() {
 
     // The first account's meeting changes: its copy is replaced, the guest's stays.
     one.events[0].event.summary = "Review, moved".into();
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &one).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &one).unwrap();
     assert_eq!(counts("a1"), (1, 0, 1, 1));
     assert_eq!(counts("a2"), (0, 0, 2, 0));
     let after = items(&file);

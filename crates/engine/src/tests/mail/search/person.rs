@@ -2,7 +2,7 @@
 
 use super::*;
 
-use mailcraft_model::{EmailAddress, Folder, MessageKey, Summary};
+use promail_model::{EmailAddress, Folder, MessageKey, Summary};
 
 fn addr(name: &str, email: &str) -> EmailAddress {
     EmailAddress { name: name.into(), email: email.into() }
@@ -13,7 +13,7 @@ fn addr(name: &str, email: &str) -> EmailAddress {
 /// Lee on copy, and their offer in Junk; and a message with no one of them in it.
 fn pats_mailbox() -> Session {
     let store = Store::memory();
-    store.save_accounts(&[mailcraft_model::AccountConfig { id: "a1".into(), email: "me@studio.example".into(), ..Default::default() }]).unwrap();
+    store.save_accounts(&[promail_model::AccountConfig { id: "a1".into(), email: "me@studio.example".into(), ..Default::default() }]).unwrap();
     let folder = |path: &str, role: FolderRole| Folder { account: "a1".into(), path: path.into(), role, selectable: true, ..Default::default() };
     store
         .save_folders(
@@ -59,17 +59,17 @@ fn pats_mailbox() -> Session {
         ("Junk", vec![(summary("Junk", 1, "j1@far.example", "A prize", pat, vec![me], 30), None)]),
     ];
     for (path, list) in folders {
-        let mut st = mailcraft_store::FolderState { validity: 1, ..Default::default() };
+        let mut st = promail_store::FolderState { validity: 1, ..Default::default() };
         for (m, raw) in list {
             if let Some(raw) = raw {
                 store.write_body(&m.key, raw.as_bytes()).unwrap();
             }
             st.messages.push(m.into());
         }
-        mailcraft_model::sort_newest_first(&mut st.messages);
+        promail_model::sort_newest_first(&mut st.messages);
         store.save_folder("a1", path, &st).unwrap();
     }
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     s.take_jobs();
     s
 }
@@ -171,7 +171,7 @@ fn the_person_command() {
 /// How long everything with someone takes on a mailbox the size of a real file's
 /// ([`sample::big`]: 50,000 messages in 40 folders, on disk), for a sender of about a thousand of
 /// them: gathered (on opening it), and narrowed (each letter typed in its search). Run in release
-/// under the machine's lock: `cargo test --release -p mailcraft-engine --lib
+/// under the machine's lock: `cargo test --release -p promail-engine --lib
 /// measure_everything_with_someone -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
@@ -179,7 +179,7 @@ fn measure_everything_with_someone() {
     use std::time::Instant;
     let store = temp("person_big");
     sample::big::generate(&store, NOW, sample::big::Shape::default()).unwrap();
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     s.take_jobs();
     for round in 0..3 {
         let t = Instant::now();

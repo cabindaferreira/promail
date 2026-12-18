@@ -5,7 +5,7 @@
 use super::*;
 
 /// The header that marks a message as its text first, its files to come.
-pub const TEXT_FIRST: &str = "X-MailCraft-Text-First";
+pub const TEXT_FIRST: &str = "X-Promail-Text-First";
 
 /// A file of a message whose text came first: what it is, not its bytes.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -24,7 +24,7 @@ pub struct PendingFile {
 pub fn text_first(d: &Draft, from: &EmailAddress, date: i64, message_id: &str, files: &[PendingFile]) -> Result<Vec<u8>, String> {
     let mut b = MessageBuilder::new().from(b_addr(from)).subject(d.subject.clone()).date(date.max(0));
     if !message_id.trim().is_empty() {
-        b = b.message_id(mailcraft_model::thread::norm_id(message_id));
+        b = b.message_id(promail_model::thread::norm_id(message_id));
     }
     if !d.to.is_empty() {
         b = b.to(b_list(&d.to));
@@ -35,7 +35,7 @@ pub fn text_first(d: &Draft, from: &EmailAddress, date: i64, message_id: &str, f
     if !d.reply_to.is_empty() {
         b = b.reply_to(b_list(&d.reply_to));
     }
-    let in_reply_to = mailcraft_model::thread::norm_id(&d.in_reply_to);
+    let in_reply_to = promail_model::thread::norm_id(&d.in_reply_to);
     if !in_reply_to.is_empty() {
         b = b.in_reply_to(in_reply_to);
     }
@@ -123,8 +123,8 @@ mod tests {
         assert_eq!((sizes[1].1, sizes[1].2), (2048, true));
         assert!(p.text.contains("reel 2"));
         // An ordinary message isn't; nor one whose text names the header.
-        assert!(!is_text_first(b"Subject: x\r\n\r\nX-MailCraft-Text-First: no\r\n"));
+        assert!(!is_text_first(b"Subject: x\r\n\r\nX-Promail-Text-First: no\r\n"));
         // Its first field, in another case, with bare LFs.
-        assert!(is_text_first(b"x-mailcraft-text-first: yes\nSubject: x\n\nbody"));
+        assert!(is_text_first(b"x-promail-text-first: yes\nSubject: x\n\nbody"));
     }
 }

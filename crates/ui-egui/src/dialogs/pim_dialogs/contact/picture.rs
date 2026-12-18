@@ -16,7 +16,7 @@ const SIDE: u32 = 256;
 const MAX_BYTES: usize = 512 * 1024;
 
 /// A picture file as a contact's picture: turned the way its camera says, shrunk and written
-/// again; `None` when it isn't a picture MailCraft reads.
+/// again; `None` when it isn't a picture Promail reads.
 pub(crate) fn picture_for_contact(data: &[u8]) -> Option<Vec<u8>> {
     let (img, _) = crate::reading::decode_pixels(data, SIDE, SIDE)?;
     let [w, h] = img.size;
@@ -45,7 +45,7 @@ pub(super) fn data_uri(data: &[u8]) -> String {
     } else {
         "jpeg"
     };
-    format!("data:image/{kind};base64,{}", mailcraft_engine::model::base64::encode(data))
+    format!("data:image/{kind};base64,{}", promail_engine::model::base64::encode(data))
 }
 
 /// The picture as one to draw; `None` when there's none, or it can't be read.

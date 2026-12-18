@@ -61,7 +61,7 @@ impl Data {
         let bias = op.child("TimeZone").and_then(|z| z.text_of("Bias")).unwrap_or("").to_string();
         self.availability_asks.push(AvailabilityAsk { people: people.clone(), start: start.clone(), end: end.clone(), bias });
         // Exchange refuses more than 100 people, and a window past 42 days, as a whole.
-        let too_long = mailcraft_jmap::utc_date(&end).zip(mailcraft_jmap::utc_date(&start)).is_none_or(|(e, s)| e - s > 42 * 86_400);
+        let too_long = promail_jmap::utc_date(&end).zip(promail_jmap::utc_date(&start)).is_none_or(|(e, s)| e - s > 42 * 86_400);
         if people.len() > 100 || too_long {
             return "<FreeBusyResponseArray><FreeBusyResponse><ResponseMessage ResponseClass=\"Error\"><MessageText>refused</MessageText>\
                     <ResponseCode>ErrorInvalidRequest</ResponseCode></ResponseMessage></FreeBusyResponse></FreeBusyResponseArray>"

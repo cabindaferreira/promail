@@ -5,7 +5,7 @@ use crate::ews::parse;
 
 #[test]
 fn recurrences_both_ways() {
-    let start = mailcraft_jmap::utc_date("2026-10-05T09:00:00Z").unwrap_or(0);
+    let start = promail_jmap::utc_date("2026-10-05T09:00:00Z").unwrap_or(0);
     for rule in [
         "FREQ=WEEKLY;BYDAY=MO,WE;INTERVAL=2;UNTIL=20261231T235959Z",
         "FREQ=MONTHLY;BYDAY=-1FR;COUNT=6",
@@ -165,7 +165,7 @@ fn the_organizers_own_place_is_accepted() {
 /// after the subject, the status between the all-day flag and the location.
 #[test]
 fn private_and_show_as_both_ways() {
-    use mailcraft_model::ical::{Privacy, ShowAs};
+    use promail_model::ical::{Privacy, ShowAs};
     let item = |sensitivity: &str, status: &str| {
         let xml = format!(
             "<t:CalendarItem><t:ItemId Id=\"E1\"/><t:Subject>Doctor</t:Subject><t:Sensitivity>{sensitivity}</t:Sensitivity>             <t:Start>2026-10-16T10:00:00Z</t:Start><t:End>2026-10-16T11:00:00Z</t:End><t:IsAllDayEvent>false</t:IsAllDayEvent>             <t:LegacyFreeBusyStatus>{status}</t:LegacyFreeBusyStatus></t:CalendarItem>"
@@ -215,9 +215,9 @@ fn private_and_show_as_both_ways() {
     // an edit; made confidential here, it's that.
     let mut mine = item("Personal", "Busy");
     mine.summary = "Doctor (moved)".into();
-    mailcraft_model::ical::set_privacy(&mut mine, Privacy::Private);
+    promail_model::ical::set_privacy(&mut mine, Privacy::Private);
     assert!(event_fields(&mine).iter().any(|(_, x)| x == "<t:Sensitivity>Personal</t:Sensitivity>"));
-    mailcraft_model::ical::set_privacy(&mut mine, Privacy::Confidential);
+    promail_model::ical::set_privacy(&mut mine, Privacy::Confidential);
     assert!(event_fields(&mine).iter().any(|(_, x)| x == "<t:Sensitivity>Confidential</t:Sensitivity>"));
 }
 
@@ -227,7 +227,7 @@ fn private_and_show_as_both_ways() {
 /// changed. A changed one with no start it stands for is left out, as before.
 #[test]
 fn a_series_changed_and_cancelled_occurrences() {
-    let t = |s: &str| mailcraft_jmap::utc_date(s).unwrap();
+    let t = |s: &str| promail_jmap::utc_date(s).unwrap();
     let master = parse(
         "<t:CalendarItem><t:ItemId Id=\"E1\"/><t:Subject>Weekly review</t:Subject><t:UID>weekly-1</t:UID>\
          <t:Start>2026-10-05T09:00:00Z</t:Start><t:End>2026-10-05T10:00:00Z</t:End>\
@@ -259,7 +259,7 @@ fn a_series_changed_and_cancelled_occurrences() {
 
     // Drawn: the 12th's is the moved one on the 13th, the 19th's is gone, the 26th's is there.
     let seen: Vec<i64> =
-        mailcraft_model::pim::ical::occurrences(&[e, x], t("2026-10-05T00:00:00Z"), t("2026-11-01T00:00:00Z")).iter().map(|o| o.start).collect();
+        promail_model::pim::ical::occurrences(&[e, x], t("2026-10-05T00:00:00Z"), t("2026-11-01T00:00:00Z")).iter().map(|o| o.start).collect();
     assert_eq!(seen, [t("2026-10-05T09:00:00Z"), t("2026-10-13T14:00:00Z"), t("2026-10-26T09:00:00Z")]);
 }
 
@@ -302,7 +302,7 @@ fn only_what_changed_is_sent() {
         ..Default::default()
     };
     let mut here = series.clone();
-    mailcraft_model::ical::set_reminder(&mut here, Some(10));
+    promail_model::ical::set_reminder(&mut here, Some(10));
     let (updates, names) = pushing::event_updates(&here, &event_fields(&here), Some(&series));
     assert_eq!(names, ["ReminderIsSet", "ReminderMinutesBeforeStart"]);
     assert!(!updates.contains("calendar:"), "{updates}");

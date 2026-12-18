@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Rebrand as Promail
+      - name: Version
         shell: bash
         env:
           VERSAO: ${{ inputs.versao }}
@@ -47,8 +47,7 @@ jobs:
           if [ -n "$VERSAO" ] && [ "${VERSAO#promail-}" != "$num" ]; then
             echo "::error::versao $VERSAO differs from promail/VERSAO ($num)"; exit 1
           fi
-          python -m pip install --quiet pillow
-          python promail/rebrand.py
+          python promail/versao.py
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
@@ -58,23 +57,20 @@ jobs:
       - name: Install WiX 5
         shell: pwsh
         run: dotnet tool install --global wix --version 5.0.2
-      - name: Signing names Promail
-        shell: bash
-        run: sed -i "s|'/d', 'MailCraft', '/du', 'https://github.com/ZIDAN44/mailcraft'|'/d', 'Promail', '/du', 'https://www.procenter.co.ao'|" packaging/windows/sign.ps1
       - name: Performance tests (a slow build is never published)
         shell: bash
         run: |
           # The typing and sync measurements of a big mailbox, and the checks that fail when a
           # sync's report of a big folder reads its whole list again or typing misses its frame
           # budget (promail_peso_typing_while_a_sync_reports_changes is among them).
-          cargo test -p mailcraft-ui-egui --lib promail_peso -- --nocapture
-          cargo test -p mailcraft-store --lib a_big_list_read_again -- --nocapture
+          cargo test -p promail-ui-egui --lib promail_peso -- --nocapture
+          cargo test -p promail-store --lib a_big_list_read_again -- --nocapture
       - name: Build and package
         shell: pwsh
         env:
           # A published version updates itself from this repository's releases (File › About,
           # and the bar that says an update is ready); a build for testing doesn't.
-          MAILCRAFT_UPDATE_CHANNEL: ${{ inputs.versao != '' && 'stable' || '' }}
+          PROMAIL_UPDATE_CHANNEL: ${{ inputs.versao != '' && 'stable' || '' }}
           WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}

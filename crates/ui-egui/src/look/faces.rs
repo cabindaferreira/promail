@@ -1,6 +1,6 @@
-//! The six reactions offered (issue #39) drawn in colour, in code: the fonts MailCraft draws text
+//! The six reactions offered (issue #39) drawn in colour, in code: the fonts Promail draws text
 //! with have no colour emoji, and their outlines of the three faces looked all alike. Each is
-//! MailCraft's own drawing on a 16-unit grid; any other emoji is drawn as text.
+//! Promail's own drawing on a 16-unit grid; any other emoji is drawn as text.
 
 use egui::{Color32, Painter, Pos2, Rect, Shape, Stroke, pos2};
 
@@ -34,9 +34,9 @@ impl Grid {
     }
 }
 
-/// Whether `emoji` is one MailCraft draws itself.
+/// Whether `emoji` is one Promail draws itself.
 pub fn drawn(emoji: &str) -> bool {
-    mailcraft_engine::mime::REACTIONS.contains(&emoji)
+    promail_engine::mime::REACTIONS.contains(&emoji)
 }
 
 /// Draw `emoji` filling `r` (a square); `false` when it isn't one of the six (then draw it as text).

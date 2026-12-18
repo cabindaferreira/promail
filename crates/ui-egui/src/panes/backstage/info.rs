@@ -1,7 +1,7 @@
 //! File › Info: the account picker, then the account's cards: its settings, security, automatic
 //! replies, its mailbox and data file, and its rules.
 
-use mailcraft_engine::{AccountState, ServerRulesState};
+use promail_engine::{AccountState, ServerRulesState};
 
 use super::*;
 
@@ -204,7 +204,7 @@ fn other_addresses(t: &Tokens, ui: &mut Ui, a: &AccountState, acts: &mut Vec<Act
         tl!("Addresses of this same mailbox that you also send from.").to_string()
     } else {
         // The one new mail is written from says so (issue #88).
-        let named = |i: &mailcraft_engine::model::Identity| if i.new_mail { tf!("{address} (new mail)", address = i.email) } else { i.email.clone() };
+        let named = |i: &promail_engine::model::Identity| if i.new_mail { tf!("{address} (new mail)", address = i.email) } else { i.email.clone() };
         others.iter().map(named).collect::<Vec<_>>().join(", ")
     };
     setting_row(ui, t, false, name(t, tl!("Other addresses")), Some(note(t, &about)), |ui| {
@@ -283,14 +283,14 @@ fn calendars(s: &Session, t: &Tokens, ui: &mut Ui, a: &AccountState, acts: &mut 
 }
 
 /// Automatic replies: on or off, and a button to change them where the server has them.
-fn automatic_replies(t: &Tokens, ui: &mut Ui, a: &AccountState, clock: &mailcraft_engine::model::dates::Clock, acts: &mut Vec<Action>) {
+fn automatic_replies(t: &Tokens, ui: &mut Ui, a: &AccountState, clock: &promail_engine::model::dates::Clock, acts: &mut Vec<Action>) {
     let (color, status) = match &a.vacation {
         _ if a.is_data_file() => (t.faint, tl!("Not available: a data file has no server.").to_string()),
         _ if a.config.is_calendar_only() => (t.faint, tl!("Not available: this account has no mail server.").to_string()),
         _ if a.is_local() => (t.faint, tl!("Not available: this mailbox has no server.").to_string()),
         VacationState::Unknown | VacationState::Loading => (t.faint, tl!("Checking with the server…").to_string()),
         // Another program's filters on the server (issue #243): their replies, or theirs running
-        // in place of MailCraft's.
+        // in place of Promail's.
         VacationState::Loaded(v) if v.enabled && v.sent_by.is_some() => {
             (t.ok, tf!("On, sent by your other filters on the server (“{name}”)", name = v.sent_by.as_deref().unwrap_or_default()))
         }
@@ -306,7 +306,7 @@ fn automatic_replies(t: &Tokens, ui: &mut Ui, a: &AccountState, clock: &mailcraf
             (t.dim, tf!("Ended {when}", when = crate::dialogs::mailbox::shown_when(v, clock).1.unwrap_or_default()))
         }
         VacationState::Loaded(v) if v.instead.is_some() => {
-            (t.warn, tf!("Off: another program's filters (“{name}”) run in place of MailCraft's", name = v.instead.as_deref().unwrap_or_default()))
+            (t.warn, tf!("Off: another program's filters (“{name}”) run in place of Promail's", name = v.instead.as_deref().unwrap_or_default()))
         }
         VacationState::Loaded(v) if v.enabled => (
             t.ok,
@@ -336,7 +336,7 @@ fn automatic_replies(t: &Tokens, ui: &mut Ui, a: &AccountState, clock: &mailcraf
                     // Exchange keeps one reply for inside the organisation and one for outside.
                     let exchange = a.config.ews.is_some() || a.config.graph.is_some();
                     let mut d = Dialog::vacation(&a.config.id, &current, exchange, clock);
-                    // IMAP: MailCraft's own Sieve script sends them.
+                    // IMAP: Promail's own Sieve script sends them.
                     if let Dialog::Vacation(f) = &mut d {
                         f.sieve = !exchange && a.config.jmap.is_none() && a.config.pop.is_none();
                     }
@@ -350,7 +350,7 @@ fn automatic_replies(t: &Tokens, ui: &mut Ui, a: &AccountState, clock: &mailcraf
     );
 }
 
-/// The rules (issue #243: they were hard to find): MailCraft's, each by name and whether it's on,
+/// The rules (issue #243: they were hard to find): Promail's, each by name and whether it's on,
 /// then those the account's server runs, and Manage rules.
 fn rules(s: &Session, t: &Tokens, ui: &mut Ui, a: &AccountState, acts: &mut Vec<Action>) {
     let n = s.rules.len();

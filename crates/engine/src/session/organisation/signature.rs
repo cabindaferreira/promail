@@ -10,7 +10,7 @@
 
 use std::collections::BTreeMap;
 
-use mailcraft_model::{DirectoryPerson, Signature};
+use promail_model::{DirectoryPerson, Signature};
 use serde_json::{Value, json};
 
 use super::*;
@@ -194,7 +194,7 @@ impl Session {
 
     /// The organisation's directory asked about the person themselves, for the details of a
     /// signature that names some ([`Session::details_from_directory`] takes the answer).
-    /// Each account's own, once it's online: asked before (as it's added, as MailCraft starts),
+    /// Each account's own, once it's online: asked before (as it's added, as Promail starts),
     /// its directory only answers that it's offline.
     pub(crate) fn ask_own_details(&mut self) {
         let directory = self.directory_accounts();
@@ -224,7 +224,7 @@ impl Session {
             let part = if disclaimer.html.is_empty() {
                 format!("<p>{}</p>", escape(&disclaimer.text).replace('\n', "<br>"))
             } else {
-                mailcraft_mime::signature_code(&disclaimer.html)
+                promail_mime::signature_code(&disclaimer.html)
             };
             match html.rfind("</body>") {
                 Some(at) => html.insert_str(at, &part),

@@ -1,7 +1,7 @@
 //! Commands: My templates (issue #327), pieces of text with a title kept for the person, and
 //! putting one into the message being written.
 
-use mailcraft_mime::rich::Styles;
+use promail_mime::rich::Styles;
 
 use crate::session::Template;
 
@@ -40,7 +40,7 @@ fn save_template(s: &mut Session, v: &Value) -> CmdResult {
     let (text, styles) = match p::str(v, "html").filter(|h| !h.trim().is_empty()) {
         Some(html) => {
             let html: String = html.chars().take(TAKEN_MAX).collect();
-            let (t, st, _) = mailcraft_mime::signature_html(&html);
+            let (t, st, _) = promail_mime::signature_html(&html);
             if t.trim().is_empty() { (text.clone(), Styles::plain(&text)) } else { (t, st) }
         }
         None => (text.clone(), Styles::plain(&text)),

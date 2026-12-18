@@ -1,25 +1,25 @@
-//! The session: a POP account set up with an existing MailCraft data file (`.mailcraft`) keeps
+//! The session: a POP account set up with an existing Promail data file (`.promail`) keeps
 //! its mail in that file where it is, as Outlook uses an existing `.pst`: nothing is copied or
 //! imported, and the account connects at once, its new mail going into the file. A file that
 //! can't be used where it is (open in another program, not closed properly, read-only, another
-//! MailCraft data folder's account) is copied in with the other data files, as before, and the
+//! Promail data folder's account) is copied in with the other data files, as before, and the
 //! user is told why.
 
 use std::path::Path;
 
 use super::*;
 
-/// Whether `path` names MailCraft's own data file.
+/// Whether `path` names Promail's own data file.
 pub(super) fn is_own(path: &str) -> bool {
-    path.to_ascii_lowercase().ends_with(".mailcraft")
+    path.to_ascii_lowercase().ends_with(".promail")
 }
 
 impl Session {
-    /// `account`'s data file is MailCraft's own at `path`, where it is: its folders, mail,
+    /// `account`'s data file is Promail's own at `path`, where it is: its folders, mail,
     /// calendar and contacts are the account's now. Why not, in plain words, when it can't be
     /// (nothing of the account changed then).
     pub(super) fn use_in_place(&mut self, account: &str, path: &str) -> Result<serde_json::Value, String> {
-        let Some(store) = self.store.clone() else { return Err("MailCraft keeps no data files here".into()) };
+        let Some(store) = self.store.clone() else { return Err("Promail keeps no data files here".into()) };
         let file = store.use_in_place(account, Path::new(path))?;
         let folders = store.take_on_in_place(account).and_then(|_| store.load_folders(account));
         let mut folders = match folders {
@@ -30,7 +30,7 @@ impl Session {
                 return Err(format!("it couldn't be opened ({e})"));
             }
         };
-        mailcraft_model::sort_folders(&mut folders);
+        promail_model::sort_folders(&mut folders);
         let paths: Vec<String> = folders.iter().map(|f| f.path.clone()).collect();
         if let Some(a) = self.account_mut(account) {
             a.folders = folders;

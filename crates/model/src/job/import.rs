@@ -53,7 +53,7 @@ pub enum ImportPhase {
     Finishing,
     /// Asked to stop; writing what was read before it.
     Stopping,
-    /// Stopped, to go on the next time MailCraft opens.
+    /// Stopped, to go on the next time Promail opens.
     Paused,
     /// Waiting for something the user must sort out ([`ImportProgress::blocked`]).
     Blocked,
@@ -74,7 +74,7 @@ pub enum Blocked {
 }
 
 /// How an import is stopped: kept and continued when asked (`Cancel`), kept and continued the
-/// next time MailCraft opens (`Pause`), or thrown away with the account (`Discard`).
+/// next time Promail opens (`Pause`), or thrown away with the account (`Discard`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum StopHow {
@@ -179,15 +179,15 @@ pub enum SkipReason {
     AttachmentLink,
     AttachedMessageUnreadable,
     AttachedMessageFilesLeftOut,
-    /// Messages attached inside messages, deeper than MailCraft follows.
+    /// Messages attached inside messages, deeper than Promail follows.
     EmbeddedTooDeep,
     RecipientWithoutAddress,
     BodyNotConverted,
-    /// A body in a character set MailCraft can't read.
+    /// A body in a character set Promail can't read.
     CharsetUnsupported,
     FolderUnreadable,
     FolderTooDeep,
-    /// A folder of a kind MailCraft has no place for (RSS feeds, a list of rules), holding items; and
+    /// A folder of a kind Promail has no place for (RSS feeds, a list of rules), holding items; and
     /// those items.
     FolderLeftOut,
     ItemInFolderLeftOut,
@@ -198,7 +198,7 @@ pub enum SkipReason {
     ItemNotUsable,
     /// The file is damaged past this point: reading stopped.
     StoppedEarly,
-    /// A reason a newer MailCraft wrote that this one doesn't know, or none at all.
+    /// A reason a newer Promail wrote that this one doesn't know, or none at all.
     #[default]
     #[serde(other)]
     Other,
@@ -274,22 +274,22 @@ pub const MESSAGE_FILES_MAX: usize = 500;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum DataFileKind {
-    /// None MailCraft reads.
+    /// None Promail reads.
     #[default]
     Unknown,
     /// An Outlook data file (`.pst`, Unicode or ANSI).
     Pst,
     /// An Outlook offline data file (`.ost`).
     Ost,
-    /// MailCraft's own (`.mailcraft`).
-    MailCraft,
+    /// Promail's own (`.promail`).
+    Promail,
 }
 
 impl DataFileKind {
     /// The kind the file at `path` is, by its name's ending (in any case).
     pub fn of(path: &str) -> DataFileKind {
         let lower = path.to_ascii_lowercase();
-        [(".pst", DataFileKind::Pst), (".ost", DataFileKind::Ost), (".mailcraft", DataFileKind::MailCraft)]
+        [(".pst", DataFileKind::Pst), (".ost", DataFileKind::Ost), (".promail", DataFileKind::Promail)]
             .into_iter()
             .find_map(|(end, kind)| lower.ends_with(end).then_some(kind))
             .unwrap_or_default()
@@ -322,14 +322,14 @@ pub struct DataFileFacts {
     /// An Outlook file's copy goes beside it; it goes in `destination` with the other data files
     /// when the file's folder can't be written.
     pub elsewhere: bool,
-    /// MailCraft's copy of it made earlier, beside it and no account's now ("" when there's
+    /// Promail's copy of it made earlier, beside it and no account's now ("" when there's
     /// none): opening the file goes on with it. And whether the file changed since it was read.
     pub copy: String,
     pub copy_changed: bool,
     /// That copy notes what came in from the file, so what the file has new can be read into it
-    /// (one made before MailCraft noted it can only be opened as it was).
+    /// (one made before Promail noted it can only be opened as it was).
     pub copy_rereadable: bool,
-    /// That copy is an account in another MailCraft data folder, still there: its path ("" when
+    /// That copy is an account in another Promail data folder, still there: its path ("" when
     /// it's no other folder's). Opened here only when the user takes it over.
     pub copy_held_by: String,
     /// Why the file couldn't be looked at.
@@ -337,7 +337,7 @@ pub struct DataFileFacts {
 }
 
 impl DataFileFacts {
-    /// An Outlook `.pst` (Unicode or ANSI), its copy beside it; not MailCraft's own data file.
+    /// An Outlook `.pst` (Unicode or ANSI), its copy beside it; not Promail's own data file.
     pub fn is_pst(&self) -> bool {
         self.kind == DataFileKind::Pst
     }
@@ -369,13 +369,13 @@ mod tests {
         assert_eq!(kind("C:/Mail/Archive.pst"), DataFileKind::Pst);
         assert_eq!(kind("C:/Mail/OLD.PST"), DataFileKind::Pst);
         assert_eq!(kind("C:/Mail/me@corp.ost"), DataFileKind::Ost);
-        assert_eq!(kind("D:/Copy.MailCraft"), DataFileKind::MailCraft);
+        assert_eq!(kind("D:/Copy.Promail"), DataFileKind::Promail);
         for p in ["C:/Mail/Archive.pst.bak", "notes.txt", "", "pst"] {
             assert_eq!(kind(p), DataFileKind::Unknown, "{p}");
         }
         let facts = |p: &str| DataFileFacts { kind: DataFileKind::of(p), ..Default::default() };
-        assert!(facts("a.pst").is_pst() && !facts("a.ost").is_pst() && !facts("a.mailcraft").is_pst());
-        assert_eq!(serde_json::to_string(&DataFileKind::MailCraft).unwrap(), "\"mailcraft\"");
+        assert!(facts("a.pst").is_pst() && !facts("a.ost").is_pst() && !facts("a.promail").is_pst());
+        assert_eq!(serde_json::to_string(&DataFileKind::Promail).unwrap(), "\"promail\"");
     }
 
     #[test]

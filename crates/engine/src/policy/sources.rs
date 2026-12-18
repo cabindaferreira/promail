@@ -1,15 +1,15 @@
-//! Where an organisation's profile is on this computer (issue #245), read as MailCraft starts.
+//! Where an organisation's profile is on this computer (issue #245), read as Promail starts.
 //! The earlier in this list, the more a later one overrides it:
 //!
 //! 1. `policies.json` beside a portable copy: defaults only, since its user can change it.
-//! 2. A `policies.json` only an administrator can write: `%ProgramData%\MailCraft\` on Windows,
-//!    `/Library/Application Support/MailCraft/` on macOS, `/etc/mailcraft/` on Linux and the BSDs
-//!    (`/usr/local/etc/mailcraft/` too on FreeBSD; a Flatpak sees the computer's `/etc` once its
+//! 2. A `policies.json` only an administrator can write: `%ProgramData%\Promail\` on Windows,
+//!    `/Library/Application Support/Promail/` on macOS, `/etc/promail/` on Linux and the BSDs
+//!    (`/usr/local/etc/promail/` too on FreeBSD; a Flatpak sees the computer's `/etc` once its
 //!    administrator allows it). A file anyone else could have written or replaced is refused,
 //!    and said: another user's file could send a domain's sign-ins to a server of theirs.
-//! 3. Windows: `Software\Policies\MailCraft`, the user's then the computer's, as Group Policy and
+//! 3. Windows: `Software\Policies\Promail`, the user's then the computer's, as Group Policy and
 //!    Intune write them (`packaging/windows/policy/`). macOS: the configuration profile for
-//!    `io.github.zidan44.MailCraft`, the user's then the computer's.
+//!    `io.github.cabindaferreira.Promail`, the user's then the computer's.
 //!
 //! Nothing found, nothing changes. Nothing here runs a program unless a profile file is there
 //! (on Windows, PowerShell reads the file's owner and access list: the safe way to ask needs no

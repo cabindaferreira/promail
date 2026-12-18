@@ -1,8 +1,8 @@
 //! EWS: the mailbox's Inbox rules, kept and run by the server (issue #139; `GetInboxRules` and
-//! `UpdateInboxRules`, MS-OXWSRULES): read as MailCraft's own rules where all of a rule can be
-//! said as one, and changed without losing what MailCraft can't say of the others.
+//! `UpdateInboxRules`, MS-OXWSRULES): read as Promail's own rules where all of a rule can be
+//! said as one, and changed without losing what Promail can't say of the others.
 
-use mailcraft_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
+use promail_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
 
 use super::*;
 
@@ -22,7 +22,7 @@ pub const CHANGED_ELSEWHERE: &str = "the rules were changed in another program m
 
 impl Client {
     /// The mailbox's rules on the server; `folder_path` says the path here of a folder a rule
-    /// names (`None`: one MailCraft doesn't list, and the rule is kept as it is).
+    /// names (`None`: one Promail doesn't list, and the rule is kept as it is).
     pub fn inbox_rules(&self, folder_path: &dyn Fn(RuleFolder<'_>) -> Option<String>) -> Result<ServerRules> {
         rules_in(&self.call("<m:GetInboxRules/>")?, folder_path)
     }
@@ -88,7 +88,7 @@ fn rules_in(doc: &El, folder_path: &dyn Fn(RuleFolder<'_>) -> Option<String>) ->
     Ok(ServerRules { outlook_list, rules, ..Default::default() })
 }
 
-/// The rules in an answer to `GetInboxRules` (its XML) as MailCraft reads them, each folder
+/// The rules in an answer to `GetInboxRules` (its XML) as Promail reads them, each folder
 /// named by its id (a special one by `@` and its name): what the fuzz target reads.
 pub fn read_rules_answer(xml: &str) -> Result<ServerRules> {
     rules_in(&parse(xml), &|f| {
@@ -117,7 +117,7 @@ fn read_rule(el: &El, folder_path: &dyn Fn(RuleFolder<'_>) -> Option<String>) ->
     let flag = |name: &str| el.text_of(name) == Some("true");
     let raw: String = ["Conditions", "Exceptions", "Actions"].iter().filter_map(|n| el.child(n)).map(|p| p.write("t")).collect();
     if raw.len() > MAX_RAW {
-        log::info!("an Inbox rule on the server holds more than MailCraft keeps: left out");
+        log::info!("an Inbox rule on the server holds more than Promail keeps: left out");
         return None;
     }
     let name: String = el.text_of("DisplayName").unwrap_or("").chars().take(256).collect();
@@ -141,7 +141,7 @@ fn one_string(el: &El) -> Option<String> {
     (strings.next().is_none() && !s.is_empty()).then_some(s)
 }
 
-/// What a text condition looks at, as MailCraft's [`Condition`] says it.
+/// What a text condition looks at, as Promail's [`Condition`] says it.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Looks {
     To,
@@ -159,7 +159,7 @@ impl Looks {
     }
 }
 
-/// The server's conditions MailCraft reads as texts: what each looks at, and whether it holds
+/// The server's conditions Promail reads as texts: what each looks at, and whether it holds
 /// addresses (Outlook's "from people or public group" and "sent to people or public group",
 /// issue #214) rather than words.
 const TEXT_CONDITIONS: [(&str, Looks, bool); 5] = [
@@ -170,7 +170,7 @@ const TEXT_CONDITIONS: [(&str, Looks, bool); 5] = [
     ("SentToAddresses", Looks::To, true),
 ];
 
-/// An address of `FromAddresses` or `SentToAddresses` as MailCraft says it: its email address,
+/// An address of `FromAddresses` or `SentToAddresses` as Promail says it: its email address,
 /// or the name when the address isn't one people write (an Exchange directory path).
 fn address_text(a: &El) -> Option<String> {
     let email = a.text_of("EmailAddress").unwrap_or("").trim();
@@ -196,8 +196,8 @@ fn texts(el: &El, addresses: bool) -> Option<Vec<String>> {
     (!texts.is_empty() && texts.len() == el.kids.len()).then_some(texts)
 }
 
-/// A rule's conditions as MailCraft's, and whether all of them must match: each condition of
-/// the server's one of MailCraft's, each of a kind of its own; several texts in one (any of them
+/// A rule's conditions as Promail's, and whether all of them must match: each condition of
+/// the server's one of Promail's, each of a kind of its own; several texts in one (any of them
 /// matches, issue #214) only when it's the rule's one condition. `None` when it can't be said so.
 fn conditions_of(el: &El) -> Option<(Vec<Condition>, bool)> {
     let mut read: Vec<(Option<Looks>, Vec<String>)> = Vec::new();
@@ -209,7 +209,7 @@ fn conditions_of(el: &El) -> Option<(Vec<Condition>, bool)> {
                 (Some(*looks), texts(c, *addresses)?)
             }
         };
-        // Two of a kind (words and addresses of the sender, say) both have to match: MailCraft
+        // Two of a kind (words and addresses of the sender, say) both have to match: Promail
         // can't tell which of its conditions is which.
         if read.iter().any(|(l, _)| *l == looks) {
             return None;
@@ -231,8 +231,8 @@ fn conditions_of(el: &El) -> Option<(Vec<Condition>, bool)> {
     Some((conditions, !any))
 }
 
-/// A rule as MailCraft's own, when all it does can be said so: its conditions as
-/// [`conditions_of`] reads them, no exceptions, and each action one MailCraft has.
+/// A rule as Promail's own, when all it does can be said so: its conditions as
+/// [`conditions_of`] reads them, no exceptions, and each action one Promail has.
 fn as_rule(el: &El, name: &str, folder_path: &dyn Fn(RuleFolder<'_>) -> Option<String>) -> Option<Rule> {
     if el.child("Exceptions").is_some_and(|e| !e.kids.is_empty()) {
         return None;
@@ -306,7 +306,7 @@ fn cant(what: &str) -> NetError {
     NetError::No(format!("a rule on the server can't {what}"))
 }
 
-/// MailCraft's rule as a server rule's conditions and actions, in the order the schema has them.
+/// Promail's rule as a server rule's conditions and actions, in the order the schema has them.
 /// What a server rule can't do (list mail, flagging, pinning…) is refused: the editor doesn't
 /// offer it for one.
 fn what_it_does(rule: &Rule, folder_id: &dyn Fn(&str) -> Option<String>) -> Result<String> {
@@ -316,7 +316,7 @@ fn what_it_does(rule: &Rule, folder_id: &dyn Fn(&str) -> Option<String>) -> Resu
 /// `rule`, changed here, written over `was` as the server had it (issue #214): of its
 /// conditions, and of its actions, what wasn't changed goes back as the server wrote it, and the
 /// addresses it named that are still named are kept as they came (their names and kinds, which
-/// MailCraft doesn't show).
+/// Promail doesn't show).
 fn written_over(rule: &Rule, was: &ServerRule, folder_id: &dyn Fn(&str) -> Option<String>) -> Result<String> {
     // Made in another program, all of it kept as it is: nothing here says what it does.
     let Some(old) = &was.rule else {
@@ -327,7 +327,7 @@ fn written_over(rule: &Rule, was: &ServerRule, folder_id: &dyn Fn(&str) -> Optio
         Some(c) if (&old.conditions, old.match_all) == (&rule.conditions, rule.match_all) => c.write("t"),
         c => conditions_xml(rule, c)?,
     };
-    // Read as MailCraft's own, a rule's exceptions are none: an empty list stays one.
+    // Read as Promail's own, a rule's exceptions are none: an empty list stays one.
     let exceptions = parts.child("Exceptions").map(|e| e.write("t")).unwrap_or_default();
     let actions = match parts.child("Actions") {
         Some(a) if (&old.actions, old.stop) == (&rule.actions, rule.stop) => a.write("t"),

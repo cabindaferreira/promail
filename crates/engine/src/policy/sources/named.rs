@@ -1,4 +1,4 @@
-//! The profile as named values: what Group Policy writes under `Software\Policies\MailCraft`
+//! The profile as named values: what Group Policy writes under `Software\Policies\Promail`
 //! (each of the ADMX template's policies), and the keys of a macOS configuration profile. The
 //! same names on both: `Profile` (the whole profile, as JSON text), `ProfileFile` (where a
 //! profile file is), and one value each for what's set most often.
@@ -111,7 +111,7 @@ pub fn from_named(values: &[(String, Named)], at: &str) -> (Option<String>, Opti
             },
             // The configuration profile's own keys, and others' values under the same key.
             n if n.starts_with("payload") || n == "pfm_version" => {}
-            _ => ignored.push(format!("{at}\\{name}: not one MailCraft reads")),
+            _ => ignored.push(format!("{at}\\{name}: not one Promail reads")),
         }
     }
     if !settings.is_empty() {
@@ -124,10 +124,10 @@ pub fn from_named(values: &[(String, Named)], at: &str) -> (Option<String>, Opti
 mod tests {
     use super::*;
 
-    /// The Group Policy template writes only names MailCraft reads, and every one it reads.
+    /// The Group Policy template writes only names Promail reads, and every one it reads.
     #[test]
-    fn the_group_policy_template_names_what_mailcraft_reads() {
-        let admx = include_str!("../../../../../packaging/windows/policy/MailCraft.admx");
+    fn the_group_policy_template_names_what_promail_reads() {
+        let admx = include_str!("../../../../../packaging/windows/policy/Promail.admx");
         let mut written: Vec<&str> = admx.split("valueName=\"").skip(1).filter_map(|r| r.split('"').next()).collect();
         written.sort_unstable();
         written.dedup();

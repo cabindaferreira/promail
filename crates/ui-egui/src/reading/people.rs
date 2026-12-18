@@ -6,7 +6,7 @@ use super::*;
 pub(super) const MAX_PEOPLE_SHOWN: usize = 50;
 
 /// The contact someone is saved as, if they are (by address).
-pub(super) fn known_contact<'a>(s: &'a Session, email: &str) -> Option<&'a mailcraft_engine::model::vcard::Card> {
+pub(super) fn known_contact<'a>(s: &'a Session, email: &str) -> Option<&'a promail_engine::model::vcard::Card> {
     s.contact_by_address(email)
 }
 
@@ -67,7 +67,7 @@ pub(super) fn contact_card(
     s: &Session,
     t: &Tokens,
     a: &EmailAddress,
-    known: Option<&mailcraft_engine::model::vcard::Card>,
+    known: Option<&promail_engine::model::vcard::Card>,
     acts: &mut Vec<Action>,
 ) {
     ui.set_min_width(260.0);

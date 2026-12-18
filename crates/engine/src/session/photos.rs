@@ -61,7 +61,7 @@ fn key(email: &str) -> String {
 
 /// A card's own photo, when its `PHOTO` is in it (vCard 3's `ENCODING=b`, vCard 4's `data:`
 /// URI); `None` for one at a web address, or none.
-pub fn card_photo(card: &mailcraft_model::vcard::Card) -> Option<Vec<u8>> {
+pub fn card_photo(card: &promail_model::vcard::Card) -> Option<Vec<u8>> {
     for line in &card.extra {
         let Some((head, value)) = line.split_once(':') else { continue };
         let mut parts = head.split(';');
@@ -88,7 +88,7 @@ pub fn card_photo(card: &mailcraft_model::vcard::Card) -> Option<Vec<u8>> {
                 _ => continue,
             }
         };
-        if let Some(bytes) = mailcraft_mime::decode_base64(&data).filter(|b| !b.is_empty() && b.len() <= MAX_BYTES) {
+        if let Some(bytes) = promail_mime::decode_base64(&data).filter(|b| !b.is_empty() && b.len() <= MAX_BYTES) {
             return Some(bytes);
         }
     }

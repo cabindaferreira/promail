@@ -164,7 +164,7 @@ fn a_panic_in_a_windows_own_pass_is_said() {
     assert!(asked_now(&asked, egui::ViewportId::ROOT), "said in the main window");
     assert!(asked_now(&asked, id), "and the window drawn again");
     assert!(pass(&mut out).is_ok(), "the second too");
-    assert!(pass(&mut out).is_err(), "the third in a row ends MailCraft");
+    assert!(pass(&mut out).is_err(), "the third in a row ends Promail");
     // The reply was kept in Drafts first.
     let mut a = crate::lock(&app);
     a.run("folder.open", json!({"account": "sample", "folder": "Drafts"}));
@@ -194,7 +194,7 @@ impl crate::Services for BreaksVideo {
 }
 
 /// A panic in what a window's own pass does after drawing (the actions it asked for, the work
-/// they start) is caught there too, as one in its drawing is: it ended MailCraft at once, with no
+/// they start) is caught there too, as one in its drawing is: it ended Promail at once, with no
 /// drafts kept.
 #[test]
 fn a_panic_in_what_a_windows_pass_does_is_said() {

@@ -239,7 +239,7 @@ pub(crate) fn measured_with(
             (&alone, egui::Id::unique(("table-measures", key, alone.all, 0u32, allowed)))
         }
     };
-    let store = egui::Id::unique("mailcraft-table-measures");
+    let store = egui::Id::unique("promail-table-measures");
     if let Some(e) = ui.ctx().data_mut(|d| d.get_temp_mut_or_default::<Kept>(store).each.get(&id).cloned())
         && e.coming.iter().all(|sp| matches!(picture(sp), PictureWidth::Coming))
     {

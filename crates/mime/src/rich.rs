@@ -454,7 +454,7 @@ pub fn to_html(text: &str, styles: &Styles) -> String {
 }
 
 /// [`to_html`], its text in typeface `font` and `size` points where none is set on it (issues
-/// #166 and #267: the font and size chosen for new messages), else in MailCraft's own.
+/// #166 and #267: the font and size chosen for new messages), else in Promail's own.
 pub fn to_html_in(text: &str, styles: &Styles, font: Option<&str>, size: Option<u8>) -> String {
     let mut st = styles.clone();
     st.fit(text);

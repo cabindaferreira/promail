@@ -8,7 +8,7 @@
 //! on this computer, and moves to the server's calendar once there is one. Nothing is lost
 //! either way: held invitations are kept with the calendar (`pim.json`), not just in memory.
 
-use mailcraft_model::pim::{HeldInvite, LOCAL, is_server_calendar};
+use promail_model::pim::{HeldInvite, LOCAL, is_server_calendar};
 
 use super::*;
 
@@ -153,7 +153,7 @@ impl Session {
         }
     }
 
-    /// The user's answers to the invitations MailCraft put on this computer (uid, answer), those
+    /// The user's answers to the invitations Promail put on this computer (uid, answer), those
     /// answered.
     pub(crate) fn answered_here(&self, account: &str) -> Vec<(String, String)> {
         let mine = self.my_addresses();
@@ -174,7 +174,7 @@ impl Session {
             .collect()
     }
 
-    /// The account's calendars were just found or synced (issue #30): invitations MailCraft put
+    /// The account's calendars were just found or synced (issue #30): invitations Promail put
     /// on this computer meanwhile move to its calendar on the server; one the server has
     /// already (CalDAV scheduling put it there) keeps the server's copy, with the answer given
     /// here (`answered`, read before the sync's copy took its place). Those held go in now.

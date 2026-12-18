@@ -3,7 +3,7 @@
 //! has a list of its own, beside a button that takes it away, and Add reminder gives one more;
 //! not on a calendar that keeps one (Exchange's, as Outlook's).
 
-use mailcraft_engine::model::ical::REMINDERS_MAX;
+use promail_engine::model::ical::REMINDERS_MAX;
 
 use super::*;
 

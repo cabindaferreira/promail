@@ -5,7 +5,7 @@
 //! ([`AccountConfig::sends_and_receives`]): JMAP and Microsoft Graph ones sync on their own all
 //! the time, and have no part in it.
 
-use mailcraft_model::job::{Transfer, TransferKind, TransferState};
+use promail_model::job::{Transfer, TransferKind, TransferState};
 
 use super::*;
 

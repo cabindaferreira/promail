@@ -15,7 +15,7 @@
   timestamp server, ...). Optional overrides: WINDOWS_TIMESTAMP_URL, SIGNTOOL (path to signtool.exe).
 
 .EXAMPLE
-  pwsh packaging/windows/sign.ps1 dist/mailcraft.exe dist/Mailcraft.msi
+  pwsh packaging/windows/sign.ps1 dist/promail.exe dist/Promail.msi
 #>
 param(
   [Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)]
@@ -57,8 +57,8 @@ if (-not $haveCert -and -not $haveAzure) {
 }
 
 $script:SignTool = Find-SignTool
-$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'MailCraft', '/du', 'https://github.com/ZIDAN44/mailcraft')
-$tmp = Join-Path ([IO.Path]::GetTempPath()) "mailcraft-sign-$([IO.Path]::GetRandomFileName())"
+$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'Promail', '/du', 'https://github.com/cabindaferreira/promail')
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "promail-sign-$([IO.Path]::GetRandomFileName())"
 New-Item -ItemType Directory -Path $tmp | Out-Null
 
 try {

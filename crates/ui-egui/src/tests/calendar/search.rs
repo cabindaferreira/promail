@@ -53,7 +53,7 @@ fn scroll_by(ctx: &egui::Context, a: &mut MailApp, by: f32) {
 /// days, at the top and scrolled down (the days' own frame for scale); and a fingerprint of what
 /// it draws (the same before and after a change that only makes it faster). Run in release under
 /// the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_calendar_search -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_calendar_search -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_calendar_search() {
@@ -117,7 +117,7 @@ fn many_results_are_listed_and_scrolled() {
     for want in [
         "Upcoming".to_string(),
         first.summary.clone(),
-        crate::i18n::date(&mailcraft_engine::model::dates::day_short(day, &a.session.clock)),
+        crate::i18n::date(&promail_engine::model::dates::day_short(day, &a.session.clock)),
         format!("{} – {}", crate::calendar::hm(first.start, &a.session), crate::calendar::hm(first.end, &a.session)),
         format!("{} · Blue category · Calendar", first.location),
     ] {
@@ -143,7 +143,7 @@ fn many_results_are_listed_and_scrolled() {
 /// small as the message list's "чт 14:05" is.
 #[test]
 fn a_results_day_is_written_as_the_lists_write_one_in_russian() {
-    use mailcraft_engine::model::dates;
+    use promail_engine::model::dates;
     let (mut a, _) = with_found_events(4);
     let ctx = egui::Context::default();
     a.ui.language = "ru".into();

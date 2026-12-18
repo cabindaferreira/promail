@@ -7,7 +7,7 @@
 //! - a model that writes its tool calls as text, not as calls (some compatible ones, DeepSeek's
 //!   when it slips), has them read ([`text_calls`]) so the loop goes on.
 
-use mailcraft_model::ai::AiCall;
+use promail_model::ai::AiCall;
 use serde_json::{Map, Value, json};
 
 /// The most characters of a message's text the model is given.
@@ -146,13 +146,8 @@ fn message(v: &Value) -> Value {
         }
     }
     o.insert("text".into(), json!(clean_body(s("text"), BODY_MAX)));
-    let files: Vec<Value> = v["attachments"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .take(30)
-        .map(|a| json!({"name": a["name"], "size": a["size"]}))
-        .collect();
+    let files: Vec<Value> =
+        v["attachments"].as_array().into_iter().flatten().take(30).map(|a| json!({"name": a["name"], "size": a["size"]})).collect();
     if !files.is_empty() {
         o.insert("attachments".into(), Value::Array(files));
     }
@@ -238,7 +233,8 @@ fn quote_starts(lines: &[&str], i: usize) -> bool {
         return true;
     }
     // "On Mon, … <a@b>" and "wrote:" on the next line.
-    if (lower.starts_with("on ") || lower.starts_with("em ")) && lines.get(i + 1).is_some_and(|n| wrote(&format!("{lower} {}", n.trim().to_lowercase())))
+    if (lower.starts_with("on ") || lower.starts_with("em "))
+        && lines.get(i + 1).is_some_and(|n| wrote(&format!("{lower} {}", n.trim().to_lowercase())))
     {
         return true;
     }

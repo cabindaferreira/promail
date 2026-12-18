@@ -1,8 +1,8 @@
 //! Engine tests: what a real Mailcow's SOGo does that other calendar servers don't, found
-//! against one (`apps/mailcraft-cli/tests/real_mailcow_*.rs`).
+//! against one (`apps/promail-cli/tests/real_mailcow_*.rs`).
 
-use mailcraft_model::ical::{self, CalEvent};
-use mailcraft_model::pim::{CalendarInfo, DavSync, StoredEvent};
+use promail_model::ical::{self, CalEvent};
+use promail_model::pim::{CalendarInfo, DavSync, StoredEvent};
 
 use super::*;
 
@@ -12,7 +12,7 @@ use super::*;
 /// write SOGo's stand-in over ann's event.
 #[test]
 fn an_event_sogo_hid_shows_as_private_and_is_not_changed() {
-    let mut s = Session::open(Some(temp("sogo-hidden")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("sogo-hidden")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "bob@mc31.test", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let theirs = "https://mail.mc31.test/SOGo/dav/bob@mc31.test/Calendar/ann_A_mc31_D_test_personal/".to_string();
     let data = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTAMP:20261031T080000Z\r\nDTSTART:20261104T090000Z\r\nDTEND:20261104T100000Z\r\n\
@@ -194,7 +194,7 @@ fn a_change_the_server_refused_gives_way_to_its_copy() {
     assert!(!parts[0].dirty && parts[0].event.summary == "Planning", "{:?}", parts[0]);
 }
 
-/// A real Mailcow: ann invites bob in SOGo (or from MailCraft, through SOGo's calendar); SOGo
+/// A real Mailcow: ann invites bob in SOGo (or from Promail, through SOGo's calendar); SOGo
 /// puts the meeting in bob's calendar and mails him the invitation. SOGo stamps the copy it
 /// keeps whenever it writes it, later than the mail, with the same SEQUENCE: answering the mail
 /// said "This invitation is out of date". It's answered now, in the copy the calendar has.

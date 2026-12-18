@@ -13,7 +13,7 @@ impl MailApp {
     /// starts as it does for everyone, the rest kept (said in the log, by name).
     pub fn restore_state(&mut self, v: &Value) {
         if let Some(saved) = v.get("prefs") {
-            match mailcraft_engine::Prefs::from_saved(saved) {
+            match promail_engine::Prefs::from_saved(saved) {
                 Some((p, unread)) => {
                     if !unread.is_empty() {
                         log::warn!("settings that couldn't be read start as they do for everyone: {}", unread.join(", "));
@@ -43,7 +43,7 @@ impl MailApp {
     }
 
     /// The preferences restored, and what follows from them before any account connects.
-    fn take_prefs(&mut self, p: mailcraft_engine::Prefs) {
+    fn take_prefs(&mut self, p: promail_engine::Prefs) {
         let offline = p.work_offline;
         let keep = (p.keep_messages, p.keep_offline);
         self.session.prefs = p;
@@ -51,7 +51,7 @@ impl MailApp {
         let start = self.session.start_view();
         self.session.open_view(start);
         // How much mail to keep, before any account connects (when it isn't the default).
-        let d = mailcraft_engine::Prefs::default();
+        let d = promail_engine::Prefs::default();
         if keep != (d.keep_messages, d.keep_offline) {
             self.session.apply_sync_prefs();
         }

@@ -6,11 +6,11 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use mailcraft_model::job::{Blocked, SkipReason, StopHow};
-use mailcraft_model::pim::{PIM_DOC, Pim};
-use mailcraft_pst::write::{self, BatchMessage, NewMessage, NewRecipient, RecipientType};
-use mailcraft_store::Store;
-use mailcraft_store::search::{self, Writer as IndexWriter};
+use promail_model::job::{Blocked, SkipReason, StopHow};
+use promail_model::pim::{PIM_DOC, Pim};
+use promail_pst::write::{self, BatchMessage, NewMessage, NewRecipient, RecipientType};
+use promail_store::Store;
+use promail_store::search::{self, Writer as IndexWriter};
 
 use super::super::item::Item;
 use super::super::lanes::tests::Fault;
@@ -183,7 +183,7 @@ fn cancelled_before_the_paused_folder_is_reached_keeps_its_list() {
 /// are from disk).
 #[test]
 fn going_on_keeps_the_due_days_read_before_the_checkpoint() {
-    use mailcraft_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC, MAX_FOLLOW_UP_ID};
+    use promail_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC, MAX_FOLLOW_UP_ID};
     use std::collections::BTreeMap;
     let (dir, pst) = data_file("resume-due", 5, false);
     let store = store_at(&dir, "part");
@@ -425,7 +425,7 @@ fn contacts_and_calendar_survive_with_their_checkpoint() {
 /// that does reads back as written.
 #[test]
 fn a_checkpoint_that_does_not_add_up_is_refused() {
-    let inbox = mailcraft_model::Folder { path: "INBOX".into(), ..Default::default() };
+    let inbox = promail_model::Folder { path: "INBOX".into(), ..Default::default() };
     let good = serde_json::json!({"version": 1, "folders": [inbox], "done": [{"node": 1, "path": "INBOX"}], "current": {"node": 2, "nextRow": 3, "uidNext": 1}});
     let good = serde_json::to_vec(&good).unwrap();
     assert!(Checkpoint::parse(&good).is_some());
@@ -533,7 +533,7 @@ fn a_data_file_opened_again_after_a_failed_write_stops_the_import() {
     import_with(&pst, &whole, "a1", &opts(2, None), &mut |_| {}).unwrap();
     let roomy = || Some(Arc::new(Filling::new(usize::MAX, 0)) as Arc<dyn crate::space::Space>);
     let big = noise(64 << 20, 0x2545_F491_4F6C_DD1D);
-    let elsewhere = mailcraft_model::MessageKey { account: "a1".into(), folder: "Elsewhere".into(), validity: 1, uid: 1 };
+    let elsewhere = promail_model::MessageKey { account: "a1".into(), folder: "Elsewhere".into(), validity: 1, uid: 1 };
     for at in [200, 450] {
         let store = store_at(&dir, &format!("part-{at}"));
         let o = ImportOptions { batch_bytes: 3000, space: roomy(), ..opts(2, None) };
@@ -564,10 +564,10 @@ fn a_data_file_opened_again_after_a_failed_write_stops_the_import() {
 }
 
 /// The states the checkpoint is written with are the ones the session reads it by
-/// ([`mailcraft_model::job::ImportStage::from_note_state`]).
+/// ([`promail_model::job::ImportStage::from_note_state`]).
 #[test]
 fn the_session_reads_every_state_the_checkpoint_says() {
-    use mailcraft_model::job::ImportStage;
+    use promail_model::job::ImportStage;
     for (state, stage) in
         [(CheckState::Running, ImportStage::Running), (CheckState::Cancelled, ImportStage::Stopped), (CheckState::Done, ImportStage::Done)]
     {

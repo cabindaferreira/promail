@@ -1,5 +1,5 @@
 //! Tables in a message being written (issue #268): pasted from another program (cells copied in
-//! Excel, a table on a web page), each kept as a table of MailCraft's writing ([`mime::PastedTable`])
+//! Excel, a table on a web page), each kept as a table of Promail's writing ([`mime::PastedTable`])
 //! while its text, a row a line and its cells apart by tabs, stands where it goes in the message's
 //! text, on lines of its own. Sent in its place as HTML ([`Compose::bodies`]); the plain text has
 //! its text. A table whose text was changed is that text.
@@ -107,7 +107,7 @@ impl Compose {
 
 /// A saved message's HTML (a draft opened again) as text and styles, each table it went out
 /// with ([`mime::TABLE_CLASS`]) its text again on lines of its own, and kept in `tables`, laid out
-/// and written again as MailCraft writes a table: what the server keeps isn't sent as it is.
+/// and written again as Promail writes a table: what the server keeps isn't sent as it is.
 pub(super) fn text_with_tables(html: &str, tables: &mut Vec<mime::PastedTable>) -> (String, Styles) {
     let (mut text, mut styles) = (String::new(), Styles::plain(""));
     let mut rest = html.to_string();

@@ -1,21 +1,21 @@
 //! Issue #29: who a message says it's from. A known person's name on an address that isn't
 //! theirs, the sender's address in the message list, and the External tag.
 
-use mailcraft_model::lookalike::SenderWarning;
+use promail_model::lookalike::SenderWarning;
 
 use super::*;
 
 /// Put a message in the sample Inbox (with `headers` added to its header) and open it.
-fn deliver(s: &mut Session, n: u32, from: (&str, &str), subject: &str, headers: &str) -> mailcraft_model::MessageKey {
-    let d = mailcraft_mime::Draft {
-        to: vec![mailcraft_model::EmailAddress::new("Riley Moreno", "riley@studio.example")],
+fn deliver(s: &mut Session, n: u32, from: (&str, &str), subject: &str, headers: &str) -> promail_model::MessageKey {
+    let d = promail_mime::Draft {
+        to: vec![promail_model::EmailAddress::new("Riley Moreno", "riley@studio.example")],
         subject: subject.into(),
         body: "Can you buy gift cards for the client today? I'm in a meeting.".into(),
         ..Default::default()
     };
-    let raw = mailcraft_mime::build(&d, &mailcraft_model::EmailAddress::new(from.0, from.1), NOW, &format!("<sender{n}@x>")).unwrap();
+    let raw = promail_mime::build(&d, &promail_model::EmailAddress::new(from.0, from.1), NOW, &format!("<sender{n}@x>")).unwrap();
     let raw = [headers.as_bytes(), &raw].concat();
-    let key = mailcraft_model::MessageKey { uid: 9300 + n, ..next_key(s, "sample", "INBOX") };
+    let key = promail_model::MessageKey { uid: 9300 + n, ..next_key(s, "sample", "INBOX") };
     let key = file_whole(s, key, &raw);
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -103,7 +103,7 @@ fn people_found_in_the_directory_count_as_known() {
     s.apply(Event::Directory {
         account: id,
         query: "dana".into(),
-        people: vec![mailcraft_model::DirectoryPerson {
+        people: vec![promail_model::DirectoryPerson {
             name: "Dana Whitfield".into(),
             email: "dana.whitfield@contoso.example".into(),
             ..Default::default()
@@ -180,7 +180,7 @@ fn the_external_tag_marks_mail_from_outside_the_organisation() {
 
 #[test]
 fn a_free_mail_user_has_no_organisation() {
-    let mut s = Session::open(None, mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(None, promail_model::dates::Clock::new(NOW, 0));
     s.run("account.add", &json!({"email": "me@gmail.com", "password": "pw", "imapHost": "imap.gmail.com", "smtpHost": "smtp.gmail.com"})).unwrap();
     let r = s.run("view.externalTag", &json!({"on": true})).unwrap();
     assert_eq!(r["organisation"], json!([]));
@@ -254,7 +254,7 @@ fn the_sender_check_follows_the_organisation_and_the_accounts() {
 
 /// The sender check looked at each frame with nothing changed, with five accounts and the
 /// organisation's domains set, timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_senders_each_frame -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_senders_each_frame -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_senders_each_frame() {

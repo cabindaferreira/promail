@@ -1,6 +1,6 @@
 //! `mailto:` links (RFC 6068): who a new message is to, its subject and its first words.
 //!
-//! A link clicked in a browser or another app starts MailCraft with it (MailCraft as the system's
+//! A link clicked in a browser or another app starts Promail with it (Promail as the system's
 //! mail app). Only `to`, `cc`, `bcc`, `subject` and `body` are taken; every other field is left
 //! out, and above all `attach`/`attachment`: a web page must never be able to attach the user's
 //! files to a message. `from`, `reply-to` and `in-reply-to` are left out too, so a link can't

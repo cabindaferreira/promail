@@ -1,4 +1,4 @@
-use mailcraft_model::{Flag, Flags};
+use promail_model::{Flag, Flags};
 
 use super::*;
 
@@ -30,10 +30,10 @@ impl Drop for Scratch {
 
 thread_local!(static SCRATCH: std::cell::RefCell<Scratch> = std::cell::RefCell::default());
 
-/// A folder for the test, `mailcraft-<name>-<pid>` in the temporary folder (not made yet): what a
+/// A folder for the test, `promail-<name>-<pid>` in the temporary folder (not made yet): what a
 /// run before left there is removed now, and the folder with all in it once the test is over.
 pub(crate) fn scratch(name: &str) -> PathBuf {
-    let folder = std::env::temp_dir().join(format!("mailcraft-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("promail-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&folder);
     SCRATCH.with(|s| s.borrow_mut().0.push(folder.clone()));
     folder
@@ -95,9 +95,9 @@ fn folder_upserts_and_counts_interleaved_lose_nothing() {
     assert_eq!(list.len(), 120, "{:?}", list.iter().map(|f| &f.path).collect::<Vec<_>>());
     assert_eq!((list[0].unread, list[0].total), (119 % 3, 120));
     // Upserted again (a folder the import finished twice): only its counts change.
-    s.upsert_folder("a1", &Folder { total: 7, unread: 2, role: mailcraft_model::FolderRole::Trash, ..folder(5) }).unwrap();
+    s.upsert_folder("a1", &Folder { total: 7, unread: 2, role: promail_model::FolderRole::Trash, ..folder(5) }).unwrap();
     let f5 = s.load_folders("a1").unwrap().into_iter().find(|f| f.path == "F5").unwrap();
-    assert_eq!((f5.total, f5.unread, f5.role), (7, 2, mailcraft_model::FolderRole::Other));
+    assert_eq!((f5.total, f5.unread, f5.role), (7, 2, promail_model::FolderRole::Other));
     // Counts for a folder the list doesn't have add nothing.
     s.update_folder_counts("a1", &[("Gone".into(), 1, 1)]).unwrap();
     assert_eq!(s.load_folders("a1").unwrap().len(), 120);
@@ -186,7 +186,7 @@ fn folder_ops_move_caches_with_folders() {
         account: "a1".into(),
         path: p.into(),
         delimiter: Some('/'),
-        role: mailcraft_model::FolderRole::from_name(p, Some('/')),
+        role: promail_model::FolderRole::from_name(p, Some('/')),
         selectable: true,
         ..Default::default()
     };

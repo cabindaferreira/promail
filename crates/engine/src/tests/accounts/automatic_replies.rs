@@ -1,11 +1,11 @@
 //! An account's automatic replies on its server (issue #330): what a save keeps of them.
 
 use super::*;
-use mailcraft_model::job::Vacation;
+use promail_model::job::Vacation;
 
 /// An account whose server has these replies, as read.
 fn replying(name: &str, v: Vacation) -> (Session, String) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "riley@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     s.apply(Event::Vacation { account: id.clone(), vacation: Some(v), error: None });
@@ -48,14 +48,14 @@ fn a_save_keeps_the_times_the_server_has_on_days_left_as_they_were() {
 /// at every start.
 #[test]
 fn the_replies_are_asked_for_once_an_account_is_connected() {
-    let mut s = Session::open(Some(temp("replies-at-start")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("replies-at-start")), promail_model::dates::Clock::new(NOW, 0));
     let imap = s.run("account.add", &json!({"email": "zoe@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let add = json!({"email": "riley@studio.example", "password": "pw", "ews": "https://mail.studio.example/EWS/Exchange.asmx"});
     let id = s.run("account.add", &add).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
-    s.apply(Event::Status { account: imap.clone(), status: mailcraft_model::SyncStatus::Online { at: NOW } });
+    s.apply(Event::Status { account: imap.clone(), status: promail_model::SyncStatus::Online { at: NOW } });
     assert!(!s.take_jobs().iter().any(|j| matches!(j, Job::GetVacation { .. })), "not IMAP's at start");
-    let online = || mailcraft_model::SyncStatus::Online { at: NOW };
+    let online = || promail_model::SyncStatus::Online { at: NOW };
     s.apply(Event::Status { account: id.clone(), status: online() });
     let asked = |jobs: &[Job]| jobs.iter().filter(|j| matches!(j, Job::GetVacation { account } if *account == id)).count();
     assert_eq!(asked(&s.take_jobs()), 1);
@@ -68,7 +68,7 @@ fn the_replies_are_asked_for_once_an_account_is_connected() {
 /// the start, or a time that isn't one, refused.
 #[test]
 fn times_of_day_are_moments_in_this_computers_zone() {
-    let mut s = Session::open(Some(temp("replies-zone")), mailcraft_model::dates::Clock::new(NOW, 6 * 3600));
+    let mut s = Session::open(Some(temp("replies-zone")), promail_model::dates::Clock::new(NOW, 6 * 3600));
     let id = s.run("account.add", &json!({"email": "riley@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     let set = |s: &mut Session, p: serde_json::Value| {
@@ -91,7 +91,7 @@ fn times_of_day_are_moments_in_this_computers_zone() {
     let v = sent(&mut s);
     assert_eq!((v.starts.as_deref(), v.ends.as_deref()), (Some("2026-12-04T08:00:59Z"), Some("2026-12-07T02:31:00Z")));
     // A day given back as it was read (UTC's, here the day after) keeps the server's moment.
-    let mut west = Session::open(Some(temp("replies-west")), mailcraft_model::dates::Clock::new(NOW, -10 * 3600));
+    let mut west = Session::open(Some(temp("replies-west")), promail_model::dates::Clock::new(NOW, -10 * 3600));
     let wid = west.run("account.add", &json!({"email": "zoe@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     west.take_jobs();
     let read = Vacation {

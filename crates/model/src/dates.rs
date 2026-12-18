@@ -41,7 +41,7 @@ pub struct DateStyle {
     pub full_in_list: bool,
 }
 
-/// An order saved by a later MailCraft and unknown here: MailCraft's own, rather than every
+/// An order saved by a later Promail and unknown here: Promail's own, rather than every
 /// setting lost with it.
 fn order_or_iso<'de, D: serde::Deserializer<'de>>(d: D) -> Result<DateOrder, D::Error> {
     Ok(serde_json::Value::deserialize(d).ok().and_then(|v| serde_json::from_value(v).ok()).unwrap_or_default())
@@ -51,7 +51,7 @@ fn order_or_iso<'de, D: serde::Deserializer<'de>>(d: D) -> Result<DateOrder, D::
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum DateOrder {
-    /// `2026-10-28`: MailCraft's own, read the same everywhere.
+    /// `2026-10-28`: Promail's own, read the same everywhere.
     #[default]
     Iso,
     /// `28/10/2026`, as most of the world writes it.
@@ -478,7 +478,7 @@ pub fn day_short(day: i64, clock: &Clock) -> String {
     if clock.style.order.day_first() { format!("{weekday} {d} {month}") } else { format!("{weekday} {month} {d}") }
 }
 
-/// A local day as [`day_text`] writes it in MailCraft's own order, whatever the Dates option
+/// A local day as [`day_text`] writes it in Promail's own order, whatever the Dates option
 /// says: `Fri 2026-10-16`. For text written where no clock is at hand (an error message).
 pub fn day_label(day: i64) -> String {
     weekday_and_day(day, DateOrder::Iso)
@@ -597,7 +597,7 @@ mod tests {
         let full = style(DateOrder::DayMonthYear, true, true);
         assert_eq!(list_time(NOW - 3600, &full), "14/10/2026 11:00 AM");
         assert_eq!(list_time(NOW - 400 * day, &full), "09/09/2025 12:00 PM");
-        // MailCraft's own, as before.
+        // Promail's own, as before.
         assert_eq!(full_time(NOW, &Clock::new(NOW, 0)), "Wed 2026-10-14 12:00");
         for o in DateOrder::ALL {
             assert_eq!(DateOrder::from_code(o.code()), Some(o));
@@ -606,7 +606,7 @@ mod tests {
         // The calendar's hours.
         assert_eq!(hour_label(13, DateStyle::default()), "13:00");
         assert_eq!((hour_label(0, dmy.style), hour_label(12, dmy.style), hour_label(13, dmy.style)), ("12 AM".into(), "12 PM".into(), "1 PM".into()));
-        // An order a later MailCraft saved: MailCraft's own, the rest of the style kept.
+        // An order a later Promail saved: Promail's own, the rest of the style kept.
         let later: DateStyle = serde_json::from_str(r#"{"order": "ymdDots", "hours12": true}"#).unwrap();
         assert_eq!(later, DateStyle { order: DateOrder::Iso, hours12: true, full_in_list: false });
     }

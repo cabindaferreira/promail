@@ -35,7 +35,7 @@ fn times_past_any_calendar_are_refused_as_params() {
 fn times_kept_past_any_calendar_dont_overflow() {
     let mut s = sample_session("huge-kept-times");
     let key = s.list[0].key.clone();
-    s.pim_mut("sample").held.push(mailcraft_model::pim::HeldInvite { key, since: i64::MIN, ics: String::new(), from: String::new() });
+    s.pim_mut("sample").held.push(promail_model::pim::HeldInvite { key, since: i64::MIN, ics: String::new(), from: String::new() });
     s.tick();
     assert!(s.pim["sample"].held.is_empty(), "long held: let go");
     let uid = s.run("event.create", &json!({"summary": "Long", "start": "2026-11-20T10:00"})).unwrap()["uid"].as_str().unwrap().to_string();

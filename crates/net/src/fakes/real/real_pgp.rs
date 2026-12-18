@@ -2,8 +2,8 @@
 //! made-up accounts and their keys, made by GnuPG.
 //!
 //! ```text
-//! MAILCRAFT_REAL_PGP="127.0.0.1:3025 127.0.0.1:3143 pia@studio.test piapw ole@studio.test olepw" \
-//! MAILCRAFT_PGP_DIR=<dir> cargo test -p mailcraft-net real_pgp -- --ignored --nocapture
+//! PROMAIL_REAL_PGP="127.0.0.1:3025 127.0.0.1:3143 pia@studio.test piapw ole@studio.test olepw" \
+//! PROMAIL_PGP_DIR=<dir> cargo test -p promail-net real_pgp -- --ignored --nocapture
 //! ```
 //!
 //! `<dir>` holds `pia-secret.asc` (passphrase `piapass`), `ole-secret.asc` (none) and
@@ -11,24 +11,24 @@
 //! both keys (their passphrases taken off, in the keychain: here, memory); Pia's message is signed
 //! and encrypted by the pool and sent, with her key in its `Autocrypt:` header, GnuPG's too; both
 //! are fetched back over IMAP as the server delivered them to Ole, decrypted by the pool with
-//! Ole's key, and their signatures checked. MailCraft's copy is written to `<dir>/mc-delivered.eml`,
+//! Ole's key, and their signatures checked. Promail's copy is written to `<dir>/mc-delivered.eml`,
 //! for GnuPG to decrypt and verify in turn.
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::{AccountConfig, Event, Job, PgpSignature, PgpWork, Private};
+use promail_model::job::Secret;
+use promail_model::{AccountConfig, Event, Job, PgpSignature, PgpWork, Private};
 
 use super::real_servers::{at, delivered, imap_account, until};
 use crate::worker::{MemoryCredentials, Pool};
 
 #[test]
-#[ignore = "needs real SMTP and IMAP servers in MAILCRAFT_REAL_PGP, keys in MAILCRAFT_PGP_DIR"]
+#[ignore = "needs real SMTP and IMAP servers in PROMAIL_REAL_PGP, keys in PROMAIL_PGP_DIR"]
 fn real_pgp_round_trip() {
-    let (Ok(v), Ok(dir)) = (std::env::var("MAILCRAFT_REAL_PGP"), std::env::var("MAILCRAFT_PGP_DIR")) else {
-        eprintln!("MAILCRAFT_REAL_PGP or MAILCRAFT_PGP_DIR isn't set: skipped");
+    let (Ok(v), Ok(dir)) = (std::env::var("PROMAIL_REAL_PGP"), std::env::var("PROMAIL_PGP_DIR")) else {
+        eprintln!("PROMAIL_REAL_PGP or PROMAIL_PGP_DIR isn't set: skipped");
         return;
     };
     let p: Vec<&str> = v.split_whitespace().collect();
-    let [smtp, imap, pia, pia_pw, ole, ole_pw] = p.as_slice() else { panic!("MAILCRAFT_REAL_PGP: smtp imap pia pia-password ole ole-password") };
+    let [smtp, imap, pia, pia_pw, ole, ole_pw] = p.as_slice() else { panic!("PROMAIL_REAL_PGP: smtp imap pia pia-password ole ole-password") };
     let (smtp, imap) = (at(smtp), at(imap));
     let dir = std::path::PathBuf::from(dir);
     let file = |n: &str| std::fs::read(dir.join(n)).unwrap_or_else(|e| panic!("{n}: {e}"));
@@ -51,11 +51,11 @@ fn real_pgp_round_trip() {
     let ole_pub = import(&ole_acc, "ole-secret.asc", "").unwrap().remove(0);
     let tag = std::process::id();
     // Pia's message, signed and encrypted by the pool, her key in its Autocrypt header.
-    let small = mailcraft_pgp::minimal(&pia_pub, pia).unwrap();
+    let small = promail_pgp::minimal(&pia_pub, pia).unwrap();
     let raw = format!(
         "{}From: Pia <{pia}>\r\nTo: Ole <{ole}>\r\nSubject: Plan {tag}\r\nDate: Wed, 04 Nov 2026 10:00:00 +0000\r\nMessage-ID: <p{tag}@studio.test>\r\n\
 MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nThe plan =E2=9C=93, from Pia.\r\n",
-        mailcraft_pgp::autocrypt::header(pia, &small, false)
+        promail_pgp::autocrypt::header(pia, &small, false)
     );
     let work = PgpWork::Protect {
         id: 7,
@@ -71,36 +71,36 @@ MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer
     crate::smtp::send(&smtp, pia, pia_pw, pia, &[ole.to_string()], &sealed.0).unwrap();
     // GnuPG's, sent as it is.
     let gpg = file("gpg-to-ole.eml");
-    let gpg_subject = mailcraft_mime::parse(&gpg).map(|m| m.subject).unwrap_or_default();
+    let gpg_subject = promail_mime::parse(&gpg).map(|m| m.subject).unwrap_or_default();
     crate::smtp::send(&smtp, pia, pia_pw, pia, &[ole.to_string()], &gpg).unwrap();
     // Both as the server delivered them to Ole, decrypted with Ole's key.
     let mut c = crate::imap::Client::connect(&imap).unwrap();
     c.login(ole, ole_pw).unwrap();
-    // Encrypted, the subject outside is `[...]`: MailCraft's is found by GnuPG's, then by elimination.
+    // Encrypted, the subject outside is `[...]`: Promail's is found by GnuPG's, then by elimination.
     let (_, delivered_gpg) = delivered(&mut c, &gpg_subject);
     let (_, delivered_mc) = delivered(&mut c, "[...]");
     std::fs::write(dir.join("mc-delivered.eml"), &delivered_mc).unwrap();
     assert!(String::from_utf8_lossy(&delivered_mc).contains(&format!("Autocrypt: addr={pia}; keydata=")));
     for (n, raw) in [(1u32, &delivered_mc), (2, &delivered_gpg)] {
-        let mailcraft_mime::pgp::Protection::Encrypted(data) = mailcraft_mime::pgp::protection(raw) else { panic!("{n}: not PGP/MIME encrypted") };
-        let key = mailcraft_model::MessageKey { account: "o1".into(), folder: "INBOX".into(), validity: 1, uid: n };
+        let promail_mime::pgp::Protection::Encrypted(data) = promail_mime::pgp::protection(raw) else { panic!("{n}: not PGP/MIME encrypted") };
+        let key = promail_model::MessageKey { account: "o1".into(), folder: "INBOX".into(), validity: 1, uid: n };
         let work = PgpWork::Decrypt { key, data, inline: false, charset: String::new(), verify_with: vec![pia_pub.clone()] };
         pool.submit(Job::Pgp { account: ole_acc.clone(), work });
         let seen = until(&pool, 30, "decrypted", |e| matches!(e, Event::PgpDecrypted { key, .. } if key.uid == n));
         let Some(Event::PgpDecrypted { content: Some(entity), error: None, signature, .. }) = seen.last() else { panic!("{n}: {seen:?}") };
-        let inner = mailcraft_mime::smime::with_entity(raw, &entity.0);
-        let (text, subject) = match mailcraft_mime::pgp::protection(&inner) {
-            // Signed, then encrypted (RFC 3156 §6.1): MailCraft's way.
-            mailcraft_mime::pgp::Protection::Signed { content, signature } => {
-                let check = mailcraft_pgp::verify(&content, &signature, &[&pia_pub]).unwrap();
-                assert!(matches!(check, mailcraft_pgp::Check::Good { key: 0, .. }), "{n}: {check:?}");
-                let read = mailcraft_mime::parse(&mailcraft_mime::smime::with_entity_protected(&inner, &content).0).unwrap();
+        let inner = promail_mime::smime::with_entity(raw, &entity.0);
+        let (text, subject) = match promail_mime::pgp::protection(&inner) {
+            // Signed, then encrypted (RFC 3156 §6.1): Promail's way.
+            promail_mime::pgp::Protection::Signed { content, signature } => {
+                let check = promail_pgp::verify(&content, &signature, &[&pia_pub]).unwrap();
+                assert!(matches!(check, promail_pgp::Check::Good { key: 0, .. }), "{n}: {check:?}");
+                let read = promail_mime::parse(&promail_mime::smime::with_entity_protected(&inner, &content).0).unwrap();
                 (read.text, read.subject)
             }
             // Signed inside the encryption (§6.2): GnuPG's way.
             _ => {
                 assert!(matches!(signature, Some(PgpSignature::Good { key: 0, .. })), "{n}: {signature:?}");
-                let read = mailcraft_mime::parse(&inner).unwrap();
+                let read = promail_mime::parse(&inner).unwrap();
                 (read.text, read.subject)
             }
         };

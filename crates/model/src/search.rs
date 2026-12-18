@@ -13,7 +13,7 @@
 //!
 //! A query is checked against a message with [`Query::eval`], which answers yes, no, or (when the
 //! message's text isn't known well enough) "can't tell" ([`Tri`]). The words a message is indexed
-//! by are its [`placed_tokens`]; the index itself, on disk, is the store's (`mailcraft_store::search`).
+//! by are its [`placed_tokens`]; the index itself, on disk, is the store's (`promail_store::search`).
 
 use crate::Summary;
 

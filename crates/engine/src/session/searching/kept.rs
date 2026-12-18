@@ -95,7 +95,7 @@ impl Session {
         self.nav = kept.nav;
         self.nav.structure = structure.wrapping_add(1);
         // Its date headings, when the day turned meanwhile.
-        if mailcraft_model::dates::today(&self.clock) != self.nav.day {
+        if promail_model::dates::today(&self.clock) != self.nav.day {
             self.rebuild_rows();
         }
         self.list_taken();

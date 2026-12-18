@@ -1,21 +1,21 @@
 [package]
-name = "mailcraft-net"
+name = "promail-net"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "MailCraft network layer (native only): IMAP client and sync, SMTP submission, per-account workers"
+description = "Promail network layer (native only): IMAP client and sync, SMTP submission, per-account workers"
 
 [lints]
 workspace = true
 
 [dependencies]
-mailcraft-model = { workspace = true }
-mailcraft-mime = { workspace = true }
-mailcraft-smime = { workspace = true }
-mailcraft-pgp = { workspace = true }
-mailcraft-keys = { workspace = true }
+promail-model = { workspace = true }
+promail-mime = { workspace = true }
+promail-smime = { workspace = true }
+promail-pgp = { workspace = true }
+promail-keys = { workspace = true }
 # Whether a path a data file names is a local file to read (the Craft apps' own check).
 craft-docpath = { workspace = true }
 # The system's randomness, for S/MIME's and OpenPGP's keys and signatures: getrandom's, as a
@@ -24,17 +24,17 @@ rand_core = "0.10"
 getrandom = { version = "0.4", features = ["sys_rng"] }
 # The roots the system trusts (Windows' and macOS' stores, Linux's bundle), for S/MIME signers.
 rustls-native-certs = "0.8"
-mailcraft-store = { workspace = true }
+promail-store = { workspace = true }
 # the system's time zone, for calendar times written without one
 iana-time-zone = "0.1"
-mailcraft-jmap = { workspace = true }
+promail-jmap = { workspace = true }
 imap-proto = { workspace = true }
 rustls = { workspace = true }
 webpki-roots = { workspace = true }
 # SHA-256 and randomness for OAuth's PKCE (already rustls's crypto provider).
 ring = "0.17"
 # Signed updates: a release's minisign signature is Ed25519 (ring, above) over a BLAKE2b-512
-# hash; RustCrypto's BLAKE2, already in MailCraft through OpenPGP's argon2 (MIT or Apache-2.0).
+# hash; RustCrypto's BLAKE2, already in Promail through OpenPGP's argon2 (MIT or Apache-2.0).
 blake2 = "0.11"
 # TCP keepalive on mail connections (already in through the HTTP stack).
 socket2 = "0.6"
@@ -42,8 +42,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 # WebDAV answers (CalDAV, CardDAV).
 quick-xml = "0.42"
-# Outlook data files (.pst), read for importing and written for exporting: MailCraft's own crate.
-mailcraft-pst = { workspace = true }
+# Outlook data files (.pst), read for importing and written for exporting: Promail's own crate.
+promail-pst = { workspace = true }
 # Outlook message files (.msg) are compound files (MS-CFB), read with cfb (MIT), as WordCraft
 # reads .doc files.
 cfb = "0.16"
@@ -54,7 +54,7 @@ md4 = "0.11"
 md-5 = "0.11"
 hmac = "0.13"
 # Kerberos sign-in for on-premises Exchange (Negotiate, RFC 4559), pure Rust (Devolutions, MIT /
-# Apache-2.0). Without its network client: MailCraft talks to the KDC itself.
+# Apache-2.0). Without its network client: Promail talks to the KDC itself.
 sspi = { version = "0.23.1", default-features = false }
 log = { workspace = true }
 thiserror = { workspace = true }
@@ -67,10 +67,10 @@ schannel = "0.1"
 
 [dev-dependencies]
 # The data file tests read Outlook's RTF bodies from the one copy the MIME tests keep.
-mailcraft-mime = { workspace = true, features = ["test-support"] }
+promail-mime = { workspace = true, features = ["test-support"] }
 # The import bench counts how the data file's cache is used (`pst_bench.rs`); the import's
 # tests fill a data file's drive (`pst/tests/resume.rs`).
-mailcraft-store = { workspace = true, features = ["cache-metrics", "test-drive"] }
+promail-store = { workspace = true, features = ["cache-metrics", "test-drive"] }
 # Data files are read back through flate2 with the backend the app's build turns on (another
 # crate of the app's asks for zlib-rs), so the benches take apart what the app does as fast.
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }

@@ -2,8 +2,8 @@
 //! to show, which new events go to, and moving those kept on this computer to the server.
 
 use egui::{RichText, Sense, Ui, pos2, vec2};
-use mailcraft_engine::model::pim::{CalendarInfo, is_server_calendar};
-use mailcraft_engine::{FreeBusyState, LocalEvents, Session};
+use promail_engine::model::pim::{CalendarInfo, is_server_calendar};
+use promail_engine::{FreeBusyState, LocalEvents, Session};
 use serde_json::json;
 
 use super::*;
@@ -56,7 +56,7 @@ pub fn nav(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
                 for (g, shown) in s.calendar_groups(&a.config.id) {
                     calendar_group_heading(&t, ui, &a.config.id, &g.name, shown, acts);
                     for e in &g.members {
-                        let id = mailcraft_engine::model::pim::shared_calendar_id(e);
+                        let id = promail_engine::model::pim::shared_calendar_id(e);
                         if let Some(c) = p.calendars.iter().find(|c| c.id == id) {
                             calendar_row(s, &t, ui, &rows, c, acts);
                         }
@@ -69,7 +69,7 @@ pub fn nav(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
 }
 
 /// An account's calendars, with the name of the shared mailbox they're of.
-type Group<'a> = (&'a mailcraft_engine::AccountState, Option<String>, Vec<&'a CalendarInfo>);
+type Group<'a> = (&'a promail_engine::AccountState, Option<String>, Vec<&'a CalendarInfo>);
 
 /// Several mailboxes: each one's calendars under its address, in its colour (as Outlook groups
 /// them), since each has its own "Calendar"; a shared mailbox's under its own name, in the
@@ -106,7 +106,7 @@ fn groups(s: &Session) -> Vec<Group<'_>> {
 }
 
 /// A group's heading: the account's colour and address, or a shared mailbox's name.
-fn group_heading(ui: &mut Ui, t: &Tokens, a: &mailcraft_engine::AccountState, mailbox: Option<&str>) {
+fn group_heading(ui: &mut Ui, t: &Tokens, a: &promail_engine::AccountState, mailbox: Option<&str>) {
     ui.add_space(4.0);
     ui.horizontal(|ui| {
         let (r, _) = ui.allocate_exact_size(vec2(8.0, 8.0), Sense::hover());
@@ -163,8 +163,8 @@ fn calendar_group_heading(t: &Tokens, ui: &mut Ui, account: &str, name: &str, sh
 
 /// What an account's calendar rows share.
 struct Rows<'a> {
-    a: &'a mailcraft_engine::AccountState,
-    p: &'a mailcraft_engine::model::pim::Pim,
+    a: &'a promail_engine::AccountState,
+    p: &'a promail_engine::model::pim::Pim,
     /// Under a group's heading: set in.
     grouped: bool,
     /// The calendar new events go to, and how many it could be.
@@ -218,7 +218,7 @@ fn calendar_row(s: &Session, t: &Tokens, ui: &mut Ui, rows: &Rows<'_>, c: &Calen
             let state = match &w.error {
                 Some(e) => tf!("Couldn't be read: {error}", error = e),
                 None if w.fetched == 0 => tl!("Reading it…").to_string(),
-                None => tf!("Read {time}", time = crate::i18n::date(&mailcraft_engine::model::dates::list_time(w.fetched, &s.clock))),
+                None => tf!("Read {time}", time = crate::i18n::date(&promail_engine::model::dates::list_time(w.fetched, &s.clock))),
             };
             format!("{}\n{state}", w.url)
         } else {
@@ -288,7 +288,7 @@ fn calendar_row(s: &Session, t: &Tokens, ui: &mut Ui, rows: &Rows<'_>, c: &Calen
 fn colour_menu(ui: &mut Ui, t: &Tokens, rows: &Rows<'_>, c: &CalendarInfo, acts: &mut Vec<Action>) {
     let chosen = rows.p.chosen_colors.get(&c.id).copied();
     let choices = std::iter::once((None, Session::own_calendar_color(rows.a, c), tl!("Automatic")))
-        .chain((0..mailcraft_engine::CALENDAR_COLORS).map(|i| (Some(i), CalColor::Palette(i), crate::dialogs::colour_name(i))));
+        .chain((0..promail_engine::CALENDAR_COLORS).map(|i| (Some(i), CalColor::Palette(i), crate::dialogs::colour_name(i))));
     for (i, shown_as, name) in choices {
         let clicked = ui
             .horizontal(|ui| {

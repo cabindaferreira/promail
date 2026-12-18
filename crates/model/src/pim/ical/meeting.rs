@@ -330,7 +330,7 @@ impl CalEvent {
         links_in(&self.location).into_iter().chain(links_in(&self.description)).find(|l| is_meeting_link_in(l, hosts))
     }
 
-    /// The online meeting added to it (by MailCraft or another calendar): its `CONFERENCE`
+    /// The online meeting added to it (by Promail or another calendar): its `CONFERENCE`
     /// link, else the link in its meeting block.
     pub fn online_meeting(&self) -> Option<String> {
         self.conferences()

@@ -11,7 +11,7 @@ fn tasks_are_made_listed_and_shown_in_the_calendar() {
     frame(&ctx, &mut a, vec![]);
     // Ctrl+4, as Outlook's key for Tasks.
     frame(&ctx, &mut a, vec![key(Key::Num4, Modifiers::COMMAND)]);
-    assert_eq!(a.session.module, mailcraft_engine::Module::Tasks);
+    assert_eq!(a.session.module, promail_engine::Module::Tasks);
     let size = egui::vec2(1280.0, 800.0);
     let texts = drawn_text(&ctx, &mut a, size);
     for title in ["Send the grading notes to the client", "Renew the font licences", "Return the camera kit"] {
@@ -21,7 +21,7 @@ fn tasks_are_made_listed_and_shown_in_the_calendar() {
     let mut d = Dialog::new_task(&a.session, None);
     if let Dialog::Task(f) = &mut d {
         f.title = "Pack the lenses".into();
-        f.priority = mailcraft_engine::model::pim::TaskPriority::High;
+        f.priority = promail_engine::model::pim::TaskPriority::High;
     }
     a.ui.dialog = Some(d.clone());
     frame(&ctx, &mut a, vec![]);
@@ -31,7 +31,7 @@ fn tasks_are_made_listed_and_shown_in_the_calendar() {
     assert!(a.ui.dialog.is_none(), "saved");
     let uid = a.ui.task.clone().expect("the new task is picked");
     let t = a.session.find_task(&uid).unwrap().task;
-    assert_eq!((t.title.as_str(), t.due, t.priority), ("Pack the lenses", None, mailcraft_engine::model::pim::TaskPriority::High));
+    assert_eq!((t.title.as_str(), t.due, t.priority), ("Pack the lenses", None, promail_engine::model::pim::TaskPriority::High));
     // A form without a title says why, and stays.
     a.ui.dialog = Some(Dialog::new_task(&a.session, None));
     a.act(crate::Action::Submit("task.create", json!({"title": " "})));
@@ -49,7 +49,7 @@ fn tasks_are_made_listed_and_shown_in_the_calendar() {
     frame(&ctx, &mut a, vec![]);
     let texts = drawn_text(&ctx, &mut a, size);
     assert!(texts.iter().any(|d| d.text == "Send the grading notes to the client"), "the task's chip: {texts:?}");
-    let today = a.session.local_midnight(mailcraft_engine::model::dates::today(&a.session.clock));
+    let today = a.session.local_midnight(promail_engine::model::dates::today(&a.session.clock));
     let item = a.session.task_items(today, today + 86_400).into_iter().next().unwrap();
     let d = Dialog::open_task(&a.session, &item.uid);
     assert!(matches!(&d, Some(Dialog::Task(f)) if f.title == "Send the grading notes to the client" && f.uid.is_some()));
@@ -95,7 +95,7 @@ fn the_task_list_is_mirrored() {
 /// Dates option writes it.
 #[test]
 fn days_are_named_from_the_viewers_today_as_the_dates_option_writes_them() {
-    use mailcraft_engine::model::dates::{Clock, DateOrder, DateStyle, days_from_civil, zone::Zone};
+    use promail_engine::model::dates::{Clock, DateOrder, DateStyle, days_from_civil, zone::Zone};
     let name = |clock: Clock, (y, m, d): (i64, u32, u32)| {
         let s = Session::open(None, clock);
         crate::panes::tasks::relative_day(days_from_civil(y, m, d), &s)
@@ -137,7 +137,7 @@ fn days_are_named_from_the_viewers_today_as_the_dates_option_writes_them() {
     let day = days_from_civil(2027, 1, 1);
     assert_eq!(crate::panes::tasks::relative_day(s.clock.local_day(s.local_midnight(day)), &s), "Tomorrow");
     // A task's due day is kept as UTC midnight: the same day, whatever the zone.
-    let task = mailcraft_engine::model::pim::Task { due: Some(day * 86_400), ..Default::default() };
+    let task = promail_engine::model::pim::Task { due: Some(day * 86_400), ..Default::default() };
     assert_eq!(task.due_day().map(|d| crate::panes::tasks::relative_day(d, &s)), Some("Tomorrow".into()));
     // Days from a damaged file, far off either way: a name all the same.
     for far in [i64::MIN, i64::MAX, i64::MIN / 86_400, i64::MAX / 86_400] {
@@ -155,7 +155,7 @@ fn a_tasks_days_are_written_as_options_says_and_picked() {
     ctx.enable_accesskit();
     let size = windows::layout::SIZE.with(std::cell::Cell::get);
     a.run("view.dateFormat", json!({"order": "dmy."}));
-    let due = mailcraft_engine::model::dates::days_from_civil(2026, 11, 18);
+    let due = promail_engine::model::dates::days_from_civil(2026, 11, 18);
     a.ui.dialog = Some(Dialog::new_task(&a.session, Some(due * 86_400)));
     drawn_text(&ctx, &mut a, size);
     drawn_text(&ctx, &mut a, size);
@@ -171,7 +171,7 @@ fn a_tasks_days_are_written_as_options_says_and_picked() {
     frame(&ctx, &mut a, vec![Event::Text("20.11.2026".into())]);
     let Some(Dialog::Task(f)) = &a.ui.dialog else { panic!("the form") };
     assert_eq!(f.start, "2026-11-20");
-    // And as MailCraft's own, into Due date.
+    // And as Promail's own, into Due date.
     let due_box = drawn.iter().find(|d| d.text == "18.11.2026" && d.seen()).map(|d| d.rect.center()).unwrap();
     click(&ctx, &mut a, due_box);
     frame(&ctx, &mut a, vec![key(Key::A, Modifiers::COMMAND)]);
@@ -192,7 +192,7 @@ fn a_tasks_days_are_written_as_options_says_and_picked() {
 /// task in a list the user may only read shown as such, not saved.
 #[test]
 fn caldav_task_lists_are_shown_and_picked() {
-    use mailcraft_engine::model::pim::{DavSync, StoredTask, Task, TaskList};
+    use promail_engine::model::pim::{DavSync, StoredTask, Task, TaskList};
     let (mut a, _) = app("task-lists-ui");
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
@@ -223,7 +223,7 @@ fn caldav_task_lists_are_shown_and_picked() {
         checked: a.session.clock.now,
         ..Default::default()
     };
-    a.session.apply(mailcraft_engine::model::Event::DavSynced { account: id.clone(), sync: Box::new(sync) });
+    a.session.apply(promail_engine::model::Event::DavSynced { account: id.clone(), sync: Box::new(sync) });
     a.run("view.tasks", json!({}));
     let size = windows::layout::SIZE.with(std::cell::Cell::get);
     drawn_text(&ctx, &mut a, size);
@@ -292,7 +292,7 @@ fn a_tasks_time_of_day_from_elsewhere_is_shown() {
     for p in a.session.pim.values_mut() {
         for t in p.tasks.iter_mut().filter(|t| t.task.uid == uid) {
             t.task.start = Some(due - 86_400);
-            t.task.source = Some(Box::new(mailcraft_engine::model::pim::TaskSource {
+            t.task.source = Some(Box::new(promail_engine::model::pim::TaskSource {
                 due: Some((due, due + 14 * 3600 + 1800)),
                 start: Some((due - 86_400, due - 86_400 + 9 * 3600 + 900)),
                 ..Default::default()
@@ -318,14 +318,14 @@ fn a_message_makes_a_task_or_an_event() {
     let (mut a, _) = app("message-to-task");
     let k = a.session.list.iter().find(|m| m.subject.contains("winter group show")).map(|m| m.key.clone()).unwrap();
     a.run("list.open", json!({"key": k.to_id()}));
-    let due = mailcraft_engine::model::dates::today(&a.session.clock) + 3;
+    let due = promail_engine::model::dates::today(&a.session.clock) + 3;
     a.session.follow_up_selection(Some(due), false).unwrap();
     let parsed = a.session.reading.as_ref().and_then(|r| r.parsed.clone()).expect("read");
     let summary = a.session.summary(&k);
     let Dialog::Task(f) = Dialog::task_from(&a.session, &parsed, summary) else { panic!("a task's form") };
     assert_eq!(f.title, "Open call: winter group show");
     assert!(f.notes.contains("Dear artists"), "{}", f.notes);
-    assert_eq!(f.due, mailcraft_engine::model::dates::day_string(due), "the flag's day");
+    assert_eq!(f.due, promail_engine::model::dates::day_string(due), "the flag's day");
     a.ui.dialog = Some(Dialog::Task(f.clone()));
     a.act(crate::Action::Submit("task.create", f.params()));
     let uid = a.ui.task.clone().expect("made");
@@ -353,9 +353,9 @@ fn a_task_list_is_made_from_the_tasks_pane() {
     a.run("view.module", json!({"name": "tasks"}));
     frame(&ctx, &mut a, vec![]);
     assert!(!drawn_text(&ctx, &mut a, size).iter().any(|d| d.text == "New task list…"), "its calendars not found yet");
-    let sync = mailcraft_engine::model::pim::DavSync {
+    let sync = promail_engine::model::pim::DavSync {
         caldav_home: Some("https://dav.example.org/calendars/zoe/".into()),
-        calendars: Some(vec![mailcraft_engine::model::pim::CalendarInfo {
+        calendars: Some(vec![promail_engine::model::pim::CalendarInfo {
             id: "https://dav.example.org/calendars/zoe/personal/".into(),
             name: "Personal".into(),
             ..Default::default()
@@ -386,7 +386,7 @@ fn a_dates_month_runs_from_the_right_in_hebrew() {
     ctx.enable_accesskit();
     let size = windows::layout::SIZE.with(std::cell::Cell::get);
     // A Wednesday: the 1st and 2nd side by side.
-    let due = mailcraft_engine::model::dates::days_from_civil(2026, 7, 15);
+    let due = promail_engine::model::dates::days_from_civil(2026, 7, 15);
     a.ui.dialog = Some(Dialog::new_task(&a.session, Some(due * 86_400)));
     for _ in 0..3 {
         drawn_text(&ctx, &mut a, size);
@@ -432,7 +432,7 @@ fn tasks_under_headings_with_subtasks_further_in() {
     for lang in ["en", "he"] {
         let (mut a, _) = app(&format!("tasks-groups-{lang}"));
         a.ui.language = lang.into();
-        let parent = "task-stage@sample.mailcraft";
+        let parent = "task-stage@sample.promail";
         let uid = a.session.run("task.create", &json!({"title": "Ask about the lights"})).unwrap()["uid"].as_str().unwrap().to_string();
         let at = a.session.find_task(&uid).unwrap().account;
         let child = a.session.pim_mut(&at).tasks.iter_mut().find(|t| t.task.uid == uid).unwrap();
@@ -440,7 +440,7 @@ fn tasks_under_headings_with_subtasks_further_in() {
         a.run(
             "task.update",
             json!({"uid": uid, "due": a.session.find_task(parent).unwrap().task.due.map(|d| {
-                let (y, m, d) = mailcraft_engine::model::dates::civil_from_days(d / 86_400);
+                let (y, m, d) = promail_engine::model::dates::civil_from_days(d / 86_400);
                 format!("{y:04}-{m:02}-{d:02}")
             })}),
         );
@@ -487,7 +487,7 @@ fn tasks_under_headings_with_subtasks_further_in() {
             // control used twice, its done box).
             a.run("task.view", json!({"view": "all"}));
             a.run("task.arrange", json!({"by": "categories"}));
-            a.run("task.update", json!({"uid": "task-grade@sample.mailcraft", "categories": ["Work", "Important"]}));
+            a.run("task.update", json!({"uid": "task-grade@sample.promail", "categories": ["Work", "Important"]}));
             for _ in 0..2 {
                 frame(&ctx, &mut a, vec![]);
             }

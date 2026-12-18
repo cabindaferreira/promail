@@ -1,6 +1,6 @@
 //! Tasks in calendar files (`VTODO`, RFC 5545 §3.6.2): its title and notes, the days it starts
 //! and is due, when it was done, its status and how far along it is, its priority, categories,
-//! how it repeats and its reminder (its first alarm, as a time). What MailCraft doesn't read is
+//! how it repeats and its reminder (its first alarm, as a time). What Promail doesn't read is
 //! kept as written, its files (`ATTACH`) among it. Outlook's Waiting and Deferred have no word in
 //! iCalendar: they're written as needing action, with an `X-` property that says which.
 
@@ -11,7 +11,7 @@ use crate::pim::{Task, TaskPriority, TaskSource, TaskStatus};
 const ALARM_LINES_MAX: usize = 200;
 
 /// Outlook's statuses iCalendar has no word for.
-pub const TASK_STATUS: &str = "X-MAILCRAFT-TASK-STATUS";
+pub const TASK_STATUS: &str = "X-PROMAIL-TASK-STATUS";
 
 /// A task being read, with what's settled once it's whole.
 #[derive(Default)]
@@ -208,7 +208,7 @@ fn finish(r: Reading<'_>, zones: &FileZones) -> Task {
     let source = TaskSource {
         start: t.start.zip(r.start_at),
         due: t.due.zip(r.due_at),
-        // Only one MailCraft wouldn't write as it was (`CANCELLED`, needing action yet begun).
+        // Only one Promail wouldn't write as it was (`CANCELLED`, needing action yet begun).
         status: r
             .status_line
             .filter(|line| line.split_once(':').is_none_or(|(_, v)| !v.trim().eq_ignore_ascii_case(status_word(&t))))
@@ -251,7 +251,7 @@ fn mid_encode(id: &str) -> String {
 }
 
 impl Task {
-    /// Its own lines among those MailCraft doesn't read (not those of a component inside it),
+    /// Its own lines among those Promail doesn't read (not those of a component inside it),
     /// each read.
     fn own_extra(&self) -> impl Iterator<Item = Line> + '_ {
         let mut depth = 0usize;

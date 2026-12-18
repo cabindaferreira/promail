@@ -66,7 +66,7 @@ impl Column {
     }
 
     /// What it shows for someone.
-    fn text(self, s: &Session, p: &mailcraft_engine::Person) -> String {
+    fn text(self, s: &Session, p: &promail_engine::Person) -> String {
         let c = &p.card;
         let phone = |kinds: &[&str]| c.phones.iter().find(|x| kinds.contains(&x.kind.as_str())).map(|x| x.value.clone()).unwrap_or_default();
         match self {
@@ -161,7 +161,7 @@ fn phone_order(s: &Session, st: &mut UiState) -> Arc<[At]> {
     {
         return order.clone();
     }
-    let mut ps: Vec<mailcraft_engine::Person<'_>> = people.at.iter().filter_map(|at| shown::person(s, at)).collect();
+    let mut ps: Vec<promail_engine::Person<'_>> = people.at.iter().filter_map(|at| shown::person(s, at)).collect();
     if let Some(col) = list.sort {
         ps.sort_by_cached_key(|p| (col.text(s, p).to_lowercase(), p.card.display().to_lowercase()));
     }

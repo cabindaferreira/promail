@@ -8,8 +8,8 @@
 //! UTC.
 
 use super::*;
-use mailcraft_model::ical::{ZoneChange, ZoneRule};
-use mailcraft_model::zone::Zone;
+use promail_model::ical::{ZoneChange, ZoneRule};
+use promail_model::zone::Zone;
 
 /// TZDEFINITION's and TZRULE's versions, TZDEFINITION's reserved word, TZRULE's size (2.2.1.41).
 const VERSIONS: [u8; 2] = [0x02, 0x01];
@@ -31,7 +31,7 @@ pub(super) fn read_back(e: &CalEvent) -> String {
 
 /// `e`'s zone in the year it starts (UTC when it has none).
 fn rule(e: &CalEvent) -> (ZoneRule, u16) {
-    let (y, _, _) = mailcraft_model::dates::civil_from_days(ical::wall_clock(e, e.start).div_euclid(86_400));
+    let (y, _, _) = promail_model::dates::civil_from_days(ical::wall_clock(e, e.start).div_euclid(86_400));
     (ical::zone_rule(e, y).unwrap_or_default(), u16::try_from(y.clamp(1601, 30_827)).unwrap_or(1601))
 }
 

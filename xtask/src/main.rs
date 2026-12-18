@@ -46,39 +46,39 @@ commands:
 
 /// Crate layers. A crate may depend only on crates in lower layers.
 const LAYERS: &[(&str, u8)] = &[
-    ("mailcraft-model", 0),
-    ("mailcraft-mime", 1),
-    ("mailcraft-store", 1),
-    ("mailcraft-pst", 1),
-    ("mailcraft-print", 1),
-    ("mailcraft-smime", 1),
-    ("mailcraft-pgp", 1),
-    ("mailcraft-jmap", 2),
-    ("mailcraft-keys", 2),
-    ("mailcraft-net", 3),
-    ("mailcraft-engine", 4),
-    ("mailcraft-ui-egui", 6),
+    ("promail-model", 0),
+    ("promail-mime", 1),
+    ("promail-store", 1),
+    ("promail-pst", 1),
+    ("promail-print", 1),
+    ("promail-smime", 1),
+    ("promail-pgp", 1),
+    ("promail-jmap", 2),
+    ("promail-keys", 2),
+    ("promail-net", 3),
+    ("promail-engine", 4),
+    ("promail-ui-egui", 6),
 ];
 
 /// The workspace's binaries and tools, above every layer: they may depend on anything. Every
 /// other package must have a layer, so a new crate can't go unchecked.
-const APPS: &[&str] = &["mailcraft", "mailcraft-cli", "mailcraft-web", "xtask"];
+const APPS: &[&str] = &["promail", "promail-cli", "promail-web", "xtask"];
 
 /// Crates that never build for the web (sockets, threads, TLS).
-const NATIVE_ONLY: &[&str] = &["mailcraft-keys", "mailcraft-net"];
+const NATIVE_ONLY: &[&str] = &["promail-keys", "promail-net"];
 
 /// External crates that belong to one layer only.
 const RESTRICTED: &[(&str, &[&str])] = &[
     // UI toolkits: only the UI crate and the apps.
-    ("egui", &["mailcraft-ui-egui"]),
+    ("egui", &["promail-ui-egui"]),
     ("eframe", &[]),
     ("winit", &[]),
     ("rfd", &[]),
     // The network layer is wired up by the apps only: the engine stays sans-I/O.
-    ("mailcraft-net", &[]),
+    ("promail-net", &[]),
     // Network stacks: only the network layer.
-    ("rustls", &["mailcraft-net"]),
-    ("imap-proto", &["mailcraft-net"]),
+    ("rustls", &["promail-net"]),
+    ("imap-proto", &["promail-net"]),
 ];
 
 fn root() -> PathBuf {
@@ -155,7 +155,7 @@ fn cmd_layers() -> Result<(), String> {
         })
         .collect();
     for (name, deps) in &crates {
-        let ws: Vec<&str> = deps.iter().filter(|(d, dev)| !dev && d.starts_with("mailcraft-")).map(|(d, _)| d.as_str()).collect();
+        let ws: Vec<&str> = deps.iter().filter(|(d, dev)| !dev && d.starts_with("promail-")).map(|(d, _)| d.as_str()).collect();
         let l = match layer(name) {
             Some(l) => format!("L{l}"),
             None if APPS.contains(&name.as_str()) => "app".to_string(),
@@ -229,7 +229,7 @@ fn cmd_wasm() -> Result<(), String> {
         c.args(["-p", name]);
     }
     // The browser app itself.
-    c.args(["-p", "mailcraft-web"]);
+    c.args(["-p", "promail-web"]);
     run(c, "cargo check --target wasm32-unknown-unknown (portable crates)")
 }
 
@@ -290,13 +290,13 @@ mod tests {
     #[test]
     fn catches_upward_and_restricted_dependencies() {
         let crates = vec![
-            ("mailcraft-engine".to_string(), vec![("mailcraft-net".to_string(), false), ("mailcraft-model".to_string(), false)]),
-            ("mailcraft-model".to_string(), vec![("egui".to_string(), false)]),
-            ("mailcraft-store".to_string(), vec![("mailcraft-engine".to_string(), true)]),
+            ("promail-engine".to_string(), vec![("promail-net".to_string(), false), ("promail-model".to_string(), false)]),
+            ("promail-model".to_string(), vec![("egui".to_string(), false)]),
+            ("promail-store".to_string(), vec![("promail-engine".to_string(), true)]),
         ];
         let v = violations(&crates);
         assert_eq!(v.len(), 2, "{v:?}");
-        assert!(v[0].contains("mailcraft-net"));
+        assert!(v[0].contains("promail-net"));
         assert!(v[1].contains("egui"));
     }
 
@@ -305,16 +305,16 @@ mod tests {
     #[test]
     fn a_crate_without_a_layer_fails() {
         let crates = vec![
-            ("mailcraft-new".to_string(), vec![("mailcraft-net".to_string(), false), ("egui".to_string(), false)]),
-            ("mailcraft".to_string(), vec![("mailcraft-net".to_string(), false), ("eframe".to_string(), false)]),
+            ("promail-new".to_string(), vec![("promail-net".to_string(), false), ("egui".to_string(), false)]),
+            ("promail".to_string(), vec![("promail-net".to_string(), false), ("eframe".to_string(), false)]),
         ];
         let v = violations(&crates);
         assert_eq!(v.len(), 1, "{v:?}");
-        assert!(v[0].starts_with("mailcraft-new has no layer"), "{v:?}");
+        assert!(v[0].starts_with("promail-new has no layer"), "{v:?}");
         // OpenPGP is L1: it may use the model, not the engine.
-        let pgp = |dep: &str| violations(&[("mailcraft-pgp".to_string(), vec![(dep.to_string(), false)])]);
-        assert!(pgp("mailcraft-model").is_empty());
-        assert_eq!(pgp("mailcraft-engine").len(), 1);
+        let pgp = |dep: &str| violations(&[("promail-pgp".to_string(), vec![(dep.to_string(), false)])]);
+        assert!(pgp("promail-model").is_empty());
+        assert_eq!(pgp("promail-engine").len(), 1);
     }
 
     /// Names are read whole, non-ASCII ones too; a listing that fails (no checkout) fails the
@@ -326,7 +326,7 @@ mod tests {
         // Made new, under a name no one could have taken first: a folder or link already at a
         // name it could guess would be someone else's, and the test would write into it.
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
-        let dir = std::env::temp_dir().join(format!("mailcraft-xtask-nogit-{}-{nanos}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("promail-xtask-nogit-{}-{nanos}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         std::fs::write(dir.join("ATTRIBUTION.md"), "").unwrap();
         let in_checkout = Command::new("git").current_dir(&dir).args(["rev-parse", "--git-dir"]).output().is_ok_and(|o| o.status.success());

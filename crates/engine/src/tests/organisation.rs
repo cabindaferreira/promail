@@ -3,7 +3,7 @@
 //! setting is refused, and its rules for accounts hold whichever way an account comes. Without a
 //! profile, nothing changes.
 
-use mailcraft_model::{Job, Security};
+use promail_model::{Job, Security};
 
 use super::*;
 use crate::policy::Organisation;
@@ -25,7 +25,7 @@ fn defaults_go_in_once_and_locks_hold() {
     for bit in ["noSuchSetting", "lastOpen", "undoSendSecs"] {
         assert!(notes.contains(bit), "{bit}: {notes}");
     }
-    // A default is the person's to change, and stays changed when MailCraft starts again.
+    // A default is the person's to change, and stays changed when Promail starts again.
     s.run("view.compact", &json!({"on": false})).unwrap();
     s.set_organisation(org(profile.clone()));
     assert!(!s.prefs.compact);
@@ -57,7 +57,7 @@ fn no_profile_changes_nothing() {
     s.run("account.discover", &json!({"email": "zoe@else.example"})).unwrap();
     let jobs = s.take_jobs();
     let [Job::Discover { rules, .. }] = jobs.as_slice() else { panic!("{jobs:?}") };
-    assert_eq!(*rules, mailcraft_model::DiscoverRules::default());
+    assert_eq!(*rules, promail_model::DiscoverRules::default());
 }
 
 #[test]
@@ -138,12 +138,12 @@ fn encrypted_connections_only_and_no_certificate_exceptions() {
     // A calendar server in the clear is refused, the account left as it was.
     s.take_jobs();
     if let Some(a) = s.accounts.iter_mut().find(|a| a.config.id == id) {
-        a.status = mailcraft_model::SyncStatus::default();
+        a.status = promail_model::SyncStatus::default();
     }
     let dav = json!({"account": id, "caldav": "http://dav.lab.example/", "username": "riley", "password": "pw"});
     assert!(s.run("account.dav", &dav).is_err());
     assert!(s.take_jobs().is_empty());
-    assert_eq!(s.account(&id).unwrap().status, mailcraft_model::SyncStatus::default());
+    assert_eq!(s.account(&id).unwrap().status, promail_model::SyncStatus::default());
     assert!(s.run("calendar.subscribe", &json!({"url": "http://lab.example/holidays.ics"})).is_err());
 }
 
@@ -231,7 +231,7 @@ fn an_unlocked_signature_is_the_persons_once_put_in() {
     s.set_organisation(org(profile.clone()));
     s.run("account.signatureDefaults", &json!({"account": id, "new": null})).unwrap();
     s.run("account.removeSignature", &json!({"account": id, "name": "Studio"})).unwrap();
-    // MailCraft starting again: as the person left it.
+    // Promail starting again: as the person left it.
     s.set_organisation(org(profile));
     let c = s.account(&id).unwrap().config.clone();
     assert!(c.signature_named("Studio").is_none() && c.signature_new.is_none());
@@ -242,7 +242,7 @@ fn an_unlocked_signature_is_the_persons_once_put_in() {
 
 /// How many lines of a message's text are the disclaimer.
 fn disclaimers(raw: &[u8], disclaimer: &str) -> usize {
-    mailcraft_mime::parse(raw).map(|p| p.text.lines().filter(|l| l.trim() == disclaimer).count()).unwrap_or(0)
+    promail_mime::parse(raw).map(|p| p.text.lines().filter(|l| l.trim() == disclaimer).count()).unwrap_or(0)
 }
 
 #[test]
@@ -271,7 +271,7 @@ fn the_disclaimer_goes_once_under_everything_sent() {
     assert_eq!(disclaimers(&raw, DISCLAIMER), 1, "{}", String::from_utf8_lossy(&raw));
     // Held in the Outbox, opened again and sent: once.
     let store = s.store.clone().unwrap();
-    let item = mailcraft_store::OutboxItem { id: send_id, from, recipients, queued: NOW, error: Some("offline".into()), ..Default::default() };
+    let item = promail_store::OutboxItem { id: send_id, from, recipients, queued: NOW, error: Some("offline".into()), ..Default::default() };
     store.outbox_add(&id, &item, &raw).unwrap();
     s.apply(Event::Queued { account: id.clone(), id: send_id, error: "offline".into(), kind: Default::default() });
     s.run("folder.outbox", &json!({})).unwrap();
@@ -300,7 +300,7 @@ fn an_unlocked_signature_follows_the_details_until_changed() {
     // Still as it was filled in: their new details fill it again.
     s.run("account.details", &json!({"account": id, "title": "Producer"})).unwrap();
     assert_eq!(text(&s).as_deref(), Some("Ana\nProducer"));
-    // Changed by them: theirs, whatever their details or name become, MailCraft starting again too.
+    // Changed by them: theirs, whatever their details or name become, Promail starting again too.
     s.run("account.setSignature", &json!({"account": id, "name": "Studio", "signature": "Ana, Studio sound"})).unwrap();
     s.run("account.details", &json!({"account": id, "title": "Head of Sound"})).unwrap();
     s.run("account.update", &json!({"account": id, "name": "Ana Silva"})).unwrap();
@@ -323,7 +323,7 @@ fn the_documented_profile_is_taken_whole() {
 }
 
 /// The directory (Exchange) fills the details an organisation's signature names (issue #245),
-/// asked once the account is online: as it's added, and as MailCraft starts, it isn't yet, and
+/// asked once the account is online: as it's added, and as Promail starts, it isn't yet, and
 /// a directory asked then only answers that it's offline (found on a real grommunio).
 #[test]
 fn the_directory_fills_the_details_once_online() {
@@ -333,7 +333,7 @@ fn the_directory_fills_the_details_once_online() {
     s.set_organisation(org(json!({"signature": {"name": "Studio", "text": "{name}\n{title}, {department}"}})));
     let asked = |s: &mut Session| s.take_jobs().into_iter().filter(|j| matches!(j, Job::SearchDirectory { .. })).count();
     assert_eq!(asked(&mut s), 0, "not asked offline");
-    let online = |s: &mut Session| s.apply(Event::Status { account: id.clone(), status: mailcraft_model::SyncStatus::Online { at: NOW } });
+    let online = |s: &mut Session| s.apply(Event::Status { account: id.clone(), status: promail_model::SyncStatus::Online { at: NOW } });
     online(&mut s);
     assert_eq!(asked(&mut s), 1, "asked once online");
     // A failure is asked again as it comes online next; an answer isn't.
@@ -346,7 +346,7 @@ fn the_directory_fills_the_details_once_online() {
     });
     online(&mut s);
     assert_eq!(asked(&mut s), 1, "asked again after a failure");
-    let ana = mailcraft_model::DirectoryPerson {
+    let ana = promail_model::DirectoryPerson {
         name: "Ana Silva".into(),
         email: "Ana@studio.example".into(),
         title: "Sound editor".into(),

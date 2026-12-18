@@ -78,10 +78,10 @@ fn data_files_open_later_and_a_check_is_told() {
 #[test]
 fn a_check_names_its_file() {
     let p = crate::OpenProgress::default();
-    p.opening("ana@studio.example.mailcraft");
-    p.checking("zoe@studio.example.mailcraft", 0.25);
-    assert_eq!((p.stage(), p.file(), p.permille(), p.checked()), (OpenStage::Checking, "zoe@studio.example.mailcraft".to_string(), 250, 1));
-    p.checking("zoe@studio.example.mailcraft", 0.5);
+    p.opening("ana@studio.example.promail");
+    p.checking("zoe@studio.example.promail", 0.25);
+    assert_eq!((p.stage(), p.file(), p.permille(), p.checked()), (OpenStage::Checking, "zoe@studio.example.promail".to_string(), 250, 1));
+    p.checking("zoe@studio.example.promail", 0.5);
     assert_eq!((p.permille(), p.checked()), (500, 1));
     p.opened();
     assert_eq!(p.stage(), OpenStage::Opening);
@@ -98,28 +98,28 @@ fn a_check_says_how_far_its_pass_has_read() {
         assert!(got.abs_diff(want) <= 1, "{got}, not {want}");
     };
     let p = crate::OpenProgress::default();
-    p.opening("zoe@studio.example.mailcraft");
+    p.opening("zoe@studio.example.promail");
     p.read(5000);
     p.sized(1000);
-    p.checking("zoe@studio.example.mailcraft", 0.0);
+    p.checking("zoe@studio.example.promail", 0.0);
     near(&p, 0);
     p.read(500);
     near(&p, 297);
     p.read(5000);
     near(&p, 594);
-    p.checking("zoe@studio.example.mailcraft", 0.6);
+    p.checking("zoe@studio.example.promail", 0.6);
     near(&p, 600);
     p.read(250);
     near(&p, 674);
     // Rolled back to the last commit, the database says less; the card doesn't.
-    p.checking("zoe@studio.example.mailcraft", 0.3);
+    p.checking("zoe@studio.example.promail", 0.3);
     near(&p, 674);
     // The next file starts again, whether opening it was said (the app's way) or not (the
     // command line's, which opens a file when it's first asked for).
     p.checked_one();
-    p.checking("ana@studio.example.mailcraft", 0.0);
+    p.checking("ana@studio.example.promail", 0.0);
     near(&p, 0);
-    p.opening("lee@studio.example.mailcraft");
+    p.opening("lee@studio.example.promail");
     near(&p, 0);
 }
 
@@ -130,16 +130,16 @@ fn a_check_says_how_far_its_pass_has_read() {
 #[test]
 fn a_frame_between_checks_carries_nothing_over() {
     let p = crate::OpenProgress::default();
-    p.checking("ana@studio.example.mailcraft", 0.9);
+    p.checking("ana@studio.example.promail", 0.9);
     assert_eq!(p.permille(), 900);
     p.checked_one();
     assert_eq!(p.permille(), 0, "drawn as the check ended");
-    p.checking("zoe@studio.example.mailcraft", 0.0);
+    p.checking("zoe@studio.example.promail", 0.0);
     assert_eq!(p.permille(), 0);
-    p.checking("zoe@studio.example.mailcraft", 0.9);
-    p.opening("lee@studio.example.mailcraft");
+    p.checking("zoe@studio.example.promail", 0.9);
+    p.opening("lee@studio.example.promail");
     assert_eq!(p.permille(), 0, "drawn as the next file began to open");
-    p.checking("lee@studio.example.mailcraft", 0.0);
+    p.checking("lee@studio.example.promail", 0.0);
     assert_eq!(p.permille(), 0);
 }
 
@@ -149,10 +149,10 @@ fn a_frame_between_checks_carries_nothing_over() {
 #[test]
 fn every_check_is_told() {
     let p = crate::OpenProgress::default();
-    p.checking("ana@studio.example.mailcraft", 0.5);
+    p.checking("ana@studio.example.promail", 0.5);
     p.checked_one();
-    p.checking("zoe@studio.example.mailcraft", 0.1);
-    assert_eq!((p.stage(), p.file(), p.checked()), (OpenStage::Checking, "zoe@studio.example.mailcraft".to_string(), 2));
+    p.checking("zoe@studio.example.promail", 0.1);
+    assert_eq!((p.stage(), p.file(), p.checked()), (OpenStage::Checking, "zoe@studio.example.promail".to_string(), 2));
 }
 
 /// A data file checked as it opens is sealed then: the process ending without closing it (a window
@@ -206,7 +206,7 @@ fn a_check_holds_up_only_its_own_account() {
         std::thread::spawn(move || s.open_data_files())
     };
     assert!(until(|| progress.stage() == OpenStage::Checking), "zoe's file wasn't checked");
-    assert_eq!(progress.file(), "zoe@studio.example.mailcraft");
+    assert_eq!(progress.file(), "zoe@studio.example.promail");
 
     let (tx, rx) = mpsc::channel();
     let other = s.clone();
@@ -230,7 +230,7 @@ fn a_check_holds_up_only_its_own_account() {
     drop(s);
 }
 
-/// A data file that can't be opened (another MailCraft has it) is told, and the others still open.
+/// A data file that can't be opened (another Promail has it) is told, and the others still open.
 #[test]
 fn a_data_file_that_cant_be_opened_is_told() {
     let t = temp("open-problem");
@@ -247,9 +247,9 @@ fn a_data_file_that_cant_be_opened_is_told() {
     assert_eq!((progress.stage(), progress.files()), (OpenStage::Done, (2, 2)));
     let problems = progress.problems();
     assert_eq!(problems.len(), 1, "{problems:?}");
-    assert_eq!(problems[0].0, "zoe@studio.example.mailcraft");
-    assert!(problems[0].1.contains("another copy of MailCraft"), "{problems:?}");
-    // Asked for, it's an error of that kind (the CLI says to close MailCraft by it).
+    assert_eq!(problems[0].0, "zoe@studio.example.promail");
+    assert!(problems[0].1.contains("another copy of Promail"), "{problems:?}");
+    // Asked for, it's an error of that kind (the CLI says to close Promail by it).
     let e = s.load_folders("a1").unwrap_err();
     assert!(e.is_open_elsewhere(), "{e}");
     assert!(s.read_body(&MessageKey { account: "a2".into(), ..inbox(5) }).is_some(), "the other opened");
@@ -290,7 +290,7 @@ fn a_data_file_marked_on_its_thread_opens_again() {
 /// wait for each other: the index's readers read no faster than one): what's committed through
 /// the database's own handle is read at once through them, by eight threads while another
 /// commits, and all of it again once the file is opened anew. The file open, opening it again
-/// (as another copy of MailCraft would) is still refused: its lock moved past the data, not gone.
+/// (as another copy of Promail would) is still refused: its lock moved past the data, not gone.
 #[test]
 fn reads_through_handles_of_their_own_see_every_write() {
     use redb::{ReadableDatabase, ReadableTable, ReadableTableMetadata, TableDefinition};
@@ -298,7 +298,7 @@ fn reads_through_handles_of_their_own_see_every_write() {
     let value = |i: u64| vec![u8::try_from(i % 251).unwrap(); 4096 + usize::try_from(i % 7).unwrap() * 1000];
     let t = temp("handles");
     std::fs::create_dir_all(&t).unwrap();
-    let path = t.join("a.mailcraft");
+    let path = t.join("a.promail");
     let file = super::super::handles::DataFile::open(&path).unwrap();
     assert_eq!(file.read_handles(), if cfg!(windows) { 10 } else { 0 });
     let db = redb::Database::builder().create_with_backend(file).unwrap();
@@ -357,7 +357,7 @@ fn reads_through_handles_of_their_own_see_every_write() {
 fn a_data_file_locked_whole_is_in_use() {
     let t = temp("whole-lock");
     std::fs::create_dir_all(&t).unwrap();
-    let path = t.join("a.mailcraft");
+    let path = t.join("a.promail");
     let db = redb::Database::builder().create_with_backend(super::super::handles::DataFile::open(&path).unwrap()).unwrap();
     #[cfg(any(target_os = "freebsd", windows))]
     assert!(super::super::handles::whole_file_held(&path).unwrap(), "open to write");
@@ -398,7 +398,7 @@ fn a_write_as_an_account_lets_go_never_lends_it_the_old_file() {
     });
     *Mutex::lock(&packs(&s).let_go_hook).unwrap() = None;
     // The id given to a new account: its folders go in a file of its own.
-    let folder = mailcraft_model::Folder { account: "a1".into(), path: "INBOX".into(), ..Default::default() };
+    let folder = promail_model::Folder { account: "a1".into(), path: "INBOX".into(), ..Default::default() };
     s.save_folders("a1", std::slice::from_ref(&folder)).unwrap();
     let new = s.data_file("a1").expect("the new account's file");
     assert_ne!(new, old, "the new account writes in the removed one's file");
@@ -425,7 +425,7 @@ fn a_damaged_list_of_data_files_finds_them_again() {
     assert_eq!(s.read_body(&k("a1", 1)).unwrap(), b"Subject: kept\r\n\r\nkept");
     s.write_body(&k("a1", 2), b"Subject: more\r\n\r\nmore").unwrap();
     assert_eq!(
-        std::fs::read_dir(&files).unwrap().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "mailcraft")).count(),
+        std::fs::read_dir(&files).unwrap().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "promail")).count(),
         1,
         "no second file"
     );
@@ -449,7 +449,7 @@ fn two_of_one_address(name: &str) -> (std::path::PathBuf, std::path::PathBuf, Ve
         s.write_body(&k(a), format!("Subject: of {a}\r\n\r\nx").as_bytes()).unwrap();
     }
     let made: Vec<_> = ["a1", "a2", "a3"].iter().map(|a| s.data_file(a).unwrap()).collect();
-    assert!(made[1].to_string_lossy().ends_with("zoe@studio.example (2).mailcraft"));
+    assert!(made[1].to_string_lossy().ends_with("zoe@studio.example (2).promail"));
     s.save_accounts(&[account("a3", "ana@studio.example"), account("a2", "zoe@studio.example"), account("a1", "zoe@studio.example")]).unwrap();
     (app, files, made)
 }
@@ -494,8 +494,8 @@ fn a_damaged_list_never_guesses_between_accounts_of_one_address() {
     assert!(made.iter().all(|f| f.is_file()), "the old files stay");
 }
 
-/// Issue #266: a backup of MailCraft is its app folder and its data files' folder copied, with
-/// MailCraft closed. Put back somewhere else (another computer, another user's Documents), they
+/// Issue #266: a backup of Promail is its app folder and its data files' folder copied, with
+/// Promail closed. Put back somewhere else (another computer, another user's Documents), they
 /// open with every account's mail in its own file: the data files are named in the app folder by
 /// their names, not by where they were.
 #[test]
@@ -514,7 +514,7 @@ fn the_folders_copied_elsewhere_open_with_everything() {
     s.write_body(&MessageKey { account: "a2".into(), ..inbox(8) }, b"Subject: also kept\r\n\r\ny").unwrap();
     drop(s);
     let elsewhere = temp("copied-elsewhere");
-    let (app, files) = (elsewhere.join("Roaming").join("MailCraft"), elsewhere.join("Documents").join("MailCraft Files"));
+    let (app, files) = (elsewhere.join("Roaming").join("Promail"), elsewhere.join("Documents").join("Promail Files"));
     copy(&t.join("app"), &app);
     copy(&t.join("Files"), &files);
     let _ = std::fs::remove_dir_all(&t);
@@ -522,14 +522,14 @@ fn the_folders_copied_elsewhere_open_with_everything() {
     let s = Store::open_packed(app, files.clone()).unwrap();
     assert_eq!(s.read_body(&inbox(7)).unwrap(), b"Subject: kept\r\n\r\nx");
     assert_eq!(s.read_body(&MessageKey { account: "a2".into(), ..inbox(8) }).unwrap(), b"Subject: also kept\r\n\r\ny");
-    assert_eq!(s.data_file("a1"), Some(files.join("zoe@studio.example.mailcraft")), "its own file, not a new one");
+    assert_eq!(s.data_file("a1"), Some(files.join("zoe@studio.example.promail")), "its own file, not a new one");
     assert_eq!(
-        std::fs::read_dir(&files).unwrap().filter(|e| e.as_ref().is_ok_and(|e| e.path().extension().is_some_and(|x| x == "mailcraft"))).count(),
+        std::fs::read_dir(&files).unwrap().filter(|e| e.as_ref().is_ok_and(|e| e.path().extension().is_some_and(|x| x == "promail"))).count(),
         2
     );
 }
 
-/// A data file another copy of MailCraft has open is never set aside as damaged, whichever redb
+/// A data file another copy of Promail has open is never set aside as damaged, whichever redb
 /// that copy was built with (`LockProtocolMismatch`: an older or newer generation of its lock), nor
 /// one whose repair was stopped or whose disk failed: only what isn't a data file is.
 #[test]
@@ -538,7 +538,7 @@ fn only_a_damaged_data_file_is_set_aside() {
     use std::io;
     let damaged = crate::packed::open::damaged;
     assert!(!damaged(&DatabaseError::DatabaseAlreadyOpen));
-    assert!(!damaged(&DatabaseError::LockProtocolMismatch), "open in an older or newer MailCraft");
+    assert!(!damaged(&DatabaseError::LockProtocolMismatch), "open in an older or newer Promail");
     assert!(!damaged(&DatabaseError::RepairAborted));
     assert!(!damaged(&DatabaseError::Storage(StorageError::Io(io::Error::from(io::ErrorKind::PermissionDenied)))));
     assert!(damaged(&DatabaseError::Storage(StorageError::Io(io::Error::from(io::ErrorKind::InvalidData)))));

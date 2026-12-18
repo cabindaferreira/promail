@@ -6,7 +6,7 @@
 use super::*;
 
 /// What the window shows, and whether each Inbox message is read: what reading must not change.
-fn shown(s: &mut Session) -> (Option<(String, SearchScope)>, Vec<String>, Vec<mailcraft_model::MessageKey>, Option<String>, Vec<bool>) {
+fn shown(s: &mut Session) -> (Option<(String, SearchScope)>, Vec<String>, Vec<promail_model::MessageKey>, Option<String>, Vec<bool>) {
     let list = s.list.iter().map(|m| m.key.to_id()).collect();
     let seen = s.folder_state("sample", "INBOX").messages.iter().map(|m| m.flags.seen).collect();
     (s.search.clone(), list, s.selection.clone(), s.reading.as_ref().map(|r| r.key.to_id()), seen)
@@ -50,7 +50,7 @@ fn agents_read_without_changing_anything() {
     let tasks = s.agent_read("list_tasks", &json!({})).unwrap();
     assert!(tasks.as_array().unwrap().iter().any(|t| t["title"] == "Book the sound stage"), "{tasks}");
     let day = |t: i64| {
-        let (y, m, d) = mailcraft_model::dates::civil_from_days(s.clock.local_day(t));
+        let (y, m, d) = promail_model::dates::civil_from_days(s.clock.local_day(t));
         format!("{y:04}-{m:02}-{d:02}")
     };
     let (from, to) = (day(NOW), day(NOW + 3 * 86_400));
@@ -124,7 +124,7 @@ fn an_account_kept_from_agents_is_left_out_of_all_they_read() {
     let inbox = s.agent_read("list_messages", &json!({"account": "sample"})).unwrap();
     let key = inbox["messages"][0]["key"].as_str().unwrap().to_string();
     let day = |t: i64| {
-        let (y, m, d) = mailcraft_model::dates::civil_from_days(s.clock.local_day(t));
+        let (y, m, d) = promail_model::dates::civil_from_days(s.clock.local_day(t));
         format!("{y:04}-{m:02}-{d:02}")
     };
     let week = json!({"from": day(NOW), "to": day(NOW + 6 * 86_400)});
@@ -195,19 +195,19 @@ fn a_selection_command_takes_the_messages_named() {
 
 /// Issue #281: a meeting deleted with `notify: false` runs without asking only when nothing tells
 /// its guests: not Exchange's server (through Graph), nor a CalDAV server that schedules a meeting
-/// it wasn't told MailCraft does, as it cancels it for the organizer.
+/// it wasn't told Promail does, as it cancels it for the organizer.
 #[test]
 fn deleting_without_telling_is_asked_when_the_server_tells() {
-    let mut s = Session::open(Some(temp("agents-notify")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("agents-notify")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "riley@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let cal = "https://dav.example.org/cal/riley/";
-    let person = |email: &str| mailcraft_model::ical::Attendee { email: email.into(), ..Default::default() };
+    let person = |email: &str| promail_model::ical::Attendee { email: email.into(), ..Default::default() };
     let p = s.pim_mut(&id);
-    p.calendars.push(mailcraft_model::pim::CalendarInfo { id: cal.into(), name: "Calendar".into(), ..Default::default() });
-    p.events.push(mailcraft_model::pim::StoredEvent {
+    p.calendars.push(promail_model::pim::CalendarInfo { id: cal.into(), name: "Calendar".into(), ..Default::default() });
+    p.events.push(promail_model::pim::StoredEvent {
         calendar: cal.into(),
         href: format!("{cal}review.ics"),
-        event: mailcraft_model::ical::CalEvent {
+        event: promail_model::ical::CalEvent {
             uid: "review".into(),
             summary: "Review".into(),
             start: NOW + 3600,
@@ -220,12 +220,12 @@ fn deleting_without_telling_is_asked_when_the_server_tells() {
     });
     let asks = |s: &Session, params: Value| s.registry().get("event.delete").and_then(|c| c.asks).expect("marked")(s, &params);
     let quietly = json!({"uid": "review", "notify": false});
-    assert!(asks(&s, json!({"uid": "review"})), "MailCraft tells them");
+    assert!(asks(&s, json!({"uid": "review"})), "Promail tells them");
     assert!(!asks(&s, quietly.clone()), "nobody tells them");
     s.pim.get_mut(&id).unwrap().auto_schedule = true;
     assert!(asks(&s, quietly.clone()), "a server that schedules it cancels it itself");
     s.pim.get_mut(&id).unwrap().events[0].event.client_scheduled = true;
-    assert!(!asks(&s, quietly.clone()), "one MailCraft schedules: the server leaves it to MailCraft");
+    assert!(!asks(&s, quietly.clone()), "one Promail schedules: the server leaves it to Promail");
     s.accounts.iter_mut().filter(|a| a.config.id == id).for_each(|a| a.config.graph = Some("https://graph.microsoft.com/v1.0".into()));
     assert!(asks(&s, quietly), "Exchange tells them itself");
 }
@@ -301,7 +301,7 @@ fn an_agents_command_takes_messages_from_anywhere() {
 fn an_agent_replies_and_writes_in_one_command() {
     let mut s = sample_session("agents-send");
     let sent = |s: &mut Session| {
-        let path = s.account("sample").and_then(|a| a.folder(mailcraft_model::FolderRole::Sent)).map(|f| f.path.clone()).unwrap();
+        let path = s.account("sample").and_then(|a| a.folder(promail_model::FolderRole::Sent)).map(|f| f.path.clone()).unwrap();
         s.folder_state("sample", &path).messages.len()
     };
     let key = s.folder_state("sample", "INBOX").messages.first().map(|m| m.key.to_id()).unwrap();

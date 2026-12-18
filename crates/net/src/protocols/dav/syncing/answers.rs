@@ -37,7 +37,7 @@ impl Run<'_> {
             }
         }
         // Said, unless the server's copy has what was changed here already (SOGo put a
-        // guest's answer in the organizer's copy before the organizer's MailCraft did), but
+        // guest's answer in the organizer's copy before the organizer's Promail did), but
         // for the user's own answer asked again there (SOGo does when a meeting moves).
         let kept = server
             .as_ref()
@@ -54,7 +54,7 @@ impl Run<'_> {
         newer_version(parts, theirs).or_else(|| self.organizers_answers(master, parts, theirs)).or_else(|| self.my_answer(master, parts, theirs))
     }
 
-    /// The same version, with guests' answers taken in here (the organizer's MailCraft took one
+    /// The same version, with guests' answers taken in here (the organizer's Promail took one
     /// from the mail) and others written in there meanwhile (SOGo writes a colleague's answer in
     /// the organizer's copy): the server's, with these answers, when that loses nothing changed
     /// here. It used to keep the server's and drop the answer taken in (a real Mailcow, an
@@ -124,7 +124,7 @@ fn same_version(parts: &[&StoredEvent], theirs: &[CalEvent]) -> bool {
 }
 
 /// The server's copy of an item: its etag and events (`None` when it can't be read).
-fn server_item(dav: &Dav, calendar: &str, href: &str, local: mailcraft_model::zone::Zone) -> Option<(String, Vec<CalEvent>)> {
+fn server_item(dav: &Dav, calendar: &str, href: &str, local: promail_model::zone::Zone) -> Option<(String, Vec<CalEvent>)> {
     let got = dav.multiget(Kind::Calendars, calendar, &[href.to_string()]).ok()?;
     got.into_iter().next().map(|(_, etag, data)| (etag, ical::parse_in(&data, local).events))
 }

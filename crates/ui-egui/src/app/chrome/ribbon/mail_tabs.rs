@@ -62,7 +62,7 @@ pub(super) fn ribbon_home(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Ac
     if widgets::tool_button(ui, Icon::Archive, "Archive", &t, enabled(s, "mail.archive")).on_hover_text(tl!("Archive (Backspace)")).clicked() {
         acts.push(Action::Run("mail.archive", json!({})));
     }
-    let in_junk = s.view_role() == Some(mailcraft_engine::model::FolderRole::Junk);
+    let in_junk = s.view_role() == Some(promail_engine::model::FolderRole::Junk);
     let (jid, jl) = if in_junk { ("mail.notJunk", "Not junk") } else { ("mail.junk", "Report junk") };
     if widgets::tool_button(ui, Icon::Junk, jl, &t, enabled(s, jid)).clicked() {
         acts.push(Action::Run(jid, json!({})));
@@ -110,7 +110,7 @@ pub(super) fn ribbon_home(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Ac
     let r = widgets::split_arrow(ui, "More ways to mark mail read", &t);
     egui::Popup::menu(&r).show(|ui| {
         let all = match &s.view {
-            mailcraft_engine::View::Folder { account, folder } => {
+            promail_engine::View::Folder { account, folder } => {
                 let name = s.folder(account, folder).map_or_else(|| folder.clone(), crate::i18n::folder);
                 tf!("Mark all in {folder} as read", folder = name)
             }
@@ -140,7 +140,7 @@ pub(super) fn ribbon_home(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Ac
     // Show only some mail, as Outlook's Filter Email.
     let r = widgets::menu_tool_button(ui, Icon::Funnel, "Filter", &t, true);
     egui::Popup::menu(&r).show(|ui| {
-        for f in mailcraft_engine::ListFilter::EVERY {
+        for f in promail_engine::ListFilter::EVERY {
             if ui.selectable_label(s.filter == f, tl!(f.label())).clicked() {
                 acts.push(Action::Run("list.filter", json!({"value": f.code()})));
                 ui.close();
@@ -304,9 +304,9 @@ pub(super) fn ribbon_view(ui: &mut Ui, s: &Session, t: Tokens, dark: Option<bool
     let r = widgets::menu_tool_button(ui, Icon::Compact, "Folder density", &t, true).on_hover_text(tl!("How tightly the folder pane's folders sit"));
     egui::Popup::menu(&r).show(|ui| {
         for (d, label) in [
-            (mailcraft_engine::FolderDensity::Spacious, "Spacious"),
-            (mailcraft_engine::FolderDensity::Medium, "Medium"),
-            (mailcraft_engine::FolderDensity::Compact, "Compact"),
+            (promail_engine::FolderDensity::Spacious, "Spacious"),
+            (promail_engine::FolderDensity::Medium, "Medium"),
+            (promail_engine::FolderDensity::Compact, "Compact"),
         ] {
             if ui.selectable_label(s.prefs.folder_density == d, tl!(label)).clicked() {
                 acts.push(Action::Run("view.folderDensity", json!({"value": d.code()})));
@@ -429,7 +429,7 @@ pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut
     // How it's shown: the list filtered, the person beside the message.
     let r = widgets::menu_tool_button(ui, Icon::Funnel, "Filter", &t, true);
     egui::Popup::menu(&r).show(|ui| {
-        for f in mailcraft_engine::ListFilter::EVERY {
+        for f in promail_engine::ListFilter::EVERY {
             if ui.selectable_label(s.filter == f, tl!(f.label())).clicked() {
                 acts.push(Action::Run("list.filter", json!({"value": f.code()})));
                 ui.close();
@@ -460,7 +460,7 @@ fn home_more_menu(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) 
         }
     });
     ui.separator();
-    let in_junk = s.view_role() == Some(mailcraft_engine::model::FolderRole::Junk);
+    let in_junk = s.view_role() == Some(promail_engine::model::FolderRole::Junk);
     let (jid, jl) = if in_junk { ("mail.notJunk", "Not junk") } else { ("mail.junk", "Report junk") };
     if ui.add_enabled(enabled(s, jid), egui::Button::new(tl!(jl))).clicked() {
         acts.push(Action::Run(jid, json!({})));

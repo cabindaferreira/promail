@@ -1,11 +1,11 @@
 //! Engine tests: meeting messages and a calendar server that schedules them itself (RFC 6638),
-//! as SOGo, Stalwart, Nextcloud do. MailCraft stays the one that mails them, once the server has
+//! as SOGo, Stalwart, Nextcloud do. Promail stays the one that mails them, once the server has
 //! the change; a guest's answer to a meeting the server put in the calendar is the server's to
 //! send. Found against a real Mailcow, Stalwart and Radicale
-//! (`apps/mailcraft-cli/tests/real_scheduling.rs`).
+//! (`apps/promail-cli/tests/real_scheduling.rs`).
 
-use mailcraft_model::ical::{self, Attendee, CalEvent};
-use mailcraft_model::pim::{CalendarInfo, DavSync, StoredEvent};
+use promail_model::ical::{self, Attendee, CalEvent};
+use promail_model::pim::{CalendarInfo, DavSync, StoredEvent};
 
 use super::invite_placing::{OWN, account_parts, arrive, imap_session};
 use super::*;
@@ -42,12 +42,9 @@ fn sent(s: &mut Session) -> Vec<(String, String)> {
                     .nth(1)
                     .map(|m| m.trim_start_matches('"').chars().take_while(char::is_ascii_alphabetic).collect())
                     .unwrap_or_default();
-                let ics = mailcraft_mime::parse(&raw)
+                let ics = promail_mime::parse(&raw)
                     .and_then(|p| {
-                        p.attachments
-                            .iter()
-                            .find(|a| a.mime.starts_with("text/calendar"))
-                            .and_then(|a| mailcraft_mime::attachment_data(&raw, a.index))
+                        p.attachments.iter().find(|a| a.mime.starts_with("text/calendar")).and_then(|a| promail_mime::attachment_data(&raw, a.index))
                     })
                     .map(|d| String::from_utf8_lossy(&d).to_string())
                     .unwrap_or_default();
@@ -77,7 +74,7 @@ fn stored(s: &mut Session, id: &str, uid: &str, change: impl Fn(&mut CalEvent)) 
 
 /// The user's meeting on a server that schedules: nothing is mailed until the server has it,
 /// then the guests get the version it stored (SOGo raised its SEQUENCE: the copy it put in a
-/// colleague's calendar is that one, so MailCraft's mail isn't "out of date" there). A change,
+/// colleague's calendar is that one, so Promail's mail isn't "out of date" there). A change,
 /// the same; the meeting called off, once the server deleted it.
 #[test]
 fn the_users_meeting_is_mailed_once_the_server_has_it() {
@@ -117,7 +114,7 @@ fn the_users_meeting_is_mailed_once_the_server_has_it() {
     assert!(mail.len() == 1 && mail[0].0 == "CANCEL" && mail[0].1.contains("SEQUENCE:4"), "{mail:?}");
 }
 
-/// Issue #293: a room on the server that schedules is the server's to book. MailCraft mails the
+/// Issue #293: a room on the server that schedules is the server's to book. Promail mails the
 /// people once the server has the meeting, never the room, and the room's booking (the server's
 /// `SCHEDULE-STATUS` on its line, as Nextcloud and Stalwart write it) isn't taken for the people
 /// having been invited.
@@ -126,7 +123,7 @@ fn a_room_is_booked_by_the_server_and_never_mailed() {
     const ROOM: &str = "harbour@studio.example";
     let (mut s, id) = imap_session("sched-room");
     synced(&mut s, &id, true, Vec::new(), Vec::new(), Vec::new());
-    let room = mailcraft_model::pim::rooms::Room { email: ROOM.into(), name: "Harbour room".into(), cutype: "ROOM".into() };
+    let room = promail_model::pim::rooms::Room { email: ROOM.into(), name: "Harbour room".into(), cutype: "ROOM".into() };
     s.apply(Event::Rooms { account: id.clone(), rooms: vec![room], error: None });
     s.take_jobs();
     let guests = format!("Ann <{ANN}>, Harbour room <{ROOM}>");
@@ -161,7 +158,7 @@ fn a_room_is_booked_by_the_server_and_never_mailed() {
 
 /// Called off before the server had it: the guests, never invited, hear nothing. And a server
 /// that delivered the invitations itself after all (it says so: `SCHEDULE-STATUS`), though
-/// asked not to: MailCraft doesn't send them again.
+/// asked not to: Promail doesn't send them again.
 #[test]
 fn nothing_is_mailed_twice_or_for_nothing() {
     let (mut s, id) = imap_session("sched-nothing");
@@ -202,7 +199,7 @@ fn colleagues(uid: &str, partstat: &str) -> StoredEvent {
         end: NOW + 90_000,
         organizer: Some(Attendee { email: ANN.into(), ..Default::default() }),
         attendees: vec![Attendee { email: "riley@studio.example".into(), partstat: partstat.into(), rsvp: true, ..Default::default() }],
-        // Copied as the organizer's MailCraft stored it.
+        // Copied as the organizer's Promail stored it.
         client_scheduled: true,
         ..Default::default()
     };
@@ -210,7 +207,7 @@ fn colleagues(uid: &str, partstat: &str) -> StoredEvent {
 }
 
 /// A meeting the server put in the user's calendar: answered there, and the server takes the
-/// answer to the organizer (SOGo mails it, or writes it in the organizer's copy). MailCraft
+/// answer to the organizer (SOGo mails it, or writes it in the organizer's copy). Promail
 /// mailing it too gave the organizer two.
 #[test]
 fn an_answer_to_a_meeting_the_server_put_there_is_the_servers_to_send() {
@@ -228,8 +225,8 @@ fn an_answer_to_a_meeting_the_server_put_there_is_the_servers_to_send() {
     assert!(sent(&mut s).is_empty());
 }
 
-/// An invitation from elsewhere, put in the calendar by MailCraft (the copy is marked as the
-/// guest's own): answered from the calendar, and again, MailCraft mails each answer once the
+/// An invitation from elsewhere, put in the calendar by Promail (the copy is marked as the
+/// guest's own): answered from the calendar, and again, Promail mails each answer once the
 /// server has it.
 #[test]
 fn an_answer_to_a_guests_own_copy_is_mailed() {
@@ -248,10 +245,10 @@ fn an_answer_to_a_guests_own_copy_is_mailed() {
     assert!(mail[0].1.contains("PARTSTAT=TENTATIVE") && !mail[0].1.contains(ical::GUEST_COPY), "{}", mail[0].1);
 }
 
-/// An invitation answered in its message before the calendar was read again: MailCraft can't
+/// An invitation answered in its message before the calendar was read again: Promail can't
 /// tell yet whether the server has the meeting (a colleague's) or not (from elsewhere). The
 /// answer waits for the sync: the server had it, so it's the server's to send; it didn't, so
-/// the copy MailCraft stored is the guest's own, and MailCraft mails it.
+/// the copy Promail stored is the guest's own, and Promail mails it.
 #[test]
 fn an_answer_from_the_message_waits_to_know_who_sends_it() {
     for server_had_it in [true, false] {
@@ -274,7 +271,7 @@ fn an_answer_from_the_message_waits_to_know_who_sends_it() {
 }
 
 /// An invitation from elsewhere declined in its message, its copy stored on the server before:
-/// the answer is mailed once the copy is deleted there (MailCraft's own copy, which the server
+/// the answer is mailed once the copy is deleted there (Promail's own copy, which the server
 /// answers nothing for).
 #[test]
 fn a_guests_own_copy_declined_is_mailed_once_deleted() {
@@ -299,10 +296,10 @@ fn a_guests_own_copy_declined_is_mailed_once_deleted() {
 
 /// Microsoft Graph mails the invitations, changes and cancellations of a meeting stored there
 /// itself ("When you create an event that includes attendees, the server sends invitations"):
-/// MailCraft's own made two of each.
+/// Promail's own made two of each.
 #[test]
 fn graph_sends_the_users_meeting_itself() {
-    let mut s = Session::open(Some(temp("sched-graph")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("sched-graph")), promail_model::dates::Clock::new(NOW, 0));
     s.oauth_available = vec!["microsoft".into()];
     let id = s.run("account.add", &json!({"email": "ana@contoso.example", "graph": true})).unwrap()["account"].as_str().unwrap().to_string();
     let cal = "graph:calendar".to_string();
@@ -324,7 +321,7 @@ fn graph_sends_the_users_meeting_itself() {
     assert!(sent(&mut s).is_empty());
     assert!(s.pim[&id].notices.is_empty());
     // One occurrence of a series off: Graph deletes that occurrence (its instance) and cancels it
-    // itself, as the whole meeting; MailCraft's own made two of it.
+    // itself, as the whole meeting; Promail's own made two of it.
     let uid = s
         .run("event.create", &json!({"account": id, "summary": "Weekly", "start": "2026-11-10T10:00", "repeat": "weekly", "attendees": ANN}))
         .unwrap()["uid"]
@@ -367,12 +364,9 @@ fn an_occurrences_update_names_that_occurrence() {
         .into_iter()
         .filter_map(|j| match j {
             Job::Send { raw, .. } => {
-                let p = mailcraft_mime::parse(&raw)?;
-                let ics = p
-                    .attachments
-                    .iter()
-                    .find(|a| a.mime.starts_with("text/calendar"))
-                    .and_then(|a| mailcraft_mime::attachment_data(&raw, a.index))?;
+                let p = promail_mime::parse(&raw)?;
+                let ics =
+                    p.attachments.iter().find(|a| a.mime.starts_with("text/calendar")).and_then(|a| promail_mime::attachment_data(&raw, a.index))?;
                 Some((p.subject.clone(), p.text.clone(), String::from_utf8_lossy(&ics).to_string()))
             }
             _ => None,
@@ -381,7 +375,7 @@ fn an_occurrences_update_names_that_occurrence() {
     let [(subject, body, ics)] = mail.as_slice() else { panic!("one update: {mail:?}") };
     let events = ical::parse(ics, 0).events;
     assert_eq!(events.iter().map(|e| (e.recurrence_id, e.start)).collect::<Vec<_>>(), [(Some(third), third + 3600)], "that occurrence alone");
-    let day = mailcraft_model::dates::full_time(third + 3600, &s.clock);
+    let day = promail_model::dates::full_time(third + 3600, &s.clock);
     assert!(body.contains(&format!("When: {day}")), "its own day: {body}");
     assert!(subject.starts_with("Updated: "), "an update says so: {subject}");
 }

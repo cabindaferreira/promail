@@ -1,7 +1,7 @@
 //! Quick Steps, as Outlook's: several things done to the selected mail in one click (or with
 //! Ctrl+Shift+1…9): mark it read, flag, pin or categorize it, then move, archive or delete it.
 
-use mailcraft_model::organize::RuleAction;
+use promail_model::organize::RuleAction;
 
 use super::*;
 

@@ -2,8 +2,8 @@
 //! set in Outlook come over with the flag, and with each sync after when changed there; a day
 //! and a reminder set here go to the message, and a reminder dismissed here is no longer set.
 
-use mailcraft_model::{FOLLOW_UP_COMPLETE, FollowUpDay, Op};
-use mailcraft_store::Store;
+use promail_model::{FOLLOW_UP_COMPLETE, FollowUpDay, Op};
+use promail_store::Store;
 
 use super::*;
 
@@ -11,7 +11,7 @@ const SET: &str = "Boolean {00062008-0000-0000-C000-000000000046} Id 0x8503";
 const SIGNAL: &str = "SystemTime {00062008-0000-0000-C000-000000000046} Id 0x8560";
 
 fn day(y: i64, m: u32, d: u32) -> i64 {
-    mailcraft_model::dates::days_from_civil(y, m, d)
+    promail_model::dates::days_from_civil(y, m, d)
 }
 
 #[test]

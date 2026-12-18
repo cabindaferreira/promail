@@ -1,6 +1,6 @@
-# MailCraft interface strings: Simplified Chinese (简体中文).
+# Promail interface strings: Simplified Chinese (简体中文).
 # context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
-# Written for MailCraft (clean room): no wording is taken from other mail clients.
+# Written for Promail (clean room): no wording is taken from other mail clients.
 
 	  Loading folders…	  正在加载文件夹…
 	(Top level)	(顶层)
@@ -131,8 +131,8 @@
 	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	本地优先: 邮件缓存在这台电脑上，可快速离线搜索。密码保存在系统钥匙串中。
 	Looking up the server settings…	正在查找服务器设置…
 	Mail from {sender}	来自 {sender} 的邮件
-	MailCraft	MailCraft
-	MailCraft {version} · an ArtCraft app · MIT OR Apache-2.0	MailCraft {version} · ArtCraft 应用 · MIT OR Apache-2.0
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · ArtCraft 应用 · MIT OR Apache-2.0
 	Mar	3月
 	Mark all as read	全部标记为已读
 	Mark as read	标记为已读
@@ -280,18 +280,18 @@
 	Server settings	服务器设置
 	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	服务器: {imap} (IMAP {imap_port})，{smtp} (SMTP {smtp_port})
 	Show a desktop notification when new mail arrives	收到新邮件时显示桌面通知
-	Keep MailCraft running when its window is closed	关闭窗口后让 MailCraft 继续运行
-	Start MailCraft in the notification area	在通知区域启动 MailCraft
-	Start MailCraft minimized	以最小化方式启动 MailCraft
-	Start MailCraft when you sign in	登录时启动 MailCraft
+	Keep Promail running when its window is closed	关闭窗口后让 Promail 继续运行
+	Start Promail in the notification area	在通知区域启动 Promail
+	Start Promail minimized	以最小化方式启动 Promail
+	Start Promail when you sign in	登录时启动 Promail
 	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	登录这台电脑时启动并检查邮件。除非设为关闭后继续运行并以收起方式启动（见下方），否则窗口也会打开。
-	Starting MailCraft at sign-in couldn't be changed: {error}	无法更改登录时启动 MailCraft：{error}
+	Starting Promail at sign-in couldn't be changed: {error}	无法更改登录时启动 Promail：{error}
 	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	它会像关闭窗口时一样，在窗口收起的情况下检查并提示新邮件。为打开链接或文件而启动时，它会打开窗口。
 	Show the unread mail on its icon	在图标上显示未读邮件
-	How many unread messages the Inboxes have, in the corner of MailCraft's icon in the notification area	收件箱中未读邮件的数量，显示在通知区域中 MailCraft 图标的角上
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	收件箱中未读邮件的数量，显示在通知区域中 Promail 图标的角上
 	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	它会留在通知区域，检查邮件并在有新邮件时通知。在“文件”页或其图标菜单中选择“退出”可将其关闭。
-	Its window is minimized, and MailCraft goes on checking for mail and announcing it. Exit on the File page closes it.	窗口会最小化，MailCraft 会继续检查邮件并在有新邮件时通知。在“文件”页选择“退出”可将其关闭。
-	Open MailCraft	打开 MailCraft
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	窗口会最小化，Promail 会继续检查邮件并在有新邮件时通知。在“文件”页选择“退出”可将其关闭。
+	Open Promail	打开 Promail
 	Show as plain text	以纯文本显示
 	Show formatted	显示格式
 	Show in Favorites	在收藏夹中显示
@@ -362,7 +362,7 @@ letter	Sun	日
 	Waiting in the Outbox: it will be sent when you're back online.	在发件箱中等待: 恢复联网后会发送。
 	Wed	周三
 	Wednesday	星期三
-	Welcome to MailCraft	欢迎使用 MailCraft
+	Welcome to Promail	欢迎使用 Promail
 	Without encryption your password travels in the clear. Use only for local test servers.	不加密时，你的密码会以明文传输。仅用于本地测试服务器。
 	Work	工作
 	Write your message…	撰写邮件…
@@ -387,7 +387,7 @@ letter	Sun	日
 	{n} new messages	{n} 封新邮件
 	• List	• 列表
 	Select a message to read it	选择一封邮件进行阅读
-	MailCraft – Sample mailbox	MailCraft – 示例邮箱
+	Promail – Sample mailbox	Promail – 示例邮箱
 	Mail server	邮件服务器
 	IMAP and SMTP	IMAP 和 SMTP
 	JMAP	JMAP
@@ -396,7 +396,7 @@ letter	Sun	日
 	Open in new window	在新窗口中打开
 	{subject} – Message	{subject} – 邮件
 	About	关于
-	About MailCraft	关于 MailCraft
+	About Promail	关于 Promail
 	Account information	帐户信息
 	Account settings	帐户设置
 	Free and open source · MIT OR Apache-2.0	免费开源 · MIT OR Apache-2.0
@@ -424,8 +424,8 @@ letter	Sun	日
 	Inbox and notifications	收件箱和通知
 	Info	信息
 	Kept on this computer: {size}	保存在这台电脑上: {size}
-	MailCraft talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	MailCraft 只通过加密连接与你自己的邮件服务器通信。来自网络的图片只在你要求时加载。
-	MailCraft {version}	MailCraft {version}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail 只通过加密连接与你自己的邮件服务器通信。来自网络的图片只在你要求时加载。
+	Promail {version}	Promail {version}
 	Mailbox	邮箱
 	Mailbox settings	邮箱设置
 	Manage rules	管理规则
@@ -555,10 +555,10 @@ month	May	5月
 	Exchange (Microsoft 365)	Exchange (Microsoft 365)
 	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
 	Server: {url} (Microsoft Graph)	服务器：{url} (Microsoft Graph)
-	Signing in with Microsoft isn't set up in this copy of MailCraft.	此 MailCraft 副本未设置 Microsoft 登录。
+	Signing in with Microsoft isn't set up in this copy of Promail.	此 Promail 副本未设置 Microsoft 登录。
 	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	通过 Microsoft Graph 同步，适用于关闭了 IMAP 的工作或学校帐户。在浏览器中使用 Microsoft 登录：不会保存密码。
-	In the browser, MailCraft works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	在浏览器中，MailCraft 支持 JMAP 提供商。你的密码只保存在此标签页中，并且只会发送到你的邮件服务器。
-	Your mail in the browser. Add a JMAP account (such as Fastmail): MailCraft talks to your mail server directly, and your password stays in this tab only.	在浏览器中收发邮件。添加一个 JMAP 帐户（例如 Fastmail）：MailCraft 直接与你的邮件服务器通信，你的密码只保存在此标签页中。
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	在浏览器中，Promail 支持 JMAP 提供商。你的密码只保存在此标签页中，并且只会发送到你的邮件服务器。
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	在浏览器中收发邮件。添加一个 JMAP 帐户（例如 Fastmail）：Promail 直接与你的邮件服务器通信，你的密码只保存在此标签页中。
 	Pop out	弹出
 	Pop in	放回阅读窗格
 	Back to the reading pane	放回阅读窗格
@@ -624,12 +624,12 @@ month	May	5月
 	Open folder	打开文件夹
 	Move…	移动…
 	Save as an Outlook data file…	另存为 Outlook 数据文件…
-	Moves to {folder} the next time MailCraft starts.	下次启动 MailCraft 时移动到 {folder}。
-	Chosen when MailCraft was started (--data or MAILCRAFT_DATA), so it can't be moved here.	这是启动 MailCraft 时指定的（--data 或 MAILCRAFT_DATA），因此不能在此移动。
+	Moves to {folder} the next time Promail starts.	下次启动 Promail 时移动到 {folder}。
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	这是启动 Promail 时指定的（--data 或 PROMAIL_DATA），因此不能在此移动。
 	Your mail couldn't be moved, so it stays where it was: {error}	无法移动邮件，邮件仍在原处：{error}
 	Your mail is now kept in {folder}	你的邮件现在保存在 {folder}
-	Your mail moves there the next time MailCraft starts.	下次启动 MailCraft 时邮件将移到那里。
-	Each account's mail, contacts and calendar are kept in a MailCraft data file (.mailcraft) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .mailcraft file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	每个帐户的邮件、联系人和日历都保存在此文件夹中的 MailCraft 数据文件 (.mailcraft) 里，就像 Outlook 把每个帐户保存在 Outlook 文件中的 .pst 里一样。你打开的 Outlook 数据文件会在这里获得自己的 .mailcraft 文件；Outlook 的文件保持原样。如需 .pst 副本，请在“信息”中使用“另存为 Outlook 数据文件”。
+	Your mail moves there the next time Promail starts.	下次启动 Promail 时邮件将移到那里。
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	每个帐户的邮件、联系人和日历都保存在此文件夹中的 Promail 数据文件 (.promail) 里，就像 Outlook 把每个帐户保存在 Outlook 文件中的 .pst 里一样。你打开的 Outlook 数据文件会在这里获得自己的 .promail 文件；Outlook 的文件保持原样。如需 .pst 副本，请在“信息”中使用“另存为 Outlook 数据文件”。
 	Keep a copy of downloaded mail on the server	在服务器上保留已下载邮件的副本
 	Remove it from the server after	在以下天数后从服务器删除：
 	days	天
@@ -725,7 +725,7 @@ month	May	5月
 	Don't send before	在此之前不发送
 	Have replies sent to another address	将答复发送到其他地址
 	Held in the Outbox: it will be sent {when}.	保留在发件箱中:将于 {when} 发送。
-	Keep it in the Outbox and send it later (MailCraft has to be running then)	保留在发件箱中稍后发送(届时 MailCraft 需要在运行)
+	Keep it in the Outbox and send it later (Promail has to be running then)	保留在发件箱中稍后发送(届时 Promail 需要在运行)
 	Replies to	答复发送至
 	Send right away	立即发送
 	Sends {when}	{when} 发送
@@ -762,7 +762,7 @@ month	May	5月
 	Clear formatting	清除格式
 	Insert link	插入链接
 	The selected text	所选文字
-	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of MailCraft wasn't built with Microsoft sign-in, so it can't add this account.	Outlook.com、Hotmail 和 Live 地址只能通过“使用 Microsoft 登录”连接:Microsoft 不再接受邮件应用的密码。此 MailCraft 副本构建时未包含 Microsoft 登录,因此无法添加此帐户。
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	Outlook.com、Hotmail 和 Live 地址只能通过“使用 Microsoft 登录”连接:Microsoft 不再接受邮件应用的密码。此 Promail 副本构建时未包含 Microsoft 登录,因此无法添加此帐户。
 	Back to message	返回邮件
 	Esc	Esc
 	Open it in its app, or save it.	在其应用中打开,或保存它。
@@ -797,9 +797,9 @@ month	May	5月
 	Public Folders	公用文件夹
 	Copy the whole message	复制整封邮件
 	Existing data file (optional)	现有数据文件(可选)
-	Mail from an old .pst or .mailcraft file comes in first	先导入旧 .pst 或 .mailcraft 文件中的邮件
+	Mail from an old .pst or .promail file comes in first	先导入旧 .pst 或 .promail 文件中的邮件
 	Open a data file	打开数据文件
-	Bring in an Outlook data file (.pst) or a MailCraft one (.mailcraft). It opens as a mailbox of its own, with its folders, kept on this computer.	导入 Outlook 数据文件 (.pst) 或 MailCraft 文件 (.mailcraft)。它会连同文件夹作为独立的邮箱打开,保存在此计算机上。
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	导入 Outlook 数据文件 (.pst) 或 Promail 文件 (.promail)。它会连同文件夹作为独立的邮箱打开,保存在此计算机上。
 	Move up	上移
 	Move down	下移
 	Updating…	正在更新…
@@ -813,7 +813,7 @@ month	May	5月
 	Trust this computer's mail server?	信任此电脑上的邮件服务器吗？
 	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} 位于此电脑上，出示的是它自己生成的证书，没有任何机构为其担保。把邮件服务连接到邮件应用的程序就是这样做的。只有当该程序是您自己设置的时，才信任它。
 	Certificate fingerprint (SHA-256)	证书指纹 (SHA-256)
-	MailCraft asks again if the server shows another certificate.	如果服务器出示其他证书，MailCraft 会再次询问。
+	Promail asks again if the server shows another certificate.	如果服务器出示其他证书，Promail 会再次询问。
 	Trust this certificate	信任此证书
 	Certificate not trusted yet	证书尚未受信任
 	The mailbox won't open	邮箱无法打开
@@ -894,29 +894,29 @@ month	May	5月
 	Delete this contact?	删除此联系人?
 	This contact will be deleted, along with everything kept about them. This can't be undone.	将删除此联系人及其保存的所有信息。此操作无法撤消。
 	Export…	导出…
-	{file} isn't a MailCraft backup.	{file} 不是 MailCraft 备份。
-	A backup is brought in where MailCraft runs in the browser.	备份需在 MailCraft 于浏览器中运行时载入。
+	{file} isn't a Promail backup.	{file} 不是 Promail 备份。
+	A backup is brought in where Promail runs in the browser.	备份需在 Promail 于浏览器中运行时载入。
 	Backup saved as {file}	备份已保存为 {file}
 	Restore…	还原…
 	Bring a backup file in. It takes the place of what's kept here now.	载入备份文件。它将替换这里目前保存的内容。
 	Back up…	备份…
 	Save what's kept here to a file, with a password if you like.	把这里保存的内容存入一个文件，可以选择设置密码。
-	MailCraft keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	MailCraft 只在此浏览器中保存你的帐户、设置和邮件。清除此网站的浏览器数据会将其删除：备份文件可以在此浏览器或其他浏览器中把它们找回来。
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail 只在此浏览器中保存你的帐户、设置和邮件。清除此网站的浏览器数据会将其删除：备份文件可以在此浏览器或其他浏览器中把它们找回来。
 	Backup	备份与还原
 	The backup's password	备份的密码
-	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	这将替换 MailCraft 目前在此浏览器中保存的所有内容：帐户、其设置及邮件。每个帐户的密码都需要重新输入。
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	这将替换 Promail 目前在此浏览器中保存的所有内容：帐户、其设置及邮件。每个帐户的密码都需要重新输入。
 	Restore from a backup…	从备份还原…
 	Restore from backup	从备份还原
 	The two passwords aren't the same.	两次输入的密码不一致。
 	Save backup	保存备份
-	The file can't be opened without this password: MailCraft can't recover it.	没有此密码就无法打开该文件：MailCraft 无法找回密码。
+	The file can't be opened without this password: Promail can't recover it.	没有此密码就无法打开该文件：Promail 无法找回密码。
 	Without a password, anyone who has the file can read what's in it.	没有密码时，任何拿到该文件的人都能读取其中内容。
 	The password again	再次输入密码
 	Password for the file (optional)	文件密码（可选）
 	Include the mail downloaded to this browser	包含已下载到此浏览器的邮件
 	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	你的帐户及其设置、规则、签名、日历和联系人会存入一个文件。其中绝不包含密码。
 	Back up	备份
-	Add the rules from a file saved by MailCraft. A rule for an account this computer doesn't have comes in turned off.	添加由 MailCraft 保存的文件中的规则。此计算机上没有的帐户的规则会以关闭状态添加。
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	添加由 Promail 保存的文件中的规则。此计算机上没有的帐户的规则会以关闭状态添加。
 	Change…	更改…
 	Clean up	清理
 	Export rules	导出规则
@@ -960,10 +960,10 @@ month	May	5月
 	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	其文件夹显示在此帐户下。你需要在 Exchange 服务器上拥有访问权限；拥有完全访问权限的邮箱会自动打开。
 	Mailboxes you have full access to open by themselves.	拥有完全访问权限的邮箱会自动打开。
 	Shared mailboxes	共享邮箱
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	将从 MailCraft 中删除 {email}。其数据文件 {file} 会保留在 MailCraft Files 文件夹中：从“文件 › 打开和导出”打开即可再次查看其邮件。服务器上的内容不会被删除。
-	{email} will be removed from MailCraft. Nothing is deleted on the server.	将从 MailCraft 中删除 {email}。服务器上的内容不会被删除。
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again.	将从 MailCraft 中删除 {email}。其数据文件 {file} 会保留在 MailCraft Files 文件夹中：从“文件 › 打开和导出”打开即可再次查看其邮件。
-	{email} will be removed from MailCraft.	将从 MailCraft 中删除 {email}。
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	将从 Promail 中删除 {email}。其数据文件 {file} 会保留在 Promail Files 文件夹中：从“文件 › 打开和导出”打开即可再次查看其邮件。服务器上的内容不会被删除。
+	{email} will be removed from Promail. Nothing is deleted on the server.	将从 Promail 中删除 {email}。服务器上的内容不会被删除。
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	将从 Promail 中删除 {email}。其数据文件 {file} 会保留在 Promail Files 文件夹中：从“文件 › 打开和导出”打开即可再次查看其邮件。
+	{email} will be removed from Promail.	将从 Promail 中删除 {email}。
 	Add shared mailbox…	添加共享邮箱…
 	Remove shared mailbox	删除共享邮箱
 	Opened by the server for your access to it	因你有访问权限，由服务器打开
@@ -979,33 +979,33 @@ month	May	5月
 	Download	下载
 	Join meeting	加入会议
 	Links:	链接：
-	MailCraft {version} is available.	MailCraft {version} 已推出。
+	Promail {version} is available.	Promail {version} 已推出。
 	What's new	新功能
 	You have the newest version.	你使用的是最新版本。
 	Online only: keep none of this account's mail on this computer	仅联机：不在此电脑上保留此帐户的任何邮件
 	Online only: none of this account's mail is kept on this computer.	仅联机：此帐户的邮件不会保留在此电脑上。
 	Online only: {email}	仅联机：{email}
 	New message	新邮件
-	Open MailCraft to read it.	打开 MailCraft 阅读。
-	Portable: everything is kept in MailCraftData beside MailCraft, and passwords only until it closes.	便携版：所有内容都保存在 MailCraft 旁边的 MailCraftData 中，密码仅保留到关闭为止。
-	Close MailCraft?	关闭 MailCraft?
+	Open Promail to read it.	打开 Promail 阅读。
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	便携版：所有内容都保存在 Promail 旁边的 PromailData 中，密码仅保留到关闭为止。
+	Close Promail?	关闭 Promail?
 	Close anyway	仍然关闭
 	Edit notes	编辑备注
 	Getting them from the server…	正在从服务器获取…
-	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in MailCraft are lost when it closes (you're asked first).	邮件在打开时下载，只保存在内存中：不会写入这台电脑。离线时所做的更改、尚待发送的邮件，以及只保存在 MailCraft 中的日历、联系人和笔记，会在它关闭时丢失（会先询问你）。
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	邮件在打开时下载，只保存在内存中：不会写入这台电脑。离线时所做的更改、尚待发送的邮件，以及只保存在 Promail 中的日历、联系人和笔记，会在它关闭时丢失（会先询问你）。
 	Mail older than what's kept here is only on the server.	比此处保留的更早的邮件仅在服务器上。
 	Search the server	搜索服务器
 	Searching the server…	正在搜索服务器…
 	Show more	显示更多
 	The account list (no passwords), the window's settings and the log	帐户列表（不含密码）、窗口设置和日志
 	The server found {n}	服务器找到 {n} 封
-	These are held in memory only, as their accounts are online only, and are lost if MailCraft closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	由于其帐户仅联机，这些内容仅保存在内存中，如果现在关闭 MailCraft 将会丢失：{what}。请先连接并发送（发送/接收），或仍然关闭。
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	由于其帐户仅联机，这些内容仅保存在内存中，如果现在关闭 Promail 将会丢失：{what}。请先连接并发送（发送/接收），或仍然关闭。
 	{n} more on the server	服务器上还有 {n} 封
 	Changes not yet on the server: {n}	尚未同步到服务器的更改：{n}
 	Messages waiting to be sent: {n}	等待发送的邮件：{n}
 	{day} {month}	{month}{day}日
 	Restart to update	重新启动以更新
-	MailCraft {version} is downloaded. It installs when you close MailCraft.	已下载 MailCraft {version}。关闭 MailCraft 时将安装。
+	Promail {version} is downloaded. It installs when you close Promail.	已下载 Promail {version}。关闭 Promail 时将安装。
 	Reminder	提醒
 	None	无
 	1 minute	1 分钟
@@ -1170,7 +1170,7 @@ month	May	5月
 	Certificates from signed mail: {n}	来自签名邮件的证书：{n}
 	Import certificate	导入证书
 	The password {file} was saved with:	保存 {file} 时使用的密码：
-	Its private key is kept in the system's keychain, not in MailCraft's files.	其私钥保存在系统钥匙串中，而不在 MailCraft 的文件里。
+	Its private key is kept in the system's keychain, not in Promail's files.	其私钥保存在系统钥匙串中，而不在 Promail 的文件里。
 	Import	导入
 	Sign	签名
 	Encrypt	加密
@@ -1217,7 +1217,7 @@ month	May	5月
 	Use	使用
 	no certificate with its key was found	未找到带有密钥的证书
 	the PIN is wrong, or the card is locked	PIN 码错误，或卡已被锁定
-	this system's keychain can't sign for MailCraft: use a smart card's module, or import a .p12 file	此系统的钥匙串无法为 MailCraft 签名：请使用智能卡的模块，或导入 .p12 文件
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	此系统的钥匙串无法为 Promail 签名：请使用智能卡的模块，或导入 .p12 文件
 	Unlock	解锁
 	Unlock…	解锁…
 	Unlock certificate	解锁证书
@@ -1226,7 +1226,7 @@ month	May	5月
 	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	再次输入密码，以便在此页面中签名和解密（会打开使用此密码的所有证书）
 	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	你的证书在此浏览器中已锁定：请用其密码解锁（文件 › 信息 › 安全）
 	there's no certificate kept in this browser: import its .p12 file	此浏览器中没有保存证书：请导入其 .p12 文件
-	smart cards and the system's keychain are used by the MailCraft desktop app, not in the browser	智能卡和系统钥匙串由 MailCraft 桌面应用使用，浏览器中不可用
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	智能卡和系统钥匙串由 Promail 桌面应用使用，浏览器中不可用
 	the browser can't ask a certificate's authority	浏览器无法询问证书的颁发机构
 	A certificate this computer already has, its key staying where it is	这台电脑上已有的证书，其密钥保留在原处
 	Look in Windows	在 Windows 中查找
@@ -1239,37 +1239,37 @@ month	May	5月
 	the certificate is in another computer's certificate store	该证书在另一台电脑的证书存储中
 	On a smart card, or kept by the system: the key stays where it is.	在智能卡上，或由系统保管：密钥保留在原处。
 	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows 无法用此 EC 密钥协商密钥（其提供程序可能仅将其用于签名）
-	the card has few PIN tries left, so MailCraft won't try it: give its PIN again (File › Info › Security › Use a smart card…)	这张卡剩余的 PIN 尝试次数不多，所以 MailCraft 不会尝试：请再次输入 PIN（文件 › 信息 › 安全 › 使用智能卡…）
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	这张卡剩余的 PIN 尝试次数不多，所以 Promail 不会尝试：请再次输入 PIN（文件 › 信息 › 安全 › 使用智能卡…）
 	the list holds only what changed since another one	该列表只包含自另一列表以来的更改
 	the list covers only some certificates or reasons	该列表只涵盖部分证书或原因
 	the list is for other certificates	该列表针对的是其他证书
-	the list has a part MailCraft can't read	该列表中有 MailCraft 无法读取的部分
+	the list has a part Promail can't read	该列表中有 Promail 无法读取的部分
 	the list's entry for the certificate can't be read	无法读取列表中该证书的条目
 	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	该证书没有密码，所以浏览器只在关闭页面前使用它，不会保存
 	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	这张卡需要 PIN（文件 › 信息 › 安全 › 使用智能卡…）
-	the card refused its PIN, so MailCraft forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	这张卡拒绝了 PIN，所以 MailCraft 已将其忘记：再次尝试会锁定卡（文件 › 信息 › 安全 › 使用智能卡…）
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	这张卡拒绝了 PIN，所以 Promail 已将其忘记：再次尝试会锁定卡（文件 › 信息 › 安全 › 使用智能卡…）
 	Close without updating	关闭但不更新
-	Downloading MailCraft {version}…	正在下载 MailCraft {version}…
-	Downloading MailCraft {version}… {percent}%	正在下载 MailCraft {version}… {percent}%
-	If you close MailCraft now, the download pauses, and carries on from where it stopped the next time you open MailCraft.	如果现在关闭 MailCraft，下载会暂停，并在你下次打开 MailCraft 时从中断处继续。
-	Install MailCraft {version} as it closes?	关闭时安装 MailCraft {version}？
-	It installs the next time you close MailCraft.	将在你下次关闭 MailCraft 时安装。
-	It installs when you close MailCraft.	关闭 MailCraft 时将安装。
-	Keep MailCraft open	保持 MailCraft 打开
-	MailCraft {version} is downloading.	正在下载 MailCraft {version}。
-	MailCraft {version} is ready	MailCraft {version} 已准备就绪
-	MailCraft {version} is ready. Restart now to install it, or it installs when you close MailCraft.	MailCraft {version} 已准备就绪。立即重新启动以安装，或在关闭 MailCraft 时安装。
-	Restart MailCraft to install it now, or it installs when you close MailCraft.	重新启动 MailCraft 即可立即安装，否则将在关闭 MailCraft 时安装。
-	MailCraft is updated to {version}.	MailCraft 已更新到 {version}。
-	MailCraft {version} didn't install. It's offered again.	MailCraft {version} 未能安装。它会再次提供。
+	Downloading Promail {version}…	正在下载 Promail {version}…
+	Downloading Promail {version}… {percent}%	正在下载 Promail {version}… {percent}%
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	如果现在关闭 Promail，下载会暂停，并在你下次打开 Promail 时从中断处继续。
+	Install Promail {version} as it closes?	关闭时安装 Promail {version}？
+	It installs the next time you close Promail.	将在你下次关闭 Promail 时安装。
+	It installs when you close Promail.	关闭 Promail 时将安装。
+	Keep Promail open	保持 Promail 打开
+	Promail {version} is downloading.	正在下载 Promail {version}。
+	Promail {version} is ready	Promail {version} 已准备就绪
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} 已准备就绪。立即重新启动以安装，或在关闭 Promail 时安装。
+	Restart Promail to install it now, or it installs when you close Promail.	重新启动 Promail 即可立即安装，否则将在关闭 Promail 时安装。
+	Promail is updated to {version}.	Promail 已更新到 {version}。
+	Promail {version} didn't install. It's offered again.	Promail {version} 未能安装。它会再次提供。
 	Restart now	立即重新启动
-	The update is downloaded and checked. It installs now, as MailCraft closes, which takes a moment; open MailCraft again when it's done.	更新已下载并通过校验。它现在会在 MailCraft 关闭时安装，需要片刻；完成后请再次打开 MailCraft。
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	更新已下载并通过校验。它现在会在 Promail 关闭时安装，需要片刻；完成后请再次打开 Promail。
 	Update and close	更新并关闭
 	Windows asks for an administrator's permission.	Windows 会请求管理员许可。
 	The system asks for your password to install it.	系统会要求输入密码以安装它。
 	Your software installer opens to install it.	将打开软件安装程序来安装它。
 	An update is still downloading	更新仍在下载
-	MailCraft {version} is downloading ({done} of {total}).	正在下载 MailCraft {version}（{done}/{total}）。
+	Promail {version} is downloading ({done} of {total}).	正在下载 Promail {version}（{done}/{total}）。
 	Add another…	添加另一个…
 	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	续期后的证书接管签名和加密；旧证书保留，用于阅读以前的邮件
 	Older certificate, valid until {date}: kept to read mail encrypted to it	旧证书，有效期至 {date}：保留用于阅读加密给它的邮件
@@ -1283,7 +1283,7 @@ month	May	5月
 	Calendars at {url}	日历位于 {url}
 	Calendars come from a server of their own: give its address and sign-in	日历位于单独的服务器上：请填写其地址和登录信息
 	Looked for when the account syncs	账户同步时查找
-	MailCraft looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	MailCraft 会在邮件服务商的服务器上查找你的日历和联系人。如果找不到，请填写服务商帮助页面中的地址；留空的项目会继续自动查找。
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail 会在邮件服务商的服务器上查找你的日历和联系人。如果找不到，请填写服务商帮助页面中的地址；留空的项目会继续自动查找。
 	No calendars were found at the address given: check it, and its sign-in	在填写的地址上没有找到日历：请检查地址和登录信息
 	Some providers want an app password for calendars: make one in your account's settings there.	部分服务商要求日历使用应用专用密码：请在其账户设置中创建。
 	The calendar server has its own user name and password	日历服务器有自己的用户名和密码
@@ -1314,15 +1314,15 @@ month	May	5月
 	Everyone in your organisation's directory, asked of the server	组织目录中的所有人（向服务器查询）
 	Global Address List	全局地址列表
 	Indigo	靛蓝
-	Left empty: MailCraft's own	留空：使用 MailCraft 自己的
-	Only if your organisation's server refuses MailCraft: the name of a mail program it lets in.	仅当组织的服务器拒绝 MailCraft 时填写：它允许的邮件程序的名称。
+	Left empty: Promail's own	留空：使用 Promail 自己的
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	仅当组织的服务器拒绝 Promail 时填写：它允许的邮件程序的名称。
 	Only letters, digits, spaces and punctuation, up to 256 characters.	只能包含字母、数字、空格和标点，最多 256 个字符。
 	Orange	橙色
 	Minimize	最小化
 	Maximize	最大化
 	Restore	还原
 	Use the system title bar	使用系统标题栏
-	Applies when MailCraft starts again	下次启动 MailCraft 时生效
+	Applies when Promail starts again	下次启动 Promail 时生效
 	Red	红色
 	Refresh: search the directory again and read the address books from the server	刷新：重新搜索目录，并从服务器重新读取通讯簿
 	Rose	玫红
@@ -1339,7 +1339,7 @@ month	May	5月
 	Violet	紫罗兰
 	Allow searching the directory…	允许搜索目录…
 	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft 会在浏览器中询问；邮件的登录保持不变
-	Your organisation's directory needs your permission to be searched from MailCraft.	要从 MailCraft 搜索组织目录，需要你的许可。
+	Your organisation's directory needs your permission to be searched from Promail.	要从 Promail 搜索组织目录，需要你的许可。
 	Keep unlocked in this browser	在此浏览器中保持解锁
 	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	密码用此浏览器生成且从不外泄的密钥封存：使用此浏览器配置文件的任何人都能签名并阅读你的加密邮件，但没人能把密钥带到别处。
 	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	浏览器保存该文件（用其密码锁定），并用从不离开此浏览器的密钥封存密码。
@@ -1359,7 +1359,7 @@ month	May	5月
 	Original size	原始大小
 	Write replies and forwards in a window of their own	在单独的窗口中撰写回复和转发
 	Show Favorites at the top of the folder pane	在文件夹窗格顶部显示收藏夹
-	Messages still being sent: {n}. They may not go if MailCraft closes now: wait a moment, or close anyway.	仍在发送的邮件：{n}。如果现在关闭 MailCraft，它们可能无法发出：请稍候，或仍然关闭。
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	仍在发送的邮件：{n}。如果现在关闭 Promail，它们可能无法发出：请稍候，或仍然关闭。
 	Add meeting invitations to the calendar as tentative when they arrive	会议邀请到达时以暂定形式添加到日历
 	Before they're answered; nothing is sent until you answer	在答复之前添加；答复之前不会发送任何内容
 	View message source	查看邮件源文件
@@ -1461,13 +1461,13 @@ month	May	5月
 	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	无法读取发件箱中待发回复所答复的邮件：这些邮件可能不会标记为已答复
 	Checking your data file	正在检查数据文件
 	Opening your mail…	正在打开邮件…
-	{file} wasn't closed properly last time. MailCraft is checking it; a large file can take a minute or two.	{file} 上次未正常关闭。MailCraft 正在检查它；大文件可能需要一两分钟。
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	{file} 上次未正常关闭。Promail 正在检查它；大文件可能需要一两分钟。
 	{percent}% checked	已检查 {percent}%
 	{done} of {total} data files	数据文件 {done}/{total}
 	Some of your mail couldn't be opened	部分邮件无法打开
-	MailCraft opens without them; each account says what's wrong when you use it.	MailCraft 将在没有它们的情况下打开；使用各个帐户时会说明问题所在。
+	Promail opens without them; each account says what's wrong when you use it.	Promail 将在没有它们的情况下打开；使用各个帐户时会说明问题所在。
 	Continue	继续
-	MailCraft couldn't open its data files, so it runs without its mail cache this time.	MailCraft 无法打开其数据文件，因此本次将在没有邮件缓存的情况下运行。
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail 无法打开其数据文件，因此本次将在没有邮件缓存的情况下运行。
 	Indexing {percent}%	正在编制索引 {percent}%
 	Indexing…	正在编制索引…
 	Making your mail searchable: {done} of {total} messages	正在让你的邮件可供搜索：{done}/{total} 封邮件
@@ -1484,7 +1484,7 @@ month	May	5月
 	About {n} min left	大约还剩 {n} 分钟
 	Another program is using the data file.	另一个程序正在使用该数据文件。
 	Calendar items: {n}	日历项目: {n}
-	Close MailCraft	关闭 MailCraft
+	Close Promail	关闭 Promail
 	Contacts: {n}	联系人: {n}
 	Continue importing	继续导入
 	Counting items…	正在统计项目…
@@ -1512,9 +1512,9 @@ month	May	5月
 	Keep what's imported	保留已导入的内容
 	Not imported yet	尚未导入
 	Less than a minute left	还剩不到一分钟
-	MailCraft is importing {file} ({percent}%). If you close it now, the import goes on the next time you open MailCraft.	MailCraft 正在导入 {file} ({percent}%)。如果现在关闭，导入会在下次打开 MailCraft 时继续。
-	MailCraft is importing {file}. If you close it now, the import goes on the next time you open MailCraft.	MailCraft 正在导入 {file}。如果现在关闭，导入会在下次打开 MailCraft 时继续。
-	MailCraft makes its own copy, about {size}, in {folder}.	MailCraft 会在 {folder} 中创建自己的副本，大约 {size}。
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail 正在导入 {file} ({percent}%)。如果现在关闭，导入会在下次打开 Promail 时继续。
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail 正在导入 {file}。如果现在关闭，导入会在下次打开 Promail 时继续。
+	Promail makes its own copy, about {size}, in {folder}.	Promail 会在 {folder} 中创建自己的副本，大约 {size}。
 	Messages: {done} of {total}	邮件: {done} / {total}
 	Not brought in	未导入的内容
 	Not brought in so far: {n}	目前未导入: {n}
@@ -1534,7 +1534,7 @@ month	May	5月
 	The data file isn't where it was.	数据文件已不在原来的位置。
 	The file is damaged: reading stopped early ({n})	文件已损坏: 读取提前停止 ({n})
 	The part imported so far is deleted. The data file itself isn't changed.	已导入的部分将被删除。数据文件本身不会改变。
-	There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).	没有足够的空间存放副本。请释放空间，或移动 MailCraft 的数据文件夹 (文件 › 选项)。
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	没有足够的空间存放副本。请释放空间，或移动 Promail 的数据文件夹 (文件 › 选项)。
 	There's too little room left on the drive ({free} free).	驱动器上剩余空间太少 (可用 {free})。
 	This data file is already open as {name}.	此数据文件已作为 {name} 打开。
 	This file couldn't be looked at: {error}	无法检查此文件: {error}
@@ -1550,14 +1550,14 @@ month	May	5月
 	{n} attachments were too big to bring in	{n} 个附件太大，无法导入
 	{n} contacts, calendar items, tasks or notes couldn't be read	{n} 个联系人、日历项目、任务或便笺无法读取
 	{n} folders couldn't be read	{n} 个文件夹无法读取
-	{n} folders of a kind MailCraft has no place for	{n} 个 MailCraft 无处安放的文件夹
+	{n} folders of a kind Promail has no place for	{n} 个 Promail 无处安放的文件夹
 	{n} folders were nested too deep	{n} 个文件夹嵌套过深
 	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	{n} 个文件夹的列表无法保存 (其邮件已保留，但未列出)
 	{n} items couldn't be used (such as an empty note)	{n} 个项目无法使用 (例如空白便笺)
 	{n} items for other reasons	{n} 个项目，因其他原因
 	{n} items in those folders	这些文件夹中的 {n} 个项目
 	{n} message texts couldn't be converted	{n} 封邮件的正文无法转换
-	{n} message texts were in a character set MailCraft can't read	{n} 封邮件的正文使用了 MailCraft 无法读取的字符集
+	{n} message texts were in a character set Promail can't read	{n} 封邮件的正文使用了 Promail 无法读取的字符集
 	{n} messages couldn't be put back together	{n} 封邮件无法重新组合
 	{n} messages couldn't be read	{n} 封邮件无法读取
 	{n} messages couldn't be saved	{n} 封邮件无法保存
@@ -1566,7 +1566,7 @@ month	May	5月
 	{n} recipients had no address	{n} 个收件人没有地址
 	{n} s	{n} 秒
 	{time} so far	已用时 {time}
-	A data file with room to give back is made smaller as MailCraft closes, when that takes half a minute at most. Otherwise it's done while MailCraft is left alone, or with Compact now under Info.	有空间可释放的数据文件会在 MailCraft 关闭时缩小，前提是最多只需半分钟。否则会在 MailCraft 闲置时进行，或通过“信息”下的“立即压缩”进行。
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	有空间可释放的数据文件会在 Promail 关闭时缩小，前提是最多只需半分钟。否则会在 Promail 闲置时进行，或通过“信息”下的“立即压缩”进行。
 	Being compacted…	正在压缩…
 	Close now	立即关闭
 	Close without compacting	关闭但不压缩
@@ -1586,10 +1586,10 @@ month	May	5月
 	Gives the room deleted mail took back to the drive. Your mail stays as it is.	将已删除邮件占用的空间还给驱动器。你的邮件保持不变。
 	Hide	隐藏
 	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	隐藏此窗口后会在后台继续。你的邮件保持不变，只是占用的空间会变化。
-	It has about {size} to give back, but that takes {time}, longer than MailCraft waits as it closes. Meanwhile nothing of this account can be opened.	大约可释放 {size}，但需要 {time}，比 MailCraft 关闭时等待的时间更长。在此期间无法打开此帐户的任何内容。
-	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; MailCraft closes when it's done.	大约可释放 {size}。这需要将它复制到新文件，大文件可能需要很多分钟；完成后 MailCraft 会关闭。
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	大约可释放 {size}，但需要 {time}，比 Promail 关闭时等待的时间更长。在此期间无法打开此帐户的任何内容。
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	大约可释放 {size}。这需要将它复制到新文件，大文件可能需要很多分钟；完成后 Promail 会关闭。
 	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	保持原样：压缩约需 {time}。“立即压缩”无论需要多久都会完成。
-	MailCraft has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time MailCraft opens.	这一步 MailCraft 独占数据文件，因此无法停止。期间即使计算机关机也不会丢失任何内容：下次打开 MailCraft 时会检查该文件。
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	这一步 Promail 独占数据文件，因此无法停止。期间即使计算机关机也不会丢失任何内容：下次打开 Promail 时会检查该文件。
 	Making the data file smaller: the room deleted mail took goes back to the drive.	正在缩小数据文件：已删除邮件占用的空间会还给驱动器。
 	Measuring the data file…	正在测量数据文件…
 	Not compacted: {error}	未压缩：{error}
@@ -1636,15 +1636,15 @@ month	May	5月
 	High	高
 	Hide completed	隐藏已完成
 	Tasks: {n}	任务: {n}
-	MailCraft's copy of this file is beside it, with what was changed in MailCraft: {file}	MailCraft 对此文件的副本就在它旁边，包含在 MailCraft 中所做的更改: {file}
-	The file has changed since MailCraft read it.	自 MailCraft 读取以来，此文件已更改。
-	MailCraft has no note of what came in from this file before, so its changes can't be read in.	MailCraft 没有记录之前从此文件导入的内容，因此无法读入其更改。
-	This file's folder can't be written: MailCraft's copy, about {size}, goes in {folder}.	无法写入此文件所在的文件夹: MailCraft 的副本 (大约 {size}) 将放在 {folder} 中。
-	MailCraft keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	MailCraft 会在文件旁边 ({folder}) 保留自己的副本，大约 {size}。文件本身永远不会被更改。
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	Promail 对此文件的副本就在它旁边，包含在 Promail 中所做的更改: {file}
+	The file has changed since Promail read it.	自 Promail 读取以来，此文件已更改。
+	Promail has no note of what came in from this file before, so its changes can't be read in.	Promail 没有记录之前从此文件导入的内容，因此无法读入其更改。
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	无法写入此文件所在的文件夹: Promail 的副本 (大约 {size}) 将放在 {folder} 中。
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail 会在文件旁边 ({folder}) 保留自己的副本，大约 {size}。文件本身永远不会被更改。
 	There isn't room for the copy beside the file. Free up space on that drive.	文件旁边没有足够的空间存放副本。请释放该驱动器上的空间。
 	Read the changes in	读入更改
 	Open as it was	按原样打开
-	It's an account in another MailCraft data folder: {folder}	它是另一个 MailCraft 数据文件夹中的帐户：{folder}
+	It's an account in another Promail data folder: {folder}	它是另一个 Promail 数据文件夹中的帐户：{folder}
 	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	请在那里打开，或在此接管：接管后它属于此数据文件夹，那里的帐户应予删除。
 	Take it over and read the changes in	接管并读入更改
 	Take it over	接管
@@ -1660,7 +1660,7 @@ month	May	5月
 	its owner withdrew the key on {date}	其所有者已于 {date} 撤销该密钥
 	OpenPGP key {fingerprint}	OpenPGP 密钥 {fingerprint}
 	Signed by {signer}: the signature holds (OpenPGP key {key}).	由 {signer} 签名：签名有效（OpenPGP 密钥 {key}）。
-	Signed with the OpenPGP key {key}, which MailCraft doesn't have, so the signature can't be checked.	用 MailCraft 没有的 OpenPGP 密钥 {key} 签名，因此无法验证签名。
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	用 Promail 没有的 OpenPGP 密钥 {key} 签名，因此无法验证签名。
 	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	对方的密钥随其邮件一起到达（Autocrypt），也可以在 文件 › 信息 › 安全 中导入。
 	Encryption available: every recipient can receive it (S/MIME)	可以加密：所有收件人都能接收（S/MIME）
 	Encryption available: every recipient can receive it (OpenPGP)	可以加密：所有收件人都能接收（OpenPGP）
@@ -1669,10 +1669,10 @@ month	May	5月
 	OpenPGP	OpenPGP
 	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	用 S/MIME 或 OpenPGP 签名和加密；自动会选择所有收件人都能接收的那一种
 	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	用你的证书或 OpenPGP 密钥签名：收件人能知道邮件来自你且未被更改
-	Only the recipients can read it: each needs a certificate or OpenPGP key MailCraft has	只有收件人能阅读：每位收件人都需要有 MailCraft 中的证书或 OpenPGP 密钥
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	只有收件人能阅读：每位收件人都需要有 Promail 中的证书或 OpenPGP 密钥
 	Signing and encryption	签名与加密
 	Encrypt when every recipient can receive it	当所有收件人都能接收时加密
-	A new message is encrypted by itself while MailCraft has a certificate or OpenPGP key for everyone in it.	只要 MailCraft 有每位收件人的证书或 OpenPGP 密钥，新邮件就会自动加密。
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	只要 Promail 有每位收件人的证书或 OpenPGP 密钥，新邮件就会自动加密。
 	Withdrawn on {date}	已于 {date} 撤销
 	It ran out on {date}	已于 {date} 过期
 	Valid until {date}	有效期至 {date}
@@ -1693,10 +1693,10 @@ month	May	5月
 	They come with their mail, or from a key file they gave you.	它们随对方的邮件一起到达，或来自对方给你的密钥文件。
 	Import someone's key…	导入别人的密钥…
 	Import OpenPGP key	导入 OpenPGP 密钥
-	Its secret part is kept in the system's keychain, not in MailCraft's files; the passphrase isn't kept.	其私密部分保存在系统钥匙串中，而不在 MailCraft 的文件里；密码短语不会保存。
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	其私密部分保存在系统钥匙串中，而不在 Promail 的文件里；密码短语不会保存。
 	this account has no OpenPGP key to decrypt it with (File › Info › Security)	此帐户没有可用于解密的 OpenPGP 密钥（文件 › 信息 › 安全）
 	it can't be decrypted with your OpenPGP key	无法用你的 OpenPGP 密钥解密
-	your OpenPGP keys are used by the MailCraft desktop app, not in the browser	你的 OpenPGP 密钥由 MailCraft 桌面应用使用，而不在浏览器中使用
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	你的 OpenPGP 密钥由 Promail 桌面应用使用，而不在浏览器中使用
 	Not sent yet: this is a draft.	尚未发送：这是草稿。
 	Show web pictures unless a message looks suspicious	除非邮件看起来可疑，否则显示网络图片
 	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	此邮件看起来可疑或无法确认发件人，因此其图片保持隐藏。
@@ -1717,7 +1717,7 @@ month	May	5月
 	Add an email account instead	改为添加电子邮件帐户
 	Server: {url} (CalDAV and CardDAV)	服务器: {url} (CalDAV 和 CardDAV)
 	Not available: this account has no mail server.	不可用：此帐户没有邮件服务器。
-	Your mail came over from MailCraft's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	邮件已从 MailCraft 之前的 Flatpak 迁移过来，旧版仍已安装。要删除它，请运行：flatpak uninstall --delete-data {id}
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	邮件已从 Promail 之前的 Flatpak 迁移过来，旧版仍已安装。要删除它，请运行：flatpak uninstall --delete-data {id}
 	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	从 {file} 打开。它不在任何文件夹中，只有在您要求时才会加载其中来自网络的图片，关闭后不会留下痕迹。
 	To-Do Bar	待办事项栏
 	Appointments	约会
@@ -1727,7 +1727,7 @@ month	May	5月
 	Show the calendar, what's coming up and your tasks beside the mail	在邮件旁显示日历、即将到来的约会和任务
 	Read / Unread (Ctrl+Q / Ctrl+U)	已读 / 未读 (Ctrl+Q / Ctrl+U)
 	{name} couldn't be downloaded: {error}	无法下载 {name}: {error}
-	Something went wrong in the window, and what it was doing was stopped. MailCraft goes on; the log says where it happened.	窗口出了问题，正在进行的操作已停止。MailCraft 可以继续使用；日志中记录了出错的位置。
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	窗口出了问题，正在进行的操作已停止。Promail 可以继续使用；日志中记录了出错的位置。
 	Font size	字号
 	Repeats every	重复间隔
 	On these days	在这些日子
@@ -1801,7 +1801,7 @@ count	occurrences	次
 	Sending	发送
 	Receiving	接收
 	On the server: {account}	服务器上：{account}
-	The server runs these on new mail, even while MailCraft is closed.	即使 MailCraft 已关闭，服务器也会对新邮件运行这些规则。
+	The server runs these on new mail, even while Promail is closed.	即使 Promail 已关闭，服务器也会对新邮件运行这些规则。
 	Reading the rules on the server…	正在读取服务器上的规则…
 	New rule on the server…	在服务器上新建规则…
 	Made in another program: it can be turned on or off, moved or deleted here	在其他程序中创建：此处可以将其打开或关闭、移动或删除
@@ -1833,7 +1833,7 @@ count	occurrences	次
 	Make an app password	创建应用专用密码
 	Custom…	自定义…
 	Start in	启动时打开
-	What opens when MailCraft starts	MailCraft 启动时打开的位置
+	What opens when Promail starts	Promail 启动时打开的位置
 	The first account's Inbox	第一个帐户的收件箱
 	The folder open last	上次打开的文件夹
 	Add reminder…	添加提醒…
@@ -2023,18 +2023,18 @@ count	occurrences	次
 	{name} asked {delegate} to go in their place.	{name} 请 {delegate} 代其参加。
 	{name} (delegated to {delegate})	{name}（已委托 {delegate}）
 	AI agents	AI 代理
-	Add MailCraft's MCP server to it: the command mailcraft-cli with the argument mcp	为它添加 MailCraft 的 MCP 服务器：命令 mailcraft-cli，参数 mcp
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	为它添加 Promail 的 MCP 服务器：命令 promail-cli，参数 mcp
 	Agents run this command from now on without asking	代理从现在起不经询问即运行此命令
 	Allow	允许
 	Always allow	始终允许
 	An AI agent asks	AI 代理请求
 	An AI agent wants to: {command}	AI 代理想要：{command}
-	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through MailCraft's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	这台电脑上的 AI 助手（Claude Desktop、Claude Code…）通过 MailCraft 的 MCP 服务器读取你的邮件、日历、任务和联系人，并在运行每个命令前先在这里询问。关闭后它无法访问任何内容。
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	这台电脑上的 AI 助手（Claude Desktop、Claude Code…）通过 Promail 的 MCP 服务器读取你的邮件、日历、任务和联系人，并在运行每个命令前先在这里询问。关闭后它无法访问任何内容。
 	Commands agents run without asking first	代理不经询问即运行的命令
 	Connect an assistant	连接助手
 	Deny	拒绝
 	Forget	忘记
-	Let AI agents use MailCraft	允许 AI 代理使用 MailCraft
+	Let AI agents use Promail	允许 AI 代理使用 Promail
 	Nothing yet	暂无
 	Run without asking	不经询问即运行
 	What AI agents did	AI 代理做过的事
@@ -2050,7 +2050,7 @@ count	occurrences	次
 	Accounts AI agents read	AI 代理读取的帐户
 	One turned off is left out of all they read, and they can't take pictures of the window	关闭的帐户不在它们读取的任何内容中，它们也不能截取窗口的图片
 	… and {n} more characters	……还有 {n} 个字符
-	A copy installed from MailCraft's releases looks for a newer one and installs it as it closes	从 MailCraft 版本安装的副本会查找更新的版本，并在关闭时安装
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	从 Promail 版本安装的副本会查找更新的版本，并在关闭时安装
 	A notice under every message sent	每封发出的邮件下方的声明
 	Accounts of {domains} only	仅限 {domains} 的帐户
 	Encrypted connections only	仅限加密连接
@@ -2063,11 +2063,11 @@ count	occurrences	次
 	Releases only	仅正式版本
 	Set by your organisation	由你的组织设置
 	Set up for {organisation}	为 {organisation} 设置
-	Update MailCraft by itself	自动更新 MailCraft
+	Update Promail by itself	自动更新 Promail
 	Your details for its signature	用于其签名的你的信息
 	Your organisation	你的组织
 	Your organisation doesn't allow trusting a certificate by hand.	你的组织不允许手动信任证书。
-	Your organisation set up MailCraft on this computer. What it locked, you can't change.	你的组织在这台电脑上设置了 MailCraft。它锁定的内容你无法更改。
+	Your organisation set up Promail on this computer. What it locked, you can't change.	你的组织在这台电脑上设置了 Promail。它锁定的内容你无法更改。
 	Text size	文字大小
 	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	窗口中的一切变大或变小。Ctrl 加 + 或 − 也可以更改，Ctrl+0 恢复原样。
 	Text size: {percent}%	文字大小：{percent}%
@@ -2120,11 +2120,11 @@ count	occurrences	次
 	Delete without sending	删除但不发送
 	Message to your guests	给与会者的消息
 	Your guests are sent a cancellation. Add a message to them, if you like.	与会者会收到取消通知。如有需要，可以给他们附上一条消息。
-	MailCraft's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	MailCraft 在服务器上的自动答复和规则没有运行：另一个程序让它自己的筛选器（“{name}”）成为运行的那组。
-	Off: another program's filters (“{name}”) run in place of MailCraft's	关闭：运行的是另一个程序的筛选器（“{name}”），而不是 MailCraft 的
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	Promail 在服务器上的自动答复和规则没有运行：另一个程序让它自己的筛选器（“{name}”）成为运行的那组。
+	Off: another program's filters (“{name}”) run in place of Promail's	关闭：运行的是另一个程序的筛选器（“{name}”），而不是 Promail 的
 	On, sent by your other filters on the server (“{name}”)	开启，由你在服务器上的其他筛选器（“{name}”）发送
 	Run my rules again	重新运行我的规则
-	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. MailCraft's can be on only while those are off: the server sends one reply.	这些是你在服务器上的其他筛选器（“{name}”）发送的答复：请在创建它们的程序中更改。只有这些关闭时，MailCraft 的答复才能开启：服务器只发送一份答复。
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	这些是你在服务器上的其他筛选器（“{name}”）发送的答复：请在创建它们的程序中更改。只有这些关闭时，Promail 的答复才能开启：服务器只发送一份答复。
 	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	这些规则没有运行：另一个程序让它自己的筛选器成为运行的那组。在这里重新运行它们，并与那个程序的筛选器一起运行。
 	Account: {email}	账户: {email}
 	Details	详细信息
@@ -2154,9 +2154,9 @@ count	occurrences	次
 	Certificate with its key	含密钥的证书
 	Certificate	证书
 	Mail files	邮件文件
-	MailCraft categories	MailCraft 类别
-	MailCraft data files	MailCraft 数据文件
-	MailCraft rules	MailCraft 规则
+	Promail categories	Promail 类别
+	Promail data files	Promail 数据文件
+	Promail rules	Promail 规则
 	OpenPGP key	OpenPGP 密钥
 	Outlook data files	Outlook 数据文件
 	PDF document	PDF 文档
@@ -2244,12 +2244,12 @@ count	occurrences	次
 	Keep messages light in the dark theme	在深色主题中保持邮件为浅色
 	Top bar in the panes' colours	顶部栏使用窗格的颜色
 	Use a certificate on this computer	使用此计算机上的证书
-	How MailCraft works	MailCraft 的工作方式
+	How Promail works	Promail 的工作方式
 	No rules yet: make one in Rules, on the Home tab.	还没有规则：可在“开始”选项卡的“规则”中创建。
 	Open data file…	打开数据文件…
 	Open message file…	打开邮件文件…
 	Open on GitHub	在 GitHub 上打开
-	Outlook or MailCraft data file	Outlook 或 MailCraft 数据文件
+	Outlook or Promail data file	Outlook 或 Promail 数据文件
 	Saved message (.eml or .msg)	保存的邮件(.eml 或 .msg)
 	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	签名和加密邮件：S/MIME 证书和 OpenPGP 密钥
 	Updates	更新
@@ -2264,7 +2264,7 @@ count	occurrences	次
 	Mail isn't sent or received until you go online	联网之前不会收发邮件
 	Go online	联网
 	Couldn't connect	无法连接
-	It installs when you close MailCraft, or now as it restarts	关闭 MailCraft 时安装，或立即重启安装
+	It installs when you close Promail, or now as it restarts	关闭 Promail 时安装，或立即重启安装
 	Exporting {account} to {file}	正在将 {account} 导出到 {file}
 	Deleting old mail	正在删除旧邮件
 	Archiving old mail to {file}	正在将旧邮件归档到 {file}
@@ -2346,7 +2346,7 @@ count	occurrences	次
 	Condition	条件
 	Action	操作
 	Remember on this computer	在这台电脑上记住
-	Kept in this computer's system keychain, not in the MailCraft folder: on another computer, it's asked for again.	保存在这台电脑的系统钥匙串中，而不是 MailCraft 文件夹中: 在另一台电脑上会再次询问。
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	保存在这台电脑的系统钥匙串中，而不是 Promail 文件夹中: 在另一台电脑上会再次询问。
 	Nickname	昵称
 	Profession	职业
 	IM address	即时通讯地址
@@ -2359,7 +2359,7 @@ count	occurrences	次
 	Add IM address	添加即时通讯地址
 	Web and IM	网页和即时通讯
 	{key}, waiting for the next key	{key}，正在等待下一个键
-	Your keyboard shortcuts in {file} couldn't be read, so MailCraft's own are used: {error}	无法读取 {file} 中你的键盘快捷方式，因此使用 MailCraft 自带的快捷方式：{error}
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	无法读取 {file} 中你的键盘快捷方式，因此使用 Promail 自带的快捷方式：{error}
 	Some keys in {file} were left out: {keys}	{file} 中的部分按键已被略过：{keys}
 	Ctrl+X	Ctrl+X
 	Ctrl+C	Ctrl+C
@@ -2368,9 +2368,9 @@ count	occurrences	次
 	Ctrl+Shift+{n}	Ctrl+Shift+{n}
 	Ctrl+Space	Ctrl+空格
 	Services	服务
-	Hide MailCraft	隐藏 MailCraft
+	Hide Promail	隐藏 Promail
 	Hide others	隐藏其他
-	Quit MailCraft	退出 MailCraft
+	Quit Promail	退出 Promail
 	Redo	重做
 	Move left	左移
 	Move right	右移
@@ -2380,14 +2380,14 @@ count	occurrences	次
 	Select none	全部不选
 	New data file	新建数据文件
 	New data file…	新建数据文件…
-	MailCraft data file	MailCraft 数据文件
-	MailCraft data file (.mailcraft)	MailCraft 数据文件 (.mailcraft)
+	Promail data file	Promail 数据文件
+	Promail data file (.promail)	Promail 数据文件 (.promail)
 	Make a data file	创建数据文件
 	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	此计算机上的一个空数据文件：一个独立的邮箱，没有服务器。移动或复制到其中的邮件保存在这里，而不在服务器上。
 	Add picture…	添加图片…
 	Change picture…	更改图片…
 	Remove picture	删除图片
-	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} 不能用作联系人的图片：它不是 MailCraft 能读取的图片
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} 不能用作联系人的图片：它不是 Promail 能读取的图片
 	Use the modern look	切换到现代外观
 	Use the classic look	切换到经典外观
 	Also copy it to the other @{domain} accounts ({n})	同时复制到其他 @{domain} 账户（{n}）
@@ -2429,10 +2429,10 @@ count	occurrences	次
 	Text: {text}	正文：{text}
 	Deleted for good: it can't be undone	永久删除：无法撤消
 	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	每次都会询问：发送、删除、设置、帐户和安全、网络以及保存文件。
-	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	将 MailCraft 添加到 Claude Desktop 的设置（{path}），其余内容保持不变。之后请重新启动 Claude Desktop。
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	将 Promail 添加到 Claude Desktop 的设置（{path}），其余内容保持不变。之后请重新启动 Claude Desktop。
 	Connect to Claude Desktop	连接到 Claude Desktop
-	Add MailCraft to Claude Desktop?	将 MailCraft 添加到 Claude Desktop？
-	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop 已连接：重新启动它即可使用 MailCraft
+	Add Promail to Claude Desktop?	将 Promail 添加到 Claude Desktop？
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop 已连接：重新启动它即可使用 Promail
 	Claude Desktop's settings weren't changed: {why}	Claude Desktop 的设置未更改：{why}
 	Connected	已连接
 	Connect…	连接…

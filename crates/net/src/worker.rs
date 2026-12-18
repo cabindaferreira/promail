@@ -13,9 +13,9 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::{AccountConfig, Event, FailureKind, Flag, Folder, FolderRole, Job, MessageKey, Op, SyncStatus, sort_folders};
-use mailcraft_store::{OutboxItem, Store};
+use promail_model::job::Secret;
+use promail_model::{AccountConfig, Event, FailureKind, Flag, Folder, FolderRole, Job, MessageKey, Op, SyncStatus, sort_folders};
+use promail_store::{OutboxItem, Store};
 
 use crate::imap::{Client, uid_set};
 use crate::jmap;
@@ -187,7 +187,7 @@ pub struct Pool {
     /// Data files being compacted, and the jobs waiting for one to give its file back
     /// (`compact.rs`).
     compacts: compact::Compacts,
-    /// The order drafts were handed out to be saved and kept as MailCraft closed, this run
+    /// The order drafts were handed out to be saved and kept as Promail closed, this run
     /// (`changes.rs`), shared with every worker.
     order: changes::Order,
     /// The drafts being filed on the server, shared with every worker (`changes/filing.rs`).
@@ -200,19 +200,19 @@ pub struct Pool {
 use changes::{DraftOrder, keep_draft};
 #[cfg(test)]
 use changes::{KEPT_DRAFTS, Order, PENDING_DRAFTS, PendingDraft, kept_raws, sweep_kept};
-pub use mailcraft_model::MICROSOFT_NO_PASSWORDS;
+pub use promail_model::MICROSOFT_NO_PASSWORDS;
 
 /// What a mailbox Microsoft won't open over IMAP needs: IMAP switched on (Outlook.com's own
 /// setting; an organisation's administrator for work accounts), the right account picked in the
 /// browser, or Microsoft Graph, which doesn't use IMAP.
 fn microsoft_imap_closed(email: &str, signed_in_as: Option<&str>) -> String {
     let who = signed_in_as.map(|o| format!(" (the browser signed in as {o})")).unwrap_or_default();
-    let fix = if mailcraft_model::microsoft_consumer(email) {
+    let fix = if promail_model::microsoft_consumer(email) {
         "Turn on IMAP on Outlook.com (Settings › Mail › Forwarding and IMAP), or connect the account through Microsoft Graph instead"
     } else {
         "Your organisation may have turned IMAP off: connect the account through Microsoft Graph instead, or ask its administrator"
     };
-    format!("{}{who}. {fix}.", mailcraft_model::MICROSOFT_IMAP_CLOSED)
+    format!("{}{who}. {fix}.", promail_model::MICROSOFT_IMAP_CLOSED)
 }
 
 pub(crate) fn now() -> i64 {
@@ -475,13 +475,13 @@ struct Worker {
     queue: VecDeque<Job>,
     /// Messages whose text went first (issue #24), the whole of each still to come: downloaded
     /// when nothing else waits, so the next one opened shows its text without waiting on them.
-    rest: VecDeque<mailcraft_model::MessageKey>,
+    rest: VecDeque<promail_model::MessageKey>,
     /// The account's second connection, which downloads the whole of those (the main one stays
     /// free to open the next message).
     quick: QuickLink,
     /// Messages it couldn't get, shared with it: those it gives back are downloaded on the main
     /// connection (one opened again meanwhile is handed to it again, not downloaded twice).
-    given_back: Arc<std::sync::Mutex<std::collections::HashSet<mailcraft_model::MessageKey>>>,
+    given_back: Arc<std::sync::Mutex<std::collections::HashSet<promail_model::MessageKey>>>,
     /// What the pool did as it stopped this worker: it says nothing more of the account, and
     /// leaves the drafts the pool kept then (`changes/drafts.rs`).
     stop: Arc<changes::Stopped>,
@@ -489,7 +489,7 @@ struct Worker {
     /// later (Sent Items read again) ends with it, rather than keep a stopped account's main
     /// thread waiting for its jobs.
     alive: Arc<()>,
-    /// The order drafts were handed out to be saved and kept as MailCraft closed (the pool's).
+    /// The order drafts were handed out to be saved and kept as Promail closed (the pool's).
     order: changes::Order,
     /// The drafts being filed on the server now, by this worker or another (the pool's).
     filing: Arc<changes::Filing>,
@@ -504,7 +504,7 @@ struct Worker {
     removals: u64,
     /// Messages whose text the main connection gave first, shared with the second one: of those
     /// it brings only the whole (others it's handed were opened while the main one was busy).
-    whole_only: Arc<std::sync::Mutex<std::collections::HashSet<mailcraft_model::MessageKey>>>,
+    whole_only: Arc<std::sync::Mutex<std::collections::HashSet<promail_model::MessageKey>>>,
     /// Held while the account's Sieve script is read and written, shared with the second
     /// connection: its automatic replies (changed there) and its rules (changed here, issue #243)
     /// are one script, and two changes at once would each write it over the other's.

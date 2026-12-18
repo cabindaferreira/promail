@@ -47,7 +47,7 @@ fn one_occurrence_is_changed_on_its_own() {
     // Zoe is sent that occurrence alone: one event, naming it.
     let (method, raw) = sent_calendar(&s, "Sent", "Updated: Stand-up (Room 2)");
     assert_eq!(method, "REQUEST");
-    let cal = mailcraft_model::ical::parse(&raw[raw.find("BEGIN:VCALENDAR").unwrap()..], 0);
+    let cal = promail_model::ical::parse(&raw[raw.find("BEGIN:VCALENDAR").unwrap()..], 0);
     assert_eq!(cal.events.len(), 1, "{raw}");
     assert_eq!(cal.events[0].recurrence_id, Some(second));
     // Changed again, the same part; saved unchanged, nothing new and nobody told.

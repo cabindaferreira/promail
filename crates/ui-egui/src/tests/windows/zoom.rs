@@ -1,5 +1,5 @@
 //! The interface's text size (the comment on issue #267): egui's zoom over every window, kept
-//! with the preferences, its keys MailCraft's (and said); windows keep their size and place on
+//! with the preferences, its keys Promail's (and said); windows keep their size and place on
 //! the screen at any text size.
 
 use egui::accesskit::Role;
@@ -130,7 +130,7 @@ impl crate::Services for Desktop {
     }
 }
 
-/// The system's text size is the window's, MailCraft's own Text size over it; the desktop's
+/// The system's text size is the window's, Promail's own Text size over it; the desktop's
 /// interface font, once found, is the one drawn in.
 #[test]
 fn the_systems_text_size_and_font_are_followed() {

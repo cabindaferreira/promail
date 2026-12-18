@@ -38,13 +38,13 @@ fn the_categories_dialog_counts_keywords_on_mail_as_it_changes() {
 /// A frame of the Categories dialog over the made-up big mailbox's Inbox (12,000 messages), each
 /// with three keywords not in the list, and a fingerprint of what it draws (the same before and
 /// after a change that only makes it faster). Run in release under the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_categories_dialog -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_categories_dialog -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_categories_dialog() {
     use std::hash::{Hash, Hasher};
     let store = Store::memory();
-    mailcraft_engine::sample::big::generate(&store, NOW, mailcraft_engine::sample::big::Shape::default()).unwrap();
+    promail_engine::sample::big::generate(&store, NOW, promail_engine::sample::big::Shape::default()).unwrap();
     let s = Session::open(Some(store), Clock::new(NOW, 0));
     let mut a = MailApp::new(s, Box::new(NullBackend), Box::new(NullServices(NOW)));
     let ctx = egui::Context::default();
@@ -131,7 +131,7 @@ fn the_categories_list_is_worked_from_above_with_buttons_on_hover() {
     }
 }
 
-/// Audit L4: the categories MailCraft starts with are in the language shown while they're still
+/// Audit L4: the categories Promail starts with are in the language shown while they're still
 /// called that (they stayed English in every language); one renamed is as it's named.
 #[test]
 fn built_in_categories_are_in_the_language_shown() {

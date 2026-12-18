@@ -119,7 +119,7 @@ impl Worker {
             return Err(NetError::Auth("searching your organisation's directory needs your permission first".into()));
         };
         let p = crate::oauth::directory_provider(&self.acc)
-            .ok_or_else(|| NetError::No("signing in with Microsoft isn't set up in this copy of MailCraft".into()))?;
+            .ok_or_else(|| NetError::No("signing in with Microsoft isn't set up in this copy of Promail".into()))?;
         let t = crate::oauth::refresh(&p, &refresh)?;
         // A new refresh token in its place, as the mail's is.
         if let Some(r) = t.refresh.clone().filter(|r| *r != refresh)

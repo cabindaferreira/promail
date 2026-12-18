@@ -26,7 +26,7 @@ impl Data {
     /// occurrence, or a rule this server doesn't follow.
     fn occurrence_start(&self, master: &str, n: usize) -> Option<i64> {
         let el = &self.pim.iter().find(|p| p.id == master)?.el;
-        let start = mailcraft_jmap::utc_date(el.text_of("Start")?.trim())?;
+        let start = promail_jmap::utc_date(el.text_of("Start")?.trim())?;
         let rule = el.child("Recurrence")?;
         let count = rule.child("NumberedRecurrence").and_then(|r| r.text_of("NumberOfOccurrences")?.trim().parse::<usize>().ok());
         if n == 0 || count.is_some_and(|c| n > c) {
@@ -65,7 +65,7 @@ impl Data {
             .iter()
             .find(|p| p.id == master)
             .and_then(|p| p.el.child("DeletedOccurrences"))
-            .is_some_and(|d| d.children("DeletedOccurrence").any(|o| o.text_of("Start").and_then(|s| mailcraft_jmap::utc_date(s.trim())) == Some(at)))
+            .is_some_and(|d| d.children("DeletedOccurrence").any(|o| o.text_of("Start").and_then(|s| promail_jmap::utc_date(s.trim())) == Some(at)))
     }
 
     /// `GetItem` of the occurrence `n` of `master`: the series' details at that occurrence's
@@ -78,15 +78,15 @@ impl Data {
             return err("ErrorCalendarOccurrenceIsDeletedFromRecurrence");
         }
         let mut el = series.el.clone();
-        let start = el.text_of("Start").and_then(|s| mailcraft_jmap::utc_date(s.trim())).unwrap_or(at);
-        let end = el.text_of("End").and_then(|s| mailcraft_jmap::utc_date(s.trim())).unwrap_or(start);
+        let start = el.text_of("Start").and_then(|s| promail_jmap::utc_date(s.trim())).unwrap_or(at);
+        let end = el.text_of("End").and_then(|s| promail_jmap::utc_date(s.trim())).unwrap_or(start);
         el.kids.retain(|k| {
             !matches!(k.name.as_str(), "Start" | "End" | "Recurrence" | "CalendarItemType" | "DeletedOccurrences" | "ModifiedOccurrences")
         });
         let field = |name: &str, text: String| El { name: name.into(), text, ..Default::default() };
         el.kids.extend([
-            field("Start", mailcraft_model::dates::utc_stamp(at)),
-            field("End", mailcraft_model::dates::utc_stamp(at + (end - start))),
+            field("Start", promail_model::dates::utc_stamp(at)),
+            field("End", promail_model::dates::utc_stamp(at + (end - start))),
             field("CalendarItemType", "Occurrence".into()),
         ]);
         let id = occurrence_id(master, n);
@@ -101,7 +101,7 @@ impl Data {
             return err("ErrorCalendarOccurrenceIsDeletedFromRecurrence");
         }
         let Some(series) = self.pim.iter_mut().find(|p| p.id == master) else { return err("ErrorItemNotFound") };
-        let one = parse(&format!("<t:DeletedOccurrence><t:Start>{}</t:Start></t:DeletedOccurrence>", mailcraft_model::dates::utc_stamp(at)));
+        let one = parse(&format!("<t:DeletedOccurrence><t:Start>{}</t:Start></t:DeletedOccurrence>", promail_model::dates::utc_stamp(at)));
         match series.el.kids.iter_mut().find(|k| k.name == "DeletedOccurrences") {
             Some(list) => list.kids.extend(one.kids),
             None => series.el.kids.push(El { name: "DeletedOccurrences".into(), kids: one.kids, ..Default::default() }),

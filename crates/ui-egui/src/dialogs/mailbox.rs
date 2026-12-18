@@ -1,7 +1,7 @@
 //! Dialogs: an account's automatic replies.
 
 use super::*;
-use mailcraft_engine::model::dates;
+use promail_engine::model::dates;
 
 pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {
     match d {
@@ -33,15 +33,15 @@ pub struct VacationForm {
     /// Who outside gets one.
     pub outside: Outside,
     /// IMAP (issue #243): the replies shown are another program's filters' (that script's),
-    /// changed there; and another program's filters run in place of MailCraft's.
+    /// changed there; and another program's filters run in place of Promail's.
     pub sent_by: Option<String>,
     pub instead: Option<String>,
-    /// IMAP (issue #330): another program's filters, run with MailCraft's, send a reply too.
+    /// IMAP (issue #330): another program's filters, run with Promail's, send a reply too.
     pub also: Option<String>,
     /// Exchange and JMAP (issue #330): a reply the server keeps formatted, kept so while its
     /// words aren't changed here.
     pub formatted: bool,
-    /// IMAP: MailCraft's Sieve script sends them, never to a list or bulk mail (issue #330).
+    /// IMAP: Promail's Sieve script sends them, never to a list or bulk mail (issue #330).
     pub sieve: bool,
     pub error: Option<String>,
 }
@@ -81,7 +81,7 @@ impl Outside {
 /// `clock`, from its moment when the server has one, else its day alone. A time at midnight is
 /// the whole day: the first's from its start, the last's (the next day's midnight) to its end.
 pub(crate) fn shown_end(exact: Option<&str>, day: Option<&str>, end: bool, clock: &dates::Clock) -> (String, String) {
-    let Some(t) = exact.and_then(mailcraft_engine::model::job::moment) else { return (day.unwrap_or_default().to_string(), String::new()) };
+    let Some(t) = exact.and_then(promail_engine::model::job::moment) else { return (day.unwrap_or_default().to_string(), String::new()) };
     let local = clock.local(t);
     if local.rem_euclid(86_400) == 0 {
         let d = local.div_euclid(86_400).saturating_sub(i64::from(end));
@@ -93,8 +93,8 @@ pub(crate) fn shown_end(exact: Option<&str>, day: Option<&str>, end: bool, clock
 
 /// Whether the replies' last moment (or day) has gone by: the server sends no more, though
 /// they're on (issue #330).
-pub(crate) fn replies_ended(v: &mailcraft_engine::model::job::Vacation, clock: &dates::Clock) -> bool {
-    match (v.ends.as_deref().and_then(mailcraft_engine::model::job::moment), v.until.as_deref()) {
+pub(crate) fn replies_ended(v: &promail_engine::model::job::Vacation, clock: &dates::Clock) -> bool {
+    match (v.ends.as_deref().and_then(promail_engine::model::job::moment), v.until.as_deref()) {
         (Some(t), _) => clock.now >= t,
         (None, Some(d)) => dates::day_string(clock.local_day(clock.now)).as_str() > d,
         (None, None) => false,
@@ -102,8 +102,8 @@ pub(crate) fn replies_ended(v: &mailcraft_engine::model::job::Vacation, clock: &
 }
 
 /// Whether the server is sending these replies now: on, and inside their times (or days).
-pub(crate) fn replies_now(v: &mailcraft_engine::model::job::Vacation, clock: &dates::Clock) -> bool {
-    let started = match (v.starts.as_deref().and_then(mailcraft_engine::model::job::moment), v.from.as_deref()) {
+pub(crate) fn replies_now(v: &promail_engine::model::job::Vacation, clock: &dates::Clock) -> bool {
+    let started = match (v.starts.as_deref().and_then(promail_engine::model::job::moment), v.from.as_deref()) {
         (Some(t), _) => clock.now >= t,
         (None, Some(d)) => dates::day_string(clock.local_day(clock.now)).as_str() >= d,
         (None, None) => true,
@@ -113,9 +113,9 @@ pub(crate) fn replies_now(v: &mailcraft_engine::model::job::Vacation, clock: &da
 
 /// When the replies start and stop, as the window writes a day (`dates::day_short`) or a moment
 /// (`dates::when_text`), in the interface's language: a whole day as its day alone.
-pub(crate) fn shown_when(v: &mailcraft_engine::model::job::Vacation, clock: &dates::Clock) -> (Option<String>, Option<String>) {
+pub(crate) fn shown_when(v: &promail_engine::model::job::Vacation, clock: &dates::Clock) -> (Option<String>, Option<String>) {
     let one = |exact: Option<&str>, day: Option<&str>, end: bool| {
-        if let Some(t) = exact.and_then(mailcraft_engine::model::job::moment) {
+        if let Some(t) = exact.and_then(promail_engine::model::job::moment) {
             let local = clock.local(t);
             return Some(crate::i18n::date(&if local.rem_euclid(86_400) == 0 {
                 dates::day_short(local.div_euclid(86_400).saturating_sub(i64::from(end)), clock)
@@ -167,7 +167,7 @@ pub(super) fn vacation(ui: &mut Ui, f: &mut VacationForm, s: &Session, t: &Token
         .color(t.dim)
         .small(),
     );
-    // MailCraft's Sieve script answers no list (issue #330), whatever the server skips itself.
+    // Promail's Sieve script answers no list (issue #330), whatever the server skips itself.
     if f.sieve {
         ui.label(RichText::new(tl!("Mailing lists, bulk mail and mail sent automatically get no reply.")).color(t.dim).small());
     }
@@ -178,7 +178,7 @@ pub(super) fn vacation(ui: &mut Ui, f: &mut VacationForm, s: &Session, t: &Token
         ui.add(
             egui::Label::new(
                 RichText::new(tf!(
-                    "MailCraft's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.",
+                    "Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.",
                     name = name
                 ))
                 .color(t.warn)
@@ -187,7 +187,7 @@ pub(super) fn vacation(ui: &mut Ui, f: &mut VacationForm, s: &Session, t: &Token
             .wrap(),
         );
     }
-    // Theirs on beside MailCraft's (issue #330): the server would send neither.
+    // Theirs on beside Promail's (issue #330): the server would send neither.
     if let Some(name) = &f.also {
         ui.add_space(6.0);
         ui.add(
@@ -208,7 +208,7 @@ pub(super) fn vacation(ui: &mut Ui, f: &mut VacationForm, s: &Session, t: &Token
         ui.add(
             egui::Label::new(
                 RichText::new(tf!(
-                    "These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. MailCraft's can be on only while those are off: the server sends one reply.",
+                    "These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.",
                     name = name
                 ))
                 .color(t.dim)
@@ -232,7 +232,7 @@ pub(super) fn vacation(ui: &mut Ui, f: &mut VacationForm, s: &Session, t: &Token
 }
 
 /// The replies' fields.
-fn form(ui: &mut Ui, f: &mut VacationForm, style: mailcraft_engine::model::dates::DateStyle, t: &Tokens) {
+fn form(ui: &mut Ui, f: &mut VacationForm, style: promail_engine::model::dates::DateStyle, t: &Tokens) {
     ui.radio_value(&mut f.enabled, false, tl!("Don't send automatic replies"));
     ui.radio_value(&mut f.enabled, true, tl!("Send automatic replies"));
     ui.add_enabled_ui(f.enabled, |ui| {

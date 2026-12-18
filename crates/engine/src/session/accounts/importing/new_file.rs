@@ -5,17 +5,17 @@
 
 use std::path::Path;
 
-use mailcraft_model::{Folder, FolderRole};
+use promail_model::{Folder, FolderRole};
 
 use super::*;
 
 impl Session {
     /// A new data file at `path`: an account on this computer named after it, its mail kept in
-    /// that file from now on. Refused, and nothing made, for a name that isn't a MailCraft data
+    /// that file from now on. Refused, and nothing made, for a name that isn't a Promail data
     /// file's, a file there already, or a folder that isn't there or can't be written.
     pub fn new_data_file(&mut self, path: &str) -> CmdResult {
         let path = data_file_path(path)?;
-        let Some(store) = self.store.clone() else { return Err(CmdError::Failed("MailCraft keeps no data files here".into())) };
+        let Some(store) = self.store.clone() else { return Err(CmdError::Failed("Promail keeps no data files here".into())) };
         let id = self.new_account_id();
         self.data_file_account(&id, path);
         // Named, then made this account's; an account made for nothing goes again. Its file is

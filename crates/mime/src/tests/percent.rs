@@ -1,8 +1,8 @@
-//! `%XX` decoded by one decoder ([`mailcraft_model::mailto::percent_decode`]) where there were
+//! `%XX` decoded by one decoder ([`promail_model::mailto::percent_decode`]) where there were
 //! five: the paperclip's, the reading pane's, the trackers', and the editor's two. Each old one is
 //! kept here, as it was, to show the one gives what each gave.
 
-use mailcraft_model::mailto::{percent_decode, percent_decode_bytes};
+use promail_model::mailto::{percent_decode, percent_decode_bytes};
 use proptest::prelude::*;
 
 /// The paperclip's (`attachments.rs`) and, byte for byte, the reading pane's

@@ -1,4 +1,4 @@
-//! What AI agents change, as tools of MailCraft's MCP server: each one a command of MailCraft's
+//! What AI agents change, as tools of Promail's MCP server: each one a command of Promail's
 //! (the registry's), its arguments those of the command, so the window asks the user about it as
 //! it asks about any command an agent sends (`engine.execute`), and runs it only once allowed.
 //! These are the everyday ones, with their arguments described; `list_commands` and
@@ -48,7 +48,7 @@ fn message_fields(mut props: Value) -> Value {
         "bcc": string("Bcc: addresses, as To's."),
         "importance": {"type": "string", "enum": ["high", "normal", "low"], "description": "Its importance (default normal)."},
         "readReceipt": boolean("Ask for a read receipt."),
-        "sendAfter": {"type": "integer", "description": "Unix seconds: kept in the Outbox and sent then (MailCraft must be running)."},
+        "sendAfter": {"type": "integer", "description": "Unix seconds: kept in the Outbox and sent then (Promail must be running)."},
     });
     if let (Some(p), Some(c)) = (props.as_object_mut(), common.as_object()) {
         for (k, v) in c {
@@ -141,7 +141,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "send_mail",
         title: "Send a message",
-        description: "Write a new message and send it. MailCraft asks the user in its window first, showing whom it goes to, its subject and its start: the call waits for their answer (Allow or Deny). The account's signature is added as for any new message. Held by MailCraft's checks before sending (a lookalike address, many people shown each other's), it stays open in the window and the answer says why: send again with checked true only if the user agrees.",
+        description: "Write a new message and send it. Promail asks the user in its window first, showing whom it goes to, its subject and its start: the call waits for their answer (Allow or Deny). The account's signature is added as for any new message. Held by Promail's checks before sending (a lookalike address, many people shown each other's), it stays open in the window and the answer says why: send again with checked true only if the user agrees.",
         schema: || {
             object(
                 message_fields(json!({
@@ -149,7 +149,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
                     "subject": string("Its subject."),
                     "body": string("Its text (plain text; it goes above the signature)."),
                     "account": string("The account it's sent from (list_accounts; default: the one in view, else the first)."),
-                    "checked": boolean("Send though MailCraft's checks before sending found something (only once the user agreed)."),
+                    "checked": boolean("Send though Promail's checks before sending found something (only once the user agreed)."),
                 })),
                 &["to", "subject", "body"],
             )
@@ -160,7 +160,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "reply",
         title: "Reply to a message",
-        description: "Reply to a message (to its sender, or with replyAll to everyone on it) and send the reply, with the original quoted below the text and the account's signature, as MailCraft replies. MailCraft asks the user first, showing whom it goes to and its subject: the call waits for their answer.",
+        description: "Reply to a message (to its sender, or with replyAll to everyone on it) and send the reply, with the original quoted below the text and the account's signature, as Promail replies. Promail asks the user first, showing whom it goes to and its subject: the call waits for their answer.",
         schema: || {
             object(
                 message_fields(json!({
@@ -169,7 +169,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
                     "replyAll": boolean("Reply to everyone on it, not only the sender."),
                     "to": string("Who it goes to, in place of the sender (rarely needed)."),
                     "subject": string("Its subject (default \"Re: …\")."),
-                    "checked": boolean("Send though MailCraft's checks before sending found something (only once the user agreed)."),
+                    "checked": boolean("Send though Promail's checks before sending found something (only once the user agreed)."),
                 })),
                 &["key", "body"],
             )
@@ -180,7 +180,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "forward",
         title: "Forward a message",
-        description: "Forward a message, its files with it, to other people, with a text of the user's above it. MailCraft asks the user first, showing whom it goes to: the call waits for their answer.",
+        description: "Forward a message, its files with it, to other people, with a text of the user's above it. Promail asks the user first, showing whom it goes to: the call waits for their answer.",
         schema: || {
             object(
                 message_fields(json!({
@@ -188,7 +188,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
                     "to": string("Who it goes to, as \"Name <address>, other@example.com\"."),
                     "body": string("A text above the forwarded message."),
                     "subject": string("Its subject (default \"Fw: …\")."),
-                    "checked": boolean("Send though MailCraft's checks before sending found something (only once the user agreed)."),
+                    "checked": boolean("Send though Promail's checks before sending found something (only once the user agreed)."),
                 })),
                 &["key", "to"],
             )
@@ -199,7 +199,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "draft_mail",
         title: "Write a message for the user to send",
-        description: "Open a new message, a reply or a forward in MailCraft's window, filled in, and leave it there for the user to read, change and send themselves: nothing is sent. MailCraft asks the user first.",
+        description: "Open a new message, a reply or a forward in Promail's window, filled in, and leave it there for the user to read, change and send themselves: nothing is sent. Promail asks the user first.",
         schema: || {
             object(
                 message_fields(json!({
@@ -219,7 +219,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "move_messages",
         title: "Move messages",
-        description: "Move messages to another folder (its path, from list_accounts; or role:archive, role:inbox, role:junk…). With account, to a folder of another account. MailCraft asks the user first.",
+        description: "Move messages to another folder (its path, from list_accounts; or role:archive, role:inbox, role:junk…). With account, to a folder of another account. Promail asks the user first.",
         schema: || {
             object(
                 json!({"keys": keys(), "folder": string("The folder's path, or role:archive, role:inbox…"), "account": string("The folder's account, when it isn't the messages' own.")}),
@@ -232,7 +232,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "copy_messages",
         title: "Copy messages",
-        description: "Copy messages to another folder (its path), of the same account or, with account, another. MailCraft asks the user first.",
+        description: "Copy messages to another folder (its path), of the same account or, with account, another. Promail asks the user first.",
         schema: || {
             object(
                 json!({"keys": keys(), "folder": string("The folder's path."), "account": string("The folder's account, when it isn't the messages' own.")}),
@@ -245,7 +245,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "delete_messages",
         title: "Delete messages",
-        description: "Delete messages: into Deleted Items, or for good with permanent (and always for good in Deleted Items). MailCraft always asks the user first, saying how many.",
+        description: "Delete messages: into Deleted Items, or for good with permanent (and always for good in Deleted Items). Promail always asks the user first, saying how many.",
         schema: || object(json!({"keys": keys(), "permanent": boolean("Delete for good, not into Deleted Items.")}), &["keys"]),
         command: |a| Ok(("mail.delete", Value::Object(same(a)))),
         destructive: true,
@@ -253,7 +253,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "archive_messages",
         title: "Archive messages",
-        description: "Move messages to their account's Archive folder. MailCraft asks the user first.",
+        description: "Move messages to their account's Archive folder. Promail asks the user first.",
         schema: || object(json!({"keys": keys()}), &["keys"]),
         command: |a| Ok(("mail.archive", Value::Object(same(a)))),
         destructive: false,
@@ -261,7 +261,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "flag_messages",
         title: "Flag messages",
-        description: "Flag messages for follow-up (optionally due on a day), or take the flag off. MailCraft asks the user first.",
+        description: "Flag messages for follow-up (optionally due on a day), or take the flag off. Promail asks the user first.",
         schema: || {
             object(
                 json!({
@@ -285,7 +285,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "mark_read",
         title: "Mark messages read or unread",
-        description: "Mark messages as read, or with read false as unread. MailCraft asks the user first.",
+        description: "Mark messages as read, or with read false as unread. Promail asks the user first.",
         schema: || object(json!({"keys": keys(), "read": boolean("Read (default true) or unread.")}), &["keys"]),
         command: |a| {
             let read = a.get("read").and_then(Value::as_bool).unwrap_or(true);
@@ -296,7 +296,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "categorize_messages",
         title: "Categorize messages",
-        description: "Give messages a category (list_categories has them), or with on false take it off. MailCraft asks the user first.",
+        description: "Give messages a category (list_categories has them), or with on false take it off. Promail asks the user first.",
         schema: || {
             object(
                 json!({"keys": keys(), "category": string("The category's name."), "on": boolean("Give it (default true) or take it off.")}),
@@ -309,7 +309,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "mark_junk",
         title: "Junk or not junk",
-        description: "Move messages to Junk Email, or with junk false back to the Inbox. MailCraft asks the user first.",
+        description: "Move messages to Junk Email, or with junk false back to the Inbox. Promail asks the user first.",
         schema: || object(json!({"keys": keys(), "junk": boolean("Junk (default true) or not junk.")}), &["keys"]),
         command: |a| {
             let junk = a.get("junk").and_then(Value::as_bool).unwrap_or(true);
@@ -320,7 +320,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "create_folder",
         title: "New folder",
-        description: "Make a mail folder, at the top of an account or inside another folder. MailCraft asks the user first.",
+        description: "Make a mail folder, at the top of an account or inside another folder. Promail asks the user first.",
         schema: || {
             object(
                 json!({"name": string("Its name."), "parent": string("The folder it goes in (its path)."), "account": string("The account (default: the one in view).")}),
@@ -333,7 +333,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "create_rule",
         title: "New rule",
-        description: "Add a mail rule (list_rules shows the ones there are, in the same form): conditions on mail arriving (or sent), and what's done with it. MailCraft always asks the user first: a rule acts on mail to come.",
+        description: "Add a mail rule (list_rules shows the ones there are, in the same form): conditions on mail arriving (or sent), and what's done with it. Promail always asks the user first: a rule acts on mail to come.",
         schema: || {
             object(
                 json!({"rule": {"type": "object", "description": "{\"name\": string, \"conditions\": [{\"if\": \"from\"|\"to\"|\"subject\"|\"anyText\", \"value\": string} | {\"if\": \"hasAttachment\"|\"bulk\"}], \"matchAll\"?: bool, \"actions\": [{\"do\": \"moveTo\", \"value\": folder} | {\"do\": \"moveToRole\", \"value\": \"archive\"|…} | {\"do\": \"categorize\", \"value\": name} | {\"do\": \"markRead\"|\"flag\"|\"pin\"|\"delete\"}], \"account\"?: string, \"stop\"?: bool, \"enabled\"?: bool}"}}),
@@ -346,7 +346,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "create_event",
         title: "New event",
-        description: "Put an event in the user's calendar; with attendees, a meeting whose guests are sent invitations by mail. MailCraft asks the user first.",
+        description: "Put an event in the user's calendar; with attendees, a meeting whose guests are sent invitations by mail. Promail asks the user first.",
         schema: || object(event_fields(), &["summary", "start"]),
         command: |a| Ok(("event.create", Value::Object(same(a)))),
         destructive: false,
@@ -354,7 +354,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "update_event",
         title: "Change an event",
-        description: "Change an event (its uid from list_events): only the fields given change. With occurrence, that occurrence of a series alone. The guests of the user's own meeting are told of the change by mail. MailCraft asks the user first.",
+        description: "Change an event (its uid from list_events): only the fields given change. With occurrence, that occurrence of a series alone. The guests of the user's own meeting are told of the change by mail. Promail asks the user first.",
         schema: || {
             let props = with(
                 event_fields(),
@@ -368,7 +368,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "delete_event",
         title: "Delete an event",
-        description: "Delete an event, or one occurrence of a series. The guests of the user's own meeting are sent its cancellation unless notify is false. MailCraft always asks the user first.",
+        description: "Delete an event, or one occurrence of a series. The guests of the user's own meeting are sent its cancellation unless notify is false. Promail always asks the user first.",
         schema: || {
             object(
                 json!({
@@ -386,7 +386,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "respond_to_event",
         title: "Answer an invitation",
-        description: "Accept, tentatively accept or decline a meeting the user is invited to (its uid from list_events): the organizer is sent the answer by mail. MailCraft asks the user first.",
+        description: "Accept, tentatively accept or decline a meeting the user is invited to (its uid from list_events): the organizer is sent the answer by mail. Promail asks the user first.",
         schema: || {
             object(
                 json!({
@@ -403,7 +403,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "create_contact",
         title: "New contact",
-        description: "Add a person to the user's contacts. MailCraft asks the user first.",
+        description: "Add a person to the user's contacts. Promail asks the user first.",
         schema: || object(with(contact_fields(), json!({"account": string("The address book's account.")})), &["name"]),
         command: |a| Ok(("contact.create", Value::Object(same(a)))),
         destructive: false,
@@ -411,7 +411,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "update_contact",
         title: "Change a contact",
-        description: "Change a contact (its uid from list_contacts): only the fields given change. MailCraft asks the user first.",
+        description: "Change a contact (its uid from list_contacts): only the fields given change. Promail asks the user first.",
         schema: || object(with(contact_fields(), json!({"uid": string("The contact's uid.")})), &["uid"]),
         command: |a| Ok(("contact.update", Value::Object(same(a)))),
         destructive: false,
@@ -419,7 +419,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "delete_contact",
         title: "Delete a contact",
-        description: "Delete a contact (its uid from list_contacts). MailCraft always asks the user first.",
+        description: "Delete a contact (its uid from list_contacts). Promail always asks the user first.",
         schema: || object(json!({"uid": string("The contact's uid.")}), &["uid"]),
         command: |a| Ok(("contact.delete", Value::Object(same(a)))),
         destructive: true,
@@ -427,7 +427,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "create_task",
         title: "New task",
-        description: "Add a task to the user's tasks. MailCraft asks the user first.",
+        description: "Add a task to the user's tasks. Promail asks the user first.",
         schema: || object(task_fields(), &["title"]),
         command: |a| Ok(("task.create", Value::Object(same(a)))),
         destructive: false,
@@ -435,7 +435,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "update_task",
         title: "Change a task",
-        description: "Change a task (its uid from list_tasks): only the fields given change. MailCraft asks the user first.",
+        description: "Change a task (its uid from list_tasks): only the fields given change. Promail asks the user first.",
         schema: || object(with(task_fields(), json!({"uid": string("The task's uid.")})), &["uid"]),
         command: |a| Ok(("task.update", Value::Object(same(a)))),
         destructive: false,
@@ -443,7 +443,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "complete_task",
         title: "Mark a task done",
-        description: "Mark a task done (a repeating one moves on to its next time), or with done false not done. MailCraft asks the user first.",
+        description: "Mark a task done (a repeating one moves on to its next time), or with done false not done. Promail asks the user first.",
         schema: || object(json!({"uid": string("The task's uid."), "done": boolean("Done (default true).")}), &["uid"]),
         command: |a| Ok(("task.complete", Value::Object(same(a)))),
         destructive: false,
@@ -451,7 +451,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "delete_task",
         title: "Delete a task",
-        description: "Delete a task. MailCraft always asks the user first.",
+        description: "Delete a task. Promail always asks the user first.",
         schema: || object(json!({"uid": string("The task's uid.")}), &["uid"]),
         command: |a| Ok(("task.delete", Value::Object(same(a)))),
         destructive: true,
@@ -459,7 +459,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "create_note",
         title: "New note",
-        description: "Add a note to the user's notes. MailCraft asks the user first.",
+        description: "Add a note to the user's notes. Promail asks the user first.",
         schema: || {
             object(
                 json!({"text": string("Its text."), "color": {"type": "integer", "minimum": 0, "maximum": 4, "description": "0 blue, 1 green, 2 pink, 3 yellow, 4 white."}, "account": string("The account.")}),
@@ -472,7 +472,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "update_note",
         title: "Change a note",
-        description: "Change a note's text or colour (its uid from list_notes). MailCraft asks the user first.",
+        description: "Change a note's text or colour (its uid from list_notes). Promail asks the user first.",
         schema: || {
             object(
                 json!({"uid": string("The note's uid."), "text": string("Its new text."), "color": {"type": "integer", "minimum": 0, "maximum": 4}}),
@@ -485,7 +485,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "delete_note",
         title: "Delete a note",
-        description: "Delete a note. MailCraft always asks the user first.",
+        description: "Delete a note. Promail always asks the user first.",
         schema: || object(json!({"uid": string("The note's uid.")}), &["uid"]),
         command: |a| Ok(("note.delete", Value::Object(same(a)))),
         destructive: true,
@@ -493,7 +493,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "set_signature",
         title: "Write a signature",
-        description: "Write one of an account's signatures (list_signatures has them): its text, or its look as HTML. A new name adds one. MailCraft always asks the user first.",
+        description: "Write one of an account's signatures (list_signatures has them): its text, or its look as HTML. A new name adds one. Promail always asks the user first.",
         schema: || {
             object(
                 json!({
@@ -511,7 +511,7 @@ pub const AGENT_ACTIONS: &[AgentAction] = &[
     AgentAction {
         name: "set_default_signature",
         title: "Choose the default signatures",
-        description: "Choose which of an account's signatures new messages, and replies and forwards, get (null: none). MailCraft always asks the user first.",
+        description: "Choose which of an account's signatures new messages, and replies and forwards, get (null: none). Promail always asks the user first.",
         schema: || {
             object(
                 json!({

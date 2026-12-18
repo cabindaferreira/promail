@@ -1,7 +1,7 @@
-//! The session: imports stopped, by the user or by MailCraft closing, and what becomes of them:
+//! The session: imports stopped, by the user or by Promail closing, and what becomes of them:
 //! gone on with from where they stopped, started again from the beginning, or kept as they are.
 
-use mailcraft_model::job::StopHow;
+use promail_model::job::StopHow;
 
 use super::*;
 

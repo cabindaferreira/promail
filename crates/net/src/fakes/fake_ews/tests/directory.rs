@@ -17,7 +17,7 @@ fn people(d: &mut Data) {
 }
 
 /// A server that answers 403 to clients it doesn't know (the tester's, with curl: it lets in
-/// `Evolution/3.46.4`): refused as MailCraft, let in naming the User-Agent the account gives,
+/// `Evolution/3.46.4`): refused as Promail, let in naming the User-Agent the account gives,
 /// on every request, Autodiscover's too.
 #[test]
 fn a_server_that_lets_in_only_known_clients() {
@@ -28,23 +28,23 @@ fn a_server_that_lets_in_only_known_clients() {
     match crate::ews::Client::connect(&server.url, &user, PASSWORD, "riley@contoso.example") {
         Err(crate::NetError::Protocol(m)) => assert!(m.contains("HTTP 403"), "{m}"),
         Err(e) => panic!("refused, but as {e:?}"),
-        Ok(_) => panic!("the server lets in MailCraft"),
+        Ok(_) => panic!("the server lets in Promail"),
     }
-    assert!(server.data.lock().unwrap().agents.iter().all(|a| a.starts_with("MailCraft/")));
+    assert!(server.data.lock().unwrap().agents.iter().all(|a| a.starts_with("Promail/")));
 
     let c = crate::ews::Client::connect_as(&server.url, &user, PASSWORD, "riley@contoso.example", Some(EVOLUTION)).unwrap();
     assert_eq!(c.mailboxes().unwrap().len(), 1);
     assert_eq!(crate::ews::autodiscover_as("riley@contoso.example", &user, PASSWORD, Some(&server.url), Some(EVOLUTION)).unwrap(), server.url);
     let d = server.data.lock().unwrap();
-    let after: Vec<&String> = d.agents.iter().skip_while(|a| a.starts_with("MailCraft/")).collect();
+    let after: Vec<&String> = d.agents.iter().skip_while(|a| a.starts_with("Promail/")).collect();
     assert!(!after.is_empty() && after.iter().all(|a| *a == EVOLUTION), "{after:?}");
 
-    // What can't go in a header is never sent: MailCraft's own name instead.
+    // What can't go in a header is never sent: Promail's own name instead.
     for bad in ["", "   ", "Evil\r\nX-Injected: 1", "tab\tbed", "émoji 📧"] {
-        assert_eq!(mailcraft_model::user_agent(bad), None, "{bad:?}");
+        assert_eq!(promail_model::user_agent(bad), None, "{bad:?}");
     }
-    assert_eq!(mailcraft_model::user_agent(&"x".repeat(257)), None);
-    assert_eq!(mailcraft_model::user_agent("  Evolution/3.46.4 (Linux)  ").as_deref(), Some("Evolution/3.46.4 (Linux)"));
+    assert_eq!(promail_model::user_agent(&"x".repeat(257)), None);
+    assert_eq!(promail_model::user_agent("  Evolution/3.46.4 (Linux)  ").as_deref(), Some("Evolution/3.46.4 (Linux)"));
 }
 
 /// The directory: several found (Exchange's warning), one, none (an empty list, not an error),
@@ -70,7 +70,7 @@ fn the_directory_answers_whoever_matches() {
 }
 
 /// Issue #9 (follow-up): a server that names each mailbox by its alias (`alice.moreno`) gives the
-/// full name in the contact; MailCraft asks for it and shows it, for anyone it has never had mail
+/// full name in the contact; Promail asks for it and shows it, for anyone it has never had mail
 /// from. A contact with only a given name and surname, or none at all, falls back in turn.
 #[test]
 fn people_found_in_the_directory_have_their_full_names() {
@@ -99,7 +99,7 @@ fn people_found_in_the_directory_have_their_full_names() {
     assert_eq!(name(""), "j.doe", "no contact: the mailbox's name");
 }
 
-/// Issue #9: someone added to the directory while MailCraft runs is found by the next search,
+/// Issue #9: someone added to the directory while Promail runs is found by the next search,
 /// through the account's worker, with the account's own User-Agent; a search the server can't
 /// answer says why.
 #[test]
@@ -146,14 +146,14 @@ fn someone_new_in_the_directory_is_found_without_a_restart() {
 
 /// Issue #9 through a real front end that refuses unknown clients (HAProxy in Docker, as the
 /// tester's server: `http-request deny deny_status 403 unless { req.hdr(user-agent) -m beg
-/// Evolution/ }`) before the fake server `serve_ews_for_the_app` runs: refused as MailCraft,
+/// Evolution/ }`) before the fake server `serve_ews_for_the_app` runs: refused as Promail,
 /// synced naming Evolution, and someone new in the directory found while it runs.
-/// Run: `MAILCRAFT_EWS_FRONT=http://127.0.0.1:8086/EWS/Exchange.asmx cargo test -p mailcraft-net
+/// Run: `PROMAIL_EWS_FRONT=http://127.0.0.1:8086/EWS/Exchange.asmx cargo test -p promail-net
 /// through_a_front_end -- --ignored --nocapture`.
 #[test]
-#[ignore = "needs MAILCRAFT_EWS_FRONT, a front end in Docker: see the doc"]
+#[ignore = "needs PROMAIL_EWS_FRONT, a front end in Docker: see the doc"]
 fn through_a_front_end_that_checks_the_user_agent() {
-    let Ok(front) = std::env::var("MAILCRAFT_EWS_FRONT") else { panic!("set MAILCRAFT_EWS_FRONT to run it (see its doc)") };
+    let Ok(front) = std::env::var("PROMAIL_EWS_FRONT") else { panic!("set PROMAIL_EWS_FRONT to run it (see its doc)") };
     let dir = crate::data_files::scratch::scratch("ews-front");
     let store = Store::open(&dir).unwrap();
     let mut pool = crate::worker::Pool::new(store.clone(), Arc::new(crate::worker::MemoryCredentials::default()));
@@ -164,7 +164,7 @@ fn through_a_front_end_that_checks_the_user_agent() {
         Event::Status { status: SyncStatus::Error { error, .. }, .. } => Some(error.clone()),
         _ => None,
     });
-    println!("as MailCraft: {why:?}");
+    println!("as Promail: {why:?}");
     assert!(why.as_deref().is_some_and(|m| m.contains("403")), "{why:?}");
 
     account.user_agent = Some(EVOLUTION.into());
@@ -201,15 +201,15 @@ fn through_a_front_end_that_checks_the_user_agent() {
 }
 
 /// Gap 5 through a real Kerberos front (MIT krb5 and Apache's mod_auth_gssapi in Docker,
-/// `GssapiAllowedMech krb5`, Negotiate only) before the fake server, `MAILCRAFT_FAKE_OPEN`, and
-/// the realm's KDC at `MAILCRAFT_KDC`: signed in with Kerberos and synced through the worker; a
+/// `GssapiAllowedMech krb5`, Negotiate only) before the fake server, `PROMAIL_FAKE_OPEN`, and
+/// the realm's KDC at `PROMAIL_KDC`: signed in with Kerberos and synced through the worker; a
 /// wrong password refused as one; an unknown user too.
-/// Run: `MAILCRAFT_EWS_KERBEROS=http://localhost:8087/EWS/Exchange.asmx MAILCRAFT_KDC=127.0.0.1:88
-/// cargo test -p mailcraft-net through_a_kerberos -- --ignored --nocapture`.
+/// Run: `PROMAIL_EWS_KERBEROS=http://localhost:8087/EWS/Exchange.asmx PROMAIL_KDC=127.0.0.1:88
+/// cargo test -p promail-net through_a_kerberos -- --ignored --nocapture`.
 #[test]
-#[ignore = "needs MAILCRAFT_EWS_KERBEROS and MAILCRAFT_KDC, a Kerberos front in Docker: see the doc"]
+#[ignore = "needs PROMAIL_EWS_KERBEROS and PROMAIL_KDC, a Kerberos front in Docker: see the doc"]
 fn through_a_kerberos_front() {
-    let Ok(front) = std::env::var("MAILCRAFT_EWS_KERBEROS") else { panic!("set MAILCRAFT_EWS_KERBEROS to run it (see its doc)") };
+    let Ok(front) = std::env::var("PROMAIL_EWS_KERBEROS") else { panic!("set PROMAIL_EWS_KERBEROS to run it (see its doc)") };
     let c = crate::ews::Client::connect(&front, "riley@contoso.test", PASSWORD, "riley@contoso.test").unwrap();
     println!("signed in with Kerberos: {} folders", c.mailboxes().unwrap().len());
     // As Exchange users type it, the domain's NetBIOS name before the user: the realm from the
@@ -234,7 +234,7 @@ fn through_a_kerberos_front() {
     };
     pool.submit(Job::Start { account, password: Some(Secret(PASSWORD.into())) });
     until(&pool, "online", |e| matches!(e, Event::Status { status: SyncStatus::Online { .. }, .. }));
-    let inbox = store.load_folders("krb").unwrap().into_iter().find(|f| f.role == mailcraft_model::FolderRole::Inbox).unwrap();
+    let inbox = store.load_folders("krb").unwrap().into_iter().find(|f| f.role == promail_model::FolderRole::Inbox).unwrap();
     let mail = store.load_folder("krb", &inbox.path).unwrap().messages;
     println!("synced through Kerberos: {} in {}", mail.len(), inbox.path);
     assert!(!mail.is_empty());
@@ -244,15 +244,15 @@ fn through_a_kerberos_front() {
 /// Issue #9 (follow-up) against a real EWS server, grommunio (Docker, `gromox-container`), before
 /// a plain-HTTP front: someone with no display name, only a given name and surname, is named by
 /// them, not by their alias as the server's mailbox name has it; someone with one, by it.
-/// Run: `MAILCRAFT_GROMMUNIO=http://127.0.0.1:18090/EWS/Exchange.asmx MAILCRAFT_GROMMUNIO_USER=riley@studio.test
-/// MAILCRAFT_GROMMUNIO_PASSWORD=… cargo test -p mailcraft-net against_grommunio -- --ignored --nocapture`.
+/// Run: `PROMAIL_GROMMUNIO=http://127.0.0.1:18090/EWS/Exchange.asmx PROMAIL_GROMMUNIO_USER=riley@studio.test
+/// PROMAIL_GROMMUNIO_PASSWORD=… cargo test -p promail-net against_grommunio -- --ignored --nocapture`.
 #[test]
-#[ignore = "needs MAILCRAFT_GROMMUNIO and its user and password, grommunio in Docker: see the doc"]
+#[ignore = "needs PROMAIL_GROMMUNIO and its user and password, grommunio in Docker: see the doc"]
 fn against_grommunio() {
     let (Ok(url), Ok(user), Ok(password)) =
-        (std::env::var("MAILCRAFT_GROMMUNIO"), std::env::var("MAILCRAFT_GROMMUNIO_USER"), std::env::var("MAILCRAFT_GROMMUNIO_PASSWORD"))
+        (std::env::var("PROMAIL_GROMMUNIO"), std::env::var("PROMAIL_GROMMUNIO_USER"), std::env::var("PROMAIL_GROMMUNIO_PASSWORD"))
     else {
-        panic!("set MAILCRAFT_GROMMUNIO, MAILCRAFT_GROMMUNIO_USER and MAILCRAFT_GROMMUNIO_PASSWORD to run it (see its doc)");
+        panic!("set PROMAIL_GROMMUNIO, PROMAIL_GROMMUNIO_USER and PROMAIL_GROMMUNIO_PASSWORD to run it (see its doc)");
     };
     let dir = crate::data_files::scratch::scratch("grommunio");
     let mut pool = crate::worker::Pool::new(Store::open(&dir).unwrap(), Arc::new(crate::worker::MemoryCredentials::default()));
@@ -289,7 +289,7 @@ fn against_grommunio() {
 /// connection, not at every sync.
 #[test]
 fn a_colleagues_calendar_has_their_name() {
-    use mailcraft_model::pim::{Pim, shared_calendar_id};
+    use promail_model::pim::{Pim, shared_calendar_id};
     let mut d = Data::default();
     people(&mut d);
     d.folder("Inbox", None, Some("inbox"), "IPF.Note");

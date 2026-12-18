@@ -1,4 +1,4 @@
-//! File › Open & Export, where MailCraft keeps everything in the browser (issue #83): a backup
+//! File › Open & Export, where Promail keeps everything in the browser (issue #83): a backup
 //! of it saved to a file, and one brought back.
 
 use super::*;
@@ -12,7 +12,7 @@ pub(super) fn backup(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action
         t,
         tl!("Backup"),
         Some(tl!(
-            "MailCraft keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser."
+            "Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser."
         )),
         |ui| {
             setting_row(

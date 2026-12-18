@@ -1,8 +1,8 @@
 //! Issue #38: message files dropped on a folder go into it. Issue #82: so do copies of mail
 //! kept here.
 
-use mailcraft_model::job::Secret;
-use mailcraft_model::{AccountConfig, Flags, MessageKey, SyncStatus};
+use promail_model::job::Secret;
+use promail_model::{AccountConfig, Flags, MessageKey, SyncStatus};
 
 use super::*;
 use crate::fake::{State, serve_tcp};
@@ -29,7 +29,7 @@ fn until_telling(pool: &Pool, what: &str, mut f: impl FnMut(&Event) -> bool, ser
 
 /// The files to drop: an Outlook `.msg`, an `.eml`, and a picture that isn't a message.
 fn files(name: &str) -> (std::path::PathBuf, Vec<String>) {
-    let dir = std::env::temp_dir().join(format!("mailcraft-filing-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-filing-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let msg = dir.join("Quarterly figures.msg");
@@ -69,7 +69,7 @@ fn message_files_go_into_a_server_folder() {
         let archive = s.boxes.iter().find(|b| b.name == "Archive").unwrap();
         assert_eq!(archive.msgs.len(), 2);
         assert!(archive.msgs.iter().all(|m| m.flags.iter().any(|f| f == "\\Seen")), "as read mail");
-        let subjects: Vec<String> = archive.msgs.iter().filter_map(|m| mailcraft_mime::parse(&m.raw)).map(|p| p.subject).collect();
+        let subjects: Vec<String> = archive.msgs.iter().filter_map(|m| promail_mime::parse(&m.raw)).map(|p| p.subject).collect();
         assert!(subjects.contains(&"Quarterly figures — räder".to_string()) && subjects.contains(&"Saved hello".to_string()), "{subjects:?}");
     }
     let kept = store.load_folder("a1", "Archive").unwrap();
@@ -98,7 +98,7 @@ fn message_files_go_into_a_folder_here() {
     pool.submit(Job::ReadMessageFile { path: paths[0].clone() });
     let seen = until(&pool, "read", |e| matches!(e, Event::MessageFileRead { .. }));
     let Some(Event::MessageFileRead { raw: Ok(raw), .. }) = seen.last() else { panic!("{seen:?}") };
-    assert_eq!(mailcraft_mime::parse(raw).unwrap().subject, "Quarterly figures — räder");
+    assert_eq!(promail_mime::parse(raw).unwrap().subject, "Quarterly figures — räder");
     pool.submit(Job::ReadMessageFile { path: paths[2].clone() });
     let seen = until(&pool, "read", |e| matches!(e, Event::MessageFileRead { .. }));
     assert!(matches!(seen.last(), Some(Event::MessageFileRead { raw: Err(_), .. })));
@@ -141,7 +141,7 @@ fn copies_of_mail_kept_here_go_into_a_server_folder() {
         assert_eq!(archive.msgs.len(), 1);
         assert_eq!(archive.msgs[0].raw, raw);
         let flags = &archive.msgs[0].flags;
-        // Its categories too, as MailCraft names one with a space in it ("To do").
+        // Its categories too, as Promail names one with a space in it ("To do").
         assert!([r"\Seen", r"\Flagged", "work", "to=20do"].iter().all(|f| flags.iter().any(|g| g == f)), "as it was marked: {flags:?}");
         assert!(!flags.iter().any(|f| f.contains("atom")), "{flags:?}");
         // Received when it was, as far as the server knows: not today.

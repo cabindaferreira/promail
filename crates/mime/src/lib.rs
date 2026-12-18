@@ -1,4 +1,4 @@
-//! MailCraft MIME handling.
+//! Promail MIME handling.
 //!
 //! * [`summary_from_header`] turns a header block (what sync downloads for every message) into
 //!   the message-list [`Summary`].
@@ -27,8 +27,8 @@ use mail_builder::MessageBuilder;
 use mail_builder::headers::content_type::ContentType;
 use mail_builder::mime::MimePart;
 use mail_parser::{AddressList, Charset, Message, MessageParser, PartKind, TextList};
-use mailcraft_model::thread::norm_id;
-use mailcraft_model::{EmailAddress, Flags, MessageKey, Summary};
+use promail_model::thread::norm_id;
+use promail_model::{EmailAddress, Flags, MessageKey, Summary};
 use serde::{Deserialize, Serialize};
 
 mod attachments;
@@ -83,7 +83,7 @@ pub const PREVIEW_CHARS: usize = 200;
 const PREVIEW_HTML: usize = 64 * 1024;
 /// HTML larger than this is cut before conversion (the rest is rarely more than markup).
 pub(crate) const HTML_MAX: usize = 4 << 20;
-/// What MailCraft writes from a message's HTML, cut at [`HTML_MAX`] first, is read up to this:
+/// What Promail writes from a message's HTML, cut at [`HTML_MAX`] first, is read up to this:
 /// it's longer than what it's written from (`&` written `&amp;`, values quoted, elements closed,
 /// VML made HTML), and cut at [`HTML_MAX`] again, a message under it lost its end (found in
 /// review: a newsletter's "Unsubscribe" link). Its work stays a few times that of the message.
@@ -184,8 +184,8 @@ fn summary_from_message(m: &Message<'_>, key: MessageKey, flags: Flags, size: u3
         modseq: 0,
         bulk: is_bulk(m),
         list_id: list_id(m),
-        smime: m.root_part().content_type().map_or(mailcraft_model::Smime::None, |c| {
-            mailcraft_model::Smime::from_content_type(
+        smime: m.root_part().content_type().map_or(promail_model::Smime::None, |c| {
+            promail_model::Smime::from_content_type(
                 c.ctype(),
                 c.subtype().unwrap_or_default(),
                 c.attribute("protocol"),
@@ -196,7 +196,7 @@ fn summary_from_message(m: &Message<'_>, key: MessageKey, flags: Flags, size: u3
         importance: importance(m),
         reaction: match reaction_of(m) {
             r if r.is_empty() && m.root_part().content_disposition().is_some_and(|d| d.ctype().eq_ignore_ascii_case("reaction")) => {
-                mailcraft_model::summary::REACTION_TO_READ.to_string()
+                promail_model::summary::REACTION_TO_READ.to_string()
             }
             r => r,
         },
@@ -210,10 +210,10 @@ fn summary_from_message(m: &Message<'_>, key: MessageKey, flags: Flags, size: u3
 }
 
 /// The conversation index a message's `Thread-Index` header holds (base64 of 22 + 5·k bytes,
-/// k ≤ [`mailcraft_model::thread::MAX_INDEX_BLOCKS`]); a longer header isn't decoded.
+/// k ≤ [`promail_model::thread::MAX_INDEX_BLOCKS`]); a longer header isn't decoded.
 fn thread_index(m: &Message<'_>) -> Option<Vec<u8>> {
     let raw = header_raw(m.root(), "Thread-Index")?;
-    let longest = (22 + 5 * mailcraft_model::thread::MAX_INDEX_BLOCKS).div_ceil(3) * 4;
+    let longest = (22 + 5 * promail_model::thread::MAX_INDEX_BLOCKS).div_ceil(3) * 4;
     let clean: String = raw.chars().filter(|c| !c.is_ascii_whitespace()).take(longest + 1).collect();
     if clean.is_empty() || clean.len() > longest {
         return None;
@@ -367,7 +367,7 @@ pub struct Span {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<u16>,
     /// The typeface it's in, as the message sets it (`font-family`, `<font face>`): its first,
-    /// none for a generic one or MailCraft's own (issue #323: shown and printed in it).
+    /// none for a generic one or Promail's own (issue #323: shown and printed in it).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub font: Option<String>,
     /// Raised or lowered, smaller (`<sup>`, `<sub>`).

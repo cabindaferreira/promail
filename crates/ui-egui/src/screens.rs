@@ -1,7 +1,7 @@
 //! Every dialog, one at a time, filled in as a user would see it, for screenshots of the whole
-//! interface before and after a change (the `mailcraft-ui` skill's `shots.ps1`). Opened with
+//! interface before and after a change (the `promail-ui` skill's `shots.ps1`). Opened with
 //! `--cmd 'screens.dialog={"i":7}'` in a build with the `screens` feature
-//! (`cargo build -p mailcraft --features screens`); never in a release, which turns on no feature.
+//! (`cargo build -p promail --features screens`); never in a release, which turns on no feature.
 //! The interface's own tests build it too, so it keeps up with the dialogs: one added is on the
 //! list or the test below fails.
 
@@ -39,8 +39,8 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
         Some(Dialog::ConfirmDeleteContact { uid: "zoe".into(), name: "Zoe Park".into() }),
         Some(Dialog::EmptySubject),
         Some(Dialog::SendCheck(vec![
-            mailcraft_engine::SendCheck::Lookalike { address: "orders@printsh0p.example".into(), like: "printshop.example".into() },
-            mailcraft_engine::SendCheck::Exposed { count: 12 },
+            promail_engine::SendCheck::Lookalike { address: "orders@printsh0p.example".into(), like: "printshop.example".into() },
+            promail_engine::SendCheck::Exposed { count: 12 },
         ])),
         Some(Dialog::CheckNames(Box::new(crate::dialogs::CheckNamesForm {
             asks: vec![crate::dialogs::NameChoice {
@@ -53,7 +53,7 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
         (|| Some(Dialog::edit_account(&account?)))(),
         Some(Dialog::vacation(
             "sample",
-            &mailcraft_engine::model::job::Vacation {
+            &promail_engine::model::job::Vacation {
                 enabled: true,
                 subject: "Away".into(),
                 text: "Back soon".into(),
@@ -69,7 +69,7 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
         )),
         Some(Dialog::vacation(
             "sample",
-            &mailcraft_engine::model::job::Vacation {
+            &promail_engine::model::job::Vacation {
                 enabled: true,
                 text: "Back soon".into(),
                 external: Some("Out of office".into()),
@@ -126,11 +126,11 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
         Some(Dialog::MailboxClosed {
             account: "sample".into(),
             email: "zoe@hotmail.com".into(),
-            error: format!("{}. Turn on IMAP on Outlook.com.", mailcraft_engine::model::MICROSOFT_IMAP_CLOSED),
+            error: format!("{}. Turn on IMAP on Outlook.com.", promail_engine::model::MICROSOFT_IMAP_CLOSED),
         }),
         Some(Dialog::TrustCertificate {
             account: "sample".into(),
-            shown: Box::new(mailcraft_engine::model::UntrustedCertificate {
+            shown: Box::new(promail_engine::model::UntrustedCertificate {
                 host: "127.0.0.1".into(),
                 fingerprint: "0a1b2c3d".repeat(8),
                 ..Default::default()
@@ -138,7 +138,7 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
         }),
         Some(Dialog::TrustCertificate {
             account: "sample".into(),
-            shown: Box::new(mailcraft_engine::model::UntrustedCertificate {
+            shown: Box::new(promail_engine::model::UntrustedCertificate {
                 host: "mail.corp.test".into(),
                 fingerprint: "0a1b2c3d".repeat(8),
                 remote: true,
@@ -163,12 +163,9 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
             error: Some("Old mail is being archived already: wait until that's done.".into()),
             ..crate::dialogs::ArchiveForm::new(&a.session, "sample")
         }))),
-        Some(Dialog::AutoArchive(Box::new(crate::dialogs::AutoArchiveForm::new(
-            &a.session,
-            r"C:\Users\riley\Documents\MailCraft Files\archive.pst",
-        )))),
+        Some(Dialog::AutoArchive(Box::new(crate::dialogs::AutoArchiveForm::new(&a.session, r"C:\Users\riley\Documents\Promail Files\archive.pst")))),
         Some(Dialog::AutoArchiveDue),
-        Some(Dialog::Restore(crate::dialogs::RestoreForm { name: "MailCraft backup 2026-11-13.mailcraft-backup".into(), ..Default::default() })),
+        Some(Dialog::Restore(crate::dialogs::RestoreForm { name: "Promail backup 2026-11-13.promail-backup".into(), ..Default::default() })),
         Some(Dialog::PgpKey { account: "sample".into(), path: "ana-secret.asc".into(), passphrase: String::new() }),
         Some(Dialog::SmartCard { account: "sample".into(), module: "/usr/lib/opensc-pkcs11.so".into(), pin: "1234".into(), system: false }),
         Some(Dialog::SmartCard { account: "sample".into(), module: String::new(), pin: String::new(), system: true }),
@@ -190,7 +187,7 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
             title: "notes.txt".into(),
             header: vec![("From".into(), "Zoe".into())],
             text: "line one\nline two".into(),
-            warning: Some(mailcraft_engine::model::lookalike::SenderWarning::Lookalike {
+            warning: Some(promail_engine::model::lookalike::SenderWarning::Lookalike {
                 domain: "printsh0p.example".into(),
                 like: "printshop.example".into(),
             }),
@@ -200,7 +197,7 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
             title: "favour.eml".into(),
             header: vec![("From".into(), "Zoe Park".into())],
             text: "Are you at your desk?".into(),
-            warning: Some(mailcraft_engine::model::lookalike::SenderWarning::NameOfKnownPerson {
+            warning: Some(promail_engine::model::lookalike::SenderWarning::NameOfKnownPerson {
                 name: "Zoe Park".into(),
                 known: "zoe@studio.example".into(),
                 real: "zoe.park.director@gmail.com".into(),
@@ -221,9 +218,9 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
         Some(Dialog::StopImport { account: "sample".into(), file: "riley.pst".into() }),
         Some(Dialog::ImportDone {
             account: "sample".into(),
-            report: Box::new(mailcraft_engine::model::job::ImportReport {
+            report: Box::new(promail_engine::model::job::ImportReport {
                 file: "riley.pst".into(),
-                data_file: "riley.mailcraft".into(),
+                data_file: "riley.promail".into(),
                 ..Default::default()
             }),
         }),
@@ -256,7 +253,7 @@ fn all(a: &mut MailApp) -> Vec<Option<Dialog>> {
         Some(Dialog::Templates(Box::new(crate::dialogs::TemplatesForm::new(
             &a.session,
             true,
-            Some(("Our bank: Studio Lantern, IBAN on request.".into(), mailcraft_engine::mime::rich::Styles::default())),
+            Some(("Our bank: Studio Lantern, IBAN on request.".into(), promail_engine::mime::rich::Styles::default())),
         )))),
     ]
 }

@@ -5,7 +5,7 @@ use std::collections::VecDeque;
 use std::io::{self, Read, Write};
 use std::sync::{Arc, Mutex};
 
-use mailcraft_store::Store;
+use promail_store::Store;
 
 use crate::imap::Client;
 use crate::sync::{SyncOptions, sync_folder};
@@ -197,10 +197,10 @@ impl State {
     }
 }
 
-/// A draft's copy as MailCraft wrote it: without the mark it files each copy with, first in its
+/// A draft's copy as Promail wrote it: without the mark it files each copy with, first in its
 /// header (after a line the server stamped it with, if any).
 pub fn as_written(raw: &[u8]) -> Vec<u8> {
-    let mark = format!("{}: ", mailcraft_mime::COPY_HEADER).into_bytes();
+    let mark = format!("{}: ", promail_mime::COPY_HEADER).into_bytes();
     let Some(at) = raw.windows(mark.len()).position(|w| w == mark.as_slice()) else { return raw.to_vec() };
     let end = raw[at..].windows(2).position(|w| w == b"\r\n").map_or(raw.len(), |e| at + e + 2);
     [&raw[..at], &raw[end..]].concat()

@@ -13,7 +13,7 @@ fn sent_text(s: &Session, starts: &str) -> (String, String) {
         .max_by_key(|m| m.key.uid)
         .unwrap_or_else(|| panic!("no {starts}: {:?}", st.messages.iter().map(|m| &m.subject).collect::<Vec<_>>()));
     let raw = s.store.as_ref().unwrap().read_body(&m.key).unwrap();
-    let p = mailcraft_mime::parse(&raw).unwrap();
+    let p = promail_mime::parse(&raw).unwrap();
     (p.subject.clone(), p.text.clone())
 }
 
@@ -80,7 +80,7 @@ fn a_cancellation_goes_with_the_users_words_or_not_at_all() {
 #[test]
 fn untouched_default_categories_take_the_windows_language() {
     let mut s = sample_session("category-words");
-    s.prefs.categories = mailcraft_model::organize::default_categories();
+    s.prefs.categories = promail_model::organize::default_categories();
     s.mail_words.categories = ["Wichtig", "Arbeit", "Privat", "Zu erledigen", "Später"].map(String::from);
     assert!(s.name_default_categories());
     let named: Vec<(&str, &str)> = s.prefs.categories.iter().map(|c| (c.name.as_str(), c.keyword.as_str())).collect();
@@ -88,7 +88,7 @@ fn untouched_default_categories_take_the_windows_language() {
     // Named already, or changed by the user: left alone.
     s.mail_words.categories = ["Importante", "Trabajo", "Personal", "Por hacer", "Más tarde"].map(String::from);
     assert!(!s.name_default_categories(), "not English defaults any more");
-    s.prefs.categories = mailcraft_model::organize::default_categories();
+    s.prefs.categories = promail_model::organize::default_categories();
     s.prefs.categories[0].color = 7;
     assert!(!s.name_default_categories(), "one changed");
     assert_eq!(s.prefs.categories[1].name, "Work");

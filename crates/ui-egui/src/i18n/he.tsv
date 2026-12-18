@@ -1,6 +1,6 @@
-# MailCraft interface strings: Hebrew (עברית).
+# Promail interface strings: Hebrew (עברית).
 # context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
-# Written for MailCraft (clean room): no wording is taken from other mail clients.
+# Written for Promail (clean room): no wording is taken from other mail clients.
 
 	  Loading folders…	  טוען תיקיות…
 	(Top level)	(רמה עליונה)
@@ -131,8 +131,8 @@
 	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	מקומי קודם: הדואר נשמר במחשב הזה לחיפוש מהיר גם ללא חיבור. הסיסמאות נשארות במחזיק המפתחות של המערכת.
 	Looking up the server settings…	מחפש את הגדרות השרת…
 	Mail from {sender}	דואר מ-{sender}
-	MailCraft	MailCraft
-	MailCraft {version} · an ArtCraft app · MIT OR Apache-2.0	MailCraft {version} · אפליקציה של ArtCraft · MIT OR Apache-2.0
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · אפליקציה של ArtCraft · MIT OR Apache-2.0
 	Mar	מרץ
 	Mark all as read	סמן הכול כנקרא
 	Mark as read	סמן כנקרא
@@ -280,18 +280,18 @@
 	Server settings	הגדרות שרת
 	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	שרתים: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})
 	Show a desktop notification when new mail arrives	הצג התראה בשולחן העבודה כשמגיע דואר חדש
-	Keep MailCraft running when its window is closed	להשאיר את MailCraft פועל כשהחלון שלו נסגר
-	Start MailCraft in the notification area	הפעלת MailCraft באזור ההודעות
-	Start MailCraft minimized	הפעלת MailCraft ממוזער
-	Start MailCraft when you sign in	הפעלת MailCraft בעת הכניסה למחשב
+	Keep Promail running when its window is closed	להשאיר את Promail פועל כשהחלון שלו נסגר
+	Start Promail in the notification area	הפעלת Promail באזור ההודעות
+	Start Promail minimized	הפעלת Promail ממוזער
+	Start Promail when you sign in	הפעלת Promail בעת הכניסה למחשב
 	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	הוא מופעל כשנכנסים למחשב הזה ובודק דואר. גם החלון שלו נפתח, אלא אם הוא נשאר פועל אחרי הסגירה ומופעל כשהוא מוסתר (למטה).
-	Starting MailCraft at sign-in couldn't be changed: {error}	לא ניתן היה לשנות את הפעלת MailCraft בעת הכניסה: {error}
+	Starting Promail at sign-in couldn't be changed: {error}	לא ניתן היה לשנות את הפעלת Promail בעת הכניסה: {error}
 	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	הוא בודק דואר ומודיע עליו כשהחלון שלו מוסתר, כמו כשהוא סגור. כשהוא מופעל כדי לפתוח קישור או קובץ, הוא פותח את החלון.
 	Show the unread mail on its icon	הצגת הדואר שלא נקרא על הסמל שלו
-	How many unread messages the Inboxes have, in the corner of MailCraft's icon in the notification area	כמה הודעות שלא נקראו יש בתיבות הדואר הנכנס, בפינת הסמל של MailCraft באזור ההודעות
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	כמה הודעות שלא נקראו יש בתיבות הדואר הנכנס, בפינת הסמל של Promail באזור ההודעות
 	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	הוא נשאר באזור ההודעות, בודק דואר ומודיע עליו. ”יציאה“ בדף ”קובץ“, או בתפריט של הסמל שלו, סוגרת אותו.
-	Its window is minimized, and MailCraft goes on checking for mail and announcing it. Exit on the File page closes it.	החלון שלו ממוזער, ו־MailCraft ממשיך לבדוק דואר ולהודיע עליו. ”יציאה“ בדף ”קובץ“ סוגרת אותו.
-	Open MailCraft	פתיחת MailCraft
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	החלון שלו ממוזער, ו־Promail ממשיך לבדוק דואר ולהודיע עליו. ”יציאה“ בדף ”קובץ“ סוגרת אותו.
+	Open Promail	פתיחת Promail
 	Show as plain text	הצג כטקסט רגיל
 	Show formatted	הצג מעוצב
 	Show in Favorites	הצג במועדפים
@@ -353,7 +353,7 @@
 	Waiting in the Outbox: it will be sent when you're back online.	ממתין בדואר היוצא: יישלח כשתחזור להיות מחובר.
 	Wed	ד׳
 	Wednesday	יום רביעי
-	Welcome to MailCraft	ברוך הבא ל-MailCraft
+	Welcome to Promail	ברוך הבא ל-Promail
 	Without encryption your password travels in the clear. Use only for local test servers.	בלי הצפנה הסיסמה עוברת גלויה. השתמש בזה רק בשרתי בדיקה מקומיים.
 	Work	עבודה
 	Write your message…	כתוב את ההודעה שלך…
@@ -378,7 +378,7 @@
 	{n} new messages	{n} הודעות חדשות
 	• List	• רשימה
 	Select a message to read it	בחר הודעה כדי לקרוא אותה
-	MailCraft – Sample mailbox	MailCraft – תיבת דואר לדוגמה
+	Promail – Sample mailbox	Promail – תיבת דואר לדוגמה
 	Mail server	שרת דואר
 	IMAP and SMTP	IMAP ו-SMTP
 	JMAP	JMAP
@@ -387,7 +387,7 @@
 	Open in new window	פתח בחלון חדש
 	{subject} – Message	{subject} – הודעה
 	About	אודות
-	About MailCraft	אודות MailCraft
+	About Promail	אודות Promail
 	Account information	פרטי החשבון
 	Account settings	הגדרות חשבון
 	Free and open source · MIT OR Apache-2.0	חינמי וקוד פתוח · MIT OR Apache-2.0
@@ -415,8 +415,8 @@
 	Inbox and notifications	דואר נכנס והתראות
 	Info	מידע
 	Kept on this computer: {size}	שמור במחשב הזה: {size}
-	MailCraft talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	MailCraft מתחבר רק לשרתי הדואר שלך, בחיבורים מוצפנים. תמונות מהאינטרנט נטענות רק כשאתה מבקש.
-	MailCraft {version}	MailCraft {version}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail מתחבר רק לשרתי הדואר שלך, בחיבורים מוצפנים. תמונות מהאינטרנט נטענות רק כשאתה מבקש.
+	Promail {version}	Promail {version}
 	Mailbox	תיבת דואר
 	Mailbox settings	הגדרות תיבת דואר
 	Manage rules	ניהול כללים
@@ -543,10 +543,10 @@
 	Exchange (Microsoft 365)	Exchange (Microsoft 365)
 	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
 	Server: {url} (Microsoft Graph)	שרת: {url} (Microsoft Graph)
-	Signing in with Microsoft isn't set up in this copy of MailCraft.	כניסה עם Microsoft לא הוגדרה בעותק הזה של MailCraft.
+	Signing in with Microsoft isn't set up in this copy of Promail.	כניסה עם Microsoft לא הוגדרה בעותק הזה של Promail.
 	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	מסתנכרן דרך Microsoft Graph, לחשבונות עבודה ולימודים שבהם IMAP כבוי. נכנסים עם Microsoft בדפדפן: לא נשמרת סיסמה.
-	In the browser, MailCraft works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	בדפדפן, MailCraft עובד עם ספקי JMAP. הסיסמה נשארת רק בכרטיסייה הזו ונשלחת רק לשרת הדואר שלך.
-	Your mail in the browser. Add a JMAP account (such as Fastmail): MailCraft talks to your mail server directly, and your password stays in this tab only.	הדואר שלך בדפדפן. הוסף חשבון JMAP (כמו Fastmail): ‏MailCraft מתחבר ישירות לשרת הדואר שלך, והסיסמה נשארת רק בכרטיסייה הזו.
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	בדפדפן, Promail עובד עם ספקי JMAP. הסיסמה נשארת רק בכרטיסייה הזו ונשלחת רק לשרת הדואר שלך.
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	הדואר שלך בדפדפן. הוסף חשבון JMAP (כמו Fastmail): ‏Promail מתחבר ישירות לשרת הדואר שלך, והסיסמה נשארת רק בכרטיסייה הזו.
 	Pop out	פתח בחלון
 	Pop in	החזר לחלונית
 	Back to the reading pane	חזרה לחלונית הקריאה
@@ -614,12 +614,12 @@ month	May	מאי
 	Open folder	פתח תיקייה
 	Move…	העבר…
 	Save as an Outlook data file…	שמור כקובץ נתונים של Outlook…
-	Moves to {folder} the next time MailCraft starts.	יועבר אל {folder} בפעם הבאה ש-MailCraft יופעל.
-	Chosen when MailCraft was started (--data or MAILCRAFT_DATA), so it can't be moved here.	נבחר כש-MailCraft הופעל (‎--data או MAILCRAFT_DATA), ולכן אי אפשר להעביר אותו מכאן.
+	Moves to {folder} the next time Promail starts.	יועבר אל {folder} בפעם הבאה ש-Promail יופעל.
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	נבחר כש-Promail הופעל (‎--data או PROMAIL_DATA), ולכן אי אפשר להעביר אותו מכאן.
 	Your mail couldn't be moved, so it stays where it was: {error}	לא ניתן היה להעביר את הדואר, ולכן הוא נשאר במקומו: {error}
 	Your mail is now kept in {folder}	הדואר שלך נשמר עכשיו ב-{folder}
-	Your mail moves there the next time MailCraft starts.	הדואר יועבר לשם בפעם הבאה ש-MailCraft יופעל.
-	Each account's mail, contacts and calendar are kept in a MailCraft data file (.mailcraft) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .mailcraft file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	הדואר, אנשי הקשר ולוח השנה של כל חשבון נשמרים בקובץ נתונים של MailCraft ‏(.mailcraft) בתיקייה הזו, כמו ש-Outlook שומר כל חשבון בקובץ ‎.pst‏ בתיקייה 'קובצי Outlook'. קובץ נתונים של Outlook שאתה פותח מקבל כאן קובץ ‎.mailcraft‏ משלו; הקובץ של Outlook נשאר כפי שהיה. כדי לקבל עותק כ-‎.pst‏, השתמש ב'שמור כקובץ נתונים של Outlook' תחת 'מידע'.
+	Your mail moves there the next time Promail starts.	הדואר יועבר לשם בפעם הבאה ש-Promail יופעל.
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	הדואר, אנשי הקשר ולוח השנה של כל חשבון נשמרים בקובץ נתונים של Promail ‏(.promail) בתיקייה הזו, כמו ש-Outlook שומר כל חשבון בקובץ ‎.pst‏ בתיקייה 'קובצי Outlook'. קובץ נתונים של Outlook שאתה פותח מקבל כאן קובץ ‎.promail‏ משלו; הקובץ של Outlook נשאר כפי שהיה. כדי לקבל עותק כ-‎.pst‏, השתמש ב'שמור כקובץ נתונים של Outlook' תחת 'מידע'.
 	Keep a copy of downloaded mail on the server	השאר עותק של הדואר שהורד בשרת
 	Remove it from the server after	הסר אותו מהשרת אחרי
 	days	ימים
@@ -715,7 +715,7 @@ month	May	מאי
 	Don't send before	אל תשלח לפני
 	Have replies sent to another address	שלח תשובות לכתובת אחרת
 	Held in the Outbox: it will be sent {when}.	מוחזקת בתיבת הדואר היוצא: תישלח ב-{when}.
-	Keep it in the Outbox and send it later (MailCraft has to be running then)	השאר בתיבת הדואר היוצא ושלח מאוחר יותר (MailCraft צריך לפעול אז)
+	Keep it in the Outbox and send it later (Promail has to be running then)	השאר בתיבת הדואר היוצא ושלח מאוחר יותר (Promail צריך לפעול אז)
 	Replies to	תשובות אל
 	Send right away	שלח מיד
 	Sends {when}	נשלחת ב-{when}
@@ -752,7 +752,7 @@ month	May	מאי
 	Clear formatting	נקה עיצוב
 	Insert link	הוסף קישור
 	The selected text	הטקסט שנבחר
-	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of MailCraft wasn't built with Microsoft sign-in, so it can't add this account.	כתובות Outlook.com, Hotmail ו-Live מתחברות רק באמצעות 'כניסה עם Microsoft': Microsoft כבר לא מקבלת סיסמאות מאפליקציות דואר. עותק זה של MailCraft נבנה בלי כניסה של Microsoft, ולכן אינו יכול להוסיף את החשבון.
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	כתובות Outlook.com, Hotmail ו-Live מתחברות רק באמצעות 'כניסה עם Microsoft': Microsoft כבר לא מקבלת סיסמאות מאפליקציות דואר. עותק זה של Promail נבנה בלי כניסה של Microsoft, ולכן אינו יכול להוסיף את החשבון.
 	Back to message	חזרה להודעה
 	Esc	Esc
 	Open it in its app, or save it.	פתח אותו ביישום שלו או שמור אותו.
@@ -787,9 +787,9 @@ month	May	מאי
 	Public Folders	תיקיות ציבוריות
 	Copy the whole message	העתק את כל ההודעה
 	Existing data file (optional)	קובץ נתונים קיים (אופציונלי)
-	Mail from an old .pst or .mailcraft file comes in first	הדואר מקובץ ‎.pst או ‎.mailcraft ישן נכנס קודם
+	Mail from an old .pst or .promail file comes in first	הדואר מקובץ ‎.pst או ‎.promail ישן נכנס קודם
 	Open a data file	פתח קובץ נתונים
-	Bring in an Outlook data file (.pst) or a MailCraft one (.mailcraft). It opens as a mailbox of its own, with its folders, kept on this computer.	ייבא קובץ נתונים של Outlook ‏(.pst) או של MailCraft ‏(.mailcraft). הוא נפתח כתיבת דואר נפרדת עם התיקיות שלה, ונשמר במחשב זה.
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	ייבא קובץ נתונים של Outlook ‏(.pst) או של Promail ‏(.promail). הוא נפתח כתיבת דואר נפרדת עם התיקיות שלה, ונשמר במחשב זה.
 	Move up	העבר למעלה
 	Move down	העבר למטה
 	Updating…	מעדכן…
@@ -803,7 +803,7 @@ month	May	מאי
 	Trust this computer's mail server?	לתת אמון בשרת הדואר שבמחשב זה?
 	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} נמצא במחשב זה ומציג אישור שיצר בעצמו, ששום רשות אינה ערבה לו. כך פועלת תוכנה שמחברת שירות דואר ליישומי דואר. יש לתת בו אמון רק אם התקנת את התוכנה הזאת.
 	Certificate fingerprint (SHA-256)	טביעת האצבע של האישור (SHA-256)
-	MailCraft asks again if the server shows another certificate.	MailCraft ישאל שוב אם השרת יציג אישור אחר.
+	Promail asks again if the server shows another certificate.	Promail ישאל שוב אם השרת יציג אישור אחר.
 	Trust this certificate	לתת אמון באישור זה
 	Certificate not trusted yet	האישור עדיין אינו מהימן
 	The mailbox won't open	תיבת הדואר לא נפתחת
@@ -884,29 +884,29 @@ month	May	מאי
 	Delete this contact?	למחוק את איש הקשר הזה?
 	This contact will be deleted, along with everything kept about them. This can't be undone.	איש הקשר יימחק, יחד עם כל מה שנשמר עליו. אי אפשר לבטל זאת.
 	Export…	ייצוא…
-	{file} isn't a MailCraft backup.	{file} אינו גיבוי של MailCraft.
-	A backup is brought in where MailCraft runs in the browser.	גיבוי נטען במקום שבו MailCraft פועל בדפדפן.
+	{file} isn't a Promail backup.	{file} אינו גיבוי של Promail.
+	A backup is brought in where Promail runs in the browser.	גיבוי נטען במקום שבו Promail פועל בדפדפן.
 	Backup saved as {file}	הגיבוי נשמר בשם {file}
 	Restore…	שחזור…
 	Bring a backup file in. It takes the place of what's kept here now.	טען קובץ גיבוי. הוא מחליף את מה שנשמר כאן כעת.
 	Back up…	גיבוי…
 	Save what's kept here to a file, with a password if you like.	שמור בקובץ את מה שנשמר כאן, עם סיסמה אם תרצה.
-	MailCraft keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	MailCraft שומר את החשבונות, ההגדרות והדואר שלך בדפדפן זה בלבד. ניקוי נתוני הדפדפן עבור אתר זה מסיר אותם: קובץ גיבוי מחזיר אותם, כאן או בדפדפן אחר.
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail שומר את החשבונות, ההגדרות והדואר שלך בדפדפן זה בלבד. ניקוי נתוני הדפדפן עבור אתר זה מסיר אותם: קובץ גיבוי מחזיר אותם, כאן או בדפדפן אחר.
 	Backup	גיבויים
 	The backup's password	סיסמת הגיבוי
-	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	פעולה זו מחליפה את כל מה ש־MailCraft שומר כעת בדפדפן זה: החשבונות, ההגדרות שלהם והדואר שלהם. הסיסמה של כל חשבון תתבקש שוב.
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	פעולה זו מחליפה את כל מה ש־Promail שומר כעת בדפדפן זה: החשבונות, ההגדרות שלהם והדואר שלהם. הסיסמה של כל חשבון תתבקש שוב.
 	Restore from a backup…	שחזור מגיבוי…
 	Restore from backup	שחזור מגיבוי
 	The two passwords aren't the same.	שתי הסיסמאות אינן זהות.
 	Save backup	שמור גיבוי
-	The file can't be opened without this password: MailCraft can't recover it.	אי אפשר לפתוח את הקובץ בלי הסיסמה הזו: MailCraft אינו יכול לשחזר אותה.
+	The file can't be opened without this password: Promail can't recover it.	אי אפשר לפתוח את הקובץ בלי הסיסמה הזו: Promail אינו יכול לשחזר אותה.
 	Without a password, anyone who has the file can read what's in it.	בלי סיסמה, כל מי שמחזיק בקובץ יכול לקרוא את תוכנו.
 	The password again	הסיסמה שוב
 	Password for the file (optional)	סיסמה לקובץ (לא חובה)
 	Include the mail downloaded to this browser	כלול את הדואר שהורד לדפדפן זה
 	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	החשבונות שלך וההגדרות שלהם, הכללים, החתימות, לוחות השנה ואנשי הקשר נשמרים בקובץ אחד. סיסמאות אף פעם אינן בו.
 	Back up	גיבוי
-	Add the rules from a file saved by MailCraft. A rule for an account this computer doesn't have comes in turned off.	מוסיף את הכללים מקובץ ש-MailCraft שמר. כלל של חשבון שאינו במחשב הזה נוסף כשהוא כבוי.
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	מוסיף את הכללים מקובץ ש-Promail שמר. כלל של חשבון שאינו במחשב הזה נוסף כשהוא כבוי.
 	Change…	שינוי…
 	Clean up	ניקוי
 	Export rules	ייצוא כללים
@@ -950,10 +950,10 @@ month	May	מאי
 	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	התיקיות שלה יופיעו תחת החשבון הזה. נדרשת לך גישה אליה בשרת Exchange; תיבות שיש לך אליהן גישה מלאה נפתחות מעצמן.
 	Mailboxes you have full access to open by themselves.	תיבות שיש לך אליהן גישה מלאה נפתחות מעצמן.
 	Shared mailboxes	תיבות דואר משותפות
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} יוסר מ-MailCraft. קובץ הנתונים שלו, {file}, נשאר בתיקייה MailCraft Files: פתח אותו מקובץ › פתיחה וייצוא כדי לראות שוב את הדואר שלו. דבר אינו נמחק בשרת.
-	{email} will be removed from MailCraft. Nothing is deleted on the server.	{email} יוסר מ-MailCraft. דבר אינו נמחק בשרת.
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again.	{email} יוסר מ-MailCraft. קובץ הנתונים שלו, {file}, נשאר בתיקייה MailCraft Files: פתח אותו מקובץ › פתיחה וייצוא כדי לראות שוב את הדואר שלו.
-	{email} will be removed from MailCraft.	{email} יוסר מ-MailCraft.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} יוסר מ-Promail. קובץ הנתונים שלו, {file}, נשאר בתיקייה Promail Files: פתח אותו מקובץ › פתיחה וייצוא כדי לראות שוב את הדואר שלו. דבר אינו נמחק בשרת.
+	{email} will be removed from Promail. Nothing is deleted on the server.	{email} יוסר מ-Promail. דבר אינו נמחק בשרת.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	{email} יוסר מ-Promail. קובץ הנתונים שלו, {file}, נשאר בתיקייה Promail Files: פתח אותו מקובץ › פתיחה וייצוא כדי לראות שוב את הדואר שלו.
+	{email} will be removed from Promail.	{email} יוסר מ-Promail.
 	Add shared mailbox…	הוסף תיבת דואר משותפת…
 	Remove shared mailbox	הסרת תיבת הדואר המשותפת
 	Opened by the server for your access to it	נפתחה על ידי השרת כי יש לך גישה אליה
@@ -969,33 +969,33 @@ month	May	מאי
 	Download	הורדה
 	Join meeting	הצטרפות לפגישה
 	Links:	קישורים:
-	MailCraft {version} is available.	MailCraft {version} זמין.
+	Promail {version} is available.	Promail {version} זמין.
 	What's new	מה חדש
 	You have the newest version.	יש לך את הגרסה החדשה ביותר.
 	Online only: keep none of this account's mail on this computer	מקוון בלבד: לא לשמור דואר של חשבון זה במחשב הזה
 	Online only: none of this account's mail is kept on this computer.	מקוון בלבד: שום דואר של חשבון זה אינו נשמר במחשב הזה.
 	Online only: {email}	מקוון בלבד: {email}
 	New message	הודעה חדשה
-	Open MailCraft to read it.	פתח את MailCraft כדי לקרוא.
-	Portable: everything is kept in MailCraftData beside MailCraft, and passwords only until it closes.	נייד: הכול נשמר ב-MailCraftData לצד MailCraft, והסיסמאות רק עד שהוא נסגר.
-	Close MailCraft?	לסגור את MailCraft?
+	Open Promail to read it.	פתח את Promail כדי לקרוא.
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	נייד: הכול נשמר ב-PromailData לצד Promail, והסיסמאות רק עד שהוא נסגר.
+	Close Promail?	לסגור את Promail?
 	Close anyway	לסגור בכל זאת
 	Edit notes	עריכת הערות
 	Getting them from the server…	מביא אותן מהשרת…
-	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in MailCraft are lost when it closes (you're asked first).	ההודעות מורדות כשפותחים אותן ונשמרות בזיכרון בלבד: שום דבר לא נכתב למחשב הזה. שינויים שנעשו במצב לא מקוון, דואר שעדיין ממתין לשליחה ולוחות שנה, אנשי קשר ופתקים שנשמרו רק ב־MailCraft אובדים כשהוא נסגר (תתבקש לאשר קודם).
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	ההודעות מורדות כשפותחים אותן ונשמרות בזיכרון בלבד: שום דבר לא נכתב למחשב הזה. שינויים שנעשו במצב לא מקוון, דואר שעדיין ממתין לשליחה ולוחות שנה, אנשי קשר ופתקים שנשמרו רק ב־Promail אובדים כשהוא נסגר (תתבקש לאשר קודם).
 	Mail older than what's kept here is only on the server.	דואר ישן יותר ממה שנשמר כאן נמצא רק בשרת.
 	Search the server	חיפוש בשרת
 	Searching the server…	מחפש בשרת…
 	Show more	הצג עוד
 	The account list (no passwords), the window's settings and the log	רשימת החשבונות (ללא סיסמאות), הגדרות החלון והיומן
 	The server found {n}	השרת מצא {n}
-	These are held in memory only, as their accounts are online only, and are lost if MailCraft closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	אלה נשמרים בזיכרון בלבד, כי החשבונות שלהם מקוונים בלבד, ויאבדו אם MailCraft ייסגר עכשיו: {what}. התחבר ושלח אותם קודם (שליחה / קבלה), או סגור בכל זאת.
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	אלה נשמרים בזיכרון בלבד, כי החשבונות שלהם מקוונים בלבד, ויאבדו אם Promail ייסגר עכשיו: {what}. התחבר ושלח אותם קודם (שליחה / קבלה), או סגור בכל זאת.
 	{n} more on the server	{n} נוספות בשרת
 	Changes not yet on the server: {n}	שינויים שעדיין לא בשרת: {n}
 	Messages waiting to be sent: {n}	הודעות שממתינות לשליחה: {n}
 	{day} {month}	{day} ב{month}
 	Restart to update	הפעל מחדש לעדכון
-	MailCraft {version} is downloaded. It installs when you close MailCraft.	MailCraft {version} הורד. הוא יותקן כשתסגור את MailCraft.
+	Promail {version} is downloaded. It installs when you close Promail.	Promail {version} הורד. הוא יותקן כשתסגור את Promail.
 	Reminder	תזכורת
 	None	ללא
 	1 minute	דקה אחת
@@ -1160,7 +1160,7 @@ month	May	מאי
 	Certificates from signed mail: {n}	תעודות מדואר חתום: {n}
 	Import certificate	ייבוא תעודה
 	The password {file} was saved with:	הסיסמה שבה נשמר {file}:
-	Its private key is kept in the system's keychain, not in MailCraft's files.	המפתח הפרטי שלה נשמר במחזיק המפתחות של המערכת, לא בקבצים של MailCraft.
+	Its private key is kept in the system's keychain, not in Promail's files.	המפתח הפרטי שלה נשמר במחזיק המפתחות של המערכת, לא בקבצים של Promail.
 	Import	ייבוא
 	Sign	חתימה
 	Encrypt	הצפנה
@@ -1207,7 +1207,7 @@ month	May	מאי
 	Use	שימוש
 	no certificate with its key was found	לא נמצאה תעודה עם המפתח שלה
 	the PIN is wrong, or the card is locked	קוד ה־PIN שגוי, או שהכרטיס נעול
-	this system's keychain can't sign for MailCraft: use a smart card's module, or import a .p12 file	מחזיק המפתחות של מערכת זו אינו יכול לחתום עבור MailCraft: השתמש במודול של כרטיס חכם, או ייבא קובץ ‎.p12
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	מחזיק המפתחות של מערכת זו אינו יכול לחתום עבור Promail: השתמש במודול של כרטיס חכם, או ייבא קובץ ‎.p12
 	Unlock	ביטול נעילה
 	Unlock…	ביטול נעילה…
 	Unlock certificate	ביטול נעילת התעודה
@@ -1216,7 +1216,7 @@ month	May	מאי
 	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	הזן שוב את הסיסמה כדי לחתום ולפענח בדף הזה (היא פותחת כל אישור שזו הסיסמה שלו)
 	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	התעודה שלך נעולה בדפדפן הזה: בטל את הנעילה עם הסיסמה שלה (קובץ › מידע › אבטחה)
 	there's no certificate kept in this browser: import its .p12 file	אין תעודה שמורה בדפדפן הזה: ייבא את קובץ ה־‎.p12 שלה
-	smart cards and the system's keychain are used by the MailCraft desktop app, not in the browser	כרטיסים חכמים ומחזיק המפתחות של המערכת משמשים באפליקציית MailCraft לשולחן העבודה, לא בדפדפן
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	כרטיסים חכמים ומחזיק המפתחות של המערכת משמשים באפליקציית Promail לשולחן העבודה, לא בדפדפן
 	the browser can't ask a certificate's authority	הדפדפן אינו יכול לשאול את הרשות של תעודה
 	A certificate this computer already has, its key staying where it is	תעודה שכבר יש במחשב הזה; המפתח שלה נשאר במקומו
 	Look in Windows	חיפוש ב־Windows
@@ -1229,37 +1229,37 @@ month	May	מאי
 	the certificate is in another computer's certificate store	התעודה נמצאת במאגר התעודות של מחשב אחר
 	On a smart card, or kept by the system: the key stays where it is.	על כרטיס חכם, או שמור במערכת: המפתח נשאר במקומו.
 	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows אינו יכול להסכים על מפתח עם מפתח ה־EC הזה (ייתכן שהספק שלו שומר אותו לחתימה בלבד)
-	the card has few PIN tries left, so MailCraft won't try it: give its PIN again (File › Info › Security › Use a smart card…)	נותרו לכרטיס מעט ניסיונות PIN, ולכן MailCraft לא ינסה: הזן שוב את ה־PIN (קובץ › מידע › אבטחה › שימוש בכרטיס חכם…)
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	נותרו לכרטיס מעט ניסיונות PIN, ולכן Promail לא ינסה: הזן שוב את ה־PIN (קובץ › מידע › אבטחה › שימוש בכרטיס חכם…)
 	the list holds only what changed since another one	הרשימה מכילה רק את מה שהשתנה מאז רשימה אחרת
 	the list covers only some certificates or reasons	הרשימה מכסה רק חלק מהתעודות או מהסיבות
 	the list is for other certificates	הרשימה מיועדת לתעודות אחרות
-	the list has a part MailCraft can't read	ברשימה יש חלק ש־MailCraft אינו יכול לקרוא
+	the list has a part Promail can't read	ברשימה יש חלק ש־Promail אינו יכול לקרוא
 	the list's entry for the certificate can't be read	לא ניתן לקרוא את רשומת הרשימה עבור התעודה
 	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	לתעודה אין סיסמה, ולכן הדפדפן משתמש בה עד שהדף ייסגר ואינו שומר אותה
 	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	הכרטיס צריך את ה־PIN שלו (הזן אותו בקובץ › מידע › אבטחה › שימוש בכרטיס חכם…)
-	the card refused its PIN, so MailCraft forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	הכרטיס דחה את ה־PIN, ולכן MailCraft שכח אותו: הכרטיס היה ננעל אילו נוסה שוב (הזן אותו שוב בקובץ › מידע › אבטחה › שימוש בכרטיס חכם…)
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	הכרטיס דחה את ה־PIN, ולכן Promail שכח אותו: הכרטיס היה ננעל אילו נוסה שוב (הזן אותו שוב בקובץ › מידע › אבטחה › שימוש בכרטיס חכם…)
 	Close without updating	לסגור בלי לעדכן
-	Downloading MailCraft {version}…	מוריד את MailCraft {version}…
-	Downloading MailCraft {version}… {percent}%	מוריד את MailCraft {version}… {percent}%
-	If you close MailCraft now, the download pauses, and carries on from where it stopped the next time you open MailCraft.	אם תסגור את MailCraft עכשיו, ההורדה תושהה ותמשיך מהמקום שבו נעצרה בפעם הבאה שתפתח את MailCraft.
-	Install MailCraft {version} as it closes?	להתקין את MailCraft {version} בזמן הסגירה?
-	It installs the next time you close MailCraft.	הוא יותקן בפעם הבאה שתסגור את MailCraft.
-	It installs when you close MailCraft.	הוא יותקן כשתסגור את MailCraft.
-	Keep MailCraft open	להשאיר את MailCraft פתוח
-	MailCraft {version} is downloading.	MailCraft {version} מורד.
-	MailCraft {version} is ready	MailCraft {version} מוכן
-	MailCraft {version} is ready. Restart now to install it, or it installs when you close MailCraft.	MailCraft {version} מוכן. הפעל מחדש עכשיו כדי להתקין אותו, או שהוא יותקן כשתסגור את MailCraft.
-	Restart MailCraft to install it now, or it installs when you close MailCraft.	הפעל מחדש את MailCraft כדי להתקין אותו עכשיו, או שהוא יותקן כשתסגור את MailCraft.
-	MailCraft is updated to {version}.	MailCraft עודכן לגרסה {version}.
-	MailCraft {version} didn't install. It's offered again.	MailCraft {version} לא הותקן. הוא יוצע שוב.
+	Downloading Promail {version}…	מוריד את Promail {version}…
+	Downloading Promail {version}… {percent}%	מוריד את Promail {version}… {percent}%
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	אם תסגור את Promail עכשיו, ההורדה תושהה ותמשיך מהמקום שבו נעצרה בפעם הבאה שתפתח את Promail.
+	Install Promail {version} as it closes?	להתקין את Promail {version} בזמן הסגירה?
+	It installs the next time you close Promail.	הוא יותקן בפעם הבאה שתסגור את Promail.
+	It installs when you close Promail.	הוא יותקן כשתסגור את Promail.
+	Keep Promail open	להשאיר את Promail פתוח
+	Promail {version} is downloading.	Promail {version} מורד.
+	Promail {version} is ready	Promail {version} מוכן
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} מוכן. הפעל מחדש עכשיו כדי להתקין אותו, או שהוא יותקן כשתסגור את Promail.
+	Restart Promail to install it now, or it installs when you close Promail.	הפעל מחדש את Promail כדי להתקין אותו עכשיו, או שהוא יותקן כשתסגור את Promail.
+	Promail is updated to {version}.	Promail עודכן לגרסה {version}.
+	Promail {version} didn't install. It's offered again.	Promail {version} לא הותקן. הוא יוצע שוב.
 	Restart now	להפעיל מחדש עכשיו
-	The update is downloaded and checked. It installs now, as MailCraft closes, which takes a moment; open MailCraft again when it's done.	העדכון הורד ונבדק. הוא מותקן עכשיו, בזמן ש-MailCraft נסגר, וזה לוקח רגע; פתח את MailCraft שוב כשזה יסתיים.
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	העדכון הורד ונבדק. הוא מותקן עכשיו, בזמן ש-Promail נסגר, וזה לוקח רגע; פתח את Promail שוב כשזה יסתיים.
 	Update and close	לעדכן ולסגור
 	Windows asks for an administrator's permission.	Windows יבקש אישור של מנהל מערכת.
 	The system asks for your password to install it.	המערכת תבקש את הסיסמה שלך כדי להתקין אותו.
 	Your software installer opens to install it.	מתקין התוכנות שלך ייפתח כדי להתקין אותו.
 	An update is still downloading	עדכון עדיין בהורדה
-	MailCraft {version} is downloading ({done} of {total}).	MailCraft {version} מורד ({done} מתוך {total}).
+	Promail {version} is downloading ({done} of {total}).	Promail {version} מורד ({done} מתוך {total}).
 	Add another…	הוסף עוד…
 	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	אישור מחודש מקבל את החתימה וההצפנה; הישן נשמר לקריאת דואר קודם
 	Older certificate, valid until {date}: kept to read mail encrypted to it	אישור קודם, בתוקף עד {date}: נשמר לקריאת דואר שהוצפן עבורו
@@ -1273,7 +1273,7 @@ month	May	מאי
 	Calendars at {url}	לוחות שנה בכתובת {url}
 	Calendars come from a server of their own: give its address and sign-in	לוחות השנה נמצאים בשרת נפרד: יש להזין את כתובתו ואת פרטי הכניסה
 	Looked for when the account syncs	יחופש כשהחשבון מסתנכרן
-	MailCraft looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	MailCraft מחפש את לוחות השנה ואנשי הקשר שלך בשרת של ספק הדואר. אם הם לא נמצאים, יש להזין את הכתובות מדפי העזרה של הספק; שדה שיישאר ריק ימשיך להיות מחופש.
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail מחפש את לוחות השנה ואנשי הקשר שלך בשרת של ספק הדואר. אם הם לא נמצאים, יש להזין את הכתובות מדפי העזרה של הספק; שדה שיישאר ריק ימשיך להיות מחופש.
 	No calendars were found at the address given: check it, and its sign-in	לא נמצאו לוחות שנה בכתובת שהוזנה: יש לבדוק אותה ואת פרטי הכניסה
 	Some providers want an app password for calendars: make one in your account's settings there.	יש ספקים שדורשים סיסמת אפליקציה ללוחות שנה: אפשר ליצור אחת בהגדרות החשבון אצלם.
 	The calendar server has its own user name and password	לשרת לוח השנה יש שם משתמש וסיסמה משלו
@@ -1304,15 +1304,15 @@ month	May	מאי
 	Everyone in your organisation's directory, asked of the server	כל מי שבספרייה של הארגון שלך, בשאילתה לשרת
 	Global Address List	רשימת הכתובות הכללית
 	Indigo	אינדיגו
-	Left empty: MailCraft's own	ריק: זה של MailCraft
-	Only if your organisation's server refuses MailCraft: the name of a mail program it lets in.	רק אם השרת של הארגון שלך דוחה את MailCraft: שם של תוכנת דואר שהוא מקבל.
+	Left empty: Promail's own	ריק: זה של Promail
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	רק אם השרת של הארגון שלך דוחה את Promail: שם של תוכנת דואר שהוא מקבל.
 	Only letters, digits, spaces and punctuation, up to 256 characters.	רק אותיות, ספרות, רווחים וסימני פיסוק, עד 256 תווים.
 	Orange	כתום
 	Minimize	מזעור
 	Maximize	הגדלה
 	Restore	שחזור
 	Use the system title bar	שימוש בשורת הכותרת של המערכת
-	Applies when MailCraft starts again	יחול בפעם הבאה ש-MailCraft יופעל
+	Applies when Promail starts again	יחול בפעם הבאה ש-Promail יופעל
 	Red	אדום
 	Refresh: search the directory again and read the address books from the server	רענון: חיפוש חוזר בספרייה וקריאה מחדש של פנקסי הכתובות מהשרת
 	Rose	ורוד
@@ -1329,7 +1329,7 @@ month	May	מאי
 	Violet	סגול
 	Allow searching the directory…	לאפשר חיפוש בספרייה…
 	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft תשאל בדפדפן; הכניסה לדואר שלך נשארת כמו שהיא
-	Your organisation's directory needs your permission to be searched from MailCraft.	כדי לחפש בספרייה של הארגון שלך מ-MailCraft נדרשת ההרשאה שלך.
+	Your organisation's directory needs your permission to be searched from Promail.	כדי לחפש בספרייה של הארגון שלך מ-Promail נדרשת ההרשאה שלך.
 	Keep unlocked in this browser	להשאיר פתוח בדפדפן הזה
 	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	הסיסמה נשמרת חתומה במפתח שהדפדפן הזה יוצר ולעולם אינו מוציא: כל מי שמשתמש בפרופיל הדפדפן הזה יכול לחתום ולקרוא את הדואר המוצפן שלך, ואף אחד לא יכול לקחת את המפתח למקום אחר.
 	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	הדפדפן שומר את הקובץ, נעול בסיסמה שלו, ואת הסיסמה חתומה במפתח שלעולם אינו עוזב את הדפדפן הזה.
@@ -1349,7 +1349,7 @@ month	May	מאי
 	Original size	גודל מקורי
 	Write replies and forwards in a window of their own	כתיבת תשובות והעברות בחלון משלהן
 	Show Favorites at the top of the folder pane	הצגת מועדפים בראש חלונית התיקיות
-	Messages still being sent: {n}. They may not go if MailCraft closes now: wait a moment, or close anyway.	הודעות שעדיין נשלחות: {n}. ייתכן שלא יישלחו אם MailCraft ייסגר עכשיו: המתן רגע, או סגור בכל זאת.
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	הודעות שעדיין נשלחות: {n}. ייתכן שלא יישלחו אם Promail ייסגר עכשיו: המתן רגע, או סגור בכל זאת.
 	Add meeting invitations to the calendar as tentative when they arrive	הוספת הזמנות לפגישות ללוח השנה כטנטטיביות כשהן מגיעות
 	Before they're answered; nothing is sent until you answer	לפני שעונים עליהן; דבר אינו נשלח עד שתענה
 	View message source	הצג את מקור ההודעה
@@ -1451,13 +1451,13 @@ month	May	מאי
 	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	לא ניתן היה לקרוא לאילו הודעות עונות התשובות הממתינות בדואר היוצא: ייתכן שהדואר הזה לא יסומן כנענה
 	Checking your data file	בודק את קובץ הנתונים
 	Opening your mail…	פותח את הדואר…
-	{file} wasn't closed properly last time. MailCraft is checking it; a large file can take a minute or two.	{file} לא נסגר כראוי בפעם הקודמת. MailCraft בודק אותו; בקובץ גדול זה עשוי להימשך דקה או שתיים.
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	{file} לא נסגר כראוי בפעם הקודמת. Promail בודק אותו; בקובץ גדול זה עשוי להימשך דקה או שתיים.
 	{percent}% checked	נבדקו {percent}%
 	{done} of {total} data files	{done} מתוך {total} קובצי נתונים
 	Some of your mail couldn't be opened	לא ניתן היה לפתוח חלק מהדואר שלך
-	MailCraft opens without them; each account says what's wrong when you use it.	MailCraft נפתח בלעדיהם; כל חשבון יציין מה הבעיה כשתשתמש בו.
+	Promail opens without them; each account says what's wrong when you use it.	Promail נפתח בלעדיהם; כל חשבון יציין מה הבעיה כשתשתמש בו.
 	Continue	המשך
-	MailCraft couldn't open its data files, so it runs without its mail cache this time.	MailCraft לא הצליח לפתוח את קובצי הנתונים, ולכן הפעם הוא פועל ללא מטמון הדואר.
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail לא הצליח לפתוח את קובצי הנתונים, ולכן הפעם הוא פועל ללא מטמון הדואר.
 	Indexing {percent}%	אינדוקס {percent}%
 	Indexing…	מאנדקס…
 	Making your mail searchable: {done} of {total} messages	הדואר שלך מוכן לחיפוש: {done} מתוך {total} הודעות
@@ -1474,7 +1474,7 @@ month	May	מאי
 	About {n} min left	נותרו כ־{n} דק׳
 	Another program is using the data file.	תוכנה אחרת משתמשת בקובץ הנתונים.
 	Calendar items: {n}	פריטי לוח שנה: {n}
-	Close MailCraft	לסגור את MailCraft
+	Close Promail	לסגור את Promail
 	Contacts: {n}	אנשי קשר: {n}
 	Continue importing	להמשיך בייבוא
 	Counting items…	סופרים פריטים…
@@ -1502,9 +1502,9 @@ month	May	מאי
 	Keep what's imported	לשמור את מה שיובא
 	Not imported yet	עדיין לא יובא
 	Less than a minute left	נותרה פחות מדקה
-	MailCraft is importing {file} ({percent}%). If you close it now, the import goes on the next time you open MailCraft.	MailCraft מייבא את {file} ‏({percent}%). אם תסגרו אותו עכשיו, הייבוא ימשיך בפעם הבאה שתפתחו את MailCraft.
-	MailCraft is importing {file}. If you close it now, the import goes on the next time you open MailCraft.	MailCraft מייבא את {file}. אם תסגרו אותו עכשיו, הייבוא ימשיך בפעם הבאה שתפתחו את MailCraft.
-	MailCraft makes its own copy, about {size}, in {folder}.	MailCraft יוצר עותק משלו, בגודל של כ־{size}, ב־{folder}.
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail מייבא את {file} ‏({percent}%). אם תסגרו אותו עכשיו, הייבוא ימשיך בפעם הבאה שתפתחו את Promail.
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail מייבא את {file}. אם תסגרו אותו עכשיו, הייבוא ימשיך בפעם הבאה שתפתחו את Promail.
+	Promail makes its own copy, about {size}, in {folder}.	Promail יוצר עותק משלו, בגודל של כ־{size}, ב־{folder}.
 	Messages: {done} of {total}	הודעות: {done} מתוך {total}
 	Not brought in	מה שלא יובא
 	Not brought in so far: {n}	לא יובאו עד כה: {n}
@@ -1524,7 +1524,7 @@ month	May	מאי
 	The data file isn't where it was.	קובץ הנתונים כבר לא נמצא במקומו.
 	The file is damaged: reading stopped early ({n})	הקובץ פגום: הקריאה נעצרה מוקדם ({n})
 	The part imported so far is deleted. The data file itself isn't changed.	החלק שיובא עד כה יימחק. קובץ הנתונים עצמו לא משתנה.
-	There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).	אין מקום לעותק. פנו מקום, או העבירו את תיקיית הנתונים של MailCraft (קובץ › אפשרויות).
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	אין מקום לעותק. פנו מקום, או העבירו את תיקיית הנתונים של Promail (קובץ › אפשרויות).
 	There's too little room left on the drive ({free} free).	נשאר מעט מדי מקום בכונן (‏{free} פנויים).
 	This data file is already open as {name}.	קובץ הנתונים הזה כבר פתוח בשם {name}.
 	This file couldn't be looked at: {error}	לא ניתן היה לבדוק את הקובץ: {error}
@@ -1540,14 +1540,14 @@ month	May	מאי
 	{n} attachments were too big to bring in	{n} קבצים מצורפים היו גדולים מכדי לייבא אותם
 	{n} contacts, calendar items, tasks or notes couldn't be read	לא ניתן היה לקרוא {n} אנשי קשר, פריטי לוח שנה, משימות או פתקים
 	{n} folders couldn't be read	לא ניתן היה לקרוא {n} תיקיות
-	{n} folders of a kind MailCraft has no place for	{n} תיקיות מסוג שאין לו מקום ב־MailCraft
+	{n} folders of a kind Promail has no place for	{n} תיקיות מסוג שאין לו מקום ב־Promail
 	{n} folders were nested too deep	{n} תיקיות היו מקוננות עמוק מדי
 	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	לא ניתן היה לשמור את הרשימות של {n} תיקיות (הדואר שלהן נשמר, בלי רשימה)
 	{n} items couldn't be used (such as an empty note)	לא ניתן היה להשתמש ב־{n} פריטים (כמו פתק ריק)
 	{n} items for other reasons	{n} פריטים מסיבות אחרות
 	{n} items in those folders	{n} פריטים בתיקיות האלה
 	{n} message texts couldn't be converted	לא ניתן היה להמיר את הטקסט של {n} הודעות
-	{n} message texts were in a character set MailCraft can't read	הטקסט של {n} הודעות היה בקידוד ש־MailCraft לא יודע לקרוא
+	{n} message texts were in a character set Promail can't read	הטקסט של {n} הודעות היה בקידוד ש־Promail לא יודע לקרוא
 	{n} messages couldn't be put back together	לא ניתן היה להרכיב מחדש {n} הודעות
 	{n} messages couldn't be read	לא ניתן היה לקרוא {n} הודעות
 	{n} messages couldn't be saved	לא ניתן היה לשמור {n} הודעות
@@ -1556,7 +1556,7 @@ month	May	מאי
 	{n} recipients had no address	ל־{n} נמענים לא הייתה כתובת
 	{n} s	{n} שנ׳
 	{time} so far	{time} עד כה
-	A data file with room to give back is made smaller as MailCraft closes, when that takes half a minute at most. Otherwise it's done while MailCraft is left alone, or with Compact now under Info.	קובץ נתונים שיש בו מקום לפנות מוקטן כש-MailCraft נסגר, אם זה לוקח חצי דקה לכל היותר. אחרת זה נעשה כש-MailCraft לא בשימוש, או בלחצן „לדחוס עכשיו” במידע.
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	קובץ נתונים שיש בו מקום לפנות מוקטן כש-Promail נסגר, אם זה לוקח חצי דקה לכל היותר. אחרת זה נעשה כש-Promail לא בשימוש, או בלחצן „לדחוס עכשיו” במידע.
 	Being compacted…	בדחיסה…
 	Close now	לסגור עכשיו
 	Close without compacting	לסגור בלי לדחוס
@@ -1576,10 +1576,10 @@ month	May	מאי
 	Gives the room deleted mail took back to the drive. Your mail stays as it is.	מחזיר לכונן את המקום שתפס דואר שנמחק. הדואר שלך נשאר כמו שהוא.
 	Hide	להסתיר
 	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	זה ממשיך ברקע אם מסתירים את החלון. הדואר שלך נשאר כמו שהוא: רק המקום שהוא תופס משתנה.
-	It has about {size} to give back, but that takes {time}, longer than MailCraft waits as it closes. Meanwhile nothing of this account can be opened.	אפשר לפנות כ-{size}, אבל זה לוקח {time}, יותר ממה ש-MailCraft ממתין בסגירה. בינתיים אי אפשר לפתוח שום דבר מהחשבון הזה.
-	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; MailCraft closes when it's done.	אפשר לפנות כ-{size}. זה נעשה בהעתקה לקובץ חדש, וזה יכול לקחת דקות רבות לקובץ גדול; MailCraft ייסגר כשזה יסתיים.
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	אפשר לפנות כ-{size}, אבל זה לוקח {time}, יותר ממה ש-Promail ממתין בסגירה. בינתיים אי אפשר לפתוח שום דבר מהחשבון הזה.
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	אפשר לפנות כ-{size}. זה נעשה בהעתקה לקובץ חדש, וזה יכול לקחת דקות רבות לקובץ גדול; Promail ייסגר כשזה יסתיים.
 	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	הושאר כמו שהיה: הדחיסה לוקחת כ-{time}. „לדחוס עכשיו” עושה זאת, כמה זמן שזה ייקח.
-	MailCraft has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time MailCraft opens.	בחלק הזה MailCraft משתמש בקובץ הנתונים לבדו, ולכן אי אפשר לעצור אותו. שום דבר לא אובד אם המחשב נכבה בינתיים: הקובץ ייבדק בפעם הבאה ש-MailCraft ייפתח.
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	בחלק הזה Promail משתמש בקובץ הנתונים לבדו, ולכן אי אפשר לעצור אותו. שום דבר לא אובד אם המחשב נכבה בינתיים: הקובץ ייבדק בפעם הבאה ש-Promail ייפתח.
 	Making the data file smaller: the room deleted mail took goes back to the drive.	מקטין את קובץ הנתונים: המקום שתפס דואר שנמחק חוזר לכונן.
 	Measuring the data file…	מודד את קובץ הנתונים…
 	Not compacted: {error}	לא נדחס: {error}
@@ -1626,15 +1626,15 @@ month	May	מאי
 	High	גבוהה
 	Hide completed	הסתר שהושלמו
 	Tasks: {n}	משימות: {n}
-	MailCraft's copy of this file is beside it, with what was changed in MailCraft: {file}	העותק של MailCraft מהקובץ הזה נמצא לצדו, עם מה שהשתנה ב־MailCraft: {file}
-	The file has changed since MailCraft read it.	הקובץ השתנה מאז ש־MailCraft קרא אותו.
-	MailCraft has no note of what came in from this file before, so its changes can't be read in.	ל-MailCraft אין רישום של מה שהגיע מהקובץ הזה קודם, ולכן אי אפשר לקרוא את השינויים שבו.
-	This file's folder can't be written: MailCraft's copy, about {size}, goes in {folder}.	אי אפשר לכתוב לתיקייה של הקובץ הזה: העותק של MailCraft, בגודל של כ־{size}, יישמר ב־{folder}.
-	MailCraft keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	MailCraft שומר עותק משלו לצד הקובץ, בגודל של כ־{size}, ב־{folder}. הקובץ עצמו לעולם אינו משתנה.
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	העותק של Promail מהקובץ הזה נמצא לצדו, עם מה שהשתנה ב־Promail: {file}
+	The file has changed since Promail read it.	הקובץ השתנה מאז ש־Promail קרא אותו.
+	Promail has no note of what came in from this file before, so its changes can't be read in.	ל-Promail אין רישום של מה שהגיע מהקובץ הזה קודם, ולכן אי אפשר לקרוא את השינויים שבו.
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	אי אפשר לכתוב לתיקייה של הקובץ הזה: העותק של Promail, בגודל של כ־{size}, יישמר ב־{folder}.
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail שומר עותק משלו לצד הקובץ, בגודל של כ־{size}, ב־{folder}. הקובץ עצמו לעולם אינו משתנה.
 	There isn't room for the copy beside the file. Free up space on that drive.	אין מקום לעותק לצד הקובץ. פנו מקום בכונן הזה.
 	Read the changes in	לקרוא את השינויים
 	Open as it was	לפתוח כפי שהיה
-	It's an account in another MailCraft data folder: {folder}	זה חשבון בתיקיית נתונים אחרת של MailCraft: {folder}
+	It's an account in another Promail data folder: {folder}	זה חשבון בתיקיית נתונים אחרת של Promail: {folder}
 	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	פתחו אותו שם, או קחו אותו לכאן: הוא יהיה אז של תיקיית הנתונים הזו, ויש להסיר את החשבון שלו שם.
 	Take it over and read the changes in	לקחת ולקרוא את השינויים
 	Take it over	לקחת לכאן
@@ -1650,7 +1650,7 @@ month	May	מאי
 	its owner withdrew the key on {date}	הבעלים משך את המפתח ב־{date}
 	OpenPGP key {fingerprint}	מפתח OpenPGP {fingerprint}
 	Signed by {signer}: the signature holds (OpenPGP key {key}).	נחתמה על ידי {signer}: החתימה תקפה (מפתח OpenPGP {key}).
-	Signed with the OpenPGP key {key}, which MailCraft doesn't have, so the signature can't be checked.	נחתמה במפתח OpenPGP {key}, שאין ל־MailCraft, ולכן אי אפשר לבדוק את החתימה.
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	נחתמה במפתח OpenPGP {key}, שאין ל־Promail, ולכן אי אפשר לבדוק את החתימה.
 	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	המפתח שלהם מגיע עם הדואר שלהם (Autocrypt), או שאפשר לייבא אותו בקובץ › מידע › אבטחה.
 	Encryption available: every recipient can receive it (S/MIME)	הצפנה זמינה: כל הנמענים יכולים לקבל אותה (S/MIME)
 	Encryption available: every recipient can receive it (OpenPGP)	הצפנה זמינה: כל הנמענים יכולים לקבל אותה (OpenPGP)
@@ -1659,10 +1659,10 @@ month	May	מאי
 	OpenPGP	OpenPGP
 	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	חתימה והצפנה ב־S/MIME או ב־OpenPGP; ״אוטומטי״ בוחר את מה שכל הנמענים יכולים לקבל
 	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	נחתמה בתעודה או במפתח OpenPGP שלך: הנמענים יודעים שהיא ממך ושלא שונתה
-	Only the recipients can read it: each needs a certificate or OpenPGP key MailCraft has	רק הנמענים יכולים לקרוא אותה: לכל אחד מהם צריכים להיות תעודה או מפתח OpenPGP ב־MailCraft
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	רק הנמענים יכולים לקרוא אותה: לכל אחד מהם צריכים להיות תעודה או מפתח OpenPGP ב־Promail
 	Signing and encryption	חתימה והצפנה
 	Encrypt when every recipient can receive it	להצפין כשכל הנמענים יכולים לקבל אותה
-	A new message is encrypted by itself while MailCraft has a certificate or OpenPGP key for everyone in it.	הודעה חדשה מוצפנת מעצמה כל עוד יש ל־MailCraft תעודה או מפתח OpenPGP לכל מי שבה.
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	הודעה חדשה מוצפנת מעצמה כל עוד יש ל־Promail תעודה או מפתח OpenPGP לכל מי שבה.
 	Withdrawn on {date}	נמשך ב־{date}
 	It ran out on {date}	פג ב־{date}
 	Valid until {date}	בתוקף עד {date}
@@ -1683,10 +1683,10 @@ month	May	מאי
 	They come with their mail, or from a key file they gave you.	הם מגיעים עם הדואר שלהם, או מקובץ מפתח שהם נתנו לכם.
 	Import someone's key…	ייבוא מפתח של מישהו…
 	Import OpenPGP key	ייבוא מפתח OpenPGP
-	Its secret part is kept in the system's keychain, not in MailCraft's files; the passphrase isn't kept.	החלק הסודי שלו נשמר במחזיק המפתחות של המערכת, לא בקבצים של MailCraft; משפט הסיסמה לא נשמר.
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	החלק הסודי שלו נשמר במחזיק המפתחות של המערכת, לא בקבצים של Promail; משפט הסיסמה לא נשמר.
 	this account has no OpenPGP key to decrypt it with (File › Info › Security)	לחשבון הזה אין מפתח OpenPGP לפענוח (קובץ › מידע › אבטחה)
 	it can't be decrypted with your OpenPGP key	אי אפשר לפענח אותה במפתח OpenPGP שלך
-	your OpenPGP keys are used by the MailCraft desktop app, not in the browser	מפתחות OpenPGP שלך משמשים באפליקציה של MailCraft לשולחן העבודה, לא בדפדפן
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	מפתחות OpenPGP שלך משמשים באפליקציה של Promail לשולחן העבודה, לא בדפדפן
 	Not sent yet: this is a draft.	עדיין לא נשלח: זוהי טיוטה.
 	Show web pictures unless a message looks suspicious	הצג תמונות מהאינטרנט אלא אם ההודעה נראית חשודה
 	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	ההודעה נראית חשודה או שלא ניתן היה לאשר את השולח, ולכן התמונות נשארות מוסתרות.
@@ -1707,7 +1707,7 @@ month	May	מאי
 	Add an email account instead	הוספת חשבון דואר אלקטרוני במקום זאת
 	Server: {url} (CalDAV and CardDAV)	שרת: {url} (CalDAV ו־CardDAV)
 	Not available: this account has no mail server.	לא זמין: לחשבון הזה אין שרת דואר.
-	Your mail came over from MailCraft's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	הדואר שלך הועבר מה-Flatpak הקודם של MailCraft, שעדיין מותקן. כדי להסיר אותו, הרץ: flatpak uninstall --delete-data {id}
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	הדואר שלך הועבר מה-Flatpak הקודם של Promail, שעדיין מותקן. כדי להסיר אותו, הרץ: flatpak uninstall --delete-data {id}
 	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	נפתחה מתוך {file}. היא לא נמצאת באף תיקייה, התמונות שלה מהרשת נטענות רק אם תבקש, ואחרי הסגירה לא נשאר זכר.
 	To-Do Bar	סרגל המטלות
 	Appointments	פגישות
@@ -1717,7 +1717,7 @@ month	May	מאי
 	Show the calendar, what's coming up and your tasks beside the mail	הצג את לוח השנה, את מה שמתקרב ואת המשימות שלך לצד הדואר
 	Read / Unread (Ctrl+Q / Ctrl+U)	נקרא / לא נקרא (Ctrl+Q / Ctrl+U)
 	{name} couldn't be downloaded: {error}	לא ניתן היה להוריד את {name}: {error}
-	Something went wrong in the window, and what it was doing was stopped. MailCraft goes on; the log says where it happened.	משהו השתבש בחלון, ומה שעשה הופסק. MailCraft ממשיך לפעול; היומן מציין היכן זה קרה.
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	משהו השתבש בחלון, ומה שעשה הופסק. Promail ממשיך לפעול; היומן מציין היכן זה קרה.
 	Font size	גודל גופן
 	Repeats every	חזרה כל
 	On these days	בימים אלה
@@ -1791,7 +1791,7 @@ count	occurrences	פעמים
 	Sending	שליחה
 	Receiving	קבלה
 	On the server: {account}	בשרת: {account}
-	The server runs these on new mail, even while MailCraft is closed.	השרת מפעיל אותם על דואר חדש, גם כש-MailCraft סגור.
+	The server runs these on new mail, even while Promail is closed.	השרת מפעיל אותם על דואר חדש, גם כש-Promail סגור.
 	Reading the rules on the server…	קורא את הכללים מהשרת…
 	New rule on the server…	כלל חדש בשרת…
 	Made in another program: it can be turned on or off, moved or deleted here	נוצר בתוכנה אחרת: כאן אפשר להפעיל או לכבות, להזיז או למחוק אותו
@@ -1823,7 +1823,7 @@ count	occurrences	פעמים
 	Make an app password	יצירת סיסמה לאפליקציה
 	Custom…	מותאם אישית…
 	Start in	התחל ב
-	What opens when MailCraft starts	מה שנפתח כש-MailCraft מתחיל
+	What opens when Promail starts	מה שנפתח כש-Promail מתחיל
 	The first account's Inbox	תיבת הדואר הנכנס של החשבון הראשון
 	The folder open last	התיקייה שנפתחה לאחרונה
 	Add reminder…	הוספת תזכורת…
@@ -2013,18 +2013,18 @@ count	occurrences	פעמים
 	{name} asked {delegate} to go in their place.	{name} ביקש/ה מ-{delegate} ללכת במקומו/ה.
 	{name} (delegated to {delegate})	{name} (הואצל ל-{delegate})
 	AI agents	סוכני בינה מלאכותית
-	Add MailCraft's MCP server to it: the command mailcraft-cli with the argument mcp	הוסיפו לו את שרת ה-MCP של MailCraft: הפקודה mailcraft-cli עם הארגומנט mcp
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	הוסיפו לו את שרת ה-MCP של Promail: הפקודה promail-cli עם הארגומנט mcp
 	Agents run this command from now on without asking	סוכנים מריצים את הפקודה הזו מעכשיו בלי לשאול
 	Allow	אפשר
 	Always allow	אפשר תמיד
 	An AI agent asks	סוכן בינה מלאכותית מבקש
 	An AI agent wants to: {command}	סוכן בינה מלאכותית רוצה: {command}
-	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through MailCraft's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	עוזר בינה מלאכותית במחשב הזה (Claude Desktop, ‏Claude Code…) קורא את הדואר, היומן, המשימות ואנשי הקשר שלך דרך שרת ה-MCP של MailCraft, ושואל כאן לפני כל פקודה שהוא רוצה להריץ. כשזה כבוי, הוא לא מגיע לשום דבר.
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	עוזר בינה מלאכותית במחשב הזה (Claude Desktop, ‏Claude Code…) קורא את הדואר, היומן, המשימות ואנשי הקשר שלך דרך שרת ה-MCP של Promail, ושואל כאן לפני כל פקודה שהוא רוצה להריץ. כשזה כבוי, הוא לא מגיע לשום דבר.
 	Commands agents run without asking first	פקודות שסוכנים מריצים בלי לשאול קודם
 	Connect an assistant	חיבור עוזר
 	Deny	דחה
 	Forget	שכח
-	Let AI agents use MailCraft	לאפשר לסוכני בינה מלאכותית להשתמש ב-MailCraft
+	Let AI agents use Promail	לאפשר לסוכני בינה מלאכותית להשתמש ב-Promail
 	Nothing yet	עדיין כלום
 	Run without asking	הרצה בלי לשאול
 	What AI agents did	מה סוכני הבינה המלאכותית עשו
@@ -2040,7 +2040,7 @@ count	occurrences	פעמים
 	Accounts AI agents read	חשבונות שסוכני בינה מלאכותית קוראים
 	One turned off is left out of all they read, and they can't take pictures of the window	חשבון כבוי מושמט מכל מה שהם קוראים, והם לא יכולים לצלם את החלון
 	… and {n} more characters	… ועוד {n} תווים
-	A copy installed from MailCraft's releases looks for a newer one and installs it as it closes	עותק שהותקן מהגרסאות של MailCraft מחפש גרסה חדשה יותר ומתקין אותה כשהוא נסגר
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	עותק שהותקן מהגרסאות של Promail מחפש גרסה חדשה יותר ומתקין אותה כשהוא נסגר
 	A notice under every message sent	הודעה מתחת לכל הודעה שנשלחת
 	Accounts of {domains} only	רק חשבונות של {domains}
 	Encrypted connections only	רק חיבורים מוצפנים
@@ -2053,11 +2053,11 @@ count	occurrences	פעמים
 	Releases only	רק גרסאות רשמיות
 	Set by your organisation	נקבע על ידי הארגון שלך
 	Set up for {organisation}	הוגדר עבור {organisation}
-	Update MailCraft by itself	לעדכן את MailCraft מעצמו
+	Update Promail by itself	לעדכן את Promail מעצמו
 	Your details for its signature	הפרטים שלך עבור החתימה שלו
 	Your organisation	הארגון שלך
 	Your organisation doesn't allow trusting a certificate by hand.	הארגון שלך אינו מאפשר לסמוך על אישור ידנית.
-	Your organisation set up MailCraft on this computer. What it locked, you can't change.	הארגון שלך הגדיר את MailCraft במחשב זה. את מה שנעל אין באפשרותך לשנות.
+	Your organisation set up Promail on this computer. What it locked, you can't change.	הארגון שלך הגדיר את Promail במחשב זה. את מה שנעל אין באפשרותך לשנות.
 	Text size	גודל הטקסט
 	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	כל מה שבחלון, גדול או קטן יותר. גם Ctrl עם + או − משנים אותו, ו-Ctrl+0 מחזיר אותו.
 	Text size: {percent}%	גודל הטקסט: {percent}%
@@ -2110,11 +2110,11 @@ count	occurrences	פעמים
 	Delete without sending	מחיקה בלי לשלוח
 	Message to your guests	הודעה למשתתפים
 	Your guests are sent a cancellation. Add a message to them, if you like.	המשתתפים יקבלו הודעת ביטול. אפשר להוסיף להם הודעה.
-	MailCraft's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	התשובות האוטומטיות והכללים של MailCraft בשרת לא פועלים: תוכנה אחרת הפכה את המסננים שלה („{name}”) לאלה שפועלים.
-	Off: another program's filters (“{name}”) run in place of MailCraft's	כבוי: במקום המסננים של MailCraft פועלים המסננים של תוכנה אחרת („{name}”)
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	התשובות האוטומטיות והכללים של Promail בשרת לא פועלים: תוכנה אחרת הפכה את המסננים שלה („{name}”) לאלה שפועלים.
+	Off: another program's filters (“{name}”) run in place of Promail's	כבוי: במקום המסננים של Promail פועלים המסננים של תוכנה אחרת („{name}”)
 	On, sent by your other filters on the server (“{name}”)	פועל, נשלח על ידי המסננים האחרים שלך בשרת („{name}”)
 	Run my rules again	הפעלת הכללים שלי מחדש
-	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. MailCraft's can be on only while those are off: the server sends one reply.	אלה התשובות שהמסננים האחרים שלך בשרת („{name}”) שולחים: אפשר לשנות אותן בתוכנה שיצרה אותם. התשובות של MailCraft יכולות לפעול רק כשאלה כבויות: השרת שולח תשובה אחת.
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	אלה התשובות שהמסננים האחרים שלך בשרת („{name}”) שולחים: אפשר לשנות אותן בתוכנה שיצרה אותם. התשובות של Promail יכולות לפעול רק כשאלה כבויות: השרת שולח תשובה אחת.
 	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	הכללים האלה לא פועלים: תוכנה אחרת הפכה את המסננים שלה לאלה שפועלים. אפשר להפעיל אותם כאן מחדש, יחד עם אלה של התוכנה ההיא.
 	Account: {email}	חשבון: {email}
 	Details	פרטים
@@ -2144,9 +2144,9 @@ count	occurrences	פעמים
 	Certificate with its key	תעודה עם המפתח שלה
 	Certificate	תעודה
 	Mail files	קובצי דואר
-	MailCraft categories	קטגוריות של MailCraft
-	MailCraft data files	קובצי נתונים של MailCraft
-	MailCraft rules	כללים של MailCraft
+	Promail categories	קטגוריות של Promail
+	Promail data files	קובצי נתונים של Promail
+	Promail rules	כללים של Promail
 	OpenPGP key	מפתח OpenPGP
 	Outlook data files	קובצי נתונים של Outlook
 	PDF document	מסמך PDF
@@ -2234,12 +2234,12 @@ count	occurrences	פעמים
 	Keep messages light in the dark theme	השארת הודעות בהירות בערכת הנושא הכהה
 	Top bar in the panes' colours	הסרגל העליון בצבעי החלוניות
 	Use a certificate on this computer	שימוש באישור במחשב זה
-	How MailCraft works	איך MailCraft עובד
+	How Promail works	איך Promail עובד
 	No rules yet: make one in Rules, on the Home tab.	אין כללים עדיין: אפשר ליצור כלל בכללים, בכרטיסייה בית.
 	Open data file…	פתיחת קובץ נתונים…
 	Open message file…	פתיחת קובץ הודעה…
 	Open on GitHub	פתיחה ב-GitHub
-	Outlook or MailCraft data file	קובץ נתונים של Outlook או MailCraft
+	Outlook or Promail data file	קובץ נתונים של Outlook או Promail
 	Saved message (.eml or .msg)	הודעה שמורה (‎.eml או ‎.msg)
 	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	חתימה והצפנה של דואר: אישורי S/MIME ומפתחות OpenPGP
 	Updates	עדכונים
@@ -2254,7 +2254,7 @@ count	occurrences	פעמים
 	Mail isn't sent or received until you go online	דואר לא נשלח ולא מתקבל עד שתתחבר
 	Go online	התחבר
 	Couldn't connect	לא ניתן היה להתחבר
-	It installs when you close MailCraft, or now as it restarts	העדכון יותקן כשתסגור את MailCraft, או עכשיו בהפעלה מחדש
+	It installs when you close Promail, or now as it restarts	העדכון יותקן כשתסגור את Promail, או עכשיו בהפעלה מחדש
 	Exporting {account} to {file}	מייצא את {account} אל {file}
 	Deleting old mail	מוחק דואר ישן
 	Archiving old mail to {file}	מעביר דואר ישן לארכיון ב-{file}
@@ -2336,7 +2336,7 @@ count	occurrences	פעמים
 	Condition	תנאי
 	Action	פעולה
 	Remember on this computer	לזכור במחשב הזה
-	Kept in this computer's system keychain, not in the MailCraft folder: on another computer, it's asked for again.	נשמרת במחזיק המפתחות של המערכת במחשב הזה, לא בתיקייה של MailCraft: במחשב אחר היא תתבקש שוב.
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	נשמרת במחזיק המפתחות של המערכת במחשב הזה, לא בתיקייה של Promail: במחשב אחר היא תתבקש שוב.
 	Nickname	כינוי
 	Profession	מקצוע
 	IM address	כתובת צ'אט
@@ -2349,7 +2349,7 @@ count	occurrences	פעמים
 	Add IM address	הוספת כתובת צ'אט
 	Web and IM	אינטרנט וצ'אט
 	{key}, waiting for the next key	{key}, ממתין למקש הבא
-	Your keyboard shortcuts in {file} couldn't be read, so MailCraft's own are used: {error}	לא ניתן היה לקרוא את קיצורי המקלדת שלך ב-{file}, ולכן נעשה שימוש בקיצורים של MailCraft: {error}
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	לא ניתן היה לקרוא את קיצורי המקלדת שלך ב-{file}, ולכן נעשה שימוש בקיצורים של Promail: {error}
 	Some keys in {file} were left out: {keys}	חלק מהמקשים ב-{file} הושמטו: {keys}
 	Ctrl+X	Ctrl+X
 	Ctrl+C	Ctrl+C
@@ -2358,9 +2358,9 @@ count	occurrences	פעמים
 	Ctrl+Shift+{n}	Ctrl+Shift+{n}
 	Ctrl+Space	Ctrl+Space
 	Services	שירותים
-	Hide MailCraft	הסתר את MailCraft
+	Hide Promail	הסתר את Promail
 	Hide others	הסתר אחרים
-	Quit MailCraft	צא מ-MailCraft
+	Quit Promail	צא מ-Promail
 	Redo	בצע שוב
 	Move left	הזז שמאלה
 	Move right	הזז ימינה
@@ -2370,14 +2370,14 @@ count	occurrences	פעמים
 	Select none	בטל את כל הבחירות
 	New data file	קובץ נתונים חדש
 	New data file…	קובץ נתונים חדש…
-	MailCraft data file	קובץ נתונים של MailCraft
-	MailCraft data file (.mailcraft)	קובץ נתונים של MailCraft (.mailcraft)
+	Promail data file	קובץ נתונים של Promail
+	Promail data file (.promail)	קובץ נתונים של Promail (.promail)
 	Make a data file	יצירת קובץ נתונים
 	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	קובץ נתונים ריק במחשב זה: תיבת דואר נפרדת, ללא שרת. דואר שתעביר או תעתיק אליו נשמר כאן, מחוץ לשרת.
 	Add picture…	הוספת תמונה…
 	Change picture…	שינוי תמונה…
 	Remove picture	הסרת תמונה
-	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} לא יכול לשמש כתמונה של איש קשר: זו לא תמונה ש-MailCraft יכול לקרוא
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} לא יכול לשמש כתמונה של איש קשר: זו לא תמונה ש-Promail יכול לקרוא
 	Use the modern look	מעבר למראה המודרני
 	Use the classic look	מעבר למראה הקלאסי
 	Also copy it to the other @{domain} accounts ({n})	להעתיק גם לשאר החשבונות של ‎@{domain}‏ ({n})
@@ -2419,10 +2419,10 @@ count	occurrences	פעמים
 	Text: {text}	טקסט: {text}
 	Deleted for good: it can't be undone	נמחק לצמיתות: אי אפשר לבטל
 	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	נשאל בכל פעם: שליחה, מחיקה, הגדרות, חשבונות ואבטחה, האינטרנט ושמירת קבצים.
-	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	מוסיף את MailCraft להגדרות של Claude Desktop ({path}) ושומר על כל השאר. לאחר מכן הפעילו מחדש את Claude Desktop.
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	מוסיף את Promail להגדרות של Claude Desktop ({path}) ושומר על כל השאר. לאחר מכן הפעילו מחדש את Claude Desktop.
 	Connect to Claude Desktop	חיבור ל-Claude Desktop
-	Add MailCraft to Claude Desktop?	להוסיף את MailCraft ל-Claude Desktop?
-	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop מחובר: הפעילו אותו מחדש כדי להשתמש ב-MailCraft
+	Add Promail to Claude Desktop?	להוסיף את Promail ל-Claude Desktop?
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop מחובר: הפעילו אותו מחדש כדי להשתמש ב-Promail
 	Claude Desktop's settings weren't changed: {why}	ההגדרות של Claude Desktop לא שונו: {why}
 	Connected	מחובר
 	Connect…	חיבור…

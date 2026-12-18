@@ -6,8 +6,8 @@
 
 use std::cmp::Reverse;
 
-use mailcraft_model::search::{Doc, SummaryText, Tri, WholeText};
-use mailcraft_model::summary::SharedSummary;
+use promail_model::search::{Doc, SummaryText, Tri, WholeText};
+use promail_model::summary::SharedSummary;
 
 use super::*;
 
@@ -44,7 +44,7 @@ impl Session {
         let texts_left = unsure.len().saturating_sub(TEXTS_READ);
         let mut texts_read = 0;
         for m in unsure.into_iter().take(TEXTS_READ) {
-            let Some(text) = self.body_raw(&m.key).and_then(|raw| mailcraft_mime::parse(&raw)).map(|p| p.text) else { continue };
+            let Some(text) = self.body_raw(&m.key).and_then(|raw| promail_mime::parse(&raw)).map(|p| p.text) else { continue };
             texts_read += 1;
             let st = SummaryText::for_query(&m, &q);
             if q.matches(&Doc { summary: &m, summary_text: &st, awaiting: false, files: None, text: &WholeText::new(&text) }) {

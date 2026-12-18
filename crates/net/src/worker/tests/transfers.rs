@@ -1,7 +1,7 @@
 //! Send / Receive as the window shows it: a POP account's download said as it goes and how it
 //! ended, its Outbox's too, and Cancel stopping a download between two messages, what came kept.
 
-use mailcraft_model::job::{Secret, Transfer, TransferKind, TransferState};
+use promail_model::job::{Secret, Transfer, TransferKind, TransferState};
 
 use super::*;
 

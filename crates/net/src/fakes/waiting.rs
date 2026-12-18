@@ -4,7 +4,7 @@
 
 use std::time::{Duration, Instant};
 
-use mailcraft_model::Event;
+use promail_model::Event;
 
 use crate::worker::Pool;
 
@@ -94,7 +94,7 @@ fn timed_out(deadline: Duration, what: &str, seen: &[Event]) -> ! {
 /// condition is so ends at once, with what was said.
 #[test]
 fn a_wait_past_its_deadline_fails_saying_what_it_waited_for() {
-    let pool = Pool::new(mailcraft_store::Store::memory(), std::sync::Arc::new(crate::worker::MemoryCredentials::default()));
+    let pool = Pool::new(promail_store::Store::memory(), std::sync::Arc::new(crate::worker::MemoryCredentials::default()));
     let short = Duration::from_millis(50);
     let message = |wait: &dyn Fn()| {
         let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(wait));

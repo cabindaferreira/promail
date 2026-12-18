@@ -1,4 +1,4 @@
-//! Opening an account's data file, which can be a long check of it after MailCraft wasn't closed
+//! Opening an account's data file, which can be a long check of it after Promail wasn't closed
 //! properly: only that account waits for it, never the others (nothing is locked meanwhile but
 //! the account's place in [`Open::opening`]), and [`Packs::progress`] says how it goes.
 //!
@@ -8,7 +8,7 @@
 //! the other cache is closed and opened again the next time it's asked for while nobody else holds
 //! it (on a 6.9 GB file the close took 16 ms, the open 6-9 ms); one in use meanwhile goes on with
 //! the cache it has. The close at an import's end also gives back the room the file had grown
-//! by ahead of its contents: 8.6 GB came down to 6.9 GB at once, rather than when MailCraft closed.
+//! by ahead of its contents: 8.6 GB came down to 6.9 GB at once, rather than when Promail closed.
 
 use std::collections::HashSet;
 use std::sync::Weak;
@@ -376,7 +376,7 @@ impl Packs {
     /// An account's open data file; `create` makes it when there's none. Looked up and named with
     /// the account marked as opening, so an account's connections starting together open it once:
     /// two threads opening the file at once had the second refused by the first's lock on it
-    /// ("open in another copy of MailCraft") on Unix, or naming a second file beside it. No lock
+    /// ("open in another copy of Promail") on Unix, or naming a second file beside it. No lock
     /// is held while it opens, which is a full check of it after an unclean exit: other accounts
     /// go on meanwhile. A file that had to be checked is sealed at once: one only read afterwards
     /// was checked again at every start until something sealed it (any way the process ended but
@@ -426,12 +426,12 @@ impl Packs {
                 return Err(other(format!("{} is being opened again after a write that failed; try again", path.display())));
             }
             Err(redb::DatabaseError::DatabaseAlreadyOpen) => {
-                return Err(crate::open_elsewhere(format!("{} is open in another copy of MailCraft", path.display())));
+                return Err(crate::open_elsewhere(format!("{} is open in another copy of Promail", path.display())));
             }
-            // Open in a MailCraft built with another generation of redb's lock (an older or newer
+            // Open in a Promail built with another generation of redb's lock (an older or newer
             // one): it was set aside as damaged, and that copy's mail with it.
             Err(redb::DatabaseError::LockProtocolMismatch) => {
-                return Err(crate::open_elsewhere(format!("{} is open in another copy of MailCraft, an older or newer one", path.display())));
+                return Err(crate::open_elsewhere(format!("{} is open in another copy of Promail, an older or newer one", path.display())));
             }
             // The disk failing isn't damage (a file that isn't a data file is: InvalidData).
             Err(redb::DatabaseError::Storage(redb::StorageError::Io(e))) if e.kind() != io::ErrorKind::InvalidData => return Err(e),
@@ -531,14 +531,14 @@ impl Packs {
             self.progress.opened();
         }
         if self.progress.checked() > 0 {
-            log::info!("{} data file(s) checked as they opened (MailCraft wasn't closed properly)", self.progress.checked());
+            log::info!("{} data file(s) checked as they opened (Promail wasn't closed properly)", self.progress.checked());
         }
         Ok(())
     }
 }
 
 /// Whether a data file that wouldn't open is damaged, so it's set aside and a new one started.
-/// Not when another copy of MailCraft has it open, whichever redb that copy was built with, nor
+/// Not when another copy of Promail has it open, whichever redb that copy was built with, nor
 /// when a repair was stopped (a file it may not write), nor when the disk failed: setting it aside
 /// then put an account's mail out of reach for nothing.
 pub(super) fn damaged(e: &redb::DatabaseError) -> bool {
@@ -554,7 +554,7 @@ pub(super) fn damaged(e: &redb::DatabaseError) -> bool {
 
 /// Why a copy beside an Outlook file isn't opened: another data folder (at `folder`) took it over.
 fn taken_over(path: &Path, folder: &str) -> io::Error {
-    other(format!("{} is an account in another MailCraft data folder now, {folder}: open it there, or remove its account here", path.display()))
+    other(format!("{} is an account in another Promail data folder now, {folder}: open it there, or remove its account here", path.display()))
 }
 
 /// A data file's name as it's shown: the file's own (a copy beside an Outlook data file is named

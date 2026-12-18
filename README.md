@@ -7,20 +7,24 @@ Gratuito e de código aberto. Funciona com qualquer conta: Gmail, Outlook.com, o
 
 <p align="center"><a href="https://github.com/cabindaferreira/promail/releases"><b>⬇ Descarregar o Promail</b></a></p>
 
-<p align="center"><img src="docs/images/promail/leitura.png" alt="Promail: pastas, caixa de entrada agrupada por data e painel de leitura" width="100%"></p>
+<p align="center"><img src="docs/images/promail/leitura.png" alt="Promail: pastas, caixa de entrada e painel de leitura" width="100%"></p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/promail/responder.png" alt="Responder a uma mensagem no painel de leitura" width="100%"><br><sub>Responder no próprio painel de leitura</sub></td>
 <td width="50%"><img src="docs/images/promail/modo-escuro.png" alt="Promail em modo escuro" width="100%"><br><sub>Modo escuro</sub></td>
+<td width="50%"><img src="docs/images/promail/responder.png" alt="Responder a uma mensagem no painel de leitura" width="100%"><br><sub>Responder no próprio painel de leitura</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/promail/adicionar-conta.png" alt="Adicionar uma conta de e-mail" width="100%"><br><sub>Adicionar qualquer conta: email e palavra-passe</sub></td>
-<td width="50%"><img src="docs/images/promail/ficheiro.png" alt="Ficheiro: informações da conta, assinatura e respostas automáticas" width="100%"><br><sub>Conta, assinatura e respostas automáticas</sub></td>
+<td width="50%"><img src="docs/images/promail/calendario.png" alt="Calendário do Promail" width="100%"><br><sub>Calendário</sub></td>
+<td width="50%"><img src="docs/images/promail/tarefas.png" alt="Tarefas do Promail" width="100%"><br><sub>Tarefas</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/promail/ficheiro.png" alt="Definições do Promail" width="100%"><br><sub>Definições</sub></td>
+<td width="50%"><img src="docs/images/promail/boas-vindas.png" alt="Ecrã de boas-vindas" width="100%"><br><sub>Começar: adicionar uma conta ou trazer o Outlook</sub></td>
 </tr>
 </table>
 
-<sub>Capturas com a caixa de correio de exemplo incluída no programa.</sub>
+<sub>Fotos do Promail com emails de exemplo.</sub>
 
 ## O que tem
 - **Interface em português** (Portugal/Angola), clara e rápida, com modo escuro.
@@ -44,8 +48,8 @@ Gratuito e de código aberto. Funciona com qualquer conta: Gmail, Outlook.com, o
 
 O Promail atualiza-se sozinho. Também há o `Promail.msi` (só o programa) e o
 `Promail-instalacao.zip` (instalação por script, para administradores de rede).
-Se a janela ficar preta ou com riscos (placa gráfica antiga, Ambiente de Trabalho Remoto), corra
-`instalar-promail.ps1 -ModoGrafico seguro` do zip, como Administrador.
+Nos PCs sem placa gráfica compatível (ou por Ambiente de Trabalho Remoto), o Promail desenha a janela
+com o processador, sem configurar nada; o modo pode ser mudado em **Definições › Desenho da janela**.
 
 ### Perfil de empresa
 Uma empresa pode distribuir o Promail já configurado: junte ao kit um `policies.json`, um logótipo e

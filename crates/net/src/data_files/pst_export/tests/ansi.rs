@@ -3,9 +3,9 @@
 
 use super::*;
 use crate::data_files::scratch::scratch;
-use mailcraft_pst::write::{self, BatchMessage};
+use promail_pst::write::{self, BatchMessage};
 
-fn mail(store: &Store, folder: &str, uid: u32, subject: &str) -> mailcraft_model::Summary {
+fn mail(store: &Store, folder: &str, uid: u32, subject: &str) -> promail_model::Summary {
     let d = mime::Draft { subject: subject.into(), body: format!("{subject}, the body."), ..Default::default() };
     let raw = mime::build(&d, &EmailAddress::new("Riley", "riley@example.com"), 1_704_067_200, &format!("m{uid}@example.com")).unwrap();
     let key = MessageKey { account: "a1".into(), folder: folder.into(), validity: 1, uid };
@@ -16,7 +16,7 @@ fn mail(store: &Store, folder: &str, uid: u32, subject: &str) -> mailcraft_model
 /// A message's subject as the file keeps it, by its 8-bit bytes and the code page the message
 /// says.
 fn subjects(path: &Path) -> Vec<(Vec<u8>, i32)> {
-    use mailcraft_pst::PropertyValue as V;
+    use promail_pst::PropertyValue as V;
     let any = read_file(path);
     let mut out = Vec::new();
     for m in messages_in(&any, &folder_at(&any, &["Inbox"])) {
@@ -38,7 +38,7 @@ fn an_account_goes_into_an_ansi_data_file_and_back() {
     let dir = scratch("pst-export-ansi-file");
     let file = dir.join("Old.pst");
     // The file's own mail, one message of which the account has too.
-    write::create_empty(&file, mailcraft_pst::Format::Ansi).unwrap();
+    write::create_empty(&file, promail_pst::Format::Ansi).unwrap();
     let batch = [
         BatchMessage { message: plain_message("Theirs", "<theirs@example.com>"), attachments: &[] },
         BatchMessage { message: plain_message("Both", "<m1@example.com>"), attachments: &[] },
@@ -59,9 +59,9 @@ fn an_account_goes_into_an_ansi_data_file_and_back() {
     store.save_folder("a1", "INBOX", &inbox).unwrap();
     let sent = FolderState { validity: 1, uid_next: 5, messages: vec![mail(&store, "Sent", 4, "Sent one").into()], ..Default::default() };
     store.save_folder("a1", "Sent", &sent).unwrap();
-    let folder = |path: &str, role| mailcraft_model::Folder { account: "a1".into(), path: path.into(), role, selectable: true, ..Default::default() };
+    let folder = |path: &str, role| promail_model::Folder { account: "a1".into(), path: path.into(), role, selectable: true, ..Default::default() };
     store.save_folders("a1", &[folder("INBOX", FolderRole::Inbox), folder("Sent", FolderRole::Sent)]).unwrap();
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim::account()).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim::account()).unwrap();
 
     let done = export(&store, "a1", "Riley's mail", &file, NONE, &mut |_| {}).unwrap();
     assert_eq!((done.messages, done.already), (3, 1));
@@ -97,7 +97,7 @@ fn an_account_goes_into_an_ansi_data_file_and_back() {
 
 /// The top folders of an ANSI file: each one's name as written and how many messages it holds.
 fn top(path: &Path) -> Vec<(Vec<u8>, usize)> {
-    use mailcraft_pst::PropertyValue as V;
+    use promail_pst::PropertyValue as V;
     let any = read_file(path);
     let top = folder_at(&any, &[]);
     let mut out: Vec<(Vec<u8>, usize)> = top
@@ -123,10 +123,10 @@ fn top(path: &Path) -> Vec<(Vec<u8>, usize)> {
 fn folders_windows_1252_cant_name_stay_one_each() {
     let dir = scratch("pst-export-ansi-names");
     let file = dir.join("Old.pst");
-    write::create_empty(&file, mailcraft_pst::Format::Ansi).unwrap();
+    write::create_empty(&file, promail_pst::Format::Ansi).unwrap();
     let store = Store::open(dir.join("cache")).unwrap();
     let names = ["Письма", "Отчёты", "Receipts – 2024"];
-    let folder = |path: &str| mailcraft_model::Folder {
+    let folder = |path: &str| promail_model::Folder {
         account: "a1".into(),
         path: path.into(),
         role: FolderRole::Other,

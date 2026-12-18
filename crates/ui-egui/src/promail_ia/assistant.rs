@@ -7,8 +7,8 @@
 //! back), closed unless opened. The conversation stays while the window does.
 
 use egui::{RichText, Ui};
-use mailcraft_engine::model::MessageKey;
-use mailcraft_engine::{Approval, Assistant, ChatEntry, Session};
+use promail_engine::model::MessageKey;
+use promail_engine::{Approval, Assistant, ChatEntry, Session};
 use serde_json::json;
 
 use super::markdown;
@@ -197,10 +197,9 @@ fn entry(t: &Tokens, ui: &mut Ui, a: &AssistState, e: &ChatEntry, todo: &mut Vec
 fn steps(s: &Session, t: &Tokens, ui: &mut Ui, a: &AssistState, range: std::ops::Range<usize>, todo: &mut Vec<Do>) {
     let n = range.len();
     let title = if n == 1 { "Passos (1)".to_string() } else { format!("Passos ({n})") };
-    egui::CollapsingHeader::new(RichText::new(title).small().color(t.dim))
-        .id_salt(("promail-ai-steps", range.start))
-        .default_open(false)
-        .show(ui, |ui| {
+    egui::CollapsingHeader::new(RichText::new(title).small().color(t.dim)).id_salt(("promail-ai-steps", range.start)).default_open(false).show(
+        ui,
+        |ui| {
             for i in range {
                 let Some(ChatEntry::Step { step, undone }) = a.chat.entries.get(i) else { continue };
                 ui.horizontal_wrapped(|ui| {
@@ -217,7 +216,8 @@ fn steps(s: &Session, t: &Tokens, ui: &mut Ui, a: &AssistState, range: std::ops:
                     });
                 }
             }
-        });
+        },
+    );
 }
 
 /// A message to open, by what's shown of it.

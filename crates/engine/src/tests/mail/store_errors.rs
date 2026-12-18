@@ -3,7 +3,7 @@
 
 use super::*;
 
-use mailcraft_store::FolderState;
+use promail_store::FolderState;
 
 const SHORT_FILM: &str = "Projects/Short film";
 
@@ -11,7 +11,7 @@ const SHORT_FILM: &str = "Projects/Short film";
 fn failing_session() -> Session {
     let store = Store::failing();
     assert!(sample::seed_if_empty(&store, NOW).unwrap());
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     assert!(s.take_jobs().is_empty());
     s
 }
@@ -68,7 +68,7 @@ fn a_local_move_that_cant_read_or_write_leaves_the_mail_where_it_was() {
 
 /// The path a folder's list is written to ends with this.
 fn list_of(folder: &str) -> String {
-    format!("f{:016x}/state.json", mailcraft_store::fnv64(folder))
+    format!("f{:016x}/state.json", promail_store::fnv64(folder))
 }
 
 /// A local move whose copies are filed but whose sources can't be taken out (their list can't be
@@ -98,7 +98,7 @@ fn a_local_move_that_cant_take_the_mail_out_says_so() {
 fn a_local_move_that_cant_take_the_mail_out_names_the_folder_as_it_reads() {
     let mut s = failing_session();
     s.run("folder.create", &json!({"name": "Café"})).unwrap();
-    let to = mailcraft_model::utf7::encode("Café");
+    let to = promail_model::utf7::encode("Café");
     assert_ne!(to, "Café");
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     let k = key_of(&s, "Character turnarounds");
@@ -116,12 +116,12 @@ fn mail_moved_to_a_server_that_cant_be_deleted_here_says_so() {
     let mut s = failing_session();
     let server = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let trash =
-        mailcraft_model::Folder { account: server.clone(), path: "Trash".into(), role: FolderRole::Trash, selectable: true, ..Default::default() };
+        promail_model::Folder { account: server.clone(), path: "Trash".into(), role: FolderRole::Trash, selectable: true, ..Default::default() };
     s.apply(Event::Folders { account: server.clone(), folders: vec![trash] });
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     let inbox = folder(&s, "INBOX");
     let k = key_of(&s, "Character turnarounds");
-    let key: mailcraft_model::MessageKey = s.list.iter().find(|m| m.subject == "Character turnarounds").unwrap().key.clone();
+    let key: promail_model::MessageKey = s.list.iter().find(|m| m.subject == "Character turnarounds").unwrap().key.clone();
     s.run("list.select", &k).unwrap();
     s.run("mail.move", &json!({"folder": "Trash", "account": server})).unwrap();
     s.take_jobs();
@@ -175,13 +175,13 @@ fn filing_locally_that_cant_read_or_write_keeps_the_draft_and_the_message() {
 fn calendars_and_contacts_that_cant_be_read_arent_written_over() {
     let cache = Store::failing();
     assert!(sample::seed_if_empty(&cache, NOW).unwrap());
-    let before = cache.load_account_doc::<serde_json::Value>(sample::SAMPLE_ACCOUNT, mailcraft_model::pim::PIM_DOC).unwrap();
-    cache.fail(Some(mailcraft_model::pim::PIM_DOC), None);
-    let mut s = Session::open(Some(cache), mailcraft_model::dates::Clock::new(NOW, 0));
+    let before = cache.load_account_doc::<serde_json::Value>(sample::SAMPLE_ACCOUNT, promail_model::pim::PIM_DOC).unwrap();
+    cache.fail(Some(promail_model::pim::PIM_DOC), None);
+    let mut s = Session::open(Some(cache), promail_model::dates::Clock::new(NOW, 0));
     store(&s).fail(None, None);
     assert!(s.notices.iter().any(|n| n.error), "said");
     s.run("contact.create", &json!({"name": "Mira Chen", "emails": "mira@colour.example"})).unwrap();
-    let after = store(&s).load_account_doc::<serde_json::Value>(sample::SAMPLE_ACCOUNT, mailcraft_model::pim::PIM_DOC).unwrap();
+    let after = store(&s).load_account_doc::<serde_json::Value>(sample::SAMPLE_ACCOUNT, promail_model::pim::PIM_DOC).unwrap();
     assert_eq!(after, before, "what couldn't be read isn't saved over");
     // Gone, the account is forgotten: one added later under its id saves its own.
     s.run("account.remove", &json!({"account": sample::SAMPLE_ACCOUNT})).unwrap();
@@ -229,7 +229,7 @@ fn rules_and_snoozes_that_cant_be_read_arent_written_over() {
     let cache = Store::failing();
     assert!(sample::seed_if_empty(&cache, NOW).unwrap());
     let rule = json!({"name": "Print", "conditions": [{"if": "from", "value": "printshop"}], "actions": [{"do": "markRead"}]});
-    let mut s = Session::open(Some(cache.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(cache.clone()), promail_model::dates::Clock::new(NOW, 0));
     s.run("rules.add", &json!({"rule": rule})).unwrap();
     let k = key_of(&s, "Character turnarounds");
     s.run("list.select", &k).unwrap();
@@ -239,14 +239,14 @@ fn rules_and_snoozes_that_cant_be_read_arent_written_over() {
     for name in ["rules.json", "snoozes.json"] {
         let before = docs();
         cache.fail(Some(name), None);
-        let mut s = Session::open(Some(cache.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+        let mut s = Session::open(Some(cache.clone()), promail_model::dates::Clock::new(NOW, 0));
         cache.fail(None, None);
         assert!(s.notices.iter().any(|n| n.error), "{name}: said");
         let _ = s.run("rules.add", &json!({"rule": {"name": "Other", "conditions": [{"if": "subject", "value": "x"}], "actions": [{"do": "flag"}]}}));
         let k = json!({"key": s.list[0].key.to_id()});
         let _ = s.run("list.select", &k);
         let _ = s.run("mail.snooze", &json!({"until": NOW + 7200}));
-        s.clock = mailcraft_model::dates::Clock::new(NOW + 4000, 0);
+        s.clock = promail_model::dates::Clock::new(NOW + 4000, 0);
         s.tick();
         let after = docs();
         if name == "rules.json" {
@@ -262,12 +262,11 @@ fn rules_and_snoozes_that_cant_be_read_arent_written_over() {
 #[test]
 fn owed_flags_that_cant_be_read_arent_written_over() {
     let cache = Store::failing();
-    let mut s = Session::open(Some(cache.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(cache.clone()), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
-    let inbox =
-        mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
-    let key = mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: 1 };
-    let hello = mailcraft_model::Summary { key: key.clone(), subject: "Hello".into(), date: NOW - 60, ..Default::default() };
+    let inbox = promail_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let key = promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: 1 };
+    let hello = promail_model::Summary { key: key.clone(), subject: "Hello".into(), date: NOW - 60, ..Default::default() };
     cache.save_folder(&id, "INBOX", &FolderState { validity: 9, uid_next: 2, messages: vec![hello.into()], ..Default::default() }).unwrap();
     // A reply the network layer couldn't send: in the Outbox, its Replied flag owed (the
     // account's folders as its sync finds them).
@@ -289,7 +288,7 @@ fn owed_flags_that_cant_be_read_arent_written_over() {
     drop(s);
     cache.fail(Some("pending-marks.json"), None);
     // (Later, so the reply has an id of its own.)
-    let mut s = Session::open(Some(cache.clone()), mailcraft_model::dates::Clock::new(NOW + 60, 0));
+    let mut s = Session::open(Some(cache.clone()), promail_model::dates::Clock::new(NOW + 60, 0));
     cache.fail(None, None);
     // Said, as rules and snoozed mail that couldn't be read are (it was only logged).
     assert!(s.notices.iter().any(|n| n.error && n.text.contains("Outbox")), "{:?}", s.notices);
@@ -303,7 +302,7 @@ fn owed_flags_that_cant_be_read_arent_written_over() {
 #[test]
 fn an_outbox_message_refused_for_good_doesnt_read_as_one_to_be_tried_again() {
     let mut s = failing_session();
-    let item = |id: u64, refused: bool| mailcraft_store::OutboxItem {
+    let item = |id: u64, refused: bool| promail_store::OutboxItem {
         id,
         from: "me@example.com".into(),
         recipients: vec!["ana@example.com".into()],
@@ -330,7 +329,7 @@ fn an_outbox_message_refused_for_good_doesnt_read_as_one_to_be_tried_again() {
 #[test]
 fn an_outbox_message_that_cant_be_taken_out_says_so() {
     let mut s = failing_session();
-    let item = mailcraft_store::OutboxItem {
+    let item = promail_store::OutboxItem {
         id: 71,
         from: "me@example.com".into(),
         recipients: vec!["ana@example.com".into()],

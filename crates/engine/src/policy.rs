@@ -1,5 +1,5 @@
 //! An organisation's profile (issue #245): what an IT department sets for everyone who uses
-//! MailCraft on its computers, in one place, read as MailCraft starts. Each setting is a default
+//! Promail on its computers, in one place, read as Promail starts. Each setting is a default
 //! (the person may change it) or locked (they can't); the look, the servers of the
 //! organisation's mail domains, a signature and a disclaimer, and policies: updates, encrypted
 //! connections only, no certificate exceptions.
@@ -19,7 +19,7 @@
 //! signature and disclaimer come from the profile of its domain (else the top one). What is the
 //! window's alone (the look, the settings) comes from the top, then the profile marked `default`;
 //! a lock in the profile of any of the person's domains holds too, and of the policies the
-//! strictest wins. Nothing here can make MailCraft less safe than it is without a profile: no
+//! strictest wins. Nothing here can make Promail less safe than it is without a profile: no
 //! certificate is trusted by it, and no password is ever in it.
 
 use std::collections::BTreeMap;
@@ -80,7 +80,7 @@ pub struct Lookups {
 
 impl Default for Lookups {
     fn default() -> Self {
-        Lookups { domain: true, thunderbird: true, mx: true, dns: true }
+        Lookups { domain: true, thunderbird: false, mx: true, dns: true }
     }
 }
 
@@ -107,7 +107,7 @@ pub struct SignatureRule {
 }
 
 /// A template the organisation gives everyone (issue #327): its title, its text, and its look as
-/// HTML; it can't be changed or deleted in MailCraft.
+/// HTML; it can't be changed or deleted in Promail.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct OrgTemplate {
     pub title: String,
@@ -122,7 +122,7 @@ pub struct Disclaimer {
     pub html: String,
 }
 
-/// What updating MailCraft by itself does (issue #207, and an organisation's, #245).
+/// What updating Promail by itself does (issue #207, and an organisation's, #245).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Updates {
@@ -163,7 +163,7 @@ pub struct Profile {
     /// Promail: how much of the computer Promail takes (`performance`: `auto`, `low`,
     /// `normal` or `high`).
     pub performance: Option<Given>,
-    /// Settings by their key in MailCraft's settings (`autoPictures`, `accent`…).
+    /// Settings by their key in Promail's settings (`autoPictures`, `accent`…).
     pub settings: BTreeMap<String, Given>,
     /// `light`, `dark` or `system`.
     pub theme: Option<Given>,
@@ -221,7 +221,7 @@ pub struct Effective {
     pub microsoft: Option<MicrosoftApp>,
     /// The templates of the top and of the profiles of the person's domains, each title once.
     pub templates: Vec<OrgTemplate>,
-    /// What of the settings MailCraft didn't take, said (filled in by the session).
+    /// What of the settings Promail didn't take, said (filled in by the session).
     pub notes: Vec<String>,
     /// The locked settings as the settings write them (absent: not written), to check them
     /// against after each command (filled in by the session).
@@ -235,7 +235,7 @@ pub fn domain_of(email: &str) -> String {
 }
 
 impl Organisation {
-    /// Whether there is any profile at all: none, and MailCraft is as it always was.
+    /// Whether there is any profile at all: none, and Promail is as it always was.
     pub fn is_empty(&self) -> bool {
         self.sources.is_empty() && self.top == Profile::default() && self.profiles.is_empty()
     }
@@ -279,7 +279,7 @@ impl Organisation {
     /// Each Microsoft 365 registration the profile gives, with the mail domains whose accounts
     /// sign in through it: a domain's profile's for its domains; the window's (the default
     /// profile's, else the top's) for the organisation's others, and its directory's when that's
-    /// a domain. Accounts of any other domain (a personal one) sign in through MailCraft's own.
+    /// a domain. Accounts of any other domain (a personal one) sign in through Promail's own.
     pub fn microsoft_apps(&self) -> Vec<(Vec<String>, MicrosoftApp)> {
         let mut out: Vec<(Vec<String>, MicrosoftApp)> = Vec::new();
         let mut claimed: Vec<String> = Vec::new();

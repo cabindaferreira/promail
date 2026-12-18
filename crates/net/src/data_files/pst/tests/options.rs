@@ -1,9 +1,9 @@
 //! How an import runs: asked to stop part-way, what it measures of itself, and how it holds the
 //! data file.
 
-use mailcraft_model::job::StopHow;
-use mailcraft_pst::write::{self, BatchMessage, NewMessage, NewRecipient, RecipientType};
-use mailcraft_store::Store;
+use promail_model::job::StopHow;
+use promail_pst::write::{self, BatchMessage, NewMessage, NewRecipient, RecipientType};
+use promail_store::Store;
 use std::path::PathBuf;
 
 use super::super::{ImportOptions, Stop, import, import_with};
@@ -130,7 +130,7 @@ fn a_file_planned_when_looked_at_is_imported_without_planning_again() {
     assert!(super::super::inspect(&dir.join("gone.pst")).is_err());
 }
 
-/// A stop only ever goes further:MailCraft closing (a pause) while an account is removed (a
+/// A stop only ever goes further:Promail closing (a pause) while an account is removed (a
 /// discard) leaves the import thrown away.
 #[test]
 fn a_stop_is_never_lowered() {
@@ -228,7 +228,7 @@ fn only_windows_sharing_violations_say_the_file_is_open_elsewhere() {
     assert!(!locked_by_another(&std::io::Error::other("no number")));
     // Going on from where it stopped, the import waits for the file to be let go of only then.
     use super::super::resume::blocked_by;
-    use mailcraft_model::job::Blocked;
+    use promail_model::job::Blocked;
     let locked = if cfg!(windows) { Blocked::Locked } else { Blocked::SourceChanged };
     assert_eq!(blocked_by(&std::io::Error::from_raw_os_error(32)), locked);
     assert_eq!(blocked_by(&std::io::Error::from_raw_os_error(33)), locked);
@@ -261,16 +261,16 @@ fn an_import_has_the_bulk_cache_only_while_it_writes() {
     let mut during = Vec::new();
     let done = import_with(&pst, &store, "b1", &one_lane(), &mut |_| during.push(store.data_file_cache("b1"))).unwrap();
     assert_eq!(done.messages, 300);
-    assert!(during.contains(&Some(mailcraft_store::BULK_CACHE)), "written with the bulk cache: {during:?}");
+    assert!(during.contains(&Some(promail_store::BULK_CACHE)), "written with the bulk cache: {during:?}");
     assert_eq!(store.data_file_cache("b1"), None, "let go of as the import ended");
     assert_eq!(store.load_folder("b1", "INBOX").unwrap().messages.len(), 300);
-    assert_eq!(store.data_file_cache("b1"), Some(mailcraft_store::CACHE));
+    assert_eq!(store.data_file_cache("b1"), Some(promail_store::CACHE));
 
     let junk = dir.join("junk.pst");
     std::fs::write(&junk, b"!BDN not really a data file at all, just some bytes".repeat(20)).unwrap();
     store
-        .write_body(&mailcraft_model::MessageKey { account: "b2".into(), folder: "INBOX".into(), validity: 1, uid: 1 }, b"Subject: x\r\n\r\ny")
+        .write_body(&promail_model::MessageKey { account: "b2".into(), folder: "INBOX".into(), validity: 1, uid: 1 }, b"Subject: x\r\n\r\ny")
         .unwrap();
     assert!(import_with(&junk, &store, "b2", &one_lane(), &mut |_| {}).is_err());
-    assert_ne!(store.data_file_cache("b2"), Some(mailcraft_store::BULK_CACHE), "a failed import lets go of it too");
+    assert_ne!(store.data_file_cache("b2"), Some(promail_store::BULK_CACHE), "a failed import lets go of it too");
 }

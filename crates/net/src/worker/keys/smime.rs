@@ -2,11 +2,11 @@
 //! its own so it never waits behind a sync. The key and its chain live in the system's keychain
 //! only (`Credentials::set_secret`, under `smime`); the engine sees the certificate, never the key.
 //! A key on a smart card or in the macOS Keychain stays there: what's kept is where it is (and
-//! the card's PIN), and signing and decrypting happen there ([`mailcraft_keys`]).
+//! the card's PIN), and signing and decrypting happen there ([`promail_keys`]).
 
-use mailcraft_keys::KeyRef;
-use mailcraft_model::{Private, Revocation};
-use mailcraft_smime as smime;
+use promail_keys::KeyRef;
+use promail_model::{Private, Revocation};
+use promail_smime as smime;
 use serde::{Deserialize, Serialize};
 use smime::revocation::{self as rev, Status};
 
@@ -81,7 +81,7 @@ impl Me {
     fn with_key<T>(&self, f: impl FnOnce(&mut dyn smime::PrivateKey) -> std::result::Result<T, smime::Error>) -> std::result::Result<T, KeyError> {
         match &self.key {
             MyKey::Software(key) => f(&mut smime::key::Software { key, rng: &mut rand_core::UnwrapErr(getrandom::SysRng) }).map_err(other),
-            MyKey::Held { at, pin } => with_held(at, pin.as_ref().map(|p| p.0.as_str()), mailcraft_keys::pkcs11::PinFrom::Kept, f),
+            MyKey::Held { at, pin } => with_held(at, pin.as_ref().map(|p| p.0.as_str()), promail_keys::pkcs11::PinFrom::Kept, f),
         }
     }
 }
@@ -89,28 +89,28 @@ impl Me {
 fn with_held<T>(
     at: &KeyRef,
     pin: Option<&str>,
-    from: mailcraft_keys::pkcs11::PinFrom,
+    from: promail_keys::pkcs11::PinFrom,
     f: impl FnOnce(&mut dyn smime::PrivateKey) -> std::result::Result<T, smime::Error>,
 ) -> std::result::Result<T, KeyError> {
     match at {
         KeyRef::Card { .. } => {
             let mut k = open_card(at, pin, from).map_err(|e| match e {
                 // The kept PIN is wrong: the pool forgets it (`forget_wrong_pin`).
-                mailcraft_keys::Error::Pin if pin.is_some() && from == mailcraft_keys::pkcs11::PinFrom::Kept => KeyError::WrongKeptPin,
+                promail_keys::Error::Pin if pin.is_some() && from == promail_keys::pkcs11::PinFrom::Kept => KeyError::WrongKeptPin,
                 e => other(e),
             })?;
             f(&mut k).map_err(other)
         }
         #[cfg(target_os = "macos")]
         KeyRef::Keychain { .. } => {
-            let mut k = mailcraft_keys::macos::open(at).map_err(other)?;
+            let mut k = promail_keys::macos::open(at).map_err(other)?;
             f(&mut k).map_err(other)
         }
         #[cfg(not(target_os = "macos"))]
         KeyRef::Keychain { .. } => Err(other("the certificate is in another computer's keychain")),
         #[cfg(windows)]
         KeyRef::WindowsStore { .. } => {
-            let mut k = mailcraft_keys::windows::open(at).map_err(other)?;
+            let mut k = promail_keys::windows::open(at).map_err(other)?;
             f(&mut k).map_err(other)
         }
         #[cfg(not(windows))]
@@ -127,34 +127,34 @@ const REFUSES_PIN: &str = "test: a card that refuses every PIN";
 fn open_card(
     at: &KeyRef,
     pin: Option<&str>,
-    from: mailcraft_keys::pkcs11::PinFrom,
-) -> std::result::Result<mailcraft_keys::pkcs11::CardKey, mailcraft_keys::Error> {
+    from: promail_keys::pkcs11::PinFrom,
+) -> std::result::Result<promail_keys::pkcs11::CardKey, promail_keys::Error> {
     #[cfg(test)]
     if matches!(at, KeyRef::Card { module, .. } if module == REFUSES_PIN) {
-        return Err(if pin.is_some() { mailcraft_keys::Error::Pin } else { mailcraft_keys::Error::NeedPin });
+        return Err(if pin.is_some() { promail_keys::Error::Pin } else { promail_keys::Error::NeedPin });
     }
-    mailcraft_keys::pkcs11::open(at, pin, from)
+    promail_keys::pkcs11::open(at, pin, from)
 }
 
 /// What a kept card PIN that the card refused says ([`KeyError::WrongKeptPin`]). It's forgotten
 /// at once, so it's never tried again: a card locks after a few wrong ones.
-const PIN_WRONG: &str = "the card refused its PIN, so MailCraft forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)";
+const PIN_WRONG: &str = "the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)";
 
 /// The certificates whose keys are held elsewhere: on the cards `module` sees, or in the
 /// system's own store (the macOS Keychain, the Windows certificate store).
-fn find_held(module: Option<&str>, pin: Option<&str>) -> std::result::Result<Vec<mailcraft_model::HeldKey>, String> {
+fn find_held(module: Option<&str>, pin: Option<&str>) -> std::result::Result<Vec<promail_model::HeldKey>, String> {
     let found = match module {
-        Some(m) => mailcraft_keys::pkcs11::certificates(m, pin).map_err(|e| e.to_string())?,
+        Some(m) => promail_keys::pkcs11::certificates(m, pin).map_err(|e| e.to_string())?,
         #[cfg(target_os = "macos")]
-        None => mailcraft_keys::macos::certificates().map_err(|e| e.to_string())?,
+        None => promail_keys::macos::certificates().map_err(|e| e.to_string())?,
         #[cfg(windows)]
-        None => mailcraft_keys::windows::certificates().map_err(|e| e.to_string())?,
+        None => promail_keys::windows::certificates().map_err(|e| e.to_string())?,
         #[cfg(not(any(target_os = "macos", windows)))]
-        None => return Err("this system's keychain can't sign for MailCraft: use a smart card's module, or import a .p12 file".into()),
+        None => return Err("this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file".into()),
     };
     Ok(found
         .into_iter()
-        .filter_map(|f| Some(mailcraft_model::HeldKey { label: f.label, cert: f.cert, at: serde_json::to_string(&f.key).ok()? }))
+        .filter_map(|f| Some(promail_model::HeldKey { label: f.label, cert: f.cert, at: serde_json::to_string(&f.key).ok()? }))
         .collect())
 }
 
@@ -180,9 +180,9 @@ pub(crate) fn protect(
     let cipher = if gcm { smime::Cipher::Aes256Gcm } else { smime::Cipher::Aes256Cbc };
     let mut encrypt_with =
         |entity: &[u8]| smime::encrypt(entity, encrypt_to, cipher, &mut rand_core::UnwrapErr(getrandom::SysRng)).map_err(|e| e.to_string());
-    let signer: Option<mailcraft_mime::smime::Crypto<'_>> = if sign { Some(&mut sign_with) } else { None };
-    let encrypter: Option<mailcraft_mime::smime::Crypto<'_>> = if encrypt_to.is_empty() { None } else { Some(&mut encrypt_with) };
-    let done = mailcraft_mime::smime::protect(raw, signer, encrypter, gcm, hide_subject, &boundary);
+    let signer: Option<promail_mime::smime::Crypto<'_>> = if sign { Some(&mut sign_with) } else { None };
+    let encrypter: Option<promail_mime::smime::Crypto<'_>> = if encrypt_to.is_empty() { None } else { Some(&mut encrypt_with) };
+    let done = promail_mime::smime::protect(raw, signer, encrypter, gcm, hide_subject, &boundary);
     done.map_err(|e| if pin_refused { KeyError::WrongKeptPin } else { KeyError::Other(e) })
 }
 
@@ -196,7 +196,7 @@ fn identity(account: String, done: std::result::Result<kept::Has, String>) -> Ev
 
 impl Pool {
     /// A draft encrypted to the account's own certificate, at once (it may be the last thing
-    /// before MailCraft closes). Without the key it stays as it is, and the user is told.
+    /// before Promail closes). Without the key it stays as it is, and the user is told.
     pub(crate) fn seal(&self, account: &AccountConfig, raw: Vec<u8>) -> Vec<u8> {
         let sealed = kept(self.creds.as_ref(), account).map_err(KeyError::Other).and_then(|me| {
             let own = me.chain.first().cloned().ok_or_else(|| other("the certificate is missing"))?;
@@ -259,13 +259,13 @@ impl Pool {
                 let done = serde_json::from_str::<KeyRef>(&at).map_err(|_| "the key can't be found again".to_string()).and_then(|at| {
                     // The issuers Windows knows go with it, as a .p12's do, so readers can check it.
                     #[cfg(windows)]
-                    let chain = [vec![cert], mailcraft_keys::windows::issuers(&at)].concat();
+                    let chain = [vec![cert], promail_keys::windows::issuers(&at)].concat();
                     #[cfg(not(windows))]
                     let chain = vec![cert];
                     // It's used once here, so a wrong PIN or a card taken out says so now (the PIN
                     // was just typed: the user's to try).
                     let typed = pin.as_ref().map(|p| p.0.as_str());
-                    with_held(&at, typed, mailcraft_keys::pkcs11::PinFrom::Typed, |k| smime::sign_with(b"MailCraft", &chain, k, now()))
+                    with_held(&at, typed, promail_keys::pkcs11::PinFrom::Typed, |k| smime::sign_with(b"Promail", &chain, k, now()))
                         .map_err(|e| e.to_string())?;
                     kept::take(creds.as_ref(), &account, &Me { chain, key: MyKey::Held { at, pin } }, now())
                 });
@@ -432,22 +432,22 @@ MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer
                 text.contains("Subject: [...]") && !text.contains("Subject: Plan") && !text.contains("The plan"),
                 "neither the subject nor the text shows"
             );
-            let mailcraft_mime::smime::Protection::Encrypted(cms) = mailcraft_mime::smime::protection(&sent) else { panic!("{text}") };
+            let promail_mime::smime::Protection::Encrypted(cms) = promail_mime::smime::protection(&sent) else { panic!("{text}") };
             let (entity, authenticated) = smime::decrypt(&cms, &riley, &mut rand_core::UnwrapErr(getrandom::SysRng)).unwrap();
             assert_eq!(authenticated, gcm);
-            let inner = mailcraft_mime::smime::with_entity(&sent, &entity);
-            let mailcraft_mime::smime::Protection::Signed { content, signature } = mailcraft_mime::smime::protection(&inner) else { panic!() };
+            let inner = promail_mime::smime::with_entity(&sent, &entity);
+            let promail_mime::smime::Protection::Signed { content, signature } = promail_mime::smime::protection(&inner) else { panic!() };
             let (signed, _) = smime::verify(&signature, Some(&content)).unwrap();
             // The subject is inside the signed part, protected (RFC 9788's cryptographic payload).
-            assert!(mailcraft_mime::smime::with_entity_protected(&inner, &content).1);
+            assert!(promail_mime::smime::with_entity_protected(&inner, &content).1);
             assert_eq!(signed.signer, riley.chain[0]);
-            let read = mailcraft_mime::parse(&mailcraft_mime::smime::with_entity(&inner, &content)).unwrap();
+            let read = promail_mime::parse(&promail_mime::smime::with_entity(&inner, &content)).unwrap();
             assert!(read.text.contains("The plan \u{2713}"), "{}", read.text);
             assert_eq!(read.subject, "Plan", "the real subject, from inside");
         }
         // Signed only: readable by anyone, the signature over its text.
         let signed = protect(raw, &Me::from(riley.clone()), true, &[], false, true).unwrap();
-        assert!(matches!(mailcraft_mime::smime::protection(&signed), mailcraft_mime::smime::Protection::Signed { .. }));
+        assert!(matches!(promail_mime::smime::protection(&signed), promail_mime::smime::Protection::Signed { .. }));
     }
 
     /// Found against docker-mailserver: its Postfix strips `X-Mailer` and `User-Agent` for
@@ -457,27 +457,27 @@ MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer
     fn a_relay_that_strips_what_sent_it_leaves_the_signature_whole() {
         let riley = smime::read_p12(&testdata("riley-aes.p12"), "secret").unwrap();
         let raw = b"From: Riley <riley@studio.example>\r\nTo: zoe@posteo.example\r\nSubject: Signed\r\nDate: Sun, 25 Oct 2026 09:00:00 +0000\r\n\
-X-Mailer: MailCraft 0.26.0\r\nUser-Agent: MailCraft\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nSigned through a relay.\r\n";
+X-Mailer: Promail 0.26.0\r\nUser-Agent: Promail\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nSigned through a relay.\r\n";
         let sent = protect(raw, &Me::from(riley.clone()), true, &[], false, true).unwrap();
         let text = String::from_utf8_lossy(&sent).to_string();
         assert_eq!(text.matches("X-Mailer").count(), 1, "outside only: {text}");
         // Postfix's header_checks with mime_header_checks = header_checks: gone wherever it is.
         let relayed: String =
             text.split("\r\n").filter(|l| !l.starts_with("X-Mailer:") && !l.starts_with("User-Agent:")).collect::<Vec<_>>().join("\r\n");
-        let mailcraft_mime::smime::Protection::Signed { content, signature } = mailcraft_mime::smime::protection(relayed.as_bytes()) else {
+        let promail_mime::smime::Protection::Signed { content, signature } = promail_mime::smime::protection(relayed.as_bytes()) else {
             panic!("{relayed}")
         };
         let (signed, _) = smime::verify(&signature, Some(&content)).expect("the signature holds after the relay");
         assert_eq!(signed.signer, riley.chain[0]);
         // And encrypted too: nothing of what sent it inside, nor in the HP-Outer list.
         let sealed = protect(raw, &Me::from(riley.clone()), true, std::slice::from_ref(&riley.chain[0]), true, true).unwrap();
-        let mailcraft_mime::smime::Protection::Encrypted(cms) = mailcraft_mime::smime::protection(&sealed) else { panic!() };
+        let promail_mime::smime::Protection::Encrypted(cms) = promail_mime::smime::protection(&sealed) else { panic!() };
         let (entity, _) = smime::decrypt(&cms, &riley, &mut rand_core::UnwrapErr(getrandom::SysRng)).unwrap();
         assert!(!String::from_utf8_lossy(&entity).contains("X-Mailer"));
     }
 
     /// The app's whole path with a certificate in the Windows store (the test identities imported
-    /// by hand, as `mailcraft-keys`' store test says): found, kept as a reference only, then a
+    /// by hand, as `promail-keys`' store test says): found, kept as a reference only, then a
     /// message signed and encrypted to it and decrypted, all in the store.
     #[cfg(windows)]
     #[test]
@@ -505,10 +505,10 @@ Signed and sealed by Windows.
             );
             for gcm in [false, true] {
                 let sent = protect(raw.as_bytes(), &me, true, std::slice::from_ref(&held.cert), gcm, true).unwrap_or_else(|e| panic!("{who}: {e}"));
-                let mailcraft_mime::smime::Protection::Encrypted(cms) = mailcraft_mime::smime::protection(&sent) else { panic!("{who}") };
+                let promail_mime::smime::Protection::Encrypted(cms) = promail_mime::smime::protection(&sent) else { panic!("{who}") };
                 let (entity, _) = me.with_key(|k| smime::decrypt_with(&cms, me.certificate(), k)).unwrap_or_else(|e| panic!("{who}: {e}"));
-                let inner = mailcraft_mime::smime::with_entity(&sent, &entity);
-                let mailcraft_mime::smime::Protection::Signed { content, signature } = mailcraft_mime::smime::protection(&inner) else { panic!() };
+                let inner = promail_mime::smime::with_entity(&sent, &entity);
+                let promail_mime::smime::Protection::Signed { content, signature } = promail_mime::smime::protection(&inner) else { panic!() };
                 assert_eq!(smime::verify(&signature, Some(&content)).unwrap().0.signer, held.cert, "{who}");
             }
         }

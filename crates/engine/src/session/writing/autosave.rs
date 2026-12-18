@@ -1,6 +1,6 @@
 //! The session: each message being written saved in Drafts on its own every few minutes while
 //! it changes (issue #327), as Outlook saves items not sent yet, so a computer that loses its
-//! power, or MailCraft ended hard, loses a few minutes of it at most. Quietly: the message says
+//! power, or Promail ended hard, loses a few minutes of it at most. Quietly: the message says
 //! when it was saved, beside Save draft, and a save is said only when it couldn't keep it.
 
 use super::*;
@@ -36,7 +36,7 @@ impl Session {
     /// its time comes: every `prefs.save_drafts_minutes` (3 unless set; 0: never), counted from
     /// when it was first looked at, then from each look. Not one being sent; nor one whose save
     /// is still on its way (two saves of it at once could make two drafts, #53: the next look
-    /// saves what changed since); nor one of no account (kept as MailCraft closes). Called each
+    /// saves what changed since); nor one of no account (kept as Promail closes). Called each
     /// frame ([`Session::tick`]), cheap when none is due: the clock is the session's, set by the
     /// app, so the browser's build reads none of its own.
     pub(crate) fn save_drafts_due(&mut self) {

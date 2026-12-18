@@ -142,7 +142,7 @@ fn the_views_of_tasks() {
 #[test]
 fn subtasks_are_under_their_task() {
     let mut s = sample_session("task-subtasks");
-    let parent = "task-stage@sample.mailcraft";
+    let parent = "task-stage@sample.promail";
     let make = |s: &mut Session, title: &str, due: &str| -> String {
         let uid = s.run("task.create", &json!({"title": title, "due": due})).unwrap()["uid"].as_str().unwrap().to_string();
         let at = s.find_task(&uid).unwrap().account;
@@ -152,7 +152,7 @@ fn subtasks_are_under_their_task() {
     };
     let stage_due = s.find_task(parent).unwrap().task.due.unwrap() / 86_400;
     let day = |d: i64| {
-        let (y, m, dd) = mailcraft_model::dates::civil_from_days(d);
+        let (y, m, dd) = promail_model::dates::civil_from_days(d);
         format!("{y:04}-{m:02}-{dd:02}")
     };
     let lights = make(&mut s, "Ask about the lights", &day(stage_due));
@@ -191,7 +191,7 @@ fn a_task_opens_the_message_it_came_from() {
     let m = s.list.iter().find(|m| !m.message_id.is_empty()).map(|m| (m.key.clone(), m.message_id.clone())).expect("a message with an id");
     let uid = s.run("task.create", &json!({"title": "Answer it", "message": m.1})).unwrap()["uid"].as_str().unwrap().to_string();
     let t = s.find_task(&uid).unwrap().task;
-    assert_eq!(t.message_id().as_deref(), Some(mailcraft_model::thread::norm_id(&m.1).as_str()));
+    assert_eq!(t.message_id().as_deref(), Some(promail_model::thread::norm_id(&m.1).as_str()));
     assert!(t.extra.iter().any(|l| l.starts_with("URL:mid:")), "{:?}", t.extra);
     let listed = s.run("task.list", &json!({})).unwrap();
     assert!(listed["tasks"].as_array().unwrap().iter().any(|x| x["uid"] == uid.as_str() && x["message"].is_string()));
@@ -206,8 +206,8 @@ fn a_task_opens_the_message_it_came_from() {
     let plain = s.run("task.create", &json!({"title": "No message"})).unwrap()["uid"].as_str().unwrap().to_string();
     assert!(s.run("task.openMessage", &json!({"uid": plain})).is_err());
 
-    // Exchange keeps the message in the task as a file, which MailCraft doesn't write: no link.
-    let mut x = Session::open(Some(temp("task-message-ews")), mailcraft_model::dates::Clock::new(NOW, 0));
+    // Exchange keeps the message in the task as a file, which Promail doesn't write: no link.
+    let mut x = Session::open(Some(temp("task-message-ews")), promail_model::dates::Clock::new(NOW, 0));
     let id = x
         .run("account.add", &json!({"email": "zoe@contoso.example", "password": "pw", "ews": "https://mail.contoso.example/EWS/Exchange.asmx"}))
         .unwrap()["account"]

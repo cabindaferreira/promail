@@ -1,8 +1,8 @@
 //! Options' Notifications card (new mail announced) and Inbox card: the Focused Inbox, meeting
 //! invitations once answered, deleting for good and animations.
 
-use mailcraft_engine::AnsweredInvites;
-use mailcraft_engine::model::FolderRole;
+use promail_engine::AnsweredInvites;
+use promail_engine::model::FolderRole;
 
 use super::*;
 
@@ -88,9 +88,8 @@ fn answered_invites(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>
             let label = tf!("Folder for {email}", email = a.config.email);
             setting_by(s, "options.answeredInvites", ui, t, false, &label, None, |ui| {
                 let chosen = s.prefs.answered_folders.get(&a.config.id);
-                let fits = |f: &&mailcraft_engine::model::Folder| {
-                    f.selectable && !matches!(f.role, FolderRole::Inbox | FolderRole::Sent | FolderRole::Drafts)
-                };
+                let fits =
+                    |f: &&promail_engine::model::Folder| f.selectable && !matches!(f.role, FolderRole::Inbox | FolderRole::Sent | FolderRole::Drafts);
                 let current = chosen
                     .and_then(|c| a.folders.iter().find(|f| &f.path == c))
                     .map_or_else(|| tl!("Choose a folder").to_string(), crate::i18n::folder);

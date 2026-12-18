@@ -1,11 +1,11 @@
-//! A pen or a finger moving and resizing the window by MailCraft's own title bar ([`pen`]).
+//! A pen or a finger moving and resizing the window by Promail's own title bar ([`pen`]).
 
 use super::*;
 use egui::{Event, Pos2, RawInput, Vec2, ViewportId};
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// A window with MailCraft's title bar and resize edges, on a screen where it obeys the move,
+/// A window with Promail's title bar and resize edges, on a screen where it obeys the move,
 /// size and restore commands its frames send, as the system would.
 struct Win {
     ctx: egui::Context,

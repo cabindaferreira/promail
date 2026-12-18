@@ -21,7 +21,7 @@ pub trait FontSource: Send + Sync {
     fn families(&self) -> Arc<[String]>;
     /// A family's face, its bold one for `bold` (else the nearest it has): the file's bytes and the
     /// face's index in it, checked to be a font egui reads (one it couldn't read would stop
-    /// MailCraft). `None`: not installed, or it can't be read.
+    /// Promail). `None`: not installed, or it can't be read.
     fn face(&self, family: &str, bold: bool) -> Option<(Arc<[u8]>, u32)>;
 }
 

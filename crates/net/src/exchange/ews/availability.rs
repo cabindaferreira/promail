@@ -1,8 +1,8 @@
 //! EWS: colleagues' free/busy times (issue #140; `GetUserAvailability`, MS-OXWAVLS), for those who
 //! share only that much of their calendar: when it's taken, and what by when they share that.
 
-use mailcraft_model::ical::ShowAs;
-use mailcraft_model::pim::free_busy::{Busy, FreeBusyAnswer};
+use promail_model::ical::ShowAs;
+use promail_model::pim::free_busy::{Busy, FreeBusyAnswer};
 
 use super::*;
 
@@ -29,7 +29,7 @@ impl Client {
     /// cut to [`WINDOW_MAX`]): an answer each, in their order, with why when there's none.
     pub fn availability(&self, people: &[String], from: i64, to: i64) -> Result<Vec<FreeBusyAnswer>> {
         let to = to.min(from.saturating_add(WINDOW_MAX)).max(from);
-        let when = mailcraft_model::dates::utc_date_time;
+        let when = promail_model::dates::utc_date_time;
         let mut out = Vec::with_capacity(people.len());
         for chunk in people.chunks(PEOPLE_MAX) {
             let mailboxes: String = chunk
@@ -86,8 +86,8 @@ pub fn answers_in(doc: &El, people: &[String]) -> Vec<FreeBusyAnswer> {
 
 /// When one person works, in a `FreeBusyResponse`'s `WorkingHours` (issue #185): their zone, as
 /// the service writes one, and each period's days and minutes there.
-fn work_in(r: &El) -> Option<mailcraft_model::pim::work_hours::WorkHours> {
-    use mailcraft_model::pim::work_hours::{ClockChange, PERIODS_MAX, WorkHours, WorkPeriod, WorkZone};
+fn work_in(r: &El) -> Option<promail_model::pim::work_hours::WorkHours> {
+    use promail_model::pim::work_hours::{ClockChange, PERIODS_MAX, WorkHours, WorkPeriod, WorkZone};
     const DAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     let w = r.find("WorkingHours")?;
     let int = |e: &El, name: &str| e.text_of(name).and_then(|v| v.trim().parse::<i32>().ok());
@@ -145,8 +145,8 @@ fn busy_in(r: &El) -> Vec<Busy> {
                 // Free, or nothing known: not a time taken.
                 _ => return None,
             };
-            let start = mailcraft_jmap::utc_date(e.text_of("StartTime")?)?;
-            let end = mailcraft_jmap::utc_date(e.text_of("EndTime")?)?.max(start);
+            let start = promail_jmap::utc_date(e.text_of("StartTime")?)?;
+            let end = promail_jmap::utc_date(e.text_of("EndTime")?)?.max(start);
             let details = e.child("CalendarEventDetails");
             let text = |name: &str| details.and_then(|d| d.text_of(name)).unwrap_or("").trim().chars().take(256).collect::<String>();
             Some(Busy {

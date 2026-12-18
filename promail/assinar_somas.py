@@ -9,7 +9,7 @@ import sys
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-NAME = "Promail"  # the trusted comment is "<NAME> <tag>" (signed.rs trusted_comment, after the rebrand)
+NAME = "Promail"  # the trusted comment is "<NAME> <tag>" (signed.rs trusted_comment)
 
 
 def main():

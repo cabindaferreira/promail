@@ -48,7 +48,7 @@ impl PropertyType {
         }
     }
 
-    /// A type MailCraft has no use for, whose bytes are kept whole to be written back: the
+    /// A type Promail has no use for, whose bytes are kept whole to be written back: the
     /// server ID, the restriction and the rule action.
     pub(crate) fn kept_whole(kind: u16) -> bool {
         matches!(kind, 0x00FB | 0x00FD | 0x00FE)

@@ -1,5 +1,5 @@
 //! Where an import has got, noted in the account's data file as it goes (`import.json`, its
-//! checkpoint), so an import paused, cancelled or cut off (MailCraft closed, the computer turned
+//! checkpoint), so an import paused, cancelled or cut off (Promail closed, the computer turned
 //! off) goes on from there, not from the start.
 //!
 //! A checkpoint goes in with the batch of sources it names, in one durable, sealed commit (the
@@ -21,8 +21,8 @@
 
 use std::collections::HashSet;
 
-use mailcraft_model::job::{Blocked, SkipCount};
-use mailcraft_store::ListTail;
+use promail_model::job::{Blocked, SkipCount};
+use promail_store::ListTail;
 use serde::{Deserialize, Serialize};
 
 use super::out::Open;
@@ -552,7 +552,7 @@ impl Out<'_> {
             _ => match self.store.load_folder(self.account, &path) {
                 Ok(st) => {
                     let uid_next = st.free_uid(self.account, &path).unwrap_or(c.uid_next).max(c.uid_next);
-                    let mut messages: Vec<mailcraft_model::Summary> = st.messages.into_iter().map(std::sync::Arc::unwrap_or_clone).collect();
+                    let mut messages: Vec<promail_model::Summary> = st.messages.into_iter().map(std::sync::Arc::unwrap_or_clone).collect();
                     messages.sort_by_key(|m| m.key.uid);
                     let mut list = self.store.list_writer(self.account, &path);
                     (uid_next, list.push(self.store, messages).map(|()| list))

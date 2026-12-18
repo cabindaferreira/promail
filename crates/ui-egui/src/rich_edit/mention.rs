@@ -4,9 +4,9 @@
 //! the text, `@` and their name, a link to their address, and added to To when they aren't among
 //! the message's people.
 
-use mailcraft_engine::Session;
-use mailcraft_engine::model::EmailAddress;
-use mailcraft_engine::model::contacts::Contact;
+use promail_engine::Session;
+use promail_engine::model::EmailAddress;
+use promail_engine::model::contacts::Contact;
 
 use super::*;
 
@@ -185,7 +185,7 @@ pub(crate) fn put(ed: &mut Editor, c: &mut Compose, range: Range<usize>, person:
     ed.typing = None;
     // To, unless they're among the message's people already.
     let email = person.email.trim().to_lowercase();
-    let among = [&c.to, &c.cc, &c.bcc].iter().any(|f| mailcraft_engine::model::addr::parse_valid(f).iter().any(|x| x.email.to_lowercase() == email));
+    let among = [&c.to, &c.cc, &c.bcc].iter().any(|f| promail_engine::model::addr::parse_valid(f).iter().any(|x| x.email.to_lowercase() == email));
     if !email.is_empty() && !among {
         crate::dialogs::add_to(&mut c.to, person);
     }

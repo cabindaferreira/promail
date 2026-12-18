@@ -1,4 +1,4 @@
-//! A window moved or resized by a pen or a finger, done by MailCraft rather than by the system
+//! A window moved or resized by a pen or a finger, done by Promail rather than by the system
 //! (Windows). Ported from PhotoCraft's title bar (its #7967, by FredApps).
 //!
 //! winit's `drag_window` and `drag_resize_window` post `WM_NCLBUTTONDOWN`, and Windows' move and
@@ -6,7 +6,7 @@
 //! (`WindowEvent::Touch`) and answers them itself, so Windows makes no mouse input from them: the
 //! loop saw no button down and never ran, and the window stayed put. winit only clears its
 //! "dragging" flag when that loop ends (`WM_EXITSIZEMOVE`), so after the first try it ignored
-//! every later `drag_window`, the mouse's too, until MailCraft was restarted. A pen or a finger
+//! every later `drag_window`, the mouse's too, until Promail was restarted. A pen or a finger
 //! therefore never asks the system: the window follows it through `OuterPosition` and
 //! `InnerSize`.
 //!
@@ -16,7 +16,7 @@
 //! the window asynchronously (`SWP_ASYNCWINDOWPOS`): a touch read before a move landed, added to
 //! the window's position read after it, counts that move twice, and the window runs away from the
 //! finger (PhotoCraft measured +687, +909 for a +200, +120 stroke). PhotoCraft reads the pen's
-//! screen position from a hook MailCraft can't have (it needs `unsafe`); here a touch is only read
+//! screen position from a hook Promail can't have (it needs `unsafe`); here a touch is only read
 //! in a frame that began with the window where the frame before began with it, so every touch of
 //! the frame was converted against that same position ([`PenDrag::seen`]).
 

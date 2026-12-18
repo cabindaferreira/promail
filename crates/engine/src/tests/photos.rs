@@ -1,8 +1,8 @@
 //! Issue #223: people's photos, a contact's own (its card's `PHOTO`) and their organisation's,
 //! asked of an on-premises Exchange account's server as they're shown.
 
-use mailcraft_model::pim::StoredCard;
-use mailcraft_model::vcard::{Card, Typed};
+use promail_model::pim::StoredCard;
+use promail_model::vcard::{Card, Typed};
 
 use super::*;
 
@@ -92,7 +92,7 @@ fn the_organisations_photo_is_asked_of_exchange_once() {
     assert_eq!(s.photo("zoe@contoso.example").as_deref(), Some(PNG));
 }
 
-/// Issue #307: a contact's picture added, changed and taken away in MailCraft, as `contact.create`
+/// Issue #307: a contact's picture added, changed and taken away in Promail, as `contact.create`
 /// and `contact.update` take it (a picture as a `data:` URI; nothing, to take it away), and shown
 /// as the person's photo. One `PHOTO` at a time, in the card's own vCard form (3.0's
 /// `ENCODING=b`, else a `data:` URI). Not a picture, not base64, or too big: refused, the card as
@@ -116,7 +116,7 @@ fn a_contacts_picture_is_added_changed_and_taken_away() {
 
     // Changed: the new one in its place, never two.
     let jpeg: &[u8] = b"\xff\xd8\xff\xe0 another";
-    let jpeg_b64 = mailcraft_model::base64::encode(jpeg);
+    let jpeg_b64 = promail_model::base64::encode(jpeg);
     s.run("contact.update", &json!({"uid": uid, "photo": uri("jpeg", &jpeg_b64)})).unwrap();
     assert_eq!(shown(&mut s).as_deref(), Some(jpeg));
     assert_eq!(lines(&s).len(), 1);
@@ -134,7 +134,7 @@ fn a_contacts_picture_is_added_changed_and_taken_away() {
     assert_eq!(shown(&mut s).as_deref(), Some(PNG));
 
     // Refused, and the card left as it was.
-    let big = mailcraft_model::base64::encode(&vec![0u8; 600 * 1024]);
+    let big = promail_model::base64::encode(&vec![0u8; 600 * 1024]);
     for bad in
         [uri("svg+xml", PNG_B64), "data:text/plain;base64,aGk=".into(), uri("png", "@@@"), uri("png", &big), "https://pics.example/p.jpg".into()]
     {

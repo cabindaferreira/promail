@@ -179,10 +179,10 @@ fn a_file_previewed_before_it_came_shows_once_it_does() {
     frame(&ctx, &mut a, vec![]);
     let key = a.session.list.iter().find(|m| !m.has_attachments).map(|m| m.key.clone()).unwrap();
     a.session.open_message(&key);
-    let d = mailcraft_engine::mime::Draft { subject: "Notes".into(), body: "The notes are attached.".into(), ..Default::default() };
-    let file = mailcraft_engine::mime::PendingFile { name: "notes.txt".into(), mime: "text/plain".into(), size: 40, ..Default::default() };
-    let from = mailcraft_engine::model::EmailAddress::new("Sam", "sam@studio.example");
-    let first = mailcraft_engine::mime::text_first(&d, &from, NOW, "<n@x>", &[file]).unwrap();
+    let d = promail_engine::mime::Draft { subject: "Notes".into(), body: "The notes are attached.".into(), ..Default::default() };
+    let file = promail_engine::mime::PendingFile { name: "notes.txt".into(), mime: "text/plain".into(), size: 40, ..Default::default() };
+    let from = promail_engine::model::EmailAddress::new("Sam", "sam@studio.example");
+    let first = promail_engine::mime::text_first(&d, &from, NOW, "<n@x>", &[file]).unwrap();
     a.session.apply(MailEvent::Body { key: key.clone(), raw: first });
     frame(&ctx, &mut a, vec![]);
     let notes = |a: &MailApp| {
@@ -374,7 +374,7 @@ fn an_attachment_its_app_still_has_open_opens_again() {
     assert_eq!(*opened.borrow(), [first.clone(), first.clone()], "the same file, opened again");
     drop(held);
 
-    // The file there now isn't this attachment (another of its name, or an earlier MailCraft's).
+    // The file there now isn't this attachment (another of its name, or an earlier Promail's).
     std::fs::write(&first, b"another file of the same name").unwrap();
     a.ui.opened_files.clear();
     let held = hold(&first);

@@ -10,7 +10,7 @@ fn key() -> MessageKey {
     MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 1, uid: 1 }
 }
 
-fn summary(it: Item) -> mailcraft_model::Summary {
+fn summary(it: Item) -> promail_model::Summary {
     let (raw, glance) = message(it, "s@x").unwrap();
     summary_of(&raw, glance, key(), u32::try_from(raw.len()).unwrap())
 }
@@ -62,7 +62,7 @@ fn the_summary_and_the_message_come_from_one_item() {
 fn a_summary_is_placed_by_delivery_and_keeps_the_conversation() {
     let mut index = vec![1, 0xD9, 1, 2, 3, 4];
     index.extend([7; 16]);
-    let original = mailcraft_model::thread::index_keys(&index);
+    let original = promail_model::thread::index_keys(&index);
     index.extend([1; 5]);
     let header = Item {
         headers: "From: Ana <ana@example.com>\r\nDate: Mon, 1 Jan 2024 00:00:00 +0000\r\nSubject: Plan\r\n".into(),
@@ -128,7 +128,7 @@ fn the_fuzz_target_s_invitation_says_what_it_shares() {
         (0x8005, Val::Text("Ana".into())),
     ];
     let (raw, _) = crate::pst::rebuilt(&props, &[]).unwrap();
-    let parsed = mailcraft_mime::parse(&raw).unwrap();
+    let parsed = promail_mime::parse(&raw).unwrap();
     assert!(
         parsed.text.starts_with(
             "Shared calendar: Studio bookings

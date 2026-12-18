@@ -19,7 +19,7 @@ fn saves(s: &mut Session) -> Vec<String> {
     s.take_jobs()
         .into_iter()
         .filter_map(|j| match j {
-            Job::SaveDraft { raw, .. } => Some(mailcraft_mime::written_message_id(&raw)),
+            Job::SaveDraft { raw, .. } => Some(promail_mime::written_message_id(&raw)),
             _ => None,
         })
         .collect()
@@ -75,7 +75,7 @@ fn a_message_being_written_is_saved_on_its_own_every_few_minutes() {
     assert!(matches!(s.run("options.saveDrafts", &json!({"minutes": -1})), Err(CmdError::Params(_))));
     s.run("compose.discard", &json!({})).unwrap();
 
-    // A reply as MailCraft made it, nothing written in it: not saved.
+    // A reply as Promail made it, nothing written in it: not saved.
     let kept = drafts_kept(&s);
     let k = key_of(&s, "Your proof for the festival poster is ready");
     s.run("list.open", &k).unwrap();

@@ -72,7 +72,7 @@ impl Worker {
                 let made = self.store.while_kept(&self.acc.id, self.removals, || {
                     // POP: a move is carried out here (there's no server copy to come back); what's
                     // deleted for good is noted, for removing the server's copy when the account says.
-                    let gone: Vec<mailcraft_model::MessageKey> = match &op {
+                    let gone: Vec<promail_model::MessageKey> = match &op {
                         Op::Expunge { keys } => keys.clone(),
                         Op::EmptyFolder { path } => {
                             self.store.load_folder(&self.acc.id, path).map(|f| f.messages.iter().map(|m| m.key.clone()).collect()).unwrap_or_default()
@@ -236,7 +236,7 @@ impl Worker {
 
     /// Read (and first change, when `set`) the automatic replies: JMAP's own, or a Sieve script
     /// through ManageSieve on the IMAP host.
-    pub(crate) fn vacation(&mut self, set: Option<&mailcraft_model::job::Vacation>) -> Result<mailcraft_model::job::Vacation> {
+    pub(crate) fn vacation(&mut self, set: Option<&promail_model::job::Vacation>) -> Result<promail_model::job::Vacation> {
         // Not connected: one try, and a failure shows as the account's status (it said
         // "Connecting…" for good when the vacation page was opened on an account that can't).
         // (The second connection asks ManageSieve straight away: it needs no IMAP session.)
@@ -286,7 +286,7 @@ impl Worker {
         Ok(s)
     }
 
-    pub(crate) fn report_vacation(&self, r: Result<mailcraft_model::job::Vacation>, failed: Option<String>) {
+    pub(crate) fn report_vacation(&self, r: Result<promail_model::job::Vacation>, failed: Option<String>) {
         let (vacation, error) = match r {
             Ok(v) => (Some(v), failed),
             // What the server said, without "the server refused:" before it: the page says

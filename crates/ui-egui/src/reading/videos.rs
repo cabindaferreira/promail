@@ -12,9 +12,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use mailcraft_engine::mime;
-use mailcraft_engine::model::MessageKey;
-use mailcraft_engine::store::Store;
+use promail_engine::mime;
+use promail_engine::model::MessageKey;
+use promail_engine::store::Store;
 
 use crate::lock;
 use crate::services::{Lane, Services, Work};
@@ -163,7 +163,7 @@ fn make((key, index): &Id, job: Job) -> Made {
             // decoder its own frame of each): of this data folder (the scratch folder is the
             // user's, which a portable copy shares), this message and this attachment in it.
             let dir = crate::scratch_dir("thumbs")?;
-            let whose = mailcraft_engine::store::fnv64(&format!("{}\n{}", store.root().to_string_lossy(), key.to_id()));
+            let whose = promail_engine::store::fnv64(&format!("{}\n{}", store.root().to_string_lossy(), key.to_id()));
             let path = dir.join(format!("{whose:016x}-{index}-{}", mime::sanitize_filename(&name)));
             std::fs::write(&path, &data).ok()?;
             Some(path)

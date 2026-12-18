@@ -10,7 +10,7 @@ pub(crate) use day::repeats as invite_repeats_for_tests;
 
 /// When an invitation's event is, as its card says: the day alone for an all-day one (its start
 /// is a local midnight), else the date and time it starts and the time it ends.
-pub(crate) fn invite_when(e: &mailcraft_engine::model::ical::CalEvent, s: &Session) -> String {
+pub(crate) fn invite_when(e: &promail_engine::model::ical::CalEvent, s: &Session) -> String {
     if e.all_day {
         crate::i18n::date(&dates::day_short(s.clock.local_day(s.clock.utc(e.start)), &s.clock))
     } else {
@@ -95,7 +95,7 @@ pub(super) fn invite_card(s: &Session, st: &mut UiState, ui: &mut Ui, key: &Mess
                         }
                     }
                     // Passed on to someone else, where the organizer allows it (issue #234).
-                    if mailcraft_engine::forwarding_allowed(e) && widgets::pill_button(ui, Icon::Forward, "Forward", &t).clicked() {
+                    if promail_engine::forwarding_allowed(e) && widgets::pill_button(ui, Icon::Forward, "Forward", &t).clicked() {
                         let f = crate::pim_dialogs::PassForm::new(crate::pim_dialogs::Passing::Forward, &e.uid, &e.summary, None);
                         acts.push(Action::Dialog(crate::Dialog::PassMeeting(f)));
                     }
@@ -105,7 +105,7 @@ pub(super) fn invite_card(s: &Session, st: &mut UiState, ui: &mut Ui, key: &Mess
                         acts.push(Action::Dialog(crate::Dialog::PassMeeting(f)));
                     }
                     // A new time, where the organizer takes proposals (issue #238).
-                    if mailcraft_engine::proposals_allowed(e) && widgets::pill_button(ui, Icon::Clock, "Propose new time", &t).clicked() {
+                    if promail_engine::proposals_allowed(e) && widgets::pill_button(ui, Icon::Clock, "Propose new time", &t).clicked() {
                         acts.push(Action::Dialog(crate::Dialog::Propose(Box::new(crate::pim_dialogs::ProposeForm::new(s, e)))));
                     }
                     if inv.in_calendar && ui.link(tl!("Show in calendar")).clicked() {

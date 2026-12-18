@@ -134,7 +134,7 @@ impl Data {
     fn propfind(&self, path: &str, body: &str) -> Reply {
         let found = |body: String| ("207 Multi-Status", Vec::new(), body);
         match path {
-            // Who the user is, asked alone of their calendars' home (as MailCraft finds the outbox).
+            // Who the user is, asked alone of their calendars' home (as Promail finds the outbox).
             "/dav/cal/" if body.contains("current-user-principal") && !body.contains("resourcetype") => found(multistatus(&[response(
                 "/dav/cal/",
                 "<d:current-user-principal><d:href>/dav/principals/me/</d:href></d:current-user-principal>",
@@ -195,7 +195,7 @@ impl Data {
                 }
                 found(multistatus(&rs))
             }
-            // One item, its etag (as MailCraft asks after a MOVE that didn't say it).
+            // One item, its etag (as Promail asks after a MOVE that didn't say it).
             p if self.items.contains_key(p) => {
                 let etag = self.items.get(p).map(|(e, _)| e.clone()).unwrap_or_default();
                 found(multistatus(&[response(p, &format!("<d:getetag>{}</d:getetag>", esc(&etag)))]))

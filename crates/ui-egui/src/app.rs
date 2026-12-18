@@ -110,7 +110,7 @@ impl MailApp {
             list_page: 10,
             keymap,
             language: i18n::AUTO.into(),
-            title_base: "MailCraft".into(),
+            title_base: "Promail".into(),
             ..UiState::default()
         };
         MailApp { session, backend, services, ui }
@@ -139,7 +139,7 @@ impl MailApp {
     }
 
     /// The chosen language (or the system's) in use, the interface's words and the mail
-    /// MailCraft writes (meeting mail, a reply's header over the original), and the default
+    /// Promail writes (meeting mail, a reply's header over the original), and the default
     /// categories, untouched, named in it (issue #235). Each frame does it first; what runs
     /// before the first frame calls it too: start-up commands (`--cmd mail.reply`) wrote their
     /// mail in English.
@@ -209,7 +209,7 @@ impl MailApp {
 
     /// Run a command as [`MailApp::run`] does: its answer, when it worked.
     pub(crate) fn answer(&mut self, id: &str, params: Value) -> Option<Value> {
-        use mailcraft_engine::CmdError;
+        use promail_engine::CmdError;
         let ran = self.session.run(id, &params);
         let answer = ran.as_ref().ok().cloned();
         match ran {
@@ -273,15 +273,15 @@ impl MailApp {
         self.ui.toast_undo = Some((self.session.notices.len(), self.session.undo_given, self.session.undo.len()));
     }
 
-    /// A `mailto:` link or a mail file the system handed MailCraft (as its mail app, or through
+    /// A `mailto:` link or a mail file the system handed Promail (as its mail app, or through
     /// Open with): a new message to write, the message shown, or the events or people added and
-    /// shown; or a notification's `mailcraft:` link, the message it names shown. Nothing is sent
+    /// shown; or a notification's `promail:` link, the message it names shown. Nothing is sent
     /// and nothing is attached.
     pub fn open_handed(&mut self, what: &str) {
-        use mailcraft_engine::CmdError;
-        use mailcraft_engine::model::app_link;
-        // A notification's own link (issue #273): MailCraft shown, at its message. Another
-        // `mailcraft:` link asks for nothing MailCraft does.
+        use promail_engine::CmdError;
+        use promail_engine::model::app_link;
+        // A notification's own link (issue #273): Promail shown, at its message. Another
+        // `promail:` link asks for nothing Promail does.
         if app_link::is_app_link(what) {
             if let Some(shows) = app_link::parse(what) {
                 self.ui.backstage = None;
@@ -289,9 +289,9 @@ impl MailApp {
             }
             return;
         }
-        let mailto = mailcraft_engine::model::mailto::is_mailto(what);
+        let mailto = promail_engine::model::mailto::is_mailto(what);
         let r = if mailto { self.session.run("mail.mailto", &json!({"url": what})) } else { self.session.run("file.open", &json!({"path": what})) };
-        let name = mailcraft_engine::model::file_name(what);
+        let name = promail_engine::model::file_name(what);
         // How many the answer says were added or left out (none when it doesn't say).
         let tally = |answer: &Value, field: &str| answer[field].as_u64().unwrap_or(0);
         match r {
@@ -333,15 +333,15 @@ impl MailApp {
         }
     }
 
-    /// Files handed to MailCraft to send (issue #96: Windows' Send to › MailCraft, the file
-    /// managers' Send with MailCraft, files dropped on its Dock icon): a new message with them
+    /// Files handed to Promail to send (issue #96: Windows' Send to › Promail, the file
+    /// managers' Send with Promail, files dropped on its Dock icon): a new message with them
     /// attached, as files dropped on the window start one. A folder isn't attached; one that
     /// can't be read is said over the message.
     pub fn attach_handed(&mut self, files: &[String]) {
-        use mailcraft_engine::CmdError;
+        use promail_engine::CmdError;
         let (folders, files): (Vec<&String>, Vec<&String>) = files.iter().partition(|f| std::path::Path::new(f.as_str()).is_dir());
         for f in folders.iter().take(3) {
-            self.session.notice(tf!("{folder} isn't attached: it's a folder", folder = mailcraft_engine::model::file_name(f)), true);
+            self.session.notice(tf!("{folder} isn't attached: it's a folder", folder = promail_engine::model::file_name(f)), true);
         }
         if files.is_empty() {
             return;
@@ -367,7 +367,7 @@ impl MailApp {
     /// slow again, the log says whether this was why.
     fn take_in_events(&mut self) {
         let started = web_time::Instant::now();
-        // Less on a modest computer (`mailcraft_model::load`): its frames take longer already.
+        // Less on a modest computer (`promail_model::load`): its frames take longer already.
         let budget = EVENTS_BUDGET.min(std::time::Duration::from_millis(self.session.performance_knobs().events_budget_ms));
         self.ui.events_waiting.extend(self.backend.poll());
         let mut taken = 0usize;
@@ -382,7 +382,11 @@ impl MailApp {
         }
         let took = started.elapsed();
         if took >= SLOW_EVENTS {
-            log::warn!("slow: {taken} events from the mail servers took {} ms in one frame ({} waiting)", took.as_millis(), self.ui.events_waiting.len());
+            log::warn!(
+                "slow: {taken} events from the mail servers took {} ms in one frame ({} waiting)",
+                took.as_millis(),
+                self.ui.events_waiting.len()
+            );
         }
     }
 

@@ -34,18 +34,55 @@ pub struct ChatService {
 
 /// The services anyone can choose.
 pub const SERVICES: [ChatService; 6] = [
-    ChatService { id: "whatsapp", name: "WhatsApp", about: "Lê-se um código QR com o telemóvel", url: "https://web.whatsapp.com/", sites: &["whatsapp.com"] },
-    ChatService { id: "telegram", name: "Telegram", about: "Com o número de telefone ou um código QR", url: "https://web.telegram.org/a/", sites: &["web.telegram.org"] },
+    ChatService {
+        id: "whatsapp",
+        name: "WhatsApp",
+        about: "Lê-se um código QR com o telemóvel",
+        url: "https://web.whatsapp.com/",
+        sites: &["whatsapp.com"],
+    },
+    ChatService {
+        id: "telegram",
+        name: "Telegram",
+        about: "Com o número de telefone ou um código QR",
+        url: "https://web.telegram.org/a/",
+        sites: &["web.telegram.org"],
+    },
     ChatService {
         id: "teams",
         name: "Microsoft Teams",
         about: "Com a conta Microsoft, da empresa ou pessoal",
         url: "https://teams.microsoft.com/v2/",
-        sites: &["teams.microsoft.com", "teams.cloud.microsoft", "teams.live.com", "login.microsoftonline.com", "login.microsoft.com", "login.live.com"],
+        sites: &[
+            "teams.microsoft.com",
+            "teams.cloud.microsoft",
+            "teams.live.com",
+            "login.microsoftonline.com",
+            "login.microsoft.com",
+            "login.live.com",
+        ],
     },
-    ChatService { id: "slack", name: "Slack", about: "Com a conta do seu espaço de trabalho", url: "https://app.slack.com/client", sites: &["slack.com"] },
-    ChatService { id: "discord", name: "Discord", about: "Com a conta Discord ou um código QR", url: "https://discord.com/channels/@me", sites: &["discord.com"] },
-    ChatService { id: "messenger", name: "Messenger", about: "Com a conta Facebook", url: "https://www.facebook.com/messages/", sites: &["facebook.com", "messenger.com"] },
+    ChatService {
+        id: "slack",
+        name: "Slack",
+        about: "Com a conta do seu espaço de trabalho",
+        url: "https://app.slack.com/client",
+        sites: &["slack.com"],
+    },
+    ChatService {
+        id: "discord",
+        name: "Discord",
+        about: "Com a conta Discord ou um código QR",
+        url: "https://discord.com/channels/@me",
+        sites: &["discord.com"],
+    },
+    ChatService {
+        id: "messenger",
+        name: "Messenger",
+        about: "Com a conta Facebook",
+        url: "https://www.facebook.com/messages/",
+        sites: &["facebook.com", "messenger.com"],
+    },
 ];
 
 /// Where a company's chat may send its people to sign in: inside too, or they couldn't.
@@ -152,7 +189,11 @@ pub fn chat_origin(url: &str) -> Option<String> {
     // Who signs in (`user:pass@`) isn't the host.
     let host_port = authority.rsplit_once('@').map_or(authority, |(_, h)| h).to_ascii_lowercase();
     // `[::1]:8080` (a bracketed address has colons of its own), else `host:port`.
-    let split = if host_port.starts_with('[') { host_port.split_once("]:").map(|(h, p)| (format!("{h}]"), p)) } else { host_port.split_once(':').map(|(h, p)| (h.to_string(), p)) };
+    let split = if host_port.starts_with('[') {
+        host_port.split_once("]:").map(|(h, p)| (format!("{h}]"), p))
+    } else {
+        host_port.split_once(':').map(|(h, p)| (h.to_string(), p))
+    };
     let (host, port) = match split {
         Some((h, p)) if !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()) => (h, Some(p.to_string())),
         Some(_) => return None,

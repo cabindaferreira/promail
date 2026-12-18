@@ -25,7 +25,7 @@ fn an_account_named_must_be_one() {
     drop(s);
     // No account at all: said alike (each copy had words of its own, and two called it a bad
     // parameter).
-    let mut s = Session::open(Some(temp("which-account-none")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("which-account-none")), promail_model::dates::Clock::new(NOW, 0));
     for (id, params) in [
         ("dataFile.health", json!({})),
         ("dataFile.compact", json!({})),

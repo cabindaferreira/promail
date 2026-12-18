@@ -6,8 +6,8 @@ use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::sync::Mutex as StdMutex;
 
-use mailcraft_model::{Security, ServerConfig};
-use mailcraft_store::OutboxItem;
+use promail_model::{Security, ServerConfig};
+use promail_store::OutboxItem;
 
 use super::*;
 
@@ -83,7 +83,7 @@ fn queue(store: &Store, id: u64, to: &str, subject: &str) {
     store.outbox_add("a1", &item, raw.as_bytes()).unwrap();
 }
 
-/// A worker for the account on these servers, as a new start of MailCraft makes one.
+/// A worker for the account on these servers, as a new start of Promail makes one.
 fn worker(pool: &Pool, store: &Store, imap: u16, smtp: u16) -> Worker {
     let acc = AccountConfig {
         id: "a1".into(),
@@ -135,7 +135,7 @@ fn a_sent_message_whose_files_cant_be_removed_isnt_sent_again() {
     assert_eq!(in_sent(&st), 2);
 }
 
-/// Nothing in the Outbox can be changed at all: this run of MailCraft doesn't send it again,
+/// Nothing in the Outbox can be changed at all: this run of Promail doesn't send it again,
 /// and says the message is still there.
 #[test]
 fn a_sent_message_nothing_can_take_out_isnt_sent_again_while_running() {
@@ -177,7 +177,7 @@ fn a_refused_message_whose_mark_cant_be_written_isnt_tried_again() {
 }
 
 /// Refused for good is a mark of its own, not words in its error: the error says only what the
-/// server said, and one marked so (or kept so by an earlier MailCraft, in its error's words)
+/// server said, and one marked so (or kept so by an earlier Promail, in its error's words)
 /// isn't tried again, whatever its error says.
 #[test]
 fn a_refused_message_is_marked_so_and_left() {
@@ -206,16 +206,16 @@ fn a_refused_message_is_marked_so_and_left() {
 }
 
 /// The first test through a real server on this computer, by hand: GreenMail's SMTP and IMAP
-/// (any password), `MAILCRAFT_REAL_OUTBOX="23025 23143"`. Delivered once to the recipient, one
+/// (any password), `PROMAIL_REAL_OUTBOX="23025 23143"`. Delivered once to the recipient, one
 /// copy in Sent.
 #[test]
-#[ignore = "needs real SMTP and IMAP servers in MAILCRAFT_REAL_OUTBOX"]
+#[ignore = "needs real SMTP and IMAP servers in PROMAIL_REAL_OUTBOX"]
 fn real_outbox_sends_once() {
-    let Some((smtp, imap)) = std::env::var("MAILCRAFT_REAL_OUTBOX").ok().and_then(|v| {
+    let Some((smtp, imap)) = std::env::var("PROMAIL_REAL_OUTBOX").ok().and_then(|v| {
         let mut p = v.split_whitespace().map(|p| p.parse::<u16>().ok());
         Some((p.next()??, p.next()??))
     }) else {
-        eprintln!("MAILCRAFT_REAL_OUTBOX isn't set: skipped");
+        eprintln!("PROMAIL_REAL_OUTBOX isn't set: skipped");
         return;
     };
     let store = Store::failing();

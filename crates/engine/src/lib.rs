@@ -1,4 +1,4 @@
-//! MailCraft engine: the session and its commands.
+//! Promail engine: the session and its commands.
 //!
 //! **Everything is a command.** Each user-visible action is a [`CommandSpec`] with a stable id
 //! (`mail.reply`, `folder.open`), a label, its place in the UI, a default shortcut, a params
@@ -7,7 +7,7 @@
 //!
 //! **Sans-I/O.** The session reads the local cache ([`Store`]) but never touches the network: it
 //! queues [`Job`]s ([`Session::take_jobs`]) and applies the [`Event`]s that come back
-//! ([`Session::apply`]). The desktop app connects the two to `mailcraft-net`'s worker pool; tests
+//! ([`Session::apply`]). The desktop app connects the two to `promail-net`'s worker pool; tests
 //! script the events directly.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
@@ -22,17 +22,17 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-pub use mailcraft_mime as mime;
+pub use promail_mime as mime;
 /// How a "Not sent: " notice ends when the message was kept in the Outbox to try again.
 pub const KEPT_IN_OUTBOX: &str = ". It's kept in the Outbox, to try again, edit or delete";
-pub use mailcraft_model as model;
-pub use mailcraft_pgp as pgp;
+pub use promail_model as model;
+pub use promail_pgp as pgp;
 /// The paper PDFs are laid out on ([`Session::print_paper`]).
-pub use mailcraft_print::Paper;
+pub use promail_print::Paper;
 /// A title cut to a narrow box at whole words: the Schedule view's and the printed calendar's.
-pub use mailcraft_print::whole_words;
-pub use mailcraft_smime as smime;
-pub use mailcraft_store as store;
+pub use promail_print::whole_words;
+pub use promail_smime as smime;
+pub use promail_store as store;
 pub use session::ACCOUNT_PHOTO_SIDE;
 pub use session::camel as setting_key;
 pub use session::{
@@ -61,16 +61,19 @@ pub use session::{
     server_rules::{OUTLOOK_LIST, ServerRulesState},
     signature_parts,
 };
-pub use session::{CHAT_SERVICES, COMPANY_SERVICE, ChatSaid, ChatService, Chats, chat_address, chat_opens_inside, chat_origin, chat_service, parse_chat_said, same_origin};
 pub use session::{
-    ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, AiFound, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry,
-    assistant_denied, merge_fields, merge_people,
+    ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, AiFound, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry, assistant_denied,
+    merge_fields, merge_people,
+};
+pub use session::{
+    CHAT_SERVICES, COMPANY_SERVICE, ChatSaid, ChatService, Chats, chat_address, chat_opens_inside, chat_origin, chat_service, parse_chat_said,
+    same_origin,
 };
 
-/// What `--version` prints for the program `name` (`mailcraft`, `mailcraft-cli`): its version,
+/// What `--version` prints for the program `name` (`promail`, `promail-cli`): its version,
 /// plus the commit and date of release builds (packaging/common.sh).
 pub fn version_line(name: &str) -> String {
-    build_line(name, env!("CARGO_PKG_VERSION"), option_env!("MAILCRAFT_BUILD_SHA"), option_env!("MAILCRAFT_BUILD_DATE"))
+    build_line(name, env!("CARGO_PKG_VERSION"), option_env!("PROMAIL_BUILD_SHA"), option_env!("PROMAIL_BUILD_DATE"))
 }
 
 /// [`version_line`] of a build: the commit shortened to 9 characters.
@@ -94,8 +97,8 @@ pub enum CmdError {
     Failed(String),
 }
 
-impl From<mailcraft_store::StoreError> for CmdError {
-    fn from(e: mailcraft_store::StoreError) -> Self {
+impl From<promail_store::StoreError> for CmdError {
+    fn from(e: promail_store::StoreError) -> Self {
         CmdError::Failed(e.to_string())
     }
 }
@@ -214,7 +217,7 @@ impl Registry {
     pub fn all(&self) -> &[CommandSpec] {
         &self.specs
     }
-    /// The command list as JSON (for agents and `mailcraft-cli commands`).
+    /// The command list as JSON (for agents and `promail-cli commands`).
     pub fn describe(&self) -> Value {
         Value::Array(
             self.specs

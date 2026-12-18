@@ -1,7 +1,7 @@
 //! Engine tests: how an invitation fits the user's calendar (issue #194): what it clashes with,
 //! what's right before or after it, and their events in the hours around it.
 
-use mailcraft_model::ical::CalEvent;
+use promail_model::ical::CalEvent;
 
 use crate::Fit;
 
@@ -11,7 +11,7 @@ use super::{ZOE, deliver, invitation};
 fn made(s: &mut Session, summary: &str, start: i64, end: i64, more: Value) -> String {
     let fmt = |t: i64| {
         let l = s.clock.local(t);
-        format!("{}T{:02}:{:02}", mailcraft_model::dates::day_string(l.div_euclid(86_400)), l.rem_euclid(86_400) / 3600, l.rem_euclid(3600) / 60)
+        format!("{}T{:02}:{:02}", promail_model::dates::day_string(l.div_euclid(86_400)), l.rem_euclid(86_400) / 3600, l.rem_euclid(3600) / 60)
     };
     let mut p = json!({"summary": summary, "start": fmt(start), "end": fmt(end)});
     if let (Some(p), Value::Object(more)) = (p.as_object_mut(), more) {
@@ -71,8 +71,8 @@ fn a_hidden_calendar_still_counts() {
     assert_eq!(day.clashes().map(|it| it.summary.as_str()).collect::<Vec<_>>(), ["Edit session"]);
     // A colleague's calendar shown beside the user's is theirs: their meeting then isn't a clash.
     let p = s.pim_mut(&account);
-    p.calendars.push(mailcraft_model::pim::CalendarInfo { id: "ana".into(), name: "Ana".into(), foreign: true, ..Default::default() });
-    p.events.push(mailcraft_model::pim::StoredEvent {
+    p.calendars.push(promail_model::pim::CalendarInfo { id: "ana".into(), name: "Ana".into(), foreign: true, ..Default::default() });
+    p.events.push(promail_model::pim::StoredEvent {
         calendar: "ana".into(),
         href: String::new(),
         etag: String::new(),

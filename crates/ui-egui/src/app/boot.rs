@@ -1,10 +1,10 @@
-//! The window before MailCraft is in it: the data files opening on a thread of the app's, and a
+//! The window before Promail is in it: the data files opening on a thread of the app's, and a
 //! card saying so when that takes more than a moment (a data file not closed properly is checked
 //! as it opens, which can take minutes for a big one). Portable: no threads and no clock (egui's
 //! input time).
 
 use egui::{Align, Layout, RichText, Ui, vec2};
-use mailcraft_engine::store::{OpenProgress, OpenStage};
+use promail_engine::store::{OpenProgress, OpenStage};
 
 use crate::i18n::{self, Lang};
 use crate::theme::{self, Tokens};
@@ -14,7 +14,7 @@ pub const QUIET_START: f64 = 0.3;
 /// How often the card is drawn again while it waits.
 const REDRAW: std::time::Duration = std::time::Duration::from_millis(100);
 
-/// What the window draws until MailCraft is in it.
+/// What the window draws until Promail is in it.
 pub struct BootCard {
     /// When the first frame was (egui's input time).
     since: Option<f64>,
@@ -23,10 +23,10 @@ pub struct BootCard {
     dark: Option<bool>,
     /// The problems were seen, and Continue pressed.
     seen: bool,
-    /// The window has no system title bar (Windows, issue #22): the card draws MailCraft's.
+    /// The window has no system title bar (Windows, issue #22): the card draws Promail's.
     own_title_bar: bool,
-    /// The colour chosen for MailCraft (File › Options) and whether its top bar is plain, so the
-    /// bar is the one MailCraft draws once it's in the window.
+    /// The colour chosen for Promail (File › Options) and whether its top bar is plain, so the
+    /// bar is the one Promail draws once it's in the window.
     accent: Option<[u8; 3]>,
     plain_bar: bool,
 }
@@ -38,23 +38,23 @@ impl BootCard {
         BootCard { since: None, language: language.to_string(), dark, seen: false, own_title_bar: false, accent: None, plain_bar: false }
     }
 
-    /// The card in a window with no system title bar: it draws MailCraft's (its mark, the
-    /// window's buttons, the bar to drag it by, and the edges to resize it by), as MailCraft does
+    /// The card in a window with no system title bar: it draws Promail's (its mark, the
+    /// window's buttons, the bar to drag it by, and the edges to resize it by), as Promail does
     /// once it's in the window, since checking a data file can take minutes.
     pub fn titled(mut self, own_title_bar: bool) -> BootCard {
         self.own_title_bar = own_title_bar;
         self
     }
 
-    /// The card in the colour chosen for MailCraft (`accent`, as File › Options saves it) and its
+    /// The card in the colour chosen for Promail (`accent`, as File › Options saves it) and its
     /// top bar plain or coloured, as the settings say.
     pub fn in_colours(mut self, accent: &str, plain_bar: bool) -> BootCard {
-        self.accent = mailcraft_engine::accent_rgb(accent);
+        self.accent = promail_engine::accent_rgb(accent);
         self.plain_bar = plain_bar;
         self
     }
 
-    /// The language to draw in: the setting's, unless its script has no font before MailCraft
+    /// The language to draw in: the setting's, unless its script has no font before Promail
     /// loads one (Chinese, Japanese, Korean, Arabic and Hebrew come with the app's own fonts, or
     /// with fonts it finds later): English then, rather than boxes.
     fn lang(&self) -> Lang {
@@ -71,7 +71,7 @@ impl BootCard {
         if crate::craft_fonts::has_script(script) { lang } else { Lang::EN }
     }
 
-    /// Whether the window can go on to MailCraft, `ready` being whether what MailCraft opens with
+    /// Whether the window can go on to Promail, `ready` being whether what Promail opens with
     /// has come: the files are open (a data file that couldn't be is said, and Continue pressed).
     /// Asked every frame too, the window minimized or hidden (when [`BootCard::ui`] isn't drawn).
     pub fn may_go(&self, progress: &OpenProgress, ready: bool) -> bool {
@@ -79,8 +79,8 @@ impl BootCard {
     }
 
     /// Draw the card as `progress` says, once opening has taken longer than [`QUIET_START`];
-    /// `ready` is whether what MailCraft opens with has come. True when the window can go on to
-    /// MailCraft ([`BootCard::may_go`]).
+    /// `ready` is whether what Promail opens with has come. True when the window can go on to
+    /// Promail ([`BootCard::may_go`]).
     pub fn ui(&mut self, ui: &mut Ui, progress: &OpenProgress, ready: bool) -> bool {
         let now = ui.input(|i| i.time);
         let since = *self.since.get_or_insert(now);
@@ -123,7 +123,7 @@ impl BootCard {
         false
     }
 
-    /// The window's title bar across the top of `window`, as MailCraft's: where it ends.
+    /// The window's title bar across the top of `window`, as Promail's: where it ends.
     fn title_bar(ui: &mut Ui, t: &Tokens, window: egui::Rect) -> egui::Rect {
         use super::caption;
         let bar = egui::Rect::from_min_size(window.min, vec2(window.width(), super::frame::TOP_BAR_H));
@@ -147,7 +147,7 @@ impl BootCard {
             let file = progress.file();
             ui.label(
                 RichText::new(tf!(
-                    "{file} wasn't closed properly last time. MailCraft is checking it; a large file can take a minute or two.",
+                    "{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.",
                     file = file
                 ))
                 .color(t.dim),
@@ -179,14 +179,14 @@ impl BootCard {
         }
         ui.add_space(6.0);
         let after = if whole {
-            tl!("MailCraft couldn't open its data files, so it runs without its mail cache this time.")
+            tl!("Promail couldn't open its data files, so it runs without its mail cache this time.")
         } else {
-            tl!("MailCraft opens without them; each account says what's wrong when you use it.")
+            tl!("Promail opens without them; each account says what's wrong when you use it.")
         };
         ui.label(RichText::new(after).color(t.faint));
         ui.add_space(12.0);
         ui.allocate_ui_with_layout(vec2(ui.available_width(), 30.0), Layout::right_to_left(Align::Center), |ui| {
-            // Pressed before what MailCraft opens with came: it goes on as soon as that has.
+            // Pressed before what Promail opens with came: it goes on as soon as that has.
             if self.seen {
                 ui.add(egui::Spinner::new().size(16.0).color(t.accent));
             } else if ui.add(egui::Button::new(RichText::new(tl!("Continue")).color(t.on_accent)).fill(t.accent).min_size(vec2(96.0, 30.0))).clicked()

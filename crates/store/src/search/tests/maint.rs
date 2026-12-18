@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use mailcraft_model::{Folder, Summary};
+use promail_model::{Folder, Summary};
 use proptest::prelude::*;
 
 use super::*;

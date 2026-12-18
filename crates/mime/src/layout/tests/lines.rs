@@ -15,7 +15,7 @@ fn grid(html: &str) -> Vec<Vec<[u8; 4]>> {
 const CELL: &str = "border:1px solid #444";
 
 /// Every cell with a line all round, the borders collapsing (a table copied in a browser, or one
-/// MailCraft writes): one line where two meet, the one above or to the left.
+/// Promail writes): one line where two meet, the one above or to the left.
 #[test]
 fn cells_in_a_collapsed_table_share_their_lines() {
     let html = format!(

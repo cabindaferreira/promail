@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build and package MailCraft for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
+# Build and package Promail for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
 #
-#   $DIST/mailcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
-#   $DIST/mailcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/mailcraft-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/mailcraft-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
-#   $DIST/mailcraft-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/promail-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
+#   $DIST/promail-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/promail-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/promail-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
+#   $DIST/promail-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"]
 #
@@ -17,7 +17,7 @@ set -euo pipefail
 # shellcheck source=../common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../common.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=io.github.zidan44.MailCraft
+APP_ID=io.github.cabindaferreira.Promail
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -37,16 +37,16 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export MAILCRAFT_MAINTAINER="${MAILCRAFT_MAINTAINER:-Zinadin Zidan <zidan.roking@gmail.com>}"
-BASENAME="mailcraft-$VERSION-linux-$ARCH"
+export PROMAIL_MAINTAINER="${PROMAIL_MAINTAINER:-Promail <cabindaferreira@users.noreply.github.com>}"
+BASENAME="promail-$VERSION-linux-$ARCH"
 
-echo "==> MailCraft $VERSION for Linux $ARCH ($FORMATS)"
+echo "==> Promail $VERSION for Linux $ARCH ($FORMATS)"
 
 if [ "$SKIP_BUILD" = 0 ]; then
   if [ -n "${CROSS_TARGET:-}" ]; then
-    (cd "$ROOT" && cargo build --release --locked -p mailcraft -p mailcraft-cli --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p promail -p promail-cli --target "$CROSS_TARGET")
   else
-    (cd "$ROOT" && cargo build --release --locked -p mailcraft -p mailcraft-cli)
+    (cd "$ROOT" && cargo build --release --locked -p promail -p promail-cli)
   fi
 fi
 BIN="$CARGO_TARGET_DIR/${CROSS_TARGET:+$CROSS_TARGET/}release"
@@ -55,23 +55,23 @@ STAGE="$WORK/root"
 rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-install -Dm755 "$BIN/mailcraft" "$STAGE/usr/bin/mailcraft"
-install -Dm755 "$BIN/mailcraft-cli" "$STAGE/usr/bin/mailcraft-cli"
-"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/mailcraft" "$STAGE/usr/bin/mailcraft-cli" 2>/dev/null || true
+install -Dm755 "$BIN/promail" "$STAGE/usr/bin/promail"
+install -Dm755 "$BIN/promail-cli" "$STAGE/usr/bin/promail-cli"
+"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/promail" "$STAGE/usr/bin/promail-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
-# Send with MailCraft in the file managers' menus for files (issue #96): Dolphin, Nemo, and those
+# Send with Promail in the file managers' menus for files (issue #96): Dolphin, Nemo, and those
 # that read FileManager-Actions (PCManFM-Qt, Caja). GNOME Files and COSMIC Files take no such
 # entries from a package; nor can an AppImage or a Flatpak put them in place.
 install -Dm644 "$HERE/file-managers/dolphin.desktop" "$STAGE/usr/share/kio/servicemenus/$APP_ID.desktop"
 install -Dm644 "$HERE/file-managers/nemo.nemo_action" "$STAGE/usr/share/nemo/actions/$APP_ID.nemo_action"
 install -Dm644 "$HERE/file-managers/file-manager-actions.desktop" "$STAGE/usr/share/file-manager/actions/$APP_ID.desktop"
 mkdir -p "$STAGE/usr/share/metainfo"
-sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$MAILCRAFT_BUILD_DATE/g" \
+sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$PROMAIL_BUILD_DATE/g" \
   "$HERE/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/"
-mkdir -p "$STAGE/usr/share/doc/mailcraft"
-copy_docs "$STAGE/usr/share/doc/mailcraft"
+mkdir -p "$STAGE/usr/share/doc/promail"
+copy_docs "$STAGE/usr/share/doc/promail"
 
 if command -v desktop-file-validate >/dev/null; then
   desktop-file-validate "$STAGE/usr/share/applications/$APP_ID.desktop"
@@ -135,9 +135,9 @@ if has appimage; then
     fi
     printf '%s  %s\n' "$2" "$3" | sha256sum -c -
   }
-  APPDIR="$WORK/MailCraft.AppDir"
+  APPDIR="$WORK/Promail.AppDir"
   cp -R "$STAGE" "$APPDIR"
-  ln -s usr/bin/mailcraft "$APPDIR/AppRun"
+  ln -s usr/bin/promail "$APPDIR/AppRun"
   cp "$HERE/$APP_ID.desktop" "$APPDIR/$APP_ID.desktop"
   cp "$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png" "$APPDIR/$APP_ID.png"
   ln -s "$APP_ID.png" "$APPDIR/.DirIcon"
@@ -167,8 +167,8 @@ if has appimage; then
   # fetch only the blocks that changed in a newer release, through the .zsync published next to
   # each AppImage on GitHub Releases. `latest` is the newest published release that is not a
   # pre-release. A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  REPO="${GITHUB_REPOSITORY:-ZIDAN44/mailcraft}"
-  UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|mailcraft-*-linux-$ARCH.AppImage.zsync"
+  REPO="${GITHUB_REPOSITORY:-cabindaferreira/promail}"
+  UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|promail-*-linux-$ARCH.AppImage.zsync"
   # Extract-and-run: works without FUSE (containers, CI). The output embeds the pinned static
   # runtime, so users don't need libfuse2 either. With zsyncmake on the host (CI installs the zsync
   # package) appimagetool also writes the .zsync, into its working directory, hence the cd.
@@ -183,9 +183,9 @@ if has appimage; then
 fi
 
 if [ -z "${CROSS_TARGET:-}" ]; then
-  "$STAGE/usr/bin/mailcraft-cli" --version
+  "$STAGE/usr/bin/promail-cli" --version
 elif [ -n "${EMULATOR:-}" ]; then
-  "$EMULATOR" "$STAGE/usr/bin/mailcraft-cli" --version
+  "$EMULATOR" "$STAGE/usr/bin/promail-cli" --version
 fi
 echo "==> done"
 ls -lh "$DIST"

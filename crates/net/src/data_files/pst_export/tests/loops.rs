@@ -43,7 +43,7 @@ fn patched(bytes: &[u8], blocks: &[(u64, (usize, usize))], at: usize, new: [u8; 
 /// places each one's node is written, the one that is its row in `Loop`'s list (found by trying
 /// them: the writer doesn't encode its files) names `Loop` instead, its block's CRC put right.
 fn looping(path: &Path) {
-    write::create_empty(path, mailcraft_pst::Format::Unicode).unwrap();
+    write::create_empty(path, promail_pst::Format::Unicode).unwrap();
     for name in ["A", "B"] {
         write::create_folder(path, &["Loop", name], "IPF.Note").unwrap();
     }

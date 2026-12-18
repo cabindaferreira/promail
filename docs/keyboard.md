@@ -2,12 +2,12 @@
 
 Promail has Outlook's shortcuts. To change them or add your own, put a `keymap.json` file in
 the folder with Promail's account list and settings: `%APPDATA%\Promail` on Windows,
-`~/Library/Application Support/Promail` on a Mac, `~/.local/share/mailcraft` on Linux, the
-folder `--data` or `MAILCRAFT_DATA` names, or a portable copy's `PromailData`. Promail reads
+`~/Library/Application Support/Promail` on a Mac, `~/.local/share/promail` on Linux, the
+folder `--data` or `PROMAIL_DATA` names, or a portable copy's `PromailData`. Promail reads
 it as it starts, so restart it after a change. The browser version has no such file.
 
 Each entry names a key, or two keys pressed one after the other, and the command it runs, by the
-id `mailcraft-cli commands` lists:
+id `promail-cli commands` lists:
 
 ```json
 {

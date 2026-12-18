@@ -3,8 +3,8 @@
 //! (the keychain, decrypting, signing) is played here with the pgp crate itself, as the pool does.
 
 use super::*;
-use mailcraft_model::{PgpSignature, PgpWork, Private};
-use mailcraft_pgp as pgp;
+use promail_model::{PgpSignature, PgpWork, Private};
+use promail_pgp as pgp;
 
 /// After GnuPG made the test keys (and before the S/MIME test certificates run out).
 const PGP_NOW: i64 = 1_800_000_000;
@@ -79,7 +79,7 @@ fn answer_decrypt(s: &mut Session) {
             let event = match pgp::decrypt(&data, &[&riley.secret], &keys) {
                 Ok(d) => Event::PgpDecrypted {
                     key,
-                    content: Some(Private(if inline { mailcraft_mime::pgp::text_entity(&d.data, &charset) } else { d.data })),
+                    content: Some(Private(if inline { promail_mime::pgp::text_entity(&d.data, &charset) } else { d.data })),
                     signature: d.check.map(|c| match c {
                         pgp::Check::Good { key, at, weak } => PgpSignature::Good { key, at, weak },
                         pgp::Check::Bad => PgpSignature::Bad,
@@ -215,7 +215,7 @@ fn sending_with_pgp_encrypts_to_known_keys_and_self() {
     let mut enc = |e: &[u8]| {
         pgp::encrypt(e, &keys, None, PGP_NOW, &mut rand_core::UnwrapErr(getrandom::SysRng)).map(String::into_bytes).map_err(|e| e.to_string())
     };
-    let sealed = mailcraft_mime::pgp::protect(&raw.0, Some(&mut sig), Some(&mut enc), hide_subject, "=_t").unwrap();
+    let sealed = promail_mime::pgp::protect(&raw.0, Some(&mut sig), Some(&mut enc), hide_subject, "=_t").unwrap();
     assert!(String::from_utf8_lossy(&sealed).contains("Subject: [...]"));
     s.apply(Event::Protected { account: "sample".into(), id, raw: Some(Private(sealed)), error: None });
     assert!(s.compose.as_ref().is_none_or(|c| c.id != id), "it went");
@@ -292,7 +292,7 @@ fn keys_are_listed_kept_and_forgotten() {
     assert!(s.take_jobs().iter().any(|j| matches!(j, Job::Pgp { work: PgpWork::Forget { .. }, .. })));
     assert!(s.pgp_key("sample").is_none());
     assert!(!s.smime_settings("sample").sign);
-    // Nothing secret in what MailCraft keeps, read where the store keeps it, which must be there
+    // Nothing secret in what Promail keeps, read where the store keeps it, which must be there
     // (a path with a folder the store doesn't have read nothing, and found nothing secret
     // whatever was written).
     let doc = s.store.as_ref().unwrap().load_account_doc_bytes("sample", crate::PGP_DOC).unwrap().expect("the account's OpenPGP settings are kept");
@@ -467,14 +467,14 @@ fn pgp_mail_as_written_says_whether_it_was_signed_and_encrypted() {
         let (written, was_signed, was_encrypted) = s.as_written(&key, raw.clone());
         assert_eq!((was_signed, was_encrypted), (signed, encrypted), "{what}");
         assert_eq!(written == raw, !signed && !encrypted, "{what}: as it came only when nothing came off");
-        let text = mailcraft_mime::parse(&written).map(|p| p.text).unwrap_or_default();
+        let text = promail_mime::parse(&written).map(|p| p.text).unwrap_or_default();
         assert!(text.contains(reads) && (reads.is_empty() || !text.contains("BEGIN PGP")), "{what}: {text}");
     }
 }
 
 /// Audit #274: a message's protection taken off as it reads (to reply, print or export it),
 /// timed for a big PGP/MIME signed one. Run in release: `cargo test --release -p
-/// mailcraft-engine --lib big_signed_message_as_written -- --ignored --nocapture`.
+/// promail-engine --lib big_signed_message_as_written -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
 fn big_signed_message_as_written() {
@@ -507,8 +507,8 @@ fn an_unsigned_pgp_message_cant_name_another_sender_nor_bring_their_key() {
          --in\r\nContent-Type: application/pgp-keys; name=\"ana.asc\"\r\n\r\n{}\r\n--in--\r\n",
         String::from_utf8_lossy(&pgpdata("ana.asc"))
     );
-    let (head, entity) = mailcraft_mime::smime::entity_of(raw.as_bytes());
-    let (_, protected) = mailcraft_mime::smime::protect_headers(&head, &entity, true, false);
+    let (head, entity) = promail_mime::smime::entity_of(raw.as_bytes());
+    let (_, protected) = promail_mime::smime::protect_headers(&head, &entity, true, false);
     let outside = String::from_utf8_lossy(&head).replace("From: Ana Lima <ana@posteo.example>", "From: Mallory <mallory@evil.example>");
     let riley = riley_key();
     let armored = pgp::encrypt(&protected, &[riley.public.as_slice()], None, PGP_NOW, &mut rand_core::UnwrapErr(getrandom::SysRng)).unwrap();

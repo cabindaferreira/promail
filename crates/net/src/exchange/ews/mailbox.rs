@@ -354,12 +354,12 @@ impl Client {
     }
 
     /// The automatic replies.
-    pub fn vacation(&self) -> Result<mailcraft_model::job::Vacation> {
+    pub fn vacation(&self) -> Result<promail_model::job::Vacation> {
         self.oof().map(|(v, ..)| v)
     }
 
     /// The automatic replies, and their two messages as the server keeps them (HTML).
-    fn oof(&self) -> Result<(mailcraft_model::job::Vacation, String, String)> {
+    fn oof(&self) -> Result<(promail_model::job::Vacation, String, String)> {
         let doc = self.call(&format!(
             "<m:GetUserOofSettingsRequest><t:Mailbox><t:Address>{}</t:Address></t:Mailbox></m:GetUserOofSettingsRequest>",
             esc(&self.email)
@@ -373,7 +373,7 @@ impl Client {
         // To the second, as Outlook schedules them (issue #330); the end is the moment after.
         let at = |name: &str| s.find(name).and_then(|e| jmap::utc_date(&e.text)).filter(|_| scheduled);
         let (start, end) = (at("StartTime"), at("EndTime"));
-        let day = |t: i64| mailcraft_model::dates::day_string(t.div_euclid(86_400));
+        let day = |t: i64| promail_model::dates::day_string(t.div_euclid(86_400));
         let message = |which: &str| s.find(which).and_then(|r| r.child("Message")).map(|m| m.text.clone()).unwrap_or_default();
         let (inside, outside_html) = (message("InternalReply"), message("ExternalReply"));
         let (text, external) = (crate::exchange::reply_text(&inside), crate::exchange::reply_text(&outside_html));
@@ -382,7 +382,7 @@ impl Client {
             "Known" => "known",
             _ => "",
         };
-        let v = mailcraft_model::job::Vacation {
+        let v = promail_model::job::Vacation {
             enabled: state != "Disabled",
             subject: String::new(),
             // Outside, the same unless it says something else (an empty one is the same).
@@ -391,17 +391,17 @@ impl Client {
             text,
             from: start.map(day),
             until: end.map(|t| day(t.saturating_sub(1))),
-            starts: start.map(mailcraft_model::dates::utc_stamp),
-            ends: end.map(mailcraft_model::dates::utc_stamp),
+            starts: start.map(promail_model::dates::utc_stamp),
+            ends: end.map(promail_model::dates::utc_stamp),
             formatted: crate::exchange::reply_formatted(&inside) || crate::exchange::reply_formatted(&outside_html),
             ..Default::default()
         };
         Ok((v, inside, outside_html))
     }
 
-    pub fn set_vacation(&self, v: &mailcraft_model::job::Vacation) -> Result<()> {
+    pub fn set_vacation(&self, v: &promail_model::job::Vacation) -> Result<()> {
         let bound = |exact: &Option<String>, day: &Option<String>, at: &str| {
-            crate::exchange::reply_bound(exact.as_deref(), day.as_deref(), at).map(mailcraft_model::dates::utc_stamp)
+            crate::exchange::reply_bound(exact.as_deref(), day.as_deref(), at).map(promail_model::dates::utc_stamp)
         };
         let (start, end) = (bound(&v.starts, &v.from, "00:00:00"), bound(&v.ends, &v.until, "23:59:59"));
         let state = match (v.enabled, start.is_some() || end.is_some()) {

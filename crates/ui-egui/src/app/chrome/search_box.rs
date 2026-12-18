@@ -1,7 +1,7 @@
 //! The mail search box (issue #4, as Outlook's): where to look on its left, the recent searches
 //! dropping down from it, and advanced search under the chevron on its right.
 
-use mailcraft_engine::model::search::Advanced;
+use promail_engine::model::search::Advanced;
 
 use crate::*;
 
@@ -29,13 +29,13 @@ pub(crate) struct SearchTimes {
     /// When its first frame of work began.
     began: Option<web_time::Instant>,
     frames: u32,
-    kinds: Vec<(mailcraft_engine::SearchWork, web_time::Duration)>,
+    kinds: Vec<(promail_engine::SearchWork, web_time::Duration)>,
 }
 
 impl SearchTimes {
     /// `took` more of `work` for the search `of`: another search starts again, the last one
     /// logged.
-    fn add(&mut self, of: Option<&(String, SearchScope)>, work: mailcraft_engine::SearchWork, took: web_time::Duration) {
+    fn add(&mut self, of: Option<&(String, SearchScope)>, work: promail_engine::SearchWork, took: web_time::Duration) {
         if self.of.as_ref() != of {
             self.end(false);
             self.of = of.cloned();
@@ -109,7 +109,7 @@ impl MailApp {
         let began = web_time::Instant::now();
         let mut last = began;
         let (times, of) = (&mut self.ui.search_times, self.session.search.clone());
-        let mut timed = |work: mailcraft_engine::SearchWork| {
+        let mut timed = |work: promail_engine::SearchWork| {
             let now = web_time::Instant::now();
             let took = now.saturating_duration_since(last);
             last = now;
@@ -164,7 +164,7 @@ impl MailApp {
         // before it, and the box lost the focus it had just been given, the tab going as the
         // pointer left (issue #158).
         let te = crate::widgets::line_edit(&mut self.ui.search_text)
-            .id(egui::Id::unique("mailcraft-mail-search"))
+            .id(egui::Id::unique("promail-mail-search"))
             .hint_text(tl!("Search mail"))
             .frame(egui::Frame::NONE)
             .desired_width((width - ui.min_rect().width() - 2.0 * button - ui.spacing().item_spacing.x).max(80.0))
@@ -172,7 +172,7 @@ impl MailApp {
         // What it understands, on hover (it was the box's hint, over what was typed).
         let resp = ui.add(te).on_hover_text(tl!("Search mail (from:, subject:, has:attachment…)"));
         #[cfg(test)]
-        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique("mailcraft-top-search-input-rect"), resp.rect));
+        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique("promail-top-search-input-rect"), resp.rect));
         if let Some(letters) = crate::keytips::table::letters(crate::keytips::table::Top::Search).filter(|_| self.ui.keytips.prefix() == Some("")) {
             crate::keytips::badge(ui.ctx(), resp.rect, letters, true, &t);
         }

@@ -6,7 +6,7 @@ added is in the [changelog](../CHANGELOG.md).
 
 ## How a click becomes network work
 
-On the desktop (`apps/mailcraft`, built on eframe), one user action travels through the layers
+On the desktop (`apps/promail`, built on eframe), one user action travels through the layers
 like this:
 
 1. `ui-egui` (L6) turns the input into a command.
@@ -19,25 +19,25 @@ like this:
 
 The app itself supplies the keychain, file dialogs, the system font and the clock.
 
-In the browser (`apps/mailcraft-web`), the same `ui-egui` and engine run over JMAP. See
-[The browser](#the-browser-appsmailcraft-web).
+In the browser (`apps/promail-web`), the same `ui-egui` and engine run over JMAP. See
+[The browser](#the-browser-appspromail-web).
 
 ## Layers
 
 | Layer | Crate | Depends on | Job |
 |---|---|---|---|
-| L0 | `mailcraft-model` | — | Pure data and algorithms. `Job` and `Event` live here, so `net` and `engine` agree without depending on each other |
-| L1 | `mailcraft-mime` | model | Parse and build MIME (`mail-parser`, `mail-builder`); turn HTML into text (`html2text`, `html5ever`) |
-| L1 | `mailcraft-store` | model | The local cache: one redb data file per account, or plain files plus JSON; atomic writes; the search index |
-| L1 | `mailcraft-print` | — | Messages as PDF pages, laid out as they're read (tables, backgrounds, pictures, links), with an embedded TrueType font |
-| L1 | `mailcraft-pst` | — | Outlook data files (MS-PST): read them (wasm-safe), add to them and write new ones |
-| L1 | `mailcraft-smime` | — | S/MIME (RFC 8551) on RustCrypto, with keys behind a `PrivateKey` trait; wasm-safe |
-| L1 | `mailcraft-pgp` | model | OpenPGP (RFC 9580) on rPGP: keys and their self-signatures, signing, encrypting, decrypting, verifying; Autocrypt headers; inline PGP blocks; wasm-safe |
-| L2 | `mailcraft-keys` | smime | Keys on smart cards (PKCS #11), in the macOS Keychain and in the Windows certificate store; native only |
-| L2 | `mailcraft-jmap` | model, mime, store | JMAP, async over a two-method `Http` trait; wasm-safe |
-| L3 | `mailcraft-net` | model, mime, store, pst, smime, pgp, keys, jmap | All network and `.pst` I/O; native only; TLS through `rustls` |
-| L4 | `mailcraft-engine` | model, mime, store, print, smime, pgp | The sans-I/O `Session` and the command registry; wasm-safe |
-| L6 | `mailcraft-ui-egui` | engine | The egui interface; platform services behind traits; interface languages |
+| L0 | `promail-model` | — | Pure data and algorithms. `Job` and `Event` live here, so `net` and `engine` agree without depending on each other |
+| L1 | `promail-mime` | model | Parse and build MIME (`mail-parser`, `mail-builder`); turn HTML into text (`html2text`, `html5ever`) |
+| L1 | `promail-store` | model | The local cache: one redb data file per account, or plain files plus JSON; atomic writes; the search index |
+| L1 | `promail-print` | — | Messages as PDF pages, laid out as they're read (tables, backgrounds, pictures, links), with an embedded TrueType font |
+| L1 | `promail-pst` | — | Outlook data files (MS-PST): read them (wasm-safe), add to them and write new ones |
+| L1 | `promail-smime` | — | S/MIME (RFC 8551) on RustCrypto, with keys behind a `PrivateKey` trait; wasm-safe |
+| L1 | `promail-pgp` | model | OpenPGP (RFC 9580) on rPGP: keys and their self-signatures, signing, encrypting, decrypting, verifying; Autocrypt headers; inline PGP blocks; wasm-safe |
+| L2 | `promail-keys` | smime | Keys on smart cards (PKCS #11), in the macOS Keychain and in the Windows certificate store; native only |
+| L2 | `promail-jmap` | model, mime, store | JMAP, async over a two-method `Http` trait; wasm-safe |
+| L3 | `promail-net` | model, mime, store, pst, smime, pgp, keys, jmap | All network and `.pst` I/O; native only; TLS through `rustls` |
+| L4 | `promail-engine` | model, mime, store, print, smime, pgp | The sans-I/O `Session` and the command registry; wasm-safe |
+| L6 | `promail-ui-egui` | engine | The egui interface; platform services behind traits; interface languages |
 
 - `cargo xtask layers` enforces this table: `egui` appears only in L6, and network crates only in
   `net`.
@@ -61,7 +61,7 @@ In the browser (`apps/mailcraft-web`), the same `ui-egui` and engine run over JM
 - **Portable crates start no threads.** Slow window work, such as decoding pictures and video
   frames or parsing the open message, goes through `Services::background` to a *lane*: a named
   queue of background jobs. The desktop runs one thread per lane
-  (`apps/mailcraft/src/desktop/lanes.rs`) and runs each job under `catch_unwind`. The browser and
+  (`apps/promail/src/desktop/lanes.rs`) and runs each job under `catch_unwind`. The browser and
   the tests run a lane one step per frame.
 
 ## Source layout
@@ -131,10 +131,10 @@ How it works:
 `crates/store` keeps the local cache.
 
 - **Data files.** Each account's local cache is one crash-safe redb file, its *data file*, named
-  `<address>.mailcraft`, in **Documents\Promail Files** (`packed.rs`). The account list and app
+  `<address>.promail`, in **Documents\Promail Files** (`packed.rs`). The account list and app
   state stay in the app folder (`%APPDATA%\Promail` on Windows). The sample mailbox uses plain
   files, and the browser keeps everything in memory.
-- **An opened `.pst` file is never written.** It gets its own `.mailcraft` data file beside it,
+- **An opened `.pst` file is never written.** It gets its own `.promail` data file beside it,
   listed in `datafiles.json` (`beside.rs`). Promail writes `.pst` files only when it exports one.
 - **Old folder layouts** are brought into data files when the store opens. This needs the store to
   itself, so it holds `<root>/.locks/folders.lock`.
@@ -152,7 +152,7 @@ How it works:
 - **Health and compaction** (`packed/health.rs`, `compact.rs`, `shrink.rs`):
   - Health is measured without reading any mail.
   - Compaction runs in place when it fits the time allowed. Otherwise it copies the file, if the
-    drive has room (`mailcraft_model::job::plan`).
+    drive has room (`promail_model::job::plan`).
   - The pool compacts on a `mail-compact` thread, never while an import runs.
   - The engine measures health after ten idle minutes. While a data file is being compacted,
     commands on its account are refused.
@@ -162,7 +162,7 @@ How it works:
   - On local accounts, read marks, flags and categories go to the `mail-marks` thread
     (`Store::mark_later`). Loading a folder waits for its pending marks (`Session::load_cached`
     defers it).
-  - `ui.json` and `mailcraft.log` are written on threads of their own.
+  - `ui.json` and `promail.log` are written on threads of their own.
 
 ## Importing .pst files
 
@@ -186,7 +186,7 @@ How it works:
 - **Stopping.** `pst::Stop` steps from pause to cancel to discard. Closing the app pauses an
   import.
 
-## The browser (`apps/mailcraft-web`)
+## The browser (`apps/promail-web`)
 
 - The local cache is `Store::memory()`. It is loaded from IndexedDB at start, or from local
   storage if IndexedDB is missing. Each frame writes the changes (`Store::take_changes`) back.
@@ -274,11 +274,10 @@ Promail uses what the other Craft apps share where it fits, so the suite's fixes
 | craft-fonts, craft-common-actions | yes | The fonts in releases; CI, packaging lint and the FreeBSD and Windows ARM64 builds |
 | Dependabot, `SECURITY.md` | yes | Weekly grouped dependency updates; private vulnerability reports |
 | `craft-update` (craft-libs) | no | Built for signed suite releases: it refuses unsigned builds on Windows and macOS (an Apple team of the suite's), skips pre-releases, and wants an asset's version to equal its tag's. Promail's own updater (`docs/updates.md`) takes its ways of telling installs apart instead |
-| `craft-quit` (craft-libs) | yes: `apps/mailcraft/src/main.rs` | A close of the window quits a Mac through `terminate:` (`on_close_request`, last in `logic`), unless a question held it; nothing on the other systems. Its app menu isn't taken: Promail's own menu's Quit ends Promail even when a close only puts it in the tray, beside its Edit menu |
+| `craft-quit` (craft-libs) | yes: `apps/promail/src/main.rs` | A close of the window quits a Mac through `terminate:` (`on_close_request`, last in `logic`), unless a question held it; nothing on the other systems. Its app menu isn't taken: Promail's own menu's Quit ends Promail even when a close only puts it in the tray, beside its Edit menu |
 | `craft-dialogs` (craft-libs) | not yet | File dialogs that don't block the window (a macOS crash with a blocking one); every file picker would become ask-then-answer, and no Craft app uses it yet |
 | `craft-i18n` | its English Language data only (see `craft-proof`) | Its catalogs are storytold's repository, for its apps; Promail's would move there by a PR to it. Its rule that a missing translation never fails is the opposite of Promail's |
 | Flatpak OCI publishing (`flatpak-oci.sh`) | no | Publishes to storytold's registry from the shared release, which Promail's releases don't use; a Flatpak updates through the software installer |
-| SonarCloud | no | Needs a SonarCloud project and token for ZIDAN44, and its coverage builds run on every push |
 | Contributor credits (`contributors/`) | no | The generator is shared, but the About page credits are each app's own code, for one maintainer |
 | Other craft-libs crates | no | Nothing to replace (audio, PDF, raster, fonts for documents), or a larger rewrite than they'd save (`craft-ui`, `craft-menu`, `craft-print`) |
 

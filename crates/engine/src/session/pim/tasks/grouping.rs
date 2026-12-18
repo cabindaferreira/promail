@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use mailcraft_model::pim::{TaskPriority, TaskStatus};
+use promail_model::pim::{TaskPriority, TaskStatus};
 
 use super::*;
 
@@ -149,7 +149,7 @@ impl Session {
     /// right under its task where that's in the same group.
     pub fn task_lines(&self, query: &str) -> Vec<TaskLine> {
         let listed = self.tasks(query);
-        let today = mailcraft_model::dates::today(&self.clock);
+        let today = promail_model::dates::today(&self.clock);
         let lists: HashMap<&str, usize> = self.task_lists().into_iter().enumerate().map(|(i, (_, l))| (l.id.as_str(), i)).collect();
         // The groups in their order, each with its tasks in the list's order.
         let mut groups: BTreeMap<Group, Vec<usize>> = BTreeMap::new();

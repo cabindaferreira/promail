@@ -5,7 +5,7 @@
 //! rooms and resources (from its Calendar Resource Management app) in collections of their own,
 //! and doesn't search by that type.
 
-use mailcraft_model::pim::rooms::{self, Room};
+use promail_model::pim::rooms::{self, Room};
 
 use super::*;
 

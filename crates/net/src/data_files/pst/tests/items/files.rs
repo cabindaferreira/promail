@@ -155,7 +155,7 @@ fn a_link_brings_its_file_when_it_is_here() {
     assert_eq!(done.skips.into_iter().collect::<Vec<_>>(), [(SkipReason::AttachmentLink, 1)]);
     let m = store.load_folder("d1", &path).unwrap().messages.remove(0);
     let raw = store.load_body(&m.key).unwrap().unwrap();
-    let names: Vec<String> = mailcraft_mime::parse(&raw).unwrap().attachments.into_iter().map(|a| a.name).collect();
+    let names: Vec<String> = promail_mime::parse(&raw).unwrap().attachments.into_iter().map(|a| a.name).collect();
     assert_eq!(names, ["Plan.pdf", "Plan.pdf (link).txt"]);
     drop(store);
 }

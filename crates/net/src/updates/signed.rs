@@ -8,11 +8,11 @@
 //! published, or a build published some other way, don't check out. (Someone who can run that
 //! workflow with changed code can still sign; that's for the repository's own protections.)
 //!
-//! The signature's trusted comment (signed with it) names the release, `MailCraft <tag>`, so an
+//! The signature's trusted comment (signed with it) names the release, `Promail <tag>`, so an
 //! older release's signed checksums can't be passed off as a newer one's.
 //!
 //! Minisign's files are read here; the checking itself is `ring`'s Ed25519 and the `blake2`
-//! crate's BLAKE2b, both already in MailCraft, so signing adds no crate of its own. A public key
+//! crate's BLAKE2b, both already in Promail, so signing adds no crate of its own. A public key
 //! is `Ed`, an 8-byte key id and the 32-byte Ed25519 key, in base64. A signature file is four
 //! lines: an untrusted comment; `ED` (Ed25519 over the file's BLAKE2b-512 hash), the key id and
 //! the 64-byte signature, in base64; `trusted comment: …`; and the 64-byte signature of the first
@@ -39,7 +39,7 @@ pub(super) const MAX_SIG: usize = 4 << 10;
 
 /// What the release workflow signs `tag`'s checksums with as the trusted comment.
 pub fn trusted_comment(tag: &str) -> String {
-    format!("MailCraft {tag}")
+    format!("Promail {tag}")
 }
 
 /// Whether `sig` (a `.minisig` file's text) is a signature of `sums` by one of `keys`, made for
@@ -54,7 +54,7 @@ pub fn verify_sums(keys: &[&str], tag: &str, sums: &[u8], sig: &str) -> Result<(
         .ok_or_else(|| NetError::Protocol(format!("{tag}'s checksums signature can't be read; it isn't installed")))?;
     let signed = keys.iter().filter_map(|k| read_key(k)).any(|key| signs(&key, &sig, sums));
     if !signed {
-        return Err(NetError::Protocol(format!("{tag}'s checksums aren't signed with MailCraft's key; it isn't installed")));
+        return Err(NetError::Protocol(format!("{tag}'s checksums aren't signed with Promail's key; it isn't installed")));
     }
     // Checked only once the signature is: the comment is part of what's signed.
     if sig.comment != trusted_comment(tag) {
@@ -82,7 +82,7 @@ struct Sig {
 
 /// The public key a `.pub` file's second line (`RW…`) holds; `None` when it isn't one.
 fn read_key(text: &str) -> Option<Key> {
-    let raw = mailcraft_mime::decode_base64(text.trim())?;
+    let raw = promail_mime::decode_base64(text.trim())?;
     if raw.len() != 42 || raw.get(..2)? != b"Ed" {
         return None;
     }
@@ -93,7 +93,7 @@ fn read_key(text: &str) -> Option<Key> {
 fn read_signature(text: &str) -> Option<Sig> {
     let mut lines = text.lines();
     lines.next()?.strip_prefix("untrusted comment:")?;
-    let raw = mailcraft_mime::decode_base64(lines.next()?)?;
+    let raw = promail_mime::decode_base64(lines.next()?)?;
     let prehashed = match raw.get(..2)? {
         b"ED" => true,
         b"Ed" => false,
@@ -103,7 +103,7 @@ fn read_signature(text: &str) -> Option<Sig> {
         return None;
     }
     let comment = lines.next()?.strip_prefix("trusted comment: ")?.to_string();
-    let global = mailcraft_mime::decode_base64(lines.next()?)?;
+    let global = promail_mime::decode_base64(lines.next()?)?;
     // Nothing after it but empty lines.
     if lines.any(|l| !l.trim().is_empty()) {
         return None;
@@ -141,19 +141,19 @@ pub(super) mod tests {
     // for `v0.43.0-test.5` (`SIG_B`).
     pub(crate) const KEY_A: &str = "RWQliLDa3ZytQjuBRmVLoTUtf0v4mJRwUxCKRqfeCbYmCCPEOrmGKJ6t";
     pub(crate) const KEY_B: &str = "RWSSCCb8JVKmZIheBqHpdcQA4okHXmCUeeq1Ky/uReG+oxGyacrJAWJP";
-    pub(crate) const SUMS: &str = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  mailcraft-0.43.0-windows-x64.msi\n\
-                                   e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  mailcraft-0.43.0-windows-x64-portable.zip\n";
+    pub(crate) const SUMS: &str = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  promail-0.43.0-windows-x64.msi\n\
+                                   e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  promail-0.43.0-windows-x64-portable.zip\n";
     pub(crate) const SIG: &str = "untrusted comment: signature from rsign secret key\n\
                                   RUQliLDa3ZytQi4OfRK4YD2u+jDCIoSgKJDJBiRIBVF2iIkVypJndmLW0ShVXtlIZ5AtP39jia4Wz2Jw8NqUbMDCMRR9MyBuGgk=\n\
-                                  trusted comment: MailCraft v0.43.0-test.5\n\
+                                  trusted comment: Promail v0.43.0-test.5\n\
                                   +xidXS0iUyyNdGcjoSrXJcvu03lM/CfIdsn/Z+JeeLt/evaHYmS28VJTiqtbOIPTjsP1uOIE9Xd9hdyvWqlIBw==\n";
     const SIG_B: &str = "untrusted comment: signature from rsign secret key\n\
                          RUSSCCb8JVKmZNXyRThUF38cFzSvDeqSoSDv1rXvAvU3NJ3QC6RRzexSH9yhAkn2qcwDvriVTWDKlhgNVfIFNfAnPBBE5mnp5ww=\n\
-                         trusted comment: MailCraft v0.43.0-test.5\n\
+                         trusted comment: Promail v0.43.0-test.5\n\
                          ANopBj/8FV4tC2HVzU8Fb36kOpWv8dNBv9oC3IpUGnNIrJb9LzaLaXihgsnv13X/fw11BkhgqYqHdPQ3/nT4Bw==\n";
     const SIG_OLD_TAG: &str = "untrusted comment: signature from rsign secret key\n\
                                RUQliLDa3ZytQk80ECF8D4n0d8uxv6B6pnD71NStwOk+0xVTw8F+dj7B+su7jFxz256r05ID3lAk0N7p2o3luw6AE8c8xJ37hw4=\n\
-                               trusted comment: MailCraft v0.42.0-test.4\n\
+                               trusted comment: Promail v0.42.0-test.4\n\
                                pd4c2zfTIIBlppO39bXWZZhFBaob6vJUw46+px1/Lm/09t5qEbyqnWFPttjZ4E4L1v0DOtzzt7K5KjkSpwoNBw==\n";
     const TAG: &str = "v0.43.0-test.5";
 
@@ -179,7 +179,7 @@ pub(super) mod tests {
         assert!(refused(&[KEY_A], TAG, SUMS, SIG_OLD_TAG).contains("another release"));
         assert!(refused(&[KEY_A], "v0.43.0-test.6", SUMS, SIG).contains("another release"));
         // The trusted comment can't be swapped: it's signed with the rest.
-        let retagged = SIG.replace("MailCraft v0.43.0-test.5", "MailCraft v0.43.0-test.6");
+        let retagged = SIG.replace("Promail v0.43.0-test.5", "Promail v0.43.0-test.6");
         assert!(refused(&[KEY_A], "v0.43.0-test.6", SUMS, &retagged).contains("aren't signed"));
         for junk in ["", "untrusted comment: x\n", "\n\n\n\n", "RWQ\nRWQ\nRWQ\nRWQ", &"A".repeat(MAX_SIG + 1), &SIG.replace("RUQ", "RXQ")] {
             assert!(refused(&[KEY_A], TAG, SUMS, junk).contains("can't be read"), "{junk:.40}");
@@ -192,7 +192,7 @@ pub(super) mod tests {
     /// The trusted comment the release workflow writes is the one taken.
     #[test]
     fn the_trusted_comment_names_the_release() {
-        assert_eq!(trusted_comment(TAG), "MailCraft v0.43.0-test.5");
+        assert_eq!(trusted_comment(TAG), "Promail v0.43.0-test.5");
     }
 
     /// What the release workflow runs, the minisign program (0.12, Ubuntu's), signs `SUMS` so it's
@@ -203,11 +203,11 @@ pub(super) mod tests {
         const KEY_C: &str = "RWR9AA6l0wsvIX/2JGXGUxP+1skFenLKXfiPR5nCn/DlP4XQSC5SyqZ2";
         const BY_MINISIGN: &str = "untrusted comment: signature from minisign secret key\n\
                                    RUR9AA6l0wsvIakTlaCuOsUZoY4gxvm3qrP9RfUKTgBeN00UBezyUQf2KwZUNYwDzPguFafA698Jrxc3G6RcIszZJ2OFAeZ8AA0=\n\
-                                   trusted comment: MailCraft v0.43.0-test.5\n\
+                                   trusted comment: Promail v0.43.0-test.5\n\
                                    Gd3u0OrEZyTTR8aONTGHTFpczGPPxoDyLkyuL5eAVyDu1Am/SEyDebt3z3/rFtg3HFjJPvUWbfTYCCh5VrXTBg==\n";
         const LEGACY: &str = "untrusted comment: signature from minisign secret key\n\
                               RWR9AA6l0wsvISUa/HGCi2xltvlSIWigougALWNq1/e0P7fygWjTXIG+FgrteI/T34iGjmPg0ACrgXe0DZ+AtUlCN+6Vc981pQI=\n\
-                              trusted comment: MailCraft v0.43.0-test.5\n\
+                              trusted comment: Promail v0.43.0-test.5\n\
                               zyy+AiJzrQ+0elVw0fzCPw9/MNCldBQlH1g1a5noJcPMOcvJbL4MT81+FHajhq6p7q8MgUnPFaPijLeJzLbxDA==\n";
         verify_sums(&[KEY_C], TAG, SUMS.as_bytes(), BY_MINISIGN).unwrap();
         verify_sums(&[KEY_A, KEY_C], TAG, SUMS.as_bytes(), BY_MINISIGN).unwrap();
@@ -221,20 +221,14 @@ pub(super) mod tests {
     fn promails_signer_is_read() {
         const SUMS_P: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  promail-9.9.9-windows-x64.msi\n";
         const SIG_P: &str = "untrusted comment: Promail release checksums\n\
-                             RURMTzGsG8aqKqU6j6LaC3OGJoMWN8Gv4/lJpgI5m+a3x4E2oM9C2GHbqrfsNdFIu91fXsxuxrs0+0N8uPKTsHon5LvzWglOpwU=\n\
-                             trusted comment: MailCraft promail-9.9.9\n\
-                             5zyzCQORjywo/5nk8plYgMrLmVn9T29RyU/HkppqHI7nW7hPjrnyo7sis6dkLWMlvuKYLy3md/gvZILoUS7jAQ==\n";
-        // The same, signed as the rebranded build names the release (trusted_comment: "Promail <tag>").
-        const SIG_REBRANDED: &str = "untrusted comment: Promail release checksums\n\
                                      RURMTzGsG8aqKqU6j6LaC3OGJoMWN8Gv4/lJpgI5m+a3x4E2oM9C2GHbqrfsNdFIu91fXsxuxrs0+0N8uPKTsHon5LvzWglOpwU=\n\
                                      trusted comment: Promail promail-9.9.9\n\
                                      P9BwrlefE+WuKgiTuBltBBJWpu8Oqy/SGmd43ryPGn7EVk+A65CW1CMiSAR7PYF44Edo7vBezaWlCiBcwP78Cw==\n";
-        let sig = if trusted_comment("t").starts_with("Promail") { SIG_REBRANDED } else { SIG_P };
-        verify_sums(KEYS, "promail-9.9.9", SUMS_P.as_bytes(), sig).unwrap();
-        assert!(verify_sums(KEYS, "promail-9.9.8", SUMS_P.as_bytes(), sig).is_err(), "another tag");
+        verify_sums(KEYS, "promail-9.9.9", SUMS_P.as_bytes(), SIG_P).unwrap();
+        assert!(verify_sums(KEYS, "promail-9.9.8", SUMS_P.as_bytes(), SIG_P).is_err(), "another tag");
     }
 
-    /// Every key MailCraft is built with can be read: one that can't would be passed over, and
+    /// Every key Promail is built with can be read: one that can't would be passed over, and
     /// with it alone no release would install.
     #[test]
     fn every_key_built_in_is_one() {

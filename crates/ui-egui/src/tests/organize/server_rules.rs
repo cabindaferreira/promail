@@ -1,8 +1,8 @@
 //! The Rules dialog with an Exchange account (issue #139): its rules on the server, asked for as
-//! it opens, shown under MailCraft's own, and changed from it.
+//! it opens, shown under Promail's own, and changed from it.
 
-use mailcraft_engine::model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRules};
-use mailcraft_engine::model::{Event as MailEvent, Job};
+use promail_engine::model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRules};
+use promail_engine::model::{Event as MailEvent, Job};
 
 use super::*;
 
@@ -41,7 +41,7 @@ fn an_exchange_accounts_rules_on_the_server_are_shown_and_changed() {
     a.session.take_jobs();
     let texts = drawn(&ctx, &mut a);
     assert!(texts.iter().any(|t| t == "On the server: zoe@contoso.example"), "{texts:?}");
-    assert_eq!(*a.session.server_rules(&id), mailcraft_engine::ServerRulesState::Loading, "asked for as the dialog opens");
+    assert_eq!(*a.session.server_rules(&id), promail_engine::ServerRulesState::Loading, "asked for as the dialog opens");
     assert!(texts.iter().any(|t| t == "Reading the rules on the server…"), "{texts:?}");
 
     let mine = ServerRule {
@@ -64,7 +64,7 @@ fn an_exchange_accounts_rules_on_the_server_are_shown_and_changed() {
     assert!(texts.iter().any(|t| t.starts_with("To my phone") && t.contains("Made in another program")), "{texts:?}");
     assert!(texts.iter().any(|t| t == "New rule on the server…"));
 
-    // Edited as MailCraft can say it: what it looks for changed, saved on the server.
+    // Edited as Promail can say it: what it looks for changed, saved on the server.
     let target = crate::dialogs::ServerTarget { account: id.clone(), id: Some("R1".into()), drop_outlook_list: false };
     let mut f = crate::dialogs::RuleForm::for_server(target, Some(&mine));
     assert_eq!(f.text, "invoice");
@@ -74,7 +74,7 @@ fn an_exchange_accounts_rules_on_the_server_are_shown_and_changed() {
     a.act(crate::Action::Submit("rules.serverSave", json!({"account": id, "id": "R1", "rule": rule})));
     let jobs = a.session.take_jobs();
     let Some(Job::SetServerRules { ops, .. }) = jobs.first() else { panic!("{jobs:?}") };
-    assert!(matches!(&ops[..], [mailcraft_engine::model::organize::ServerRuleOp::Set { now, .. }]
+    assert!(matches!(&ops[..], [promail_engine::model::organize::ServerRuleOp::Set { now, .. }]
         if now.rule.as_ref().is_some_and(|r| r.conditions == [Condition::Subject("bill".into())])));
     // A new one on the server offers only what a server rule can do.
     let target = crate::dialogs::ServerTarget { account: id.clone(), id: None, drop_outlook_list: false };
@@ -198,11 +198,11 @@ fn rules_made_in_outlook_are_changed_after_one_question() {
         _ => None,
     });
     let Some((ops, true)) = set else { panic!("sent with Outlook's copy dropped: {jobs:?}") };
-    assert!(matches!(&ops[..], [mailcraft_engine::model::organize::ServerRuleOp::Delete { was }] if was.id == "R2"), "{ops:?}");
+    assert!(matches!(&ops[..], [promail_engine::model::organize::ServerRuleOp::Delete { was }] if was.id == "R2"), "{ops:?}");
 }
 
 /// Issue #243: an IMAP account's rules on its server (Sieve): its section, with the user's other
-/// filters named, and said when MailCraft's aren't running; none for an account whose server
+/// filters named, and said when Promail's aren't running; none for an account whose server
 /// keeps none.
 #[test]
 fn an_imap_accounts_rules_on_the_server_are_shown() {
@@ -231,13 +231,13 @@ fn an_imap_accounts_rules_on_the_server_are_shown() {
     assert!(texts.iter().any(|t| t.starts_with("These rules aren't running")), "{texts:?}");
     assert!(texts.iter().any(|t| t.starts_with("Invoices")), "{texts:?}");
     // A server without ManageSieve: no section.
-    a.session.apply(MailEvent::ServerRules { account: id, rules: None, error: Some(mailcraft_engine::model::organize::NO_SERVER_RULES.into()) });
+    a.session.apply(MailEvent::ServerRules { account: id, rules: None, error: Some(promail_engine::model::organize::NO_SERVER_RULES.into()) });
     let texts = drawn(&ctx, &mut a);
     assert!(!texts.iter().any(|t| t.starts_with("On the server")), "{texts:?}");
 }
 
 /// Issue #243, as the tester met it on Mailcow: the rules found from Home (it had no Rules) and
-/// in File › Info, the server's beside MailCraft's; SOGo's filters running in their place said,
+/// in File › Info, the server's beside Promail's; SOGo's filters running in their place said,
 /// with a button that runs them again; and SOGo's automatic reply shown as SOGo's, not as off,
 /// and not changed from here.
 #[test]
@@ -272,7 +272,7 @@ fn rules_are_found_and_another_programs_filters_are_said() {
         frame(&ctx, &mut a, vec![]);
     }
     click_named(&ctx, &mut a, "Run my rules again");
-    assert_eq!(*a.session.server_rules(&id), mailcraft_engine::ServerRulesState::Loading, "sent to the server");
+    assert_eq!(*a.session.server_rules(&id), promail_engine::ServerRulesState::Loading, "sent to the server");
 
     // File › Info: both lists, the warning, and SOGo's reply as SOGo's.
     a.ui.dialog = None;
@@ -281,7 +281,7 @@ fn rules_are_found_and_another_programs_filters_are_said() {
     if let Some(b) = a.ui.backstage.as_mut() {
         b.account = Some(id.clone());
     }
-    let sogo = mailcraft_engine::model::job::Vacation {
+    let sogo = promail_engine::model::job::Vacation {
         enabled: true,
         subject: "Away".into(),
         text: "Back on Monday.".into(),
@@ -307,7 +307,7 @@ fn rules_are_found_and_another_programs_filters_are_said() {
         frame(&ctx, &mut a, vec![]);
     }
     let texts = drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 900.0));
-    assert!(texts.iter().any(|t| t.starts_with("MailCraft's automatic replies and rules on the server aren't running")), "{texts:?}");
+    assert!(texts.iter().any(|t| t.starts_with("Promail's automatic replies and rules on the server aren't running")), "{texts:?}");
     assert!(texts.iter().any(|t| t.starts_with("These are the replies your other filters on the server (“sogo”) send")), "{texts:?}");
     let size = windows::layout::SIZE.with(std::cell::Cell::get);
     assert!(named(&ctx, &mut a, size).iter().any(|n| n.label.as_deref() == Some("Save") && n.disabled), "Save is off");

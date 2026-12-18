@@ -3,13 +3,13 @@
 //! folder's own settings or the default ones; a folder can be left alone. It runs as Clean up old
 //! items does (`archiving.rs`), one folder group after another.
 //!
-//! Left out of Outlook's: a message's own "Do not AutoArchive" (no server keeps it, and MailCraft
+//! Left out of Outlook's: a message's own "Do not AutoArchive" (no server keeps it, and Promail
 //! has no per-message setting of its own), and deleting expired items (mail carries no expiry
-//! MailCraft keeps).
+//! Promail keeps).
 
 use std::collections::VecDeque;
 
-use mailcraft_model::dates::{Clock, civil_from_days, days_from_civil, month_len};
+use promail_model::dates::{Clock, civil_from_days, days_from_civil, month_len};
 
 use super::archiving::ArchiveTask;
 use super::*;

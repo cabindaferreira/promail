@@ -5,7 +5,7 @@
 //! file a one-key commit took 15.6 ms sealed against 4.6 ms (medians), and a 16 MiB one 173 ms
 //! against 119 ms. So commits aren't sealed one by one: a data file is sealed by an empty commit
 //! once its writes have gone quiet for [`QUIET`], and at once where a writer asks
-//! ([`Store::seal`](crate::Store::seal): an import's end). As MailCraft closes,
+//! ([`Store::seal`](crate::Store::seal): an import's end). As Promail closes,
 //! [`Store::seal_all`](crate::Store::seal_all) seals every one and makes each commit after it
 //! sealed: closing a file would seal it, but the threads holding the store (an account's worker, an
 //! import) are let go rather than waited for, so the process seldom ends with the files closed.
@@ -58,7 +58,7 @@ impl Commit {
     pub(super) const PLAIN: Commit = Commit { durable: true, seal: false };
     /// A batch in the background (an import's sources): durable with the next durable commit.
     pub(super) const BATCH: Commit = Commit { durable: false, seal: false };
-    /// Durable and sealed: every commit once MailCraft is closing, and a search index's meta.
+    /// Durable and sealed: every commit once Promail is closing, and a search index's meta.
     pub(super) const SEALED: Commit = Commit { durable: true, seal: true };
 }
 
@@ -128,7 +128,7 @@ struct Waiting {
     sealing: Option<String>,
     thread: SealThread,
     stop: bool,
-    /// MailCraft is closing ([`Packs::seal_all`]): every commit is sealed.
+    /// Promail is closing ([`Packs::seal_all`]): every commit is sealed.
     closing: bool,
     /// The most any data file has had waiting, and the biggest batch.
     #[cfg(test)]
@@ -642,7 +642,7 @@ impl Packs {
         self.seals.times()
     }
 
-    /// MailCraft is closing: every open data file sealed, and every commit from here on sealed
+    /// Promail is closing: every open data file sealed, and every commit from here on sealed
     /// too (a thread still writing as the process ends leaves its file reopening at once).
     pub(crate) fn seal_all(&self) -> Result<()> {
         {

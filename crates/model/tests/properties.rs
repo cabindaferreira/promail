@@ -1,11 +1,11 @@
 //! Round trips that must hold for any input, not only the examples the unit tests pick:
-//! what MailCraft writes it reads back the same.
+//! what Promail writes it reads back the same.
 
-use mailcraft_model::dates::Clock;
-use mailcraft_model::job::{Eta, ImportProgress, Work, eta};
-use mailcraft_model::search::{Advanced, Doc, MAX_TOKEN_CHARS, Query, SummaryText, fold_word, tokens};
-use mailcraft_model::vcard::{self, Card, PostalAddress, Typed};
-use mailcraft_model::{EmailAddress, Summary, ical, lookalike, thread, utf7};
+use promail_model::dates::Clock;
+use promail_model::job::{Eta, ImportProgress, Work, eta};
+use promail_model::search::{Advanced, Doc, MAX_TOKEN_CHARS, Query, SummaryText, fold_word, tokens};
+use promail_model::vcard::{self, Card, PostalAddress, Typed};
+use promail_model::{EmailAddress, Summary, ical, lookalike, thread, utf7};
 use proptest::prelude::*;
 
 /// Words the search box reads as plain words (no `field:`, no leading `-` or quote).
@@ -86,7 +86,7 @@ fn card() -> impl Strategy<Value = Card> {
         })
 }
 
-/// A line another client writes in a card (issue #324): a property MailCraft reads into a field
+/// A line another client writes in a card (issue #324): a property Promail reads into a field
 /// or keeps, with parameters, a group, escapes, several parts, and values that meet.
 fn server_line() -> impl Strategy<Value = String> {
     let props = prop::sample::select(vec![
@@ -209,8 +209,8 @@ proptest! {
     fn any_query_reads_and_checks(q in r#"[a-z:"<>=./ 0-9-]{0,40}|\PC{0,60}"#, now in any::<i64>(), offset in any::<i32>(), subject in r"\PC{0,30}") {
         let mut query = Query::parse(&q);
         query.resolve(&Clock::new(now, offset));
-        let who = mailcraft_model::EmailAddress::new(subject.clone(), "ana@studio.example");
-        let m = mailcraft_model::Summary { preview: subject.clone(), from: who.clone(), to: vec![who.clone()], cc: vec![who], subject, date: now, ..Default::default() };
+        let who = promail_model::EmailAddress::new(subject.clone(), "ana@studio.example");
+        let m = promail_model::Summary { preview: subject.clone(), from: who.clone(), to: vec![who.clone()], cc: vec![who], subject, date: now, ..Default::default() };
         let st = SummaryText::of(&m);
         let whole = query.eval(&Doc { summary: &m, summary_text: &st, awaiting: false, files: None, text: &q.as_str() });
         // Only the parts the query looks in, folded: the same answer.
@@ -226,9 +226,9 @@ proptest! {
     fn marks_alone_are_no_words(marks in r"[\u{300}-\u{36f}\u{345}]{1,6}", field in "|from:|to:|subject:|body:|attachment:", subject in "[a-zA-Zà-ÿ ]{0,30}") {
         let query = Query::parse(&format!("{field}{marks}"));
         prop_assert!(query.text_words().iter().all(|(_, w, _)| !w.is_empty()));
-        let m = mailcraft_model::Summary { subject, ..Default::default() };
+        let m = promail_model::Summary { subject, ..Default::default() };
         let st = SummaryText::of(&m);
-        prop_assert_ne!(query.eval(&Doc { summary: &m, summary_text: &st, awaiting: false, files: None, text: &"anything at all" }), mailcraft_model::search::Tri::Yes);
+        prop_assert_ne!(query.eval(&Doc { summary: &m, summary_text: &st, awaiting: false, files: None, text: &"anything at all" }), promail_model::search::Tri::Yes);
     }
 
     /// A contact written as a vCard reads back as the same contact.

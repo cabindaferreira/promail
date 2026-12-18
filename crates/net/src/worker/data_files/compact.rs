@@ -1,5 +1,5 @@
 //! Data files made smaller, each on a thread of its own ("mail-compact"), as
-//! `mailcraft_model::job::plan` says for how it was asked: in place (what an earlier build kept
+//! `promail_model::job::plan` says for how it was asked: in place (what an earlier build kept
 //! raw compressed again first, in the background; then the database's own compaction, which has
 //! the file to itself), or by a copy into a new file, in the background; or not at all, told why.
 //!
@@ -15,7 +15,7 @@
 
 use std::sync::atomic::AtomicBool;
 
-use mailcraft_model::job::{CompactMode, CompactPhase, CompactPlan, CompactReport, DataFileHealth, Work, plan};
+use promail_model::job::{CompactMode, CompactPhase, CompactPlan, CompactReport, DataFileHealth, Work, plan};
 
 use super::*;
 use crate::space::{LOW_SPACE, Space};
@@ -149,7 +149,7 @@ impl Pool {
         }
     }
 
-    /// Every compaction asked to stop, none waited for (MailCraft closing): one that has its file
+    /// Every compaction asked to stop, none waited for (Promail closing): one that has its file
     /// to itself ends with the process, and the file is checked as it next opens.
     pub(crate) fn cancel_compacts(&mut self) {
         for c in self.compacts.running.values() {

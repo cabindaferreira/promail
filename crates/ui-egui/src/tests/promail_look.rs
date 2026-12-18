@@ -83,7 +83,9 @@ fn home_never_shakes() {
         named(ctx, a, size)
             .into_iter()
             .filter_map(|n| Some((n.name()?.to_string(), n.rect? / ctx.pixels_per_point())))
-            .filter(|(n, _)| ["Reply", "Reply all", "Forward", "Archive", "Move to", "Delete", "Flag", "More actions", "Filter"].contains(&n.as_str()))
+            .filter(|(n, _)| {
+                ["Reply", "Reply all", "Forward", "Archive", "Move to", "Delete", "Flag", "More actions", "Filter"].contains(&n.as_str())
+            })
             .filter(|(_, r)| r.top() < 125.0)
             .collect()
     };
@@ -213,7 +215,8 @@ fn the_assistant_is_a_chat_at_the_bottom_right() {
     let nodes = names(&ctx, &mut a);
     let b = find(&nodes, "Assistente Promail").and_then(|n| n.rect).expect("the assistant's button");
     assert!(b.right() > SIZE.x - 30.0 && b.bottom() > SIZE.y - 30.0, "at the bottom right: {b:?}");
-    let click = |down| egui::Event::PointerButton { pos: b.center(), button: egui::PointerButton::Primary, pressed: down, modifiers: egui::Modifiers::NONE };
+    let click =
+        |down| egui::Event::PointerButton { pos: b.center(), button: egui::PointerButton::Primary, pressed: down, modifiers: egui::Modifiers::NONE };
     sized_frame(&ctx, &mut a, SIZE, vec![egui::Event::PointerMoved(b.center()), click(true), click(false)]);
     assert!(crate::promail_ia::assistant_open(&ctx), "open after a click");
     let nodes = names(&ctx, &mut a);
@@ -242,8 +245,12 @@ fn home_in_portuguese_rests_at_the_far_end() {
             }
             let row = ["Reply", "Reply all", "Forward", "Archive", "Move to", "Delete", "Flag", "More actions"]
                 .map(|n| find(&nodes, tl!(n)).and_then(|x| x.rect).unwrap_or_else(|| panic!("{n} at {width}")));
-            let person = find(&nodes, "Mostrar o painel do contacto").or_else(|| find(&nodes, "Fechar o painel do contacto")).and_then(|x| x.rect).unwrap();
-            assert!(row[0].left() >= 0.0 && person.right() <= size.x && person.right() > size.x - 20.0, "at the far end at {width}: {row:?} {person:?}");
+            let person =
+                find(&nodes, "Mostrar o painel do contacto").or_else(|| find(&nodes, "Fechar o painel do contacto")).and_then(|x| x.rect).unwrap();
+            assert!(
+                row[0].left() >= 0.0 && person.right() <= size.x && person.right() > size.x - 20.0,
+                "at the far end at {width}: {row:?} {person:?}"
+            );
             if width >= 1366 {
                 assert!(row[2].width() > 40.0 && row[5].width() > 40.0, "named at {width}: {row:?}");
             }
@@ -262,9 +269,12 @@ fn notes_are_on_the_top_bar_beside_the_theme() {
     for size in [SIZE, egui::vec2(1280.0, 800.0), egui::vec2(900.0, 700.0)] {
         let ctx = egui::Context::default();
         ctx.enable_accesskit();
-        let find = |a: &mut MailApp, what: &str| -> Vec<egui::Rect> { named(&ctx, a, size).iter().filter(|n| n.name() == Some(what)).filter_map(|n| n.rect).collect() };
+        let find = |a: &mut MailApp, what: &str| -> Vec<egui::Rect> {
+            named(&ctx, a, size).iter().filter(|n| n.name() == Some(what)).filter_map(|n| n.rect).collect()
+        };
         let press = |a: &mut MailApp, pos: egui::Pos2| {
-            let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+            let button =
+                |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
             sized_frame(&ctx, a, size, vec![egui::Event::PointerMoved(pos)]);
             sized_frame(&ctx, a, size, vec![button(true)]);
             sized_frame(&ctx, a, size, vec![button(false)]);
@@ -280,9 +290,9 @@ fn notes_are_on_the_top_bar_beside_the_theme() {
         let new = find(&mut a, "Novo e-mail (Ctrl+N)")[0];
         assert!(notes[0].left() >= new.right(), "{size:?}: clear of the bar's start: {notes:?} {new:?}");
         press(&mut a, notes[0].center());
-        assert_eq!(a.session.module, mailcraft_engine::Module::Notes, "{size:?}");
+        assert_eq!(a.session.module, promail_engine::Module::Notes, "{size:?}");
         let back = find(&mut a, "Voltar ao correio")[0];
         press(&mut a, back.center());
-        assert_eq!(a.session.module, mailcraft_engine::Module::Mail, "{size:?}");
+        assert_eq!(a.session.module, promail_engine::Module::Mail, "{size:?}");
     }
 }

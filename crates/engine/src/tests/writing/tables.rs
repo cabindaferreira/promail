@@ -14,7 +14,7 @@ fn a_table_is_pasted_by_its_command() {
     assert_eq!(answer["tables"], 1);
     let c = s.compose.clone().unwrap();
     assert_eq!(c.body, "Prices below\nPaper\t12.50\nInk\t8.00");
-    assert!(c.bodies().1.is_some_and(|h| h.contains(mailcraft_mime::TABLE_CLASS)));
+    assert!(c.bodies().1.is_some_and(|h| h.contains(promail_mime::TABLE_CLASS)));
     let answer = s.run("compose.pasteHtml", &json!({"html": "<p>Thanks, <b>Riley</b></p>", "at": 0})).unwrap();
     assert_eq!((answer["at"].as_u64(), answer["tables"].as_u64()), (Some(13), Some(1)));
     assert!(s.compose.as_ref().unwrap().body.starts_with("Thanks, Riley"));

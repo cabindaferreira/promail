@@ -71,7 +71,7 @@ fn a_name_waiting_on_the_directory_is_put_in_when_it_answers() {
     frame(&ctx, &mut a, vec![key(Key::K, Modifiers::COMMAND)]);
     assert!(a.session.notices.iter().any(|n| n.text.contains("“Bo”") && n.text.contains("directory")), "said");
     assert_eq!(to(&a), "Bo");
-    let people = vec![mailcraft_engine::model::DirectoryPerson { name: "Bo Ek".into(), email: "bo.ek@contoso.example".into(), ..Default::default() }];
+    let people = vec![promail_engine::model::DirectoryPerson { name: "Bo Ek".into(), email: "bo.ek@contoso.example".into(), ..Default::default() }];
     a.session.apply(MailEvent::Directory { account, query: "bo".into(), people, error: None, consent: false });
     frame(&ctx, &mut a, vec![]);
     frame(&ctx, &mut a, vec![]);

@@ -4430,323 +4430,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mailcraft"
-version = "0.44.0"
-dependencies = [
- "arboard",
- "blake2 0.11.0",
- "chrono",
- "clipboard-win",
- "craft-atomic",
- "craft-control",
- "craft-font-catalog",
- "craft-quit",
- "drag",
- "eframe",
- "egui",
- "fmv-macos-events",
- "futures-lite",
- "iana-time-zone",
- "image",
- "keyring",
- "ksni",
- "log",
- "mailcraft-engine",
- "mailcraft-keys",
- "mailcraft-net",
- "mailcraft-ui-egui",
- "muda",
- "notify-rust",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "open",
- "raw-window-handle",
- "rfd",
- "ring",
- "serde_json",
- "skrifa 0.44.0",
- "tray-icon",
- "uds_windows",
- "windows 0.62.2",
- "windows-registry 0.100.0",
- "winit",
- "winresource",
- "winsafe",
- "wry",
- "x11-dl",
- "x11rb 0.14.0",
- "xkbcommon-dl",
- "zbus 6.5.0",
-]
-
-[[package]]
-name = "mailcraft-cli"
-version = "0.44.0"
-dependencies = [
- "chrono",
- "craft-control",
- "craft-mcp-server",
- "iana-time-zone",
- "mailcraft-engine",
- "mailcraft-net",
- "serde_json",
-]
-
-[[package]]
-name = "mailcraft-engine"
-version = "0.44.0"
-dependencies = [
- "aes-gcm 0.11.1",
- "craft-plist",
- "der 0.8.3",
- "flate2",
- "getrandom 0.4.3",
- "image",
- "log",
- "mailcraft-mime",
- "mailcraft-model",
- "mailcraft-pgp",
- "mailcraft-print",
- "mailcraft-smime",
- "mailcraft-store",
- "pbkdf2",
- "proptest",
- "rand_core 0.10.1",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "thiserror 2.0.21",
- "windows-registry 0.100.0",
-]
-
-[[package]]
-name = "mailcraft-jmap"
-version = "0.44.0"
-dependencies = [
- "log",
- "mailcraft-mime",
- "mailcraft-model",
- "mailcraft-store",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "mailcraft-keys"
-version = "0.44.0"
-dependencies = [
- "core-foundation 0.10.1",
- "cryptoki",
- "getrandom 0.4.3",
- "mailcraft-smime",
- "rand_core 0.10.1",
- "rustls-cng",
- "security-framework",
- "security-framework-sys",
- "serde",
- "sha1 0.11.0",
- "sha2 0.11.3",
- "thiserror 2.0.21",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "mailcraft-mime"
-version = "0.44.0"
-dependencies = [
- "craft-odf",
- "craft-opc",
- "craft-xlsx",
- "craft-xml",
- "encodify",
- "flate2",
- "html2text",
- "html5ever",
- "mail-builder",
- "mail-parser",
- "mailcraft-model",
- "memchr",
- "proptest",
- "serde",
-]
-
-[[package]]
-name = "mailcraft-model"
-version = "0.44.0"
-dependencies = [
- "chrono",
- "chrono-tz",
- "proptest",
- "serde",
- "serde_json",
- "sha2 0.11.3",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "mailcraft-net"
-version = "0.44.0"
-dependencies = [
- "blake2 0.11.0",
- "cfb",
- "craft-docpath",
- "der 0.8.3",
- "flate2",
- "fs4",
- "getrandom 0.4.3",
- "hmac 0.13.0",
- "iana-time-zone",
- "imap-proto",
- "ipconfig",
- "log",
- "mailcraft-jmap",
- "mailcraft-keys",
- "mailcraft-mime",
- "mailcraft-model",
- "mailcraft-pgp",
- "mailcraft-pst",
- "mailcraft-smime",
- "mailcraft-store",
- "md-5 0.11.0",
- "md4",
- "proptest",
- "quick-xml 0.42.0",
- "rand_core 0.10.1",
- "ring",
- "rustls",
- "rustls-native-certs",
- "schannel",
- "serde",
- "serde_json",
- "socket2",
- "sspi",
- "thiserror 2.0.21",
- "webpki-roots",
-]
-
-[[package]]
-name = "mailcraft-pgp"
-version = "0.44.0"
-dependencies = [
- "getrandom 0.4.3",
- "mailcraft-model",
- "pgp",
- "rand_core 0.10.1",
- "rand_core 0.6.4",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "mailcraft-print"
-version = "0.44.0"
-dependencies = [
- "harfrust 0.16.2",
- "image",
- "miniz_oxide 0.9.1",
- "skrifa 0.50.0",
- "unicode-bidi",
-]
-
-[[package]]
-name = "mailcraft-pst"
-version = "0.44.0"
-dependencies = [
- "craft-atomic",
- "log",
-]
-
-[[package]]
-name = "mailcraft-smime"
-version = "0.44.0"
-dependencies = [
- "aes 0.9.4",
- "aes-gcm 0.11.1",
- "aes-kw 0.3.1",
- "cbc",
- "cms",
- "const-oid 0.10.3",
- "der 0.8.3",
- "des 0.9.0",
- "getrandom 0.4.3",
- "p12-keystore",
- "p256 0.14.0",
- "p384 0.14.0",
- "pkcs12",
- "pkcs8 0.11.0",
- "rand_core 0.10.1",
- "rsa 0.10.0-rc.18",
- "sha1 0.11.0",
- "sha2 0.11.3",
- "signature 3.0.0",
- "spki 0.8.1",
- "thiserror 2.0.21",
- "x509-cert",
- "x509-ocsp",
-]
-
-[[package]]
-name = "mailcraft-store"
-version = "0.44.0"
-dependencies = [
- "craft-atomic",
- "dirs",
- "flate2",
- "log",
- "mailcraft-model",
- "miniz_oxide 0.9.1",
- "proptest",
- "redb",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "mailcraft-ui-egui"
-version = "0.44.0"
-dependencies = [
- "accesskit_consumer",
- "craft-heif",
- "craft-proof",
- "egui",
- "hayro",
- "image",
- "log",
- "mailcraft-engine",
- "promail-desenho-cpu",
- "serde",
- "serde_json",
- "skrifa 0.50.0",
- "sys-locale",
- "unicode-bidi",
- "web-time",
-]
-
-[[package]]
-name = "mailcraft-web"
-version = "0.44.0"
-dependencies = [
- "eframe",
- "egui",
- "getrandom 0.4.3",
- "js-sys",
- "log",
- "mailcraft-engine",
- "mailcraft-jmap",
- "mailcraft-ui-egui",
- "rand_core 0.10.1",
- "rfd",
- "serde",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
 name = "markup5ever"
 version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6539,14 +6222,331 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
 
 [[package]]
+name = "promail"
+version = "1.10.0"
+dependencies = [
+ "arboard",
+ "blake2 0.11.0",
+ "chrono",
+ "clipboard-win",
+ "craft-atomic",
+ "craft-control",
+ "craft-font-catalog",
+ "craft-quit",
+ "drag",
+ "eframe",
+ "egui",
+ "fmv-macos-events",
+ "futures-lite",
+ "iana-time-zone",
+ "image",
+ "keyring",
+ "ksni",
+ "log",
+ "muda",
+ "notify-rust",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "open",
+ "promail-engine",
+ "promail-keys",
+ "promail-net",
+ "promail-ui-egui",
+ "raw-window-handle",
+ "rfd",
+ "ring",
+ "serde_json",
+ "skrifa 0.44.0",
+ "tray-icon",
+ "uds_windows",
+ "windows 0.62.2",
+ "windows-registry 0.100.0",
+ "winit",
+ "winresource",
+ "winsafe",
+ "wry",
+ "x11-dl",
+ "x11rb 0.14.0",
+ "xkbcommon-dl",
+ "zbus 6.5.0",
+]
+
+[[package]]
+name = "promail-cli"
+version = "1.10.0"
+dependencies = [
+ "chrono",
+ "craft-control",
+ "craft-mcp-server",
+ "iana-time-zone",
+ "promail-engine",
+ "promail-net",
+ "serde_json",
+]
+
+[[package]]
 name = "promail-desenho-cpu"
-version = "0.44.0"
+version = "1.10.0"
 dependencies = [
  "constify",
  "egui",
  "log",
  "rayon",
  "strength_reduce",
+]
+
+[[package]]
+name = "promail-engine"
+version = "1.10.0"
+dependencies = [
+ "aes-gcm 0.11.1",
+ "craft-plist",
+ "der 0.8.3",
+ "flate2",
+ "getrandom 0.4.3",
+ "image",
+ "log",
+ "pbkdf2",
+ "promail-mime",
+ "promail-model",
+ "promail-pgp",
+ "promail-print",
+ "promail-smime",
+ "promail-store",
+ "proptest",
+ "rand_core 0.10.1",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "windows-registry 0.100.0",
+]
+
+[[package]]
+name = "promail-jmap"
+version = "1.10.0"
+dependencies = [
+ "log",
+ "promail-mime",
+ "promail-model",
+ "promail-store",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "promail-keys"
+version = "1.10.0"
+dependencies = [
+ "core-foundation 0.10.1",
+ "cryptoki",
+ "getrandom 0.4.3",
+ "promail-smime",
+ "rand_core 0.10.1",
+ "rustls-cng",
+ "security-framework",
+ "security-framework-sys",
+ "serde",
+ "sha1 0.11.0",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "promail-mime"
+version = "1.10.0"
+dependencies = [
+ "craft-odf",
+ "craft-opc",
+ "craft-xlsx",
+ "craft-xml",
+ "encodify",
+ "flate2",
+ "html2text",
+ "html5ever",
+ "mail-builder",
+ "mail-parser",
+ "memchr",
+ "promail-model",
+ "proptest",
+ "serde",
+]
+
+[[package]]
+name = "promail-model"
+version = "1.10.0"
+dependencies = [
+ "chrono",
+ "chrono-tz",
+ "proptest",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "promail-net"
+version = "1.10.0"
+dependencies = [
+ "blake2 0.11.0",
+ "cfb",
+ "craft-docpath",
+ "der 0.8.3",
+ "flate2",
+ "fs4",
+ "getrandom 0.4.3",
+ "hmac 0.13.0",
+ "iana-time-zone",
+ "imap-proto",
+ "ipconfig",
+ "log",
+ "md-5 0.11.0",
+ "md4",
+ "promail-jmap",
+ "promail-keys",
+ "promail-mime",
+ "promail-model",
+ "promail-pgp",
+ "promail-pst",
+ "promail-smime",
+ "promail-store",
+ "proptest",
+ "quick-xml 0.42.0",
+ "rand_core 0.10.1",
+ "ring",
+ "rustls",
+ "rustls-native-certs",
+ "schannel",
+ "serde",
+ "serde_json",
+ "socket2",
+ "sspi",
+ "thiserror 2.0.21",
+ "webpki-roots",
+]
+
+[[package]]
+name = "promail-pgp"
+version = "1.10.0"
+dependencies = [
+ "getrandom 0.4.3",
+ "pgp",
+ "promail-model",
+ "rand_core 0.10.1",
+ "rand_core 0.6.4",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "promail-print"
+version = "1.10.0"
+dependencies = [
+ "harfrust 0.16.2",
+ "image",
+ "miniz_oxide 0.9.1",
+ "skrifa 0.50.0",
+ "unicode-bidi",
+]
+
+[[package]]
+name = "promail-pst"
+version = "1.10.0"
+dependencies = [
+ "craft-atomic",
+ "log",
+]
+
+[[package]]
+name = "promail-smime"
+version = "1.10.0"
+dependencies = [
+ "aes 0.9.4",
+ "aes-gcm 0.11.1",
+ "aes-kw 0.3.1",
+ "cbc",
+ "cms",
+ "const-oid 0.10.3",
+ "der 0.8.3",
+ "des 0.9.0",
+ "getrandom 0.4.3",
+ "p12-keystore",
+ "p256 0.14.0",
+ "p384 0.14.0",
+ "pkcs12",
+ "pkcs8 0.11.0",
+ "rand_core 0.10.1",
+ "rsa 0.10.0-rc.18",
+ "sha1 0.11.0",
+ "sha2 0.11.3",
+ "signature 3.0.0",
+ "spki 0.8.1",
+ "thiserror 2.0.21",
+ "x509-cert",
+ "x509-ocsp",
+]
+
+[[package]]
+name = "promail-store"
+version = "1.10.0"
+dependencies = [
+ "craft-atomic",
+ "dirs",
+ "flate2",
+ "log",
+ "miniz_oxide 0.9.1",
+ "promail-model",
+ "proptest",
+ "redb",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "promail-ui-egui"
+version = "1.10.0"
+dependencies = [
+ "accesskit_consumer",
+ "craft-heif",
+ "craft-proof",
+ "egui",
+ "hayro",
+ "image",
+ "log",
+ "promail-desenho-cpu",
+ "promail-engine",
+ "serde",
+ "serde_json",
+ "skrifa 0.50.0",
+ "sys-locale",
+ "unicode-bidi",
+ "web-time",
+]
+
+[[package]]
+name = "promail-web"
+version = "1.10.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "getrandom 0.4.3",
+ "js-sys",
+ "log",
+ "promail-engine",
+ "promail-jmap",
+ "promail-ui-egui",
+ "rand_core 0.10.1",
+ "rfd",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]
@@ -9877,7 +9877,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.44.0"
+version = "1.10.0"
 dependencies = [
  "icu_normalizer",
  "png",

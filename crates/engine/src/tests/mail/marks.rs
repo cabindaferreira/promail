@@ -1,7 +1,7 @@
 //! Engine tests: read marks, flags and categories on a data file's (a local account's) mail,
 //! written on the store's thread for marks rather than in the window's frame.
 
-use mailcraft_model::MessageKey;
+use promail_model::MessageKey;
 
 use super::*;
 
@@ -33,7 +33,7 @@ fn a_mark_read_in_a_big_folder_writes_under_64_kib_off_the_window() {
     assert!(store.load_folder("sample", "Projects").unwrap().find(k.uid).unwrap().flags.seen);
     let unread = store.load_folders("sample").unwrap().into_iter().find(|f| f.path == "Projects").map(|f| f.unread);
     assert_eq!(unread, Some(n - 1), "the count kept with it");
-    let mut again = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut again = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     again.run("folder.open", &json!({"account": "sample", "folder": "Projects"})).unwrap();
     assert!(again.summary(&k).is_some_and(|m| m.flags.seen), "opened again: read");
 }
@@ -260,7 +260,7 @@ fn a_waiting_search_waits_for_a_folders_marks_without_spinning() {
 }
 
 /// What a Down step costs the window in a data file's folder of 10,941 unread messages, in a real
-/// data file (`cargo test -p mailcraft-engine --release down_steps_on_a_big_data_file_folder --
+/// data file (`cargo test -p promail-engine --release down_steps_on_a_big_data_file_folder --
 /// --ignored --nocapture`): the step with its read mark handed over, and the mark written on the
 /// store's thread (each step waits for it, timed apart).
 #[test]
@@ -297,7 +297,7 @@ fn down_steps_on_a_big_data_file_folder() {
 
 /// What a Down step costs the window in a data file's folder of 10,941 unread messages while an
 /// import writes 2 MiB batches into the same data file as fast as it can (`cargo test -p
-/// mailcraft-engine --release down_steps_during_an_import -- --ignored --nocapture`): the steps
+/// promail-engine --release down_steps_during_an_import -- --ignored --nocapture`): the steps
 /// 10 ms apart, as a held key, each read mark handed to the store's thread. The mark's own write
 /// waits for the disk the import keeps busy (its p99 45 to 230 ms when the window made it); the
 /// window doesn't wait for it.

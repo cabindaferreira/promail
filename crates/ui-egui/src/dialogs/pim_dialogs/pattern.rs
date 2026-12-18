@@ -2,7 +2,7 @@
 //! months or years (on a day, or the nth weekday), and when the series ends. A rule the form
 //! can't show stays "Custom", as it was.
 
-use mailcraft_engine::model::ical::{PATTERN_MAX, Pattern, PatternEnd, PatternFreq, last_of_month, nth_of};
+use promail_engine::model::ical::{PATTERN_MAX, Pattern, PatternEnd, PatternFreq, last_of_month, nth_of};
 
 use super::*;
 

@@ -1,13 +1,13 @@
 //! The calendar through a data file: exported as Outlook appointments in its Calendar folder, and
-//! read back by MailCraft's import, field by field and occurrence by occurrence.
+//! read back by Promail's import, field by field and occurrence by occurrence.
 
 use super::*;
 use crate::data_files::scratch::scratch;
-use mailcraft_model::dates::days_from_civil;
-use mailcraft_model::ical::{self, Attendee, CalEvent, Privacy, ShowAs};
-use mailcraft_model::pim::{Pim, StoredEvent};
-use mailcraft_model::zone::Zone;
-use mailcraft_pst::write;
+use promail_model::dates::days_from_civil;
+use promail_model::ical::{self, Attendee, CalEvent, Privacy, ShowAs};
+use promail_model::pim::{Pim, StoredEvent};
+use promail_model::zone::Zone;
+use promail_pst::write;
 
 /// Local wall-clock `y-m-d h:mi` in `zone`, as an instant.
 fn at(zone: &str, y: i64, m: u32, d: u32, h: i64, mi: i64) -> i64 {
@@ -156,12 +156,12 @@ fn occurrences(events: &[CalEvent]) -> Vec<(String, i64, i64, String)> {
 
 #[test]
 fn the_calendar_round_trips_inside_a_data_file() {
-    use mailcraft_pst::PropertyValue as V;
+    use promail_pst::PropertyValue as V;
     let dir = scratch("pst-export-cal-round-trip");
     let store = Store::open(dir.join("cache")).unwrap();
     let events = calendar();
     let pim = Pim { events: events.iter().map(|e| StoredEvent { event: e.clone(), ..Default::default() }).collect(), ..Default::default() };
-    store.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    store.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     let file = dir.join("Calendar.pst");
     let done = export(&store, "a1", "Calendar", &file, NONE, &mut |_| {}).unwrap();
     // Six appointments (a series one, its moved and retitled occurrences inside it, the one
@@ -190,7 +190,7 @@ fn the_calendar_round_trips_inside_a_data_file() {
     let back = Store::open(dir.join("back")).unwrap();
     let imported = crate::pst::import(&file, &back, "b1", &mut |_| {}).unwrap();
     assert_eq!((imported.skipped, imported.skips.len()), (0, 0), "{imported:?}");
-    let got: Pim = back.load_account_doc("b1", mailcraft_model::pim::PIM_DOC).unwrap();
+    let got: Pim = back.load_account_doc("b1", promail_model::pim::PIM_DOC).unwrap();
     let have: Vec<CalEvent> = got.events.iter().map(|e| e.event.clone()).collect();
     assert_eq!(have.len(), 12, "{have:#?}");
     // Each event as it went out (the occurrence called off is a deleted one now, as Outlook keeps
@@ -238,7 +238,7 @@ fn the_calendar_round_trips_inside_a_data_file() {
 /// account being a guest, that it was received and isn't answered yet.
 #[test]
 fn meeting_mail_carries_its_meeting() {
-    use mailcraft_pst::PropertyValue as V;
+    use promail_pst::PropertyValue as V;
     let dir = scratch("pst-export-cal-meeting-mail");
     let store = Store::open(dir.join("cache")).unwrap();
     let mut invite = CalEvent {
@@ -290,9 +290,9 @@ fn meeting_mail_carries_its_meeting() {
     };
     store.save_folder("a1", "INBOX", &inbox).unwrap();
     let folder =
-        mailcraft_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+        promail_model::Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     store.save_folders("a1", &[folder]).unwrap();
-    let account = mailcraft_model::AccountConfig { id: "a1".into(), email: "ana@studio.example".into(), ..Default::default() };
+    let account = promail_model::AccountConfig { id: "a1".into(), email: "ana@studio.example".into(), ..Default::default() };
     store.save_accounts(&[account]).unwrap();
     let file = dir.join("Mail.pst");
     let done = export(&store, "a1", "Mail", &file, NONE, &mut |_| {}).unwrap();
@@ -567,12 +567,12 @@ proptest::proptest! {
         deleted in proptest::collection::vec(0usize..40, 0..4),
     ) {
         let first = days_from_civil(2025, 1, 1) + day;
-        let (_, month, _) = mailcraft_model::dates::civil_from_days(first);
+        let (_, month, _) = promail_model::dates::civil_from_days(first);
         let rule = rule.replace("BYMONTH=M", &format!("BYMONTH={month}"));
         // An end on a day after the first.
         let rule = match rule.split_once(";UNTIL=+") {
             Some((head, days)) => {
-                let (y, m, d) = mailcraft_model::dates::civil_from_days(first + days.parse::<i64>().unwrap());
+                let (y, m, d) = promail_model::dates::civil_from_days(first + days.parse::<i64>().unwrap());
                 format!("{head};UNTIL={y:04}{m:02}{d:02}T235959Z")
             }
             None => rule,

@@ -39,7 +39,7 @@ impl crate::ClipboardRead for Board {
     }
 }
 
-/// A frame whose keys go through MailCraft's clipboard keys first, as the app's windows do.
+/// A frame whose keys go through Promail's clipboard keys first, as the app's windows do.
 fn keyed(ctx: &egui::Context, a: &mut MailApp, board: &mut Board, events: Vec<Event>) {
     let mut input =
         RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 800.0))), events, ..Default::default() };
@@ -83,7 +83,7 @@ fn files_copied_in_a_file_manager_are_attached_when_pasted() {
     assert!(!a.ui.editor.as_ref().unwrap().paste, "no text paste after it");
     assert_eq!(attached(&a), ["report.txt", "photo one.webp"]);
     // Ctrl+V with only the files there (Explorer, PCManFM: no text with them, issue #10): the
-    // key is MailCraft's, and the files are looked for first.
+    // key is Promail's, and the files are looked for first.
     let ctrl_v = || vec![super::key(egui::Key::V, egui::Modifiers::COMMAND)];
     a.services = Box::new(Copied(Vec::new()));
     let brief = dir.join("brief.pdf");
@@ -140,7 +140,7 @@ fn files_dropped_on_the_main_window_start_a_message() {
     out.textures_delta.clear();
     frame(&ctx, &mut a, vec![]);
     assert!(a.session.compose.is_none(), "a folder starts no message");
-    // A path relative to nowhere is left, even one that names a file from where MailCraft runs
+    // A path relative to nowhere is left, even one that names a file from where Promail runs
     // (the tests run in the crate's folder): it isn't what was dropped.
     let relative = PathBuf::from("Cargo.toml");
     assert!(relative.is_file(), "a relative path to a file");
@@ -162,8 +162,8 @@ fn files_dropped_on_the_main_window_start_a_message() {
     assert_eq!(attached(&a), ["brief.pdf", "notes.txt"]);
 }
 
-/// Issue #96: files handed to MailCraft to send (Windows' Send to, the file managers' Send with
-/// MailCraft, the Dock icon) start a new message with them attached, one for each time they're
+/// Issue #96: files handed to Promail to send (Windows' Send to, the file managers' Send with
+/// Promail, the Dock icon) start a new message with them attached, one for each time they're
 /// sent. A folder isn't attached, and says so; a file that can't be read is said over the
 /// message; with no account, nothing starts and it says one is needed first.
 #[test]
@@ -199,7 +199,7 @@ fn files_handed_to_send_start_a_message() {
     assert!(none.session.notices.last().is_some_and(|n| n.error && n.text.starts_with("Add an account first")), "{:?}", none.session.notices.last());
 }
 
-/// Issue #96: the window of a message started from files sent to MailCraft comes to the front
+/// Issue #96: the window of a message started from files sent to Promail comes to the front
 /// once (found on Linux: it opened behind the main window, which the launch had brought
 /// forward); one started with New mail is left where it opens.
 #[test]
@@ -230,9 +230,9 @@ fn a_message_from_files_sent_comes_to_the_front() {
     assert_eq!(focused(&mut a, 6), 0, "and left alone after");
 }
 
-/// Found testing issue #96 on X11 (Openbox): started for files to send, MailCraft's main window,
+/// Found testing issue #96 on X11 (Openbox): started for files to send, Promail's main window,
 /// shown once it had drawn, took the focus 40 ms after the message's window had it, so the
-/// message stayed behind (a mail file MailCraft was started with too). The message comes forward
+/// message stayed behind (a mail file Promail was started with too). The message comes forward
 /// again once, if nothing was clicked or typed in the main window first; then it's left alone.
 /// The message's window is a window of its own here, with its own input, as eframe runs it.
 #[test]
@@ -321,15 +321,15 @@ fn message_files_dropped_on_the_window_go_into_the_folder_open() {
     out.textures_delta.clear();
     frame(&ctx, &mut a, vec![]);
     let jobs = kept.take();
-    let filed: Vec<&Vec<String>> = jobs
-        .iter()
-        .filter_map(|j| {
-            if let mailcraft_engine::model::Job::FileMessages { folder, paths, .. } = j { (folder == "INBOX").then_some(paths) } else { None }
-        })
-        .collect();
+    let filed: Vec<&Vec<String>> =
+        jobs.iter()
+            .filter_map(|j| {
+                if let promail_engine::model::Job::FileMessages { folder, paths, .. } = j { (folder == "INBOX").then_some(paths) } else { None }
+            })
+            .collect();
     assert_eq!(filed, [&vec![msg.to_string_lossy().into_owned(), eml.to_string_lossy().into_owned()]], "{jobs:?}");
     assert_eq!(attached(&a), ["brief.pdf"], "the rest attached to a new message");
-    a.session.apply(mailcraft_engine::model::Event::MessagesFiled { account: "sample".into(), folder: "INBOX".into(), added: 2, failed: Vec::new() });
+    a.session.apply(promail_engine::model::Event::MessagesFiled { account: "sample".into(), folder: "INBOX".into(), added: 2, failed: Vec::new() });
     frame(&ctx, &mut a, vec![]);
     assert!(a.session.notices.last().is_some_and(|n| n.text.contains('2') && !n.error), "{:?}", a.session.notices.last());
 }
@@ -338,7 +338,7 @@ fn message_files_dropped_on_the_window_go_into_the_folder_open() {
 /// message's from a folder are: it's in no cache, so they come out of what was read of the file.
 #[test]
 fn a_mail_files_own_pictures_are_shown() {
-    use mailcraft_engine::mime::{self, Draft, InlinePicture};
+    use promail_engine::mime::{self, Draft, InlinePicture};
     let (mut a, dir) = app("open-mail-file-pictures");
     std::fs::create_dir_all(&dir).unwrap();
     let d = Draft {
@@ -348,7 +348,7 @@ fn a_mail_files_own_pictures_are_shown() {
         inline: vec![InlinePicture { cid: "stamp@x".into(), name: "stamp.png".into(), mime: "image/png".into(), data: super::pictures::png(40, 20) }],
         ..Default::default()
     };
-    let raw = mime::build(&d, &mailcraft_engine::model::EmailAddress::new("Sam", "sam@studio.example"), NOW, "<stamped@x>").unwrap();
+    let raw = mime::build(&d, &promail_engine::model::EmailAddress::new("Sam", "sam@studio.example"), NOW, "<stamped@x>").unwrap();
     let eml = dir.join("stamped.eml");
     std::fs::write(&eml, raw).unwrap();
     a.open_handed(&eml.to_string_lossy());
@@ -366,7 +366,7 @@ fn a_mail_files_own_pictures_are_shown() {
     assert!(got, "the file's own picture is shown");
 }
 
-/// Issue #56: a mail file opened to be looked at, picked in MailCraft itself, shows in a message
+/// Issue #56: a mail file opened to be looked at, picked in Promail itself, shows in a message
 /// window as one double-clicked in a folder does. What it's inspected for is there (who else it
 /// went to, what's attached, where a link really goes); nothing of it is filed or fetched, its
 /// toolbar answers or files nothing, and a file that's no message says so.
@@ -425,7 +425,7 @@ fn a_mail_file_is_opened_to_be_looked_at() {
     }
     // (The window's own search index may be built meanwhile.)
     let asked = kept.take();
-    assert!(asked.iter().all(|j| matches!(j, mailcraft_engine::model::Job::Index { .. })), "nothing fetched or filed: {asked:?}");
+    assert!(asked.iter().all(|j| matches!(j, promail_engine::model::Job::Index { .. })), "nothing fetched or filed: {asked:?}");
     // In a narrow window everything wraps within it: the line saying where it was opened from
     // didn't, and widened the whole message past the window's edge.
     let narrow = egui::vec2(640.0, 1000.0);
@@ -464,7 +464,7 @@ fn a_mail_file_is_opened_to_be_looked_at() {
     assert_eq!(a.session.notices.last().unwrap().text, "huge.eml is too big");
 }
 
-/// A mail file handed to MailCraft opens in front: its window is brought forward once, when it's
+/// A mail file handed to Promail opens in front: its window is brought forward once, when it's
 /// on screen (it opened behind the main window, which the launch handing it over had just
 /// brought forward), and not again while it stays open. Opened again after closing, again.
 #[test]

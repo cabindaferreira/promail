@@ -4,7 +4,7 @@
 //! stopping short of 2 GB; the writer says so when one would pass either).
 
 use super::*;
-use mailcraft_pst::{Format, PstFile, PstStore};
+use promail_pst::{Format, PstFile, PstStore};
 
 /// The format of the file at `path` (Unicode when there's none yet: a new file is made so).
 pub(super) fn format_of(path: &Path) -> Format {
@@ -15,7 +15,7 @@ pub(super) fn format_of(path: &Path) -> Format {
     }
 }
 
-/// The file at `path`'s store, read within MailCraft's limit for a value.
+/// The file at `path`'s store, read within Promail's limit for a value.
 pub(super) fn store_of(path: &Path) -> io::Result<Rc<PstStore>> {
     let pst = PstFile::open(path)?;
     pst.set_max_value_size(super::super::pst::MAX_VALUE);

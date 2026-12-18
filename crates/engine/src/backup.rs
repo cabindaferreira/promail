@@ -1,4 +1,4 @@
-//! A backup of what MailCraft keeps in the browser (issue #83): its accounts and their
+//! A backup of what Promail keeps in the browser (issue #83): its accounts and their
 //! settings, rules, signatures, calendars, contacts, the Outbox, and the mail downloaded when
 //! asked for, in one file to save and to bring into another browser, or back after the
 //! browser's data for the site was cleared. Never a password: there's none in what's kept.
@@ -18,7 +18,7 @@ use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
 
 /// What the file begins with.
-const MAGIC: &[u8] = b"MAILCRAFT-BACKUP\n";
+const MAGIC: &[u8] = b"PROMAIL-BACKUP\n";
 const VERSION: u8 = 1;
 /// PBKDF2 rounds for a new backup (OWASP's for HMAC-SHA-256), and the most a file may ask for
 /// (one asking for billions would hold the page for hours).
@@ -46,9 +46,9 @@ pub struct Backup {
 /// Why a file can't be read as a backup.
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum Error {
-    #[error("this isn't a MailCraft backup")]
+    #[error("this isn't a Promail backup")]
     NotBackup,
-    #[error("this backup was made by a newer MailCraft")]
+    #[error("this backup was made by a newer Promail")]
     Newer,
     #[error("this backup is locked: give its password")]
     NeedsPassword,
@@ -215,10 +215,10 @@ impl<'a> Reader<'a> {
 }
 
 impl crate::Session {
-    /// Whether what MailCraft keeps can be saved to a backup file: where it's kept in the
+    /// Whether what Promail keeps can be saved to a backup file: where it's kept in the
     /// browser. (On a computer it's in data files there, which are files to copy already.)
     pub fn backs_up(&self) -> bool {
-        self.store.as_ref().is_some_and(mailcraft_store::Store::is_memory)
+        self.store.as_ref().is_some_and(promail_store::Store::is_memory)
     }
 
     /// A backup of what's kept, as a file and the name to give it: with a password, locked;
@@ -234,8 +234,8 @@ impl crate::Session {
         state: serde_json::Value,
         random: Option<[u8; 28]>,
     ) -> Result<(String, Vec<u8>), crate::CmdError> {
-        let store = self.store.clone().filter(mailcraft_store::Store::is_memory);
-        let store = store.ok_or_else(|| crate::CmdError::Disabled("a backup is of what MailCraft keeps in the browser".into()))?;
+        let store = self.store.clone().filter(promail_store::Store::is_memory);
+        let store = store.ok_or_else(|| crate::CmdError::Disabled("a backup is of what Promail keeps in the browser".into()))?;
         let random = match (password.filter(|p| !p.is_empty()), random) {
             (Some(_), None) => return Err(crate::CmdError::Failed("the system gave no randomness to lock it with".into())),
             // An open backup uses none of it.
@@ -245,7 +245,7 @@ impl crate::Session {
         let backup = Backup { files: store.snapshot(|path| keeps(path, mail)), state, made: now };
         let file = write(&backup, password, random).map_err(|e| crate::CmdError::Failed(e.to_string()))?;
         let day = now.saturating_add(i64::from(self.clock.offset)).div_euclid(86_400);
-        Ok((format!("MailCraft backup {}.mailcraft-backup", mailcraft_model::dates::day_string(day)), file))
+        Ok((format!("Promail backup {}.promail-backup", promail_model::dates::day_string(day)), file))
     }
 }
 
@@ -270,7 +270,7 @@ mod tests {
     }
 
     /// A locked backup's key is PBKDF2-HMAC-SHA256: RFC 7914's test vectors (section 11, the
-    /// first 32 of their 64 bytes, as the key takes). A backup locked by an older MailCraft opens
+    /// first 32 of their 64 bytes, as the key takes). A backup locked by an older Promail opens
     /// in a newer one only while this holds: moving to pbkdf2 0.13 and sha2 0.11 changed the
     /// crates' traits, and must not change the key.
     #[test]
@@ -321,9 +321,9 @@ mod tests {
     fn a_file_from_anywhere_is_read_with_care() {
         assert_eq!(read(b"", None), Err(Error::NotBackup));
         assert_eq!(read(b"PK\x03\x04 a zip", None), Err(Error::NotBackup));
-        assert_eq!(locked(b"MAILCRAFT-BACKUP\n"), None);
-        assert_eq!(read(b"MAILCRAFT-BACKUP\n\x02\x00", None), Err(Error::Newer));
-        assert_eq!(read(b"MAILCRAFT-BACKUP\n\x01\x07", None), Err(Error::Newer));
+        assert_eq!(locked(b"PROMAIL-BACKUP\n"), None);
+        assert_eq!(read(b"PROMAIL-BACKUP\n\x02\x00", None), Err(Error::Newer));
+        assert_eq!(read(b"PROMAIL-BACKUP\n\x01\x07", None), Err(Error::Newer));
         // Cut short anywhere: an error, never a panic.
         for file in [write(&sample(), None, [3; 28]).unwrap(), write_with(&sample(), Some("pw"), [3; 28], 16).unwrap()] {
             for cut in 0..file.len() {
@@ -351,7 +351,7 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(read(&write(&odd, None, [0; 28]).unwrap(), None).unwrap().files, [("a1/ok.json".to_string(), vec![2])]);
-        // A file that asks for more key rounds than any MailCraft uses is refused before any.
+        // A file that asks for more key rounds than any Promail uses is refused before any.
         let mut greedy = write_with(&sample(), Some("pw"), [3; 28], 16).unwrap();
         let at = MAGIC.len() + 2 + 16;
         greedy[at..at + 4].copy_from_slice(&u32::MAX.to_le_bytes());
@@ -359,15 +359,15 @@ mod tests {
     }
 
     /// The session's own: what a browser keeps, the downloaded mail left out unless asked for,
-    /// under a name with the day; not where MailCraft keeps data files.
+    /// under a name with the day; not where Promail keeps data files.
     #[test]
     fn a_session_backs_up_what_the_browser_keeps() {
-        let store = mailcraft_store::Store::memory();
+        let store = promail_store::Store::memory();
         crate::sample::seed_if_empty_at(&store, 1_794_500_000, 0).unwrap();
-        let mut s = crate::Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(1_794_500_000, 0));
+        let mut s = crate::Session::open(Some(store.clone()), promail_model::dates::Clock::new(1_794_500_000, 0));
         assert!(s.backs_up());
         let (name, small) = s.make_backup(None, false, serde_json::json!({"dark": true}), None).unwrap();
-        assert_eq!(name, "MailCraft backup 2026-11-12.mailcraft-backup");
+        assert_eq!(name, "Promail backup 2026-11-12.promail-backup");
         let (_, whole) = s.make_backup(None, true, serde_json::json!({"dark": true}), Some([5; 28])).unwrap();
         let (small, whole) = (read(&small, None).unwrap(), read(&whole, None).unwrap());
         assert!(small.files.iter().any(|(p, _)| p == "accounts.json") && !small.files.iter().any(|(p, _)| p.ends_with(".eml")));
@@ -375,7 +375,7 @@ mod tests {
         assert_eq!((small.state["dark"].as_bool(), small.made), (Some(true), 1_794_500_000));
         // Brought into a fresh cache: the same accounts and mail lists.
         let mut again =
-            crate::Session::open(Some(mailcraft_store::Store::memory_from(whole.files)), mailcraft_model::dates::Clock::new(1_794_500_000, 0));
+            crate::Session::open(Some(promail_store::Store::memory_from(whole.files)), promail_model::dates::Clock::new(1_794_500_000, 0));
         assert_eq!(again.accounts.len(), s.accounts.len());
         assert_eq!(again.folder_state("sample", "INBOX").messages.len(), s.folder_state("sample", "INBOX").messages.len());
         // Locked with the system's randomness, never the session's: without it, not at all.
@@ -385,8 +385,8 @@ mod tests {
         let refused = s.make_backup(Some("pw"), false, serde_json::Value::Null, None);
         assert!(matches!(&refused, Err(crate::CmdError::Failed(e)) if e.contains("randomness")), "{refused:?}");
         // Kept in files on a computer: nothing to back up this way.
-        let dir = std::env::temp_dir().join(format!("mailcraft-backup-{}", std::process::id()));
-        let on_disk = crate::Session::open(mailcraft_store::Store::open(&dir).ok(), mailcraft_model::dates::Clock::new(0, 0));
+        let dir = std::env::temp_dir().join(format!("promail-backup-{}", std::process::id()));
+        let on_disk = crate::Session::open(promail_store::Store::open(&dir).ok(), promail_model::dates::Clock::new(0, 0));
         assert!(!on_disk.backs_up());
         drop(on_disk);
         let _ = std::fs::remove_dir_all(dir);

@@ -1,10 +1,10 @@
-//! Reminders answered in MailCraft, told to Exchange (issue #40): EWS's `GetReminders` finds
+//! Reminders answered in Promail, told to Exchange (issue #40): EWS's `GetReminders` finds
 //! the reminder of the event, or of the series' occurrence, and `PerformReminderAction`
 //! dismisses or snoozes it (Exchange 2013 and later), so Outlook doesn't show it again. An older
 //! server has its single events' reminders turned off instead, as dismissing one does there.
 
-use mailcraft_model::ical::REMINDER_MAX_MINUTES;
-use mailcraft_model::pim::ReminderAnswer;
+use promail_model::ical::REMINDER_MAX_MINUTES;
+use promail_model::pim::ReminderAnswer;
 
 use super::*;
 use crate::ews::check_message;
@@ -35,7 +35,7 @@ fn reminder_item(c: &Client, a: &ReminderAnswer) -> Result<(String, String)> {
         .into_iter()
         .filter(|r| if a.series { id_of(r, "RecurringMasterItemId") == a.href } else { id_of(r, "ItemId") == a.href })
         .filter_map(|r| {
-            let start = r.text_of("StartDate").and_then(mailcraft_jmap::utc_date)?;
+            let start = r.text_of("StartDate").and_then(promail_jmap::utc_date)?;
             let item = r.child("ItemId")?;
             Some((start, item.attr("Id")?.to_string(), item.attr("ChangeKey").unwrap_or("").to_string()))
         })
@@ -90,7 +90,7 @@ fn reminder_off(c: &Client, href: &str) -> Result<()> {
 /// Every answer waiting: those the server took (or that no longer apply: the event is gone)
 /// are said done; the rest wait for the next sync.
 pub(super) fn answer_all(c: &Client, pim: &Pim, out: &mut DavSync) {
-    for a in pim.reminder_answers.iter().take(mailcraft_model::pim::MAX_REMINDER_ANSWERS) {
+    for a in pim.reminder_answers.iter().take(promail_model::pim::MAX_REMINDER_ANSWERS) {
         match answer(c, a) {
             Ok(()) => out.answered.push((a.uid.clone(), a.occurrence)),
             Err(e) if crate::ews::gone(&e) => out.answered.push((a.uid.clone(), a.occurrence)),

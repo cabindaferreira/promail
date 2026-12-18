@@ -27,13 +27,13 @@ MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer
     let sent = protect(raw, &secret(&creds, &a, &ana.info.fingerprint).unwrap(), true, &[bo.clone(), ana.public.clone()], true).unwrap();
     let text = String::from_utf8_lossy(&sent).to_string();
     assert!(text.contains("Subject: [...]") && !text.contains("The plan"), "{text}");
-    let mailcraft_mime::pgp::Protection::Encrypted(data) = mailcraft_mime::pgp::protection(&sent) else { panic!("{text}") };
+    let promail_mime::pgp::Protection::Encrypted(data) = promail_mime::pgp::protection(&sent) else { panic!("{text}") };
     let (entity, signature) = decrypt(&creds, &a, &data, false, "", &[]).unwrap();
     assert_eq!(signature, None, "signed inside the encryption, as a part of its own (RFC 3156 §6.1)");
-    let inner = mailcraft_mime::smime::with_entity(&sent, &entity);
-    let mailcraft_mime::pgp::Protection::Signed { content, signature } = mailcraft_mime::pgp::protection(&inner) else { panic!() };
+    let inner = promail_mime::smime::with_entity(&sent, &entity);
+    let promail_mime::pgp::Protection::Signed { content, signature } = promail_mime::pgp::protection(&inner) else { panic!() };
     assert!(matches!(pgp::verify(&content, &signature, &[&ana.public]).unwrap(), pgp::Check::Good { key: 0, .. }));
-    let read = mailcraft_mime::parse(&mailcraft_mime::smime::with_entity_protected(&inner, &content).0).unwrap();
+    let read = promail_mime::parse(&promail_mime::smime::with_entity_protected(&inner, &content).0).unwrap();
     assert_eq!(read.subject, "Plan");
     assert!(read.text.contains("The plan \u{2713}"));
     // A second key takes over; the first still decrypts. Forgotten, nothing is left.
@@ -56,7 +56,7 @@ fn mail_for_someone_else_says_so() {
     let a = account("ana");
     take(&creds, &a, &pgp::read_secret_key(&testdata("ana-secret.asc"), "secret").unwrap()).unwrap();
     let e = decrypt(&creds, &a, &testdata("to-bo.asc"), false, "", &[]).unwrap_err();
-    assert!(e.contains("encrypted to a key MailCraft doesn't have ("), "{e}");
+    assert!(e.contains("encrypted to a key Promail doesn't have ("), "{e}");
     // GnuPG's own signed and encrypted mail to Ana, read as inline PGP: a text, Bo's signature good.
     let bo = pgp::public_keys(&testdata("bo.asc")).unwrap();
     let (entity, signature) = decrypt(&creds, &a, &testdata("to-ana-signed.asc"), true, "iso-8859-1", &bo).unwrap();

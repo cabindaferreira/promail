@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use egui::{Color32, Pos2, Rect, Ui, pos2, vec2};
-use mailcraft_engine::Session;
+use promail_engine::Session;
 
 use super::widgets;
 

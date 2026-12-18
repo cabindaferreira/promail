@@ -1,6 +1,6 @@
 //! Store tests: a folder's message numbers read alone ([`Store::folder_uids`]).
 
-use mailcraft_model::{EmailAddress, Flag, Op};
+use promail_model::{EmailAddress, Flag, Op};
 
 use super::*;
 

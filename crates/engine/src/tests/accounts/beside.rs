@@ -1,4 +1,4 @@
-//! Engine tests: an Outlook data file opened as a mailbox keeps MailCraft's copy beside it, goes
+//! Engine tests: an Outlook data file opened as a mailbox keeps Promail's copy beside it, goes
 //! on with that copy when it's opened again, and is read again into it when it changed.
 
 use std::path::{Path, PathBuf};
@@ -12,8 +12,8 @@ fn with_file(name: &str) -> (Session, PathBuf, String) {
     std::fs::create_dir_all(&docs).unwrap();
     let pst = docs.join("Archive.pst");
     std::fs::write(&pst, b"an Outlook file, as far as this test goes").unwrap();
-    let store = Store::open_packed(dir.join("app"), dir.join("MailCraft Files")).unwrap();
-    let s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let store = Store::open_packed(dir.join("app"), dir.join("Promail Files")).unwrap();
+    let s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     (s, dir, pst.to_string_lossy().into_owned())
 }
 
@@ -24,10 +24,10 @@ fn imported(s: &mut Session, account: &str, path: &str) {
 }
 
 /// [`imported`], its note saying how far it got (`state`), and with the note of what came in
-/// only when `seen` (an import made before MailCraft noted it had none).
+/// only when `seen` (an import made before Promail noted it had none).
 fn imported_as(s: &mut Session, account: &str, path: &str, state: &str, seen: bool) {
     let store = s.store.clone().unwrap();
-    let inbox = mailcraft_model::Folder {
+    let inbox = promail_model::Folder {
         account: account.into(),
         path: "INBOX".into(),
         role: FolderRole::Inbox,
@@ -36,13 +36,13 @@ fn imported_as(s: &mut Session, account: &str, path: &str, state: &str, seen: bo
         ..Default::default()
     };
     store.save_folders(account, std::slice::from_ref(&inbox)).unwrap();
-    let key = mailcraft_model::MessageKey { account: account.into(), folder: "INBOX".into(), validity: 1, uid: 1 };
+    let key = promail_model::MessageKey { account: account.into(), folder: "INBOX".into(), validity: 1, uid: 1 };
     store.write_body(&key, b"Subject: kept\r\n\r\nhello").unwrap();
     let mut st = store.load_folder(account, "INBOX").unwrap();
     st.validity = 1;
-    st.messages.push(mailcraft_model::Summary { key, subject: "kept".into(), message_id: "kept@x".into(), ..Default::default() }.into());
+    st.messages.push(promail_model::Summary { key, subject: "kept".into(), message_id: "kept@x".into(), ..Default::default() }.into());
     store.save_folder(account, "INBOX", &st).unwrap();
-    let (size, modified) = mailcraft_store::file_stamp(Path::new(path)).unwrap();
+    let (size, modified) = promail_store::file_stamp(Path::new(path)).unwrap();
     store.save_account_doc(account, "import.json", &json!({"state": state, "source": {"path": path, "size": size, "modified": modified}})).unwrap();
     if seen {
         store.note_imported(account).unwrap();
@@ -54,7 +54,7 @@ fn imported_as(s: &mut Session, account: &str, path: &str, state: &str, seen: bo
 #[test]
 fn an_opened_file_keeps_its_copy_beside_it_and_goes_on_with_it() {
     let (mut s, dir, pst) = with_file("reopen");
-    let copy = dir.join("Documents").join("Archive.mailcraft");
+    let copy = dir.join("Documents").join("Archive.promail");
     let id = s.run("account.importPst", &json!({"path": pst})).unwrap()["account"].as_str().unwrap().to_string();
     assert!(matches!(s.take_jobs().as_slice(), [Job::ImportPst { resume: false, .. }]));
     assert_eq!(s.store.as_ref().unwrap().data_file(&id).as_deref(), Some(copy.as_path()), "its copy goes beside the file");
@@ -72,7 +72,7 @@ fn an_opened_file_keeps_its_copy_beside_it_and_goes_on_with_it() {
     assert!(!s.take_jobs().iter().any(|j| matches!(j, Job::ImportPst { .. } | Job::RereadDataFile { .. })));
     assert_eq!(s.view, View::Folder { account: again.clone(), folder: "INBOX".into() });
     assert_eq!(s.account(&again).unwrap().folders.len(), 1);
-    assert_eq!(s.data_source(&again).map(|r| r.stage), Some(mailcraft_model::job::ImportStage::Done));
+    assert_eq!(s.data_source(&again).map(|r| r.stage), Some(promail_model::job::ImportStage::Done));
     // Open as that account: read again into it when asked.
     assert!(s.run("account.importPst", &json!({"path": pst})).is_err(), "open already");
     let reread = s.run("account.importPst", &json!({"path": pst, "changes": "read"})).unwrap();
@@ -81,7 +81,7 @@ fn an_opened_file_keeps_its_copy_beside_it_and_goes_on_with_it() {
     assert!(s.import_state(&again).is_some_and(|st| st.live && st.rereading));
     assert!(s.run("account.importPst", &json!({"path": pst, "changes": "read"})).is_err(), "one at a time");
     // It adds what's new: the account stays, its mail too.
-    let report = mailcraft_model::job::ImportReport { messages: 3, ..Default::default() };
+    let report = promail_model::job::ImportReport { messages: 3, ..Default::default() };
     s.apply(Event::Imported { account: again.clone(), messages: 3, skipped: 0, done: true, error: None, report: Some(Box::new(report)) });
     assert!(s.import_state(&again).is_none() && s.account(&again).is_some());
     assert!(s.notices.last().is_some_and(|n| !n.error && n.text.contains("3 new messages")), "{:?}", s.notices.last());
@@ -90,7 +90,7 @@ fn an_opened_file_keeps_its_copy_beside_it_and_goes_on_with_it() {
     s.apply(Event::Imported { account: again.clone(), messages: 0, skipped: 0, done: true, error: Some("the file is held".into()), report: None });
     assert!(s.account(&again).is_some() && copy.is_file(), "a failed read never takes the account");
     s.run("account.importPst", &json!({"path": pst, "changes": "read"})).unwrap();
-    let paused = mailcraft_model::job::ImportProgress { phase: mailcraft_model::job::ImportPhase::Paused, ..Default::default() };
+    let paused = promail_model::job::ImportProgress { phase: promail_model::job::ImportPhase::Paused, ..Default::default() };
     s.apply(Event::ImportProgress { account: again.clone(), progress: paused });
     assert!(s.import_state(&again).is_none() && s.account(&again).is_some());
     // Removed while it reads: the account goes once it has stopped, its copy kept.
@@ -98,8 +98,8 @@ fn an_opened_file_keeps_its_copy_beside_it_and_goes_on_with_it() {
     s.run("account.importPst", &json!({"path": pst, "changes": "read"})).unwrap();
     s.take_jobs();
     s.run("account.remove", &json!({"account": again})).unwrap();
-    assert!(matches!(s.take_jobs().as_slice(), [Job::StopImport { how: mailcraft_model::job::StopHow::Discard, .. }]));
-    let report = mailcraft_model::job::ImportReport { stopped: Some(mailcraft_model::job::StopHow::Discard), ..Default::default() };
+    assert!(matches!(s.take_jobs().as_slice(), [Job::StopImport { how: promail_model::job::StopHow::Discard, .. }]));
+    let report = promail_model::job::ImportReport { stopped: Some(promail_model::job::StopHow::Discard), ..Default::default() };
     s.apply(Event::Imported { account: again.clone(), messages: 0, skipped: 0, done: true, error: None, report: Some(Box::new(report)) });
     assert!(s.account(&again).is_none() && copy.is_file());
 
@@ -143,7 +143,7 @@ fn a_copy_whose_account_id_was_given_again_is_opened_as_a_new_one() {
     drop(s);
 }
 
-/// A copy with no note of what came in from its file (opened before MailCraft kept one): what's
+/// A copy with no note of what came in from its file (opened before Promail kept one): what's
 /// new in the file can't be told from what was deleted here, so it isn't read in, whether the
 /// file's account is open or the copy is found again; opened as it was, it is.
 #[test]
@@ -170,11 +170,11 @@ fn a_copy_with_no_note_of_what_came_in_isnt_read_into_again() {
 
 /// A copy found beside the file whose import was cut off goes on; that run failing before
 /// anything more came in (the file can't be read now) keeps the account and its copy, with what
-/// was changed in MailCraft, and the import waits to go on.
+/// was changed in Promail, and the import waits to go on.
 #[test]
 fn a_copy_gone_on_with_survives_a_run_that_fails() {
     let (mut s, dir, pst) = with_file("resume-fails");
-    let copy = dir.join("Documents").join("Archive.mailcraft");
+    let copy = dir.join("Documents").join("Archive.promail");
     let id = s.run("account.importPst", &json!({"path": pst})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     imported_as(&mut s, &id, &pst, "running", true);
@@ -188,7 +188,7 @@ fn a_copy_gone_on_with_survives_a_run_that_fails() {
     assert!(copy.is_file(), "the copy beside the file stays");
     assert!(s.account(&again).is_some_and(|a| a.folders.len() == 1), "the account stays, its mail too");
     assert!(s.import_state(&again).is_some_and(|st| !st.live), "it waits to go on");
-    assert_eq!(s.data_source(&again).map(|r| r.stage), Some(mailcraft_model::job::ImportStage::Stopped));
+    assert_eq!(s.data_source(&again).map(|r| r.stage), Some(promail_model::job::ImportStage::Stopped));
     assert!(s.notices.last().is_some_and(|n| n.error && n.text.contains("couldn't go on")), "{:?}", s.notices.last());
     drop(s);
 }
@@ -205,7 +205,7 @@ fn another_copy_is_a_new_one_beside_the_file() {
     let second = s.run("account.importPst", &json!({"path": pst, "again": true})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     imported(&mut s, &second, &pst);
-    assert_eq!(s.store.as_ref().unwrap().data_file(&second), Some(docs.join("Archive (2).mailcraft")));
+    assert_eq!(s.store.as_ref().unwrap().data_file(&second), Some(docs.join("Archive (2).promail")));
     // The second goes; the file changed since; another copy again is a new one, not that one.
     s.run("account.remove", &json!({"account": second})).unwrap();
     s.take_jobs();
@@ -214,15 +214,15 @@ fn another_copy_is_a_new_one_beside_the_file() {
     assert_eq!(third["importing"].as_bool(), Some(true), "{third}");
     let third = third["account"].as_str().unwrap().to_string();
     assert!(matches!(s.take_jobs().as_slice(), [Job::ImportPst { resume: false, .. }]));
-    assert_eq!(s.store.as_ref().unwrap().data_file(&third), Some(docs.join("Archive (3).mailcraft")));
-    assert!(docs.join("Archive (2).mailcraft").is_file(), "the earlier copy is left as it was");
+    assert_eq!(s.store.as_ref().unwrap().data_file(&third), Some(docs.join("Archive (3).promail")));
+    assert!(docs.join("Archive (2).promail").is_file(), "the earlier copy is left as it was");
     drop(s);
 }
 
-/// A session on the MailCraft data folder `app` (and its data files) in `dir`.
+/// A session on the Promail data folder `app` (and its data files) in `dir`.
 fn on_folder(dir: &Path, app: &str) -> Session {
     let store = Store::open_packed(dir.join(app), dir.join(format!("{app} Files"))).unwrap();
-    Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0))
+    Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0))
 }
 
 /// Wait for the copy beside `pst` to be closed by a session dropped (its read marks' thread lets
@@ -240,7 +240,7 @@ fn closed(s: &Session, pst: &str) {
 /// Whether `e` is the refusal of a copy the data folder at `folder` has.
 fn refused_for(e: &CmdError, folder: &Path) -> bool {
     let e = e.to_string();
-    e.contains("another MailCraft data folder") && e.contains(&*folder.to_string_lossy())
+    e.contains("another Promail data folder") && e.contains(&*folder.to_string_lossy())
 }
 
 /// Opened in one data folder, then closed: another data folder (the CLI's, a `--data` run) is
@@ -252,17 +252,15 @@ fn a_copy_another_data_folder_has_is_refused_until_taken_over() {
     let id = s.run("account.importPst", &json!({"path": pst})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     imported(&mut s, &id, &pst);
-    // Closed (MailCraft quit): the account and its copy stay that folder's.
+    // Closed (Promail quit): the account and its copy stay that folder's.
     drop(s);
 
     let mut other = on_folder(&dir, "other");
     closed(&other, &pst);
     // The window looked at the file before the copy was there: what it knows is put right, so
     // the Open dialog says who has the copy and offers to take it over.
-    other.data_file_inspected(
-        &pst,
-        Box::new(mailcraft_model::job::DataFileFacts { kind: mailcraft_model::job::DataFileKind::Pst, ..Default::default() }),
-    );
+    other
+        .data_file_inspected(&pst, Box::new(promail_model::job::DataFileFacts { kind: promail_model::job::DataFileKind::Pst, ..Default::default() }));
     let refused = other.run("account.importPst", &json!({"path": pst})).unwrap_err();
     let app = dir.join("app").to_string_lossy().into_owned();
     assert!(refused_for(&refused, &dir.join("app")), "{refused}");
@@ -270,7 +268,7 @@ fn a_copy_another_data_folder_has_is_refused_until_taken_over() {
     assert!(other.notices.last().is_some_and(|n| n.error && n.text.contains(&app)), "{:?}", other.notices.last());
     let facts = other.data_file_facts(&pst).unwrap();
     assert_eq!(facts.copy_held_by, app);
-    assert_eq!(Path::new(&facts.copy), dir.join("Documents").join("Archive.mailcraft"));
+    assert_eq!(Path::new(&facts.copy), dir.join("Documents").join("Archive.promail"));
     assert!(other.accounts.is_empty() && other.take_jobs().is_empty(), "nothing opened");
     // Taken over: opened as it was left, and this folder's from now on.
     let opened = other.run("account.importPst", &json!({"path": pst, "takeOver": true})).unwrap();
@@ -307,12 +305,12 @@ fn a_copy_taken_over_stays_taken_when_the_first_removes_its_account() {
     drop(other);
     closed(&on_folder(&dir, "looking"), &pst);
 
-    let copy = dir.join("Documents").join("Archive.mailcraft");
+    let copy = dir.join("Documents").join("Archive.promail");
     let before = std::fs::read(&copy).unwrap();
     let mut s = on_folder(&dir, "app");
     assert!(s.account(&id).is_some(), "still listed in the first");
     let used = s.store.as_ref().unwrap().load_folders(&id).unwrap_err();
-    assert!(used.to_string().contains("another MailCraft data folder"), "{used}");
+    assert!(used.to_string().contains("another Promail data folder"), "{used}");
     assert!(std::fs::read(&copy).unwrap() == before, "nothing of the copy written by the first");
     s.run("account.remove", &json!({"account": id})).unwrap();
     assert!(s.account(&id).is_none());
@@ -387,10 +385,10 @@ fn a_copy_whose_data_folder_is_gone_opens_elsewhere() {
 /// the preferences as it ends, and as a read of its file again ends: a day set here stays, junk
 /// is left out, and a day cleared here isn't brought back by the next read. The notes stay until
 /// the preferences holding their days were saved: at the next start they're emptied when they
-/// were, and taken again when MailCraft ended before they were.
+/// were, and taken again when Promail ended before they were.
 #[test]
 fn an_import_s_due_days_come_in_under_the_user_s() {
-    use mailcraft_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC};
+    use promail_model::organize::{FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC};
     use std::collections::BTreeMap;
     let (mut s, _, pst) = with_file("due");
     let id = s.run("account.importPst", &json!({"path": pst})).unwrap()["account"].as_str().unwrap().to_string();
@@ -403,14 +401,14 @@ fn an_import_s_due_days_come_in_under_the_user_s() {
     let done = BTreeMap::from([("fin@x".to_string(), 20_050)]);
     store.save_account_doc(&id, FOLLOW_UP_DONE_DOC, &done).unwrap();
     imported(&mut s, &id, &pst);
-    let flagged = |message_id: &str| mailcraft_model::Summary {
+    let flagged = |message_id: &str| promail_model::Summary {
         message_id: message_id.into(),
-        flags: mailcraft_model::Flags { flagged: true, ..Default::default() },
+        flags: promail_model::Flags { flagged: true, ..Default::default() },
         ..Default::default()
     };
-    let complete = |message_id: &str| mailcraft_model::Summary {
+    let complete = |message_id: &str| promail_model::Summary {
         message_id: message_id.into(),
-        flags: mailcraft_model::Flags { keywords: vec![mailcraft_model::FOLLOW_UP_COMPLETE.into()], ..Default::default() },
+        flags: promail_model::Flags { keywords: vec![promail_model::FOLLOW_UP_COMPLETE.into()], ..Default::default() },
         ..Default::default()
     };
     assert_eq!(s.follow_up_due(&flagged("kept@x")), Some(20_100));
@@ -434,7 +432,7 @@ fn an_import_s_due_days_come_in_under_the_user_s() {
     let mut more_done = done.clone();
     more_done.insert("fin2@x".into(), 20_060);
     store.save_account_doc(&id, FOLLOW_UP_DONE_DOC, &more_done).unwrap();
-    let report = mailcraft_model::job::ImportReport { messages: 1, ..Default::default() };
+    let report = promail_model::job::ImportReport { messages: 1, ..Default::default() };
     s.apply(Event::Imported { account: id.clone(), messages: 1, skipped: 0, done: true, error: None, report: Some(Box::new(report)) });
     assert_eq!(s.follow_up_due(&flagged("new@x")), Some(20_300));
     assert_eq!(s.follow_up_due(&flagged("kept@x")), None);
@@ -442,9 +440,9 @@ fn an_import_s_due_days_come_in_under_the_user_s() {
     let saved: crate::Prefs = serde_json::from_value(serde_json::to_value(&s.prefs).unwrap()).unwrap();
     drop(s);
 
-    // MailCraft ended before the preferences were saved: at the next start, with the ones saved
+    // Promail ended before the preferences were saved: at the next start, with the ones saved
     // before, the note's days come in again.
-    let mut crashed = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut crashed = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     crashed.prefs.follow_up.insert("mine@x".into(), 20_000);
     crashed.tick();
     assert_eq!(crashed.follow_up_due(&flagged("kept@x")), Some(20_100));
@@ -459,7 +457,7 @@ fn an_import_s_due_days_come_in_under_the_user_s() {
     drop(crashed);
 
     // Saved: at the next start the note goes, and the day cleared stays cleared.
-    let mut next = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut next = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     next.prefs = saved;
     next.tick();
     let left: BTreeMap<String, i64> = store.load_account_doc(&id, FOLLOW_UP_DOC).unwrap();
@@ -486,7 +484,7 @@ fn changes_are_read_as_sent() {
 /// and the note goes at the next start once the preferences holding them were saved.
 #[test]
 fn an_import_s_flag_reminders_come_in_under_the_user_s() {
-    use mailcraft_model::organize::FOLLOW_UP_REMINDER_DOC;
+    use promail_model::organize::FOLLOW_UP_REMINDER_DOC;
     use std::collections::BTreeMap;
     let (mut s, _, pst) = with_file("reminders");
     let id = s.run("account.importPst", &json!({"path": pst})).unwrap()["account"].as_str().unwrap().to_string();
@@ -498,9 +496,9 @@ fn an_import_s_flag_reminders_come_in_under_the_user_s() {
     store.save_account_doc(&id, FOLLOW_UP_REMINDER_DOC, &note).unwrap();
     let revision = s.pim_revision;
     imported(&mut s, &id, &pst);
-    let flagged = |message_id: &str| mailcraft_model::Summary {
+    let flagged = |message_id: &str| promail_model::Summary {
         message_id: message_id.into(),
-        flags: mailcraft_model::Flags { flagged: true, ..Default::default() },
+        flags: promail_model::Flags { flagged: true, ..Default::default() },
         ..Default::default()
     };
     assert_eq!(s.message_reminder(&flagged("kept@x")), Some(at));
@@ -511,7 +509,7 @@ fn an_import_s_flag_reminders_come_in_under_the_user_s() {
     drop(s);
 
     // Saved: at the next start the note goes, its reminders kept.
-    let mut next = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut next = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     next.prefs = saved;
     next.tick();
     let left: BTreeMap<String, i64> = store.load_account_doc(&id, FOLLOW_UP_REMINDER_DOC).unwrap();

@@ -1,9 +1,9 @@
 //! Searches of a big mailbox timed as the window runs them, the queries read from a file outside
 //! the repo (`MC_QUERIES`, one a line), so a real file's words never enter it. An ignored test,
-//! run by hand on a cache a data file was imported into (`mailcraft-net`'s `pst_bench`):
+//! run by hand on a cache a data file was imported into (`promail-net`'s `pst_bench`):
 //!
 //! ```text
-//! MC_CACHE=C:\mc-bench\cache MC_QUERIES=C:\mc-bench\queries.txt cargo test -p mailcraft-engine --release --lib bench::queries -- --ignored --nocapture
+//! MC_CACHE=C:\mc-bench\cache MC_QUERIES=C:\mc-bench\queries.txt cargo test -p promail-engine --release --lib bench::queries -- --ignored --nocapture
 //! ```
 //!
 //! (or `MC_DATA`, a copy of a window's data folder the file was imported into: its first account).

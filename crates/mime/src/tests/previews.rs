@@ -49,11 +49,11 @@ fn a_preview_from_what_the_reading_pane_shows() {
 
 /// What a preview costs when the header pass finds none: a message of a large file alone, and a
 /// newsletter of tables under an empty text part. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-mime --lib measure_previews -- --ignored --nocapture`.
+/// `cargo test --release -p promail-mime --lib measure_previews -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_previews() {
-    let file = mailcraft_model::encoding::base64::encode(&vec![7u8; 4 << 20]);
+    let file = promail_model::encoding::base64::encode(&vec![7u8; 4 << 20]);
     let files = message_of(&[(FILE, &file)]);
     let cell = "<td style=\"font-size:14px;color:#333\"><a href=\"https://shop.example/?utm_source=n\">An item</a> and some words of a story</td>";
     let rows: String = (0..1500).map(|_| format!("<tr>{cell}{cell}</tr>")).collect();

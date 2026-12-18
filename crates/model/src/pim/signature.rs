@@ -169,7 +169,7 @@ mod tests {
         assert!(d.websites.is_empty());
     }
 
-    /// A reply quoting its original under a German header (as MailCraft and Outlook write one
+    /// A reply quoting its original under a German header (as Promail and Outlook write one
     /// in German) or an English one (a German window reading it): the sender's signature is
     /// what's above it, not the numbers in the quote.
     #[test]

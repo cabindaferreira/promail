@@ -7,8 +7,8 @@
 //! Its words are Portuguese, as the rest of Promail's own (see `promail.rs`).
 
 use egui::{Margin, RichText, Sense, Ui, vec2};
-use mailcraft_engine::Session;
-use mailcraft_engine::model::{EmailAddress, Summary, dates};
+use promail_engine::Session;
+use promail_engine::model::{EmailAddress, Summary, dates};
 use serde_json::json;
 
 use crate::icons::{self, Icon};
@@ -31,7 +31,7 @@ struct Shown {
     /// Turned off with its button or its ×: it doesn't open by itself until turned on again.
     off: bool,
     /// The message it opened for, so it opens once for each.
-    of: Option<mailcraft_engine::model::MessageKey>,
+    of: Option<promail_engine::model::MessageKey>,
     /// When it goes by itself (`None`: it's away).
     until: Option<f64>,
 }
@@ -205,25 +205,28 @@ fn body(s: &Session, t: &Tokens, ui: &mut Ui, open: &Summary, person: &EmailAddr
 
 /// A part of the pane: its heading and its messages, each opened by a click.
 fn part<'a>(ui: &mut Ui, t: &Tokens, heading: &str, items: impl Iterator<Item = &'a Summary>, s: &Session, acts: &mut Vec<Action>) {
-    egui::Frame::new().fill(t.surface).corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 2)).inner_margin(Margin::symmetric(6, 10)).show(ui, |ui| {
-        ui.set_width(ui.available_width());
-        ui.horizontal(|ui| {
-            ui.add_space(6.0);
-            ui.label(RichText::new(heading).font(theme::semibold(crate::sizes::BODY)).color(t.text));
-        });
-        ui.add_space(4.0);
-        let mut any = false;
-        for m in items {
-            any = true;
-            row(ui, t, m, s, acts);
-        }
-        if !any {
+    egui::Frame::new().fill(t.surface).corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 2)).inner_margin(Margin::symmetric(6, 10)).show(
+        ui,
+        |ui| {
+            ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 ui.add_space(6.0);
-                ui.label(RichText::new("Nenhuma outra mensagem nesta pasta.").color(t.faint).size(crate::sizes::CAPTION));
+                ui.label(RichText::new(heading).font(theme::semibold(crate::sizes::BODY)).color(t.text));
             });
-        }
-    });
+            ui.add_space(4.0);
+            let mut any = false;
+            for m in items {
+                any = true;
+                row(ui, t, m, s, acts);
+            }
+            if !any {
+                ui.horizontal(|ui| {
+                    ui.add_space(6.0);
+                    ui.label(RichText::new("Nenhuma outra mensagem nesta pasta.").color(t.faint).size(crate::sizes::CAPTION));
+                });
+            }
+        },
+    );
 }
 
 fn row(ui: &mut Ui, t: &Tokens, m: &Summary, s: &Session, acts: &mut Vec<Action>) {

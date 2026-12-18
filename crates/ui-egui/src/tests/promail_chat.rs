@@ -78,7 +78,7 @@ fn from_outside_the_company_a_service_is_chosen() {
     a.run("view.chat", json!({}));
     let drawn = shown(&ctx, &mut a);
     assert!(has(&drawn, "Ligar um serviço de mensagens"), "{drawn:?}");
-    for c in &mailcraft_engine::CHAT_SERVICES {
+    for c in &promail_engine::CHAT_SERVICES {
         assert!(has(&drawn, c.name), "{}: {drawn:?}", c.name);
     }
     assert!(!drawn.iter().any(|d| d.contains("procenter") || d.contains("Chat da empresa")), "{drawn:?}");
@@ -122,7 +122,7 @@ fn the_organisations_address_is_the_one_opened() {
     let (mut a, _) = app("promail-chat-org");
     a.services = Box::new(WebView);
     let ctx = egui::Context::default();
-    let org = mailcraft_engine::policy::Organisation::from_sources(vec![(
+    let org = promail_engine::policy::Organisation::from_sources(vec![(
         "test".into(),
         json!({"settings": {"chatUrl": {"value": "https://chat.company.example", "locked": true}}}),
         true,

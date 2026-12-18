@@ -1,4 +1,4 @@
-//! The window's own title bar on Windows, Linux and the BSDs (issue #22): MailCraft's top bar is the title bar, in
+//! The window's own title bar on Windows, Linux and the BSDs (issue #22): Promail's top bar is the title bar, in
 //! its colour, as Outlook's is, instead of a bar under the system's. Ported from PhotoCraft's own
 //! title bar (`panels/titlebar.rs`), Windows' buttons only: the caption buttons at the bar's end,
 //! the bar's free space that drags the window (a double-click maximizes it), and thin zones along
@@ -26,7 +26,7 @@ pub(crate) const CAPTIONS_W: f32 = 3.0 * BUTTON_W;
 /// to find; 8 pt is about a native resize border).
 const EDGE: f32 = 8.0;
 const CORNER: f32 = 12.0;
-/// The main window's smallest inner size (`apps/mailcraft`'s viewport). A pen's resize stops
+/// The main window's smallest inner size (`apps/promail`'s viewport). A pen's resize stops
 /// there, as the system's own does.
 pub const MIN_WINDOW_SIZE: egui::Vec2 = vec2(760.0, 480.0);
 /// The red Windows' Close button turns under the pointer, its glyph white.
@@ -81,7 +81,7 @@ pub(crate) fn drag_area(ui: &mut Ui, rect: Rect, except: &[Rect]) {
     }
 }
 
-/// MailCraft's mark at the bar's start, where the window's icon sits in a title bar: white on
+/// Promail's mark at the bar's start, where the window's icon sits in a title bar: white on
 /// the coloured bar, the accent colour on a plain one.
 pub(crate) fn mark(ui: &mut Ui, t: &Tokens) {
     let (r, _) = ui.allocate_exact_size(vec2(30.0, 30.0), Sense::hover());
@@ -91,7 +91,7 @@ pub(crate) fn mark(ui: &mut Ui, t: &Tokens) {
 }
 
 /// The mark alone at the start of `free` (a title bar with nothing else on it: the File page's,
-/// the card's before MailCraft is in the window), right to left too.
+/// the card's before Promail is in the window), right to left too.
 pub(crate) fn mark_in(ui: &mut Ui, t: &Tokens, free: Rect) {
     ui.scope_builder(egui::UiBuilder::new().max_rect(free).layout(bidi::row_from_start(egui::Align::Center)), |ui| mark(ui, t));
 }
@@ -101,12 +101,12 @@ pub(crate) fn top_row(bar: Rect) -> Rect {
     Rect::from_min_size(bar.min, vec2(bar.width(), super::frame::TOP_BAR_H))
 }
 
-/// MailCraft's own title bar over `bar`, its whole rect (the top bar's panel, margins and all):
+/// Promail's own title bar over `bar`, its whole rect (the top bar's panel, margins and all):
 /// its free space to drag the window by, laid first so what's drawn on it keeps its clicks, and
 /// the window's buttons at the end of its top row, flush with the window's corner (named to a
 /// screen reader unless they're laid again over a dialog). Where the bar's own contents go:
 /// inside its margins, clear of the buttons. The top bar, the File page and the card shown
-/// before MailCraft is in the window all draw theirs here.
+/// before Promail is in the window all draw theirs here.
 pub(crate) fn title_bar(ui: &mut Ui, t: &Tokens, bar: Rect) -> Rect {
     drag_area(ui, bar, &[]);
     let live = !laid_over_a_dialog(ui.ctx());
@@ -118,7 +118,7 @@ pub(crate) fn title_bar(ui: &mut Ui, t: &Tokens, bar: Rect) -> Rect {
 
 /// The minimize, maximize (restore) and close buttons at the right end of `bar` (the title
 /// bar's outer rect), as tall as it and flush with the window's edge, so a maximized window's
-/// corner hits Close. Close asks the window to close, as the system's button does (MailCraft then
+/// corner hits Close. Close asks the window to close, as the system's button does (Promail then
 /// asks about messages being written). Not in the Tab order, as the system's aren't; named to a
 /// screen reader when `live` (not the ones a dialog has dimmed, laid again over it).
 pub(crate) fn caption_buttons(ui: &mut Ui, t: &Tokens, bar: Rect, live: bool) {
@@ -193,7 +193,7 @@ pub(crate) fn laid_over_a_dialog(ctx: &egui::Context) -> bool {
     over_a_dialog(ctx).is_some()
 }
 
-/// While a dialog holds the window (an `egui::Modal`: the question as MailCraft closes, Add
+/// While a dialog holds the window (an `egui::Modal`: the question as Promail closes, Add
 /// account…), nothing under it takes a click, the title bar neither: the window couldn't be
 /// moved, minimized or closed with the mouse. Its drag and buttons are laid again above
 /// everything, as a system title bar stays usable over a dialog, unless the dialog itself, or a

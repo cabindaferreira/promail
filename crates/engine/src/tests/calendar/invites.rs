@@ -1,8 +1,8 @@
 //! Engine tests: meeting invitations that change one occurrence, and invitations that mustn't
 //! be applied (from the wrong person, or older than what the calendar holds).
 
-use mailcraft_model::ical::{Attendee, CalEvent};
-use mailcraft_model::pim::{CalendarInfo, DavSync, StoredEvent};
+use promail_model::ical::{Attendee, CalEvent};
+use promail_model::pim::{CalendarInfo, DavSync, StoredEvent};
 
 use super::*;
 use crate::InviteProblem;
@@ -28,7 +28,7 @@ pub(super) const ANA: (&str, &str) = ("Ana Lima", "ana@soundlab.example");
 
 /// Put a message carrying a calendar in the sample Inbox and open it.
 pub(super) fn deliver(s: &mut Session, n: u32, from: (&str, &str), method: &str, events: &[CalEvent], stamp: i64) {
-    let ics = mailcraft_model::ical::write(events, Some(method), stamp);
+    let ics = promail_model::ical::write(events, Some(method), stamp);
     deliver_ics(s, n, from, method, &format!("text/calendar; method={method}"), ics.into_bytes());
 }
 
@@ -36,7 +36,7 @@ pub(super) fn deliver(s: &mut Session, n: u32, from: (&str, &str), method: &str,
 /// in the sample Inbox and open it.
 fn deliver_ics(s: &mut Session, n: u32, from: (&str, &str), method: &str, mime: &str, data: Vec<u8>) {
     let raw = calendar_mail(from, &format!("{method} {n}"), mime, data, &format!("<i{n}@x>"));
-    let key = mailcraft_model::MessageKey { uid: 9000 + n, ..next_key(s, "sample", "INBOX") };
+    let key = promail_model::MessageKey { uid: 9000 + n, ..next_key(s, "sample", "INBOX") };
     let key = file_whole(s, key, &raw);
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     s.run("list.open", &json!({"key": key.to_id()})).unwrap();
@@ -183,7 +183,7 @@ fn answering_one_occurrence_keeps_the_series() {
 #[test]
 fn invitations_from_others_or_out_of_date_are_not_applied() {
     let mut s = sample_session("invite-checks");
-    let uid = "mix@sample.mailcraft";
+    let uid = "mix@sample.promail";
     let stored = s.find_event(uid).unwrap().1.event.clone();
     assert_eq!(stored.organizer.as_ref().map(|o| o.email.as_str()), Some(ANA.1));
 
@@ -290,7 +290,7 @@ fn invitations_from_others_or_out_of_date_are_not_applied() {
     s.run("invite.respond", &json!({"answer": "accepted"})).unwrap();
     let (method, raw) = sent_calendar(&s, "Sent", "Accepted: Stock take");
     assert_eq!(method, "REPLY");
-    let sent = mailcraft_mime::parse(raw.as_bytes()).unwrap();
+    let sent = promail_mime::parse(raw.as_bytes()).unwrap();
     assert_eq!((sent.from.name.as_str(), sent.from.email.as_str()), ("The Shop", "shop@studio.example"));
     assert!(raw.contains("shop@studio.example") && raw.contains("PARTSTAT=ACCEPTED"), "{raw}");
 }
@@ -309,7 +309,7 @@ fn an_invitation_in_another_charset_is_read_in_it() {
         attendees: vec![me("NEEDS-ACTION")],
         ..Default::default()
     };
-    let ics = mailcraft_model::ical::write(&[event], Some("REQUEST"), NOW);
+    let ics = promail_model::ical::write(&[event], Some("REQUEST"), NOW);
     // In Windows-1252 the accent is the one byte 0xE9, which isn't UTF-8.
     let latin: Vec<u8> = ics.chars().map(|c| u8::try_from(u32::from(c)).unwrap()).collect();
     assert!(latin.contains(&0xe9));

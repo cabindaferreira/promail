@@ -1,13 +1,13 @@
 //! An account's worker: drafts saved to the server, and kept on this computer when they can't be
 //! (#53). Keeping a draft, the order drafts were handed out in, and the drafts the pool keeps as
 //! it stops a worker. How the kept drafts are kept: `drafts/stored.rs`; filed at each
-//! connection: `drafts/kept.rs`; MailCraft's own copies of a draft on an IMAP server:
+//! connection: `drafts/kept.rs`; Promail's own copies of a draft on an IMAP server:
 //! `drafts/copies.rs`.
 
 use super::*;
 
-use mailcraft_mime::written_message_id;
-use mailcraft_model::MessageKey;
+use promail_mime::written_message_id;
+use promail_model::MessageKey;
 
 mod copies;
 mod kept;
@@ -21,7 +21,7 @@ use stored::{Digest, Kept};
 pub(crate) use stored::{KEPT_DRAFTS, PENDING_DRAFTS, PendingDraft, kept_raws, sweep as sweep_kept};
 
 /// The order, in this run, in which drafts were handed out to be saved and kept as the newest
-/// version of their draft (`Job::KeepDraft`, as MailCraft closes): a save handed out before its
+/// version of their draft (`Job::KeepDraft`, as Promail closes): a save handed out before its
 /// draft was kept so, kept as it fails or its worker stops, never replaces it (found in review:
 /// saved, written on and closed, and what was written after the save was lost). Kept in memory
 /// only: a save made in a later run, or later in this one, is newer, and replaces it (found in
@@ -136,7 +136,7 @@ fn pending_file() -> std::sync::MutexGuard<'static, ()> {
     PENDING_FILE.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-/// Keep a draft on this computer for the next connection (`newest`: as MailCraft closes, the
+/// Keep a draft on this computer for the next connection (`newest`: as Promail closes, the
 /// draft as it was written last). A list that can't be read stops it: saved as just this one, the
 /// drafts waiting in it would be lost.
 pub(crate) fn keep_draft(
@@ -150,7 +150,7 @@ pub(crate) fn keep_draft(
 ) -> Result<()> {
     let _one_at_a_time = pending_file();
     // Another version of the same draft (its Message-ID, or the copy it replaces) is replaced
-    // by this one, as is the same one kept twice (MailCraft closing while its save was on the
+    // by this one, as is the same one kept twice (Promail closing while its save was on the
     // way: kept by both).
     let id = written_message_id(&raw);
     let draft = DraftId { message_id: &id, replaces: replaces.as_ref() };
@@ -158,7 +158,7 @@ pub(crate) fn keep_draft(
     // older, and that one stays.
     let source = Digest::of(&raw);
     if !newest && order.lock().is_ok_and(|o| o.older(account, source.hash(), &draft)) {
-        log::info!("{account}: a save older than the draft kept as MailCraft closed is left");
+        log::info!("{account}: a save older than the draft kept as Promail closed is left");
         return Ok(());
     }
     // Its source written first, then the list; the sources of those it replaces go after that.
@@ -246,7 +246,7 @@ impl Pool {
     }
 
     /// An account's worker stopping (working offline, its settings or password changed,
-    /// MailCraft closing): the drafts it was handed and hasn't said done with are kept on this
+    /// Promail closing): the drafts it was handed and hasn't said done with are kept on this
     /// computer now, before a new worker reads what's kept, and said done; the old worker, which
     /// may only notice it's stopped after a whole sync, leaves them be, and says nothing more of
     /// the account ([`Stopped`]). Taken, kept and noted as the pool's while the worker waits to say
@@ -476,7 +476,7 @@ impl Worker {
         }
     }
 
-    /// File a draft in `folder` on the server, replacing the copy it replaces, and MailCraft's own
+    /// File a draft in `folder` on the server, replacing the copy it replaces, and Promail's own
     /// copies of it there already where they may be (`again`: a draft kept on this computer, its
     /// save maybe there too; or one that replaces no copy known): the folder it went in, and
     /// whether that was made for it.
@@ -489,7 +489,7 @@ impl Worker {
         again: bool,
     ) -> Result<(String, bool)> {
         if let Some(Conn::Pop) = self.conn.as_ref() {
-            let flags = mailcraft_model::Flags { draft: true, seen: true, ..Default::default() };
+            let flags = promail_model::Flags { draft: true, seen: true, ..Default::default() };
             let (store, id) = (&self.store, &self.acc.id);
             self.store
                 .while_kept(id, self.removals, || -> Result<()> {
@@ -519,13 +519,13 @@ impl Worker {
             filed = self.role_folder(FolderRole::Drafts, "Drafts")?.unwrap_or(filed);
         }
         let trash = self.folders.iter().find(|f| f.role == FolderRole::Trash).map(|f| f.path.clone());
-        // MailCraft's own copies of the same draft there already (its save got there before
-        // MailCraft closed, and it was kept too): replaced by this one, as the copy it replaces.
+        // Promail's own copies of the same draft there already (its save got there before
+        // Promail closed, and it was kept too): replaced by this one, as the copy it replaces.
         // Looked for only where they may be, not at every save of a draft whose copy is known
         // (found in review: the copy replaced was taken for one, and went to Trash at each save).
         let own = if again || replaces.is_none() { self.copies_of(&filed, message_id, replaces.as_ref()) } else { Vec::new() };
-        // Its copy marked as MailCraft's, and remembered so before it goes: the server may keep
-        // it without its answer getting here (the connection lost, MailCraft closed meanwhile),
+        // Its copy marked as Promail's, and remembered so before it goes: the server may keep
+        // it without its answer getting here (the connection lost, Promail closed meanwhile),
         // and the draft, kept here, is filed again (found in review: twice in Drafts). Remembered
         // for a filing that failed, it matches no copy there.
         let mark = copies::new_mark();
@@ -593,7 +593,7 @@ impl Worker {
         let mut kept_here = false;
         for job in std::mem::take(&mut self.queue) {
             // Mail that was to be copied here stays where it is, and that's said: unanswered,
-            // it couldn't be moved again until MailCraft started again.
+            // it couldn't be moved again until Promail started again.
             if let Job::FileCopies { account, folder, mail, moved } = job {
                 let failed = mail.into_iter().map(|(k, _)| (k, "the account's connection stopped first".to_string())).collect();
                 self.sink.emit(Event::CopiesFiled { account, folder, done: Vec::new(), failed, moved });

@@ -148,7 +148,7 @@ fn a_file_that_cant_be_read_is_read_once_off_windows() {
 /// The in-memory move, removal and size of one account's folder among many accounts' files,
 /// against going over every file as they did.
 #[test]
-#[ignore = "a measurement: cargo test --release -p mailcraft-store --lib files::tests::measure_one_account_among_many -- --ignored --nocapture"]
+#[ignore = "a measurement: cargo test --release -p promail-store --lib files::tests::measure_one_account_among_many -- --ignored --nocapture"]
 fn measure_one_account_among_many() {
     const ACCOUNTS: usize = 200;
     const FILES: usize = 1000;

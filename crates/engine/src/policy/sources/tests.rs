@@ -13,7 +13,7 @@ fn a_profile_file_is_json_and_no_more() {
 
 #[test]
 fn a_portable_copys_profile_gives_defaults_and_a_broken_one_is_said() {
-    let dir = std::env::temp_dir().join(format!("mailcraft-policy-portable-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-policy-portable-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join(FILE_NAME), r#"{"settings": {"compact": {"value": true, "locked": true}}, "requireEncryption": true}"#).unwrap();
     let o = read(Some(&dir));

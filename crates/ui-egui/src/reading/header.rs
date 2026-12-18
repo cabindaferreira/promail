@@ -219,7 +219,7 @@ const ACTIONS_W: f32 = 5.0 * 32.0 + 4.0 * 2.0;
 fn has_actions(s: &Session, o: &Open<'_>) -> bool {
     !o.in_window
         && s.outbox_entry(&o.r.key).is_none()
-        && s.view_role() != Some(mailcraft_engine::model::FolderRole::Drafts)
+        && s.view_role() != Some(promail_engine::model::FolderRole::Drafts)
         && o.summary.is_none_or(|m| !m.flags.draft)
 }
 
@@ -347,9 +347,9 @@ fn follow_up_line(s: &Session, t: &Tokens, ui: &mut Ui, summary: Option<&Summary
 
 /// What a message in the Outbox is told to be waiting for. One the server refused for good
 /// isn't waiting: it isn't tried again as it is (it read as one whose last try failed).
-fn outbox_says(item: &mailcraft_engine::store::OutboxItem, s: &Session) -> String {
+fn outbox_says(item: &promail_engine::store::OutboxItem, s: &Session) -> String {
     match item.error.as_deref() {
-        // MailCraft's own reason whole (it ends in where to go), a server's words shortened.
+        // Promail's own reason whole (it ends in where to go), a server's words shortened.
         Some(e) if item.refused => tf!("Not sent: {error}", error = crate::i18n::fixed_reason(e).unwrap_or_else(|| widgets::shorten(e, 140))),
         Some(e) if crate::i18n::fixed_reason(e).is_some() => tf!("Waiting in the Outbox. Last try: {error}", error = crate::i18n::error(e)),
         Some(e) if e != "offline" => tf!("Waiting in the Outbox. Last try: {error}", error = widgets::shorten(e, 140)),
@@ -388,7 +388,7 @@ fn action_bar(s: &Session, st: &UiState, ui: &mut Ui, o: &Open<'_>, beside: bool
                 acts.push(Action::Run("mail.delete", json!({})));
             }
         });
-    } else if s.view_role() == Some(mailcraft_engine::model::FolderRole::Drafts) || o.summary.is_some_and(|m| m.flags.draft) {
+    } else if s.view_role() == Some(promail_engine::model::FolderRole::Drafts) || o.summary.is_some_and(|m| m.flags.draft) {
         // A draft: carried on with, as it was saved.
         egui::Frame::new().fill(t.accent_soft).corner_radius(crate::sizes::SURFACE_RADIUS).inner_margin(Margin::symmetric(10, 6)).show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -413,14 +413,14 @@ fn action_bar(s: &Session, st: &UiState, ui: &mut Ui, o: &Open<'_>, beside: bool
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailcraft_engine::store::OutboxItem;
+    use promail_engine::store::OutboxItem;
 
     /// A message the server refused for good says it wasn't sent, not that it waits in the
     /// Outbox after a last try (it isn't tried again); one a try failed for, one held until
     /// later and one waiting for the connection say what they said.
     #[test]
     fn a_message_refused_for_good_isnt_said_to_wait() {
-        let s = Session::open(None, mailcraft_engine::model::dates::Clock::new(1_760_000_000, 0));
+        let s = Session::open(None, promail_engine::model::dates::Clock::new(1_760_000_000, 0));
         let item = |error: Option<&str>, refused: bool| OutboxItem { error: error.map(str::to_string), refused, ..Default::default() };
         assert_eq!(outbox_says(&item(Some("550 no such user"), true), &s), "Not sent: 550 no such user");
         assert_eq!(outbox_says(&item(Some("connection reset"), false), &s), "Waiting in the Outbox. Last try: connection reset");

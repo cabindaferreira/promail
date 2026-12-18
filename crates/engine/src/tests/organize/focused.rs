@@ -34,18 +34,18 @@ fn the_address_book_isnt_counted_again_for_each_sync() {
 fn only_focused_mail_is_announced() {
     let (mut s, id) = server_account("focused-notify", json!({"email": "zoe@example.org", "password": "pw"}), &[("INBOX", FolderRole::Inbox)]);
     let store = s.store.clone().unwrap();
-    let m = |uid: u32, from: &str, bulk: bool| mailcraft_model::Summary {
-        key: mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid },
+    let m = |uid: u32, from: &str, bulk: bool| promail_model::Summary {
+        key: promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid },
         subject: format!("m{uid}"),
-        from: mailcraft_model::EmailAddress::new("", from),
+        from: promail_model::EmailAddress::new("", from),
         date: NOW - 10,
         bulk,
         ..Default::default()
     };
-    let mut kept: Vec<mailcraft_model::Summary> = Vec::new();
-    let mut arrive = |s: &mut Session, more: Vec<mailcraft_model::Summary>| -> Vec<String> {
+    let mut kept: Vec<promail_model::Summary> = Vec::new();
+    let mut arrive = |s: &mut Session, more: Vec<promail_model::Summary>| -> Vec<String> {
         kept.extend(more);
-        let st = mailcraft_store::FolderState {
+        let st = promail_store::FolderState {
             validity: 9,
             uid_next: 99,
             highest_modseq: 0,
@@ -99,9 +99,9 @@ fn a_message_is_shown_where_it_is() {
     assert!(s.reading.as_ref().is_some_and(|r| r.key == other));
     assert_eq!(s.selection, std::slice::from_ref(&other));
     // One no longer there.
-    let gone = mailcraft_model::MessageKey { uid: 99_999, ..other.clone() };
+    let gone = promail_model::MessageKey { uid: 99_999, ..other.clone() };
     assert!(s.run("message.reveal", &json!({"key": gone.to_id()})).is_err());
-    let elsewhere = mailcraft_model::MessageKey { folder: "No such folder".into(), ..other };
+    let elsewhere = promail_model::MessageKey { folder: "No such folder".into(), ..other };
     assert!(s.run("message.reveal", &json!({"key": elsewhere.to_id()})).is_err());
     assert!(s.run("message.reveal", &json!({})).is_err());
 }

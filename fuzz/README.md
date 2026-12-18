@@ -1,12 +1,12 @@
 # Fuzzing
 
-Every parser that reads network or disk input has a fuzz target here, because MailCraft must never
+Every parser that reads network or disk input has a fuzz target here, because Promail must never
 crash on hostile input (see "Never crash" in [AGENTS.md](../AGENTS.md)). The targets live in a
 workspace of their own, so the main build never needs a nightly toolchain.
 `.github/workflows/fuzz.yml` runs every target once a week.
 
 That workspace has a `Cargo.lock` of its own. It keeps the versions the main one has, so the
-fuzzers test what MailCraft ships: after a dependency moves, run `cargo xtask locks --update`
+fuzzers test what Promail ships: after a dependency moves, run `cargo xtask locks --update`
 (`cargo xtask ci` fails while the two differ).
 
 ## Run a target
@@ -51,7 +51,7 @@ The fuzzer keeps what it finds in `corpus/` and `artifacts/`. Git ignores both f
   both under `crates/net/src/data_files/`. `level-255` in both (a B-tree page at an impossible
   level) is written by `crates/pst/src/write/btree/tests.rs` with `MC_PST_LEVEL_SEED` set.
 - The `msg` seed holds the sample of `crates/net/src/data_files/msg/tests.rs`, which a test
-  checks; that test writes it again with `MAILCRAFT_WRITE_SEED=1` set.
+  checks; that test writes it again with `PROMAIL_WRITE_SEED=1` set.
 
 ## Targets
 

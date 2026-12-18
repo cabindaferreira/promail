@@ -47,8 +47,8 @@ impl QuickStepForm {
         QuickStepForm { read: true, move_to: StepMove::Role(FolderRole::Archive), folders: Self::folders(s), ..Default::default() }
     }
 
-    pub fn edit(s: &Session, q: &mailcraft_engine::QuickStep) -> QuickStepForm {
-        use mailcraft_engine::model::organize::RuleAction;
+    pub fn edit(s: &Session, q: &promail_engine::QuickStep) -> QuickStepForm {
+        use promail_engine::model::organize::RuleAction;
         let mut f = QuickStepForm { original: Some(q.name.clone()), name: q.name.clone(), folders: Self::folders(s), ..Default::default() };
         for a in &q.actions {
             match a {

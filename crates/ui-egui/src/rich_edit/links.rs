@@ -1,7 +1,7 @@
 //! Links in the message editor: Insert link, and addresses as they're shown and written.
 
 use super::*;
-use mailcraft_engine::model::mailto::{self, percent_encode};
+use promail_engine::model::mailto::{self, percent_encode};
 
 /// Outlook's Insert Hyperlink, with what mail needs: a web page or file, or an email address.
 #[derive(Clone, Debug, Default)]

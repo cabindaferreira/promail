@@ -1,12 +1,12 @@
 //! Compactions as the pool runs them: on a thread of their own, by the plan, told as they go and
 //! as they end; and an account's jobs held while its file is had to itself.
 
-use mailcraft_model::job::{CompactMode, CompactPhase, CompactReport, ImportPhase};
+use promail_model::job::{CompactMode, CompactPhase, CompactReport, ImportPhase};
 
 use super::*;
 
 fn temp(name: &str) -> std::path::PathBuf {
-    let d = std::env::temp_dir().join(format!("mailcraft-compact-{name}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("promail-compact-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     d
 }

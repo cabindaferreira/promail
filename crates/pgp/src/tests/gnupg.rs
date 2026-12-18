@@ -2,7 +2,7 @@
 //! (`--quick-gen-key`, `--quick-add-key`; the expired key with `--faked-system-time 20200101T000000`
 //! and a day's validity, the withdrawn one with its revocation certificate imported; the messages
 //! with `--sign --encrypt`, `--encrypt`, `--clearsign` and `--detach-sign`), read here: what other
-//! programs send reads in MailCraft. Ana's passphrase is `secret`; Bo's key has none.
+//! programs send reads in Promail. Ana's passphrase is `secret`; Bo's key has none.
 
 use super::*;
 

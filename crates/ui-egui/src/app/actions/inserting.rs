@@ -41,7 +41,7 @@ impl MailApp {
     pub(super) fn paste_picture(&mut self) {
         // Formatted text that came with a picture (from Word or a web page) was pasted
         // as text.
-        let text = clipboard_html().is_some_and(|h| !mailcraft_engine::mime::pasted_html(&h).0.trim().is_empty());
+        let text = clipboard_html().is_some_and(|h| !promail_engine::mime::pasted_html(&h).0.trim().is_empty());
         if !text && let Some(png) = self.services.clipboard_picture() {
             let size = rich_edit::own_size(&png);
             let (width, line) = (rich_edit::fitted_width(size), rich_edit::own_line(size));
@@ -110,7 +110,7 @@ impl MailApp {
                 f.photo = Some(p.into());
                 f.photo_changed = true;
             }
-            None => self.session.notice(tf!("{name} can't be a contact's picture: it isn't a picture MailCraft can read", name = name), true),
+            None => self.session.notice(tf!("{name} can't be a contact's picture: it isn't a picture Promail can read", name = name), true),
         }
     }
 
@@ -119,7 +119,7 @@ impl MailApp {
         /// Promail: the widest or tallest a signature's picture is kept, in pixels (twice what it
         /// shows at, for sharp screens).
         const SIGNATURE_PICTURE_SIDE: u32 = 640;
-        use mailcraft_engine::mime::{InlinePicture, SIGNATURE_PICTURE_MAX, SIGNATURE_PICTURE_TYPES, SIGNATURE_PICTURES, mime_from_name};
+        use promail_engine::mime::{InlinePicture, SIGNATURE_PICTURE_MAX, SIGNATURE_PICTURE_TYPES, SIGNATURE_PICTURES, mime_from_name};
         if !matches!(self.ui.dialog, Some(Dialog::Signature(_))) {
             return;
         }
@@ -158,14 +158,14 @@ impl MailApp {
                     .notice(format!("{name} não pode entrar na assinatura: use PNG, JPEG, GIF ou WebP (até 25 MB), no máximo 10 imagens"), true);
                 continue;
             }
-            let cid = (1..).map(mailcraft_engine::mime::signature_cid).find(|c| !f.compose.inline.iter().any(|p| &p.cid == c)).unwrap_or_default();
+            let cid = (1..).map(promail_engine::mime::signature_cid).find(|c| !f.compose.inline.iter().any(|p| &p.cid == c)).unwrap_or_default();
             f.compose.inline.push(InlinePicture { cid: cid.clone(), name, mime: mime.to_string(), data });
             let n = f.compose.body.chars().count();
             let at = f.editor.0.sel.start.min(n);
             // Promail: a signature's picture goes in at a signature's size (a logo, a photo):
             // up to 160 points wide, changed after from the bar under the editor.
             let width = size.filter(|(w, _)| *w > 160).map(|_| 160u16);
-            mailcraft_engine::cmd::insert_picture_at(&mut f.compose, at, &cid, width);
+            promail_engine::cmd::insert_picture_at(&mut f.compose, at, &cid, width);
             f.editor.0.sel = at + 1..at + 1;
             f.editor.0.refocus = Some(at + 1..at + 1);
         }
@@ -211,7 +211,7 @@ impl MailApp {
             return;
         }
         let html = clipboard_html().filter(|h| {
-            let text = !mailcraft_engine::mime::pasted_html(h).0.trim().is_empty();
+            let text = !promail_engine::mime::pasted_html(h).0.trim().is_empty();
             text || h.to_ascii_lowercase().contains("<table")
         });
         let code = match html {
@@ -273,7 +273,7 @@ impl MailApp {
     /// Outlook `.htm` signature, its pictures read from the folder beside it (that folder only,
     /// pictures only, each 1 MB at most).
     pub(crate) fn signature_file(&mut self) {
-        use mailcraft_engine::mime;
+        use promail_engine::mime;
         if !matches!(self.ui.dialog, Some(Dialog::Signature(_))) {
             return;
         }
@@ -305,7 +305,7 @@ impl MailApp {
         }
     }
 
-    pub(crate) fn place_picture(&mut self, r: mailcraft_engine::CmdResult) {
+    pub(crate) fn place_picture(&mut self, r: promail_engine::CmdResult) {
         match r {
             // In place: the cursor goes after it.
             Ok(v) => {
@@ -335,5 +335,5 @@ fn read_capped(path: &std::path::Path, max: u64) -> std::io::Result<Vec<u8>> {
 /// `%20` and the like decoded (an address in a saved web page), as UTF-8, else in Windows'
 /// Western characters, which Outlook writes a name with an accent in (`Andr%E9_files`).
 fn percent_decoded(s: &str) -> String {
-    mailcraft_engine::mime::signature_file(&mailcraft_engine::model::mailto::percent_decode_bytes(s))
+    promail_engine::mime::signature_file(&promail_engine::model::mailto::percent_decode_bytes(s))
 }

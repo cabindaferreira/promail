@@ -42,13 +42,13 @@ pub(super) fn push_deletions(c: &Client, pim: &Pim, out: &mut DavSync) {
 
 /// The events made or changed here: made in their calendar, or changed field by field (no
 /// meeting mail sent). The user's answer to a meeting in their own calendar is given there, as
-/// the server's own ([`answering`]); one it can't give is said, for MailCraft to mail.
+/// the server's own ([`answering`]); one it can't give is said, for Promail to mail.
 pub(super) fn push_events(c: &Client, pim: &Pim, out: &mut DavSync) {
     let me = c.own_addresses();
     for e in pim.events.iter().filter(|e| e.dirty) {
         let mine = (e.calendar == CALENDAR).then_some(me.as_slice());
         let fields = event_fields(&e.event);
-        let owner = mailcraft_model::pim::shared_calendar_owner(&e.calendar);
+        let owner = promail_model::pim::shared_calendar_owner(&e.calendar);
         // A changed occurrence made here (issue #241): made from the series' own occurrence on
         // the server (by the series' item and its number), not a new appointment beside it. Its
         // series not on the server yet: it goes once the series is there.
@@ -179,7 +179,7 @@ fn take_out_occurrences(c: &Client, master: &str, e: &CalEvent, theirs: Option<&
         return Ok(());
     }
     for &at in e.exdates.iter().filter(|at| !theirs.is_some_and(|t| t.contains(at))) {
-        let Some(n) = mailcraft_model::ical::occurrence_number(e, at) else { continue };
+        let Some(n) = promail_model::ical::occurrence_number(e, at) else { continue };
         let target = format!("<t:OccurrenceItemId RecurringMasterId=\"{}\" InstanceIndex=\"{n}\"/>", esc(master));
         let Some(m) = crate::ews::into_messages(c.call(&deletion(&target))?).into_iter().next() else { continue };
         let done = ["ErrorCalendarOccurrenceIsDeletedFromRecurrence", "ErrorCalendarOccurrenceIndexIsOutOfRecurrenceRange"];
@@ -212,7 +212,7 @@ fn occurrence_of_series(pim: &Pim, e: &StoredEvent, at: i64) -> Option<String> {
     if master.href.is_empty() {
         return None;
     }
-    let n = mailcraft_model::ical::occurrence_number(&master.event, at)?;
+    let n = promail_model::ical::occurrence_number(&master.event, at)?;
     Some(format!("<t:OccurrenceItemId RecurringMasterId=\"{}\" InstanceIndex=\"{n}\"/>", esc(&master.href)))
 }
 

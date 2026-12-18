@@ -5,8 +5,8 @@
 use std::borrow::Cow;
 
 use mail_parser::{Encoding, MessageParser, MessagePart};
-use mailcraft_model::search::{IndexDoc, MAX_INDEX_CHARS};
 use memchr::memmem::Finder;
+use promail_model::search::{IndexDoc, MAX_INDEX_CHARS};
 
 use super::{HtmlRefs, contents, is_smime, may_be_shown, mime_of, tnef_inline};
 use crate::html_to_text;

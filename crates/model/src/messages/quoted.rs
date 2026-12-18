@@ -1,5 +1,5 @@
 //! The lines over the original in a reply or forward (`From:`, `Sent:`, `To:`, `Cc:`,
-//! `Subject:`), read back in any language: MailCraft writes them in the window's language, as
+//! `Subject:`), read back in any language: Promail writes them in the window's language, as
 //! Outlook does, and mail from others has them in the language it was written in. What finds a
 //! quote by them (the line drawn over it in a draft opened again, the labels set in bold, where
 //! someone's signature ends) finds it whichever language wrote it.
@@ -19,7 +19,7 @@ pub enum Field {
     Subject,
 }
 
-/// Each field's names: English first, then each language MailCraft writes in, and the other
+/// Each field's names: English first, then each language Promail writes in, and the other
 /// words mail programs use for the same field there.
 const NAMES: &[(Field, &[&str])] = &[
     (

@@ -7,7 +7,7 @@
 use super::*;
 use crate::look::people_box;
 use crate::reading::compose_chips as chips;
-use mailcraft_engine::model::{EmailAddress, addr};
+use promail_engine::model::{EmailAddress, addr};
 
 /// A name Check Names found several people for, to pick from.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -51,7 +51,7 @@ pub(super) fn row(ui: &mut Ui, t: &Tokens, f: &mut EventForm, acts: &mut Vec<Act
             if let Some((i, person)) = picked
                 && let Some(ask) = f.name_asks.get(i).cloned()
             {
-                if let Some(text) = mailcraft_engine::model::addr::check_names::pick(&f.guests, &ask.typed, &person) {
+                if let Some(text) = promail_engine::model::addr::check_names::pick(&f.guests, &ask.typed, &person) {
                     f.guests = text;
                 }
                 f.name_asks.retain(|a| a.typed != ask.typed);
@@ -173,10 +173,10 @@ fn room_list(ui: &mut Ui, s: &Session, t: &Tokens, f: &mut EventForm, account: &
         ui.add(egui::Label::new(RichText::new(text).color(t.dim)).wrap());
     };
     let rooms = match s.rooms_of(account) {
-        mailcraft_engine::RoomsState::Asking => return note(ui, tl!("Finding rooms…")),
-        mailcraft_engine::RoomsState::Failed(why) => return note(ui, &tf!("Rooms can't be listed: {why}", why = why)),
-        mailcraft_engine::RoomsState::Known([]) => return note(ui, tl!("Your server lists no rooms")),
-        mailcraft_engine::RoomsState::Known(rooms) => rooms,
+        promail_engine::RoomsState::Asking => return note(ui, tl!("Finding rooms…")),
+        promail_engine::RoomsState::Failed(why) => return note(ui, &tf!("Rooms can't be listed: {why}", why = why)),
+        promail_engine::RoomsState::Known([]) => return note(ui, tl!("Your server lists no rooms")),
+        promail_engine::RoomsState::Known(rooms) => rooms,
     };
     let invited = invited(&f.guests);
     // As tall as its rooms, up to a point (a popup's scrolled list kept the height of two).
@@ -204,7 +204,7 @@ fn invited(guests: &str) -> Vec<String> {
 
 /// Invite a room picked (issue #293): among the guests before what's being typed, and a room's
 /// name into the place (after what's there), as Outlook puts it; equipment isn't a place.
-fn invite_room(f: &mut EventForm, r: &mailcraft_engine::model::pim::rooms::Room) {
+fn invite_room(f: &mut EventForm, r: &promail_engine::model::pim::rooms::Room) {
     let (_, at) = addr::split_entries(&f.guests);
     // What's typed last, when it's a whole address already, is a guest before the room.
     let last = f.guests.get(at..).unwrap_or_default().trim();
@@ -242,8 +242,8 @@ pub(super) fn listed(attendees: &[(String, String, String)]) -> String {
 /// changes.
 pub(super) fn scheduling(ui: &mut Ui, s: &Session, t: &Tokens, f: &mut EventForm, acts: &mut Vec<Action>) {
     let guests: Vec<(String, String)> =
-        mailcraft_engine::model::addr::parse_list(&f.guests).unwrap_or_default().into_iter().map(|a| (a.name, a.email)).collect();
-    let at = |date: &str, time: &str| mailcraft_engine::parse_local(&format!("{}T{}", date.trim(), time_param(time)), &s.clock).map(|(t, _)| t);
+        promail_engine::model::addr::parse_list(&f.guests).unwrap_or_default().into_iter().map(|a| (a.name, a.email)).collect();
+    let at = |date: &str, time: &str| promail_engine::parse_local(&format!("{}T{}", date.trim(), time_param(time)), &s.clock).map(|(t, _)| t);
     let (Some(start), false) = (at(&f.date, &f.start), guests.is_empty() || f.all_day) else { return };
     let end = at(&f.end_date, &f.end).filter(|e| *e > start).unwrap_or(start + 1800);
     let account = f.calendars.get(f.calendar).map(|c| c.0.clone()).unwrap_or_default();
@@ -257,10 +257,10 @@ pub(super) fn scheduling(ui: &mut Ui, s: &Session, t: &Tokens, f: &mut EventForm
     let rooms: Vec<String> = guests
         .iter()
         .map(|(_, e)| e.to_ascii_lowercase())
-        .filter(|e| f.rooms.contains(e) || s.room_kind(e).is_some_and(mailcraft_engine::model::ical::is_room_type))
+        .filter(|e| f.rooms.contains(e) || s.room_kind(e).is_some_and(promail_engine::model::ical::is_room_type))
         .collect();
     let m = crate::panes::calendar::assistant::Meeting { account: &account, guests: &guests, rooms: &rooms, start, end, uid: f.uid.as_deref() };
-    let known = guests.iter().any(|(_, e)| matches!(s.guest_times(&account, e), mailcraft_engine::GuestTimes::Known { .. }));
+    let known = guests.iter().any(|(_, e)| matches!(s.guest_times(&account, e), promail_engine::GuestTimes::Known { .. }));
     let mut moved = None;
     form_row(ui, t, true, None, "", |ui| {
         ui.horizontal_wrapped(|ui| {

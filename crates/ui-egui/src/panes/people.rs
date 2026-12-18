@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use egui::{Margin, RichText, Sense, Ui, vec2};
-use mailcraft_engine::Session;
+use promail_engine::Session;
 use serde_json::json;
 
 use crate::icons::{self, Icon};
@@ -52,7 +52,7 @@ impl PeopleView {
 /// An address book's name as shown: the local one's, one with none and a server's own
 /// "Contacts" in the language shown.
 fn book_name(id: &str, name: &str) -> String {
-    if id == mailcraft_engine::model::pim::LOCAL || name.is_empty() || name == "Contacts" { tl!("Contacts").to_string() } else { name.to_string() }
+    if id == promail_engine::model::pim::LOCAL || name.is_empty() || name == "Contacts" { tl!("Contacts").to_string() } else { name.to_string() }
 }
 
 fn initials(name: &str) -> String {
@@ -65,7 +65,7 @@ const INDEX_W: f32 = 18.0;
 /// Display form of a stored birthday: `--MM-DD` becomes a localized "20 February"; full
 /// dates are shown as stored.
 fn birthday_shown(b: &str) -> String {
-    let Some(b) = mailcraft_engine::model::vcard::birthday_of(b) else { return b.to_string() };
+    let Some(b) = promail_engine::model::vcard::birthday_of(b) else { return b.to_string() };
     let Some((mm, dd)) = b.strip_prefix("--").and_then(|md| md.split_once('-')) else { return b };
     let month_name = mm.parse::<u32>().ok().filter(|m| (1..=12).contains(m)).map(crate::calendar::month_name);
     match (month_name, dd.parse::<u32>()) {
@@ -116,7 +116,7 @@ pub(crate) fn shown(s: &Session, st: &mut UiState) -> Arc<PeopleList> {
         people.retain(|p| p.account == *account && p.book == *book);
     }
     // The name each is filed under: as shown (the engine's order), or last name first.
-    let filed = |p: &mailcraft_engine::Person<'_>| if by_last { p.card.last_name_first() } else { p.card.display() };
+    let filed = |p: &promail_engine::Person<'_>| if by_last { p.card.last_name_first() } else { p.card.display() };
     if by_last {
         people.sort_by_cached_key(|p| (filed(p).to_lowercase(), p.card.display().to_lowercase()));
     }
@@ -139,7 +139,7 @@ pub(crate) fn shown(s: &Session, st: &mut UiState) -> Arc<PeopleList> {
 /// organisation's shared ones in public folders): a click shows that one alone.
 fn books(s: &Session, st: &mut UiState, ui: &mut Ui) {
     let t = st.tokens;
-    let all: Vec<(String, mailcraft_engine::model::pim::BookInfo, String)> = s
+    let all: Vec<(String, promail_engine::model::pim::BookInfo, String)> = s
         .accounts
         .iter()
         .filter_map(|a| s.pim.get(&a.config.id).map(|p| (a, p)))
@@ -290,7 +290,7 @@ pub fn nav(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
 /// 28-point picture and an 11.5-point second line).
 const PERSON_ROW_H: f32 = 52.0;
 
-fn side_row(s: &Session, st: &mut UiState, ui: &mut Ui, p: &mailcraft_engine::Person<'_>, acts: &mut Vec<Action>) {
+fn side_row(s: &Session, st: &mut UiState, ui: &mut Ui, p: &promail_engine::Person<'_>, acts: &mut Vec<Action>) {
     let t = st.tokens;
     let name = p.card.display();
     let selected = st.person.as_deref() == Some(p.card.uid.as_str());
@@ -469,7 +469,7 @@ pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) 
 /// as a recipient's is (one with a comma quoted, as an Outlook "Last, First" name has):
 /// pasted in bare, the comma parted it into two recipients, the first not an address.
 pub(crate) fn write_to(name: &str, email: &str) -> [Action; 3] {
-    let to = mailcraft_engine::model::EmailAddress::new(name, email).to_string();
+    let to = promail_engine::model::EmailAddress::new(name, email).to_string();
     [Action::Run("mail.new", json!({})), Action::Run("compose.update", json!({ "to": to })), Action::Run("view.module", json!({"name": "mail"}))]
 }
 

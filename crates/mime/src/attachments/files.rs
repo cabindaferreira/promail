@@ -144,7 +144,7 @@ pub(crate) fn attachment_name(given: Option<&str>, mime: &str, data: &[u8], inde
 }
 
 /// Whether opening this attachment would run code: a program, script, installer, shortcut, disk
-/// image and so on. MailCraft never asks another app to open such a file; the user may still save
+/// image and so on. Promail never asks another app to open such a file; the user may still save
 /// it. As with the operating system, only the last extension decides, so `report.pdf.exe` counts.
 pub fn runs_code(name: &str) -> bool {
     let cleaned = sanitize_filename(name).to_ascii_lowercase();

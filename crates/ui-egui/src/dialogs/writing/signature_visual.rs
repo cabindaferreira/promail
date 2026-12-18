@@ -9,7 +9,7 @@
 use std::hash::{Hash, Hasher};
 
 use egui::{RichText, Ui, vec2};
-use mailcraft_engine::mime;
+use promail_engine::mime;
 
 use super::signature_templates::{Details, LOGO_ALT, PHOTO_ALT, fitted_logo};
 use crate::theme::Tokens;
@@ -221,7 +221,7 @@ fn kept(bytes: &[u8]) -> Option<String> {
         _ => None,
     };
     if let Some(mime) = mime.filter(|_| bytes.len() <= mime::SIGNATURE_PICTURE_MAX / 2) {
-        return Some(format!("data:{mime};base64,{}", mailcraft_engine::model::base64::encode(bytes)));
+        return Some(format!("data:{mime};base64,{}", promail_engine::model::base64::encode(bytes)));
     }
     [600, 400, 250, 120].into_iter().find_map(|side| {
         let (png, _, _) = fitted_logo(bytes, (side, side))?;

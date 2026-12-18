@@ -1,10 +1,10 @@
 //! An organisation's rules for accounts (issue #245): the servers it names for its mail domains
 //! (an address and a password are then all an account needs), the ways an address's servers are
 //! looked for, the domains accounts may be of, encrypted connections only, and no certificate
-//! trusted by hand. They hold whichever way an account comes (the window, `mailcraft-cli`, an
+//! trusted by hand. They hold whichever way an account comes (the window, `promail-cli`, an
 //! AI agent): a job leaves the engine as they allow, or not at all.
 
-use mailcraft_model::{DavSettings, DiscoverRules, Security, ServerConfig};
+use promail_model::{DavSettings, DiscoverRules, Security, ServerConfig};
 use serde_json::{Value, json};
 
 use super::*;
@@ -44,7 +44,7 @@ impl Session {
         c.ews.clone_from(&s.ews);
         c.jmap.clone_from(&s.jmap);
         if s.graph {
-            c.graph = Some(mailcraft_model::GRAPH_URL.to_string());
+            c.graph = Some(promail_model::GRAPH_URL.to_string());
         }
         Some(c)
     }
@@ -137,7 +137,7 @@ impl Session {
         if let Some(why) = self.org_refuses_servers(config) {
             let id = config.id.clone();
             if let Some(a) = self.accounts.iter_mut().find(|a| a.config.id == id) {
-                a.status = mailcraft_model::SyncStatus::error(why);
+                a.status = promail_model::SyncStatus::error(why);
             }
             return None;
         }

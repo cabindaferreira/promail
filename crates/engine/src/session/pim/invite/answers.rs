@@ -4,7 +4,7 @@
 //! a guest on the meeting's list, and for the meeting as it is now; any other (someone not on the
 //! list, an answer to an earlier version) waits for Record the answer.
 
-use mailcraft_model::pim::MAX_DELEGATE_ANSWERS;
+use promail_model::pim::MAX_DELEGATE_ANSWERS;
 
 use super::*;
 

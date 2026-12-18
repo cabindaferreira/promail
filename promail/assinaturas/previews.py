@@ -45,7 +45,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="promail-assinaturas-", dir=os.environ.get("TMPDIR"))
     env = dict(os.environ, PROMAIL_TEMPLATES_OUT=tmp)
     subprocess.run(
-        ["cargo", "test", "-p", "mailcraft-ui-egui", "--lib", "dump_signature_templates", "--", "--ignored", "--exact",
+        ["cargo", "test", "-p", "promail-ui-egui", "--lib", "dump_signature_templates", "--", "--ignored", "--exact",
          "tests::writing::signatures::dump_signature_templates"],
         cwd=RAIZ, env=env, check=True)
     for html in sorted(f for f in os.listdir(tmp) if f.endswith(".html")):

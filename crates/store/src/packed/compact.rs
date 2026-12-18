@@ -26,7 +26,7 @@ use std::hash::Hasher;
 use std::ops::Bound;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use mailcraft_model::job::progress::Work;
+use promail_model::job::progress::Work;
 
 use super::*;
 use crate::Recompressed;

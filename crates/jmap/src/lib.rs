@@ -1,6 +1,6 @@
-//! JMAP (RFC 8620 core, RFC 8621 mail): MailCraft's second transport, behind the same
-//! [`Job`](mailcraft_model::Job)/[`Event`](mailcraft_model::Event) interface as IMAP. Portable:
-//! it runs over any [`Http`] client, the desktop's own (through `mailcraft-net`, which waits on
+//! JMAP (RFC 8620 core, RFC 8621 mail): Promail's second transport, behind the same
+//! [`Job`](promail_model::Job)/[`Event`](promail_model::Event) interface as IMAP. Portable:
+//! it runs over any [`Http`] client, the desktop's own (through `promail-net`, which waits on
 //! each request) or the browser's `fetch` (the web app).
 //!
 //! Every request is one HTTPS POST of a batch of method calls to the session's API URL, signed
@@ -24,9 +24,9 @@ pub mod url;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use mailcraft_mime as mime;
-use mailcraft_model::{Flag, Flags, Folder, FolderRole, MessageKey, Op, SharedSummary, Summary, sort_newest_first, utf7};
-use mailcraft_store::{FolderState, Store, StoreError};
+use promail_mime as mime;
+use promail_model::{Flag, Flags, Folder, FolderRole, MessageKey, Op, SharedSummary, Summary, sort_newest_first, utf7};
+use promail_store::{FolderState, Store, StoreError};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
@@ -53,7 +53,7 @@ const VACATION: &str = "urn:ietf:params:jmap:vacationresponse";
 const MAX_JSON: usize = 32 << 20;
 /// Largest message source downloaded.
 const MAX_BLOB: usize = 64 << 20;
-/// The constant "UIDVALIDITY" of JMAP folders (the numbering is MailCraft's own).
+/// The constant "UIDVALIDITY" of JMAP folders (the numbering is Promail's own).
 pub const VALIDITY: u32 = 1;
 /// The Inbox's folder path, as on IMAP.
 const INBOX: &str = "INBOX";
@@ -207,7 +207,7 @@ pub fn utc_date(s: &str) -> Option<i64> {
     if !(1..=12).contains(&mo) || !(1..=31).contains(&d) || h > 23 || mi > 59 || se > 60 {
         return None;
     }
-    let mut t = mailcraft_model::dates::days_from_civil(y, u32::try_from(mo).ok()?, u32::try_from(d).ok()?) * 86_400 + h * 3600 + mi * 60 + se;
+    let mut t = promail_model::dates::days_from_civil(y, u32::try_from(mo).ok()?, u32::try_from(d).ok()?) * 86_400 + h * 3600 + mi * 60 + se;
     // Fractions are skipped; an offset other than Z is applied.
     let tail = s.get(19..)?.trim_start_matches(|c: char| c == '.' || c.is_ascii_digit());
     if let Some(off) = tail.strip_prefix('+').map(|o| (1, o)).or_else(|| tail.strip_prefix('-').map(|o| (-1, o))) {
@@ -292,10 +292,10 @@ pub async fn apply_remote<H: Http>(c: &Client<H>, st: &State, op: &Op) -> Result
             Some(k) => c.set_emails(patch_all(keys, &format!("keywords/{k}"), *on), Vec::new()).await,
             None => Ok(()),
         },
-        Op::SetKeyword { keys, keyword, on } if mailcraft_model::is_keyword(keyword) => {
+        Op::SetKeyword { keys, keyword, on } if promail_model::is_keyword(keyword) => {
             c.set_emails(patch_all(keys, &format!("keywords/{}", keyword.to_ascii_lowercase()), *on), Vec::new()).await
         }
-        // JMAP keeps no follow-up days (MailCraft keeps them).
+        // JMAP keeps no follow-up days (Promail keeps them).
         Op::SetKeyword { .. } | Op::SetFollowUp { .. } | Op::SetReminder { .. } => Ok(()),
         Op::Move { keys, to } => {
             let to_box = st.mailbox(to)?.to_string();

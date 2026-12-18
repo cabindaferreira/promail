@@ -52,7 +52,7 @@ fn answers_are_read_carefully() {
 /// Audit #112: a big message's source downloaded (60 MB, 80 MB of base64 in the answer), from a
 /// server whose answer is made before the clock starts: how long it takes and how far the
 /// process's peak memory grows, the source byte for byte. Run alone, in release:
-/// `cargo test --release -p mailcraft-net --lib a_big_source_downloads -- --ignored --nocapture`.
+/// `cargo test --release -p promail-net --lib a_big_source_downloads -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
 fn a_big_source_downloads() {

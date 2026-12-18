@@ -3,7 +3,7 @@
 //! searches are ([`FOUND_FOR`] seconds, [`NONE_FOR`] for none or a failure). A room is invited as
 //! a guest the server answers for (`CUTYPE=ROOM`), its free/busy times asked for as a person's.
 
-use mailcraft_model::pim::rooms::Room;
+use promail_model::pim::rooms::Room;
 
 use super::*;
 
@@ -33,7 +33,7 @@ pub enum RoomsState<'a> {
 impl Session {
     /// Whether `account`'s server can list rooms to invite: Exchange on premises (EWS), and a
     /// calendar server that schedules (a room answers its invitations itself there). Exchange
-    /// Online lists them only to an app allowed to read its places, which MailCraft isn't.
+    /// Online lists them only to an app allowed to read its places, which Promail isn't.
     pub fn lists_rooms(&self, account: &str) -> bool {
         let Some(a) = self.account(account) else { return false };
         a.config.ews.is_some()
@@ -85,7 +85,7 @@ impl Session {
     pub(crate) fn rooms_answered(&mut self, account: &str, rooms: Vec<Room>, error: Option<String>) {
         let k = self.directory.rooms.entry(account.to_string()).or_default();
         if error.is_none() {
-            k.rooms = mailcraft_model::pim::rooms::tidy(rooms);
+            k.rooms = promail_model::pim::rooms::tidy(rooms);
         }
         k.error = error;
         k.at = Some(self.clock.now);

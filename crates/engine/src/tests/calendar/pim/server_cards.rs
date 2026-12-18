@@ -1,7 +1,7 @@
 //! Engine tests: a contact kept on a server, edited here.
 
-use mailcraft_model::pim::{LOCAL, StoredCard};
-use mailcraft_model::vcard;
+use promail_model::pim::{LOCAL, StoredCard};
+use promail_model::vcard;
 
 use super::*;
 
@@ -73,7 +73,7 @@ fn a_card_with_many_numbers_keeps_them_all() {
 }
 
 /// A vCard 4.0 card another client wrote, with every part of a name, several of a kind and
-/// what MailCraft has no field for (issue #324).
+/// what Promail has no field for (issue #324).
 const FULL_CARD: &str = "BEGIN:VCARD\r\nVERSION:4.0\r\nUID:zoe-full\r\nFN;LANGUAGE=de:Dr. med. Zoë Marie Park-Lee PhD\r\n\
 N;SORT-AS=\"Park,Zoë\":Park-Lee;Zoë;Marie,Anne;Dr. med.,Prof.;PhD,MBA\r\nNICKNAME:Zo,Zee\r\nORG:Studio Lantern\\, Ltd.;Story;Animation\r\n\
 TITLE:Director\r\nTITLE;LANGUAGE=de:Regisseurin\r\nROLE:Producer\r\nEMAIL;TYPE=work;PREF=1:zoe@studio.example\r\nEMAIL;TYPE=home:zoe@home.example\r\n\

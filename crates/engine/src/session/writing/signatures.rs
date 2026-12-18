@@ -3,7 +3,7 @@
 //! ribbon's Signature menu; and when From changes, the new account's takes the old one's place,
 //! as long as it's still there as it was put in.
 
-use mailcraft_model::Signature;
+use promail_model::Signature;
 
 use super::*;
 
@@ -173,7 +173,7 @@ impl Session {
     /// doesn't have yet become its other addresses, with the name and the place for replies
     /// the server keeps for each. Its own address, one it has already (kept as it's set here)
     /// and another account's are left out.
-    pub(in crate::session) fn identities_found(&mut self, account: &str, found: Vec<mailcraft_model::Identity>, error: Option<String>) {
+    pub(in crate::session) fn identities_found(&mut self, account: &str, found: Vec<promail_model::Identity>, error: Option<String>) {
         if let Some(e) = error {
             return self.notice(format!("The server's addresses couldn't be read: {e}"), true);
         }
@@ -183,7 +183,7 @@ impl Session {
             let taken = self.accounts.iter().any(|a| a.config.has_address(&i.email));
             // A name the same as the account's is the account's: left for it to follow.
             let name = if i.name.trim() == config.name.trim() { String::new() } else { i.name };
-            if !taken && config.set_identity(mailcraft_model::Identity { name, ..i }).is_ok() {
+            if !taken && config.set_identity(promail_model::Identity { name, ..i }).is_ok() {
                 added += 1;
             }
         }
@@ -216,7 +216,7 @@ impl Session {
 
     /// A tag for the `cid:`s of a signature's pictures in the message being written
     /// ([`style_signature`]): the one it has already, so a signature put in again keeps them.
-    /// Its own, never one of the pictures quoted from a message sent from MailCraft, whose
+    /// Its own, never one of the pictures quoted from a message sent from Promail, whose
     /// `cid:`s look the same.
     pub(crate) fn signature_tag(&mut self) -> String {
         let had = self.compose.as_ref().map(|c| c.signature_tag.clone()).filter(|t| !t.is_empty());

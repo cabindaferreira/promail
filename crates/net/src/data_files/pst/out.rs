@@ -25,7 +25,7 @@ const BATCH_MESSAGES: usize = 2000;
 /// message marked read in a folder already in) waits a few milliseconds for it, not a tenth of a
 /// second. They're committed without waiting for the disk; each folder list, written after the
 /// sources it names, makes them durable.
-const BATCH_BYTES: usize = mailcraft_store::BACKGROUND_COMMIT;
+const BATCH_BYTES: usize = promail_store::BACKGROUND_COMMIT;
 /// Finished folders go into the account's folder list together, at most this often: a write of
 /// the list for each would cost an import of many folders a time that grows with their square.
 const PUBLISH_EVERY: Duration = Duration::from_secs(1);
@@ -34,8 +34,8 @@ const PUBLISH_EVERY: Duration = Duration::from_secs(1);
 pub(super) struct Open {
     pub(super) uid_next: u32,
     /// Messages whose sources may not be written yet (they go to the list once they are).
-    pub(super) waiting: Vec<mailcraft_model::Summary>,
-    pub(super) list: mailcraft_store::ListWriter,
+    pub(super) waiting: Vec<promail_model::Summary>,
+    pub(super) list: promail_store::ListWriter,
 }
 
 /// What has been written so far.
@@ -72,7 +72,7 @@ pub(super) struct Out<'a> {
     /// The days flagged messages read so far are due, and completed ones were done.
     pub(super) due: follow_up::Due,
     /// Sources read (compressed already) but not yet written, and their size as kept.
-    pub(super) pending: Vec<(MessageKey, mailcraft_store::Prepared)>,
+    pub(super) pending: Vec<(MessageKey, promail_store::Prepared)>,
     pub(super) pending_bytes: usize,
     /// The same sources' bytes as rebuilt, before compression, and what they hold of the budget
     /// (given back once they're written).
@@ -156,7 +156,7 @@ impl<'a> Out<'a> {
 /// Folders the outline of what an import brings in names, at most (the rest come in unannounced).
 const OUTLINE_MAX: usize = 2000;
 
-/// A folder's name in the file as MailCraft names it: no `/` in it, and never empty.
+/// A folder's name in the file as Promail names it: no `/` in it, and never empty.
 fn folder_name(name: &str) -> String {
     let name = name.trim().replace('/', "∕");
     if name.is_empty() { "Folder".to_string() } else { name }
@@ -376,7 +376,7 @@ impl Out<'_> {
             self.skip(SkipReason::ItemNotUsable, 1);
             return;
         }
-        let fallback = format!("pst.{}.test.{}@mailcraft.invalid", self.account, self.read);
+        let fallback = format!("pst.{}.test.{}@promail.invalid", self.account, self.read);
         let packs = self.store.packs(self.account);
         match super::lanes::build(it, &fallback, packs, self.indexing(), &self.tally) {
             super::lanes::Outcome::Built(b) => self.add_built(path, *b, 0),
@@ -413,9 +413,9 @@ impl Out<'_> {
         summary.key = key.clone();
         self.due.note(&summary, due, done, reminder);
         let size = summary.size;
-        let msgid = mailcraft_store::search::msgid_hash(&summary.message_id);
+        let msgid = promail_store::search::msgid_hash(&summary.message_id);
         st.waiting.push(summary);
-        let page_full = st.waiting.len() >= mailcraft_store::PAGE_MESSAGES;
+        let page_full = st.waiting.len() >= promail_store::PAGE_MESSAGES;
         if charset_unsupported {
             // A loss in the report, though the message comes in: not among the items left out.
             let c = self.skips.entry(SkipReason::CharsetUnsupported).or_default();
@@ -753,7 +753,7 @@ impl Out<'_> {
             runs: self.note.runs.saturating_add(1),
             earlier_ms: self.note.earlier_ms,
             // Stopped for want of room (and not asked to stop further meanwhile): it waits for more.
-            blocked: self.room.full().filter(|_| stopped == Some(StopHow::Pause)).map(|free| mailcraft_model::job::Blocked::DiskFull { free }),
+            blocked: self.room.full().filter(|_| stopped == Some(StopHow::Pause)).map(|free| promail_model::job::Blocked::DiskFull { free }),
         }
     }
 }

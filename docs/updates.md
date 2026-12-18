@@ -3,14 +3,14 @@
 Builds made by Promail's release workflow (`release.yml`) update themselves, from
 Promail's releases on GitHub (cabindaferreira/promail):
 
-- **A test build** (`v0.33.0-test.31`, a pre-release; built with `MAILCRAFT_UPDATE_CHANNEL=test`)
+- **A test build** (`v0.33.0-test.31`, a pre-release; built with `PROMAIL_UPDATE_CHANNEL=test`)
   updates to the next test build or release, whichever is newer.
-- **A release** (`v0.33.0`; built with `MAILCRAFT_UPDATE_CHANNEL=stable`) updates to the next
+- **A release** (`v0.33.0`; built with `PROMAIL_UPDATE_CHANNEL=stable`) updates to the next
   release only, never to a test build.
 
 A version's release comes after its test builds: a test build of 0.33.0 updates to the release of
 0.33.0. Developer builds never change themselves. To skip updates for one run, start Promail with
-`MAILCRAFT_NO_AUTO_UPDATE=1`. The workflow's `kind` input publishes a release (the default) or a
+`PROMAIL_NO_AUTO_UPDATE=1`. The workflow's `kind` input publishes a release (the default) or a
 test build.
 
 ## Choosing whether it updates
@@ -77,7 +77,7 @@ to **No**, File › About doesn't check either.
 
 ## Promail's new id (0.36)
 
-Promail's id was `ai.storyteller.mailcraft` until 0.36 and is `io.github.zidan44.Promail`
+Promail's id was `ai.storyteller.promail` until 0.36 and is `io.github.cabindaferreira.Promail`
 now. An update installs the new id's files, and the `.msi`, `.deb` and `.rpm` remove their old
 ones. At each start Promail tidies whatever else the old id left:
 
@@ -87,12 +87,12 @@ ones. At each start Promail tidies whatever else the old id left:
   and an unpacked `.tar.gz` loses the old desktop entry, AppStream file and icons.
 - **Flatpak:** the new id is a new app. On its first start it copies the old one's app folder
   (accounts and settings; the data files are in Documents › Promail Files, shared by both), then
-  says to remove the old one with `flatpak uninstall --delete-data ai.storyteller.mailcraft`, which
+  says to remove the old one with `flatpak uninstall --delete-data ai.storyteller.promail`, which
   Promail can't do from inside its sandbox.
 
 ## Code
 
-- `apps/mailcraft/src/self_update.rs`, `self_update/detect.rs` and `self_update/install.rs`:
+- `apps/promail/src/self_update.rs`, `self_update/detect.rs` and `self_update/install.rs`:
   checking, scheduling, how this copy was installed, and the helper; `self_update/renamed.rs`:
   tidying what the old id left.
 - `crates/engine/src/session.rs` (`newer_release`): which release is newer, by channel.
@@ -113,12 +113,12 @@ what it already uses (`ring`'s Ed25519, RustCrypto's BLAKE2b).
 How it was switched on (the owner, once), in this order; for a new key, the same:
 
 1. Make a key pair without a password, kept off any repository, with a copy somewhere safe (a
-   password manager): `minisign -G -W -p mailcraft.pub -s mailcraft.key` (or
+   password manager): `minisign -G -W -p promail.pub -s promail.key` (or
    `rsign generate -W -p … -s …`). Lost, no build that knows its public key takes an update
    again until it's installed by hand.
-2. Add the private key's file, as it is, as the repository secret `MAILCRAFT_UPDATE_KEY`.
+2. Add the private key's file, as it is, as the repository secret `PROMAIL_UPDATE_KEY`.
    `release.yml` signs `SHA256SUMS.txt` with it from the next release on.
-3. Then put the second line of `mailcraft.pub` (`RW…`) in `KEYS` in
+3. Then put the second line of `promail.pub` (`RW…`) in `KEYS` in
    `crates/net/src/updates/signed.rs`. From the version built with it, every later release must
    be signed. Earlier versions keep checking the SHA-256 alone, so they still update to it.
 
@@ -130,7 +130,7 @@ To change keys, list the new public key beside the old one for a version or two,
 the new key and drop the old one. If the private key leaks, builds that know it still trust what
 it signs: build a version with a new key alone and ask testers to install it by hand.
 
-A release can be checked by hand: `minisign -V -p mailcraft.pub -m SHA256SUMS.txt`, then
+A release can be checked by hand: `minisign -V -p promail.pub -m SHA256SUMS.txt`, then
 `sha256sum -c SHA256SUMS.txt --ignore-missing`.
 
 Code-signed builds, staged rollouts and delta downloads are still missing. See

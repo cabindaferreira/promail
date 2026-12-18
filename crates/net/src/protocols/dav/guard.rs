@@ -59,7 +59,7 @@ impl Guard {
     }
 }
 
-/// Whether a refusal asks for a password MailCraft can give (Basic or Digest).
+/// Whether a refusal asks for a password Promail can give (Basic or Digest).
 pub(super) fn asks_for_password(headers: &[(String, String)]) -> bool {
     headers
         .iter()

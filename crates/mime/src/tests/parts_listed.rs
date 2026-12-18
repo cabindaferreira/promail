@@ -1,5 +1,5 @@
 //! Which parts the attachment bar lists and what their bytes are, as mail-parser 1.0 reads them:
-//! what MailCraft kept from 0.11 and what it takes from 1.0.
+//! what Promail kept from 0.11 and what it takes from 1.0.
 
 use super::*;
 
@@ -13,7 +13,7 @@ fn related(picture_headers: &str) -> Vec<u8> {
 }
 
 /// A picture the HTML shows by `cid:` is in both of mail-parser's bodies and so, since 1.0
-/// (RFC 8621), not among its attachments: MailCraft still lists it, inline, so the reading pane
+/// (RFC 8621), not among its attachments: Promail still lists it, inline, so the reading pane
 /// finds it and a reply quotes it; and still gives no paperclip for it.
 #[test]
 fn a_picture_the_html_shows_stays_listed_and_inline() {
@@ -84,6 +84,6 @@ fn an_address_in_a_quoted_value_shows_nothing() {
     // Read in proportion to the HTML, however many tags it has or leaves open.
     for html in ["<a href=x>".repeat(50_000), "<a title=\"".repeat(50_000), "<<<<".repeat(50_000)] {
         let make = || html.clone();
-        mailcraft_model::work::linear(html.len(), || HtmlRefs::new(&make).shows(None, Some("x")));
+        promail_model::work::linear(html.len(), || HtmlRefs::new(&make).shows(None, Some("x")));
     }
 }

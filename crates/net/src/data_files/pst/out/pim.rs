@@ -5,7 +5,7 @@
 //! note or journal entry come in on its card, event, task or note (`pst_pim::files`; a note keeps
 //! them as an event does). The account's contacts, calendar and tasks are one document, written whole at
 //! each change and each checkpoint, and its calendar and cards go out as one `.ics` and one `.vcf`
-//! (a calendar saved beside an exported data file, a server's address book) that MailCraft must
+//! (a calendar saved beside an exported data file, a server's address book) that Promail must
 //! read back (in full up to 16 MiB each), so the files kept there are held to [`MAX_FILE`] each
 //! and [`MAX_FILES`] in all, and those past either are counted as too big.
 
@@ -27,11 +27,11 @@ impl Out<'_> {
     pub(super) fn pim_of(&mut self, mut it: Item) {
         let Some(x) = it.extra.take() else { return };
         let n = self.pim.events.len() + self.pim.cards.len() + self.pim.notes.len() + self.pim.tasks.len();
-        let uid = format!("pst-{}-{n}@mailcraft.invalid", self.account);
+        let uid = format!("pst-{}-{n}@promail.invalid", self.account);
         let class = Class::of(&it.class);
         let files = std::mem::take(&mut it.files);
         if class == Class::Journal {
-            // MailCraft has no journal: an entry is a note.
+            // Promail has no journal: an entry is a note.
             let text = crate::pst_pim::journal_text(&x, &it.subject, &it.body);
             if text.is_empty() {
                 self.skip(SkipReason::ItemNotUsable, 1);
@@ -176,7 +176,7 @@ impl Out<'_> {
 }
 
 /// `lines` (an event's files) into the event, before any part of it (its reminder).
-fn with_files(e: &mut mailcraft_model::ical::CalEvent, lines: Vec<String>) {
+fn with_files(e: &mut promail_model::ical::CalEvent, lines: Vec<String>) {
     let at = e.extra.iter().position(|l| l.trim_start().get(..6).is_some_and(|b| b.eq_ignore_ascii_case("BEGIN:"))).unwrap_or(e.extra.len());
     e.extra.splice(at..at, lines);
 }

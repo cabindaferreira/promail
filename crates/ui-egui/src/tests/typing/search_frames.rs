@@ -6,7 +6,7 @@ use super::*;
 /// A mailbox of `folders` folders of `per` messages each, in memory, indexed: every seventh
 /// message's text says "zanzibar".
 fn generated(folders: usize, per: u32) -> MailApp {
-    use mailcraft_engine::model::{AccountConfig, Flags, Folder, FolderRole};
+    use promail_engine::model::{AccountConfig, Flags, Folder, FolderRole};
     let store = Store::memory();
     store.save_accounts(&[AccountConfig { id: "a1".into(), email: "me@studio.example".into(), ..Default::default() }]).unwrap();
     let list: Vec<Folder> = (0..folders)
@@ -39,10 +39,10 @@ fn generated(folders: usize, per: u32) -> MailApp {
                 .into(),
             );
         }
-        mailcraft_engine::model::sort_newest_first(&mut st.messages);
+        promail_engine::model::sort_newest_first(&mut st.messages);
         store.save_folder("a1", &f.path, &st).unwrap();
     }
-    mailcraft_engine::sample::big::index(&store, "a1").unwrap();
+    promail_engine::sample::big::index(&store, "a1").unwrap();
     let s = Session::open(Some(store), Clock::new(NOW, 0));
     MailApp::new(s, Box::new(NullBackend), Box::new(NullServices(NOW)))
 }
@@ -102,13 +102,13 @@ fn a_search_typed_never_holds_a_frame() {
     assert_eq!(a.session.search.as_ref().map(|(q, _)| q.as_str()), Some("zanzibar"), "searched once typing paused");
     let found = a.session.list.len();
     assert_eq!(found, 12_000 / 7);
-    let waited = a.session.run_search_with("zanzibar", mailcraft_engine::SearchScope::All, false);
+    let waited = a.session.run_search_with("zanzibar", promail_engine::SearchScope::All, false);
     assert_eq!(waited, found, "the same as a search that waits");
 }
 
 /// The time each frame of the typed search spent on it (a release build's keeps to 8 ms: 6 ms,
 /// and the unit it was in when the time ran out). Run by hand, in release, alone on the machine:
-/// `cargo test --release -p mailcraft-ui-egui --lib a_typed_searchs_frames_measured -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib a_typed_searchs_frames_measured -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run by hand"]
 fn a_typed_searchs_frames_measured() {
@@ -167,19 +167,19 @@ fn the_list_says_how_a_search_is_going() {
     assert!(!texts.iter().any(|t| t.starts_with("Indexing")), "no pass under way: {texts:?}");
     // A pass under way: how far, in the banner (the status bar comes up for problems, not for
     // the index being made).
-    let work = mailcraft_engine::model::job::Work { done: 3, total: 10, ..Default::default() };
+    let work = promail_engine::model::job::Work { done: 3, total: 10, ..Default::default() };
     a.session.apply(MailEvent::Indexed { account: account.clone(), work, generation: 1, failed: 0, finished: false });
     let texts = drawn(&ctx, &mut a);
     assert!(texts.iter().any(|t| t == "Some results may be missing: still indexing (30%)"), "{texts:?}");
     // Still running: "Searching…" over an empty list, not "No results".
     a.run("search.run", json!({"query": "zzzz", "scope": "all"}));
-    a.session.start_search("zzzz", mailcraft_engine::SearchScope::All, false);
+    a.session.start_search("zzzz", promail_engine::SearchScope::All, false);
     let texts = drawn_list(&ctx, &mut a);
     assert!(texts.iter().any(|t| t == "Searching…"), "{texts:?}");
     assert!(!texts.iter().any(|t| t.starts_with("No results")), "{texts:?}");
     a.session.apply(MailEvent::Indexed {
         account,
-        work: mailcraft_engine::model::job::Work { done: 10, total: 10, ..Default::default() },
+        work: promail_engine::model::job::Work { done: 10, total: 10, ..Default::default() },
         generation: 1,
         failed: 0,
         finished: true,
@@ -199,7 +199,7 @@ fn the_list_says_how_a_search_is_going() {
     assert!(texts.iter().any(|t| t == "Part of a long search was left out"), "{texts:?}");
     // Advanced search's received dates, from the query and back to it.
     a.ui.search_text = "storyboard after:2024-03-01".into();
-    let form = mailcraft_engine::model::search::Advanced::from_query(&a.ui.search_text);
+    let form = promail_engine::model::search::Advanced::from_query(&a.ui.search_text);
     assert_eq!(form.received_after, "2024-03-01");
     a.ui.search_drop = crate::SearchDrop::Advanced(form);
     // (a new popup is drawn from its second frame)
@@ -219,7 +219,7 @@ fn the_search_box_holds_still_as_the_search_tab_comes() {
         for _ in 0..3 {
             let _ = sized_frame(ctx, a, size, vec![]);
         }
-        ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("mailcraft-top-search-input-rect"))).expect("the box")
+        ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("promail-top-search-input-rect"))).expect("the box")
     };
     let before = rect(&ctx, &mut a);
     a.run("search.run", json!({"query": "storyboard"}));

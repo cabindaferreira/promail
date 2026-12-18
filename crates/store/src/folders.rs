@@ -1,6 +1,6 @@
 //! The store: folders' lists of messages, and changes applied to them.
 
-use mailcraft_model::Flags;
+use promail_model::Flags;
 
 use crate::*;
 
@@ -712,7 +712,7 @@ impl Store {
                         account: account.to_string(),
                         path: path.clone(),
                         delimiter,
-                        role: mailcraft_model::FolderRole::Other,
+                        role: promail_model::FolderRole::Other,
                         selectable: true,
                         mailbox,
                         ..Default::default()
@@ -723,7 +723,7 @@ impl Store {
             Op::RenameFolder { from, to } => {
                 let mut moved = Vec::new();
                 for f in list.iter_mut() {
-                    if let Some(new) = mailcraft_model::rebase_path(&f.path, from, to, f.delimiter.or(delimiter)) {
+                    if let Some(new) = promail_model::rebase_path(&f.path, from, to, f.delimiter.or(delimiter)) {
                         let (src, dst) = (self.folder_dir(account, &f.path), self.folder_dir(account, &new));
                         if self.files.exists(&src) {
                             let _ = self.files.remove_dir_all(&dst);
@@ -737,7 +737,7 @@ impl Store {
             }
             Op::DeleteFolder { path } => {
                 let gone: Vec<String> =
-                    list.iter().filter(|f| mailcraft_model::is_within(&f.path, path, f.delimiter.or(delimiter))).map(|f| f.path.clone()).collect();
+                    list.iter().filter(|f| promail_model::is_within(&f.path, path, f.delimiter.or(delimiter))).map(|f| f.path.clone()).collect();
                 for g in &gone {
                     self.clear_folder(account, g)?;
                 }
@@ -755,7 +755,7 @@ impl Store {
             | Op::EmptyFolder { .. }
             | Op::MarkFolderRead { .. } => Vec::new(),
         };
-        mailcraft_model::sort_folders(&mut list);
+        promail_model::sort_folders(&mut list);
         self.write_folders(account, &list)?;
         Ok(changed)
     }

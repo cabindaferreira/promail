@@ -146,7 +146,7 @@ fn endless_quoted_printable_breaks() -> String {
     text
 }
 
-/// How long that card takes: `cargo test --release -p mailcraft-model --lib
+/// How long that card takes: `cargo test --release -p promail-model --lib
 /// how_long_endless_breaks_take -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]

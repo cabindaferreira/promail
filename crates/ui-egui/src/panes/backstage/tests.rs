@@ -81,7 +81,7 @@ fn options_is_in_parts_with_a_search() {
 #[test]
 fn the_work_days_read_from_the_weeks_first_day() {
     use crate::tests::*;
-    use mailcraft_engine::model::dates;
+    use promail_engine::model::dates;
     for (lang, rtl) in [("en", false), ("ru", false), ("he", true)] {
         let (mut a, _) = app(&format!("work-days-{lang}"));
         a.ui.language = lang.into();

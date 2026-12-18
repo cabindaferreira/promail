@@ -1,7 +1,7 @@
 //! Organising mail: categories, pinning, snoozing, inbox rules and the Focused/Other split.
 
-use mailcraft_model::organize::{Rule, RuleAction, Snooze, actions_for};
-use mailcraft_model::{PINNED, is_keyword};
+use promail_model::organize::{Rule, RuleAction, Snooze, actions_for};
+use promail_model::{PINNED, is_keyword};
 
 use super::*;
 
@@ -244,7 +244,7 @@ impl Session {
         // A path another account has too may be what a rule for every account means: left.
         let elsewhere = |s: &Self, path: &str| s.accounts.iter().any(|a| a.config.id != account && a.folders.iter().any(|f| f.path == path));
         let moved = |s: &Self, action: &RuleAction, all: bool| match action {
-            RuleAction::MoveTo(f) if !(all && elsewhere(s, f)) => mailcraft_model::rebase_path(f, from, to, delimiter).map(RuleAction::MoveTo),
+            RuleAction::MoveTo(f) if !(all && elsewhere(s, f)) => promail_model::rebase_path(f, from, to, delimiter).map(RuleAction::MoveTo),
             _ => None,
         };
         let mut rules = self.rules.clone();
@@ -260,7 +260,7 @@ impl Session {
         for a in rules.iter_mut().flat_map(|r| r.actions.iter_mut()) {
             if let RuleAction::MoveToAccount { account: in_account, folder } = a
                 && in_account == account
-                && let Some(new) = mailcraft_model::rebase_path(folder, from, to, delimiter)
+                && let Some(new) = promail_model::rebase_path(folder, from, to, delimiter)
             {
                 *folder = new;
                 changed = true;
@@ -284,7 +284,7 @@ impl Session {
         let before = self.snoozes.clone();
         for s in self.snoozes.iter_mut().filter(|s| s.account == account) {
             for path in [&mut s.folder, &mut s.back_to] {
-                if let Some(new) = mailcraft_model::rebase_path(path, from, to, delimiter) {
+                if let Some(new) = promail_model::rebase_path(path, from, to, delimiter) {
                     *path = new;
                 }
             }
@@ -304,7 +304,7 @@ impl Session {
             .snoozes
             .iter()
             .map(|s| match self.account(&s.account) {
-                Some(a) if a.config.keeps_online() => mailcraft_model::organize::Snooze { subject: String::new(), ..s.clone() },
+                Some(a) if a.config.keeps_online() => promail_model::organize::Snooze { subject: String::new(), ..s.clone() },
                 _ => s.clone(),
             })
             .collect();
@@ -370,13 +370,13 @@ impl Session {
             .collect();
         // The categories the rules file mail under, with their keywords: another computer
         // makes a missing one with the same keyword, so both mark mail the same way.
-        let used: Vec<&mailcraft_model::organize::Category> = self
+        let used: Vec<&promail_model::organize::Category> = self
             .prefs
             .categories
             .iter()
             .filter(|c| self.rules.iter().flat_map(|r| &r.actions).any(|a| matches!(a, RuleAction::Categorize(n) if n.eq_ignore_ascii_case(&c.name))))
             .collect();
-        let doc = serde_json::json!({ "mailcraftRules": 1, "rules": rules, "categories": used });
+        let doc = serde_json::json!({ "promailRules": 1, "rules": rules, "categories": used });
         serde_json::to_vec_pretty(&doc).map_err(|e| CmdError::Failed(e.to_string()))
     }
 
@@ -391,12 +391,12 @@ impl Session {
         }
         // A file saved again by an editor may start with a byte order mark.
         let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
-        let doc: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| CmdError::Failed("not a MailCraft rules file".into()))?;
-        let list = match (doc.get("mailcraftRules"), doc.get("rules").and_then(serde_json::Value::as_array)) {
+        let doc: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| CmdError::Failed("not a Promail rules file".into()))?;
+        let list = match (doc.get("promailRules"), doc.get("rules").and_then(serde_json::Value::as_array)) {
             (Some(_), Some(list)) => list.clone(),
-            _ => return Err(CmdError::Failed("not a MailCraft rules file".into())),
+            _ => return Err(CmdError::Failed("not a Promail rules file".into())),
         };
-        let known: Vec<mailcraft_model::organize::Category> =
+        let known: Vec<promail_model::organize::Category> =
             doc.get("categories").cloned().and_then(|v| serde_json::from_value(v).ok()).unwrap_or_default();
         let mut rules = if replace { Vec::new() } else { self.rules.clone() };
         let (mut added, mut off) = (0usize, 0usize);
@@ -404,8 +404,7 @@ impl Session {
         let mut wanted: Vec<String> = Vec::new();
         for (i, v) in list.into_iter().take(500).enumerate() {
             let email = v.get("accountEmail").and_then(serde_json::Value::as_str).map(str::to_string);
-            let mut rule: Rule =
-                serde_json::from_value(v).map_err(|e| CmdError::Failed(format!("not a MailCraft rules file: rule {}: {e}", i + 1)))?;
+            let mut rule: Rule = serde_json::from_value(v).map_err(|e| CmdError::Failed(format!("not a Promail rules file: rule {}: {e}", i + 1)))?;
             rule.account = None;
             if let Some(email) = email.filter(|e| !e.is_empty()) {
                 match self.accounts.iter().find(|a| a.config.email.eq_ignore_ascii_case(&email)) {
@@ -438,7 +437,7 @@ impl Session {
 
     /// Make the categories called `names` that aren't in the list: with the keyword and colour
     /// they have where rules came from (`known`), when that keyword is free here.
-    fn make_categories(&mut self, names: &[String], known: &[mailcraft_model::organize::Category]) -> Result<(), CmdError> {
+    fn make_categories(&mut self, names: &[String], known: &[promail_model::organize::Category]) -> Result<(), CmdError> {
         for c in names {
             if self.category(c).is_some() {
                 continue;
@@ -458,7 +457,7 @@ impl Session {
         std::iter::once(&m.message_id)
             .chain(std::iter::once(&m.in_reply_to))
             .chain(&m.references)
-            .map(|id| mailcraft_model::thread::norm_id(id).to_ascii_lowercase())
+            .map(|id| promail_model::thread::norm_id(id).to_ascii_lowercase())
             .filter(|id| !id.is_empty())
             .collect()
     }
@@ -494,7 +493,7 @@ impl Session {
         let (mut members, mut taken): (Vec<SharedSummary>, HashSet<MessageKey>) = (Vec::new(), HashSet::new());
         for (account, path) in folders {
             let folder = self.folder_state(&account, &path).messages.clone();
-            for t in mailcraft_model::thread::threads(&folder) {
+            for t in promail_model::thread::threads(&folder) {
                 let msgs: Vec<&SharedSummary> = t.messages.iter().filter_map(|&i| folder.get(i)).collect();
                 if msgs.iter().any(|x| selected.contains(&x.key)) {
                     members.extend(msgs.into_iter().filter(|x| taken.insert(x.key.clone())).cloned());
@@ -619,7 +618,7 @@ impl Session {
         }
         for ((account, folder), mail) in by_folder {
             if let Err(e) = self.transfer(mail, &account, &folder, true) {
-                self.notice(format!("A rule couldn't move mail into {}: {e}", mailcraft_model::utf7::decode(&folder)), true);
+                self.notice(format!("A rule couldn't move mail into {}: {e}", promail_model::utf7::decode(&folder)), true);
             }
         }
         (quiet, matched)
@@ -703,7 +702,7 @@ impl Session {
     // ----- clean up -----
 
     /// Clean Up, as Outlook's: messages of a conversation that a later reply quotes in full go to
-    /// Deleted Items ([`mailcraft_model::cleanup`]). In these folders, every conversation, or
+    /// Deleted Items ([`promail_model::cleanup`]). In these folders, every conversation, or
     /// (`only`) those holding these messages. Bodies not downloaded are left alone.
     pub fn clean_up(&mut self, folders: &[(String, String)], only: Option<&[MessageKey]>) -> CmdResult {
         let categories: Vec<String> = self.prefs.categories.iter().map(|c| c.keyword.clone()).collect();
@@ -719,7 +718,7 @@ impl Session {
                 continue;
             }
             let msgs: Vec<SharedSummary> = self.folder_state(a, f).messages.iter().filter(|m| !m.flags.deleted).cloned().collect();
-            for t in mailcraft_model::thread::threads(&msgs) {
+            for t in promail_model::thread::threads(&msgs) {
                 let members: Vec<&Summary> = t.messages.iter().filter_map(|&i| msgs.get(i).map(|m| &**m)).collect();
                 if members.len() < 2 || only.is_some_and(|keys| !members.iter().any(|m| keys.contains(&m.key))) {
                     continue;
@@ -727,7 +726,7 @@ impl Session {
                 looked += 1;
                 // Only the sources whose text can change the answer are read and parsed: none in a
                 // conversation where nothing may go (all unread, flagged or categorized).
-                let wanted = mailcraft_model::cleanup::texts_wanted(&members, &categories);
+                let wanted = promail_model::cleanup::texts_wanted(&members, &categories);
                 if !wanted.contains(&true) {
                     continue;
                 }
@@ -739,7 +738,7 @@ impl Session {
                     })
                     .collect();
                 gone.extend(
-                    mailcraft_model::cleanup::redundant(&members, &texts, &categories)
+                    promail_model::cleanup::redundant(&members, &texts, &categories)
                         .into_iter()
                         .filter_map(|i| members.get(i).map(|m| m.key.clone())),
                 );

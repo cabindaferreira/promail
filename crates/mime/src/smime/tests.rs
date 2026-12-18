@@ -137,13 +137,13 @@ fn a_cms_says_what_it_is() {
     assert_eq!(protection(&message), Protection::Opaque(signed.clone()));
 }
 
-/// What MailCraft writes for a signed message is 7-bit, short-lined and without trailing
+/// What Promail writes for a signed message is 7-bit, short-lined and without trailing
 /// spaces, whatever it holds: accented text, trailing spaces, a long line, an attached message
 /// with 8-bit text.
 #[test]
 fn a_message_to_sign_is_safe_to_sign() {
     let d = crate::Draft {
-        to: vec![mailcraft_model::EmailAddress::new("Ana", "ana@posteo.example")],
+        to: vec![promail_model::EmailAddress::new("Ana", "ana@posteo.example")],
         subject: "Caf\u{e9}".into(),
         body: format!("Ol\u{e1}, a line with trailing spaces   \nand a long line {}", "x".repeat(1200)),
         attachments: vec![crate::OutAttachment {
@@ -156,7 +156,7 @@ fn a_message_to_sign_is_safe_to_sign() {
         ..Default::default()
     };
     let raw =
-        crate::build(&d, &mailcraft_model::EmailAddress::new("Riley", "riley@studio.example"), 1_800_000_000, "<a@b>").expect("the message builds");
+        crate::build(&d, &promail_model::EmailAddress::new("Riley", "riley@studio.example"), 1_800_000_000, "<a@b>").expect("the message builds");
     let (_, entity) = entity_of(&raw);
     let bad: Vec<String> = entity
         .split(|b| *b == b'\n')
@@ -174,7 +174,7 @@ fn a_message_to_sign_is_safe_to_sign() {
 /// The list can tell signed and encrypted mail from its header alone.
 #[test]
 fn the_header_says_what_protects_it() {
-    use mailcraft_model::Smime;
+    use promail_model::Smime;
     let summary = |raw: &str| crate::summary_from_header(raw.as_bytes(), Default::default(), Default::default(), 0, 0).smime;
     assert_eq!(summary(SIGNED), Smime::Signed);
     assert_eq!(
@@ -324,7 +324,7 @@ fn junk_never_panics() {
 
 /// A 50 MB message of pictures that isn't signed or encrypted is told so from its header: well
 /// under the time a full parse of it takes. Timed, so in release only:
-/// `cargo test -p mailcraft-mime --release -- --ignored a_big_plain_message`.
+/// `cargo test -p promail-mime --release -- --ignored a_big_plain_message`.
 #[test]
 #[ignore = "a measurement"]
 fn a_big_plain_message_is_not_parsed_to_say_it_is_unprotected() {

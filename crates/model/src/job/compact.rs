@@ -85,7 +85,7 @@ impl DataFileHealth {
     /// Compressed again without being asked from this share of it kept raw.
     pub const AUTO_RAW: f32 = 0.10;
 
-    /// Worth compacting when MailCraft is idle: a gigabyte and a fifth of the file to give back,
+    /// Worth compacting when Promail is idle: a gigabyte and a fifth of the file to give back,
     /// or a gigabyte to save by compressing what's kept raw.
     pub fn needs_compacting(&self) -> bool {
         let share = (self.file_bytes as f64 * Self::AUTO_SHARE) as u64;
@@ -167,10 +167,10 @@ pub fn next_pace(pace: u64, took_ms: u64, base_ms: u64) -> u64 {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum CompactMode {
-    /// MailCraft has been left alone: anything the user does stops it.
+    /// Promail has been left alone: anything the user does stops it.
     #[default]
     Idle,
-    /// MailCraft is closing.
+    /// Promail is closing.
     Close,
     /// Asked for (File › Info › Compact now).
     Manual,

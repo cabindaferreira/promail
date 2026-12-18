@@ -9,7 +9,7 @@ pub fn import_into(path: &Path, store: &Store, account: &str, opts: &ImportOptio
     let skip = if opts.resume {
         match resume::load(store, account) {
             resume::Found::Nothing => None,
-            resume::Found::Unsound => return Ok(blocked(mailcraft_model::job::Blocked::SourceChanged)),
+            resume::Found::Unsound => return Ok(blocked(promail_model::job::Blocked::SourceChanged)),
             resume::Found::Some(cp) if cp.state == resume::CheckState::Done => return Ok(cp.imported(store, account)),
             resume::Found::Some(cp) => Some(out.resume_from(*cp)),
         }
@@ -27,12 +27,12 @@ pub fn import_into(path: &Path, store: &Store, account: &str, opts: &ImportOptio
     }
     // Too little room left to go on: it waits for more, with nothing read.
     if let Some(free) = out.short_of_room() {
-        return Ok(blocked(mailcraft_model::job::Blocked::DiskFull { free }));
+        return Ok(blocked(promail_model::job::Blocked::DiskFull { free }));
     }
     // The account's data file has a bigger cache while the import writes, and lets go of it
     // however the import ends.
     let cache = match opts.tuning().cache_bytes {
-        0 => mailcraft_store::BULK_CACHE,
+        0 => promail_store::BULK_CACHE,
         n => n,
     };
     let _bulk = Bulk::begin(store, account, cache);
@@ -131,9 +131,9 @@ fn conclude(
     // nothing written.
     if ctx.resume.is_some() && !out.note_ready() {
         let why = match &planned {
-            _ if ctx.changed.load(Ordering::Relaxed) => Some(mailcraft_model::job::Blocked::SourceChanged),
+            _ if ctx.changed.load(Ordering::Relaxed) => Some(promail_model::job::Blocked::SourceChanged),
             Ok(Err(e)) => Some(resume::blocked_by(e)),
-            Err(_) => Some(mailcraft_model::job::Blocked::SourceChanged),
+            Err(_) => Some(promail_model::job::Blocked::SourceChanged),
             Ok(Ok(())) => None,
         };
         if let Some(why) = why {
@@ -187,7 +187,7 @@ fn conclude(
 }
 
 /// An import that couldn't go on from where it stopped, and why.
-fn blocked(why: mailcraft_model::job::Blocked) -> Imported {
+fn blocked(why: promail_model::job::Blocked) -> Imported {
     Imported { blocked: Some(why), ..Imported::default() }
 }
 

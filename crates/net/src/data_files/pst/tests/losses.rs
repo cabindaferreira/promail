@@ -1,8 +1,8 @@
 //! What an import loses, and how far it says it has got when it does.
 
-use mailcraft_model::EmailAddress;
-use mailcraft_model::job::SkipReason;
-use mailcraft_store::Store;
+use promail_model::EmailAddress;
+use promail_model::job::SkipReason;
+use promail_store::Store;
 
 use super::super::item::Item;
 use super::super::out::Out;

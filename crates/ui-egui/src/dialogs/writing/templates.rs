@@ -2,8 +2,8 @@
 //! each formatted in a message editor of its own, as a signature is. Opened from a message's
 //! ribbon, a new one may start with the text selected there.
 
-use mailcraft_engine::Template;
-use mailcraft_engine::mime::rich::{self, Styles};
+use promail_engine::Template;
+use promail_engine::mime::rich::{self, Styles};
 use serde_json::Value;
 
 use super::signatures::SignatureEditor;
@@ -187,7 +187,7 @@ pub(super) fn draw(ui: &mut Ui, f: &mut TemplatesForm, s: &Session, t: &Tokens, 
     }
     ui.add_space(6.0);
     label_over(ui, t, "Title");
-    ui.add(crate::widgets::line_edit(&mut f.title).desired_width(f32::INFINITY).char_limit(mailcraft_engine::TEMPLATE_TITLE_MAX));
+    ui.add(crate::widgets::line_edit(&mut f.title).desired_width(f32::INFINITY).char_limit(promail_engine::TEMPLATE_TITLE_MAX));
     // What's wrong with it, under it (it was under the text, a field away).
     if let Some(p) = f.title_problem() {
         field_error(ui, t, &p);

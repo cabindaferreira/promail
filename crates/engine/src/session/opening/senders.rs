@@ -2,7 +2,7 @@
 //! list share, gathered once from the accounts, the address book, the people written to and the
 //! directory's answers, and counted again as those change.
 
-use mailcraft_model::lookalike::{self, KnownPeople, SenderCheck, SenderWarning};
+use promail_model::lookalike::{self, KnownPeople, SenderCheck, SenderWarning};
 
 use super::*;
 

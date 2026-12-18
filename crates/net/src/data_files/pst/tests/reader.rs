@@ -9,8 +9,8 @@ use std::rc::Rc;
 use std::sync::mpsc;
 use std::time::Duration;
 
-use mailcraft_model::job::SkipReason;
-use mailcraft_pst::{
+use promail_model::job::SkipReason;
+use promail_pst::{
     Attachment, AttachmentData, Message, PstFile, PstStore,
     write::{self, NewAttachment, NewMessage},
 };
@@ -269,7 +269,7 @@ fn with_nested_messages(dir: &Path) -> PathBuf {
 /// read again and again), so it's long: these imports take a fifth of a second alone, but 12 to
 /// 16 s with 6 runs of the net tests at once, and failed the old 20 s in most such runs.
 fn import_in_time(path: &Path, dir: &Path) -> (super::super::Imported, Vec<Vec<u8>>) {
-    use mailcraft_store::Store;
+    use promail_store::Store;
     let (path, cache) = (path.to_path_buf(), dir.join("cache"));
     let (tx, rx) = mpsc::channel();
     std::thread::spawn(move || {
@@ -283,7 +283,7 @@ fn import_in_time(path: &Path, dir: &Path) -> (super::super::Imported, Vec<Vec<u
 /// MEASURE: a small data file's import, as the app makes one (a cache on disk, its own lanes),
 /// twenty times: the slowest and the median, and where the median one's time went. Run in
 /// release, alone and beside other work:
-/// `cargo test --release -p mailcraft-net --lib measure_a_small_import -- --ignored --nocapture`.
+/// `cargo test --release -p promail-net --lib measure_a_small_import -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
 fn measure_a_small_import() {
@@ -291,7 +291,7 @@ fn measure_a_small_import() {
     let path = with_nested_messages(&dir);
     let mut runs: Vec<(Duration, super::super::ImportStats)> = (0..20)
         .map(|n| {
-            let store = mailcraft_store::Store::open(dir.join(format!("cache{n}"))).unwrap();
+            let store = promail_store::Store::open(dir.join(format!("cache{n}"))).unwrap();
             let began = std::time::Instant::now();
             let done = super::import(&path, &store, "a1", &mut |_| {}).unwrap();
             (began.elapsed(), done.stats)
@@ -319,12 +319,12 @@ fn measure_a_small_import() {
 /// A message's subject and its attachments' names, an attached message's as its own tree:
 /// `Outer[Middle[…], empty.txt]`.
 fn tree(raw: &[u8]) -> String {
-    let p = mailcraft_mime::parse(raw).unwrap();
+    let p = promail_mime::parse(raw).unwrap();
     let parts: Vec<String> = p
         .attachments
         .iter()
         .map(|a| match a.name.strip_suffix(".eml") {
-            Some(_) => tree(&mailcraft_mime::attachment_data(raw, a.index).unwrap()),
+            Some(_) => tree(&promail_mime::attachment_data(raw, a.index).unwrap()),
             None => a.name.clone(),
         })
         .collect();
@@ -465,9 +465,9 @@ fn with_a_big_value(dir: &Path, nid: u64, prop: u16) -> PathBuf {
     path
 }
 
-fn binary_len(value: Option<&mailcraft_pst::PropertyValue>) -> Option<usize> {
+fn binary_len(value: Option<&promail_pst::PropertyValue>) -> Option<usize> {
     match value {
-        Some(mailcraft_pst::PropertyValue::Binary(b)) => Some(b.buffer().len()),
+        Some(promail_pst::PropertyValue::Binary(b)) => Some(b.buffer().len()),
         _ => None,
     }
 }
@@ -562,8 +562,8 @@ fn an_attached_message_in_the_message_tree_reads_when_its_own_tree_is_damaged() 
 /// by reason; the message comes in without them, and isn't counted as skipped.
 #[test]
 fn an_unreadable_attachment_and_a_link_are_counted() {
-    use mailcraft_model::job::SkipReason;
-    use mailcraft_store::Store;
+    use promail_model::job::SkipReason;
+    use promail_store::Store;
     let dir = scratch("pst-unread-and-link");
     let path = dir.join("left-out.pst");
     let files = [file("letter.bin", b"twelve bytes"), file("share.txt", b"a path")];
@@ -591,7 +591,7 @@ fn an_unreadable_attachment_and_a_link_are_counted() {
     assert_eq!(done.skips.into_iter().collect::<Vec<_>>(), [(SkipReason::AttachmentUnreadable, 1), (SkipReason::AttachmentLink, 1)]);
     let st = done.folders.iter().find_map(|f| store.load_folder("a1", &f.path).ok().filter(|s| !s.messages.is_empty())).unwrap();
     assert!(!st.messages[0].has_attachments);
-    let p = mailcraft_mime::parse(&store.read_body(&st.messages[0].key).unwrap()).unwrap();
+    let p = promail_mime::parse(&store.read_body(&st.messages[0].key).unwrap()).unwrap();
     assert!(p.attachments.is_empty(), "{:?}", p.attachments.iter().map(|a| &a.name).collect::<Vec<_>>());
 }
 
@@ -623,13 +623,13 @@ fn class_from_subject(f: &mut [u8], subject: &str) {
 /// doesn't, and its other files still do.
 #[test]
 fn hidden_files_are_left_out_by_the_items_class() {
-    use mailcraft_store::Store;
+    use promail_store::Store;
     let names = |path: &Path, cache: &Path| {
         let store = Store::open(cache).unwrap();
         let done = super::import(path, &store, "a1", &mut |_| {}).unwrap();
         assert_eq!((done.messages, done.skipped), (2, 0), "{done:?}");
         let sources = everything(&store, "a1").2;
-        sources.iter().flat_map(|raw| mailcraft_mime::parse(raw).unwrap().attachments).map(|a| a.name).collect::<Vec<_>>()
+        sources.iter().flat_map(|raw| promail_mime::parse(raw).unwrap().attachments).map(|a| a.name).collect::<Vec<_>>()
     };
     let dir = scratch("pst-hidden-by-class");
     for (subject, kept) in [("IPM.Note", true), ("IPM.Schedule.Meeting.Request", false)] {

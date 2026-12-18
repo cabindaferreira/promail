@@ -2,7 +2,7 @@
 //! put in once as a default (and again only when the organisation gives another) or held as it
 //! locked them; and the organisation's name and logo for File › About.
 
-use mailcraft_engine::policy::Organisation;
+use promail_engine::policy::Organisation;
 
 use super::*;
 

@@ -4,7 +4,7 @@
 //! the raw secret read with `NCryptDeriveKey` and `BCRYPT_KDF_RAW_SECRET` (named `TRUNCATE` in
 //! CNG; it comes little-endian), the X9.63 derivation done in Rust).
 //!
-//! With `macos/sec.rs`, the only place in MailCraft that allows `unsafe`: every block says why
+//! With `macos/sec.rs`, the only place in Promail that allows `unsafe`: every block says why
 //! it holds, every handle is freed by [`Object`] whatever happens, and every size is checked
 //! before it's used.
 #![allow(unsafe_code)]
@@ -12,7 +12,7 @@
 use std::ffi::c_void;
 use std::ptr::{null, null_mut};
 
-use mailcraft_smime::cert::Hash;
+use promail_smime::cert::Hash;
 use windows_sys::Win32::Security::Cryptography::{
     BCRYPT_ECCPUBLIC_BLOB, BCRYPT_ECDH_PUBLIC_P256_MAGIC, BCRYPT_ECDH_PUBLIC_P384_MAGIC, BCRYPT_ECDSA_PUBLIC_P256_MAGIC,
     BCRYPT_ECDSA_PUBLIC_P384_MAGIC, BCRYPT_KDF_RAW_SECRET, BCRYPT_OAEP_PADDING_INFO, BCRYPT_SHA1_ALGORITHM, BCRYPT_SHA256_ALGORITHM,

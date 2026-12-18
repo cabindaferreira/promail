@@ -105,9 +105,9 @@ fn texts_made_aside_fit_the_list_as_it_is() {
 
 /// A session searching in the background, its cache holding folder `F` of `messages`.
 fn session_with(messages: Vec<SharedSummary>) -> Session {
-    let mut s = Session::open(Some(mailcraft_store::Store::memory()), mailcraft_model::dates::Clock::new(0, 0));
+    let mut s = Session::open(Some(promail_store::Store::memory()), promail_model::dates::Clock::new(0, 0));
     s.set_background_search(true);
-    s.cache.insert(key("F"), mailcraft_store::FolderState { validity: 1, messages, ..Default::default() });
+    s.cache.insert(key("F"), promail_store::FolderState { validity: 1, messages, ..Default::default() });
     s
 }
 

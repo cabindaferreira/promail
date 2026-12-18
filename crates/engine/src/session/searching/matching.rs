@@ -10,8 +10,8 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use mailcraft_model::search::{WholeText, indexed};
-use mailcraft_store::search::{Blob, DocInfo, Field, Reader};
+use promail_model::search::{WholeText, indexed};
+use promail_store::search::{Blob, DocInfo, Field, Reader};
 
 use super::folded::{Folded, TextOf};
 use super::look_up::Terms;
@@ -380,11 +380,11 @@ impl Verifying {
             match self.folding.as_mut() {
                 // Folded once for every phrase asked, and kept.
                 Some(folding) => {
-                    let folded = mailcraft_model::search::fold_all(chunk);
+                    let folded = promail_model::search::fold_all(chunk);
                     for (a, f) in self.atoms.iter().zip(self.found.iter_mut()) {
                         if let Atom::Phrase(TextField::Body, words, _) = a
                             && !*f
-                            && mailcraft_model::search::folded_has_phrase(&folded, words)
+                            && promail_model::search::folded_has_phrase(&folded, words)
                         {
                             *f = true;
                         }
@@ -415,7 +415,7 @@ impl Verifying {
             for (a, f) in self.atoms.iter().zip(self.found.iter_mut()) {
                 if let Atom::Phrase(TextField::Body, words, _) = a
                     && !*f
-                    && mailcraft_model::search::folded_has_phrase(folded, words)
+                    && promail_model::search::folded_has_phrase(folded, words)
                 {
                     *f = true;
                 }

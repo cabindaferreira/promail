@@ -61,7 +61,7 @@ pub(super) fn edit_account(ui: &mut Ui, f: &mut EditForm, s: &Session, t: &Token
             // own for the outgoing server.
             if !f.oauth {
                 f.sign_in.outgoing_ui(ui);
-                if f.sign_in.outgoing != mailcraft_engine::model::SignInMethod::None {
+                if f.sign_in.outgoing != promail_engine::model::SignInMethod::None {
                     f.smtp_sign_in.ui(ui, w);
                 }
             }

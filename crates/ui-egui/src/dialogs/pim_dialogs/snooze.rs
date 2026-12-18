@@ -1,7 +1,7 @@
 //! Snooze › Choose a date…: the messages selected come back at a time of the user's own (issue
 //! #274: only the menu's four times were offered).
 
-use mailcraft_engine::model::organize::SnoozeUntil;
+use promail_engine::model::organize::SnoozeUntil;
 
 use super::pattern::form_day;
 use super::*;

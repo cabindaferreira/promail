@@ -5,7 +5,7 @@
 //! wanted), and a right-click choosing which are shown. The rows lay their parts out in the same
 //! columns.
 
-use mailcraft_engine::{Arrange, COLUMN_WIDTH, ListColumn};
+use promail_engine::{Arrange, COLUMN_WIDTH, ListColumn};
 
 use super::*;
 

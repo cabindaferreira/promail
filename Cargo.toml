@@ -5,29 +5,29 @@ members = ["crates/*", "apps/*", "xtask"]
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "0.44.0"
+version = "1.10.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.98"
-repository = "https://github.com/ZIDAN44/mailcraft"
+repository = "https://github.com/cabindaferreira/promail"
 
 [workspace.dependencies]
 # internal
-mailcraft-model = { path = "crates/model" }
-mailcraft-mime = { path = "crates/mime" }
-mailcraft-store = { path = "crates/store" }
-mailcraft-pst = { path = "crates/pst" }
-mailcraft-jmap = { path = "crates/jmap" }
-mailcraft-print = { path = "crates/print" }
-mailcraft-smime = { path = "crates/smime" }
-mailcraft-pgp = { path = "crates/pgp" }
-mailcraft-keys = { path = "crates/keys" }
-mailcraft-net = { path = "crates/net" }
-mailcraft-engine = { path = "crates/engine" }
-mailcraft-ui-egui = { path = "crates/ui-egui" }
+promail-model = { path = "crates/model" }
+promail-mime = { path = "crates/mime" }
+promail-store = { path = "crates/store" }
+promail-pst = { path = "crates/pst" }
+promail-jmap = { path = "crates/jmap" }
+promail-print = { path = "crates/print" }
+promail-smime = { path = "crates/smime" }
+promail-pgp = { path = "crates/pgp" }
+promail-keys = { path = "crates/keys" }
+promail-net = { path = "crates/net" }
+promail-engine = { path = "crates/engine" }
+promail-ui-egui = { path = "crates/ui-egui" }
 
 # The Craft apps' shared crates (storytold/craft-libs), all at one revision: kept up by the suite,
-# so their fixes reach MailCraft with a bump of this pin.
+# so their fixes reach Promail with a bump of this pin.
 craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "b24eba64758f1b9135e7a3afab1af88260f9323b" }
 # The control channel AI agents reach the open window by, and the MCP server (issue #255).
 craft-control = { git = "https://github.com/storytold/craft-libs", rev = "b24eba64758f1b9135e7a3afab1af88260f9323b" }
@@ -83,7 +83,7 @@ todo = "warn"
 too_many_arguments = "allow"
 type_complexity = "allow"
 
-# Line tables only for MailCraft's own crates (a panic still says file:line) and no debug
+# Line tables only for Promail's own crates (a panic still says file:line) and no debug
 # information for the others: links, the target folder and Windows' PDBs shrink a lot (as the
 # other Craft apps build; the shared CI gate already sets it).
 [profile.dev]

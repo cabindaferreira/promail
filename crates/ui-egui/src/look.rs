@@ -1,4 +1,4 @@
-//! How MailCraft looks and moves: colours and type, icons drawn in code, widgets and a
+//! How Promail looks and moves: colours and type, icons drawn in code, widgets and a
 //! drop-down's keys, motion, fonts (the interface's, and the computer's to write in), thumbnails,
 //! background work's progress, and right-to-left text.
 

@@ -6,9 +6,9 @@
 use std::sync::Arc;
 
 use egui::{Align2, Margin, Rect, RichText, Sense, Ui, pos2, vec2};
-use mailcraft_engine::model::dates;
-use mailcraft_engine::model::ical::Privacy;
-use mailcraft_engine::{EventHit, EventWhen, Session};
+use promail_engine::model::dates;
+use promail_engine::model::ical::Privacy;
+use promail_engine::{EventHit, EventWhen, Session};
 
 use super::{calendar_name, color, event_title, hm, time_strip};
 use crate::icons::{self, Icon};

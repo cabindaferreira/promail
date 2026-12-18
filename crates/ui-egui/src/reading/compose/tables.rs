@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 
-use mailcraft_engine::Compose;
+use promail_engine::Compose;
 use rich_edit::CardFor;
 
 use super::*;

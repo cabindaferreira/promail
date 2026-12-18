@@ -1,7 +1,7 @@
 use std::hint::black_box;
 use std::time::Instant;
 
-use mailcraft_pst::{Bytes, PropertyValue, Utf16};
+use promail_pst::{Bytes, PropertyValue, Utf16};
 use proptest::prelude::*;
 
 use super::*;
@@ -73,7 +73,7 @@ proptest! {
 }
 
 /// How long turning a multi-megabyte UTF-16 and 8-bit text property into its value takes.
-/// `cargo test --release -p mailcraft-net --lib text_property_speed -- --ignored --nocapture`
+/// `cargo test --release -p promail-net --lib text_property_speed -- --ignored --nocapture`
 #[test]
 #[ignore = "a measurement"]
 fn text_property_speed() {

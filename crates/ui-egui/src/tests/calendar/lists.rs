@@ -183,7 +183,7 @@ fn long_lists_scroll_in_order_and_follow_changes() {
 /// What People, Tasks and Notes cost a frame with 5,000 contacts, 3,000 tasks and 1,000 notes, at
 /// the top and scrolled, and a fingerprint of what each draws (the same before and after a change
 /// that only makes it faster). Run in release under the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_long_lists -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_long_lists -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_long_lists() {

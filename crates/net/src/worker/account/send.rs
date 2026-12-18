@@ -125,7 +125,7 @@ impl Worker {
 
     /// Gmail files sent mail itself.
     fn files_itself(&self) -> bool {
-        mailcraft_model::files_sent_mail_itself(&self.acc.smtp.host)
+        promail_model::files_sent_mail_itself(&self.acc.smtp.host)
     }
 
     /// The folder a sent message's copy goes in: the one it was sent with, else the account's
@@ -417,7 +417,7 @@ impl Worker {
                 self.tell_transfer(going.clone());
             }
             let Some(raw) = self.store.outbox_raw(&self.acc.id, item.id) else { continue };
-            let raw = if item.not_before > 0 { mailcraft_mime::with_date(&raw, now()) } else { raw };
+            let raw = if item.not_before > 0 { promail_mime::with_date(&raw, now()) } else { raw };
             let sent = self.deliver(&raw, &item.from, &item.recipients, item.sent_folder.as_deref());
             match sent {
                 Ok(()) => {
@@ -432,7 +432,7 @@ impl Worker {
                     if let Some(e) = kept {
                         log::error!("{}: message {} sent, but it couldn't be taken out of the Outbox: {e}", self.acc.id, item.id);
                         let message = format!(
-                            "a message was sent, but it couldn't be taken out of the Outbox ({e}): it isn't sent again while MailCraft runs; delete it there"
+                            "a message was sent, but it couldn't be taken out of the Outbox ({e}): it isn't sent again while Promail runs; delete it there"
                         );
                         self.sink.emit(Event::Notice { account: self.id(), message });
                     }
@@ -500,7 +500,7 @@ impl Worker {
             // POP: Sent Items is on this computer.
             if let Some(Conn::Pop) = self.conn.as_ref() {
                 let folder = sent_folder.unwrap_or_else(|| "Sent Items".into());
-                let flags = mailcraft_model::Flags { seen: true, ..Default::default() };
+                let flags = promail_model::Flags { seen: true, ..Default::default() };
                 return crate::pop::file_locally(&self.store, &self.acc.id, &folder, raw, flags, now()).map(|_| Some((folder, false)));
             }
             let Some(folder) = self.sent_folder(sent_folder)? else { return Ok(None) };

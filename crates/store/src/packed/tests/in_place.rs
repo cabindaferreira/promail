@@ -1,7 +1,7 @@
-//! Store tests: a MailCraft data file the user chose for an account, used where it is: never
+//! Store tests: a Promail data file the user chose for an account, used where it is: never
 //! copied, never removed, and refused when it can't be used there.
 
-use mailcraft_model::{Folder, FolderRole};
+use promail_model::{Folder, FolderRole};
 
 use super::*;
 
@@ -19,7 +19,7 @@ fn old_file(t: &std::path::Path, kept: bool) -> std::path::PathBuf {
     st.messages.push(Summary { key: k.clone(), subject: "hi".into(), ..Default::default() }.into());
     old.save_folder("o1", "INBOX", &st).unwrap();
     old.save_account_doc("o1", "import.json", &serde_json::json!({"version": 1, "state": "done"})).unwrap();
-    old.save_ops("o1", &[mailcraft_model::Op::Expunge { keys: vec![k] }]).unwrap();
+    old.save_ops("o1", &[promail_model::Op::Expunge { keys: vec![k] }]).unwrap();
     old.outbox_add("o1", &crate::OutboxItem { id: 4, ..Default::default() }, b"Subject: later\r\n\r\nx").unwrap();
     let file = old.data_file("o1").unwrap();
     if !kept {
@@ -38,7 +38,7 @@ fn a_chosen_data_file_is_the_accounts_where_it_is() {
     let t = temp("in-place");
     let file = old_file(&t, false);
     let size = std::fs::metadata(&file).unwrap().len();
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     s.save_accounts(&[account("p7", "zoe@studio.example")]).unwrap();
     assert_eq!(s.use_in_place("p7", &file).unwrap(), file);
     assert_eq!(s.data_file("p7").as_deref(), Some(file.as_path()), "where it is");
@@ -54,8 +54,8 @@ fn a_chosen_data_file_is_the_accounts_where_it_is() {
     assert_eq!(s.load_account_doc::<Option<serde_json::Value>>("p7", "import.json").unwrap(), None);
     assert_eq!(s.outbox("p7").len(), 1, "its unsent mail is this account's to send");
     // Nothing was copied: the data files' folder has no file of it.
-    let files = t.join("MailCraft Files");
-    assert!(std::fs::read_dir(&files).unwrap().flatten().all(|e| e.path().extension().is_none_or(|x| x != "mailcraft")), "nothing copied in");
+    let files = t.join("Promail Files");
+    assert!(std::fs::read_dir(&files).unwrap().flatten().all(|e| e.path().extension().is_none_or(|x| x != "promail")), "nothing copied in");
     assert!(std::fs::metadata(&file).unwrap().len() >= size);
 
     // Deleted as an account's data file is (an import thrown away, an account started again):
@@ -74,7 +74,7 @@ fn a_chosen_data_file_is_the_accounts_where_it_is() {
     // Removed, as any account's: it stays, no one's.
     assert_eq!(s.remove_account("p8").unwrap().as_deref(), Some(file.as_path()));
 
-    // Copied in by another account (File › Open), MailCraft's copy is MailCraft's: removed with it.
+    // Copied in by another account (File › Open), Promail's copy is Promail's: removed with it.
     assert_eq!(s.import_data_file("c1", &file).unwrap(), 1);
     assert_eq!(s.load_account_doc::<Option<bool>>("c1", crate::IN_PLACE).unwrap(), None);
     let copy = s.data_file("c1").unwrap();
@@ -86,23 +86,23 @@ fn a_chosen_data_file_is_the_accounts_where_it_is() {
 #[test]
 fn a_data_file_that_cant_be_used_where_it_is_is_refused() {
     let t = temp("in-place-refused");
-    let s = Store::open_packed(t.join("app"), t.join("MailCraft Files")).unwrap();
+    let s = Store::open_packed(t.join("app"), t.join("Promail Files")).unwrap();
     let refused = |path: &std::path::Path| s.use_in_place("p1", path).unwrap_err();
     // Not one: another kind of file, junk, a folder, nothing there.
     let pst = t.join("Archive.pst");
     std::fs::write(&pst, b"!BDN").unwrap();
-    assert!(refused(&pst).contains("isn't a MailCraft data file"));
-    let junk = t.join("junk.mailcraft");
+    assert!(refused(&pst).contains("isn't a Promail data file"));
+    let junk = t.join("junk.promail");
     std::fs::write(&junk, b"not a database at all").unwrap();
     assert!(refused(&junk).contains("wasn't closed properly"), "{}", refused(&junk));
-    let dir = t.join("dir.mailcraft");
+    let dir = t.join("dir.promail");
     std::fs::create_dir_all(&dir).unwrap();
     assert!(refused(&dir).contains("isn't a file"));
-    assert!(refused(&t.join("gone.mailcraft")).contains("can't be read"));
+    assert!(refused(&t.join("gone.promail")).contains("can't be read"));
     // An account in another data folder that still has it; open there, refused before it's read.
     let file = old_file(&t, true);
     let held = refused(&file);
-    assert!(held.contains("another MailCraft data folder") && held.contains(&t.join("old").display().to_string()), "{held}");
+    assert!(held.contains("another Promail data folder") && held.contains(&t.join("old").display().to_string()), "{held}");
     let old = Store::open_packed(t.join("old"), t.join("Old Files")).unwrap();
     old.load_folders("o1").unwrap();
     assert!(refused(&file).contains("open in another program"), "{}", refused(&file));
@@ -119,8 +119,8 @@ fn a_data_file_that_cant_be_used_where_it_is_is_refused() {
     // Nothing was named for the account.
     assert_eq!(s.data_file("p1"), None);
     // Free, and in the data files' folder: named as theirs are, so it moves with them.
-    let inside = t.join("MailCraft Files").join("zoe@studio.example (old).mailcraft");
+    let inside = t.join("Promail Files").join("zoe@studio.example (old).promail");
     std::fs::copy(&file, &inside).unwrap();
     assert_eq!(s.use_in_place("p1", &inside).unwrap(), inside);
-    assert_eq!(listed(&t.join("app"))["p1"], "zoe@studio.example (old).mailcraft");
+    assert_eq!(listed(&t.join("app"))["p1"], "zoe@studio.example (old).promail");
 }

@@ -2,7 +2,7 @@
 //! button, always in sight. Its words are Portuguese, as the rest of Promail's own.
 
 use egui::{Sense, Ui, vec2};
-use mailcraft_engine::Session;
+use promail_engine::Session;
 use serde_json::json;
 
 use crate::backstage::Page;

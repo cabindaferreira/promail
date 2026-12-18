@@ -174,11 +174,11 @@ fn new_mail_is_announced_and_counted_in_the_title() {
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
     frame(&ctx, &mut a, vec![]);
-    assert_eq!(a.ui.title_shown, "(3) Inbox – MailCraft");
+    assert_eq!(a.ui.title_shown, "(3) Inbox – Promail");
     assert!(shown.lock().unwrap().is_empty(), "the mail already there isn't news");
     let m = |uid: u32, who: &str, subject: &str| Summary {
         key: MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: 1, uid },
-        from: mailcraft_engine::model::EmailAddress::new(who, "x@y.example"),
+        from: promail_engine::model::EmailAddress::new(who, "x@y.example"),
         subject: subject.into(),
         date: NOW - 5,
         ..Default::default()
@@ -239,14 +239,14 @@ fn a_text_attachment_previews_in_its_charset() {
         Content-Transfer-Encoding: 8bit\r\n\r\nCaf\xe9 au lait\r\n\
         --b1\r\nContent-Type: text/plain; charset=utf-16\r\nContent-Disposition: attachment; filename=\"wide.txt\"\r\n\
         Content-Transfer-Encoding: quoted-printable\r\n\r\n=FF=FEh=00i=00\r\n--b1--\r\n";
-    let p = mailcraft_engine::mime::parse(raw).unwrap();
+    let p = promail_engine::mime::parse(raw).unwrap();
     assert_eq!(p.attachments.len(), 2);
     let shown: Vec<String> = p.attachments.iter().map(|a| crate::reading::previewed_text(raw, a).unwrap()).collect();
     assert!(shown[0].starts_with("Caf\u{e9} au lait"), "{:?}", shown[0]);
     assert_eq!(shown[1].trim_end(), "hi");
     assert!(shown.iter().all(|t| !t.contains('\u{fffd}')));
     // Saved, the Windows-1252 file is still its own bytes.
-    assert!(mailcraft_engine::mime::attachment_data(raw, 0).unwrap().starts_with(b"Caf\xe9"));
+    assert!(promail_engine::mime::attachment_data(raw, 0).unwrap().starts_with(b"Caf\xe9"));
 }
 
 /// Ctrl+A goes to what was last clicked: the attachments when they were, else the mail list.
@@ -328,8 +328,8 @@ fn motion_plays_and_stops() {
 #[test]
 fn html_pictures_show_at_the_size_the_message_sets() {
     use crate::reading::body::shown_size;
-    use mailcraft_engine::mime::ImageSize;
-    use mailcraft_engine::mime::layout::Width;
+    use promail_engine::mime::ImageSize;
+    use promail_engine::mime::layout::Width;
     let v = egui::vec2;
     let set = |w: Option<Width>, h: Option<u32>, m: Option<u32>| Some(ImageSize { width: w, height: h, max_width: m });
     // A logo twice as sharp as it says: at what it says.
@@ -385,11 +385,11 @@ fn a_message_text_first_says_its_files_are_coming() {
     frame(&ctx, &mut a, vec![]);
     let key = a.session.list.first().map(|m| m.key.clone()).unwrap();
     a.session.open_message(&key);
-    let d = mailcraft_engine::mime::Draft { subject: "Rushes".into(), body: "Here's the reel.".into(), ..Default::default() };
-    let file = mailcraft_engine::mime::PendingFile { name: "reel.mov".into(), mime: "video/quicktime".into(), size: 12 << 20, ..Default::default() };
-    let from = mailcraft_engine::model::EmailAddress::new("Sam", "sam@studio.example");
-    let raw = mailcraft_engine::mime::text_first(&d, &from, NOW, "<r@x>", &[file]).unwrap();
-    a.session.apply(mailcraft_engine::model::Event::Body { key: key.clone(), raw });
+    let d = promail_engine::mime::Draft { subject: "Rushes".into(), body: "Here's the reel.".into(), ..Default::default() };
+    let file = promail_engine::mime::PendingFile { name: "reel.mov".into(), mime: "video/quicktime".into(), size: 12 << 20, ..Default::default() };
+    let from = promail_engine::model::EmailAddress::new("Sam", "sam@studio.example");
+    let raw = promail_engine::mime::text_first(&d, &from, NOW, "<r@x>", &[file]).unwrap();
+    a.session.apply(promail_engine::model::Event::Body { key: key.clone(), raw });
     let labels = |ctx: &egui::Context, a: &mut MailApp| -> Vec<String> {
         named(ctx, a, egui::vec2(1280.0, 800.0)).iter().filter_map(Named::name).map(str::to_string).collect()
     };
@@ -399,7 +399,7 @@ fn a_message_text_first_says_its_files_are_coming() {
     assert!(shown.iter().any(|l| l.contains("reel.mov")));
     // The whole message: no more saying so.
     let full = a.session.store.as_ref().and_then(|st| st.read_body(&key)).unwrap();
-    a.session.apply(mailcraft_engine::model::Event::Body { key, raw: full });
+    a.session.apply(promail_engine::model::Event::Body { key, raw: full });
     frame(&ctx, &mut a, vec![]);
     let shown = labels(&ctx, &mut a);
     assert!(!shown.iter().any(|l| l.contains("Downloading the attachments")), "{shown:?}");
@@ -412,9 +412,9 @@ fn a_known_name_on_a_strange_address_shows_in_the_list_and_the_reading_pane() {
     let (mut a, _) = app("known-name");
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
-    let d = mailcraft_engine::mime::Draft { subject: "Quick favour".into(), body: "Are you at your desk?".into(), ..Default::default() };
-    let from = mailcraft_engine::model::EmailAddress::new("Zoe Park", "zoe.park.director@gmail.com");
-    let raw = mailcraft_engine::mime::build(&d, &from, NOW, "<favour@x>").unwrap();
+    let d = promail_engine::mime::Draft { subject: "Quick favour".into(), body: "Are you at your desk?".into(), ..Default::default() };
+    let from = promail_engine::model::EmailAddress::new("Zoe Park", "zoe.park.director@gmail.com");
+    let raw = promail_engine::mime::build(&d, &from, NOW, "<favour@x>").unwrap();
     let key = with_raw(&mut a, 9900, &raw);
     a.run("view.externalTag", json!({"on": true}));
     let labels = |ctx: &egui::Context, a: &mut MailApp| -> Vec<String> {
@@ -453,9 +453,9 @@ fn a_narrow_row_keeps_the_senders_name_readable() {
     let (mut a, _) = app("narrow-sender");
     let ctx = egui::Context::default();
     let name = "Alexandra Whitfield";
-    let d = mailcraft_engine::mime::Draft { subject: "Invoice".into(), body: "Attached.".into(), ..Default::default() };
-    let from = mailcraft_engine::model::EmailAddress::new(name, "alexandra.whitfield.accounts@example-billing.com");
-    let raw = mailcraft_engine::mime::build(&d, &from, NOW, "<narrow@x>").unwrap();
+    let d = promail_engine::mime::Draft { subject: "Invoice".into(), body: "Attached.".into(), ..Default::default() };
+    let from = promail_engine::model::EmailAddress::new(name, "alexandra.whitfield.accounts@example-billing.com");
+    let raw = promail_engine::mime::build(&d, &from, NOW, "<narrow@x>").unwrap();
     arrive(&mut a, 9901, &raw);
     a.run("folder.unified", json!({"role": "inbox"}));
     a.run("view.senderAddresses", json!({"show": "always"}));
@@ -519,9 +519,9 @@ fn long_text_is_cut_at_line_ends_and_character_edges() {
 /// A message of a few hundred thousand characters, its lines numbered.
 fn long_message(lines: usize) -> Vec<u8> {
     let body: String = (0..lines).map(|i| format!("Line {i:05} of a long message, with words enough to wrap now and then.\n")).collect();
-    let d = mailcraft_engine::mime::Draft { subject: "Long".into(), body, ..Default::default() };
-    let from = mailcraft_engine::model::EmailAddress::new("Sam", "sam@studio.example");
-    mailcraft_engine::mime::build(&d, &from, NOW, "<long@x>").unwrap()
+    let d = promail_engine::mime::Draft { subject: "Long".into(), body, ..Default::default() };
+    let from = promail_engine::model::EmailAddress::new("Sam", "sam@studio.example");
+    promail_engine::mime::build(&d, &from, NOW, "<long@x>").unwrap()
 }
 
 /// `raw` as the body of the first message, opened; its text, and how many parts the first frame
@@ -791,9 +791,9 @@ fn print_opens_the_message_as_it_will_print() {
     assert_eq!(made.len(), 1, "{made:?}");
     let pdf = std::fs::read(&made[0]).unwrap();
     assert!(pdf.starts_with(b"%PDF"), "a PDF");
-    // Issue #336: in a folder cleared as MailCraft closes, as opened attachments' are; every
+    // Issue #336: in a folder cleared as Promail closes, as opened attachments' are; every
     // message printed stayed there.
-    let cleared = mailcraft_engine::store::SCRATCH.iter().any(|name| crate::scratch_dir(name).as_deref() == made[0].parent());
+    let cleared = promail_engine::store::SCRATCH.iter().any(|name| crate::scratch_dir(name).as_deref() == made[0].parent());
     assert!(cleared, "{:?} isn't cleared", made[0]);
 }
 

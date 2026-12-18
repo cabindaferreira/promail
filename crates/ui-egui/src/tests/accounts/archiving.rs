@@ -2,7 +2,7 @@
 //! engine for, and a second asked for while one runs. AutoArchive's settings, a folder's own and
 //! its question (issue #180).
 
-use mailcraft_engine::model::{Job, dates};
+use promail_engine::model::{Job, dates};
 
 use super::*;
 use crate::Action;
@@ -66,7 +66,7 @@ fn autoarchive_is_set_and_asks() {
     let (mut a, dir) = app("auto-archive-page");
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
-    a.ui.data_folder = Some((dir.join("MailCraft Files"), true));
+    a.ui.data_folder = Some((dir.join("Promail Files"), true));
     a.ui.backstage = Some(Backstage::new(Page::Options));
     options_part(&mut a, crate::backstage::Section::DataFiles);
     frame(&ctx, &mut a, vec![]);
@@ -74,7 +74,7 @@ fn autoarchive_is_set_and_asks() {
     click_named(&ctx, &mut a, "AutoArchive settings…");
     frame(&ctx, &mut a, vec![]);
     let Some(Dialog::AutoArchive(f)) = a.ui.dialog.clone() else { panic!("no AutoArchive settings: {:?}", a.ui.dialog) };
-    let suggested = dir.join("MailCraft Files").join("archive.pst").display().to_string();
+    let suggested = dir.join("Promail Files").join("archive.pst").display().to_string();
     assert!(!f.on && f.prompt && f.every == 14 && f.rule.path == suggested, "{f:?}");
     let f = crate::dialogs::AutoArchiveForm { on: true, ..*f };
     a.ui.dialog = Some(Dialog::AutoArchive(Box::new(f.clone())));

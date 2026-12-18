@@ -1,6 +1,6 @@
-# MailCraft interface strings: Dutch (Nederlands).
+# Promail interface strings: Dutch (Nederlands).
 # context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
-# Written for MailCraft (clean room): no wording is taken from other mail clients.
+# Written for Promail (clean room): no wording is taken from other mail clients.
 
 	  Loading folders…	  Mappen laden…
 	(Top level)	(Hoogste niveau)
@@ -131,8 +131,8 @@
 	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	Lokaal eerst: mail wordt op deze computer bewaard om snel offline te zoeken. Wachtwoorden blijven in de sleutelhanger van het systeem.
 	Looking up the server settings…	De serverinstellingen worden opgezocht…
 	Mail from {sender}	Mail van {sender}
-	MailCraft	MailCraft
-	MailCraft {version} · an ArtCraft app · MIT OR Apache-2.0	MailCraft {version} · een ArtCraft-app · MIT OR Apache-2.0
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · een ArtCraft-app · MIT OR Apache-2.0
 	Mar	mrt
 	Mark all as read	Alles als gelezen markeren
 	Mark as read	Als gelezen markeren
@@ -280,18 +280,18 @@
 	Server settings	Serverinstellingen
 	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})
 	Show a desktop notification when new mail arrives	Een bureaubladmelding tonen wanneer er nieuwe mail binnenkomt
-	Keep MailCraft running when its window is closed	MailCraft actief houden wanneer het venster wordt gesloten
-	Start MailCraft in the notification area	MailCraft starten in het systeemvak
-	Start MailCraft minimized	MailCraft geminimaliseerd starten
-	Start MailCraft when you sign in	MailCraft starten bij aanmelden
+	Keep Promail running when its window is closed	Promail actief houden wanneer het venster wordt gesloten
+	Start Promail in the notification area	Promail starten in het systeemvak
+	Start Promail minimized	Promail geminimaliseerd starten
+	Start Promail when you sign in	Promail starten bij aanmelden
 	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	Het start wanneer je je aanmeldt op deze computer en haalt e-mail op. Het venster verschijnt ook, tenzij het na sluiten actief blijft en verborgen start (hieronder).
-	Starting MailCraft at sign-in couldn't be changed: {error}	Starten van MailCraft bij aanmelden kon niet worden gewijzigd: {error}
+	Starting Promail at sign-in couldn't be changed: {error}	Starten van Promail bij aanmelden kon niet worden gewijzigd: {error}
 	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	Het controleert op e-mail en meldt die met het venster weggezet, zoals wanneer het gesloten is. Gestart om een link of bestand te openen, opent het het venster.
 	Show the unread mail on its icon	Ongelezen e-mail op het pictogram tonen
-	How many unread messages the Inboxes have, in the corner of MailCraft's icon in the notification area	Hoeveel ongelezen berichten de Postvakken IN hebben, in de hoek van het MailCraft-pictogram in het systeemvak
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	Hoeveel ongelezen berichten de Postvakken IN hebben, in de hoek van het Promail-pictogram in het systeemvak
 	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	Het blijft in het systeemvak, controleert op e-mail en meldt die. ‘Afsluiten’ op de pagina Bestand, of in het menu van het pictogram, sluit het.
-	Its window is minimized, and MailCraft goes on checking for mail and announcing it. Exit on the File page closes it.	Het venster wordt geminimaliseerd en MailCraft blijft op e-mail controleren en die melden. ‘Afsluiten’ op de pagina Bestand sluit het.
-	Open MailCraft	MailCraft openen
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	Het venster wordt geminimaliseerd en Promail blijft op e-mail controleren en die melden. ‘Afsluiten’ op de pagina Bestand sluit het.
+	Open Promail	Promail openen
 	Show as plain text	Als platte tekst weergeven
 	Show formatted	Met opmaak weergeven
 	Show in Favorites	In Favorieten weergeven
@@ -353,7 +353,7 @@
 	Waiting in the Outbox: it will be sent when you're back online.	Wacht in Postvak UIT: het wordt verzonden zodra je weer online bent.
 	Wed	wo
 	Wednesday	woensdag
-	Welcome to MailCraft	Welkom bij MailCraft
+	Welcome to Promail	Welkom bij Promail
 	Without encryption your password travels in the clear. Use only for local test servers.	Zonder versleuteling gaat je wachtwoord onversleuteld over het netwerk. Gebruik dit alleen voor lokale testservers.
 	Work	Werk
 	Write your message…	Schrijf je bericht…
@@ -378,7 +378,7 @@
 	{n} new messages	{n} nieuwe berichten
 	• List	• Lijst
 	Select a message to read it	Selecteer een bericht om het te lezen
-	MailCraft – Sample mailbox	MailCraft – Voorbeeldpostvak
+	Promail – Sample mailbox	Promail – Voorbeeldpostvak
 	Mail server	Mailserver
 	IMAP and SMTP	IMAP en SMTP
 	JMAP	JMAP
@@ -386,8 +386,8 @@
 	Server: {url} (JMAP)	Server: {url} (JMAP)
 	Open in new window	Openen in nieuw venster
 	{subject} – Message	{subject} – Bericht
-	About	Over MailCraft
-	About MailCraft	Over MailCraft
+	About	Over Promail
+	About Promail	Over Promail
 	Account information	Accountgegevens
 	Account settings	Accountinstellingen
 	Free and open source · MIT OR Apache-2.0	Gratis en open source · MIT OR Apache-2.0
@@ -415,8 +415,8 @@
 	Inbox and notifications	Postvak IN en meldingen
 	Info	Info
 	Kept on this computer: {size}	Op deze computer bewaard: {size}
-	MailCraft talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	MailCraft praat alleen met je eigen mailservers, via versleutelde verbindingen. Afbeeldingen van het web worden alleen geladen als je erom vraagt.
-	MailCraft {version}	MailCraft {version}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail praat alleen met je eigen mailservers, via versleutelde verbindingen. Afbeeldingen van het web worden alleen geladen als je erom vraagt.
+	Promail {version}	Promail {version}
 	Mailbox	Postvak
 	Mailbox settings	Postvakinstellingen
 	Manage rules	Regels beheren
@@ -543,10 +543,10 @@
 	Exchange (Microsoft 365)	Exchange (Microsoft 365)
 	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
 	Server: {url} (Microsoft Graph)	Server: {url} (Microsoft Graph)
-	Signing in with Microsoft isn't set up in this copy of MailCraft.	Aanmelden met Microsoft is niet ingesteld in deze versie van MailCraft.
+	Signing in with Microsoft isn't set up in this copy of Promail.	Aanmelden met Microsoft is niet ingesteld in deze versie van Promail.
 	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	Synchroniseert via Microsoft Graph, voor werk- en schoolaccounts waarbij IMAP is uitgeschakeld. Je meldt je aan bij Microsoft in de browser: er wordt geen wachtwoord opgeslagen.
-	In the browser, MailCraft works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	In de browser werkt MailCraft met JMAP-providers. Je wachtwoord blijft alleen in dit tabblad en wordt alleen naar je mailserver verzonden.
-	Your mail in the browser. Add a JMAP account (such as Fastmail): MailCraft talks to your mail server directly, and your password stays in this tab only.	Je mail in de browser. Voeg een JMAP-account toe (zoals Fastmail): MailCraft praat rechtstreeks met je mailserver, en je wachtwoord blijft alleen in dit tabblad.
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	In de browser werkt Promail met JMAP-providers. Je wachtwoord blijft alleen in dit tabblad en wordt alleen naar je mailserver verzonden.
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	Je mail in de browser. Voeg een JMAP-account toe (zoals Fastmail): Promail praat rechtstreeks met je mailserver, en je wachtwoord blijft alleen in dit tabblad.
 	Pop out	Loskoppelen
 	Pop in	Terugzetten
 	Back to the reading pane	Terug naar het leesvenster
@@ -612,12 +612,12 @@
 	Open folder	Map openen
 	Move…	Verplaatsen…
 	Save as an Outlook data file…	Opslaan als Outlook-gegevensbestand…
-	Moves to {folder} the next time MailCraft starts.	Wordt naar {folder} verplaatst wanneer MailCraft de volgende keer start.
-	Chosen when MailCraft was started (--data or MAILCRAFT_DATA), so it can't be moved here.	Gekozen bij het starten van MailCraft (--data of MAILCRAFT_DATA), dus het kan hier niet worden verplaatst.
+	Moves to {folder} the next time Promail starts.	Wordt naar {folder} verplaatst wanneer Promail de volgende keer start.
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	Gekozen bij het starten van Promail (--data of PROMAIL_DATA), dus het kan hier niet worden verplaatst.
 	Your mail couldn't be moved, so it stays where it was: {error}	Je mail kon niet worden verplaatst en blijft waar hij was: {error}
 	Your mail is now kept in {folder}	Je mail wordt nu bewaard in {folder}
-	Your mail moves there the next time MailCraft starts.	Je mail wordt daarheen verplaatst wanneer MailCraft de volgende keer start.
-	Each account's mail, contacts and calendar are kept in a MailCraft data file (.mailcraft) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .mailcraft file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	De mail, contactpersonen en agenda van elk account worden bewaard in een MailCraft-gegevensbestand (.mailcraft) in deze map, zoals Outlook elk account in een .pst in Outlook-bestanden bewaart. Een Outlook-gegevensbestand dat je opent, krijgt hier een eigen .mailcraft-bestand; het bestand van Outlook blijft zoals het was. Wil je een kopie als .pst, gebruik dan Opslaan als Outlook-gegevensbestand onder Info.
+	Your mail moves there the next time Promail starts.	Je mail wordt daarheen verplaatst wanneer Promail de volgende keer start.
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	De mail, contactpersonen en agenda van elk account worden bewaard in een Promail-gegevensbestand (.promail) in deze map, zoals Outlook elk account in een .pst in Outlook-bestanden bewaart. Een Outlook-gegevensbestand dat je opent, krijgt hier een eigen .promail-bestand; het bestand van Outlook blijft zoals het was. Wil je een kopie als .pst, gebruik dan Opslaan als Outlook-gegevensbestand onder Info.
 	Keep a copy of downloaded mail on the server	Een kopie van gedownloade mail op de server bewaren
 	Remove it from the server after	Van de server verwijderen na
 	days	dagen
@@ -713,7 +713,7 @@
 	Don't send before	Niet verzenden vóór
 	Have replies sent to another address	Antwoorden naar een ander adres laten sturen
 	Held in the Outbox: it will be sent {when}.	Vastgehouden in Postvak UIT: het wordt verzonden op {when}.
-	Keep it in the Outbox and send it later (MailCraft has to be running then)	In Postvak UIT houden en later verzenden (MailCraft moet dan actief zijn)
+	Keep it in the Outbox and send it later (Promail has to be running then)	In Postvak UIT houden en later verzenden (Promail moet dan actief zijn)
 	Replies to	Antwoorden naar
 	Send right away	Meteen verzenden
 	Sends {when}	Wordt verzonden op {when}
@@ -750,7 +750,7 @@
 	Clear formatting	Opmaak wissen
 	Insert link	Koppeling invoegen
 	The selected text	De geselecteerde tekst
-	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of MailCraft wasn't built with Microsoft sign-in, so it can't add this account.	Outlook.com-, Hotmail- en Live-adressen maken alleen verbinding met Aanmelden met Microsoft: Microsoft accepteert geen wachtwoorden van mail-apps meer. Deze versie van MailCraft is gebouwd zonder aanmelding bij Microsoft, dus dit account kan niet worden toegevoegd.
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	Outlook.com-, Hotmail- en Live-adressen maken alleen verbinding met Aanmelden met Microsoft: Microsoft accepteert geen wachtwoorden van mail-apps meer. Deze versie van Promail is gebouwd zonder aanmelding bij Microsoft, dus dit account kan niet worden toegevoegd.
 	Back to message	Terug naar bericht
 	Esc	Esc
 	Open it in its app, or save it.	Open het in de bijbehorende app, of sla het op.
@@ -787,9 +787,9 @@ folder	Archive	Archief
 month	May	mei
 	Copy the whole message	Het hele bericht kopiëren
 	Existing data file (optional)	Bestaand gegevensbestand (optioneel)
-	Mail from an old .pst or .mailcraft file comes in first	E-mail uit een oud .pst- of .mailcraft-bestand komt eerst binnen
+	Mail from an old .pst or .promail file comes in first	E-mail uit een oud .pst- of .promail-bestand komt eerst binnen
 	Open a data file	Een gegevensbestand openen
-	Bring in an Outlook data file (.pst) or a MailCraft one (.mailcraft). It opens as a mailbox of its own, with its folders, kept on this computer.	Haal een Outlook-gegevensbestand (.pst) of een MailCraft-bestand (.mailcraft) binnen. Het opent als een eigen postvak, met zijn mappen, bewaard op deze computer.
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	Haal een Outlook-gegevensbestand (.pst) of een Promail-bestand (.promail) binnen. Het opent als een eigen postvak, met zijn mappen, bewaard op deze computer.
 	Move up	Omhoog
 	Move down	Omlaag
 	Updating…	Bijwerken…
@@ -803,7 +803,7 @@ month	May	mei
 	Trust this computer's mail server?	De mailserver op deze computer vertrouwen?
 	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} staat op deze computer en toont een certificaat dat het zelf heeft gemaakt en waar geen instantie voor instaat. Dat doet een programma dat een maildienst met mailprogramma’s verbindt. Vertrouw het alleen als u dat programma zelf hebt ingesteld.
 	Certificate fingerprint (SHA-256)	Vingerafdruk van het certificaat (SHA-256)
-	MailCraft asks again if the server shows another certificate.	MailCraft vraagt het opnieuw als de server een ander certificaat toont.
+	Promail asks again if the server shows another certificate.	Promail vraagt het opnieuw als de server een ander certificaat toont.
 	Trust this certificate	Dit certificaat vertrouwen
 	Certificate not trusted yet	Certificaat nog niet vertrouwd
 	The mailbox won't open	Het postvak gaat niet open
@@ -884,29 +884,29 @@ month	May	mei
 	Delete this contact?	Dit contact verwijderen?
 	This contact will be deleted, along with everything kept about them. This can't be undone.	Dit contact wordt verwijderd, met alles wat erover is bewaard. Dit kan niet ongedaan worden gemaakt.
 	Export…	Exporteren…
-	{file} isn't a MailCraft backup.	{file} is geen back-up van MailCraft.
-	A backup is brought in where MailCraft runs in the browser.	Een back-up wordt ingelezen waar MailCraft in de browser draait.
+	{file} isn't a Promail backup.	{file} is geen back-up van Promail.
+	A backup is brought in where Promail runs in the browser.	Een back-up wordt ingelezen waar Promail in de browser draait.
 	Backup saved as {file}	Back-up opgeslagen als {file}
 	Restore…	Herstellen…
 	Bring a backup file in. It takes the place of what's kept here now.	Een back-upbestand inlezen. Het vervangt wat hier nu wordt bewaard.
 	Back up…	Back-up maken…
 	Save what's kept here to a file, with a password if you like.	Sla wat hier wordt bewaard op in een bestand, desgewenst met een wachtwoord.
-	MailCraft keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	MailCraft bewaart uw accounts, instellingen en e-mail alleen in deze browser. Als de browsergegevens voor deze site worden gewist, zijn ze weg: een back-upbestand brengt ze terug, hier of in een andere browser.
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail bewaart uw accounts, instellingen en e-mail alleen in deze browser. Als de browsergegevens voor deze site worden gewist, zijn ze weg: een back-upbestand brengt ze terug, hier of in een andere browser.
 	Backup	Back-up
 	The backup's password	Het wachtwoord van de back-up
-	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Dit vervangt alles wat MailCraft nu in deze browser bewaart: de accounts, hun instellingen en hun e-mail. Het wachtwoord van elk account wordt opnieuw gevraagd.
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Dit vervangt alles wat Promail nu in deze browser bewaart: de accounts, hun instellingen en hun e-mail. Het wachtwoord van elk account wordt opnieuw gevraagd.
 	Restore from a backup…	Herstellen vanuit een back-up…
 	Restore from backup	Herstellen vanuit back-up
 	The two passwords aren't the same.	De twee wachtwoorden zijn niet gelijk.
 	Save backup	Back-up opslaan
-	The file can't be opened without this password: MailCraft can't recover it.	Het bestand kan niet worden geopend zonder dit wachtwoord: MailCraft kan het niet herstellen.
+	The file can't be opened without this password: Promail can't recover it.	Het bestand kan niet worden geopend zonder dit wachtwoord: Promail kan het niet herstellen.
 	Without a password, anyone who has the file can read what's in it.	Zonder wachtwoord kan iedereen die het bestand heeft de inhoud lezen.
 	The password again	Nogmaals het wachtwoord
 	Password for the file (optional)	Wachtwoord voor het bestand (optioneel)
 	Include the mail downloaded to this browser	De e-mail opnemen die naar deze browser is gedownload
 	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	Uw accounts met hun instellingen, regels, handtekeningen, agenda's en contactpersonen gaan in één bestand. Wachtwoorden staan er nooit in.
 	Back up	Back-up maken
-	Add the rules from a file saved by MailCraft. A rule for an account this computer doesn't have comes in turned off.	Voegt de regels toe uit een bestand dat MailCraft heeft opgeslagen. Een regel voor een account dat niet op deze computer staat, komt uitgeschakeld binnen.
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	Voegt de regels toe uit een bestand dat Promail heeft opgeslagen. Een regel voor een account dat niet op deze computer staat, komt uitgeschakeld binnen.
 	Change…	Wijzigen…
 	Clean up	Opruimen
 	Export rules	Regels exporteren
@@ -950,10 +950,10 @@ month	May	mei
 	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	De mappen verschijnen onder dit account. U hebt er toegang toe nodig op de Exchange-server; postvakken waartoe u volledige toegang hebt, worden vanzelf geopend.
 	Mailboxes you have full access to open by themselves.	Postvakken waartoe u volledige toegang hebt, worden vanzelf geopend.
 	Shared mailboxes	Gedeelde postvakken
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} wordt uit MailCraft verwijderd. Het gegevensbestand {file} blijft in de map MailCraft Files: open het via Bestand › Openen en exporteren om de e-mail weer te zien. Er wordt niets van de server verwijderd.
-	{email} will be removed from MailCraft. Nothing is deleted on the server.	{email} wordt uit MailCraft verwijderd. Er wordt niets van de server verwijderd.
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again.	{email} wordt uit MailCraft verwijderd. Het gegevensbestand {file} blijft in de map MailCraft Files: open het via Bestand › Openen en exporteren om de e-mail weer te zien.
-	{email} will be removed from MailCraft.	{email} wordt uit MailCraft verwijderd.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} wordt uit Promail verwijderd. Het gegevensbestand {file} blijft in de map Promail Files: open het via Bestand › Openen en exporteren om de e-mail weer te zien. Er wordt niets van de server verwijderd.
+	{email} will be removed from Promail. Nothing is deleted on the server.	{email} wordt uit Promail verwijderd. Er wordt niets van de server verwijderd.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	{email} wordt uit Promail verwijderd. Het gegevensbestand {file} blijft in de map Promail Files: open het via Bestand › Openen en exporteren om de e-mail weer te zien.
+	{email} will be removed from Promail.	{email} wordt uit Promail verwijderd.
 	Add shared mailbox…	Gedeeld postvak toevoegen…
 	Remove shared mailbox	Gedeeld postvak verwijderen
 	Opened by the server for your access to it	Door de server geopend omdat u er toegang toe hebt
@@ -969,33 +969,33 @@ month	May	mei
 	Download	Downloaden
 	Join meeting	Deelnemen aan vergadering
 	Links:	Koppelingen:
-	MailCraft {version} is available.	MailCraft {version} is beschikbaar.
+	Promail {version} is available.	Promail {version} is beschikbaar.
 	What's new	Wat is er nieuw
 	You have the newest version.	U hebt de nieuwste versie.
 	Online only: keep none of this account's mail on this computer	Alleen online: geen e-mail van dit account op deze computer bewaren
 	Online only: none of this account's mail is kept on this computer.	Alleen online: er wordt geen e-mail van dit account op deze computer bewaard.
 	Online only: {email}	Alleen online: {email}
 	New message	Nieuw bericht
-	Open MailCraft to read it.	Open MailCraft om het te lezen.
-	Portable: everything is kept in MailCraftData beside MailCraft, and passwords only until it closes.	Draagbaar: alles wordt bewaard in MailCraftData naast MailCraft, en wachtwoorden alleen tot het wordt gesloten.
-	Close MailCraft?	MailCraft sluiten?
+	Open Promail to read it.	Open Promail om het te lezen.
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	Draagbaar: alles wordt bewaard in PromailData naast Promail, en wachtwoorden alleen tot het wordt gesloten.
+	Close Promail?	Promail sluiten?
 	Close anyway	Toch sluiten
 	Edit notes	Notities bewerken
 	Getting them from the server…	Ophalen van de server…
-	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in MailCraft are lost when it closes (you're asked first).	Berichten worden gedownload als je ze opent en alleen in het geheugen bewaard: er wordt niets op deze computer geschreven. Wijzigingen die je offline maakt, e-mail die nog verzonden moet worden en agenda's, contactpersonen en notities die alleen in MailCraft staan, gaan verloren als het sluit (je wordt eerst gevraagd).
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	Berichten worden gedownload als je ze opent en alleen in het geheugen bewaard: er wordt niets op deze computer geschreven. Wijzigingen die je offline maakt, e-mail die nog verzonden moet worden en agenda's, contactpersonen en notities die alleen in Promail staan, gaan verloren als het sluit (je wordt eerst gevraagd).
 	Mail older than what's kept here is only on the server.	E-mail die ouder is dan wat hier wordt bewaard, staat alleen op de server.
 	Search the server	Zoeken op de server
 	Searching the server…	Zoeken op de server…
 	Show more	Meer weergeven
 	The account list (no passwords), the window's settings and the log	De lijst met accounts (zonder wachtwoorden), de vensterinstellingen en het logboek
 	The server found {n}	De server vond er {n}
-	These are held in memory only, as their accounts are online only, and are lost if MailCraft closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	Deze worden alleen in het geheugen gehouden, omdat hun accounts alleen online zijn, en gaan verloren als MailCraft nu wordt gesloten: {what}. Maak eerst verbinding en verzend ze (Verzenden/ontvangen), of sluit toch.
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	Deze worden alleen in het geheugen gehouden, omdat hun accounts alleen online zijn, en gaan verloren als Promail nu wordt gesloten: {what}. Maak eerst verbinding en verzend ze (Verzenden/ontvangen), of sluit toch.
 	{n} more on the server	Nog {n} op de server
 	Changes not yet on the server: {n}	Wijzigingen nog niet op de server: {n}
 	Messages waiting to be sent: {n}	Berichten die wachten op verzending: {n}
 	{day} {month}	{day} {month}
 	Restart to update	Opnieuw starten om bij te werken
-	MailCraft {version} is downloaded. It installs when you close MailCraft.	MailCraft {version} is gedownload. Het wordt geïnstalleerd wanneer u MailCraft sluit.
+	Promail {version} is downloaded. It installs when you close Promail.	Promail {version} is gedownload. Het wordt geïnstalleerd wanneer u Promail sluit.
 	Reminder	Herinnering
 	None	Geen
 	1 minute	1 minuut
@@ -1160,7 +1160,7 @@ month	May	mei
 	Certificates from signed mail: {n}	Certificaten uit ondertekende mail: {n}
 	Import certificate	Certificaat importeren
 	The password {file} was saved with:	Het wachtwoord waarmee {file} is opgeslagen:
-	Its private key is kept in the system's keychain, not in MailCraft's files.	De privésleutel wordt in de sleutelhanger van het systeem bewaard, niet in de bestanden van MailCraft.
+	Its private key is kept in the system's keychain, not in Promail's files.	De privésleutel wordt in de sleutelhanger van het systeem bewaard, niet in de bestanden van Promail.
 	Import	Importeren
 	Sign	Ondertekenen
 	Encrypt	Versleutelen
@@ -1207,7 +1207,7 @@ month	May	mei
 	Use	Gebruiken
 	no certificate with its key was found	er is geen certificaat met zijn sleutel gevonden
 	the PIN is wrong, or the card is locked	de pincode is onjuist, of de kaart is geblokkeerd
-	this system's keychain can't sign for MailCraft: use a smart card's module, or import a .p12 file	de sleutelhanger van dit systeem kan niet voor MailCraft ondertekenen: gebruik de module van een smartcard, of importeer een .p12-bestand
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	de sleutelhanger van dit systeem kan niet voor Promail ondertekenen: gebruik de module van een smartcard, of importeer een .p12-bestand
 	Unlock	Ontgrendelen
 	Unlock…	Ontgrendelen…
 	Unlock certificate	Certificaat ontgrendelen
@@ -1216,7 +1216,7 @@ month	May	mei
 	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	Geef het wachtwoord opnieuw om in deze pagina te ondertekenen en te ontsleutelen (het opent elk certificaat waarvan het het wachtwoord is)
 	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	uw certificaat is in deze browser vergrendeld: ontgrendel het met het wachtwoord (Bestand › Info › Beveiliging)
 	there's no certificate kept in this browser: import its .p12 file	er is geen certificaat in deze browser bewaard: importeer het .p12-bestand
-	smart cards and the system's keychain are used by the MailCraft desktop app, not in the browser	smartcards en de sleutelhanger van het systeem worden door de MailCraft-desktopapp gebruikt, niet in de browser
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	smartcards en de sleutelhanger van het systeem worden door de Promail-desktopapp gebruikt, niet in de browser
 	the browser can't ask a certificate's authority	de browser kan de uitgever van een certificaat niets vragen
 	A certificate this computer already has, its key staying where it is	Een certificaat dat deze computer al heeft; de sleutel blijft waar hij is
 	Look in Windows	In Windows zoeken
@@ -1229,37 +1229,37 @@ month	May	mei
 	the certificate is in another computer's certificate store	het certificaat staat in het certificaatarchief van een andere computer
 	On a smart card, or kept by the system: the key stays where it is.	Op een smartcard, of door het systeem bewaard: de sleutel blijft waar hij is.
 	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows kan met deze EC-sleutel geen sleutel afspreken (de provider houdt hem misschien alleen voor ondertekenen)
-	the card has few PIN tries left, so MailCraft won't try it: give its PIN again (File › Info › Security › Use a smart card…)	de kaart heeft nog maar weinig pinpogingen, dus MailCraft probeert het niet: geef de pincode opnieuw (Bestand › Info › Beveiliging › Een smartcard gebruiken…)
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	de kaart heeft nog maar weinig pinpogingen, dus Promail probeert het niet: geef de pincode opnieuw (Bestand › Info › Beveiliging › Een smartcard gebruiken…)
 	the list holds only what changed since another one	de lijst bevat alleen wat sinds een andere is veranderd
 	the list covers only some certificates or reasons	de lijst dekt maar een deel van de certificaten of redenen
 	the list is for other certificates	de lijst is voor andere certificaten
-	the list has a part MailCraft can't read	de lijst heeft een deel dat MailCraft niet kan lezen
+	the list has a part Promail can't read	de lijst heeft een deel dat Promail niet kan lezen
 	the list's entry for the certificate can't be read	de vermelding van het certificaat in de lijst is niet te lezen
 	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	het certificaat heeft geen wachtwoord, dus de browser gebruikt het tot de pagina wordt gesloten en bewaart het niet
 	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	de kaart heeft de pincode nodig (geef die in Bestand › Info › Beveiliging › Een smartcard gebruiken…)
-	the card refused its PIN, so MailCraft forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	de kaart weigerde de pincode, dus MailCraft is die vergeten: de kaart zou blokkeren als hij opnieuw werd geprobeerd (geef hem opnieuw in Bestand › Info › Beveiliging › Een smartcard gebruiken…)
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	de kaart weigerde de pincode, dus Promail is die vergeten: de kaart zou blokkeren als hij opnieuw werd geprobeerd (geef hem opnieuw in Bestand › Info › Beveiliging › Een smartcard gebruiken…)
 	Close without updating	Sluiten zonder bij te werken
-	Downloading MailCraft {version}…	MailCraft {version} downloaden…
-	Downloading MailCraft {version}… {percent}%	MailCraft {version} downloaden… {percent}%
-	If you close MailCraft now, the download pauses, and carries on from where it stopped the next time you open MailCraft.	Als u MailCraft nu sluit, wordt de download gepauzeerd en gaat hij de volgende keer dat u MailCraft opent verder waar hij was gebleven.
-	Install MailCraft {version} as it closes?	MailCraft {version} installeren bij het sluiten?
-	It installs the next time you close MailCraft.	Het wordt geïnstalleerd wanneer u MailCraft de volgende keer sluit.
-	It installs when you close MailCraft.	Het wordt geïnstalleerd wanneer u MailCraft sluit.
-	Keep MailCraft open	MailCraft open houden
-	MailCraft {version} is downloading.	MailCraft {version} wordt gedownload.
-	MailCraft {version} is ready	MailCraft {version} is klaar
-	MailCraft {version} is ready. Restart now to install it, or it installs when you close MailCraft.	MailCraft {version} is klaar. Start nu opnieuw om het te installeren, of het wordt geïnstalleerd wanneer u MailCraft sluit.
-	Restart MailCraft to install it now, or it installs when you close MailCraft.	Start MailCraft opnieuw om het nu te installeren, of het wordt geïnstalleerd wanneer u MailCraft sluit.
-	MailCraft is updated to {version}.	MailCraft is bijgewerkt naar {version}.
-	MailCraft {version} didn't install. It's offered again.	MailCraft {version} is niet geïnstalleerd. Het wordt opnieuw aangeboden.
+	Downloading Promail {version}…	Promail {version} downloaden…
+	Downloading Promail {version}… {percent}%	Promail {version} downloaden… {percent}%
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	Als u Promail nu sluit, wordt de download gepauzeerd en gaat hij de volgende keer dat u Promail opent verder waar hij was gebleven.
+	Install Promail {version} as it closes?	Promail {version} installeren bij het sluiten?
+	It installs the next time you close Promail.	Het wordt geïnstalleerd wanneer u Promail de volgende keer sluit.
+	It installs when you close Promail.	Het wordt geïnstalleerd wanneer u Promail sluit.
+	Keep Promail open	Promail open houden
+	Promail {version} is downloading.	Promail {version} wordt gedownload.
+	Promail {version} is ready	Promail {version} is klaar
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} is klaar. Start nu opnieuw om het te installeren, of het wordt geïnstalleerd wanneer u Promail sluit.
+	Restart Promail to install it now, or it installs when you close Promail.	Start Promail opnieuw om het nu te installeren, of het wordt geïnstalleerd wanneer u Promail sluit.
+	Promail is updated to {version}.	Promail is bijgewerkt naar {version}.
+	Promail {version} didn't install. It's offered again.	Promail {version} is niet geïnstalleerd. Het wordt opnieuw aangeboden.
 	Restart now	Nu opnieuw starten
-	The update is downloaded and checked. It installs now, as MailCraft closes, which takes a moment; open MailCraft again when it's done.	De update is gedownload en gecontroleerd. Hij wordt nu geïnstalleerd, terwijl MailCraft sluit, wat even duurt; open MailCraft daarna opnieuw.
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	De update is gedownload en gecontroleerd. Hij wordt nu geïnstalleerd, terwijl Promail sluit, wat even duurt; open Promail daarna opnieuw.
 	Update and close	Bijwerken en sluiten
 	Windows asks for an administrator's permission.	Windows vraagt toestemming van een beheerder.
 	The system asks for your password to install it.	Het systeem vraagt je wachtwoord om het te installeren.
 	Your software installer opens to install it.	Je software-installatieprogramma opent om het te installeren.
 	An update is still downloading	Er wordt nog een update gedownload
-	MailCraft {version} is downloading ({done} of {total}).	MailCraft {version} wordt gedownload ({done} van {total}).
+	Promail {version} is downloading ({done} of {total}).	Promail {version} wordt gedownload ({done} van {total}).
 	Add another…	Nog een toevoegen…
 	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	Een vernieuwd certificaat neemt ondertekenen en versleutelen over; een ouder certificaat blijft om oude e-mail te lezen
 	Older certificate, valid until {date}: kept to read mail encrypted to it	Ouder certificaat, geldig tot {date}: blijft om e-mail te lezen die ervoor versleuteld is
@@ -1273,7 +1273,7 @@ month	May	mei
 	Calendars at {url}	Agenda's op {url}
 	Calendars come from a server of their own: give its address and sign-in	De agenda's staan op een eigen server: geef het adres en de aanmelding op
 	Looked for when the account syncs	Wordt gezocht als het account synchroniseert
-	MailCraft looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	MailCraft zoekt uw agenda's en contactpersonen op de server van uw e-mailprovider. Als ze niet gevonden worden, geef dan de adressen uit de helppagina's van uw provider op; laat er een leeg om ernaar te blijven zoeken.
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail zoekt uw agenda's en contactpersonen op de server van uw e-mailprovider. Als ze niet gevonden worden, geef dan de adressen uit de helppagina's van uw provider op; laat er een leeg om ernaar te blijven zoeken.
 	No calendars were found at the address given: check it, and its sign-in	Op het opgegeven adres zijn geen agenda's gevonden: controleer het, en de aanmelding
 	Some providers want an app password for calendars: make one in your account's settings there.	Sommige providers vragen een app-wachtwoord voor agenda's: maak er een aan in uw accountinstellingen daar.
 	The calendar server has its own user name and password	De agendaserver heeft een eigen gebruikersnaam en wachtwoord
@@ -1304,15 +1304,15 @@ month	May	mei
 	Everyone in your organisation's directory, asked of the server	Iedereen in de adreslijst van je organisatie, aan de server gevraagd
 	Global Address List	Algemene adreslijst
 	Indigo	Indigo
-	Left empty: MailCraft's own	Leeg: die van MailCraft zelf
-	Only if your organisation's server refuses MailCraft: the name of a mail program it lets in.	Alleen als de server van je organisatie MailCraft weigert: de naam van een mailprogramma dat hij wel toelaat.
+	Left empty: Promail's own	Leeg: die van Promail zelf
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	Alleen als de server van je organisatie Promail weigert: de naam van een mailprogramma dat hij wel toelaat.
 	Only letters, digits, spaces and punctuation, up to 256 characters.	Alleen letters, cijfers, spaties en leestekens, hooguit 256 tekens.
 	Orange	Oranje
 	Minimize	Minimaliseren
 	Maximize	Maximaliseren
 	Restore	Herstellen
 	Use the system title bar	Titelbalk van het systeem gebruiken
-	Applies when MailCraft starts again	Geldt vanaf de volgende keer dat MailCraft start
+	Applies when Promail starts again	Geldt vanaf de volgende keer dat Promail start
 	Red	Rood
 	Refresh: search the directory again and read the address books from the server	Vernieuwen: opnieuw in de adreslijst zoeken en de adresboeken opnieuw van de server lezen
 	Rose	Roze
@@ -1329,7 +1329,7 @@ month	May	mei
 	Violet	Violet
 	Allow searching the directory…	Zoeken in de adreslijst toestaan…
 	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft vraagt het in je browser; de aanmelding voor je mail blijft zoals hij is
-	Your organisation's directory needs your permission to be searched from MailCraft.	Om vanuit MailCraft in de adreslijst van je organisatie te zoeken is je toestemming nodig.
+	Your organisation's directory needs your permission to be searched from Promail.	Om vanuit Promail in de adreslijst van je organisatie te zoeken is je toestemming nodig.
 	Keep unlocked in this browser	Ontgrendeld houden in deze browser
 	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	Het wachtwoord wordt verzegeld bewaard met een sleutel die deze browser maakt en nooit vrijgeeft: wie dit browserprofiel gebruikt, kan ondertekenen en je versleutelde mail lezen; niemand kan de sleutel meenemen.
 	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	De browser bewaart het bestand, vergrendeld met het wachtwoord, en het wachtwoord verzegeld met een sleutel die deze browser nooit verlaat.
@@ -1349,7 +1349,7 @@ month	May	mei
 	Original size	Oorspronkelijke grootte
 	Write replies and forwards in a window of their own	Antwoorden en doorgestuurde berichten in een eigen venster schrijven
 	Show Favorites at the top of the folder pane	Favorieten bovenaan het mappenvenster tonen
-	Messages still being sent: {n}. They may not go if MailCraft closes now: wait a moment, or close anyway.	Berichten die nog worden verzonden: {n}. Ze gaan misschien niet weg als MailCraft nu sluit: wacht even, of sluit toch.
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	Berichten die nog worden verzonden: {n}. Ze gaan misschien niet weg als Promail nu sluit: wacht even, of sluit toch.
 	Add meeting invitations to the calendar as tentative when they arrive	Uitnodigingen voor vergaderingen bij aankomst als voorlopig in de agenda zetten
 	Before they're answered; nothing is sent until you answer	Voordat ze beantwoord zijn; er wordt niets verstuurd tot je antwoordt
 	View message source	Berichtbron weergeven
@@ -1451,13 +1451,13 @@ month	May	mei
 	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	Waarop de antwoorden in Postvak UIT antwoorden, kon niet worden gelezen: die e-mail wordt mogelijk niet als beantwoord gemarkeerd
 	Checking your data file	Uw gegevensbestand wordt gecontroleerd
 	Opening your mail…	Uw e-mail wordt geopend…
-	{file} wasn't closed properly last time. MailCraft is checking it; a large file can take a minute or two.	{file} is de vorige keer niet goed afgesloten. MailCraft controleert het bestand; bij een groot bestand kan dat een minuut of twee duren.
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	{file} is de vorige keer niet goed afgesloten. Promail controleert het bestand; bij een groot bestand kan dat een minuut of twee duren.
 	{percent}% checked	{percent}% gecontroleerd
 	{done} of {total} data files	{done} van {total} gegevensbestanden
 	Some of your mail couldn't be opened	Een deel van uw e-mail kon niet worden geopend
-	MailCraft opens without them; each account says what's wrong when you use it.	MailCraft opent zonder deze bestanden; elk account meldt het probleem wanneer u het gebruikt.
+	Promail opens without them; each account says what's wrong when you use it.	Promail opent zonder deze bestanden; elk account meldt het probleem wanneer u het gebruikt.
 	Continue	Doorgaan
-	MailCraft couldn't open its data files, so it runs without its mail cache this time.	MailCraft kon zijn gegevensbestanden niet openen en werkt deze keer zonder e-mailcache.
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail kon zijn gegevensbestanden niet openen en werkt deze keer zonder e-mailcache.
 	Indexing {percent}%	Indexeren {percent}%
 	Indexing…	Indexeren…
 	Making your mail searchable: {done} of {total} messages	Je e-mail doorzoekbaar maken: {done} van {total} berichten
@@ -1474,7 +1474,7 @@ month	May	mei
 	About {n} min left	Nog ongeveer {n} min
 	Another program is using the data file.	Een ander programma gebruikt het gegevensbestand.
 	Calendar items: {n}	Agenda-items: {n}
-	Close MailCraft	MailCraft sluiten
+	Close Promail	Promail sluiten
 	Contacts: {n}	Contactpersonen: {n}
 	Continue importing	Importeren hervatten
 	Counting items…	Items tellen…
@@ -1502,9 +1502,9 @@ month	May	mei
 	Keep what's imported	Geïmporteerde items houden
 	Not imported yet	Nog niet geïmporteerd
 	Less than a minute left	Nog minder dan een minuut
-	MailCraft is importing {file} ({percent}%). If you close it now, the import goes on the next time you open MailCraft.	MailCraft importeert {file} ({percent}%). Als je het nu sluit, gaat het importeren verder wanneer je MailCraft weer opent.
-	MailCraft is importing {file}. If you close it now, the import goes on the next time you open MailCraft.	MailCraft importeert {file}. Als je het nu sluit, gaat het importeren verder wanneer je MailCraft weer opent.
-	MailCraft makes its own copy, about {size}, in {folder}.	MailCraft maakt een eigen kopie van ongeveer {size} in {folder}.
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail importeert {file} ({percent}%). Als je het nu sluit, gaat het importeren verder wanneer je Promail weer opent.
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail importeert {file}. Als je het nu sluit, gaat het importeren verder wanneer je Promail weer opent.
+	Promail makes its own copy, about {size}, in {folder}.	Promail maakt een eigen kopie van ongeveer {size} in {folder}.
 	Messages: {done} of {total}	Berichten: {done} van {total}
 	Not brought in	Niet overgenomen
 	Not brought in so far: {n}	Tot nu toe niet overgenomen: {n}
@@ -1524,7 +1524,7 @@ month	May	mei
 	The data file isn't where it was.	Het gegevensbestand staat niet meer waar het stond.
 	The file is damaged: reading stopped early ({n})	Het bestand is beschadigd: het lezen stopte vroegtijdig ({n})
 	The part imported so far is deleted. The data file itself isn't changed.	Het deel dat tot nu toe is geïmporteerd, wordt verwijderd. Het gegevensbestand zelf verandert niet.
-	There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).	Er is geen ruimte voor de kopie. Maak ruimte vrij, of verplaats de gegevensmap van MailCraft (Bestand › Opties).
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	Er is geen ruimte voor de kopie. Maak ruimte vrij, of verplaats de gegevensmap van Promail (Bestand › Opties).
 	There's too little room left on the drive ({free} free).	Er is te weinig ruimte over op het station ({free} vrij).
 	This data file is already open as {name}.	Dit gegevensbestand is al geopend als {name}.
 	This file couldn't be looked at: {error}	Dit bestand kon niet worden bekeken: {error}
@@ -1540,14 +1540,14 @@ month	May	mei
 	{n} attachments were too big to bring in	{n} bijlagen waren te groot om over te nemen
 	{n} contacts, calendar items, tasks or notes couldn't be read	{n} contactpersonen, agenda-items, taken of notities konden niet worden gelezen
 	{n} folders couldn't be read	{n} mappen konden niet worden gelezen
-	{n} folders of a kind MailCraft has no place for	{n} mappen van een soort waar MailCraft geen plek voor heeft
+	{n} folders of a kind Promail has no place for	{n} mappen van een soort waar Promail geen plek voor heeft
 	{n} folders were nested too deep	{n} mappen waren te diep genest
 	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	De lijsten van {n} mappen konden niet worden opgeslagen (hun e-mail blijft bewaard, zonder lijst)
 	{n} items couldn't be used (such as an empty note)	{n} items waren niet bruikbaar (zoals een lege notitie)
 	{n} items for other reasons	{n} items om andere redenen
 	{n} items in those folders	{n} items in die mappen
 	{n} message texts couldn't be converted	De tekst van {n} berichten kon niet worden omgezet
-	{n} message texts were in a character set MailCraft can't read	De tekst van {n} berichten stond in een tekenset die MailCraft niet kan lezen
+	{n} message texts were in a character set Promail can't read	De tekst van {n} berichten stond in een tekenset die Promail niet kan lezen
 	{n} messages couldn't be put back together	{n} berichten konden niet opnieuw worden samengesteld
 	{n} messages couldn't be read	{n} berichten konden niet worden gelezen
 	{n} messages couldn't be saved	{n} berichten konden niet worden opgeslagen
@@ -1556,7 +1556,7 @@ month	May	mei
 	{n} recipients had no address	{n} ontvangers hadden geen adres
 	{n} s	{n} s
 	{time} so far	{time} tot nu toe
-	A data file with room to give back is made smaller as MailCraft closes, when that takes half a minute at most. Otherwise it's done while MailCraft is left alone, or with Compact now under Info.	Een gegevensbestand met ruimte om terug te geven wordt kleiner gemaakt als MailCraft sluit, als dat hooguit een halve minuut duurt. Anders gebeurt het terwijl MailCraft niet wordt gebruikt, of met ‘Nu comprimeren’ onder Info.
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	Een gegevensbestand met ruimte om terug te geven wordt kleiner gemaakt als Promail sluit, als dat hooguit een halve minuut duurt. Anders gebeurt het terwijl Promail niet wordt gebruikt, of met ‘Nu comprimeren’ onder Info.
 	Being compacted…	Wordt gecomprimeerd…
 	Close now	Nu sluiten
 	Close without compacting	Sluiten zonder comprimeren
@@ -1576,10 +1576,10 @@ month	May	mei
 	Gives the room deleted mail took back to the drive. Your mail stays as it is.	Geeft de ruimte die verwijderde e-mail innam terug aan de schijf. Uw e-mail blijft zoals hij is.
 	Hide	Verbergen
 	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	Het gaat op de achtergrond door als u dit verbergt. Uw e-mail blijft zoals hij is: alleen de ruimte die hij inneemt verandert.
-	It has about {size} to give back, but that takes {time}, longer than MailCraft waits as it closes. Meanwhile nothing of this account can be opened.	Het kan ongeveer {size} teruggeven, maar dat duurt {time}, langer dan MailCraft bij het sluiten wacht. Intussen kan niets van dit account worden geopend.
-	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; MailCraft closes when it's done.	Het kan ongeveer {size} teruggeven. Dat gebeurt door het naar een nieuw bestand te kopiëren, wat bij een groot bestand vele minuten kan duren; MailCraft sluit zodra het klaar is.
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	Het kan ongeveer {size} teruggeven, maar dat duurt {time}, langer dan Promail bij het sluiten wacht. Intussen kan niets van dit account worden geopend.
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	Het kan ongeveer {size} teruggeven. Dat gebeurt door het naar een nieuw bestand te kopiëren, wat bij een groot bestand vele minuten kan duren; Promail sluit zodra het klaar is.
 	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	Gelaten zoals het was: comprimeren duurt ongeveer {time}. ‘Nu comprimeren’ doet het, hoe lang het ook duurt.
-	MailCraft has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time MailCraft opens.	MailCraft heeft het gegevensbestand voor dit deel voor zichzelf, dus het kan niet worden gestopt. Er gaat niets verloren als de computer intussen uitgaat: het bestand wordt gecontroleerd wanneer MailCraft weer opent.
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	Promail heeft het gegevensbestand voor dit deel voor zichzelf, dus het kan niet worden gestopt. Er gaat niets verloren als de computer intussen uitgaat: het bestand wordt gecontroleerd wanneer Promail weer opent.
 	Making the data file smaller: the room deleted mail took goes back to the drive.	Het gegevensbestand wordt kleiner gemaakt: de ruimte die verwijderde e-mail innam gaat terug naar de schijf.
 	Measuring the data file…	Gegevensbestand wordt gemeten…
 	Not compacted: {error}	Niet gecomprimeerd: {error}
@@ -1626,15 +1626,15 @@ month	May	mei
 	High	Hoog
 	Hide completed	Voltooide verbergen
 	Tasks: {n}	Taken: {n}
-	MailCraft's copy of this file is beside it, with what was changed in MailCraft: {file}	De kopie die MailCraft van dit bestand heeft, staat ernaast, met wat in MailCraft is gewijzigd: {file}
-	The file has changed since MailCraft read it.	Het bestand is gewijzigd sinds MailCraft het heeft gelezen.
-	MailCraft has no note of what came in from this file before, so its changes can't be read in.	MailCraft heeft niet bijgehouden wat er eerder uit dit bestand is gekomen, dus de wijzigingen kunnen niet worden ingelezen.
-	This file's folder can't be written: MailCraft's copy, about {size}, goes in {folder}.	In de map van dit bestand kan niet worden geschreven: de kopie van MailCraft, ongeveer {size}, komt in {folder}.
-	MailCraft keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	MailCraft bewaart een eigen kopie naast het bestand, ongeveer {size}, in {folder}. Het bestand zelf wordt nooit gewijzigd.
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	De kopie die Promail van dit bestand heeft, staat ernaast, met wat in Promail is gewijzigd: {file}
+	The file has changed since Promail read it.	Het bestand is gewijzigd sinds Promail het heeft gelezen.
+	Promail has no note of what came in from this file before, so its changes can't be read in.	Promail heeft niet bijgehouden wat er eerder uit dit bestand is gekomen, dus de wijzigingen kunnen niet worden ingelezen.
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	In de map van dit bestand kan niet worden geschreven: de kopie van Promail, ongeveer {size}, komt in {folder}.
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail bewaart een eigen kopie naast het bestand, ongeveer {size}, in {folder}. Het bestand zelf wordt nooit gewijzigd.
 	There isn't room for the copy beside the file. Free up space on that drive.	Er is geen ruimte voor de kopie naast het bestand. Maak ruimte vrij op dat station.
 	Read the changes in	Wijzigingen inlezen
 	Open as it was	Openen zoals het was
-	It's an account in another MailCraft data folder: {folder}	Het is een account in een andere MailCraft-gegevensmap: {folder}
+	It's an account in another Promail data folder: {folder}	Het is een account in een andere Promail-gegevensmap: {folder}
 	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	Open het daar, of neem het hier over: het hoort dan bij deze gegevensmap, en het account daar moet worden verwijderd.
 	Take it over and read the changes in	Overnemen en de wijzigingen inlezen
 	Take it over	Overnemen
@@ -1650,7 +1650,7 @@ month	May	mei
 	its owner withdrew the key on {date}	de eigenaar heeft de sleutel ingetrokken op {date}
 	OpenPGP key {fingerprint}	OpenPGP-sleutel {fingerprint}
 	Signed by {signer}: the signature holds (OpenPGP key {key}).	Ondertekend door {signer}: de handtekening klopt (OpenPGP-sleutel {key}).
-	Signed with the OpenPGP key {key}, which MailCraft doesn't have, so the signature can't be checked.	Ondertekend met de OpenPGP-sleutel {key}, die MailCraft niet heeft, dus de handtekening kan niet worden gecontroleerd.
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	Ondertekend met de OpenPGP-sleutel {key}, die Promail niet heeft, dus de handtekening kan niet worden gecontroleerd.
 	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	Hun sleutel komt mee met hun mail (Autocrypt), of kan worden geïmporteerd in Bestand › Info › Beveiliging.
 	Encryption available: every recipient can receive it (S/MIME)	Versleuteling mogelijk: alle ontvangers kunnen het ontvangen (S/MIME)
 	Encryption available: every recipient can receive it (OpenPGP)	Versleuteling mogelijk: alle ontvangers kunnen het ontvangen (OpenPGP)
@@ -1659,10 +1659,10 @@ month	May	mei
 	OpenPGP	OpenPGP
 	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	Ondertekenen en versleutelen met S/MIME of OpenPGP; Automatisch neemt wat alle ontvangers kunnen ontvangen
 	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	Ondertekend met uw certificaat of OpenPGP-sleutel: de ontvangers zien dat het van u is en ongewijzigd
-	Only the recipients can read it: each needs a certificate or OpenPGP key MailCraft has	Alleen de ontvangers kunnen het lezen: voor elk is een certificaat of OpenPGP-sleutel nodig die MailCraft heeft
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	Alleen de ontvangers kunnen het lezen: voor elk is een certificaat of OpenPGP-sleutel nodig die Promail heeft
 	Signing and encryption	Ondertekenen en versleutelen
 	Encrypt when every recipient can receive it	Versleutelen als alle ontvangers het kunnen ontvangen
-	A new message is encrypted by itself while MailCraft has a certificate or OpenPGP key for everyone in it.	Een nieuw bericht wordt vanzelf versleuteld zolang MailCraft een certificaat of OpenPGP-sleutel heeft voor iedereen erin.
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	Een nieuw bericht wordt vanzelf versleuteld zolang Promail een certificaat of OpenPGP-sleutel heeft voor iedereen erin.
 	Withdrawn on {date}	Ingetrokken op {date}
 	It ran out on {date}	Verlopen op {date}
 	Valid until {date}	Geldig tot {date}
@@ -1683,10 +1683,10 @@ month	May	mei
 	They come with their mail, or from a key file they gave you.	Ze komen mee met hun mail, of uit een sleutelbestand dat ze u gaven.
 	Import someone's key…	Sleutel van iemand importeren…
 	Import OpenPGP key	OpenPGP-sleutel importeren
-	Its secret part is kept in the system's keychain, not in MailCraft's files; the passphrase isn't kept.	Het geheime deel wordt in de sleutelhanger van het systeem bewaard, niet in de bestanden van MailCraft; de wachtwoordzin wordt niet bewaard.
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	Het geheime deel wordt in de sleutelhanger van het systeem bewaard, niet in de bestanden van Promail; de wachtwoordzin wordt niet bewaard.
 	this account has no OpenPGP key to decrypt it with (File › Info › Security)	dit account heeft geen OpenPGP-sleutel om het te ontsleutelen (Bestand › Info › Beveiliging)
 	it can't be decrypted with your OpenPGP key	het kan niet worden ontsleuteld met uw OpenPGP-sleutel
-	your OpenPGP keys are used by the MailCraft desktop app, not in the browser	uw OpenPGP-sleutels worden gebruikt door de desktop-app van MailCraft, niet in de browser
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	uw OpenPGP-sleutels worden gebruikt door de desktop-app van Promail, niet in de browser
 	Not sent yet: this is a draft.	Nog niet verzonden: dit is een concept.
 	Show web pictures unless a message looks suspicious	Webafbeeldingen tonen tenzij een bericht verdacht lijkt
 	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	Dit bericht lijkt verdacht of de afzender kon niet worden bevestigd, dus de afbeeldingen blijven verborgen.
@@ -1707,7 +1707,7 @@ month	May	mei
 	Add an email account instead	In plaats daarvan een e-mailaccount toevoegen
 	Server: {url} (CalDAV and CardDAV)	Server: {url} (CalDAV en CardDAV)
 	Not available: this account has no mail server.	Niet beschikbaar: dit account heeft geen mailserver.
-	Your mail came over from MailCraft's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	Je e-mail is overgenomen uit de eerdere Flatpak van MailCraft, die nog geïnstalleerd is. Verwijder die met: flatpak uninstall --delete-data {id}
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	Je e-mail is overgenomen uit de eerdere Flatpak van Promail, die nog geïnstalleerd is. Verwijder die met: flatpak uninstall --delete-data {id}
 	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	Geopend uit {file}. Het staat in geen enkele map, de afbeeldingen van het web worden alleen geladen als u daarom vraagt en na het sluiten blijft er geen spoor achter.
 	To-Do Bar	Takenbalk
 	Appointments	Afspraken
@@ -1717,7 +1717,7 @@ month	May	mei
 	Show the calendar, what's coming up and your tasks beside the mail	De agenda, wat eraan komt en uw taken naast de e-mail weergeven
 	Read / Unread (Ctrl+Q / Ctrl+U)	Gelezen / Ongelezen (Ctrl+Q / Ctrl+U)
 	{name} couldn't be downloaded: {error}	{name} kon niet worden gedownload: {error}
-	Something went wrong in the window, and what it was doing was stopped. MailCraft goes on; the log says where it happened.	Er ging iets mis in het venster, en wat het aan het doen was, is gestopt. MailCraft gaat door; het logboek zegt waar het gebeurde.
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	Er ging iets mis in het venster, en wat het aan het doen was, is gestopt. Promail gaat door; het logboek zegt waar het gebeurde.
 	Font size	Lettergrootte
 	Repeats every	Herhalen elke
 	On these days	Op deze dagen
@@ -1791,7 +1791,7 @@ count	occurrences	keer
 	Sending	Verzenden
 	Receiving	Ontvangen
 	On the server: {account}	Op de server: {account}
-	The server runs these on new mail, even while MailCraft is closed.	De server past deze toe op nieuwe e-mail, ook als MailCraft gesloten is.
+	The server runs these on new mail, even while Promail is closed.	De server past deze toe op nieuwe e-mail, ook als Promail gesloten is.
 	Reading the rules on the server…	Regels op de server lezen…
 	New rule on the server…	Nieuwe regel op de server…
 	Made in another program: it can be turned on or off, moved or deleted here	Gemaakt in een ander programma: hier kan deze aan- of uitgezet, verplaatst of verwijderd worden
@@ -1823,7 +1823,7 @@ count	occurrences	keer
 	Make an app password	Een app-wachtwoord maken
 	Custom…	Aangepast…
 	Start in	Starten in
-	What opens when MailCraft starts	Wat er opent wanneer MailCraft start
+	What opens when Promail starts	Wat er opent wanneer Promail start
 	The first account's Inbox	Postvak IN van het eerste account
 	The folder open last	De laatst geopende map
 	Add reminder…	Herinnering toevoegen…
@@ -2013,18 +2013,18 @@ count	occurrences	keer
 	{name} asked {delegate} to go in their place.	{name} heeft {delegate} gevraagd in zijn of haar plaats te gaan.
 	{name} (delegated to {delegate})	{name} (gedelegeerd aan {delegate})
 	AI agents	AI-agents
-	Add MailCraft's MCP server to it: the command mailcraft-cli with the argument mcp	Voeg er de MCP-server van MailCraft aan toe: de opdracht mailcraft-cli met het argument mcp
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	Voeg er de MCP-server van Promail aan toe: de opdracht promail-cli met het argument mcp
 	Agents run this command from now on without asking	Agents voeren deze opdracht voortaan uit zonder te vragen
 	Allow	Toestaan
 	Always allow	Altijd toestaan
 	An AI agent asks	Een AI-agent vraagt
 	An AI agent wants to: {command}	Een AI-agent wil: {command}
-	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through MailCraft's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	Een AI-assistent op deze computer (Claude Desktop, Claude Code…) leest je e-mail, agenda, taken en contacten via de MCP-server van MailCraft, en vraagt hier vóór elke opdracht die hij wil uitvoeren. Uit bereikt hij niets.
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	Een AI-assistent op deze computer (Claude Desktop, Claude Code…) leest je e-mail, agenda, taken en contacten via de MCP-server van Promail, en vraagt hier vóór elke opdracht die hij wil uitvoeren. Uit bereikt hij niets.
 	Commands agents run without asking first	Opdrachten die agents uitvoeren zonder eerst te vragen
 	Connect an assistant	Een assistent verbinden
 	Deny	Weigeren
 	Forget	Vergeten
-	Let AI agents use MailCraft	AI-agents MailCraft laten gebruiken
+	Let AI agents use Promail	AI-agents Promail laten gebruiken
 	Nothing yet	Nog niets
 	Run without asking	Uitvoeren zonder te vragen
 	What AI agents did	Wat AI-agents deden
@@ -2040,7 +2040,7 @@ count	occurrences	keer
 	Accounts AI agents read	Accounts die AI-agents lezen
 	One turned off is left out of all they read, and they can't take pictures of the window	Een uitgezet account blijft buiten alles wat ze lezen, en ze kunnen geen afbeeldingen van het venster maken
 	… and {n} more characters	… en nog {n} tekens
-	A copy installed from MailCraft's releases looks for a newer one and installs it as it closes	Een kopie geïnstalleerd uit de releases van MailCraft zoekt een nieuwere en installeert die bij het sluiten
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	Een kopie geïnstalleerd uit de releases van Promail zoekt een nieuwere en installeert die bij het sluiten
 	A notice under every message sent	Een mededeling onder elk verzonden bericht
 	Accounts of {domains} only	Alleen accounts van {domains}
 	Encrypted connections only	Alleen versleutelde verbindingen
@@ -2053,11 +2053,11 @@ count	occurrences	keer
 	Releases only	Alleen releases
 	Set by your organisation	Ingesteld door je organisatie
 	Set up for {organisation}	Ingesteld voor {organisation}
-	Update MailCraft by itself	MailCraft zichzelf laten bijwerken
+	Update Promail by itself	Promail zichzelf laten bijwerken
 	Your details for its signature	Je gegevens voor de handtekening
 	Your organisation	Je organisatie
 	Your organisation doesn't allow trusting a certificate by hand.	Je organisatie staat niet toe dat je een certificaat met de hand vertrouwt.
-	Your organisation set up MailCraft on this computer. What it locked, you can't change.	Je organisatie heeft MailCraft op deze computer ingesteld. Wat ze vergrendeld heeft, kun je niet wijzigen.
+	Your organisation set up Promail on this computer. What it locked, you can't change.	Je organisatie heeft Promail op deze computer ingesteld. Wat ze vergrendeld heeft, kun je niet wijzigen.
 	Text size	Tekstgrootte
 	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	Alles in het venster, groter of kleiner. Ctrl en + of − veranderen het ook, en Ctrl+0 zet het terug.
 	Text size: {percent}%	Tekstgrootte: {percent}%
@@ -2110,11 +2110,11 @@ count	occurrences	keer
 	Delete without sending	Verwijderen zonder te verzenden
 	Message to your guests	Bericht aan de deelnemers
 	Your guests are sent a cancellation. Add a message to them, if you like.	De deelnemers krijgen een annulering. Voeg er eventueel een bericht voor hen aan toe.
-	MailCraft's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	De automatische antwoorden en regels van MailCraft op de server lopen niet: een ander programma heeft zijn eigen filters (‘{name}’) de lopende gemaakt.
-	Off: another program's filters (“{name}”) run in place of MailCraft's	Uit: de filters van een ander programma (‘{name}’) lopen in plaats van die van MailCraft
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	De automatische antwoorden en regels van Promail op de server lopen niet: een ander programma heeft zijn eigen filters (‘{name}’) de lopende gemaakt.
+	Off: another program's filters (“{name}”) run in place of Promail's	Uit: de filters van een ander programma (‘{name}’) lopen in plaats van die van Promail
 	On, sent by your other filters on the server (“{name}”)	Aan, verstuurd door je andere filters op de server (‘{name}’)
 	Run my rules again	Mijn regels weer laten lopen
-	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. MailCraft's can be on only while those are off: the server sends one reply.	Dit zijn de antwoorden die je andere filters op de server (‘{name}’) versturen: wijzig ze in het programma dat ze heeft gemaakt. Die van MailCraft kunnen alleen aan staan zolang deze uit staan: de server verstuurt één antwoord.
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	Dit zijn de antwoorden die je andere filters op de server (‘{name}’) versturen: wijzig ze in het programma dat ze heeft gemaakt. Die van Promail kunnen alleen aan staan zolang deze uit staan: de server verstuurt één antwoord.
 	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	Deze regels lopen niet: een ander programma heeft zijn eigen filters de lopende gemaakt. Laat ze hier weer lopen, samen met die van dat programma.
 	Account: {email}	Account: {email}
 	Details	Details
@@ -2144,9 +2144,9 @@ count	occurrences	keer
 	Certificate with its key	Certificaat met sleutel
 	Certificate	Certificaat
 	Mail files	E-mailbestanden
-	MailCraft categories	MailCraft-categorieën
-	MailCraft data files	MailCraft-gegevensbestanden
-	MailCraft rules	MailCraft-regels
+	Promail categories	Promail-categorieën
+	Promail data files	Promail-gegevensbestanden
+	Promail rules	Promail-regels
 	OpenPGP key	OpenPGP-sleutel
 	Outlook data files	Outlook-gegevensbestanden
 	PDF document	PDF-document
@@ -2234,12 +2234,12 @@ count	occurrences	keer
 	Keep messages light in the dark theme	Berichten licht houden in het donkere thema
 	Top bar in the panes' colours	Bovenbalk in de kleuren van de deelvensters
 	Use a certificate on this computer	Een certificaat op deze computer gebruiken
-	How MailCraft works	Hoe MailCraft werkt
+	How Promail works	Hoe Promail werkt
 	No rules yet: make one in Rules, on the Home tab.	Nog geen regels: maak er een via Regels, op het tabblad Start.
 	Open data file…	Gegevensbestand openen…
 	Open message file…	Berichtbestand openen…
 	Open on GitHub	Openen op GitHub
-	Outlook or MailCraft data file	Outlook- of MailCraft-gegevensbestand
+	Outlook or Promail data file	Outlook- of Promail-gegevensbestand
 	Saved message (.eml or .msg)	Opgeslagen bericht (.eml of .msg)
 	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	E-mail ondertekenen en versleutelen: S/MIME-certificaten en OpenPGP-sleutels
 	Updates	Updates
@@ -2254,7 +2254,7 @@ count	occurrences	keer
 	Mail isn't sent or received until you go online	E-mail wordt pas verzonden en ontvangen als je online gaat
 	Go online	Online gaan
 	Couldn't connect	Kan geen verbinding maken
-	It installs when you close MailCraft, or now as it restarts	Het wordt geïnstalleerd als je MailCraft sluit, of nu bij het herstarten
+	It installs when you close Promail, or now as it restarts	Het wordt geïnstalleerd als je Promail sluit, of nu bij het herstarten
 	Exporting {account} to {file}	{account} wordt geëxporteerd naar {file}
 	Deleting old mail	Oude e-mail wordt verwijderd
 	Archiving old mail to {file}	Oude e-mail wordt gearchiveerd in {file}
@@ -2336,7 +2336,7 @@ count	occurrences	keer
 	Condition	Voorwaarde
 	Action	Actie
 	Remember on this computer	Onthouden op deze computer
-	Kept in this computer's system keychain, not in the MailCraft folder: on another computer, it's asked for again.	Bewaard in de sleutelhanger van het systeem op deze computer, niet in de MailCraft-map: op een andere computer wordt er opnieuw om gevraagd.
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	Bewaard in de sleutelhanger van het systeem op deze computer, niet in de Promail-map: op een andere computer wordt er opnieuw om gevraagd.
 	Nickname	Bijnaam
 	Profession	Beroep
 	IM address	Chatadres
@@ -2349,7 +2349,7 @@ count	occurrences	keer
 	Add IM address	Chatadres toevoegen
 	Web and IM	Web en chat
 	{key}, waiting for the next key	{key}, wacht op de volgende toets
-	Your keyboard shortcuts in {file} couldn't be read, so MailCraft's own are used: {error}	Je sneltoetsen in {file} konden niet worden gelezen, dus gelden die van MailCraft: {error}
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	Je sneltoetsen in {file} konden niet worden gelezen, dus gelden die van Promail: {error}
 	Some keys in {file} were left out: {keys}	Sommige toetsen in {file} zijn weggelaten: {keys}
 	Ctrl+X	Ctrl+X
 	Ctrl+C	Ctrl+C
@@ -2358,9 +2358,9 @@ count	occurrences	keer
 	Ctrl+Shift+{n}	Ctrl+Shift+{n}
 	Ctrl+Space	Ctrl+spatie
 	Services	Voorzieningen
-	Hide MailCraft	Verberg MailCraft
+	Hide Promail	Verberg Promail
 	Hide others	Verberg andere
-	Quit MailCraft	Stop MailCraft
+	Quit Promail	Stop Promail
 	Redo	Opnieuw
 	Move left	Naar links verplaatsen
 	Move right	Naar rechts verplaatsen
@@ -2370,14 +2370,14 @@ count	occurrences	keer
 	Select none	Niets selecteren
 	New data file	Nieuw gegevensbestand
 	New data file…	Nieuw gegevensbestand…
-	MailCraft data file	MailCraft-gegevensbestand
-	MailCraft data file (.mailcraft)	MailCraft-gegevensbestand (.mailcraft)
+	Promail data file	Promail-gegevensbestand
+	Promail data file (.promail)	Promail-gegevensbestand (.promail)
 	Make a data file	Een gegevensbestand maken
 	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	Een leeg gegevensbestand op deze computer: een eigen postvak, zonder server. E-mail die u erheen verplaatst of kopieert, wordt hier bewaard, niet op de server.
 	Add picture…	Afbeelding toevoegen…
 	Change picture…	Afbeelding wijzigen…
 	Remove picture	Afbeelding verwijderen
-	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} kan niet de afbeelding van een contactpersoon zijn: het is geen afbeelding die MailCraft kan lezen
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} kan niet de afbeelding van een contactpersoon zijn: het is geen afbeelding die Promail kan lezen
 	Use the modern look	Overschakelen naar de moderne weergave
 	Use the classic look	Overschakelen naar de klassieke weergave
 	Also copy it to the other @{domain} accounts ({n})	Ook naar de andere @{domain}-accounts kopiëren ({n})
@@ -2419,10 +2419,10 @@ count	occurrences	keer
 	Text: {text}	Tekst: {text}
 	Deleted for good: it can't be undone	Definitief verwijderd: dit kan niet ongedaan worden gemaakt
 	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Wordt elke keer gevraagd: versturen, verwijderen, instellingen, accounts en beveiliging, het web en bestanden opslaan.
-	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Voegt MailCraft toe aan de instellingen van Claude Desktop ({path}) en laat de rest zoals het is. Start Claude Desktop daarna opnieuw.
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Voegt Promail toe aan de instellingen van Claude Desktop ({path}) en laat de rest zoals het is. Start Claude Desktop daarna opnieuw.
 	Connect to Claude Desktop	Verbinden met Claude Desktop
-	Add MailCraft to Claude Desktop?	MailCraft toevoegen aan Claude Desktop?
-	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop is verbonden: start het opnieuw om MailCraft te gebruiken
+	Add Promail to Claude Desktop?	Promail toevoegen aan Claude Desktop?
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop is verbonden: start het opnieuw om Promail te gebruiken
 	Claude Desktop's settings weren't changed: {why}	De instellingen van Claude Desktop zijn niet gewijzigd: {why}
 	Connected	Verbonden
 	Connect…	Verbinden…

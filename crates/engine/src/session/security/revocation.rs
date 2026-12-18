@@ -3,7 +3,7 @@
 //! being read. The answers are kept a while by certificate, so a message shown again doesn't ask
 //! again; an answer that can't be had is said as such (it's never taken for "withdrawn").
 
-use mailcraft_model::Revocation;
+use promail_model::Revocation;
 
 use super::*;
 

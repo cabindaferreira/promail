@@ -3,7 +3,7 @@
 //! change it, or with Undo Send), and still goes with it when it's sent; nothing of it is written
 //! in the message.
 
-use mailcraft_model::Folder;
+use promail_model::Folder;
 
 use super::*;
 
@@ -22,7 +22,7 @@ fn account(name: &str) -> (Session, String) {
 
 /// Its follow-up, as written: due tomorrow.
 fn tomorrow(s: &Session) -> crate::SentFollowUp {
-    crate::SentFollowUp { due: Some(mailcraft_model::dates::today(&s.clock) + 1), reminder: None }
+    crate::SentFollowUp { due: Some(promail_model::dates::today(&s.clock) + 1), reminder: None }
 }
 
 /// The message being written, sent from `account`: the Message-ID it went with.
@@ -31,7 +31,7 @@ fn send(s: &mut Session, account: &str) -> String {
     let jobs = s.take_jobs();
     let Some(Job::Send { id, raw, .. }) = jobs.iter().find(|j| matches!(j, Job::Send { .. })) else { panic!("{jobs:?}") };
     s.apply(Event::Sent { account: account.into(), id: *id });
-    mailcraft_mime::written_message_id(raw)
+    promail_mime::written_message_id(raw)
 }
 
 /// Kept in Drafts with its follow-up, closed, then opened again from there (after a restart):
@@ -46,22 +46,22 @@ fn a_drafts_follow_up_comes_back_with_it() {
     let jobs = s.take_jobs();
     let Some(Job::SaveDraft { raw, .. }) = jobs.iter().find(|j| matches!(j, Job::SaveDraft { .. })) else { panic!("{jobs:?}") };
     let raw = raw.clone();
-    let mid = mailcraft_mime::written_message_id(&raw);
+    let mid = promail_mime::written_message_id(&raw);
     let head = String::from_utf8_lossy(&raw).to_ascii_lowercase();
-    assert!(!head.contains("follow") && !head.contains("x-mailcraft"), "nothing of it in the message: {head}");
+    assert!(!head.contains("follow") && !head.contains("x-promail"), "nothing of it in the message: {head}");
     s.apply(Event::DraftSaved { account: id.clone(), message_id: mid.clone(), error: None });
     s.run("compose.close", &json!({})).unwrap();
     s.take_jobs();
 
-    // MailCraft opened again; the draft as Drafts has it.
-    let mut s = Session::open(s.store.clone(), mailcraft_model::dates::Clock::new(NOW, 0));
+    // Promail opened again; the draft as Drafts has it.
+    let mut s = Session::open(s.store.clone(), promail_model::dates::Clock::new(NOW, 0));
     let f = |p: &str, role| Folder { account: id.clone(), path: p.into(), role, selectable: true, ..Default::default() };
     s.apply(Event::Folders {
         account: id.clone(),
         folders: vec![f("INBOX", FolderRole::Inbox), f("Drafts", FolderRole::Drafts), f("Sent", FolderRole::Sent)],
     });
     s.prefs.undo_send_secs = 0;
-    let key = file_whole(&mut s, mailcraft_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 }, &raw);
+    let key = file_whole(&mut s, promail_model::MessageKey { account: id.clone(), folder: "Drafts".into(), validity: 7, uid: 1 }, &raw);
     s.take_jobs();
     s.run("draft.edit", &json!({"key": key.to_id()})).unwrap();
     assert_eq!(s.compose.as_ref().and_then(|c| c.follow_up), Some(tomorrow(&s)), "opened with its follow-up");

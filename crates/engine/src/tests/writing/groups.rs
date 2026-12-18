@@ -2,7 +2,7 @@
 //! once the account's server says (asked once per address, as it's put in), and expanded into
 //! its people in its place, one level at a time.
 
-use mailcraft_model::pim::GroupMember;
+use promail_model::pim::GroupMember;
 
 use super::*;
 

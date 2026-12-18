@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 use imap_proto::{BodyStructure, ContentDisposition, MessageSection, SectionPath};
-use mailcraft_mime as mime;
+use promail_mime as mime;
 
 use super::*;
 

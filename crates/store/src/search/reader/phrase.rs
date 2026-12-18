@@ -14,7 +14,7 @@
 
 use std::collections::BTreeMap;
 
-use mailcraft_model::search::MAX_TOKEN_CHARS;
+use promail_model::search::MAX_TOKEN_CHARS;
 
 use super::super::format::{PlacesStream, decode_places, decode_pos_page, long_key};
 use super::*;

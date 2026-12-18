@@ -17,26 +17,26 @@ L "Utilizador: $env:USERNAME  Administrador: $(([Security.Principal.WindowsPrinc
 
 T 'Promail instalado'
 $exe = $null
-foreach ($p in @("$env:ProgramFiles\Promail\promail.exe", "$env:ProgramFiles\Promail\mailcraft.exe", "${env:ProgramFiles(x86)}\Promail\promail.exe")) {
+foreach ($p in @("$env:ProgramFiles\Promail\promail.exe", "${env:ProgramFiles(x86)}\Promail\promail.exe")) {
   if (Test-Path $p) { $exe = $p; $f = Get-Item $p; L "$p  $($f.Length) bytes  $($f.LastWriteTime)  versão $($f.VersionInfo.ProductVersion)" }
 }
 if (-not $exe) { L 'promail.exe NÃO encontrado em Program Files (instalação falhou ou o antivírus removeu-o)' }
 $sig = if ($exe) { Get-AuthenticodeSignature $exe } else { $null }
 if ($sig) { L "Assinatura: $($sig.Status)" }
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' |
-  Where-Object { $_.DisplayName -match 'Promail|MailCraft' } | ForEach-Object { L "Registado: $($_.DisplayName) $($_.DisplayVersion)" }
+  Where-Object { $_.DisplayName -match 'Promail' } | ForEach-Object { L "Registado: $($_.DisplayName) $($_.DisplayVersion)" }
 $pd = "$env:ProgramData\Promail"
 if (Test-Path $pd) { Get-ChildItem $pd | ForEach-Object { L "ProgramData\Promail\$($_.Name)" } }
 
-T 'Processos Promail/MailCraft a correr'
-$procs = Get-Process | Where-Object { $_.ProcessName -match 'promail|mailcraft' }
+T 'Processos Promail a correr'
+$procs = Get-Process | Where-Object { $_.ProcessName -match 'promail' }
 if ($procs) { $procs | ForEach-Object { L "$($_.ProcessName) PID $($_.Id) janela='$($_.MainWindowTitle)' início $($_.StartTime)" } } else { L 'nenhum' }
 
 T 'Antivírus'
 Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct | ForEach-Object { L "$($_.displayName) (estado $($_.productState))" }
 $mp = Get-MpComputerStatus
 if ($mp) { L "Defender: ativo=$($mp.AntivirusEnabled) tempo-real=$($mp.RealTimeProtectionEnabled)" }
-Get-MpThreatDetection | Where-Object { ($_.Resources -join ' ') -match 'promail|mailcraft' } | ForEach-Object { L "Defender BLOQUEOU: $($_.Resources -join ', ') em $($_.InitialDetectionTime)" }
+Get-MpThreatDetection | Where-Object { ($_.Resources -join ' ') -match 'promail' } | ForEach-Object { L "Defender BLOQUEOU: $($_.Resources -join ', ') em $($_.InitialDetectionTime)" }
 $sac = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy').VerifiedAndReputablePolicyState
 L "Smart App Control: $(switch ($sac) { 0 {'desligado'} 1 {'LIGADO (bloqueia programas sem assinatura)'} 2 {'em avaliação'} default {'não existe neste Windows'} })"
 
@@ -46,16 +46,16 @@ L "WGPU_FORCE_FALLBACK_ADAPTER (máquina) = $([Environment]::GetEnvironmentVaria
 
 T 'Erros do Windows sobre o Promail (últimos 14 dias)'
 $ev = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddDays(-14) } |
-  Where-Object { $_.Message -match 'promail|mailcraft' } | Select-Object -First 12
+  Where-Object { $_.Message -match 'promail' } | Select-Object -First 12
 if ($ev) { $ev | ForEach-Object { L "[$($_.TimeCreated)] $($_.ProviderName) id $($_.Id): $(($_.Message -split "`n")[0..3] -join ' | ')" } } else { L 'nenhum' }
-$cg = Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational' -MaxEvents 300 | Where-Object { $_.Message -match 'promail|mailcraft' } | Select-Object -First 5
+$cg = Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational' -MaxEvents 300 | Where-Object { $_.Message -match 'promail' } | Select-Object -First 5
 $cg | ForEach-Object { L "CodeIntegrity [$($_.TimeCreated)] id $($_.Id): $(($_.Message -split "`n")[0])" }
 
 T 'Desempenho (Promail lento)'
 $cpu = (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
 L "Processador ocupado agora: $cpu %   núcleos: $((Get-CimInstance Win32_Processor | Measure-Object -Property NumberOfLogicalProcessors -Sum).Sum)"
 L "Memória: total $([math]::Round($os.TotalVisibleMemorySize/1MB,1)) GB, livre $([math]::Round($os.FreePhysicalMemory/1MB,1)) GB"
-$a = Get-Process | Where-Object { $_.ProcessName -match 'promail|mailcraft' }
+$a = Get-Process | Where-Object { $_.ProcessName -match 'promail' }
 $b = Get-Process -Name msedgewebview2 -ErrorAction SilentlyContinue
 foreach ($p in @($a) + @($b)) { if ($p) { L "$($p.ProcessName) PID $($p.Id): memória $([math]::Round($p.WorkingSet64/1MB)) MB, processador $([math]::Round($p.CPU)) s, threads $($p.Threads.Count)" } }
 L "Processos do Chat (msedgewebview2): $(@($b).Count), memória total $([math]::Round((@($b) | Measure-Object WorkingSet64 -Sum).Sum/1MB)) MB"
@@ -84,7 +84,7 @@ foreach ($log in @("$env:APPDATA\Promail\promail.log")) {
 }
 
 T 'Registo do Promail (últimas linhas)'
-foreach ($log in @("$env:APPDATA\Promail\promail.log", "$env:APPDATA\Promail\mailcraft.log", "$env:APPDATA\MailCraft\mailcraft.log")) {
+foreach ($log in @("$env:APPDATA\Promail\promail.log")) {
   if (Test-Path $log) { L "--- $log"; Get-Content $log -Tail 40 | ForEach-Object { L $_ } }
 }
 

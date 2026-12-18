@@ -22,7 +22,7 @@
 
 use std::collections::{HashMap, VecDeque};
 
-use mailcraft_model::ai::{AiAsk, AiCall, AiReply, AiResult, AiTool, AiTurn};
+use promail_model::ai::{AiAsk, AiCall, AiReply, AiResult, AiTool, AiTurn};
 use serde_json::{Value, json};
 
 use super::*;
@@ -479,8 +479,9 @@ fn arg<'a>(v: &'a Value, k: &str) -> Option<&'a str> {
 /// whether it waits for the user's approval said as the assistant's are asked about (the MCP
 /// server asks of every change; the assistant only of what sends, deletes or changes a setting).
 fn described(d: &str, asks: bool) -> String {
-    let kept: Vec<&str> = d.split_inclusive(". ").filter(|x| !x.contains("asks the user") && !x.contains("MailCraft asks") && !x.contains("always asks")).collect();
-    let mut out = kept.concat().replace("MailCraft", "Promail").trim().to_string();
+    let kept: Vec<&str> =
+        d.split_inclusive(". ").filter(|x| !x.contains("asks the user") && !x.contains("Promail asks") && !x.contains("always asks")).collect();
+    let mut out = kept.concat().replace("Promail", "Promail").trim().to_string();
     if asks {
         out.push_str(" Waits for the user's approval (Promail shows them a card): call it directly, don't ask in text first.");
     }
@@ -566,11 +567,7 @@ impl Session {
                 "Lê uma mensagem inteira: remetente, destinatários, data, assunto, texto (sem as respostas citadas) e anexos. Não a marca como lida.",
                 schema(json!({"key": key}), &["key"]),
             ),
-            tool(
-                "list_accounts",
-                "As contas de correio do utilizador e as suas pastas (caminho, nome, função, por ler).",
-                schema(json!({}), &[]),
-            ),
+            tool("list_accounts", "As contas de correio do utilizador e as suas pastas (caminho, nome, função, por ler).", schema(json!({}), &[])),
             tool(
                 "everything_with",
                 "Tudo com uma pessoa, pelo endereço: as conversas (com as chaves das mensagens), os ficheiros e ligações trocados, as reuniões e as outras pessoas envolvidas.",
@@ -667,8 +664,8 @@ impl Session {
     /// What the assistant's model is told: who it is, the day, the user's accounts, what its
     /// tools do, how it works and how it answers.
     pub fn assistant_system(&self) -> String {
-        let day = mailcraft_model::dates::today(&self.clock);
-        let c = mailcraft_model::dates::civil(self.clock.now, &self.clock);
+        let day = promail_model::dates::today(&self.clock);
+        let c = promail_model::dates::civil(self.clock.now, &self.clock);
         let zone = self.clock.zone.and_then(|z| z.name()).map_or_else(
             || {
                 let o = self.clock.offset;
@@ -681,7 +678,7 @@ impl Session {
             .iter()
             .filter(|a| self.agent_sees(&a.config.id))
             .map(|a| {
-                let inbox = a.folder(mailcraft_model::FolderRole::Inbox);
+                let inbox = a.folder(promail_model::FolderRole::Inbox);
                 let unread = inbox.map_or(0, |f| f.unread);
                 let name = if a.config.name.trim().is_empty() { String::new() } else { format!(" ({})", a.config.name.trim()) };
                 format!("- id `{}` → {}{name}; {} pastas; Caixa de entrada: {unread} por ler", a.config.id, a.config.email, a.folders.len())
@@ -715,8 +712,8 @@ impl Session {
              - Podes usar Markdown simples: **negrito**, listas com «- » ou «1. », títulos curtos com «### » e tabelas pequenas. Blocos de código só se o utilizador pedir CSV ou código.\n\
              - Nunca mostres JSON, nomes de ferramentas, chaves fora de [[ ]], nem descrevas os teus passos internos («vou pesquisar…», «a ferramenta devolveu…»). Diz o resultado e, se fizeste alguma coisa, o que fizeste numa frase (ex.: «Arquivei as 12 newsletters desta semana.»).\n\
              - Se o pedido for ambíguo e puder ter consequências, pergunta; se for simples, escolhe o mais razoável e diz o que escolheste.",
-            mailcraft_model::dates::weekday_long(day),
-            mailcraft_model::dates::day_string(day),
+            promail_model::dates::weekday_long(day),
+            promail_model::dates::day_string(day),
             c.hour,
             c.minute,
             if accounts.is_empty() { "- (nenhuma)".to_string() } else { accounts.join("\n") },
@@ -825,7 +822,11 @@ impl Session {
                     .all()
                     .iter()
                     .filter(|c| c.id.starts_with(prefix) && assistant_denied(c.id).is_none())
-                    .filter(|c| query.as_ref().is_none_or(|q| q.split_whitespace().all(|w| c.id.to_lowercase().contains(w) || c.label.to_lowercase().contains(w))))
+                    .filter(|c| {
+                        query
+                            .as_ref()
+                            .is_none_or(|q| q.split_whitespace().all(|w| c.id.to_lowercase().contains(w) || c.label.to_lowercase().contains(w)))
+                    })
                     .take(if detailed { 80 } else { 600 })
                     .map(|c| {
                         if detailed {
@@ -866,7 +867,10 @@ impl Session {
         match self.agent_run(id, &params) {
             Ok(v) => {
                 let undo = (self.undo_given == before.wrapping_add(1)).then_some(self.undo_given);
-                AssistantOutcome::Done { result: v, step: Some(AssistantStep { text: action_said(name, id, label, &params, false), refs: Vec::new(), undo }) }
+                AssistantOutcome::Done {
+                    result: v,
+                    step: Some(AssistantStep { text: action_said(name, id, label, &params, false), refs: Vec::new(), undo }),
+                }
             }
             Err(e) => AssistantOutcome::Failed(e.to_string()),
         }
@@ -1279,7 +1283,11 @@ impl Session {
                 let undo = (self.undo_given == before.wrapping_add(1)).then_some(self.undo_given);
                 AssistantOutcome::Done {
                     result: v,
-                    step: Some(AssistantStep { text: command_said(id, spec.label, !spec.setting.is_empty(), &params, false), refs: Vec::new(), undo }),
+                    step: Some(AssistantStep {
+                        text: command_said(id, spec.label, !spec.setting.is_empty(), &params, false),
+                        refs: Vec::new(),
+                        undo,
+                    }),
                 }
             }
             Err(e) => AssistantOutcome::Failed(e.to_string()),

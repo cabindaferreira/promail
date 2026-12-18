@@ -1,7 +1,7 @@
 //! An Outlook data file (`.pst`) as the user picks it to import: read into an empty cache.
 //!
 //! Random bytes rarely get past a `.pst`'s header, so most inputs damage a good file instead:
-//! one MailCraft exported (two folders, mail with a file and an attached message, an event and a
+//! one Promail exported (two folders, mail with a file and an attached message, an event and a
 //! contact), with the input read as five-byte patches (a little-endian offset, then the byte to
 //! put there).
 //! An input that starts like a data file (`!BDN`) is read as one, whole.
@@ -16,11 +16,11 @@ mod harness;
 
 use harness::scratch;
 use libfuzzer_sys::fuzz_target;
-use mailcraft_mime as mime;
-use mailcraft_model::pim::{PIM_DOC, Pim, StoredCard, StoredEvent};
-use mailcraft_model::{EmailAddress, Flags, Folder, FolderRole, MessageKey, ical, vcard};
-use mailcraft_net::{pst, pst_export};
-use mailcraft_store::{FolderState, Store};
+use promail_mime as mime;
+use promail_model::pim::{PIM_DOC, Pim, StoredCard, StoredEvent};
+use promail_model::{EmailAddress, Flags, Folder, FolderRole, MessageKey, ical, vcard};
+use promail_net::{pst, pst_export};
+use promail_store::{FolderState, Store};
 
 /// A data file exported from a small account.
 fn good_file() -> Vec<u8> {
@@ -76,7 +76,7 @@ fn good_file() -> Vec<u8> {
 }
 
 fuzz_target!(|data: &[u8]| {
-    mailcraft_pst::take_checksums_as_right(true);
+    promail_pst::take_checksums_as_right(true);
     let Some(path) = harness::write_input(data, good_file, "in.pst") else { return };
     let store = Store::memory();
     let opts = pst::ImportOptions { lanes: 1, ..Default::default() };

@@ -2,7 +2,7 @@
 //! attached to them (an appointment's changed occurrences), written a batch at a time.
 
 use super::*;
-use mailcraft_pst::write::{AttachmentContent, EmbeddedMessage};
+use promail_pst::write::{AttachmentContent, EmbeddedMessage};
 
 /// The multi-valued properties' lists of an item, in the order of its properties.
 pub(in super::super) struct Lists<'a> {

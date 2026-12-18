@@ -91,7 +91,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, pics: &mut crate::r
             ui.set_width(crate::sizes::DIALOG_M);
             let unlock = path.is_empty() && data.is_none();
             title(ui, t, if unlock { "Unlock certificate" } else { "Import certificate" });
-            let file = mailcraft_engine::model::file_name(path);
+            let file = promail_engine::model::file_name(path);
             // Kept unlocked between visits (gap 7): the password is kept, sealed, after all.
             let kept = s.jmap_only && s.smime_settings(account).keep_unlocked;
             let ask = if unlock && kept {
@@ -118,7 +118,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, pics: &mut crate::r
                     } else if cfg!(target_arch = "wasm32") {
                         tl!("The browser keeps the file, locked with its password; the password itself isn't kept.")
                     } else {
-                        tl!("Its private key is kept in the system's keychain, not in MailCraft's files.")
+                        tl!("Its private key is kept in the system's keychain, not in Promail's files.")
                     })
                     .color(t.faint)
                     .small(),
@@ -140,7 +140,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, pics: &mut crate::r
         Dialog::PgpKey { account, path, passphrase } => {
             ui.set_width(crate::sizes::DIALOG_M);
             title(ui, t, "Import OpenPGP key");
-            let file = mailcraft_engine::model::file_name(path);
+            let file = promail_engine::model::file_name(path);
             label_over(ui, t, "Passphrase");
             let r = widgets::password_field(ui, passphrase, "");
             let help = tf!("Leave it empty if {file} has none.", file = file);
@@ -152,7 +152,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, pics: &mut crate::r
             ui.add_space(4.0);
             ui.add(
                 egui::Label::new(
-                    RichText::new(tl!("Its secret part is kept in the system's keychain, not in MailCraft's files; the passphrase isn't kept."))
+                    RichText::new(tl!("Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept."))
                         .color(t.faint)
                         .small(),
                 )
@@ -224,7 +224,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, pics: &mut crate::r
                 ui.add_space(4.0);
                 field_error(ui, t, e);
             }
-            let ready = mailcraft_engine::model::pim::calendar_link(url).is_some();
+            let ready = promail_engine::model::pim::calendar_link(url).is_some();
             let (ok, cancel) = buttons(ui, t, "Subscribe", ready);
             if (ok || enter) && ready {
                 acts.push(Action::Submit("calendar.subscribe", json!({"url": url.trim(), "name": name.trim()})));
@@ -249,7 +249,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, pics: &mut crate::r
             label_over(ui, t, "Dial-in numbers and other lines for the invitation (optional)");
             ui.add(crate::widgets::text_area(details).desired_rows(3).desired_width(f32::INFINITY));
             // What's wrong with the link, under it as it's typed (it was a notice in the corner).
-            let link = mailcraft_engine::model::ical::meeting_url(url);
+            let link = promail_engine::model::ical::meeting_url(url);
             if !url.trim().is_empty() && link.is_none() {
                 field_error(ui, t, tl!("That isn't a meeting link: paste the room's https:// address."));
             }
@@ -298,7 +298,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, pics: &mut crate::r
             title(ui, t, "Open a repeating event");
             ui.add(egui::Label::new(RichText::new(summary.as_str()).color(t.dim)).truncate());
             ui.add_space(4.0);
-            ui.label(RichText::new(crate::i18n::date(&mailcraft_engine::model::dates::when_text(*occurrence, &s.clock))).color(t.dim));
+            ui.label(RichText::new(crate::i18n::date(&promail_engine::model::dates::when_text(*occurrence, &s.clock))).color(t.dim));
             ui.add_space(12.0);
             let mut keep = true;
             ui.horizontal(|ui| {
@@ -406,7 +406,7 @@ fn held_keys(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>, accou
         ui.add_space(6.0);
         ui.label(RichText::new(tl!("Looking…")).color(t.faint).small());
     }
-    if search.error.as_deref() == Some(mailcraft_engine::NO_HELD_KEYS) {
+    if search.error.as_deref() == Some(promail_engine::NO_HELD_KEYS) {
         ui.add_space(10.0);
         let (none, next) = match (system, cfg!(windows)) {
             (true, true) => (

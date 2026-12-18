@@ -20,8 +20,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use egui::{Color32, RichText, Ui};
-use mailcraft_engine::Session;
-use mailcraft_engine::model::ai::AiSettings;
+use promail_engine::Session;
+use promail_engine::model::ai::AiSettings;
 
 use crate::Action;
 use crate::theme::Tokens;

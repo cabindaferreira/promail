@@ -38,7 +38,7 @@ fn only_a_table_outlooks_copy_leaves_open_is_marked() {
 }
 
 /// Found in review: a conditional comment whose copy leaves a table open, in a text box,
-/// `<xmp>`, `<plaintext>` or an attribute, where what's written is text, showed MailCraft's own
+/// `<xmp>`, `<plaintext>` or an attribute, where what's written is text, showed Promail's own
 /// mark as words; and what followed `<plaintext>` showed the closing tag written after it.
 #[test]
 fn marks_and_closing_tags_never_show() {

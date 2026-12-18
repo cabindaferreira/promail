@@ -191,7 +191,7 @@ fn categories_named_by_a_string_become_keywords() {
 /// An item's References keep as many ids as threading reads, the last ones (nearest the item).
 #[test]
 fn references_keep_the_ids_threading_reads() {
-    let cap = mailcraft_model::thread::MAX_REFERENCES;
+    let cap = promail_model::thread::MAX_REFERENCES;
     let all: String = (0..cap + 40).map(|n| format!("<r{n}@x> ")).collect();
     let ids = super::super::super::item::message_ids(&all);
     assert_eq!(ids.len(), cap);

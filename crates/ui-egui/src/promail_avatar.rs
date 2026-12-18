@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use egui::{Color32, Pos2, Response, Sense, Ui, vec2};
 use image::ImageEncoder as _;
-use mailcraft_engine::Session;
-use mailcraft_engine::model::AccountConfig;
+use promail_engine::Session;
+use promail_engine::model::AccountConfig;
 
 use crate::{photos, theme};
 
@@ -61,10 +61,10 @@ pub fn account_avatar(ui: &mut Ui, s: &Session, c: &AccountConfig, size: f32) ->
 }
 
 /// A picture file as an account's photo: turned the way its camera says, its middle square,
-/// at most [`mailcraft_engine::ACCOUNT_PHOTO_SIDE`] pixels across, as PNG; `None` when it isn't
+/// at most [`promail_engine::ACCOUNT_PHOTO_SIDE`] pixels across, as PNG; `None` when it isn't
 /// a picture Promail reads.
 pub fn photo_for_account(data: &[u8]) -> Option<Vec<u8>> {
-    let side_max = mailcraft_engine::ACCOUNT_PHOTO_SIDE;
+    let side_max = promail_engine::ACCOUNT_PHOTO_SIDE;
     let (img, _) = crate::reading::decode_pixels(data, side_max * 2, side_max * 4)?;
     let [w, h] = img.size;
     let (w, h) = (u32::try_from(w).ok()?, u32::try_from(h).ok()?);

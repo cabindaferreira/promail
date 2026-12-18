@@ -12,7 +12,7 @@ fn agents_wait_for_the_user_before_running_a_command() {
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
     frame(&ctx, &mut a, vec![]);
-    // Off: nothing reaches MailCraft.
+    // Off: nothing reaches Promail.
     assert_eq!(a.agent_request("agents.read", &json!({"tool": "list_accounts"})), AgentAnswer::Now(Err(crate::AGENTS_OFF.into())));
     a.run("options.agents", json!({"on": true}));
     let AgentAnswer::Now(Ok(found)) = a.agent_request("agents.read", &json!({"tool": "search_mail", "args": {"query": "from:ana"}})) else {
@@ -35,12 +35,12 @@ fn agents_wait_for_the_user_before_running_a_command() {
     let texts = drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 900.0));
     assert!(texts.iter().any(|t| t == "An AI agent asks"), "{texts:?}");
     assert!(matches!(a.ui.dialog, Some(Dialog::Event(_))), "the form stays");
-    assert_eq!(a.session.module, mailcraft_engine::Module::Mail, "not run before the user allowed it");
+    assert_eq!(a.session.module, promail_engine::Module::Mail, "not run before the user allowed it");
     click_named(&ctx, &mut a, "Allow");
     frame(&ctx, &mut a, vec![]);
     let decided = a.agent_decisions();
     assert!(matches!(decided.as_slice(), [(t, Ok(_))] if *t == ticket), "{decided:?}");
-    assert_eq!(a.session.module, mailcraft_engine::Module::Calendar);
+    assert_eq!(a.session.module, promail_engine::Module::Calendar);
     // Denied: not run, and said so.
     let AgentAnswer::Asking(_) = a.agent_request("engine.execute", &json!({"command": "view.mail"})) else { panic!("asked") };
     frame(&ctx, &mut a, vec![]);
@@ -48,7 +48,7 @@ fn agents_wait_for_the_user_before_running_a_command() {
     frame(&ctx, &mut a, vec![]);
     let decided = a.agent_decisions();
     assert!(matches!(decided.as_slice(), [(_, Err(e))] if e.contains("didn't allow")), "{decided:?}");
-    assert_eq!(a.session.module, mailcraft_engine::Module::Calendar);
+    assert_eq!(a.session.module, promail_engine::Module::Calendar);
     // Always allowed: run at once from then on.
     let AgentAnswer::Asking(_) = a.agent_request("engine.execute", &json!({"command": "view.mail"})) else { panic!("asked") };
     frame(&ctx, &mut a, vec![]);
@@ -58,7 +58,7 @@ fn agents_wait_for_the_user_before_running_a_command() {
     assert_eq!(a.session.prefs.agents_always, ["view.mail"]);
     a.run("view.calendar", json!({}));
     assert!(matches!(a.agent_request("engine.execute", &json!({"command": "view.mail"})), AgentAnswer::Now(Ok(_))));
-    assert_eq!(a.session.module, mailcraft_engine::Module::Mail);
+    assert_eq!(a.session.module, promail_engine::Module::Mail);
     // Their own settings, a command there isn't, params that aren't an object: refused at once.
     for (cmd, params) in [
         ("options.agents", json!({"on": false})),
@@ -113,7 +113,7 @@ fn what_agents_did_is_in_file_info_and_the_setting_in_options() {
         frame(&ctx, &mut a, vec![]);
     }
     let texts = drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 8000.0));
-    for want in ["Let AI agents use MailCraft", "Let AI agents ask to run commands", "Run without asking", "Calendar", "view.calendar", "Forget"] {
+    for want in ["Let AI agents use Promail", "Let AI agents ask to run commands", "Run without asking", "Calendar", "view.calendar", "Forget"] {
         assert!(texts.iter().any(|t| t == want), "{want}: {texts:?}");
     }
     click_named(&ctx, &mut a, "Forget");
@@ -157,14 +157,14 @@ fn what_agents_asked_runs_only_as_things_are_now() {
     a.agent_decide(t, true, false);
     let decided = a.agent_decisions();
     assert!(matches!(decided.as_slice(), [(x, Err(e))] if *x == t && e.contains("read only")), "{decided:?}");
-    assert_eq!(a.session.module, mailcraft_engine::Module::Mail);
+    assert_eq!(a.session.module, promail_engine::Module::Mail);
     // Taken back by the agent: gone, unanswered, never run.
     a.run("options.agentsRun", json!({"on": true}));
     let t = asked(&mut a, "view.calendar");
     assert!(a.agent_withdraw(t) && !a.agents_asking());
     a.agent_decide(t, true, false);
     assert!(a.agent_decisions().is_empty());
-    assert_eq!(a.session.module, mailcraft_engine::Module::Mail);
+    assert_eq!(a.session.module, promail_engine::Module::Mail);
     // Long params are shown whole, up to a point, then said cut.
     let long = "x".repeat(30_000);
     let AgentAnswer::Asking(t) =
@@ -184,7 +184,7 @@ fn what_agents_asked_runs_only_as_things_are_now() {
     a.run("folder.open", json!({"account": "sample", "folder": "INBOX"}));
     let AgentAnswer::Now(Err(e)) = a.agent_request("engine.execute", &json!({"command": "view.mail"})) else { panic!("refused") };
     assert!(e.contains("window shows an account kept"), "{e}");
-    a.session.open_view(mailcraft_engine::View::Folder { account: other.clone(), folder: "INBOX".into() });
+    a.session.open_view(promail_engine::View::Folder { account: other.clone(), folder: "INBOX".into() });
     a.run("options.agentsAlways", json!({"allow": "account.list"}));
     let AgentAnswer::Now(Ok(v)) = a.agent_request("engine.execute", &json!({"command": "account.list"})) else { panic!("ran") };
     assert_eq!(v["ran"], true);
@@ -202,7 +202,7 @@ fn every_command_allowed_but_some_still_ask() {
     a.run("options.agentsRun", json!({"on": true}));
     a.run("options.agentsAlwaysAll", json!({"on": true}));
     assert!(matches!(a.agent_request("engine.execute", &json!({"command": "view.calendar"})), AgentAnswer::Now(Ok(_))));
-    assert_eq!(a.session.module, mailcraft_engine::Module::Calendar);
+    assert_eq!(a.session.module, promail_engine::Module::Calendar);
     let asked = |a: &mut MailApp, command: &str, params: serde_json::Value| {
         let answer = a.agent_request("engine.execute", &json!({"command": command, "params": params}));
         let AgentAnswer::Asking(ticket) = answer else { panic!("{command} {params}: {answer:?}") };
@@ -252,7 +252,7 @@ fn every_command_allowed_but_some_still_ask() {
     asked(&mut a, "mail.delete", json!({"keys": [key]}));
     a.session.run("mail.delete", &json!({"keys": [key]})).unwrap();
     // In Deleted Items, deleting is for good.
-    let trash = a.session.account("sample").and_then(|x| x.folder(mailcraft_engine::model::FolderRole::Trash)).map(|f| f.path.clone()).unwrap();
+    let trash = a.session.account("sample").and_then(|x| x.folder(promail_engine::model::FolderRole::Trash)).map(|f| f.path.clone()).unwrap();
     a.run("folder.open", json!({"account": "sample", "folder": trash}));
     let key = a.session.list.first().map(|m| m.key.to_id()).expect("what was just deleted");
     asked(&mut a, "mail.delete", json!({"keys": [key]}));
@@ -357,8 +357,8 @@ fn an_ask_reads_in_words_is_announced_and_a_servers_answer_is_awaited() {
     };
     frame(&ctx, &mut a, vec![]);
     assert!(a.agent_decisions().is_empty(), "not yet");
-    let rules = mailcraft_engine::model::organize::ServerRules { other_script: Some("sogo".into()), ..Default::default() };
-    a.session.apply(mailcraft_engine::model::Event::ServerRules { account: id, rules: Some(rules), error: None });
+    let rules = promail_engine::model::organize::ServerRules { other_script: Some("sogo".into()), ..Default::default() };
+    a.session.apply(promail_engine::model::Event::ServerRules { account: id, rules: Some(rules), error: None });
     frame(&ctx, &mut a, vec![]);
     let decided = a.agent_decisions();
     assert!(matches!(decided.as_slice(), [(t, Ok(v))] if *t == ticket && v["rules"]["otherScript"] == "sogo"), "{decided:?}");

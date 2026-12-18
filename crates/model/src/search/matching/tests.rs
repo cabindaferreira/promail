@@ -155,7 +155,7 @@ fn no_ascii_letter_folds() {
     assert!(super::super::fold_table::FOLD.iter().all(|(k, _)| !k.is_ascii()));
 }
 
-/// Hand-run, in release (`cargo test -p mailcraft-model --release --lib how_long_a_summary -- --ignored
+/// Hand-run, in release (`cargo test -p promail-model --release --lib how_long_a_summary -- --ignored
 /// --nocapture`): how long a summary's text takes to make, now and as before.
 #[test]
 #[ignore = "a measurement"]

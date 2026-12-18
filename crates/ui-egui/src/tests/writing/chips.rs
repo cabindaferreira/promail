@@ -235,7 +235,7 @@ fn a_long_box_is_one_line_with_how_many_more() {
 /// box or within their own, several at once. Nothing else in the boxes changes.
 #[test]
 fn chips_done_on_the_boxes() {
-    let mut c = mailcraft_engine::Compose { to: "Zoe <zoe@x.example>; ops@x.example; jo".into(), cc: "ann@x.example; ".into(), ..Default::default() };
+    let mut c = promail_engine::Compose { to: "Zoe <zoe@x.example>; ops@x.example; jo".into(), cc: "ann@x.example; ".into(), ..Default::default() };
     assert!(!apply(&mut c, Recipients::To, vec![ChipDone::Move(vec![1], Recipients::Bcc)]));
     assert_eq!((c.to.as_str(), c.bcc.as_str(), c.show_bcc), ("Zoe <zoe@x.example>; jo", "ops@x.example; ", true));
     assert!(apply(&mut c, Recipients::To, vec![ChipDone::Edit(0)]));
@@ -269,8 +269,8 @@ fn chips_done_on_the_boxes() {
 /// Expand group puts its people in its place.
 #[test]
 fn a_groups_chip_is_expanded_from_its_menu() {
-    use mailcraft_engine::model::Event as NetEvent;
-    use mailcraft_engine::model::pim::GroupMember;
+    use promail_engine::model::Event as NetEvent;
+    use promail_engine::model::pim::GroupMember;
     let (mut a, _) = app("chips-group");
     a.session.prefs.new_mail_window = false;
     let ctx = egui::Context::default();

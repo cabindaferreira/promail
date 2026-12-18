@@ -2,7 +2,7 @@
 //! addresses, business, home and other address, birthday, anniversary, organisation and notes,
 //! as Outlook's contact window has them, and the person's picture.
 
-use mailcraft_engine::model::vcard::Typed;
+use promail_engine::model::vcard::Typed;
 
 use super::*;
 
@@ -63,14 +63,14 @@ pub struct ContactForm {
     /// Business, home, mobile, fax and other (as [`PHONES`]).
     pub phones: [String; 5],
     /// Numbers beyond one of each kind, kept as they were.
-    pub more_phones: Vec<mailcraft_engine::model::vcard::Typed>,
+    pub more_phones: Vec<promail_engine::model::vcard::Typed>,
     /// The kind of the number in the Other place, when it's one the form has no place for
     /// (`pager`): kept as it was.
     pub other_phone_kind: String,
     /// Business, home and other (as [`ADDRESSES`]).
-    pub addresses: [mailcraft_engine::model::vcard::PostalAddress; 3],
+    pub addresses: [promail_engine::model::vcard::PostalAddress; 3],
     /// Addresses beyond one of each kind, kept as they were.
-    pub more_addresses: Vec<mailcraft_engine::model::vcard::PostalAddress>,
+    pub more_addresses: Vec<promail_engine::model::vcard::PostalAddress>,
     /// The kind of the address in the Other place, when it's one the form has no place for
     /// (`postal`): kept as it was.
     pub other_address_kind: String,
@@ -95,13 +95,13 @@ pub struct ContactForm {
 
 impl ContactForm {
     /// A new contact with a name and address filled in (Add to contacts on someone in a message).
-    pub fn from_address(a: &mailcraft_engine::model::EmailAddress) -> ContactForm {
+    pub fn from_address(a: &promail_engine::model::EmailAddress) -> ContactForm {
         let mut f = ContactForm { uid: None, name: a.name.trim().to_string(), ..Default::default() };
         f.emails[0] = a.email.trim().to_string();
         f
     }
 
-    pub fn edit(c: &mailcraft_engine::model::vcard::Card) -> ContactForm {
+    pub fn edit(c: &promail_engine::model::vcard::Card) -> ContactForm {
         let mut f = ContactForm {
             uid: Some(c.uid.clone()),
             name: c.display(),
@@ -120,7 +120,7 @@ impl ContactForm {
             note: c.note.clone(),
             birthday: c.birthday.clone(),
             anniversary: c.anniversary(),
-            photo: mailcraft_engine::card_photo(c).map(Into::into),
+            photo: promail_engine::card_photo(c).map(Into::into),
             ..Default::default()
         };
         f.made = f.composed();
@@ -174,7 +174,7 @@ impl ContactForm {
             .map(|((_, kind), v)| json!({"value": v.trim(), "kind": if kind.is_empty() { self.other_phone_kind.as_str() } else { kind }}))
             .collect();
         phones.extend(self.more_phones.iter().map(|x| json!({"value": x.value, "kind": x.kind})));
-        let address = |kind: &str, a: &mailcraft_engine::model::vcard::PostalAddress| json!({"kind": kind, "street": a.street, "city": a.city, "region": a.region, "postcode": a.postcode, "country": a.country});
+        let address = |kind: &str, a: &promail_engine::model::vcard::PostalAddress| json!({"kind": kind, "street": a.street, "city": a.city, "region": a.region, "postcode": a.postcode, "country": a.country});
         let mut addresses: Vec<Value> = ADDRESSES
             .iter()
             .zip(&self.addresses)

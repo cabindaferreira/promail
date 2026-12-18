@@ -1,7 +1,7 @@
-//! Engine tests: an account's data file measured and made smaller, by hand and when MailCraft is
+//! Engine tests: an account's data file measured and made smaller, by hand and when Promail is
 //! left alone, with the account waiting while a compaction has its file to itself.
 
-use mailcraft_model::job::{CompactMode, CompactPhase, CompactPlan, CompactReport, DataFileHealth, Work};
+use promail_model::job::{CompactMode, CompactPhase, CompactPlan, CompactReport, DataFileHealth, Work};
 
 use super::*;
 use crate::IDLE_AFTER_S;
@@ -9,10 +9,10 @@ use crate::IDLE_AFTER_S;
 /// A session over a store of data files, with one account kept in one.
 fn with_data_file(name: &str) -> (Session, String) {
     let dir = scratch(&format!("compact-{name}"));
-    let store = Store::open_packed(dir.join("app"), dir.join("MailCraft Files")).unwrap();
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let store = Store::open_packed(dir.join("app"), dir.join("Promail Files")).unwrap();
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
-    let inbox = mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: id.clone(), path: "INBOX".into(), selectable: true, ..Default::default() };
     s.store.as_ref().unwrap().save_folders(&id, &[inbox]).unwrap();
     assert!(s.store.as_ref().unwrap().data_file(&id).is_some());
     s.take_jobs();
@@ -91,7 +91,7 @@ fn the_account_waits_while_its_file_is_had_to_itself() {
     // What the account sends meanwhile is held, its status aside, and applied after, in order.
     let folders = |n: &str| Event::Folders {
         account: id.clone(),
-        folders: vec![mailcraft_model::Folder { account: id.clone(), path: n.into(), selectable: true, ..Default::default() }],
+        folders: vec![promail_model::Folder { account: id.clone(), path: n.into(), selectable: true, ..Default::default() }],
     };
     s.apply(folders("Archive"));
     s.apply(folders("Projects"));
@@ -128,12 +128,11 @@ fn an_account_kept_in_memory_has_no_data_file_to_compact() {
 #[test]
 fn a_search_and_the_lists_wait_while_a_file_is_had_to_itself() {
     let (mut s, id) = with_data_file("search");
-    let key = mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 1, uid: 1 };
-    let summary = mailcraft_model::Summary { key, subject: "Quarterly budget".into(), date: NOW - 60, ..Default::default() };
-    let st = mailcraft_store::FolderState { validity: 1, uid_next: 2, messages: vec![summary.into()], ..Default::default() };
+    let key = promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 1, uid: 1 };
+    let summary = promail_model::Summary { key, subject: "Quarterly budget".into(), date: NOW - 60, ..Default::default() };
+    let st = promail_store::FolderState { validity: 1, uid_next: 2, messages: vec![summary.into()], ..Default::default() };
     s.store.as_ref().unwrap().save_folder(&id, "INBOX", &st).unwrap();
-    let inbox =
-        mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     s.apply(Event::Folders { account: id.clone(), folders: vec![inbox] });
     s.run("dataFile.compact", &json!({ "account": id })).unwrap();
     s.take_jobs();
@@ -176,7 +175,7 @@ fn a_compaction_stopped_part_way_is_measured_again() {
 }
 
 /// Closing compacts only what the user chose to (off unless chosen), by what was last measured:
-/// a quick one in place as MailCraft closes, a long one offered with its estimate instead.
+/// a quick one in place as Promail closes, a long one offered with its estimate instead.
 #[test]
 fn closing_compacts_only_when_chosen_and_short() {
     let (mut s, id) = with_data_file("close");
@@ -202,7 +201,7 @@ fn closing_compacts_only_when_chosen_and_short() {
     assert!(matches!(s.take_jobs().as_slice(), [Job::CompactDataFile { mode: CompactMode::Close, .. }]));
     assert!(s.close_compactions().is_empty(), "running already");
     assert!(matches!(s.run("dataFile.compact", &json!({ "account": id, "mode": "sideways" })), Err(CmdError::Params(_))));
-    // Done on close: not said (MailCraft is going), but kept.
+    // Done on close: not said (Promail is going), but kept.
     let report = CompactReport { mode: CompactMode::Close, before: 4 << 30, after: 2 << 30, compacted: true, ..CompactReport::default() };
     let said = s.notices.len();
     s.apply(Event::Compacted { account: id.clone(), report: Box::new(report) });

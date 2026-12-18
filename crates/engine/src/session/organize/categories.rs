@@ -4,8 +4,8 @@
 //! keyword on a message that isn't in the list shows as a category too, named from the keyword,
 //! until it's added to the list (Outlook's "not in the Master Category List").
 
-use mailcraft_model::organize::keywords::{self, check_keyword, is_system_keyword};
-use mailcraft_model::organize::{Category, RuleAction};
+use promail_model::organize::keywords::{self, check_keyword, is_system_keyword};
+use promail_model::organize::{Category, RuleAction};
 
 use super::*;
 
@@ -37,7 +37,7 @@ impl Session {
     /// so the mail they're on, stay. Any one changed, renamed or taken away, they're the user's
     /// and are left as they are. Whether they were renamed.
     pub fn name_default_categories(&mut self) -> bool {
-        let defaults = mailcraft_model::organize::default_categories();
+        let defaults = promail_model::organize::default_categories();
         if self.prefs.categories != defaults {
             return false;
         }
@@ -243,7 +243,7 @@ impl Session {
     /// The category list as a file another computer (or a colleague) can import: each
     /// category's name, keyword and colour.
     pub fn categories_file(&self) -> Result<Vec<u8>, CmdError> {
-        let doc = serde_json::json!({ "mailcraftCategories": 1, "categories": self.prefs.categories });
+        let doc = serde_json::json!({ "promailCategories": 1, "categories": self.prefs.categories });
         serde_json::to_vec_pretty(&doc).map_err(|e| CmdError::Failed(e.to_string()))
     }
 
@@ -255,10 +255,10 @@ impl Session {
             return Err(CmdError::Failed("that file is too big for a categories file".into()));
         }
         let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
-        let doc: Value = serde_json::from_slice(bytes).map_err(|_| CmdError::Failed("not a MailCraft categories file".into()))?;
-        let list = match (doc.get("mailcraftCategories"), doc.get("categories").and_then(Value::as_array)) {
+        let doc: Value = serde_json::from_slice(bytes).map_err(|_| CmdError::Failed("not a Promail categories file".into()))?;
+        let list = match (doc.get("promailCategories"), doc.get("categories").and_then(Value::as_array)) {
             (Some(_), Some(list)) => list.clone(),
-            _ => return Err(CmdError::Failed("not a MailCraft categories file".into())),
+            _ => return Err(CmdError::Failed("not a Promail categories file".into())),
         };
         let (mut added, mut changed, mut skipped) = (0usize, 0usize, Vec::new());
         for v in list.into_iter().take(CATEGORIES_MAX) {

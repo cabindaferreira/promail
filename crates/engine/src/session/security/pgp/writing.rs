@@ -7,7 +7,7 @@ use super::*;
 /// A digest of what a [`Reach`] is worked out from, to work it out again only when that changes:
 /// FNV-1a of the parts, each ended by `0xff`.
 fn digest(parts: &[&[u8]]) -> u64 {
-    let mut h = mailcraft_model::hash::Fnv::new();
+    let mut h = promail_model::hash::Fnv::new();
     for p in parts {
         h.add(p);
         h.add(&[0xff]);
@@ -95,8 +95,8 @@ impl Session {
         if let Some(p) = info.problems(self.clock.now).first() {
             let why = match p {
                 openpgp::Problem::Revoked(_) => "was withdrawn".to_string(),
-                openpgp::Problem::Expired(at) => format!("ran out {}", mailcraft_model::dates::full_time(*at, &self.clock)),
-                openpgp::Problem::NotYetValid(at) => format!("isn't valid until {}", mailcraft_model::dates::full_time(*at, &self.clock)),
+                openpgp::Problem::Expired(at) => format!("ran out {}", promail_model::dates::full_time(*at, &self.clock)),
+                openpgp::Problem::NotYetValid(at) => format!("isn't valid until {}", promail_model::dates::full_time(*at, &self.clock)),
                 openpgp::Problem::NoEncryption => String::new(),
             };
             return Err(CmdError::Params(format!(

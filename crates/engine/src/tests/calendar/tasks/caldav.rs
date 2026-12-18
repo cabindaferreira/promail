@@ -3,7 +3,7 @@
 //! taken in, a list the user may only read stays as it is, and tasks kept here alone before go
 //! to the server, as an Exchange account's do.
 
-use mailcraft_model::pim::{DavSync, StoredTask, Task, TaskList};
+use promail_model::pim::{DavSync, StoredTask, Task, TaskList};
 
 use super::*;
 
@@ -23,7 +23,7 @@ fn server_task(uid: &str, title: &str, list: &str) -> StoredTask {
 /// A calendar-only account at a CalDAV server, with a task kept here before its lists were
 /// known.
 fn account(name: &str) -> (Session, String) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let added = s.run("account.add", &json!({"email": "zoe@example.org", "username": "zoe", "password": "pw", "dav": "https://dav.example.org/"}));
     let id = added.unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
@@ -34,7 +34,7 @@ fn account(name: &str) -> (Session, String) {
 fn synced(s: &mut Session, id: &str, lists: Vec<TaskList>, tasks: Vec<StoredTask>, synced: &[&str], kept: &[&str]) -> DavSync {
     let sync = DavSync {
         caldav_home: Some("https://dav.example.org/calendars/zoe/".into()),
-        calendars: Some(vec![mailcraft_model::pim::CalendarInfo { id: CAL.into(), name: "Personal".into(), ..Default::default() }]),
+        calendars: Some(vec![promail_model::pim::CalendarInfo { id: CAL.into(), name: "Personal".into(), ..Default::default() }]),
         task_lists: Some(lists),
         list_tasks: tasks,
         synced_task_lists: synced.iter().map(|x| x.to_string()).collect(),

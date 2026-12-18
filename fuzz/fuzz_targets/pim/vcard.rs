@@ -2,7 +2,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_model::vcard;
+use promail_model::vcard;
 
 fuzz_target!(|data: &[u8]| {
     let text = String::from_utf8_lossy(data);

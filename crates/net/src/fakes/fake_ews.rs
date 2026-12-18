@@ -16,8 +16,8 @@ pub const PASSWORD: &str = "pw";
 
 /// The account these tests sign in with (`id`, Riley, `CONTOSO\riley`), on the EWS server at
 /// `url`.
-pub fn account(id: &str, url: &str) -> mailcraft_model::AccountConfig {
-    mailcraft_model::AccountConfig {
+pub fn account(id: &str, url: &str) -> promail_model::AccountConfig {
+    promail_model::AccountConfig {
         id: id.into(),
         email: "riley@contoso.example".into(),
         username: format!("{DOMAIN}\\{USER}"),
@@ -429,7 +429,7 @@ impl Data {
         if self.pf_mailbox.is_some() && self.public_ids().contains(&f.id) {
             extended.push_str(&format!(
                 "<t:ExtendedProperty><t:ExtendedFieldURI PropertyTag=\"0x6698\" PropertyType=\"Binary\"/><t:Value>{}</t:Value></t:ExtendedProperty>",
-                mailcraft_model::base64::encode(format!("{PF_GUID}\0").as_bytes())
+                promail_model::base64::encode(format!("{PF_GUID}\0").as_bytes())
             ));
         }
         // Its size, and the mailbox's limits on its root, as Exchange says them when asked.
@@ -480,8 +480,8 @@ impl Data {
     }
 
     fn item_xml(&self, it: &It, mime_content: bool) -> String {
-        let p = mailcraft_mime::parse(&it.raw).unwrap_or_default();
-        let mb = |a: &mailcraft_model::EmailAddress| {
+        let p = promail_mime::parse(&it.raw).unwrap_or_default();
+        let mb = |a: &promail_model::EmailAddress| {
             format!(
                 "<t:Mailbox><t:Name>{}</t:Name><t:EmailAddress>{}</t:EmailAddress><t:RoutingType>SMTP</t:RoutingType></t:Mailbox>",
                 esc(&a.name),
@@ -495,7 +495,7 @@ impl Data {
         };
         let mut x = format!("<t:Message><t:ItemId Id=\"{}\" ChangeKey=\"ck\"/>", it.id);
         if mime_content {
-            x.push_str(&format!("<t:MimeContent CharacterSet=\"UTF-8\">{}</t:MimeContent>", mailcraft_model::base64::encode(&it.raw)));
+            x.push_str(&format!("<t:MimeContent CharacterSet=\"UTF-8\">{}</t:MimeContent>", promail_model::base64::encode(&it.raw)));
         }
         x.push_str(&format!(
             "<t:Subject>{}</t:Subject><t:DateTimeReceived>{}</t:DateTimeReceived><t:Size>{}</t:Size><t:HasAttachments>{}</t:HasAttachments>",

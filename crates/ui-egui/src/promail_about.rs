@@ -6,8 +6,8 @@
 use egui::{Margin, RichText, Stroke, Ui};
 
 use crate::icons::Icon;
-use crate::{Action, UpdateCheckSaid, UpdateState};
 use crate::theme::{self, Tokens};
+use crate::{Action, UpdateCheckSaid, UpdateState};
 
 const NOTES: &str = include_str!("../../../promail/NOTAS-VERSAO.md");
 const DEVELOPER: &str = "João C. Ferreira";
@@ -85,11 +85,11 @@ pub fn developer(t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
 /// (a developer's) is offered the release's page, as before.
 pub fn updates(
     t: &Tokens,
-    (update, said, engine): (&UpdateState, &UpdateCheckSaid, &mailcraft_engine::UpdateCheck),
+    (update, said, engine): (&UpdateState, &UpdateCheckSaid, &promail_engine::UpdateCheck),
     ui: &mut Ui,
     acts: &mut Vec<Action>,
 ) {
-    use mailcraft_engine::UpdateCheck;
+    use promail_engine::UpdateCheck;
     frame(t, ui, |ui| {
         title(t, ui, "Atualizações");
         match update {
@@ -103,7 +103,9 @@ pub fn updates(
             UpdateState::Ready { version, asks } => {
                 ui.add(egui::Label::new(RichText::new(format!("O Promail {version} está pronto a instalar.")).color(t.text).strong()).wrap());
                 ui.add_space(6.0);
-                if crate::widgets::accent_button(ui, Icon::Sync, crate::widgets::Label::shown("Restart now", "Reiniciar e atualizar"), t, true).clicked() {
+                if crate::widgets::accent_button(ui, Icon::Sync, crate::widgets::Label::shown("Restart now", "Reiniciar e atualizar"), t, true)
+                    .clicked()
+                {
                     acts.push(Action::RestartToUpdate);
                 }
                 let mut note = "O Promail fecha, instala-se e volta a abrir. Se preferir, instala-se quando o fechar.".to_string();
@@ -115,7 +117,15 @@ pub fn updates(
             }
             UpdateState::None => {
                 let checking = *said == UpdateCheckSaid::Checking || *engine == UpdateCheck::Checking;
-                if crate::widgets::accent_button(ui, Icon::Sync, crate::widgets::Label::shown("Check for updates", "Procurar atualizações"), t, !checking).clicked() {
+                if crate::widgets::accent_button(
+                    ui,
+                    Icon::Sync,
+                    crate::widgets::Label::shown("Check for updates", "Procurar atualizações"),
+                    t,
+                    !checking,
+                )
+                .clicked()
+                {
                     acts.push(Action::CheckUpdatesNow);
                 }
                 ui.add_space(4.0);
@@ -154,10 +164,9 @@ pub fn history(t: &Tokens, ui: &mut Ui) {
     for v in versions(NOTES) {
         let this = v.number == current;
         let title = if this { format!("Versão {} (esta)", v.number) } else { format!("Versão {}", v.number) };
-        egui::CollapsingHeader::new(RichText::new(title).color(t.text).strong())
-            .id_salt(("promail-version", v.number))
-            .default_open(this)
-            .show(ui, |ui| {
+        egui::CollapsingHeader::new(RichText::new(title).color(t.text).strong()).id_salt(("promail-version", v.number)).default_open(this).show(
+            ui,
+            |ui| {
                 for (under, p) in &v.points {
                     ui.horizontal_top(|ui| {
                         ui.add_space(if *under { 18.0 } else { 0.0 });
@@ -165,7 +174,8 @@ pub fn history(t: &Tokens, ui: &mut Ui) {
                         ui.add(egui::Label::new(RichText::new(p).color(t.text)).wrap());
                     });
                 }
-            });
+            },
+        );
     }
 }
 

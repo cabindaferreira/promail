@@ -3,9 +3,9 @@
 //! status and menu, closing while it runs, and what it came to (the questions and the summary
 //! are drawn in `dialogs/importing.rs`).
 
-use mailcraft_engine::ImportState;
-use mailcraft_engine::model::FolderRole;
-use mailcraft_engine::model::job::{Blocked, ImportPhase};
+use promail_engine::ImportState;
+use promail_engine::model::FolderRole;
+use promail_engine::model::job::{Blocked, ImportPhase};
 
 use crate::*;
 
@@ -46,7 +46,7 @@ pub(crate) fn ask_on_close(s: &Session) -> bool {
 }
 
 /// An import waiting on the user is paused when something stopped it (the file gone, the drive
-/// full), and stopped when the user did, or MailCraft closed: said so in the Activity panel, the
+/// full), and stopped when the user did, or Promail closed: said so in the Activity panel, the
 /// folder pane and the account's status alike.
 fn paused(st: &ImportState) -> bool {
     st.progress.blocked.is_some()
@@ -231,7 +231,7 @@ pub(crate) fn nav_line(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Acti
 /// folders in the folder pane: faint, in the order they come in, each indented as deep as it
 /// will be. One shows as any other folder, in its place, once it's in (until then nothing can be
 /// done with it).
-pub(crate) fn outline(s: &Session, t: &Tokens, ui: &mut Ui, account: &str, have: &[mailcraft_engine::model::Folder]) {
+pub(crate) fn outline(s: &Session, t: &Tokens, ui: &mut Ui, account: &str, have: &[promail_engine::model::Folder]) {
     let Some(st) = s.import_state(account).filter(|st| !st.removing) else { return };
     // Looked up, not searched for each planned folder: a plan of thousands of folders was
     // compared with every folder in for each one, every frame.
@@ -303,7 +303,7 @@ pub(crate) fn account_status(s: &Session, t: &Tokens, account: &str) -> Option<(
 }
 
 impl MailApp {
-    /// Closing while a data file is imported: say that it goes on the next time MailCraft opens.
+    /// Closing while a data file is imported: say that it goes on the next time Promail opens.
     pub(crate) fn ask_import_on_close(&mut self) {
         let (file, permille) =
             shown(&self.session).filter(|(_, st)| st.live).map(|(_, st)| (st.file.clone(), st.progress.permille())).unwrap_or_default();

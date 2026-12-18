@@ -1,4 +1,4 @@
-//! AI agents in the open window (issue #255): what MailCraft's MCP server asks of it, over the
+//! AI agents in the open window (issue #255): what Promail's MCP server asks of it, over the
 //! control channel the desktop app serves while the user lets agents in (File › Options › AI
 //! agents). What reads (the agents' tools, the commands there are, what the window shows) is
 //! answered at once and changes nothing. A command waits for the user, in a small window of its
@@ -33,7 +33,7 @@ pub struct AgentAsk {
     pub ticket: u64,
     pub command: String,
     pub label: &'static str,
-    /// The assistant that asked, as it named itself to MailCraft's MCP server (Claude Desktop,
+    /// The assistant that asked, as it named itself to Promail's MCP server (Claude Desktop,
     /// Cursor…); empty when it didn't say.
     pub agent: String,
     pub params: Value,
@@ -109,7 +109,7 @@ struct Settling {
 }
 
 /// A reply's error, refused because agents are off.
-pub const AGENTS_OFF: &str = "AI agents are turned off in MailCraft: File › Options › AI agents › Let AI agents use MailCraft";
+pub const AGENTS_OFF: &str = "AI agents are turned off in Promail: File › Options › AI agents › Let AI agents use Promail";
 
 impl MailApp {
     /// Answer a request an agent sent the window: `method` with `params`, as the control channel
@@ -189,7 +189,7 @@ impl MailApp {
 
     /// Whether agents run `command` with `params` without the window asking first: always
     /// allowed on its own, or every command is, and it isn't one still asked about
-    /// ([`mailcraft_engine::CommandSpec::asks`]). Without `params`, one that may be is taken as
+    /// ([`promail_engine::CommandSpec::asks`]). Without `params`, one that may be is taken as
     /// being.
     fn agent_runs_unasked(&self, command: &str, params: Option<&Value>) -> bool {
         let s = &self.session;
@@ -197,7 +197,7 @@ impl MailApp {
         if s.agent_always_asks(command, params.unwrap_or(&json!({}))) {
             return false;
         }
-        let asks = |c: &mailcraft_engine::CommandSpec| c.asks.is_some_and(|f| params.is_none_or(|v| f(s, v)));
+        let asks = |c: &promail_engine::CommandSpec| c.asks.is_some_and(|f| params.is_none_or(|v| f(s, v)));
         s.prefs.agents_always.iter().any(|c| c == command) || (s.prefs.agents_always_all && s.registry().get(command).is_some_and(|c| !asks(c)))
     }
 
@@ -208,7 +208,7 @@ impl MailApp {
     fn agent_gate(&self, command: &str, params: &Value) -> Result<&'static str, String> {
         let label = self.session.agent_may_run(command, params)?;
         if self.agent_window_shows_kept() {
-            return Err("MailCraft's window shows an account kept from AI agents: no command of theirs runs while it does".into());
+            return Err("Promail's window shows an account kept from AI agents: no command of theirs runs while it does".into());
         }
         Ok(label)
     }
@@ -221,8 +221,8 @@ impl MailApp {
             return false;
         }
         let view = match &s.view {
-            mailcraft_engine::View::Folder { account, .. } => !s.agent_sees(account),
-            mailcraft_engine::View::Empty => false,
+            promail_engine::View::Folder { account, .. } => !s.agent_sees(account),
+            promail_engine::View::Empty => false,
             _ => true,
         };
         view || s.selection.iter().any(|k| !s.agent_sees(&k.account))
@@ -408,8 +408,8 @@ impl MailApp {
         json!({
             "module": s.module,
             "view": match &s.view {
-                mailcraft_engine::View::Folder { account, .. } if !s.agent_sees(account) => Value::Null,
-                mailcraft_engine::View::Folder { account, folder } => json!({"account": account, "folder": folder}),
+                promail_engine::View::Folder { account, .. } if !s.agent_sees(account) => Value::Null,
+                promail_engine::View::Folder { account, folder } => json!({"account": account, "folder": folder}),
                 other => json!(format!("{other:?}")),
             },
             "search": s.search.as_ref().map(|(q, _)| q.clone()),
@@ -484,9 +484,9 @@ impl MailApp {
 
 impl MailApp {
     /// The first command waiting, brought to the user's attention once, as it comes up:
-    /// MailCraft forward (from the notification area, or minimized), its taskbar button flashing,
+    /// Promail forward (from the notification area, or minimized), its taskbar button flashing,
     /// and a notification. Called from `logic` too: a window minimized or put away draws no frame
-    /// (an assistant can start MailCraft minimized for its question, which then waited unseen).
+    /// (an assistant can start Promail minimized for its question, which then waited unseen).
     pub(crate) fn agents_announce(&mut self, ctx: &egui::Context) {
         let Some(ask) = self.ui.agents.asks.first() else { return };
         if ask.ticket == self.ui.agents.announced {
@@ -516,7 +516,7 @@ impl MailApp {
         let mut out = Vec::new();
         if let Some(uid) = text("uid") {
             let s = &self.session;
-            let when = |t: i64| crate::i18n::date(&mailcraft_engine::model::dates::full_time(t, &s.clock));
+            let when = |t: i64| crate::i18n::date(&promail_engine::model::dates::full_time(t, &s.clock));
             if let Some((_, e)) = s.find_event(uid) {
                 out.push(tf!("Event: “{name}”, {when}", name = e.event.summary, when = when(e.event.start)));
             } else if let Some(t) = s.find_task(uid) {
@@ -524,7 +524,7 @@ impl MailApp {
             }
         }
         if let Some(at) = params.get("occurrence").and_then(Value::as_i64) {
-            let when = crate::i18n::date(&mailcraft_engine::model::dates::full_time(at, &self.session.clock));
+            let when = crate::i18n::date(&promail_engine::model::dates::full_time(at, &self.session.clock));
             out.push(tf!("This occurrence: {when}", when = when));
         }
         // A new event: its title and start as given.
@@ -542,7 +542,7 @@ impl MailApp {
             out.push(tf!("{n} messages", n = keys.len()));
         }
         for k in keys.iter().take(5) {
-            let found = mailcraft_engine::model::MessageKey::from_id(k).and_then(|k| self.session.agent_find(&k));
+            let found = promail_engine::model::MessageKey::from_id(k).and_then(|k| self.session.agent_find(&k));
             if let Some(m) = found {
                 let from = if m.from.name.is_empty() { m.from.email.as_str() } else { m.from.name.as_str() };
                 out.push(tf!("Message: “{subject}”, from {from}", subject = m.subject, from = from));

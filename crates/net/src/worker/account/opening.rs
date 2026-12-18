@@ -3,7 +3,7 @@
 //! sync, on the second connection, so opening a message never waits behind a folder or the
 //! calendars.
 
-use mailcraft_model::Summary;
+use promail_model::Summary;
 
 use super::*;
 

@@ -131,8 +131,8 @@ fn a_sender_named_inside_that_nothing_confirms_is_warned_of() {
     let ctx = egui::Context::default();
     let k = a.session.list.first().map(|m| m.key.clone()).unwrap();
     a.run("list.open", json!({"key": k.to_id()}));
-    let claimed = mailcraft_engine::Security {
-        lock: Some(mailcraft_engine::Lock::Open { authenticated: true }),
+    let claimed = promail_engine::Security {
+        lock: Some(promail_engine::Lock::Open { authenticated: true }),
         headers: true,
         claimed_from: Some("director@studio.example".into()),
         ..Default::default()

@@ -57,7 +57,7 @@ fn a_directory_still_asked_is_said_then_found() {
     // Asked again before it answers: not asked twice.
     s.run("compose.checkNames", &json!({})).unwrap();
     assert!(!s.take_jobs().iter().any(|j| matches!(j, Job::SearchDirectory { .. })));
-    let people = vec![mailcraft_model::DirectoryPerson { name: "Bo Ek".into(), email: "bo.ek@contoso.example".into(), ..Default::default() }];
+    let people = vec![promail_model::DirectoryPerson { name: "Bo Ek".into(), email: "bo.ek@contoso.example".into(), ..Default::default() }];
     s.apply(Event::Directory { account: account.clone(), query: "bo".into(), people, error: None, consent: false });
     s.apply(Event::Directory { account, query: "park".into(), people: Vec::new(), error: None, consent: false });
     let r = s.run("compose.checkNames", &json!({})).unwrap();
@@ -73,8 +73,8 @@ fn a_meetings_guests_are_checked_and_suggested() {
     let mut s = sample_session("check-names-guests");
     assert!(s.suggest_contacts("quinn", 5).is_empty());
     // A meeting made elsewhere (no invitation in Sent), as a server's calendar brings it.
-    let guest = |email: &str, name: &str| mailcraft_model::ical::Attendee { email: email.into(), name: name.into(), ..Default::default() };
-    let event = mailcraft_model::ical::CalEvent {
+    let guest = |email: &str, name: &str| promail_model::ical::Attendee { email: email.into(), name: name.into(), ..Default::default() };
+    let event = promail_model::ical::CalEvent {
         uid: "kickoff@lab.example".into(),
         summary: "Kickoff".into(),
         start: NOW + 86_400,
@@ -84,7 +84,7 @@ fn a_meetings_guests_are_checked_and_suggested() {
         ..Default::default()
     };
     let p = s.pim_mut("sample");
-    p.events.push(mailcraft_model::pim::StoredEvent { calendar: mailcraft_model::pim::LOCAL.into(), event, ..Default::default() });
+    p.events.push(promail_model::pim::StoredEvent { calendar: promail_model::pim::LOCAL.into(), event, ..Default::default() });
     s.save_pim("sample");
     let found = s.suggest_contacts("quinn", 5);
     assert_eq!(found.iter().map(|c| c.address.to_string()).collect::<Vec<_>>(), ["Quinn Avery <quinn@lab.example>"]);

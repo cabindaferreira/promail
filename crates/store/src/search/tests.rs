@@ -1,4 +1,4 @@
-use mailcraft_model::search::IndexDoc;
+use promail_model::search::IndexDoc;
 
 use super::format::*;
 use super::*;
@@ -230,7 +230,7 @@ fn a_new_tokenizer_reads_the_words_again_from_the_texts() {
         w.remove(gone);
         w.flush(&s).unwrap();
         drop(w);
-        // As an older MailCraft left it.
+        // As an older Promail left it.
         let path = meta_path(&s, "a1");
         let mut meta = decode_meta(&s.files.read(&path).unwrap()).unwrap();
         let old_segments = meta.segments.clone();
@@ -359,7 +359,7 @@ fn a_damaged_index_is_set_aside_and_made_again() {
 fn a_meta_claiming_more_than_is_there_is_set_aside() {
     let s = Store::memory();
     let next_doc = u32::MAX - 1;
-    let tokenizer = mailcraft_model::search::TOKENIZER_VERSION;
+    let tokenizer = promail_model::search::TOKENIZER_VERSION;
     let meta =
         Meta { tokenizer, generation: 1, next_doc, live: next_doc, doc_pages: vec![1; next_doc.div_ceil(DOCS_PER_PAGE) as usize], ..Meta::default() };
     s.files.write(&meta_path(&s, "a1"), &encode_meta(&meta)).unwrap();
@@ -459,12 +459,12 @@ fn damaged_files_are_errors() {
 }
 
 /// The fuzz target's seed (`fuzz/seeds/search_index/index`) is a whole index as
-/// [`hostile_index`] reads one: it opens, finds its words, takes a change. `MAILCRAFT_WRITE_SEED=1`
+/// [`hostile_index`] reads one: it opens, finds its words, takes a change. `PROMAIL_WRITE_SEED=1`
 /// writes it again first.
 #[test]
 fn the_fuzz_seed_is_an_index() {
     let seed = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fuzz/seeds/search_index/index");
-    if std::env::var_os("MAILCRAFT_WRITE_SEED").is_some() {
+    if std::env::var_os("PROMAIL_WRITE_SEED").is_some() {
         let s = Store::memory();
         let mut w = Writer::open(&s, "a1").unwrap();
         for i in 0..12 {

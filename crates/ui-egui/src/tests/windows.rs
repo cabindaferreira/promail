@@ -221,7 +221,7 @@ fn in_the_browser_files_download_and_attachments_come_from_the_picker() {
     a.act(crate::Action::ExportRules);
     a.act(crate::Action::ExportCategories);
     let got = downloads.borrow().get(before..).unwrap_or_default().to_vec();
-    assert_eq!(got.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["MailCraft rules.json", "MailCraft categories.json"]);
+    assert_eq!(got.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["Promail rules.json", "Promail categories.json"]);
     assert!(got.iter().all(|(_, n)| *n > 0), "{got:?}");
     *hands.borrow_mut() = Some(a.session.rules_file().unwrap());
     a.run("rules.delete", json!({"index": 0}));
@@ -482,7 +482,7 @@ fn a_damaged_system_font_doesnt_stop_the_window() {
     frame(&ctx, &mut a, vec![]);
 }
 
-/// Ctrl+Q is Mark as read (Outlook's): it marked the message read and then closed MailCraft,
+/// Ctrl+Q is Mark as read (Outlook's): it marked the message read and then closed Promail,
 /// egui's own quit shortcut being Ctrl+Q too. Now the window stays (a Mac keeps Cmd+Q to quit).
 #[test]
 fn ctrl_q_marks_read_and_keeps_the_window() {
@@ -508,8 +508,8 @@ fn ctrl_q_marks_read_and_keeps_the_window() {
     }
 }
 
-/// Every window of MailCraft's own carries its app id, as the main one does: a Wayland dock
-/// shows MailCraft's icon on it and window rules can match it (as PhotoCraft's). Each is built
+/// Every window of Promail's own carries its app id, as the main one does: a Wayland dock
+/// shows Promail's icon on it and window rules can match it (as PhotoCraft's). Each is built
 /// from `os_window`, which no window of the UI's own goes around.
 #[test]
 fn windows_of_their_own_carry_the_app_id() {
@@ -529,7 +529,7 @@ fn windows_of_their_own_carry_the_app_id() {
     }
     let mut found = Vec::new();
     walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut found);
-    assert!(found.is_empty(), "windows built without MailCraft's app id: {found:?}");
+    assert!(found.is_empty(), "windows built without Promail's app id: {found:?}");
 }
 
 /// Services saying the window has no system title bar (Windows, issue #22).
@@ -554,7 +554,7 @@ impl crate::Services for OwnTitleBar {
     }
 }
 
-/// MailCraft's own Maximize, Restore and double-click tell the window before winit does them, so
+/// Promail's own Maximize, Restore and double-click tell the window before winit does them, so
 /// Windows can animate them and size a maximize clear of the taskbar; Minimize doesn't, and the
 /// note is gone after the frame.
 #[test]
@@ -609,7 +609,7 @@ fn the_window_is_told_before_its_own_title_bar_zooms_it() {
     assert_eq!(*count.borrow(), 3, "so does Restore");
 }
 
-/// Issue #22: on Windows the top bar is the window's title bar, in MailCraft's colour as
+/// Issue #22: on Windows the top bar is the window's title bar, in Promail's colour as
 /// Outlook's is: the window's buttons at its end (named for a screen reader, clear of the bar's
 /// own controls), its free space dragging the window and a double-click maximizing it, the
 /// window's edges resizing it, and the File page keeping the bar. Without it, none of that.
@@ -691,7 +691,7 @@ fn the_top_bar_is_the_window_title_bar_when_it_has_none_of_the_systems() {
     let out = run(&mut a, vec![Event::PointerMoved(edge), down]);
     assert!(sent(&out).iter().any(|c| matches!(c, egui::ViewportCommand::BeginResize(egui::ResizeDirection::West))), "{:?}", sent(&out));
     run(&mut a, vec![Event::PointerButton { pos: edge, button: egui::PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE }]);
-    // A dialog holding the window (the question as MailCraft closes, Add account): the bar under
+    // A dialog holding the window (the question as Promail closes, Add account): the bar under
     // it takes no click, so its drag and buttons are laid again above it (found in review).
     a.ui.dialog = Some(Dialog::SaveOnClose(1));
     for _ in 0..3 {
@@ -740,7 +740,7 @@ fn the_top_bar_is_the_window_title_bar_when_it_has_none_of_the_systems() {
     run(&mut a, vec![]);
     let out = run(&mut a, vec![]);
     assert!(named(&out).iter().any(|(l, _)| l == "Close"), "the File page's title bar");
-    // With the system's title bar, MailCraft draws none of it.
+    // With the system's title bar, Promail draws none of it.
     let (b, _) = app("system-title-bar");
     let mut b = b;
     for _ in 0..3 {
@@ -821,10 +821,11 @@ fn the_title_bar_keeps_off_a_dialog_in_it_and_its_buttons_off_the_mark() {
             .iter()
             .filter_map(|c| match &c.shape {
                 // Promail's logo: a picture (a textured mesh) about 20 points tall.
-                egui::Shape::Mesh(m) if m.texture_id != egui::TextureId::default() && {
-                    let b = m.calc_bounds();
-                    b.top() < 40.0 && (18.0..=24.0).contains(&b.height())
-                } =>
+                egui::Shape::Mesh(m)
+                    if m.texture_id != egui::TextureId::default() && {
+                        let b = m.calc_bounds();
+                        b.top() < 40.0 && (18.0..=24.0).contains(&b.height())
+                    } =>
                 {
                     Some(m.calc_bounds())
                 }
@@ -839,7 +840,7 @@ fn the_title_bar_keeps_off_a_dialog_in_it_and_its_buttons_off_the_mark() {
 
 /// Audit #473: a ribbon button asks whether the ribbon is the classic one without copying what
 /// was noted of every button before it. A ribbon of 120 buttons in groups of 6, both kinds. Run
-/// in release: `cargo test --release -p mailcraft-ui-egui --lib ribbon_buttons_measure --
+/// in release: `cargo test --release -p promail-ui-egui --lib ribbon_buttons_measure --
 /// --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]

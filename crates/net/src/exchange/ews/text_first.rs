@@ -2,7 +2,7 @@
 //! their bytes, in one quick `GetItem`, so it can be read while its whole source comes (that
 //! source holds every attachment: 20 MB took 20 seconds before a line showed).
 
-use mailcraft_model::EmailAddress;
+use promail_model::EmailAddress;
 
 use super::*;
 
@@ -38,7 +38,7 @@ fn mailboxes(it: &El, name: &str) -> Vec<EmailAddress> {
 }
 
 impl Client {
-    /// Message `id`'s text first, as MIME (`mailcraft_mime::text_first`): `None` when the server
+    /// Message `id`'s text first, as MIME (`promail_mime::text_first`): `None` when the server
     /// gave no body, or the message has no files (then the whole message is as quick).
     pub fn download_text(&self, id: &str) -> Result<Option<Vec<u8>>> {
         if *self.text_first_refused.borrow() {
@@ -86,14 +86,14 @@ pub(super) fn text_first(m: &El) -> Option<Vec<u8>> {
             let size = a.text_of("Size").and_then(|s| s.trim().parse::<u64>().ok()).unwrap_or(0);
             let content_id = a.text_of("ContentId").map(str::to_string).filter(|c| !c.trim().is_empty());
             let inline = a.text_of("IsInline").is_some_and(|v| v.eq_ignore_ascii_case("true")) && content_id.is_some();
-            files.push(mailcraft_mime::PendingFile { name, mime, size, content_id, inline });
+            files.push(promail_mime::PendingFile { name, mime, size, content_id, inline });
         }
     }
     if files.is_empty() {
         return None;
     }
     let html = body.attr("BodyType").is_none_or(|t| t.eq_ignore_ascii_case("HTML"));
-    let d = mailcraft_mime::Draft {
+    let d = promail_mime::Draft {
         to: mailboxes(it, "ToRecipients"),
         cc: mailboxes(it, "CcRecipients"),
         reply_to: mailboxes(it, "ReplyTo"),
@@ -111,5 +111,5 @@ pub(super) fn text_first(m: &El) -> Option<Vec<u8>> {
     let from = it.child("From").and_then(|f| f.child("Mailbox")).and_then(mailbox).unwrap_or_default();
     let date = it.text_of("DateTimeSent").and_then(jmap::utc_date).unwrap_or(0);
     let id = it.text_of("InternetMessageId").unwrap_or_default();
-    mailcraft_mime::text_first(&d, &from, date, id, &files).ok()
+    promail_mime::text_first(&d, &from, date, id, &files).ok()
 }

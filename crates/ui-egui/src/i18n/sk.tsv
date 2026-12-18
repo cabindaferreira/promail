@@ -1,6 +1,6 @@
-# MailCraft interface strings: Slovak (Slovenčina).
+# Promail interface strings: Slovak (Slovenčina).
 # context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
-# Written for MailCraft (clean room): no wording is taken from other mail clients.
+# Written for Promail (clean room): no wording is taken from other mail clients.
 
 	  Loading folders…	  Načítavajú sa priečinky…
 	(Top level)	(Najvyššia úroveň)
@@ -131,8 +131,8 @@
 	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	Pošta je u vás: ukladá sa na tomto počítači, takže sa v nej rýchlo hľadá aj offline. Heslá zostávajú v systémovej kľúčenke.
 	Looking up the server settings…	Zisťujú sa nastavenia servera…
 	Mail from {sender}	Pošta od odosielateľa {sender}
-	MailCraft	MailCraft
-	MailCraft {version} · an ArtCraft app · MIT OR Apache-2.0	MailCraft {version} · aplikácia ArtCraft · MIT OR Apache-2.0
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · aplikácia ArtCraft · MIT OR Apache-2.0
 	Mar	mar
 	Mark all as read	Označiť všetko ako prečítané
 	Mark as read	Označiť ako prečítané
@@ -280,18 +280,18 @@
 	Server settings	Nastavenia servera
 	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	Servery: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})
 	Show a desktop notification when new mail arrives	Pri príchode novej pošty zobraziť upozornenie na pracovnej ploche
-	Keep MailCraft running when its window is closed	Nechať MailCraft spustený aj po zatvorení okna
-	Start MailCraft in the notification area	Spúšťať MailCraft v oblasti oznámení
-	Start MailCraft minimized	Spúšťať MailCraft minimalizovaný
-	Start MailCraft when you sign in	Spúšťať MailCraft pri prihlásení
+	Keep Promail running when its window is closed	Nechať Promail spustený aj po zatvorení okna
+	Start Promail in the notification area	Spúšťať Promail v oblasti oznámení
+	Start Promail minimized	Spúšťať Promail minimalizovaný
+	Start Promail when you sign in	Spúšťať Promail pri prihlásení
 	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	Spustí sa, keď sa prihlásite do tohto počítača, a skontroluje poštu. Zobrazí sa aj jeho okno, pokiaľ po zatvorení nezostáva spustený a nespúšťa sa skrytý (nižšie).
-	Starting MailCraft at sign-in couldn't be changed: {error}	Spúšťanie MailCraft pri prihlásení sa nepodarilo zmeniť: {error}
+	Starting Promail at sign-in couldn't be changed: {error}	Spúšťanie Promail pri prihlásení sa nepodarilo zmeniť: {error}
 	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	Kontroluje poštu a oznamuje ju so skrytým oknom, ako keď je zatvorený. Ak sa spustí na otvorenie odkazu alebo súboru, otvorí okno.
 	Show the unread mail on its icon	Zobrazovať neprečítanú poštu na ikone
-	How many unread messages the Inboxes have, in the corner of MailCraft's icon in the notification area	Počet neprečítaných správ v priečinkoch Doručená pošta, v rohu ikony MailCraftu v oblasti oznámení
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	Počet neprečítaných správ v priečinkoch Doručená pošta, v rohu ikony Promailu v oblasti oznámení
 	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	Zostáva v oblasti oznámení, kontroluje poštu a oznamuje ju. Zatvoríte ho príkazom Skončiť na stránke Súbor alebo v ponuke jeho ikony.
-	Its window is minimized, and MailCraft goes on checking for mail and announcing it. Exit on the File page closes it.	Okno je minimalizované a MailCraft naďalej kontroluje poštu a oznamuje ju. Zatvoríte ho príkazom Skončiť na stránke Súbor.
-	Open MailCraft	Otvoriť MailCraft
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	Okno je minimalizované a Promail naďalej kontroluje poštu a oznamuje ju. Zatvoríte ho príkazom Skončiť na stránke Súbor.
+	Open Promail	Otvoriť Promail
 	Show as plain text	Zobraziť ako obyčajný text
 	Show formatted	Zobraziť formátované
 	Show in Favorites	Zobraziť v obľúbených
@@ -353,7 +353,7 @@
 	Waiting in the Outbox: it will be sent when you're back online.	Čaká v priečinku Pošta na odoslanie: odošle sa, keď budete znova online.
 	Wed	st
 	Wednesday	streda
-	Welcome to MailCraft	Vitajte v MailCrafte
+	Welcome to Promail	Vitajte v Promaile
 	Without encryption your password travels in the clear. Use only for local test servers.	Bez šifrovania sa heslo prenáša nechránené. Používajte len pre lokálne testovacie servery.
 	Work	Práca
 	Write your message…	Napíšte správu…
@@ -378,7 +378,7 @@
 	{n} new messages	Nové správy: {n}
 	• List	• Zoznam
 	Select a message to read it	Vyberte správu, ktorú chcete čítať
-	MailCraft – Sample mailbox	MailCraft – Ukážková schránka
+	Promail – Sample mailbox	Promail – Ukážková schránka
 
 	Mail server	Poštový server
 	IMAP and SMTP	IMAP a SMTP
@@ -388,7 +388,7 @@
 	Open in new window	Otvoriť v novom okne
 	{subject} – Message	{subject} – Správa
 	About	O aplikácii
-	About MailCraft	O aplikácii MailCraft
+	About Promail	O aplikácii Promail
 	Account information	Informácie o konte
 	Account settings	Nastavenia konta
 	Free and open source · MIT OR Apache-2.0	Bezplatný a open source · MIT OR Apache-2.0
@@ -416,8 +416,8 @@
 	Inbox and notifications	Doručená pošta a upozornenia
 	Info	Informácie
 	Kept on this computer: {size}	Uložené na tomto počítači: {size}
-	MailCraft talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	MailCraft komunikuje len s vašimi vlastnými poštovými servermi cez šifrované pripojenia. Obrázky z webu sa načítajú, len keď o to požiadate.
-	MailCraft {version}	MailCraft {version}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail komunikuje len s vašimi vlastnými poštovými servermi cez šifrované pripojenia. Obrázky z webu sa načítajú, len keď o to požiadate.
+	Promail {version}	Promail {version}
 	Mailbox	Poštová schránka
 	Mailbox settings	Nastavenia poštovej schránky
 	Manage rules	Spravovať pravidlá
@@ -544,10 +544,10 @@
 	Exchange (Microsoft 365)	Exchange (Microsoft 365)
 	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
 	Server: {url} (Microsoft Graph)	Server: {url} (Microsoft Graph)
-	Signing in with Microsoft isn't set up in this copy of MailCraft.	Prihlasovanie cez Microsoft nie je v tejto kópii MailCraftu nastavené.
+	Signing in with Microsoft isn't set up in this copy of Promail.	Prihlasovanie cez Microsoft nie je v tejto kópii Promailu nastavené.
 	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	Synchronizuje sa cez Microsoft Graph, pre pracovné a školské kontá s vypnutým IMAP. Prihlásite sa cez Microsoft v prehliadači: žiadne heslo sa neukladá.
-	In the browser, MailCraft works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	V prehliadači MailCraft pracuje s poskytovateľmi JMAP. Heslo zostáva len na tejto karte a odosiela sa iba na váš poštový server.
-	Your mail in the browser. Add a JMAP account (such as Fastmail): MailCraft talks to your mail server directly, and your password stays in this tab only.	Vaša pošta v prehliadači. Pridajte konto JMAP (napríklad Fastmail): MailCraft komunikuje priamo s vaším poštovým serverom a heslo zostáva len na tejto karte.
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	V prehliadači Promail pracuje s poskytovateľmi JMAP. Heslo zostáva len na tejto karte a odosiela sa iba na váš poštový server.
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	Vaša pošta v prehliadači. Pridajte konto JMAP (napríklad Fastmail): Promail komunikuje priamo s vaším poštovým serverom a heslo zostáva len na tejto karte.
 	Pop out	Do samostatného okna
 	Pop in	Späť do hlavného okna
 	Back to the reading pane	Späť na tablu na čítanie
@@ -613,12 +613,12 @@
 	Open folder	Otvoriť priečinok
 	Move…	Presunúť…
 	Save as an Outlook data file…	Uložiť ako údajový súbor Outlooku…
-	Moves to {folder} the next time MailCraft starts.	Presunie sa do {folder} pri ďalšom spustení MailCraftu.
-	Chosen when MailCraft was started (--data or MAILCRAFT_DATA), so it can't be moved here.	Zvolené pri spustení MailCraftu (--data alebo MAILCRAFT_DATA), preto sa tu nedá presunúť.
+	Moves to {folder} the next time Promail starts.	Presunie sa do {folder} pri ďalšom spustení Promailu.
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	Zvolené pri spustení Promailu (--data alebo PROMAIL_DATA), preto sa tu nedá presunúť.
 	Your mail couldn't be moved, so it stays where it was: {error}	Poštu sa nepodarilo presunúť, zostáva tam, kde bola: {error}
 	Your mail is now kept in {folder}	Vaša pošta je teraz uložená v {folder}
-	Your mail moves there the next time MailCraft starts.	Pošta sa tam presunie pri ďalšom spustení MailCraftu.
-	Each account's mail, contacts and calendar are kept in a MailCraft data file (.mailcraft) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .mailcraft file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	Pošta, kontakty a kalendár každého konta sa uchovávajú v údajovom súbore MailCraftu (.mailcraft) v tomto priečinku, podobne ako Outlook uchováva každé konto v súbore .pst v priečinku Outlook Files. Otvorený údajový súbor Outlooku tu dostane vlastný súbor .mailcraft; súbor Outlooku zostane nezmenený. Ak chcete kópiu vo formáte .pst, použite Uložiť ako údajový súbor Outlooku v časti Informácie.
+	Your mail moves there the next time Promail starts.	Pošta sa tam presunie pri ďalšom spustení Promailu.
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	Pošta, kontakty a kalendár každého konta sa uchovávajú v údajovom súbore Promailu (.promail) v tomto priečinku, podobne ako Outlook uchováva každé konto v súbore .pst v priečinku Outlook Files. Otvorený údajový súbor Outlooku tu dostane vlastný súbor .promail; súbor Outlooku zostane nezmenený. Ak chcete kópiu vo formáte .pst, použite Uložiť ako údajový súbor Outlooku v časti Informácie.
 	Keep a copy of downloaded mail on the server	Ponechať kópiu stiahnutej pošty na serveri
 	Remove it from the server after	Odstrániť ju zo servera po uplynutí
 	days	dní
@@ -714,7 +714,7 @@
 	Don't send before	Neodoslať pred
 	Have replies sent to another address	Odpovede posielať na inú adresu
 	Held in the Outbox: it will be sent {when}.	Podržaná v priečinku Pošta na odoslanie: odošle sa {when}.
-	Keep it in the Outbox and send it later (MailCraft has to be running then)	Ponechať v priečinku Pošta na odoslanie a odoslať neskôr (MailCraft vtedy musí byť spustený)
+	Keep it in the Outbox and send it later (Promail has to be running then)	Ponechať v priečinku Pošta na odoslanie a odoslať neskôr (Promail vtedy musí byť spustený)
 	Replies to	Odpovede na
 	Send right away	Odoslať hneď
 	Sends {when}	Odošle sa {when}
@@ -751,7 +751,7 @@
 	Clear formatting	Vymazať formátovanie
 	Insert link	Vložiť odkaz
 	The selected text	Vybraný text
-	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of MailCraft wasn't built with Microsoft sign-in, so it can't add this account.	Adresy Outlook.com, Hotmail a Live sa pripájajú len cez Prihlásiť sa cez Microsoft: Microsoft už neprijíma heslá z poštových aplikácií. Táto kópia MailCraftu nebola zostavená s prihlasovaním cez Microsoft, preto toto konto nemôže pridať.
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	Adresy Outlook.com, Hotmail a Live sa pripájajú len cez Prihlásiť sa cez Microsoft: Microsoft už neprijíma heslá z poštových aplikácií. Táto kópia Promailu nebola zostavená s prihlasovaním cez Microsoft, preto toto konto nemôže pridať.
 	Back to message	Späť na správu
 	Esc	Esc
 	Open it in its app, or save it.	Otvorte ho v jeho aplikácii alebo ho uložte.
@@ -786,9 +786,9 @@
 	Public Folders	Verejné priečinky
 	Copy the whole message	Kopírovať celú správu
 	Existing data file (optional)	Existujúci údajový súbor (nepovinné)
-	Mail from an old .pst or .mailcraft file comes in first	Najprv sa načíta pošta zo starého súboru .pst alebo z .mailcraft
+	Mail from an old .pst or .promail file comes in first	Najprv sa načíta pošta zo starého súboru .pst alebo z .promail
 	Open a data file	Otvoriť údajový súbor
-	Bring in an Outlook data file (.pst) or a MailCraft one (.mailcraft). It opens as a mailbox of its own, with its folders, kept on this computer.	Načítanie údajového súboru Outlooku (.pst) alebo MailCraftu (.mailcraft). Otvorí sa ako samostatná schránka so svojimi priečinkami, uložená na tomto počítači.
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	Načítanie údajového súboru Outlooku (.pst) alebo Promailu (.promail). Otvorí sa ako samostatná schránka so svojimi priečinkami, uložená na tomto počítači.
 	Move up	Posunúť nahor
 	Move down	Posunúť nadol
 	Updating…	Aktualizuje sa…
@@ -802,7 +802,7 @@
 	Trust this computer's mail server?	Dôverovať poštovému serveru na tomto počítači?
 	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} je na tomto počítači a zobrazuje certifikát, ktorý si vytvoril sám a za ktorý neručí žiadna certifikačná autorita. Takto sa správa program, ktorý sprístupňuje poštovú službu poštovým aplikáciám. Dôverujte mu, len ak ste taký program nastavili vy.
 	Certificate fingerprint (SHA-256)	Odtlačok certifikátu (SHA-256)
-	MailCraft asks again if the server shows another certificate.	Ak server zobrazí iný certifikát, MailCraft sa opýta znova.
+	Promail asks again if the server shows another certificate.	Ak server zobrazí iný certifikát, Promail sa opýta znova.
 	Trust this certificate	Dôverovať tomuto certifikátu
 	Certificate not trusted yet	Certifikát zatiaľ nie je dôveryhodný
 	The mailbox won't open	Schránka sa neotvorí
@@ -883,29 +883,29 @@
 	Delete this contact?	Odstrániť tento kontakt?
 	This contact will be deleted, along with everything kept about them. This can't be undone.	Tento kontakt sa odstráni spolu so všetkým, čo je o ňom uložené. Túto akciu nemožno vrátiť späť.
 	Export…	Exportovať…
-	{file} isn't a MailCraft backup.	{file} nie je záloha MailCraftu.
-	A backup is brought in where MailCraft runs in the browser.	Záloha sa načíta tam, kde MailCraft beží v prehliadači.
+	{file} isn't a Promail backup.	{file} nie je záloha Promailu.
+	A backup is brought in where Promail runs in the browser.	Záloha sa načíta tam, kde Promail beží v prehliadači.
 	Backup saved as {file}	Záloha bola uložená ako {file}
 	Restore…	Obnoviť…
 	Bring a backup file in. It takes the place of what's kept here now.	Načítanie súboru zálohy. Nahradí to, čo je tu teraz uložené.
 	Back up…	Zálohovať…
 	Save what's kept here to a file, with a password if you like.	Uloženie toho, čo je tu uložené, do súboru, ak chcete, aj s heslom.
-	MailCraft keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	MailCraft uchováva vaše kontá, nastavenia a poštu len v tomto prehliadači. Vymazaním údajov prehliadača pre túto stránku sa odstránia: súbor zálohy ich vráti, tu alebo v inom prehliadači.
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail uchováva vaše kontá, nastavenia a poštu len v tomto prehliadači. Vymazaním údajov prehliadača pre túto stránku sa odstránia: súbor zálohy ich vráti, tu alebo v inom prehliadači.
 	Backup	Záloha
 	The backup's password	Heslo pre zálohu
-	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Nahradí sa všetko, čo MailCraft teraz uchováva v tomto prehliadači: kontá, ich nastavenia a pošta. Heslo sa bude znova vyžadovať pri každom konte.
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Nahradí sa všetko, čo Promail teraz uchováva v tomto prehliadači: kontá, ich nastavenia a pošta. Heslo sa bude znova vyžadovať pri každom konte.
 	Restore from a backup…	Obnoviť zo zálohy…
 	Restore from backup	Obnoviť zo zálohy
 	The two passwords aren't the same.	Heslá sa nezhodujú.
 	Save backup	Uložiť zálohu
-	The file can't be opened without this password: MailCraft can't recover it.	Bez tohto hesla sa súbor nedá otvoriť: MailCraft ho nevie obnoviť.
+	The file can't be opened without this password: Promail can't recover it.	Bez tohto hesla sa súbor nedá otvoriť: Promail ho nevie obnoviť.
 	Without a password, anyone who has the file can read what's in it.	Bez hesla môže obsah súboru prečítať hocikto, kto ho má.
 	The password again	Heslo znova
 	Password for the file (optional)	Heslo k súboru (nepovinné)
 	Include the mail downloaded to this browser	Zahrnúť poštu stiahnutú do tohto prehliadača
 	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	Vaše kontá a ich nastavenia, pravidlá, podpisy, kalendáre a kontakty sa uložia do jedného súboru. Heslá v ňom nikdy nie sú.
 	Back up	Zálohovať
-	Add the rules from a file saved by MailCraft. A rule for an account this computer doesn't have comes in turned off.	Pridanie pravidiel zo súboru uloženého MailCraftom. Pravidlo pre konto, ktoré tento počítač nemá, sa načíta vypnuté.
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	Pridanie pravidiel zo súboru uloženého Promailom. Pravidlo pre konto, ktoré tento počítač nemá, sa načíta vypnuté.
 	Change…	Zmeniť…
 	Clean up	Vyčistiť
 	Export rules	Exportovať pravidlá
@@ -949,10 +949,10 @@
 	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	Jej priečinky sa zobrazujú pod týmto kontom. Na serveri Exchange k nej musíte mať prístup; tie, ku ktorým máte úplný prístup, sa otvoria samy.
 	Mailboxes you have full access to open by themselves.	Schránky, ku ktorým máte úplný prístup, sa otvoria samy.
 	Shared mailboxes	Zdieľané schránky
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} sa odstráni z MailCraftu. Jeho údajový súbor {file} zostane v priečinku MailCraft Files: ak chcete jeho poštu znova vidieť, otvorte ho cez Súbor › Otvoriť a exportovať. Na serveri sa nič neodstráni.
-	{email} will be removed from MailCraft. Nothing is deleted on the server.	{email} sa odstráni z MailCraftu. Na serveri sa nič neodstráni.
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again.	{email} sa odstráni z MailCraftu. Jeho údajový súbor {file} zostane v priečinku MailCraft Files: ak chcete jeho poštu znova vidieť, otvorte ho cez Súbor › Otvoriť a exportovať.
-	{email} will be removed from MailCraft.	{email} sa odstráni z MailCraftu.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	{email} sa odstráni z Promailu. Jeho údajový súbor {file} zostane v priečinku Promail Files: ak chcete jeho poštu znova vidieť, otvorte ho cez Súbor › Otvoriť a exportovať. Na serveri sa nič neodstráni.
+	{email} will be removed from Promail. Nothing is deleted on the server.	{email} sa odstráni z Promailu. Na serveri sa nič neodstráni.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	{email} sa odstráni z Promailu. Jeho údajový súbor {file} zostane v priečinku Promail Files: ak chcete jeho poštu znova vidieť, otvorte ho cez Súbor › Otvoriť a exportovať.
+	{email} will be removed from Promail.	{email} sa odstráni z Promailu.
 
 # The Archive folder, where the plain entry is the command.
 folder	Archive	Archív
@@ -988,33 +988,33 @@ date	December	decembra
 	Download	Stiahnuť
 	Join meeting	Pripojiť sa k schôdzi
 	Links:	Odkazy:
-	MailCraft {version} is available.	K dispozícii je MailCraft {version}.
+	Promail {version} is available.	K dispozícii je Promail {version}.
 	What's new	Novinky
 	You have the newest version.	Máte najnovšiu verziu.
 	Online only: keep none of this account's mail on this computer	Len online: na tomto počítači neuchovávať žiadnu poštu tohto konta
 	Online only: none of this account's mail is kept on this computer.	Len online: na tomto počítači sa neuchováva žiadna pošta tohto konta.
 	Online only: {email}	Len online: {email}
 	New message	Nová správa
-	Open MailCraft to read it.	Otvorte MailCraft a prečítajte si ju.
-	Portable: everything is kept in MailCraftData beside MailCraft, and passwords only until it closes.	Prenosná verzia: všetko sa uchováva v priečinku MailCraftData vedľa MailCraftu a heslá len do jeho zatvorenia.
-	Close MailCraft?	Zavrieť MailCraft?
+	Open Promail to read it.	Otvorte Promail a prečítajte si ju.
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	Prenosná verzia: všetko sa uchováva v priečinku PromailData vedľa Promailu a heslá len do jeho zatvorenia.
+	Close Promail?	Zavrieť Promail?
 	Close anyway	Napriek tomu zavrieť
 	Edit notes	Upraviť poznámky
 	Getting them from the server…	Získavajú sa zo servera…
-	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in MailCraft are lost when it closes (you're asked first).	Správy sa stiahnu až pri otvorení a držia sa len v pamäti: nič sa nezapisuje na tento počítač. Zmeny urobené offline, pošta čakajúca na odoslanie a kalendáre, kontakty a poznámky uchovávané len v MailCrafte sa po jeho zatvorení stratia (najprv sa vás opýta).
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	Správy sa stiahnu až pri otvorení a držia sa len v pamäti: nič sa nezapisuje na tento počítač. Zmeny urobené offline, pošta čakajúca na odoslanie a kalendáre, kontakty a poznámky uchovávané len v Promaile sa po jeho zatvorení stratia (najprv sa vás opýta).
 	Mail older than what's kept here is only on the server.	Pošta staršia ako tá, ktorá je uložená tu, je len na serveri.
 	Search the server	Hľadať na serveri
 	Searching the server…	Hľadá sa na serveri…
 	Show more	Zobraziť viac
 	The account list (no passwords), the window's settings and the log	Zoznam kont (bez hesiel), nastavenia okna a protokol
 	The server found {n}	Server našiel: {n}
-	These are held in memory only, as their accounts are online only, and are lost if MailCraft closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	Tieto položky sa držia len v pamäti, pretože ich kontá sú len online, a ak sa MailCraft teraz zavrie, stratia sa: {what}. Najprv sa pripojte a odošlite ich (Odoslať / prijať), alebo napriek tomu zavrite.
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	Tieto položky sa držia len v pamäti, pretože ich kontá sú len online, a ak sa Promail teraz zavrie, stratia sa: {what}. Najprv sa pripojte a odošlite ich (Odoslať / prijať), alebo napriek tomu zavrite.
 	{n} more on the server	Ďalšie na serveri: {n}
 	Changes not yet on the server: {n}	Zmeny, ktoré ešte nie sú na serveri: {n}
 	Messages waiting to be sent: {n}	Správy čakajúce na odoslanie: {n}
 	{day} {month}	{day}. {month}
 	Restart to update	Reštartovať a aktualizovať
-	MailCraft {version} is downloaded. It installs when you close MailCraft.	MailCraft {version} je stiahnutý. Nainštaluje sa, keď MailCraft zavriete.
+	Promail {version} is downloaded. It installs when you close Promail.	Promail {version} je stiahnutý. Nainštaluje sa, keď Promail zavriete.
 	Reminder	Pripomenutie
 	None	Žiadne
 	1 minute	1 minúta
@@ -1179,7 +1179,7 @@ date	December	decembra
 	Certificates from signed mail: {n}	Certifikáty z podpísanej pošty: {n}
 	Import certificate	Importovať certifikát
 	The password {file} was saved with:	Heslo, s ktorým bol uložený súbor {file}:
-	Its private key is kept in the system's keychain, not in MailCraft's files.	Jeho súkromný kľúč sa uchováva v systémovej kľúčenke, nie v súboroch MailCraftu.
+	Its private key is kept in the system's keychain, not in Promail's files.	Jeho súkromný kľúč sa uchováva v systémovej kľúčenke, nie v súboroch Promailu.
 	Import	Importovať
 	Sign	Podpísať
 	Encrypt	Šifrovať
@@ -1193,7 +1193,7 @@ date	December	decembra
 	On the way it reads [...]; the real one is inside, for its recipients (header protection).	Cestou sa zobrazuje [...]; skutočný predmet je vnútri, pre príjemcov (ochrana hlavičky).
 	Its subject and addresses were protected inside it too.	Jej predmet a adresy boli tiež chránené vnútri.
 	Check whether certificates were withdrawn	Kontrolovať, či certifikáty neboli odvolané
-	As signed mail is shown, its certificate's authority is asked whether it withdrew it. Its authority then learns whose mail you're reading	Pri zobrazení podpísanej pošty sa MailCraft opýta autority jej certifikátu, či ho neodvolala. Autorita sa tak dozvie, čiu poštu čítate
+	As signed mail is shown, its certificate's authority is asked whether it withdrew it. Its authority then learns whose mail you're reading	Pri zobrazení podpísanej pošty sa Promail opýta autority jej certifikátu, či ho neodvolala. Autorita sa tak dozvie, čiu poštu čítate
 	Asking its authority whether the certificate was withdrawn…	Overuje sa u autority, či certifikát nebol odvolaný…
 	Its authority says the certificate wasn't withdrawn.	Podľa autority certifikát nebol odvolaný.
 	Whether the certificate was withdrawn couldn't be checked: {why}.	Nepodarilo sa overiť, či certifikát nebol odvolaný: {why}.
@@ -1226,7 +1226,7 @@ date	December	decembra
 	Use	Použiť
 	no certificate with its key was found	nenašiel sa žiadny certifikát s kľúčom
 	the PIN is wrong, or the card is locked	PIN je nesprávny alebo je karta zamknutá
-	this system's keychain can't sign for MailCraft: use a smart card's module, or import a .p12 file	systémová kľúčenka nemôže podpisovať pre MailCraft: použite modul čipovej karty alebo importujte súbor .p12
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	systémová kľúčenka nemôže podpisovať pre Promail: použite modul čipovej karty alebo importujte súbor .p12
 	Unlock	Odomknúť
 	Unlock…	Odomknúť…
 	Unlock certificate	Odomknúť certifikát
@@ -1235,7 +1235,7 @@ date	December	decembra
 	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	Zadajte heslo znova, aby ste mohli na tejto stránke podpisovať a dešifrovať (odomkne každý certifikát s týmto heslom)
 	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	váš certifikát je v tomto prehliadači zamknutý: odomknite ho heslom (Súbor › Informácie › Zabezpečenie)
 	there's no certificate kept in this browser: import its .p12 file	v tomto prehliadači nie je uložený žiadny certifikát: importujte jeho súbor .p12
-	smart cards and the system's keychain are used by the MailCraft desktop app, not in the browser	čipové karty a systémovú kľúčenku používa desktopová aplikácia MailCraft, nie prehliadač
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	čipové karty a systémovú kľúčenku používa desktopová aplikácia Promail, nie prehliadač
 	the browser can't ask a certificate's authority	prehliadač sa nemôže opýtať autority certifikátu
 	A certificate this computer already has, its key staying where it is	Certifikát, ktorý už tento počítač má; jeho kľúč zostáva tam, kde je
 	Look in Windows	Hľadať vo Windows
@@ -1248,37 +1248,37 @@ date	December	decembra
 	the certificate is in another computer's certificate store	certifikát je v úložisku certifikátov iného počítača
 	On a smart card, or kept by the system: the key stays where it is.	Na čipovej karte alebo uložený v systéme: kľúč zostáva tam, kde je.
 	Windows can't agree a key with this EC key (its provider may keep it for signing only)	Windows sa s týmto kľúčom EC nedokáže dohodnúť na kľúči (jeho poskytovateľ ho môže uchovávať len na podpisovanie)
-	the card has few PIN tries left, so MailCraft won't try it: give its PIN again (File › Info › Security › Use a smart card…)	karte zostáva málo pokusov na PIN, preto ho MailCraft neskúsi: zadajte PIN znova (Súbor › Informácie › Zabezpečenie › Použiť čipovú kartu…)
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	karte zostáva málo pokusov na PIN, preto ho Promail neskúsi: zadajte PIN znova (Súbor › Informácie › Zabezpečenie › Použiť čipovú kartu…)
 	the list holds only what changed since another one	zoznam obsahuje len zmeny oproti inému zoznamu
 	the list covers only some certificates or reasons	zoznam pokrýva len niektoré certifikáty alebo dôvody
 	the list is for other certificates	zoznam je pre iné certifikáty
-	the list has a part MailCraft can't read	zoznam obsahuje časť, ktorú MailCraft nevie načítať
+	the list has a part Promail can't read	zoznam obsahuje časť, ktorú Promail nevie načítať
 	the list's entry for the certificate can't be read	záznam zoznamu pre tento certifikát sa nedá načítať
 	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	certifikát nemá heslo, preto ho prehliadač používa do zatvorenia stránky a neuchováva ho
 	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	karta vyžaduje PIN (zadajte ho v Súbor › Informácie › Zabezpečenie › Použiť čipovú kartu…)
-	the card refused its PIN, so MailCraft forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	karta odmietla PIN, preto ho MailCraft zabudol: pri ďalšom pokuse by sa karta zamkla (zadajte ho znova v Súbor › Informácie › Zabezpečenie › Použiť čipovú kartu…)
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	karta odmietla PIN, preto ho Promail zabudol: pri ďalšom pokuse by sa karta zamkla (zadajte ho znova v Súbor › Informácie › Zabezpečenie › Použiť čipovú kartu…)
 	Close without updating	Zavrieť bez aktualizácie
-	Downloading MailCraft {version}…	Sťahuje sa MailCraft {version}…
-	Downloading MailCraft {version}… {percent}%	Sťahuje sa MailCraft {version}… {percent} %
-	If you close MailCraft now, the download pauses, and carries on from where it stopped the next time you open MailCraft.	Ak MailCraft teraz zavriete, sťahovanie sa pozastaví a pri ďalšom otvorení MailCraftu bude pokračovať tam, kde skončilo.
-	Install MailCraft {version} as it closes?	Nainštalovať MailCraft {version} pri zatvorení?
-	It installs the next time you close MailCraft.	Nainštaluje sa pri ďalšom zatvorení MailCraftu.
-	It installs when you close MailCraft.	Nainštaluje sa, keď MailCraft zavriete.
-	Keep MailCraft open	Nechať MailCraft otvorený
-	MailCraft {version} is downloading.	MailCraft {version} sa sťahuje.
-	MailCraft {version} is ready	MailCraft {version} je pripravený
-	MailCraft {version} is ready. Restart now to install it, or it installs when you close MailCraft.	MailCraft {version} je pripravený. Reštartujte ho teraz a nainštalujte, alebo sa nainštaluje, keď MailCraft zavriete.
-	Restart MailCraft to install it now, or it installs when you close MailCraft.	Reštartujte MailCraft a nainštalujte ho teraz, alebo sa nainštaluje, keď MailCraft zavriete.
-	MailCraft is updated to {version}.	MailCraft bol aktualizovaný na verziu {version}.
-	MailCraft {version} didn't install. It's offered again.	MailCraft {version} sa nenainštaloval. Ponúkne sa znova.
+	Downloading Promail {version}…	Sťahuje sa Promail {version}…
+	Downloading Promail {version}… {percent}%	Sťahuje sa Promail {version}… {percent} %
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	Ak Promail teraz zavriete, sťahovanie sa pozastaví a pri ďalšom otvorení Promailu bude pokračovať tam, kde skončilo.
+	Install Promail {version} as it closes?	Nainštalovať Promail {version} pri zatvorení?
+	It installs the next time you close Promail.	Nainštaluje sa pri ďalšom zatvorení Promailu.
+	It installs when you close Promail.	Nainštaluje sa, keď Promail zavriete.
+	Keep Promail open	Nechať Promail otvorený
+	Promail {version} is downloading.	Promail {version} sa sťahuje.
+	Promail {version} is ready	Promail {version} je pripravený
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} je pripravený. Reštartujte ho teraz a nainštalujte, alebo sa nainštaluje, keď Promail zavriete.
+	Restart Promail to install it now, or it installs when you close Promail.	Reštartujte Promail a nainštalujte ho teraz, alebo sa nainštaluje, keď Promail zavriete.
+	Promail is updated to {version}.	Promail bol aktualizovaný na verziu {version}.
+	Promail {version} didn't install. It's offered again.	Promail {version} sa nenainštaloval. Ponúkne sa znova.
 	Restart now	Reštartovať teraz
-	The update is downloaded and checked. It installs now, as MailCraft closes, which takes a moment; open MailCraft again when it's done.	Aktualizácia je stiahnutá a overená. Nainštaluje sa teraz pri zatváraní MailCraftu, čo chvíľu potrvá; po dokončení MailCraft znova otvorte.
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	Aktualizácia je stiahnutá a overená. Nainštaluje sa teraz pri zatváraní Promailu, čo chvíľu potrvá; po dokončení Promail znova otvorte.
 	Update and close	Aktualizovať a zavrieť
 	Windows asks for an administrator's permission.	Windows požiada o povolenie správcu.
 	The system asks for your password to install it.	Systém si na inštaláciu vyžiada vaše heslo.
 	Your software installer opens to install it.	Na inštaláciu sa otvorí inštalátor softvéru.
 	An update is still downloading	Aktualizácia sa ešte sťahuje
-	MailCraft {version} is downloading ({done} of {total}).	MailCraft {version} sa sťahuje ({done} z {total}).
+	Promail {version} is downloading ({done} of {total}).	Promail {version} sa sťahuje ({done} z {total}).
 	Add another…	Pridať ďalší…
 	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	Obnovený certifikát preberá podpisovanie a šifrovanie; starší sa ponechá na čítanie starej pošty
 	Older certificate, valid until {date}: kept to read mail encrypted to it	Starší certifikát, platný do {date}: ponechaný na čítanie pošty, ktorá je ním šifrovaná
@@ -1292,7 +1292,7 @@ date	December	decembra
 	Calendars at {url}	Kalendáre na adrese {url}
 	Calendars come from a server of their own: give its address and sign-in	Kalendáre pochádzajú z vlastného servera: zadajte jeho adresu a prihlasovacie údaje
 	Looked for when the account syncs	Hľadá sa pri synchronizácii konta
-	MailCraft looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	MailCraft hľadá vaše kalendáre a kontakty na serveri vášho poskytovateľa pošty. Ak ich nenájde, zadajte adresy zo stránok pomoci poskytovateľa; ak niektorú necháte prázdnu, bude ju naďalej hľadať.
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail hľadá vaše kalendáre a kontakty na serveri vášho poskytovateľa pošty. Ak ich nenájde, zadajte adresy zo stránok pomoci poskytovateľa; ak niektorú necháte prázdnu, bude ju naďalej hľadať.
 	No calendars were found at the address given: check it, and its sign-in	Na zadanej adrese sa nenašli žiadne kalendáre: skontrolujte ju aj prihlasovacie údaje
 	Some providers want an app password for calendars: make one in your account's settings there.	Niektorí poskytovatelia vyžadujú pre kalendáre heslo aplikácie: vytvorte si ho v nastaveniach svojho konta u nich.
 	The calendar server has its own user name and password	Server kalendára má vlastné používateľské meno a heslo
@@ -1323,15 +1323,15 @@ date	December	decembra
 	Everyone in your organisation's directory, asked of the server	Všetci v adresári vašej organizácie, vyhľadaní na serveri
 	Global Address List	Globálny zoznam adries
 	Indigo	Indigová
-	Left empty: MailCraft's own	Ak zostane prázdne: vlastný MailCraftu
-	Only if your organisation's server refuses MailCraft: the name of a mail program it lets in.	Len ak server vašej organizácie odmieta MailCraft: názov poštového programu, ktorý povoľuje.
+	Left empty: Promail's own	Ak zostane prázdne: vlastný Promailu
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	Len ak server vašej organizácie odmieta Promail: názov poštového programu, ktorý povoľuje.
 	Only letters, digits, spaces and punctuation, up to 256 characters.	Len písmená, číslice, medzery a interpunkcia, najviac 256 znakov.
 	Orange	Oranžová
 	Minimize	Minimalizovať
 	Maximize	Maximalizovať
 	Restore	Obnoviť
 	Use the system title bar	Použiť systémový záhlavný pruh
-	Applies when MailCraft starts again	Prejaví sa po ďalšom spustení MailCraftu
+	Applies when Promail starts again	Prejaví sa po ďalšom spustení Promailu
 	Red	Červená
 	Refresh: search the directory again and read the address books from the server	Obnoviť: znova prehľadať adresár a načítať adresáre zo servera
 	Rose	Ružovočervená
@@ -1348,7 +1348,7 @@ date	December	decembra
 	Violet	Fialová
 	Allow searching the directory…	Povoliť prehľadávanie adresára…
 	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft sa opýta v prehliadači; prihlásenie k pošte zostane, ako je
-	Your organisation's directory needs your permission to be searched from MailCraft.	Na prehľadávanie adresára vašej organizácie z MailCraftu je potrebné vaše povolenie.
+	Your organisation's directory needs your permission to be searched from Promail.	Na prehľadávanie adresára vašej organizácie z Promailu je potrebné vaše povolenie.
 	Keep unlocked in this browser	Ponechať odomknuté v tomto prehliadači
 	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	Heslo sa uchováva zapečatené kľúčom, ktorý tento prehliadač vytvorí a nikdy nevydá: ktokoľvek, kto používa tento profil prehliadača, môže podpisovať a čítať vašu šifrovanú poštu, ale nikto nemôže kľúč preniesť inam.
 	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	Prehliadač uchováva súbor zamknutý heslom a heslo zapečatené kľúčom, ktorý nikdy neopustí tento prehliadač.
@@ -1368,7 +1368,7 @@ date	December	decembra
 	Original size	Pôvodná veľkosť
 	Write replies and forwards in a window of their own	Písať odpovede a preposlania v samostatnom okne
 	Show Favorites at the top of the folder pane	Zobrazovať Obľúbené navrchu tably priečinkov
-	Messages still being sent: {n}. They may not go if MailCraft closes now: wait a moment, or close anyway.	Správy, ktoré sa ešte odosielajú: {n}. Ak sa MailCraft teraz zavrie, nemusia sa odoslať: chvíľu počkajte alebo ho napriek tomu zavrite.
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	Správy, ktoré sa ešte odosielajú: {n}. Ak sa Promail teraz zavrie, nemusia sa odoslať: chvíľu počkajte alebo ho napriek tomu zavrite.
 	Add meeting invitations to the calendar as tentative when they arrive	Pozvánky na schôdze pridávať do kalendára pri príchode ako predbežné
 	Before they're answered; nothing is sent until you answer	Pred odpoveďou; nič sa neodošle, kým neodpoviete
 	View message source	Zobraziť zdroj správy
@@ -1470,13 +1470,13 @@ date	December	decembra
 	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	Nepodarilo sa načítať, na čo odpovedajú odpovede čakajúce v priečinku Pošta na odoslanie: táto pošta sa nemusí označiť ako zodpovedaná
 	Checking your data file	Kontroluje sa váš údajový súbor
 	Opening your mail…	Otvára sa vaša pošta…
-	{file} wasn't closed properly last time. MailCraft is checking it; a large file can take a minute or two.	{file} sa minule nezavrel správne. MailCraft ho kontroluje; pri veľkom súbore to môže trvať minútu alebo dve.
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	{file} sa minule nezavrel správne. Promail ho kontroluje; pri veľkom súbore to môže trvať minútu alebo dve.
 	{percent}% checked	Skontrolované: {percent} %
 	{done} of {total} data files	Údajové súbory: {done} z {total}
 	Some of your mail couldn't be opened	Časť vašej pošty sa nepodarilo otvoriť
-	MailCraft opens without them; each account says what's wrong when you use it.	MailCraft sa otvorí bez nej; každé konto pri použití oznámi, čo je zlé.
+	Promail opens without them; each account says what's wrong when you use it.	Promail sa otvorí bez nej; každé konto pri použití oznámi, čo je zlé.
 	Continue	Pokračovať
-	MailCraft couldn't open its data files, so it runs without its mail cache this time.	MailCraft nedokázal otvoriť svoje údajové súbory, preto tentoraz beží bez vyrovnávacej pamäte pošty.
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail nedokázal otvoriť svoje údajové súbory, preto tentoraz beží bez vyrovnávacej pamäte pošty.
 	Indexing {percent}%	Indexuje sa: {percent} %
 	Indexing…	Indexuje sa…
 	Making your mail searchable: {done} of {total} messages	Vaša pošta sa pripravuje na hľadanie: {done} z {total} správ
@@ -1493,7 +1493,7 @@ date	December	decembra
 	About {n} min left	Zostáva asi {n} min
 	Another program is using the data file.	Údajový súbor používa iný program.
 	Calendar items: {n}	Položky kalendára: {n}
-	Close MailCraft	Zavrieť MailCraft
+	Close Promail	Zavrieť Promail
 	Contacts: {n}	Kontakty: {n}
 	Continue importing	Pokračovať v importe
 	Counting items…	Počítajú sa položky…
@@ -1521,9 +1521,9 @@ date	December	decembra
 	Keep what's imported	Ponechať importované
 	Not imported yet	Zatiaľ neimportované
 	Less than a minute left	Zostáva menej ako minúta
-	MailCraft is importing {file} ({percent}%). If you close it now, the import goes on the next time you open MailCraft.	MailCraft importuje {file} ({percent} %). Ak ho teraz zavriete, import bude pokračovať pri ďalšom otvorení MailCraftu.
-	MailCraft is importing {file}. If you close it now, the import goes on the next time you open MailCraft.	MailCraft importuje {file}. Ak ho teraz zavriete, import bude pokračovať pri ďalšom otvorení MailCraftu.
-	MailCraft makes its own copy, about {size}, in {folder}.	MailCraft si vytvorí vlastnú kópiu, približne {size}, v {folder}.
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail importuje {file} ({percent} %). Ak ho teraz zavriete, import bude pokračovať pri ďalšom otvorení Promailu.
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail importuje {file}. Ak ho teraz zavriete, import bude pokračovať pri ďalšom otvorení Promailu.
+	Promail makes its own copy, about {size}, in {folder}.	Promail si vytvorí vlastnú kópiu, približne {size}, v {folder}.
 	Messages: {done} of {total}	Správy: {done} z {total}
 	Not brought in	Nenačítané
 	Not brought in so far: {n}	Zatiaľ nenačítané: {n}
@@ -1543,7 +1543,7 @@ date	December	decembra
 	The data file isn't where it was.	Údajový súbor už nie je tam, kde bol.
 	The file is damaged: reading stopped early ({n})	Súbor je poškodený: čítanie sa skončilo predčasne ({n})
 	The part imported so far is deleted. The data file itself isn't changed.	Doteraz importovaná časť sa odstráni. Samotný údajový súbor sa nezmení.
-	There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).	Na kópiu nie je dosť miesta. Uvoľnite miesto alebo presuňte priečinok s údajmi MailCraftu (Súbor › Možnosti).
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	Na kópiu nie je dosť miesta. Uvoľnite miesto alebo presuňte priečinok s údajmi Promailu (Súbor › Možnosti).
 	There's too little room left on the drive ({free} free).	Na disku zostáva príliš málo miesta (voľné: {free}).
 	This data file is already open as {name}.	Tento údajový súbor je už otvorený ako {name}.
 	This file couldn't be looked at: {error}	Tento súbor sa nepodarilo preskúmať: {error}
@@ -1559,14 +1559,14 @@ date	December	decembra
 	{n} attachments were too big to bring in	Prílohy príliš veľké na načítanie: {n}
 	{n} contacts, calendar items, tasks or notes couldn't be read	Kontakty, položky kalendára, úlohy alebo poznámky, ktoré sa nepodarilo prečítať: {n}
 	{n} folders couldn't be read	Priečinky, ktoré sa nepodarilo prečítať: {n}
-	{n} folders of a kind MailCraft has no place for	Priečinky typu, pre ktorý MailCraft nemá miesto: {n}
+	{n} folders of a kind Promail has no place for	Priečinky typu, pre ktorý Promail nemá miesto: {n}
 	{n} folders were nested too deep	Priečinky vnorené príliš hlboko: {n}
 	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	Priečinky, ktorých zoznamy sa nepodarilo uložiť (ich pošta sa ponechá, mimo zoznamu): {n}
 	{n} items couldn't be used (such as an empty note)	Položky, ktoré sa nedali použiť (napríklad prázdna poznámka): {n}
 	{n} items for other reasons	Položky z iných dôvodov: {n}
 	{n} items in those folders	Položky v týchto priečinkoch: {n}
 	{n} message texts couldn't be converted	Texty správ, ktoré sa nepodarilo previesť: {n}
-	{n} message texts were in a character set MailCraft can't read	Texty správ v znakovej sade, ktorú MailCraft nevie prečítať: {n}
+	{n} message texts were in a character set Promail can't read	Texty správ v znakovej sade, ktorú Promail nevie prečítať: {n}
 	{n} messages couldn't be put back together	Správy, ktoré sa nepodarilo zostaviť: {n}
 	{n} messages couldn't be read	Správy, ktoré sa nepodarilo prečítať: {n}
 	{n} messages couldn't be saved	Správy, ktoré sa nepodarilo uložiť: {n}
@@ -1575,7 +1575,7 @@ date	December	decembra
 	{n} recipients had no address	Príjemcovia bez adresy: {n}
 	{n} s	{n} s
 	{time} so far	Doteraz {time}
-	A data file with room to give back is made smaller as MailCraft closes, when that takes half a minute at most. Otherwise it's done while MailCraft is left alone, or with Compact now under Info.	Údajový súbor s miestom na uvoľnenie sa zmenší pri zatváraní MailCraftu, ak to trvá najviac pol minúty. Inak sa to urobí, keď MailCraft nepoužívate, alebo príkazom Zhutniť teraz v časti Informácie.
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	Údajový súbor s miestom na uvoľnenie sa zmenší pri zatváraní Promailu, ak to trvá najviac pol minúty. Inak sa to urobí, keď Promail nepoužívate, alebo príkazom Zhutniť teraz v časti Informácie.
 	Being compacted…	Zhutňuje sa…
 	Close now	Zavrieť teraz
 	Close without compacting	Zavrieť bez zhutnenia
@@ -1595,10 +1595,10 @@ date	December	decembra
 	Gives the room deleted mail took back to the drive. Your mail stays as it is.	Vráti disku miesto, ktoré zaberala odstránená pošta. Vaša pošta zostane, ako je.
 	Hide	Skryť
 	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	Ak toto skryjete, pokračuje sa na pozadí. Vaša pošta zostane, ako je: zmení sa len miesto, ktoré zaberá.
-	It has about {size} to give back, but that takes {time}, longer than MailCraft waits as it closes. Meanwhile nothing of this account can be opened.	Môže uvoľniť asi {size}, ale trvá to {time}, dlhšie, než MailCraft pri zatváraní čaká. Medzitým sa nedá otvoriť nič z tohto konta.
-	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; MailCraft closes when it's done.	Môže uvoľniť asi {size}. Robí sa to skopírovaním do nového súboru, čo pri veľkom súbore môže trvať veľa minút; MailCraft sa po dokončení zavrie.
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	Môže uvoľniť asi {size}, ale trvá to {time}, dlhšie, než Promail pri zatváraní čaká. Medzitým sa nedá otvoriť nič z tohto konta.
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	Môže uvoľniť asi {size}. Robí sa to skopírovaním do nového súboru, čo pri veľkom súbore môže trvať veľa minút; Promail sa po dokončení zavrie.
 	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	Ponechané, ako bolo: zhutnenie trvá asi {time}. Zhutniť teraz ho vykoná bez ohľadu na to, ako dlho to trvá.
-	MailCraft has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time MailCraft opens.	MailCraft má pre túto časť údajový súbor len pre seba, preto sa nedá zastaviť. Ak sa počítač medzitým vypne, nič sa nestratí: súbor sa skontroluje pri ďalšom otvorení MailCraftu.
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	Promail má pre túto časť údajový súbor len pre seba, preto sa nedá zastaviť. Ak sa počítač medzitým vypne, nič sa nestratí: súbor sa skontroluje pri ďalšom otvorení Promailu.
 	Making the data file smaller: the room deleted mail took goes back to the drive.	Zmenšuje sa údajový súbor: miesto, ktoré zaberala odstránená pošta, sa vráti disku.
 	Measuring the data file…	Meria sa údajový súbor…
 	Not compacted: {error}	Nezhutnené: {error}
@@ -1645,15 +1645,15 @@ date	December	decembra
 	High	Vysoká
 	Hide completed	Skryť dokončené
 	Tasks: {n}	Úlohy: {n}
-	MailCraft's copy of this file is beside it, with what was changed in MailCraft: {file}	Kópia tohto súboru v MailCrafte je vedľa neho, so zmenami urobenými v MailCrafte: {file}
-	The file has changed since MailCraft read it.	Súbor sa zmenil, odkedy ho MailCraft načítal.
-	MailCraft has no note of what came in from this file before, so its changes can't be read in.	MailCraft nemá záznam o tom, čo sa z tohto súboru načítalo predtým, preto jeho zmeny nemožno načítať.
-	This file's folder can't be written: MailCraft's copy, about {size}, goes in {folder}.	Do priečinka tohto súboru sa nedá zapisovať: kópia MailCraftu, približne {size}, sa uloží do {folder}.
-	MailCraft keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	MailCraft si uchováva vlastnú kópiu vedľa súboru, približne {size}, v {folder}. Samotný súbor sa nikdy nemení.
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	Kópia tohto súboru v Promaile je vedľa neho, so zmenami urobenými v Promaile: {file}
+	The file has changed since Promail read it.	Súbor sa zmenil, odkedy ho Promail načítal.
+	Promail has no note of what came in from this file before, so its changes can't be read in.	Promail nemá záznam o tom, čo sa z tohto súboru načítalo predtým, preto jeho zmeny nemožno načítať.
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	Do priečinka tohto súboru sa nedá zapisovať: kópia Promailu, približne {size}, sa uloží do {folder}.
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail si uchováva vlastnú kópiu vedľa súboru, približne {size}, v {folder}. Samotný súbor sa nikdy nemení.
 	There isn't room for the copy beside the file. Free up space on that drive.	Vedľa súboru nie je miesto na kópiu. Uvoľnite miesto na danom disku.
 	Read the changes in	Načítať zmeny
 	Open as it was	Otvoriť tak, ako bol
-	It's an account in another MailCraft data folder: {folder}	Je to konto v inom priečinku s údajmi MailCraftu: {folder}
+	It's an account in another Promail data folder: {folder}	Je to konto v inom priečinku s údajmi Promailu: {folder}
 	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	Otvorte ho tam alebo ho prevezmite sem: potom bude patriť tomuto priečinku s údajmi a jeho konto tam by sa malo odstrániť.
 	Take it over and read the changes in	Prevziať a načítať zmeny
 	Take it over	Prevziať
@@ -1669,7 +1669,7 @@ date	December	decembra
 	its owner withdrew the key on {date}	jeho vlastník kľúč odvolal {date}
 	OpenPGP key {fingerprint}	Kľúč OpenPGP {fingerprint}
 	Signed by {signer}: the signature holds (OpenPGP key {key}).	Podpísal {signer}: podpis je platný (kľúč OpenPGP {key}).
-	Signed with the OpenPGP key {key}, which MailCraft doesn't have, so the signature can't be checked.	Podpísané kľúčom OpenPGP {key}, ktorý MailCraft nemá, preto podpis nemožno overiť.
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	Podpísané kľúčom OpenPGP {key}, ktorý Promail nemá, preto podpis nemožno overiť.
 	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	Jeho kľúč prichádza s jeho poštou (Autocrypt) alebo ho možno importovať v časti Súbor › Informácie › Zabezpečenie.
 	Encryption available: every recipient can receive it (S/MIME)	Šifrovanie je k dispozícii: každý príjemca ho dokáže prijať (S/MIME)
 	Encryption available: every recipient can receive it (OpenPGP)	Šifrovanie je k dispozícii: každý príjemca ho dokáže prijať (OpenPGP)
@@ -1678,10 +1678,10 @@ date	December	decembra
 	OpenPGP	OpenPGP
 	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	Podpisovať a šifrovať pomocou S/MIME alebo OpenPGP; Automaticky zvolí to, čo dokáže prijať každý príjemca
 	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	Podpísané vaším certifikátom alebo kľúčom OpenPGP: príjemcovia vedia overiť, že je od vás a nezmenená
-	Only the recipients can read it: each needs a certificate or OpenPGP key MailCraft has	Prečítať ju môžu len príjemcovia: každý potrebuje certifikát alebo kľúč OpenPGP, ktorý MailCraft má
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	Prečítať ju môžu len príjemcovia: každý potrebuje certifikát alebo kľúč OpenPGP, ktorý Promail má
 	Signing and encryption	Podpisovanie a šifrovanie
 	Encrypt when every recipient can receive it	Šifrovať, keď to každý príjemca dokáže prijať
-	A new message is encrypted by itself while MailCraft has a certificate or OpenPGP key for everyone in it.	Nová správa sa zašifruje sama, ak má MailCraft certifikát alebo kľúč OpenPGP pre každého, kto v nej je.
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	Nová správa sa zašifruje sama, ak má Promail certifikát alebo kľúč OpenPGP pre každého, kto v nej je.
 	Withdrawn on {date}	Odvolaný {date}
 	It ran out on {date}	Platnosť vypršala {date}
 	Valid until {date}	Platný do {date}
@@ -1702,10 +1702,10 @@ date	December	decembra
 	They come with their mail, or from a key file they gave you.	Prichádzajú s ich poštou alebo zo súboru s kľúčom, ktorý vám dali.
 	Import someone's key…	Importovať kľúč inej osoby…
 	Import OpenPGP key	Importovať kľúč OpenPGP
-	Its secret part is kept in the system's keychain, not in MailCraft's files; the passphrase isn't kept.	Jeho tajná časť sa uchováva v systémovej kľúčenke, nie v súboroch MailCraftu; prístupová fráza sa neuchováva.
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	Jeho tajná časť sa uchováva v systémovej kľúčenke, nie v súboroch Promailu; prístupová fráza sa neuchováva.
 	this account has no OpenPGP key to decrypt it with (File › Info › Security)	toto konto nemá kľúč OpenPGP, ktorým by sa dala dešifrovať (Súbor › Informácie › Zabezpečenie)
 	it can't be decrypted with your OpenPGP key	vaším kľúčom OpenPGP sa nedá dešifrovať
-	your OpenPGP keys are used by the MailCraft desktop app, not in the browser	vaše kľúče OpenPGP používa desktopová aplikácia MailCraft, nie prehliadač
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	vaše kľúče OpenPGP používa desktopová aplikácia Promail, nie prehliadač
 	Not sent yet: this is a draft.	Ešte neodoslané: toto je koncept.
 	Show web pictures unless a message looks suspicious	Zobrazovať obrázky z webu, ak správa nevyzerá podozrivo
 	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	Táto správa vyzerá podozrivo alebo sa nepodarilo overiť jej odosielateľa, preto jej obrázky zostávajú skryté.
@@ -1726,7 +1726,7 @@ date	December	decembra
 	Add an email account instead	Radšej pridať e-mailové konto
 	Server: {url} (CalDAV and CardDAV)	Server: {url} (CalDAV a CardDAV)
 	Not available: this account has no mail server.	Nedostupné: toto konto nemá poštový server.
-	Your mail came over from MailCraft's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	Vaša pošta sa preniesla z predchádzajúcej verzie MailCraftu vo formáte Flatpak, ktorá je stále nainštalovaná. Ak ju chcete odstrániť, spustite: flatpak uninstall --delete-data {id}
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	Vaša pošta sa preniesla z predchádzajúcej verzie Promailu vo formáte Flatpak, ktorá je stále nainštalovaná. Ak ju chcete odstrániť, spustite: flatpak uninstall --delete-data {id}
 	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	Otvorené zo súboru {file}. Nie je v žiadnom priečinku, obrázky z webu sa načítajú, len ak o to požiadate, a po zatvorení nezostane žiadna stopa.
 	To-Do Bar	Panel úloh
 	Appointments	Udalosti
@@ -1736,7 +1736,7 @@ date	December	decembra
 	Show the calendar, what's coming up and your tasks beside the mail	Zobraziť kalendár, čo vás čaká, a úlohy vedľa pošty
 	Read / Unread (Ctrl+Q / Ctrl+U)	Prečítané / neprečítané (Ctrl+Q / Ctrl+U)
 	{name} couldn't be downloaded: {error}	{name} sa nepodarilo stiahnuť: {error}
-	Something went wrong in the window, and what it was doing was stopped. MailCraft goes on; the log says where it happened.	V okne sa niečo pokazilo a to, čo robilo, sa zastavilo. MailCraft pokračuje; v protokole je uvedené, kde sa to stalo.
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	V okne sa niečo pokazilo a to, čo robilo, sa zastavilo. Promail pokračuje; v protokole je uvedené, kde sa to stalo.
 	Font size	Veľkosť písma
 	Repeats every	Interval opakovania
 	On these days	V tieto dni
@@ -1810,7 +1810,7 @@ count	occurrences	opakovaní
 	Sending	Odosielanie
 	Receiving	Prijímanie
 	On the server: {account}	Na serveri: {account}
-	The server runs these on new mail, even while MailCraft is closed.	Server ich používa na novú poštu, aj keď je MailCraft zatvorený.
+	The server runs these on new mail, even while Promail is closed.	Server ich používa na novú poštu, aj keď je Promail zatvorený.
 	Reading the rules on the server…	Čítajú sa pravidlá na serveri…
 	New rule on the server…	Nové pravidlo na serveri…
 	Made in another program: it can be turned on or off, moved or deleted here	Vytvorené v inom programe: tu ho možno zapnúť alebo vypnúť, presunúť alebo odstrániť
@@ -1842,7 +1842,7 @@ count	occurrences	opakovaní
 	Make an app password	Vytvoriť heslo aplikácie
 	Custom…	Vlastné…
 	Start in	Spustiť v
-	What opens when MailCraft starts	Čo sa otvorí pri spustení MailCraftu
+	What opens when Promail starts	Čo sa otvorí pri spustení Promailu
 	The first account's Inbox	Doručená pošta prvého konta
 	The folder open last	Naposledy otvorený priečinok
 	Add reminder…	Pridať pripomienku…
@@ -2032,18 +2032,18 @@ count	occurrences	opakovaní
 	{name} asked {delegate} to go in their place.	{name} žiada {delegate}, aby šiel namiesto neho.
 	{name} (delegated to {delegate})	{name} (delegované na {delegate})
 	AI agents	Agenti AI
-	Add MailCraft's MCP server to it: the command mailcraft-cli with the argument mcp	Pridajte doň server MCP aplikácie MailCraft: príkaz mailcraft-cli s argumentom mcp
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	Pridajte doň server MCP aplikácie Promail: príkaz promail-cli s argumentom mcp
 	Agents run this command from now on without asking	Agenti odteraz spúšťajú tento príkaz bez pýtania
 	Allow	Povoliť
 	Always allow	Povoliť vždy
 	An AI agent asks	Agent AI sa pýta
 	An AI agent wants to: {command}	Agent AI chce: {command}
-	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through MailCraft's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	Asistent AI na tomto počítači (Claude Desktop, Claude Code…) číta vašu poštu, kalendár, úlohy a kontakty cez server MCP aplikácie MailCraft a pred každým príkazom, ktorý chce spustiť, sa pýta tu. Vypnutý sa nedostane k ničomu.
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	Asistent AI na tomto počítači (Claude Desktop, Claude Code…) číta vašu poštu, kalendár, úlohy a kontakty cez server MCP aplikácie Promail a pred každým príkazom, ktorý chce spustiť, sa pýta tu. Vypnutý sa nedostane k ničomu.
 	Commands agents run without asking first	Príkazy, ktoré agenti spúšťajú bez pýtania
 	Connect an assistant	Pripojiť asistenta
 	Deny	Zamietnuť
 	Forget	Zabudnúť
-	Let AI agents use MailCraft	Povoliť agentom AI používať MailCraft
+	Let AI agents use Promail	Povoliť agentom AI používať Promail
 	Nothing yet	Zatiaľ nič
 	Run without asking	Spúšťať bez pýtania
 	What AI agents did	Čo urobili agenti AI
@@ -2059,7 +2059,7 @@ count	occurrences	opakovaní
 	Accounts AI agents read	Kontá, ktoré čítajú agenti AI
 	One turned off is left out of all they read, and they can't take pictures of the window	Vypnuté konto je vynechané zo všetkého, čo čítajú, a nemôžu robiť obrázky okna
 	… and {n} more characters	… a ďalších {n} znakov
-	A copy installed from MailCraft's releases looks for a newer one and installs it as it closes	Kópia nainštalovaná z vydaní MailCraft hľadá novšiu a nainštaluje ju pri zatvorení
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	Kópia nainštalovaná z vydaní Promail hľadá novšiu a nainštaluje ju pri zatvorení
 	A notice under every message sent	Poznámka pod každou odoslanou správou
 	Accounts of {domains} only	Len kontá z {domains}
 	Encrypted connections only	Len šifrované pripojenia
@@ -2072,11 +2072,11 @@ count	occurrences	opakovaní
 	Releases only	Len vydania
 	Set by your organisation	Nastavuje vaša organizácia
 	Set up for {organisation}	Nastavené pre {organisation}
-	Update MailCraft by itself	Aktualizovať MailCraft samočinne
+	Update Promail by itself	Aktualizovať Promail samočinne
 	Your details for its signature	Vaše údaje pre jej podpis
 	Your organisation	Vaša organizácia
 	Your organisation doesn't allow trusting a certificate by hand.	Vaša organizácia nepovoľuje ručne dôverovať certifikátu.
-	Your organisation set up MailCraft on this computer. What it locked, you can't change.	Vaša organizácia nastavila MailCraft na tomto počítači. To, čo zamkla, nemôžete zmeniť.
+	Your organisation set up Promail on this computer. What it locked, you can't change.	Vaša organizácia nastavila Promail na tomto počítači. To, čo zamkla, nemôžete zmeniť.
 	Text size	Veľkosť textu
 	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	Všetko v okne, väčšie alebo menšie. Mení ju aj Ctrl a + alebo −, Ctrl+0 ju vráti.
 	Text size: {percent}%	Veľkosť textu: {percent} %
@@ -2129,11 +2129,11 @@ count	occurrences	opakovaní
 	Delete without sending	Odstrániť bez odoslania
 	Message to your guests	Správa účastníkom
 	Your guests are sent a cancellation. Add a message to them, if you like.	Účastníci dostanú zrušenie. Ak chcete, pridajte pre nich správu.
-	MailCraft's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	Automatické odpovede a pravidlá MailCraftu na serveri sa nespúšťajú: iný program nastavil, aby sa spúšťali jeho filtre („{name}“).
-	Off: another program's filters (“{name}”) run in place of MailCraft's	Vypnuté: namiesto filtrov MailCraftu sa spúšťajú filtre iného programu („{name}“)
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	Automatické odpovede a pravidlá Promailu na serveri sa nespúšťajú: iný program nastavil, aby sa spúšťali jeho filtre („{name}“).
+	Off: another program's filters (“{name}”) run in place of Promail's	Vypnuté: namiesto filtrov Promailu sa spúšťajú filtre iného programu („{name}“)
 	On, sent by your other filters on the server (“{name}”)	Zapnuté, odosielajú ich vaše ďalšie filtre na serveri („{name}“)
 	Run my rules again	Znova spustiť moje pravidlá
-	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. MailCraft's can be on only while those are off: the server sends one reply.	Tieto odpovede odosielajú vaše ďalšie filtre na serveri („{name}“): zmeňte ich v programe, ktorý ich vytvoril. Odpovede MailCraftu môžu byť zapnuté, len kým sú tieto vypnuté: server odosiela jednu odpoveď.
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	Tieto odpovede odosielajú vaše ďalšie filtre na serveri („{name}“): zmeňte ich v programe, ktorý ich vytvoril. Odpovede Promailu môžu byť zapnuté, len kým sú tieto vypnuté: server odosiela jednu odpoveď.
 	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	Tieto pravidlá sa nespúšťajú: iný program nastavil, aby sa spúšťali jeho filtre. Spustite ich tu znova, spolu s filtrami toho programu.
 	Account: {email}	Konto: {email}
 	Details	Podrobnosti
@@ -2163,9 +2163,9 @@ count	occurrences	opakovaní
 	Certificate with its key	Certifikát s kľúčom
 	Certificate	Certifikát
 	Mail files	Súbory správ
-	MailCraft categories	Kategórie MailCraftu
-	MailCraft data files	Údajové súbory MailCraftu
-	MailCraft rules	Pravidlá MailCraftu
+	Promail categories	Kategórie Promailu
+	Promail data files	Údajové súbory Promailu
+	Promail rules	Pravidlá Promailu
 	OpenPGP key	Kľúč OpenPGP
 	Outlook data files	Údajové súbory Outlooku
 	PDF document	Dokument PDF
@@ -2253,12 +2253,12 @@ count	occurrences	opakovaní
 	Keep messages light in the dark theme	Ponechať správy svetlé v tmavom motíve
 	Top bar in the panes' colours	Horný panel vo farbách tably
 	Use a certificate on this computer	Použiť certifikát v tomto počítači
-	How MailCraft works	Ako funguje MailCraft
+	How Promail works	Ako funguje Promail
 	No rules yet: make one in Rules, on the Home tab.	Zatiaľ žiadne pravidlá: vytvorte ho v Pravidlách na karte Domov.
 	Open data file…	Otvoriť dátový súbor…
 	Open message file…	Otvoriť súbor správy…
 	Open on GitHub	Otvoriť na GitHube
-	Outlook or MailCraft data file	Dátový súbor Outlooku alebo MailCraftu
+	Outlook or Promail data file	Dátový súbor Outlooku alebo Promailu
 	Saved message (.eml or .msg)	Uložená správa (.eml alebo .msg)
 	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	Podpisovanie a šifrovanie pošty: certifikáty S/MIME a kľúče OpenPGP
 	Updates	Aktualizácie
@@ -2273,7 +2273,7 @@ count	occurrences	opakovaní
 	Mail isn't sent or received until you go online	Pošta sa neodosiela ani neprijíma, kým neprejdete do režimu online
 	Go online	Prejsť online
 	Couldn't connect	Nepodarilo sa pripojiť
-	It installs when you close MailCraft, or now as it restarts	Nainštaluje sa pri zatvorení MailCraftu alebo teraz pri reštarte
+	It installs when you close Promail, or now as it restarts	Nainštaluje sa pri zatvorení Promailu alebo teraz pri reštarte
 	Exporting {account} to {file}	Exportuje sa {account} do {file}
 	Deleting old mail	Odstraňuje sa stará pošta
 	Archiving old mail to {file}	Archivuje sa stará pošta do {file}
@@ -2355,7 +2355,7 @@ count	occurrences	opakovaní
 	Condition	Podmienka
 	Action	Akcia
 	Remember on this computer	Zapamätať v tomto počítači
-	Kept in this computer's system keychain, not in the MailCraft folder: on another computer, it's asked for again.	Uchováva sa v systémovej kľúčenke tohto počítača, nie v priečinku MailCraft: na inom počítači sa vyžiada znova.
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	Uchováva sa v systémovej kľúčenke tohto počítača, nie v priečinku Promail: na inom počítači sa vyžiada znova.
 	Nickname	Prezývka
 	Profession	Povolanie
 	IM address	Adresa četu
@@ -2368,7 +2368,7 @@ count	occurrences	opakovaní
 	Add IM address	Pridať adresu četu
 	Web and IM	Web a čet
 	{key}, waiting for the next key	{key}, čaká sa na ďalší kláves
-	Your keyboard shortcuts in {file} couldn't be read, so MailCraft's own are used: {error}	Vaše klávesové skratky v {file} sa nepodarilo prečítať, preto platia skratky MailCraftu: {error}
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	Vaše klávesové skratky v {file} sa nepodarilo prečítať, preto platia skratky Promailu: {error}
 	Some keys in {file} were left out: {keys}	Niektoré klávesy v {file} boli vynechané: {keys}
 	Ctrl+X	Ctrl+X
 	Ctrl+C	Ctrl+C
@@ -2377,9 +2377,9 @@ count	occurrences	opakovaní
 	Ctrl+Shift+{n}	Ctrl+Shift+{n}
 	Ctrl+Space	Ctrl+medzerník
 	Services	Služby
-	Hide MailCraft	Skryť MailCraft
+	Hide Promail	Skryť Promail
 	Hide others	Skryť ostatné
-	Quit MailCraft	Ukončiť MailCraft
+	Quit Promail	Ukončiť Promail
 	Redo	Znova
 	Move left	Presunúť doľava
 	Move right	Presunúť doprava
@@ -2389,14 +2389,14 @@ count	occurrences	opakovaní
 	Select none	Zrušiť výber
 	New data file	Nový dátový súbor
 	New data file…	Nový dátový súbor…
-	MailCraft data file	Dátový súbor MailCraft
-	MailCraft data file (.mailcraft)	Dátový súbor MailCraft (.mailcraft)
+	Promail data file	Dátový súbor Promail
+	Promail data file (.promail)	Dátový súbor Promail (.promail)
 	Make a data file	Vytvoriť dátový súbor
 	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	Prázdny dátový súbor v tomto počítači: samostatná poštová schránka bez servera. Pošta, ktorú doň presuniete alebo skopírujete, sa uchováva tu, mimo servera.
 	Add picture…	Pridať obrázok…
 	Change picture…	Zmeniť obrázok…
 	Remove picture	Odstrániť obrázok
-	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} nemôže byť obrázkom kontaktu: nie je to obrázok, ktorý MailCraft dokáže prečítať
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} nemôže byť obrázkom kontaktu: nie je to obrázok, ktorý Promail dokáže prečítať
 	Use the modern look	Prepnúť na moderný vzhľad
 	Use the classic look	Prepnúť na klasický vzhľad
 	Also copy it to the other @{domain} accounts ({n})	Skopírovať aj do ostatných účtov @{domain} ({n})
@@ -2438,10 +2438,10 @@ count	occurrences	opakovaní
 	Text: {text}	Text: {text}
 	Deleted for good: it can't be undone	Odstránené natrvalo: nedá sa to vrátiť späť
 	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Pýta sa zakaždým: odosielanie, odstraňovanie, nastavenia, kontá a zabezpečenie, web a ukladanie súborov.
-	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Pridá MailCraft do nastavení Claude Desktop ({path}) a všetko ostatné ponechá. Potom Claude Desktop reštartujte.
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Pridá Promail do nastavení Claude Desktop ({path}) a všetko ostatné ponechá. Potom Claude Desktop reštartujte.
 	Connect to Claude Desktop	Pripojiť k Claude Desktop
-	Add MailCraft to Claude Desktop?	Pridať MailCraft do Claude Desktop?
-	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop je pripojený: reštartujte ho, aby ste mohli používať MailCraft
+	Add Promail to Claude Desktop?	Pridať Promail do Claude Desktop?
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop je pripojený: reštartujte ho, aby ste mohli používať Promail
 	Claude Desktop's settings weren't changed: {why}	Nastavenia Claude Desktop sa nezmenili: {why}
 	Connected	Pripojené
 	Connect…	Pripojiť…

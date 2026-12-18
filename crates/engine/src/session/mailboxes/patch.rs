@@ -3,7 +3,7 @@
 //! (each message copied out of the folder, filtered, arranged, its conversations worked out, its
 //! rows laid out): on a folder of ten thousand messages, every Down that opened one did.
 
-use mailcraft_model::{FOLLOW_UP_COMPLETE, PINNED};
+use promail_model::{FOLLOW_UP_COMPLETE, PINNED};
 
 use super::*;
 

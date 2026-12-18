@@ -8,7 +8,7 @@
 //! the file as it takes one it received. Its calendar stays among its files, which the import
 //! reads it back from.
 
-use mailcraft_model::ical::{self, CalEvent};
+use promail_model::ical::{self, CalEvent};
 
 use super::calendar::{Owner, PSETID_MEETING};
 use super::item::filetime;

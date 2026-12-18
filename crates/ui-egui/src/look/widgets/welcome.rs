@@ -12,10 +12,10 @@ pub fn welcome(ui: &mut Ui, t: &Tokens, jmap_only: bool, acts: &mut Vec<Action>)
                 let (r, _) = ui.allocate_exact_size(vec2(64.0, 64.0), Sense::hover());
                 crate::promail_logo::paint(ui.ctx(), ui.painter(), r, t.accent);
                 ui.add_space(12.0);
-                ui.label(RichText::new(tl!("Welcome to MailCraft")).font(theme::semibold(crate::sizes::TITLE)).color(t.text));
+                ui.label(RichText::new(tl!("Welcome to Promail")).font(theme::semibold(crate::sizes::TITLE)).color(t.text));
                 ui.add_space(4.0);
                 let about = if jmap_only {
-                    "Your mail in the browser. Add a JMAP account (such as Fastmail): MailCraft talks to your mail server directly, and your password stays in this tab only."
+                    "Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only."
                 } else {
                     "Your mail, on your computer. Add any IMAP account: messages are kept on this device so they're fast to search and readable offline. Your password stays in the system keychain."
                 };

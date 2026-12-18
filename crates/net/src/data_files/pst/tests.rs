@@ -4,8 +4,8 @@ use super::rebuild::to_raw;
 use super::*;
 use crate::data_files::scratch::scratch;
 use crate::pst_pim::Named;
-use mailcraft_mime::tnef_fixtures::{SPEC_LZFU, STORYBOARD_RTF, stored_rtf};
-use mailcraft_pst::write;
+use promail_mime::tnef_fixtures::{SPEC_LZFU, STORYBOARD_RTF, stored_rtf};
+use promail_pst::write;
 
 /// A value of `props` by its id, as an item's reading asks for one.
 fn get<'a>(props: &HashMap<u16, Val<'a>>, id: u16) -> Option<Val<'a>> {
@@ -15,7 +15,7 @@ fn get<'a>(props: &HashMap<u16, Val<'a>>, id: u16) -> Option<Val<'a>> {
 /// The names of a rebuilt message's files, read back from its source (which must parse: a
 /// message that doesn't carries no file either, and would pass for one that has none).
 fn files_of(raw: &[u8]) -> Vec<String> {
-    mailcraft_mime::parse(raw).expect("the rebuilt message parses").attachments.into_iter().map(|a| a.name).collect()
+    promail_mime::parse(raw).expect("the rebuilt message parses").attachments.into_iter().map(|a| a.name).collect()
 }
 
 /// An item from its properties alone, with no recipients.
@@ -77,7 +77,7 @@ fn a_big_message_goes_alone() {
     let inbox = out.add_folder(None, "Inbox");
     let mail = |body: String| Item { class: "IPM.Note".into(), subject: "s".into(), date: 1_704_067_200, body, ..Default::default() };
     out.add_message(&inbox, mail("small".into()));
-    out.add_message(&inbox, mail("x".repeat(mailcraft_store::BACKGROUND_COMMIT)));
+    out.add_message(&inbox, mail("x".repeat(promail_store::BACKGROUND_COMMIT)));
     let done = out.finish();
     assert_eq!((done.messages, done.skipped), (1, 1), "the small one was written in a batch of its own");
 }
@@ -116,7 +116,7 @@ fn junk_is_refused_and_nothing_is_written() {
 
 #[test]
 fn imports_a_data_file() {
-    use mailcraft_pst::write::{NewAttachment, NewMessage, NewRecipient, RecipientType};
+    use promail_pst::write::{NewAttachment, NewMessage, NewRecipient, RecipientType};
     let dir = scratch("pst");
     let file = dir.join("Archive 2024.pst");
     let recipients = [
@@ -211,13 +211,13 @@ mod sent_ids;
 mod real_files {
     use crate::data_files::scratch::scratch;
 
-    /// Import a real data file named by `MAILCRAFT_PST` (counts only: no folder name, subject or
+    /// Import a real data file named by `PROMAIL_PST` (counts only: no folder name, subject or
     /// address is printed). Fails when the variable is unset, the import fails or brings no mail.
     #[test]
-    #[ignore = "run by hand: needs MAILCRAFT_PST"]
-    fn imports_the_file_in_mailcraft_pst() {
-        let path = std::env::var("MAILCRAFT_PST").expect("MAILCRAFT_PST names the data file to import");
-        let store = mailcraft_store::Store::open(scratch("real-pst")).unwrap();
+    #[ignore = "run by hand: needs PROMAIL_PST"]
+    fn imports_the_file_in_promail_pst() {
+        let path = std::env::var("PROMAIL_PST").expect("PROMAIL_PST names the data file to import");
+        let store = promail_store::Store::open(scratch("real-pst")).unwrap();
         let t = std::time::Instant::now();
         let done = super::import(std::path::Path::new(&path), &store, "r1", &mut |_| {}).unwrap_or_else(|e| panic!("the import failed: {e}"));
         eprintln!("messages {} contacts {} events {} skipped {} in {:?}", done.messages, done.contacts, done.events, done.skipped, t.elapsed());
@@ -230,7 +230,7 @@ mod real_files {
             for m in store.load_folder("r1", &f.path).unwrap().messages {
                 dated += usize::from(m.date > 0);
                 let raw = store.read_body(&m.key).unwrap_or_default();
-                if let Some(p) = mailcraft_mime::parse(&raw) {
+                if let Some(p) = promail_mime::parse(&raw) {
                     parsed += 1;
                     html += usize::from(p.had_html);
                     files += p.attachments.len();
@@ -244,13 +244,13 @@ mod real_files {
     }
     /// Counts the attached messages in `raw`, `level` down, and the other files inside them.
     fn count_attached(raw: &[u8], level: usize, attached: &mut [usize; 4], inner: &mut usize) {
-        let Some(p) = mailcraft_mime::parse(raw) else { return };
+        let Some(p) = promail_mime::parse(raw) else { return };
         for a in &p.attachments {
             if a.mime.eq_ignore_ascii_case("message/rfc822") {
                 if let Some(n) = attached.get_mut(level) {
                     *n += 1;
                 }
-                if let Some(data) = mailcraft_mime::attachment_data(raw, a.index) {
+                if let Some(data) = promail_mime::attachment_data(raw, a.index) {
                     count_attached(&data, level + 1, attached, inner);
                 }
             } else if level > 0 {

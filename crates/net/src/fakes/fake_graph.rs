@@ -14,8 +14,8 @@ pub const TOKEN: &str = "test-token";
 const ROOT: &str = "root";
 
 /// The account these tests sign in with (`id`, `me@contoso.example`), on the fake at `base`.
-pub fn account(id: &str, base: &str) -> mailcraft_model::AccountConfig {
-    mailcraft_model::AccountConfig { id: id.into(), email: "me@contoso.example".into(), graph: Some(base.into()), ..Default::default() }
+pub fn account(id: &str, base: &str) -> promail_model::AccountConfig {
+    promail_model::AccountConfig { id: id.into(), email: "me@contoso.example".into(), graph: Some(base.into()), ..Default::default() }
 }
 
 #[derive(Clone, Debug)]
@@ -187,8 +187,8 @@ impl Data {
     }
 
     fn message_fields(&self, m: &Msg) -> Value {
-        let p = mailcraft_mime::parse(&m.raw);
-        let addr = |a: &mailcraft_model::EmailAddress| json!({"emailAddress": {"name": a.name, "address": a.email}});
+        let p = promail_mime::parse(&m.raw);
+        let addr = |a: &promail_model::EmailAddress| json!({"emailAddress": {"name": a.name, "address": a.email}});
         json!({
             "id": if self.asked_immutable { m.id.clone() } else { format!("{REGULAR}{}", m.id) }, "parentFolderId": m.folder, "isRead": m.read, "isDraft": m.draft,
             "flag": {
@@ -306,13 +306,13 @@ fn param(query: &str, k: &str) -> Option<String> {
 }
 
 /// Whether a message meets a KQL (Graph's `$search`) or AQS (EWS's `QueryString`) query, as
-/// far as MailCraft writes them: words and `"phrases"`, `from:` `to:` `subject:` `body:`, `NOT`;
+/// far as Promail writes them: words and `"phrases"`, `from:` `to:` `subject:` `body:`, `NOT`;
 /// a word as a part of what's searched, case aside.
 pub(crate) fn words_match(query: &str, raw: &[u8]) -> bool {
-    let p = mailcraft_mime::parse(raw);
+    let p = promail_mime::parse(raw);
     let field = |f: &str| -> String {
         let Some(p) = &p else { return String::new() };
-        let addr = |a: &mailcraft_model::EmailAddress| format!("{} {}", a.name, a.email);
+        let addr = |a: &promail_model::EmailAddress| format!("{} {}", a.name, a.email);
         match f {
             "from" => addr(&p.from),
             "to" => p.to.iter().map(addr).collect::<Vec<_>>().join(" "),

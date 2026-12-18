@@ -371,14 +371,14 @@ impl Session {
         self.nav.rows = rows;
         self.nav.msg_rows = msg_rows;
         self.nav.msg_pos_of_list = msg_pos_of_list;
-        self.nav.day = mailcraft_model::dates::today(&self.clock);
+        self.nav.day = promail_model::dates::today(&self.clock);
         self.nav.structure = self.nav.structure.wrapping_add(1);
     }
 
     /// The day turned since the rows were built: their date headings move with it (what was
     /// Today is Yesterday). Cheap otherwise; [`Session::tick`] asks.
     pub(crate) fn follow_the_day(&mut self) {
-        if mailcraft_model::dates::today(&self.clock) != self.nav.day {
+        if promail_model::dates::today(&self.clock) != self.nav.day {
             self.rebuild_rows();
             self.revision = self.revision.wrapping_add(1);
         }

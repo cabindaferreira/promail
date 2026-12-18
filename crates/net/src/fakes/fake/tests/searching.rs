@@ -40,10 +40,10 @@ fn a_query_becomes_imap_search_keys() {
     assert_eq!(imap_criteria("is:complete", None), Some(vec![a("KEYWORD"), a("$FollowUpComplete"), a("UNFLAGGED")]));
     assert_eq!(imap_criteria("-is:complete", None), None);
     assert_eq!(
-        mailcraft_jmap::search_filter("is:complete", None),
+        promail_jmap::search_filter("is:complete", None),
         Some(serde_json::json!({"operator": "AND", "conditions": [{"hasKeyword": "$FollowUpComplete"}, {"notKeyword": "$flagged"}]}))
     );
-    assert_eq!(mailcraft_jmap::search_filter("-is:complete", None), None);
+    assert_eq!(promail_jmap::search_filter("-is:complete", None), None);
     // Files' names are asked of the whole text, which finds more: so only when they're wanted,
     // never negated (NOT TEXT would leave out mail that only mentions the name).
     assert_eq!(imap_criteria("attachment:plan", None), Some(vec![a("TEXT"), st("plan")]));
@@ -51,12 +51,12 @@ fn a_query_becomes_imap_search_keys() {
     assert_eq!(imap_criteria("-attachment:plan,draft", None), None);
     assert_eq!(imap_criteria("-attachment:plan,draft budget", None), Some(vec![a("TEXT"), st("budget")]));
     assert_eq!(
-        mailcraft_jmap::search_filter("budget -attachment:plan -attachment:\"q3 plan\"", None),
+        promail_jmap::search_filter("budget -attachment:plan -attachment:\"q3 plan\"", None),
         Some(serde_json::json!({"operator": "AND", "conditions": [{"text": "budget"}]}))
     );
-    assert_eq!(mailcraft_jmap::search_filter("-attachment:plan", None), None);
+    assert_eq!(promail_jmap::search_filter("-attachment:plan", None), None);
     assert_eq!(
-        mailcraft_jmap::search_filter("keyword:r=c3=bcckfrage", None),
+        promail_jmap::search_filter("keyword:r=c3=bcckfrage", None),
         Some(serde_json::json!({"operator": "AND", "conditions": [{"hasKeyword": "r=c3=bcckfrage"}]}))
     );
 }
@@ -78,7 +78,7 @@ fn a_date_is_asked_of_the_server() {
     );
     assert_eq!(imap_criteria("is:important", Some((None, None))), None, "nothing to ask");
     assert_eq!(
-        mailcraft_jmap::search_filter("before:2024-01-01", Some((Some(from), Some(to)))),
+        promail_jmap::search_filter("before:2024-01-01", Some((Some(from), Some(to)))),
         Some(json!({"operator": "AND", "conditions": [{"after": "2020-11-02T00:00:00Z"}, {"before": "2024-01-01T00:00:00Z"}]}))
     );
     let words = word_query("before:2024-01-01", Some((None, Some(to)))).unwrap();
@@ -114,11 +114,11 @@ fn a_query_becomes_exchange_words_and_a_jmap_filter() {
     let long = "x".repeat(5000);
     assert!(word_query(&long, None).unwrap().text.len() <= 202);
     let read = WordQuery { unread: Some(true), ..Default::default() };
-    assert!(read.admits(&mailcraft_model::Flags::default(), false));
-    assert!(!read.admits(&mailcraft_model::Flags { seen: true, ..Default::default() }, false));
+    assert!(read.admits(&promail_model::Flags::default(), false));
+    assert!(!read.admits(&promail_model::Flags { seen: true, ..Default::default() }, false));
 
     assert_eq!(
-        mailcraft_jmap::search_filter("from:ana -draft is:unread is:flagged", None),
+        promail_jmap::search_filter("from:ana -draft is:unread is:flagged", None),
         Some(json!({"operator": "AND", "conditions": [
             {"from": "ana"},
             {"operator": "NOT", "conditions": [{"text": "draft"}]},
@@ -127,14 +127,14 @@ fn a_query_becomes_exchange_words_and_a_jmap_filter() {
         ]}))
     );
     assert_eq!(
-        mailcraft_jmap::search_filter("-is:unread has:attachment", None),
+        promail_jmap::search_filter("-is:unread has:attachment", None),
         Some(json!({"operator": "AND", "conditions": [{"hasKeyword": "$seen"}, {"hasAttachment": true}]}))
     );
-    assert_eq!(mailcraft_jmap::search_filter("is:important", None), None);
-    assert_eq!(mailcraft_jmap::search_filter("", None), None);
+    assert_eq!(promail_jmap::search_filter("is:important", None), None);
+    assert_eq!(promail_jmap::search_filter("", None), None);
     // Sizes (minSize is at least, so one more byte), and a list as OR.
     assert_eq!(
-        mailcraft_jmap::search_filter("larger:1KB smaller:2KB from:ana,\"zoe park\"", None),
+        promail_jmap::search_filter("larger:1KB smaller:2KB from:ana,\"zoe park\"", None),
         Some(json!({"operator": "AND", "conditions": [
             {"minSize": 1025},
             {"maxSize": 2048},

@@ -65,8 +65,8 @@ pub(super) fn web_id() -> egui::Id {
 /// frame's editors: a message forwarded or answered shows the pictures it quotes that the reader
 /// was shown (they were empty boxes, issue #74). Nothing is fetched for the editor. Those of the
 /// frame before are kept while they're the same (every address was copied on every frame).
-pub(crate) fn web_loaded(ctx: &egui::Context, pictures: &HashMap<String, mailcraft_engine::Picture>) {
-    let loaded = || pictures.iter().filter_map(|(url, p)| if let mailcraft_engine::Picture::Ready(data) = p { Some((url, data)) } else { None });
+pub(crate) fn web_loaded(ctx: &egui::Context, pictures: &HashMap<String, promail_engine::Picture>) {
+    let loaded = || pictures.iter().filter_map(|(url, p)| if let promail_engine::Picture::Ready(data) = p { Some((url, data)) } else { None });
     let kept: Option<WebPictures> = ctx.data(|d| d.get_temp(web_id()));
     // The same: as many, each with the very bytes kept for its address.
     let same =
@@ -229,16 +229,16 @@ pub(super) fn picture(ui: &mut Ui, t: &Tokens, ed: &mut Editor, c: &mut Compose,
     }
 }
 
-/// The pictures pasted HTML holds (`found`, as [`mailcraft_engine::mime::signature_html`] reads
+/// The pictures pasted HTML holds (`found`, as [`promail_engine::mime::signature_html`] reads
 /// them) into the message: each under a `cid:` of its own here, `add`'s pictures pointed at it.
-pub(super) fn take_pasted(c: &mut Compose, add: &str, add_styles: &mut Styles, found: Vec<mailcraft_engine::mime::InlinePicture>) {
+pub(super) fn take_pasted(c: &mut Compose, add: &str, add_styles: &mut Styles, found: Vec<promail_engine::mime::InlinePicture>) {
     use std::hash::{Hash, Hasher};
     for p in found {
         let mut n = 0u32;
         let cid = loop {
             let mut h = std::hash::DefaultHasher::new();
             (c.id, c.inline.len(), n, &p.data).hash(&mut h);
-            let cid = format!("pasted-{:016x}@mailcraft", h.finish());
+            let cid = format!("pasted-{:016x}@promail", h.finish());
             if !c.inline.iter().any(|q| q.cid == cid) {
                 break cid;
             }
@@ -249,7 +249,7 @@ pub(super) fn take_pasted(c: &mut Compose, add: &str, add_styles: &mut Styles, f
                 add_styles.restyle(add, i..i + 1, |s| Style { picture: Some(cid.clone()), ..s.clone() });
             }
         }
-        c.inline.push(mailcraft_engine::mime::InlinePicture { cid, ..p });
+        c.inline.push(promail_engine::mime::InlinePicture { cid, ..p });
     }
 }
 
@@ -271,9 +271,9 @@ mod tests {
         assert_eq!(fitted_width(Some((400, 300))), None);
         assert_eq!(fitted_width(None), None);
         assert!(own_line(Some((1200, 600))) && !own_line(Some((32, 32))) && !own_line(None));
-        assert_eq!(own_size(&mailcraft_engine::sample::sample_png()).map(|s| s.0 > 0), Some(true));
+        assert_eq!(own_size(&promail_engine::sample::sample_png()).map(|s| s.0 > 0), Some(true));
         assert_eq!(own_size(b"not a picture"), None);
-        let png = mailcraft_engine::sample::sample_png();
+        let png = promail_engine::sample::sample_png();
         assert_eq!(own_size(png.get(..20).unwrap_or_default()), None, "cut short (#14's case)");
     }
 }

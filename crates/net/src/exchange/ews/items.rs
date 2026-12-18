@@ -34,7 +34,7 @@ pub(super) fn flags(it: &El) -> Flags {
         flagged: status == Some(2),
         draft: extended(it, "0x0E07").is_some_and(|f| f & 8 != 0),
         // Marked complete in Outlook: done, not flagged.
-        keywords: if status == Some(1) { vec![mailcraft_model::FOLLOW_UP_COMPLETE.to_string()] } else { Vec::new() },
+        keywords: if status == Some(1) { vec![promail_model::FOLLOW_UP_COMPLETE.to_string()] } else { Vec::new() },
         follow_up_due: follow_up::due_day(it),
         reminder: follow_up::reminder(it),
         ..Default::default()

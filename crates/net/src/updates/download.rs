@@ -1,9 +1,9 @@
 //! Downloading an update's installer so that nothing fetched is lost: the bytes go to a partial
-//! file as they come, and a download cut off (the connection gone, MailCraft closed) carries on
+//! file as they come, and a download cut off (the connection gone, Promail closed) carries on
 //! from there with an HTTP range request (RFC 9110 §14), in this run or the next.
 //!
 //! The partial file is named after the installer and the size the release gives it
-//! (`mailcraft-0.25.0-windows-x64.msi.31457280.part`); a server that answers a range with the
+//! (`promail-0.25.0-windows-x64.msi.31457280.part`); a server that answers a range with the
 //! whole file again starts it over, and the finished file is renamed into place only once its
 //! SHA-256 is the release's. A resumed file that doesn't match (a proxy that spliced it wrongly)
 //! is fetched once more from the start before the download gives up. The way craft-launcher
@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
-use mailcraft_model::job::Release;
+use promail_model::job::Release;
 
 use super::{Feed, MAX_INSTALLER, USER_AGENT};
 use crate::http::{Request, get_into};
@@ -50,7 +50,7 @@ pub fn download_installer(
     stop: &AtomicBool,
 ) -> Result<Option<PathBuf>> {
     if feed.ours(&release.download).is_none() {
-        return Err(NetError::No("the release has no installer on MailCraft's releases page".into()));
+        return Err(NetError::No("the release has no installer on Promail's releases page".into()));
     }
     let name = file_name(&release.download).ok_or_else(|| NetError::Protocol("the installer has no usable file name".into()))?;
     let size = release.size.min(MAX_INSTALLER as u64);
@@ -281,7 +281,7 @@ mod tests {
     use crate::http::tests::serve;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("mailcraft-update-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("promail-update-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -302,8 +302,8 @@ mod tests {
 
     #[test]
     fn only_plain_file_names_are_downloaded_to() {
-        let base = "https://github.com/ZIDAN44/mailcraft/releases/download/v0.21.0-test.19/";
-        assert_eq!(file_name(&format!("{base}mailcraft-0.21.0-windows-x64.msi")), Some("mailcraft-0.21.0-windows-x64.msi"));
+        let base = "https://github.com/cabindaferreira/promail/releases/download/v0.21.0-test.19/";
+        assert_eq!(file_name(&format!("{base}promail-0.21.0-windows-x64.msi")), Some("promail-0.21.0-windows-x64.msi"));
         for bad in ["", "..", ".hidden.msi", "a%2F..%2Fb.msi", "x?y=1", "spaces in.msi"] {
             assert_eq!(file_name(&format!("{base}{bad}")), None, "{bad}");
         }
@@ -345,7 +345,7 @@ mod tests {
         assert_eq!(std::fs::read(&dest).unwrap(), body);
         assert!(h.join().unwrap()[0].contains("Range: bytes=5-"));
 
-        // Stopped (MailCraft closing): nothing more asked for, the partial file kept.
+        // Stopped (Promail closing): nothing more asked for, the partial file kept.
         let dest = dir.join("o.msi");
         std::fs::write(part_path(&dest, 20), b"0123").unwrap();
         stop.store(true, Ordering::Relaxed);
@@ -401,8 +401,8 @@ mod tests {
         assert!(fetch_to(&format!("{base}/b.msi"), &dest, 10, &expected, &progress, &stop, Duration::ZERO).is_err(), "the wrong size");
         assert!(fetch_to(&format!("{base}/b.msi"), &dest, 10, &expected, &progress, &stop, Duration::ZERO).is_err(), "gone");
         h.join().unwrap();
-        // Not on MailCraft's own releases page: refused before anything is fetched.
-        let elsewhere = Release { download: "https://evil.example/mailcraft.msi".into(), size: 10, ..Default::default() };
+        // Not on Promail's own releases page: refused before anything is fetched.
+        let elsewhere = Release { download: "https://evil.example/promail.msi".into(), size: 10, ..Default::default() };
         assert!(download_installer(&Feed::github(), &elsewhere, &expected, &dir, &progress, &stop).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }

@@ -19,17 +19,17 @@ pub enum Action {
     /// Promail: Help › Send diagnostics: a new message to the support address with the facts of
     /// this copy (never a message's content, subject or anyone's address).
     SendDiagnostics,
-    /// Close MailCraft though online-only accounts hold unsent mail or changes (issue #4).
+    /// Close Promail though online-only accounts hold unsent mail or changes (issue #4).
     CloseAnyway,
     /// Close, install the downloaded version, and open it.
     RestartToUpdate,
     /// Look for a newer version now, downloaded inside the app (Promail's File › About); a
     /// build that doesn't update itself asks for the release's page.
     CheckUpdatesNow,
-    /// Closing, with the update asked about: installed as MailCraft closes (true), or kept for
+    /// Closing, with the update asked about: installed as Promail closes (true), or kept for
     /// later (false).
     UpdateOnClose(bool),
-    /// Closing, with a data file to compact: that account's compacted first, MailCraft closing
+    /// Closing, with a data file to compact: that account's compacted first, Promail closing
     /// once it's done (`Some`), or closed now (`None`). The account rides in the action: the
     /// dialog that asked is gone by the time it runs.
     CompactOnClose(Option<String>),
@@ -75,7 +75,7 @@ pub enum Action {
     /// Search every folder for this (shown in the box, with the Search tab).
     Search(String),
     SetDark(Option<bool>),
-    /// MailCraft made to start as the user signs in, or not (issue #87).
+    /// Promail made to start as the user signs in, or not (issue #87).
     StartAtSignIn(bool),
     /// Print the open message: through the system's print dialog where it has one, else as a
     /// PDF opened in the system's viewer.
@@ -141,7 +141,7 @@ pub enum Action {
     /// message (`text`) when given; else the first.
     Templates {
         new: bool,
-        text: Option<Box<(String, mailcraft_engine::mime::rich::Styles)>>,
+        text: Option<Box<(String, promail_engine::mime::rich::Styles)>>,
     },
     /// A picture into the signature being edited: from a file, or (`paste`) the clipboard's.
     SignaturePicture {
@@ -197,13 +197,13 @@ pub enum Action {
     /// A saved message to look at (`.eml`, `.msg`), picked here as one handed over by the system.
     OpenMailFile,
     /// Import the data file at `path` (`again`: though it's open as another account already;
-    /// `changes`: what becomes of a file changed since MailCraft's copy of it was read;
-    /// `take_over`: its copy is an account in another MailCraft data folder, and becomes this
+    /// `changes`: what becomes of a file changed since Promail's copy of it was read;
+    /// `take_over`: its copy is an account in another Promail data folder, and becomes this
     /// one's).
     ImportDataFile {
         path: String,
         again: bool,
-        changes: Option<mailcraft_engine::Changes>,
+        changes: Option<promail_engine::Changes>,
         take_over: bool,
     },
     /// Show how an account's import is going, in the Activity panel.
@@ -220,7 +220,7 @@ pub enum Action {
     ExportDataFile(String),
     /// Show a folder in the system's file manager.
     OpenFolder(PathBuf),
-    /// Choose a folder to move MailCraft's data into (at the next start).
+    /// Choose a folder to move Promail's data into (at the next start).
     MoveDataFolder,
     /// Show one message formatted (true) or as plain text, whatever the setting for all mail
     /// says (that stays as it is).
@@ -236,7 +236,7 @@ impl MailApp {
         // at a time, when nothing else is open (issue #4).
         if self.ui.dialog.is_none() && self.ui.backstage.is_none() && !self.session.ask_password.is_empty() {
             let id = self.session.ask_password.remove(0);
-            if let Some(a) = self.session.account(&id).filter(|a| matches!(a.status, mailcraft_engine::model::SyncStatus::NeedsPassword { .. })) {
+            if let Some(a) = self.session.account(&id).filter(|a| matches!(a.status, promail_engine::model::SyncStatus::NeedsPassword { .. })) {
                 self.ui.dialog = Some(Dialog::password(&a.config, self.session.remembered.contains(&id)));
             }
         }
@@ -258,7 +258,7 @@ impl MailApp {
             let (title, body) = match news.as_slice() {
                 _ if private => (
                     if news.len() == 1 { tl!("New message").to_string() } else { tf!("{n} new messages", n = news.len()) },
-                    tl!("Open MailCraft to read it.").to_string(),
+                    tl!("Open Promail to read it.").to_string(),
                 ),
                 [m] => (m.from.display().to_string(), if m.subject.is_empty() { tl!("(no subject)").to_string() } else { m.subject.clone() }),
                 many => {
@@ -289,7 +289,11 @@ impl MailApp {
         // says them: `promail_chat`).
         let chats = self.session.take_chat_news();
         if let Some((from, text)) = chats.last() {
-            let (title, body) = if chats.len() == 1 { (from.clone(), text.clone()) } else { (format!("Chat: {} mensagens novas", chats.len()), format!("{from}: {text}")) };
+            let (title, body) = if chats.len() == 1 {
+                (from.clone(), text.clone())
+            } else {
+                (format!("Chat: {} mensagens novas", chats.len()), format!("{from}: {text}"))
+            };
             self.services.notify(&title, &body);
         }
         let unread = self.session.inbox_unread();
@@ -302,7 +306,7 @@ impl MailApp {
             Module::Chat => tl!("Chat").to_string(),
         };
         let base = tl!(&self.ui.title_base).to_string();
-        let title = if self.session.view == mailcraft_engine::View::Empty {
+        let title = if self.session.view == promail_engine::View::Empty {
             base.to_string()
         } else if unread > 0 {
             format!("({unread}) {view} – {base}")
@@ -406,7 +410,7 @@ impl MailApp {
             // The switch then says what the system has, read back.
             Action::StartAtSignIn(on) => match self.services.set_start_at_sign_in(on) {
                 Ok(()) => self.ui.at_sign_in = self.services.starts_at_sign_in(),
-                Err(e) => self.session.notice(tf!("Starting MailCraft at sign-in couldn't be changed: {error}", error = e), true),
+                Err(e) => self.session.notice(tf!("Starting Promail at sign-in couldn't be changed: {error}", error = e), true),
             },
             Action::ShowFormatted(key, on) => self.ui.shown_as.set(&key, on, self.session.prefs.show_html),
             Action::SetLanguage(l) => {
@@ -602,7 +606,7 @@ impl MailApp {
     }
 
     /// Close though there's something to say first: a data file being imported, then what
-    /// becomes of an update, are still said before MailCraft goes; the answer closes (and
+    /// becomes of an update, are still said before Promail goes; the answer closes (and
     /// Cancel there leaves the next close asking everything again).
     fn close_anyway(&mut self) {
         if super::importing::ask_on_close(&self.session) {
@@ -618,7 +622,7 @@ impl MailApp {
     }
 
     /// Committed only once nothing stops the close (`frame.rs`): a message being written can
-    /// still be kept, and Cancel there leaves MailCraft as it was.
+    /// still be kept, and Cancel there leaves Promail as it was.
     fn restart_to_update(&mut self) {
         if self.ui.update.ready().is_some() {
             self.ui.restart_wanted = true;
@@ -637,7 +641,7 @@ impl MailApp {
     }
 
     pub(crate) fn sign_in_again(&mut self, id: &str) {
-        use mailcraft_engine::model::FailureKind;
+        use promail_engine::model::FailureKind;
         let Some((config, status)) = self.session.account(id).map(|a| (a.config.clone(), a.status.clone())) else { return };
         match status {
             // A server with a certificate no authority vouches for: asked about again.
@@ -654,7 +658,7 @@ impl MailApp {
         }
         // A Microsoft account with a password, which Microsoft refuses: Sign in with Microsoft.
         if config.oauth.is_some()
-            || mailcraft_engine::model::microsoft_password_account(&config) && self.session.oauth_available.iter().any(|p| p == "microsoft")
+            || promail_engine::model::microsoft_password_account(&config) && self.session.oauth_available.iter().any(|p| p == "microsoft")
         {
             self.run("account.signIn", json!({"account": id}));
         } else {
@@ -663,11 +667,11 @@ impl MailApp {
     }
 
     /// Follow a link from a message: only web pages and mail addresses, never local files or
-    /// other schemes. A `mailto:` link is read as one the system hands MailCraft is (RFC 6068:
+    /// other schemes. A `mailto:` link is read as one the system hands Promail is (RFC 6068:
     /// its addresses decoded, its subject, copies and first words taken, nothing attached).
     pub(crate) fn open_link(&mut self, url: &str) {
         // Where it really goes, without what says who clicked (File › Options › Safety).
-        let cleaned = if self.session.prefs.clean_links { mailcraft_engine::mime::clean_link(url) } else { url.to_string() };
+        let cleaned = if self.session.prefs.clean_links { promail_engine::mime::clean_link(url) } else { url.to_string() };
         let u = cleaned.trim();
         let lower = u.to_ascii_lowercase();
         if lower.starts_with("mailto:") {

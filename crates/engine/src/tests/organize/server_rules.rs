@@ -1,14 +1,14 @@
 //! Issue #139: an Exchange mailbox's Inbox rules on its server, as the session asks for them,
 //! shows them and turns what's done to them into changes for the server.
 
-use mailcraft_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
+use promail_model::organize::{Condition, Rule, RuleAction, ServerRule, ServerRuleOp, ServerRules};
 
 use crate::ServerRulesState;
 
 use super::*;
 
 fn exchange(name: &str) -> (Session, String) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let id = s
         .run("account.add", &json!({"email": "zoe@contoso.example", "password": "pw", "ews": "https://mail.contoso.example/EWS/Exchange.asmx"}))
         .unwrap()["account"]
@@ -32,7 +32,7 @@ fn rule(name: &str, word: &str) -> Rule {
     }
 }
 
-/// Two rules on the server (one MailCraft can say, one it can't), and Outlook's own copy of them.
+/// Two rules on the server (one Promail can say, one it can't), and Outlook's own copy of them.
 fn on_server() -> ServerRules {
     let mine = ServerRule {
         id: "R1".into(),
@@ -111,7 +111,7 @@ fn the_rules_on_the_server_are_asked_for_shown_and_changed() {
     s.apply(Event::ServerRules { account: id.clone(), rules: None, error: Some("offline".into()) });
     assert_eq!(*s.server_rules(&id), ServerRulesState::Failed("offline".into()));
     // An account on no mail server at all (the sample, kept here): none.
-    let mut s2 = Session::open(Some(temp("server-rules-local")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s2 = Session::open(Some(temp("server-rules-local")), promail_model::dates::Clock::new(NOW, 0));
     let local = s2.run("account.add", &json!({"email": "a@b.example", "local": true})).unwrap()["account"].as_str().unwrap().to_string();
     assert!(s2.run("rules.server", &json!({"account": local})).is_err(), "no server to keep them");
 }
@@ -121,7 +121,7 @@ fn the_rules_on_the_server_are_asked_for_shown_and_changed() {
 /// isn't offered any, nor one that isn't on an IMAP server.
 #[test]
 fn an_imap_servers_rules_are_offered_unless_it_keeps_none() {
-    let mut s = Session::open(Some(temp("sieve-rules")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("sieve-rules")), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "riley@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let pop = s.run("account.add", &json!({"email": "kim@studio.example", "password": "pw", "pop": true})).unwrap()["account"]
         .as_str()
@@ -143,7 +143,7 @@ fn an_imap_servers_rules_are_offered_unless_it_keeps_none() {
         other => panic!("{other:?}"),
     }
     // Issue #243: the answer read back without asking again (an agent's way to it); and another
-    // program's filters running instead of MailCraft's, which run again when asked, with no
+    // program's filters running instead of Promail's, which run again when asked, with no
     // change to the rules.
     let not_running =
         ServerRules { rules: vec![on_server().rules.remove(0)], not_running: true, other_script: Some("sogo".into()), ..Default::default() };
@@ -156,7 +156,7 @@ fn an_imap_servers_rules_are_offered_unless_it_keeps_none() {
     s.apply(Event::ServerRules { account: id.clone(), rules: Some(ServerRules::default()), error: None });
     assert!(s.run("rules.serverResume", &json!({"account": id})).is_err(), "running already");
     // A server without ManageSieve: nothing to show for it.
-    s.apply(Event::ServerRules { account: id.clone(), rules: None, error: Some(mailcraft_model::organize::NO_SERVER_RULES.into()) });
+    s.apply(Event::ServerRules { account: id.clone(), rules: None, error: Some(promail_model::organize::NO_SERVER_RULES.into()) });
     assert_eq!(*s.server_rules(&id), ServerRulesState::NotOffered);
     assert!(s.server_rule_accounts().is_empty());
 }

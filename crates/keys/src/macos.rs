@@ -8,8 +8,8 @@
 //! one-time key as a `SecKey`, which only an unsafe call makes: that's [`sec`], the one file here
 //! that allows it.
 
-use mailcraft_smime::PrivateKey;
-use mailcraft_smime::cert::Hash;
+use promail_smime::PrivateKey;
+use promail_smime::cert::Hash;
 use security_framework::certificate::SecCertificate;
 use security_framework::identity::SecIdentity;
 use security_framework::item::{ItemClass, ItemSearchOptions, Limit, Reference, SearchResult};
@@ -77,15 +77,15 @@ pub fn open(key: &KeyRef) -> Result<KeychainKey, Error> {
 }
 
 fn is_ec(cert: &SecCertificate) -> bool {
-    mailcraft_smime::cert::info(&cert.to_der()).map(|i| i.key.starts_with("EC")).unwrap_or(false)
+    promail_smime::cert::info(&cert.to_der()).map(|i| i.key.starts_with("EC")).unwrap_or(false)
 }
 
-fn failed(e: impl std::fmt::Display) -> mailcraft_smime::Error {
-    mailcraft_smime::Error::Unsupported(format!("the keychain: {e}"))
+fn failed(e: impl std::fmt::Display) -> promail_smime::Error {
+    promail_smime::Error::Unsupported(format!("the keychain: {e}"))
 }
 
 impl PrivateKey for KeychainKey {
-    fn sign_sha256(&mut self, digest: &[u8]) -> Result<Vec<u8>, mailcraft_smime::Error> {
+    fn sign_sha256(&mut self, digest: &[u8]) -> Result<Vec<u8>, promail_smime::Error> {
         if self.ec {
             // X9.62: already DER, as CMS has it.
             return self.key.create_signature(Algorithm::ECDSASignatureDigestX962SHA256, digest).map_err(failed);
@@ -93,7 +93,7 @@ impl PrivateKey for KeychainKey {
         self.key.create_signature(Algorithm::RSASignatureDigestPKCS1v15SHA256, digest).map_err(failed)
     }
 
-    fn rsa_decrypt(&mut self, wrapped: &[u8], oaep: Option<Hash>) -> Result<Vec<u8>, mailcraft_smime::Error> {
+    fn rsa_decrypt(&mut self, wrapped: &[u8], oaep: Option<Hash>) -> Result<Vec<u8>, promail_smime::Error> {
         let alg = match oaep {
             None => Algorithm::RSAEncryptionPKCS1,
             Some(Hash::Sha1) => Algorithm::RSAEncryptionOAEPSHA1,
@@ -101,23 +101,23 @@ impl PrivateKey for KeychainKey {
             Some(Hash::Sha384) => Algorithm::RSAEncryptionOAEPSHA384,
             Some(Hash::Sha512) => Algorithm::RSAEncryptionOAEPSHA512,
         };
-        self.key.decrypt_data(alg, wrapped).map_err(|_| mailcraft_smime::Error::Decrypt)
+        self.key.decrypt_data(alg, wrapped).map_err(|_| promail_smime::Error::Decrypt)
     }
 
-    fn ecdh(&mut self, point: &[u8]) -> Result<Vec<u8>, mailcraft_smime::Error> {
+    fn ecdh(&mut self, point: &[u8]) -> Result<Vec<u8>, promail_smime::Error> {
         if !self.ec {
-            return Err(mailcraft_smime::Error::Decrypt);
+            return Err(promail_smime::Error::Decrypt);
         }
         // The secret is the curve's size: P-256's 32 bytes, P-384's 48.
         let size = match point.len() {
             65 => 32,
             97 => 48,
-            _ => return Err(mailcraft_smime::Error::Decrypt),
+            _ => return Err(promail_smime::Error::Decrypt),
         };
-        let theirs = sec::public_ec_key(point).map_err(|_| mailcraft_smime::Error::Decrypt)?;
-        let z = self.key.key_exchange(Algorithm::ECDHKeyExchangeStandard, &theirs, size, None).map_err(|_| mailcraft_smime::Error::Decrypt)?;
+        let theirs = sec::public_ec_key(point).map_err(|_| promail_smime::Error::Decrypt)?;
+        let z = self.key.key_exchange(Algorithm::ECDHKeyExchangeStandard, &theirs, size, None).map_err(|_| promail_smime::Error::Decrypt)?;
         if z.len() != size {
-            return Err(mailcraft_smime::Error::Decrypt);
+            return Err(promail_smime::Error::Decrypt);
         }
         Ok(z)
     }

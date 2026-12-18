@@ -1,9 +1,9 @@
 //! UI tests: an organisation's profile in the window (issue #245). A locked setting is greyed
 //! out and said to be the organisation's, and clicking it changes nothing; a locked theme and
 //! language hold; File › Info says what the profile sets and takes the person's details for its
-//! signature; File › About names the organisation beside MailCraft.
+//! signature; File › About names the organisation beside Promail.
 
-use mailcraft_engine::policy::Organisation;
+use promail_engine::policy::Organisation;
 use serde_json::Value;
 
 use crate::Action;
@@ -11,7 +11,7 @@ use crate::Action;
 use super::*;
 
 fn org(v: Value) -> Organisation {
-    Organisation::from_sources(vec![("C:\\ProgramData\\MailCraft\\policies.json".into(), v, true)])
+    Organisation::from_sources(vec![("C:\\ProgramData\\Promail\\policies.json".into(), v, true)])
 }
 
 fn page(ctx: &egui::Context, a: &mut MailApp, p: crate::backstage::Page) -> Vec<String> {
@@ -111,7 +111,7 @@ fn a_domains_locked_look_holds_once_its_account_comes() {
 fn a_profile_refused_is_said() {
     let (mut a, _) = app("org-refused");
     let ctx = egui::Context::default();
-    let why = "C:\\ProgramData\\MailCraft\\policies.json: refused, as it can be changed by people who aren't administrators";
+    let why = "C:\\ProgramData\\Promail\\policies.json: refused, as it can be changed by people who aren't administrators";
     a.set_organisation(Organisation { ignored: vec![why.into()], ..Default::default() }, None);
     let texts = page(&ctx, &mut a, crate::backstage::Page::Info);
     assert!(texts.iter().any(|t| t.contains(why)), "{texts:?}");

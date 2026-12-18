@@ -31,7 +31,7 @@ pub(super) fn pop_form() -> Dialog {
         f.kind = crate::dialogs::AccountKind::Pop;
         f.pop_host = "pop.example.org".into();
         f.pop_port = "995".into();
-        f.pop_security = mailcraft_engine::model::Security::Tls;
+        f.pop_security = promail_engine::model::Security::Tls;
         f.pst = "C:/Mail/old.pst".into();
         f.password = "pw".into();
     }
@@ -88,10 +88,10 @@ fn the_file_page_shows_accounts_replies_space_and_options() {
     }
     frame(&ctx, &mut a, vec![]);
     frame(&ctx, &mut a, vec![]);
-    assert!(matches!(a.session.account(&id).unwrap().vacation, mailcraft_engine::VacationState::Loading), "asked the server");
-    a.session.apply(mailcraft_engine::model::Event::Vacation {
+    assert!(matches!(a.session.account(&id).unwrap().vacation, promail_engine::VacationState::Loading), "asked the server");
+    a.session.apply(promail_engine::model::Event::Vacation {
         account: id.clone(),
-        vacation: Some(mailcraft_engine::model::job::Vacation {
+        vacation: Some(promail_engine::model::job::Vacation {
             enabled: true,
             text: "Away".into(),
             until: Some("2026-10-20".into()),
@@ -99,7 +99,7 @@ fn the_file_page_shows_accounts_replies_space_and_options() {
         }),
         error: None,
     });
-    a.session.apply(mailcraft_engine::model::Event::Quota { account: id.clone(), used: 3 << 30, limit: 15 << 30 });
+    a.session.apply(promail_engine::model::Event::Quota { account: id.clone(), used: 3 << 30, limit: 15 << 30 });
     frame(&ctx, &mut a, vec![]);
     // The replies dialog saves through the command; bad dates are reported in it.
     let mut d = Dialog::vacation(&id, &Default::default(), false, &a.session.clock);
@@ -129,7 +129,7 @@ fn the_file_page_shows_accounts_replies_space_and_options() {
 fn automatic_replies_keep_who_outside_gets_one() {
     use crate::dialogs::Outside;
     for (kept, shown, sent) in [("", Outside::Anyone, "all"), ("known", Outside::Known, "known"), ("none", Outside::NoOne, "none")] {
-        let v = mailcraft_engine::model::job::Vacation {
+        let v = promail_engine::model::job::Vacation {
             enabled: true,
             text: "Away".into(),
             external: Some("Out".into()),
@@ -229,7 +229,7 @@ fn the_account_form_adds_pop_accounts_with_their_old_data_file() {
 /// server's own name draws as it is.
 #[test]
 fn a_shared_mailbox_draws_as_a_mailbox_of_its_own() {
-    use mailcraft_engine::model::{Folder, FolderRole};
+    use promail_engine::model::{Folder, FolderRole};
     let (mut a, _) = app("shared-mailbox");
     let mut folders = a.session.account("sample").unwrap().folders.clone();
     if let Some(inbox) = folders.iter_mut().find(|f| f.role == FolderRole::Inbox) {
@@ -267,7 +267,7 @@ fn a_shared_mailbox_draws_as_a_mailbox_of_its_own() {
 /// password stays (none is sent), and turned off it goes back to the incoming server's.
 #[test]
 fn server_settings_keep_the_outgoing_servers_own_sign_in() {
-    let mut c = mailcraft_engine::model::AccountConfig::guess("zoe@example.org");
+    let mut c = promail_engine::model::AccountConfig::guess("zoe@example.org");
     c.id = "a1".into();
     c.smtp_username = Some("relay-user".into());
     let Dialog::EditAccount(mut f) = Dialog::edit_account(&c) else { panic!("the server settings") };
@@ -341,7 +341,7 @@ fn many_accounts_waiting_fit_the_status() {
     let (mut a, _) = app("status-many");
     let ctx = egui::Context::default();
     for n in 0..12 {
-        let c = mailcraft_engine::model::AccountConfig::guess(&format!("waiting{n}@studio.example"));
+        let c = promail_engine::model::AccountConfig::guess(&format!("waiting{n}@studio.example"));
         a.session.add_account(c, None).unwrap();
     }
     let ids: Vec<String> = a.session.accounts.iter().filter(|x| x.config.email.starts_with("waiting")).map(|x| x.config.id.clone()).collect();
@@ -374,7 +374,7 @@ fn many_accounts_waiting_fit_the_status() {
 /// the status bar says which (and no other), links to what helps, and Sign in again opens it.
 #[test]
 fn an_account_s_trouble_is_said_and_offers_what_helps() {
-    use mailcraft_engine::model::{FailureKind, MICROSOFT_IMAP_CLOSED, MICROSOFT_NO_PASSWORDS, UntrustedCertificate};
+    use promail_engine::model::{FailureKind, MICROSOFT_IMAP_CLOSED, MICROSOFT_NO_PASSWORDS, UntrustedCertificate};
     let (mut a, _) = app("troubles");
     let ctx = egui::Context::default();
     let size = egui::vec2(1280.0, 800.0);
@@ -427,7 +427,7 @@ fn an_account_s_trouble_is_said_and_offers_what_helps() {
 /// one a click away), and when a message isn't sent for it.
 #[test]
 fn googles_app_password_is_asked_for_in_your_language() {
-    use mailcraft_engine::model::GOOGLE_APP_PASSWORD_NEEDED;
+    use promail_engine::model::GOOGLE_APP_PASSWORD_NEEDED;
     let (mut a, _) = app("google-app-password");
     let ctx = egui::Context::default();
     let size = egui::vec2(1280.0, 900.0);
@@ -471,7 +471,7 @@ fn a_portable_copy_s_prompt_asks_whether_to_keep_the_password_here() {
     ctx.enable_accesskit();
     let size = windows::layout::SIZE.with(std::cell::Cell::get);
     a.session.portable = true;
-    let id = a.session.add_account(mailcraft_engine::model::AccountConfig::guess("zoe@studio.example"), None).unwrap();
+    let id = a.session.add_account(promail_engine::model::AccountConfig::guess("zoe@studio.example"), None).unwrap();
     a.session.apply(MailEvent::Status { account: id.clone(), status: SyncStatus::NeedsPassword { error: String::new() } });
     let boxes = |ctx: &egui::Context, a: &mut MailApp| {
         named(ctx, a, size)
@@ -575,7 +575,7 @@ fn a_local_mailbox_isnt_called_the_sample() {
 /// messages in the list, then with a dozen accounts more waiting for their password; and a
 /// fingerprint of what's drawn (the same before and after a change that only makes it faster).
 /// Run in release under the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_activity -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_activity -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_activity() {
@@ -605,7 +605,7 @@ fn measure_activity() {
     for case in ["100,000 messages listed", "and 12 accounts more"] {
         if case == "and 12 accounts more" {
             for n in 0..12 {
-                let c = mailcraft_engine::model::AccountConfig::guess(&format!("more{n}@studio.example"));
+                let c = promail_engine::model::AccountConfig::guess(&format!("more{n}@studio.example"));
                 let id = a.session.add_account(c, None).unwrap();
                 a.session.apply(MailEvent::Status { account: id, status: SyncStatus::NeedsPassword { error: String::new() } });
             }
@@ -638,7 +638,7 @@ fn saved_settings_keep_what_can_be_read() {
     let p = &a.session.prefs;
     assert!(p.conversations, "kept");
     assert_eq!(p.keep_messages, 250, "kept");
-    let d = mailcraft_engine::Prefs::default();
+    let d = promail_engine::Prefs::default();
     assert_eq!((p.reading_pane, p.compact), (d.reading_pane, d.compact), "as they start");
     let before = a.session.prefs.clone();
     a.restore_state(&json!({"prefs": "not settings"}));
@@ -650,7 +650,7 @@ fn saved_settings_keep_what_can_be_read() {
 /// Account settings lists it with Stop trusting, next to Trust a certificate file….
 #[test]
 fn a_server_elsewhere_s_certificate_is_asked_about_and_listed() {
-    use mailcraft_engine::model::{FailureKind, UntrustedCertificate};
+    use promail_engine::model::{FailureKind, UntrustedCertificate};
     let (mut a, _) = app("trust-elsewhere");
     let ctx = egui::Context::default();
     // Tall enough for Account settings whole, its certificates at its end.
@@ -719,7 +719,7 @@ fn the_status_shows_only_problems_and_work() {
     assert!(!quiet.iter().any(|t| t.starts_with("Items: ") || t.starts_with("Unread: ")), "no counts: {quiet:?}");
     let status = ["All folders are up to date", "Offline", "Sample mailbox (offline)", "Updating…", "Connecting…"];
     assert!(!quiet.iter().any(|t| status.contains(&t.as_str())), "nothing to say: {quiet:?}");
-    let c = mailcraft_engine::model::AccountConfig::guess("zoe@studio.example");
+    let c = promail_engine::model::AccountConfig::guess("zoe@studio.example");
     let id = a.session.add_account(c, None).unwrap();
     a.session.apply(MailEvent::Status { account: id, status: SyncStatus::NeedsPassword { error: String::new() } });
     let mut said = Vec::new();

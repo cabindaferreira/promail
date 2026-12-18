@@ -1,12 +1,12 @@
-//! A task (`IPM.Task`, MS-OXOTASK) as MailCraft keeps one: its title and notes, the days it
+//! A task (`IPM.Task`, MS-OXOTASK) as Promail keeps one: its title and notes, the days it
 //! starts and is due, its status and how far along it is, when it was done, its priority (the
 //! item's importance), categories and reminder, and how it repeats, its recurrence pattern
 //! (PidLidTaskRecurrence, the same RecurrencePattern a repeating appointment's starts with) read
 //! into an RFC 5545 rule. A task with no day at all comes in as one. What an export kept in its
-//! text (`rest`: the to-do's properties MailCraft doesn't read, and a rule Outlook's pattern can't
+//! text (`rest`: the to-do's properties Promail doesn't read, and a rule Outlook's pattern can't
 //! say) comes back where it was.
 
-use mailcraft_model::pim::{TASK_NOTES_KEPT, Task, TaskPriority, TaskStatus, task_day};
+use promail_model::pim::{TASK_NOTES_KEPT, Task, TaskPriority, TaskStatus, task_day};
 
 use super::*;
 
@@ -47,7 +47,7 @@ pub(crate) fn task_of(x: &Extra, subject: &str, body: &str, importance: i8, uid:
         extra: rest,
         source: None,
     };
-    // A start after the day it's due isn't one MailCraft can keep: the due day stands.
+    // A start after the day it's due isn't one Promail can keep: the due day stands.
     if let (Some(s), Some(d)) = (t.start, t.due)
         && s > d
     {
@@ -59,7 +59,7 @@ pub(crate) fn task_of(x: &Extra, subject: &str, body: &str, importance: i8, uid:
 }
 
 /// What a task's text kept (`lines`, a to-do's content lines) read as a to-do is: its rule, and
-/// the lines MailCraft keeps as they are. Only those: a line that would say the task's uid, title
+/// the lines Promail keeps as they are. Only those: a line that would say the task's uid, title
 /// or days, or end the to-do and begin something else, isn't one the task takes, and those kept
 /// are held to what a to-do keeps, each component they begin ended.
 fn kept(lines: &[String]) -> (Option<String>, Vec<String>) {
@@ -67,7 +67,7 @@ fn kept(lines: &[String]) -> (Option<String>, Vec<String>) {
         return (None, Vec::new());
     }
     let text = format!("BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\n{}\r\nEND:VTODO\r\nEND:VCALENDAR\r\n", lines.join("\r\n"));
-    match mailcraft_model::ical::parse(&text, 0).tasks.into_iter().next() {
+    match promail_model::ical::parse(&text, 0).tasks.into_iter().next() {
         Some(t) => (t.rrule, nested_well(t.extra)),
         None => (None, Vec::new()),
     }

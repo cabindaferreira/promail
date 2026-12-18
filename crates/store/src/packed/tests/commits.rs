@@ -197,7 +197,7 @@ pub(super) fn repairs_on_open(t: &std::path::Path, file: &std::path::Path) -> (u
 }
 
 /// A data file is sealed once its writes go quiet, where a writer asks (an import's end), and as
-/// MailCraft closes, which also seals any write after it (a thread still syncing as the process
+/// Promail closes, which also seals any write after it (a thread still syncing as the process
 /// ends, with the store never dropped): a crash after that reopens with no repair. A crash right
 /// after a plain write needs one (each commit isn't sealed: that tripled a small one's time on a
 /// big file), and still loses nothing.
@@ -467,7 +467,7 @@ fn what_waits_for_the_disk_is_counted_and_capped() {
     drop(s);
 }
 
-/// Bringing in a MailCraft data file writes as an import does: in batches of at most
+/// Bringing in a Promail data file writes as an import does: in batches of at most
 /// [`crate::BACKGROUND_COMMIT`] that don't wait for the disk (it was one durable transaction of
 /// up to 32 MiB, compressed in it), and sealed at the end, so nothing is left waiting.
 #[test]
@@ -640,8 +640,8 @@ fn batch(round: usize) -> Vec<(String, Vec<u8>)> {
 
 /// What quick-repair costs a commit on a big data file: a one-key commit and a 16 MiB one, each
 /// with and without it, taken in turns. The commit policy is decided from these numbers. Run on a
-/// copy (it writes, then takes out what it wrote): `MC_QUICK_FILE=<copy>.mailcraft cargo test
-/// -p mailcraft-store --release quick_repair_cost -- --ignored --nocapture`.
+/// copy (it writes, then takes out what it wrote): `MC_QUICK_FILE=<copy>.promail cargo test
+/// -p promail-store --release quick_repair_cost -- --ignored --nocapture`.
 #[test]
 #[ignore = "needs a copy of a real data file in MC_QUICK_FILE"]
 fn quick_repair_cost() {

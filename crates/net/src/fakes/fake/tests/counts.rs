@@ -104,7 +104,7 @@ fn a_folder_renamed_mid_sync_is_never_shown_undone() {
     let kept = store.load_folders("a1").unwrap_or_default();
     assert!(kept.iter().any(|f| f.path == "Kept") && kept.iter().any(|f| f.path == "Plans"), "{kept:?}");
     assert!(!kept.iter().any(|f| f.path == "Archive"), "{kept:?}");
-    let inbox = |l: &[mailcraft_model::Folder]| l.iter().find(|f| f.path == "INBOX").map(|f| (f.unread, f.total));
+    let inbox = |l: &[promail_model::Folder]| l.iter().find(|f| f.path == "INBOX").map(|f| (f.unread, f.total));
     assert_eq!(inbox(&kept), Some((3, 3)), "the Inbox's counts kept");
     let said = seen.iter().rev().find_map(|e| match e {
         Event::Folders { folders, .. } => inbox(folders),
@@ -152,7 +152,7 @@ fn a_folder_renamed_mid_sync_keeps_its_counts() {
     pool.submit(Job::Start { account, password: Some(Secret("pw".into())) });
     let mut seen = made_while_held(&mut pool, &store, holding, &[Op::RenameFolder { from: "Archive".into(), to: "Kept".into() }]);
     seen.extend(until(&pool, "online", |e| matches!(e, Event::Status { status: SyncStatus::Online { .. }, .. })));
-    let kept = |l: &[mailcraft_model::Folder]| l.iter().find(|f| f.path == "Kept").map(|f| (f.unread, f.total));
+    let kept = |l: &[promail_model::Folder]| l.iter().find(|f| f.path == "Kept").map(|f| (f.unread, f.total));
     let said = |seen: &[Event]| -> Vec<(u32, u32)> {
         seen.iter()
             .filter_map(|e| match e {
@@ -234,7 +234,7 @@ fn a_folder_made_here_keeps_the_counts_of_mail_read_here() {
     let account = imap_account(port, 1);
     pool.submit(Job::Start { account, password: Some(Secret("pw".into())) });
     until(&pool, "online", |e| matches!(e, Event::Status { status: SyncStatus::Online { .. }, .. }));
-    let inbox = |l: &[mailcraft_model::Folder]| l.iter().find(|f| f.path == "INBOX").map(|f| (f.unread, f.total));
+    let inbox = |l: &[promail_model::Folder]| l.iter().find(|f| f.path == "INBOX").map(|f| (f.unread, f.total));
     // Every count of the sync was said before it was online.
     assert_eq!(inbox(&store.load_folders("a1").unwrap()), Some((3, 3)));
     // One read here (the window writes the Inbox's count), then a folder made.

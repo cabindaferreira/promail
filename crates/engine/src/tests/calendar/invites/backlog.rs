@@ -2,16 +2,16 @@
 //! waiting for an answer and not in the calendar are found when asked, and the ones picked go in
 //! unanswered, with no answer sent.
 
-use mailcraft_model::ical::CalEvent;
+use promail_model::ical::CalEvent;
 
 use super::*;
 use super::{ZOE, deliver, invitation};
 
 /// A message carrying `events` filed in `folder` without being taken in as arriving.
 fn filed(s: &mut Session, n: u32, folder: &str, from: (&str, &str), method: &str, events: &[CalEvent]) {
-    let ics = mailcraft_model::ical::write(events, Some(method), NOW);
+    let ics = promail_model::ical::write(events, Some(method), NOW);
     let raw = calendar_mail(from, &format!("{method} {n}"), &format!("text/calendar; method={method}"), ics.into_bytes(), &format!("<b{n}@x>"));
-    let key = mailcraft_model::MessageKey { uid: 9300 + n, ..next_key(s, "sample", folder) };
+    let key = promail_model::MessageKey { uid: 9300 + n, ..next_key(s, "sample", folder) };
     file_whole(s, key, &raw);
 }
 

@@ -1,12 +1,12 @@
 //! Colleagues' free/busy times on Exchange Online (issue #140): `getSchedule`, and a calendar
 //! shared for those alone listed as that.
 
-use mailcraft_model::ical::ShowAs;
+use promail_model::ical::ShowAs;
 
 use super::*;
 
 fn at(s: &str) -> i64 {
-    mailcraft_jmap::utc_date(s).unwrap()
+    promail_jmap::utc_date(s).unwrap()
 }
 
 fn item(status: &str, start: &str, end: &str, subject: Option<&str>) -> Value {
@@ -58,7 +58,7 @@ fn schedules_come_with_what_each_shares() {
 /// listed as that: read-only, no events of its own, no error.
 #[test]
 fn a_calendar_shared_for_its_times_alone_is_listed_as_that() {
-    use mailcraft_model::pim::{Pim, shared_calendar_id};
+    use promail_model::pim::{Pim, shared_calendar_id};
     let mut d = Data::default();
     d.folder("Inbox", None, Some("inbox"));
     d.calendars.push(("CAL1".into(), "Calendar".into()));

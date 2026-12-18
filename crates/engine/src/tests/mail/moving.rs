@@ -1,7 +1,7 @@
 //! Engine tests: a long local move in a data file seals the file as it goes, so a crash part-way
 //! reopens it at once; a short one doesn't. A long copy is written in batches too.
 
-use mailcraft_model::{Flags, MessageKey, Summary};
+use promail_model::{Flags, MessageKey, Summary};
 
 use super::*;
 

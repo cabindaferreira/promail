@@ -3,13 +3,13 @@
 //! here made there; one changed here changed there in place (its item kept), what's taken off
 //! taken off; one deleted here deleted there.
 
-use mailcraft_model::pim::{Pim, StoredTask, Task, TaskPriority, TaskStatus, Tombstone};
+use promail_model::pim::{Pim, StoredTask, Task, TaskPriority, TaskStatus, Tombstone};
 
 use super::*;
 
 /// Seconds of a day (UTC midnight), as tasks keep their days.
 fn day(y: i64, m: u32, d: u32) -> i64 {
-    mailcraft_model::dates::days_from_civil(y, m, d) * 86_400
+    promail_model::dates::days_from_civil(y, m, d) * 86_400
 }
 
 fn server_with(tasks: &[(&str, &str)]) -> (Server, String) {
@@ -61,7 +61,7 @@ fn tasks_sync_with_the_tasks_folder() {
     assert_eq!((t.start, t.due), (Some(day(2026, 11, 18)), Some(day(2026, 11, 20))), "the local midnights' days");
     assert_eq!((t.status, t.percent, t.priority), (TaskStatus::InProgress, 50, TaskPriority::High));
     assert_eq!((t.notes.as_str(), t.categories.clone()), ("Reels 2 and 3\nwarmer", vec!["Clients".to_string()]));
-    assert_eq!(t.reminder, mailcraft_jmap::utc_date("2026-11-20T08:00:00Z"));
+    assert_eq!(t.reminder, promail_jmap::utc_date("2026-11-20T08:00:00Z"));
     // Made here: made there, read back as it was made.
     let [pushed] = sync.pushed_tasks.as_slice() else { panic!("{:?}", sync.pushed_tasks) };
     assert!(pushed.href.starts_with("task:") && pushed.task.uid == "t-local");

@@ -24,14 +24,14 @@ pub(crate) fn imap_account(id: &str, port: u16) -> AccountConfig {
         id: id.into(),
         email: "me@studio.example".into(),
         username: "me@studio.example".into(),
-        imap: mailcraft_model::ServerConfig { host: "127.0.0.1".into(), port, security: mailcraft_model::Security::None },
+        imap: promail_model::ServerConfig { host: "127.0.0.1".into(), port, security: promail_model::Security::None },
         ..Default::default()
     }
 }
 
 /// An outgoing server on this computer where nothing listens (port 1).
-pub(crate) fn no_smtp() -> mailcraft_model::ServerConfig {
-    mailcraft_model::ServerConfig { host: "127.0.0.1".into(), port: 1, security: mailcraft_model::Security::None }
+pub(crate) fn no_smtp() -> promail_model::ServerConfig {
+    promail_model::ServerConfig { host: "127.0.0.1".into(), port: 1, security: promail_model::Security::None }
 }
 
 /// The POP account `p1` on a server of the tests' own at `port` on this computer, signing in as
@@ -41,7 +41,7 @@ pub(crate) fn pop_account(port: u16) -> AccountConfig {
         id: "p1".into(),
         email: "me@pop.example".into(),
         username: "me@pop.example".into(),
-        pop: Some(mailcraft_model::ServerConfig { host: "127.0.0.1".into(), port, security: mailcraft_model::Security::None }),
+        pop: Some(promail_model::ServerConfig { host: "127.0.0.1".into(), port, security: promail_model::Security::None }),
         ..Default::default()
     }
 }
@@ -89,13 +89,13 @@ fn a_mailbox_microsoft_wont_open_says_why() {
     let mut acc = AccountConfig {
         id: "a1".into(),
         email: "zoe@hotmail.example".into(),
-        imap: mailcraft_model::ServerConfig { host: "127.0.0.1".into(), port, security: mailcraft_model::Security::None },
+        imap: promail_model::ServerConfig { host: "127.0.0.1".into(), port, security: promail_model::Security::None },
         oauth: Some("microsoft".into()),
         ..Default::default()
     };
     let w = Worker::new(acc.clone(), Auth::shared("refresh"), store.clone(), pool.sink.clone(), SyncOptions::default());
     let e = w.imap_with_token("zoe@hotmail.example", crate::fake::GOOD_TOKEN).err().unwrap();
-    assert!(e.to_string().starts_with(mailcraft_model::MICROSOFT_IMAP_CLOSED) && e.to_string().contains("IMAP"), "{e:?}");
+    assert!(e.to_string().starts_with(promail_model::MICROSOFT_IMAP_CLOSED) && e.to_string().contains("IMAP"), "{e:?}");
     // The browser signed in as the mailbox's own address: that one opens it.
     acc.oauth_user = Some("me@studio.example".into());
     let w = Worker::new(acc.clone(), Auth::shared("refresh"), store.clone(), pool.sink.clone(), SyncOptions::default());
@@ -105,7 +105,7 @@ fn a_mailbox_microsoft_wont_open_says_why() {
     let w = Worker::new(acc, Auth::shared("refresh"), store, pool.sink.clone(), SyncOptions::default());
     let e = w.imap_with_token("zoe@hotmail.example", crate::fake::GOOD_TOKEN).err().unwrap();
     assert!(matches!(&e, NetError::MailboxClosed(m) if m.contains("signed in as someone@else.example")), "{e:?}");
-    assert_eq!(e.failure(), mailcraft_model::FailureKind::MicrosoftImapClosed);
+    assert_eq!(e.failure(), promail_model::FailureKind::MicrosoftImapClosed);
     // A token that's simply refused is still a sign-in to ask for again.
     let w = Worker::new(
         AccountConfig { oauth_user: None, ..w.acc.clone() },
@@ -117,21 +117,21 @@ fn a_mailbox_microsoft_wont_open_says_why() {
     assert!(matches!(w.imap_with_token("zoe@hotmail.example", "expired"), Err(NetError::Auth(_))));
 }
 
-/// A MailCraft data file (`.mailcraft`) comes in through the same job as a `.pst`.
+/// A Promail data file (`.promail`) comes in through the same job as a `.pst`.
 #[test]
-fn a_mailcraft_data_file_is_imported() {
-    let t = std::env::temp_dir().join(format!("mailcraft-worker-datafile-{}", std::process::id()));
+fn a_promail_data_file_is_imported() {
+    let t = std::env::temp_dir().join(format!("promail-worker-datafile-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&t);
     let old = Store::open_packed(t.join("old"), t.join("Old Files")).unwrap();
     old.save_accounts(&[AccountConfig { id: "a1".into(), email: "zoe@studio.example".into(), ..Default::default() }]).unwrap();
     old.save_folders("a1", &[Folder { path: "INBOX".into(), role: FolderRole::Inbox, ..Default::default() }]).unwrap();
     let k = MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 1, uid: 3 };
     let mut st = old.load_folder("a1", "INBOX").unwrap();
-    st.messages.push(mailcraft_model::Summary { key: k, subject: "Kept".into(), ..Default::default() }.into());
+    st.messages.push(promail_model::Summary { key: k, subject: "Kept".into(), ..Default::default() }.into());
     old.save_folder("a1", "INBOX", &st).unwrap();
-    let mut pim = mailcraft_model::pim::Pim::default();
-    pim.notes.push(mailcraft_model::pim::StoredNote::default());
-    old.save_account_doc("a1", mailcraft_model::pim::PIM_DOC, &pim).unwrap();
+    let mut pim = promail_model::pim::Pim::default();
+    pim.notes.push(promail_model::pim::StoredNote::default());
+    old.save_account_doc("a1", promail_model::pim::PIM_DOC, &pim).unwrap();
     let file = old.data_file("a1").unwrap();
     drop(old);
     let store = Store::open_packed(t.join("app"), t.join("Files")).unwrap();
@@ -152,16 +152,13 @@ fn a_mailcraft_data_file_is_imported() {
     let size = std::fs::metadata(&file).unwrap().len();
     assert!(
         facts.iter().any(|f| f.path == path
-            && f.kind == mailcraft_model::job::DataFileKind::MailCraft
+            && f.kind == promail_model::job::DataFileKind::Promail
             && f.size == size
             && f.modified > 0
             && f.error.is_none()),
         "{facts:?}"
     );
-    assert!(
-        facts.iter().any(|f| f.path.ends_with("gone.pst") && f.kind == mailcraft_model::job::DataFileKind::Pst && f.error.is_some()),
-        "{facts:?}"
-    );
+    assert!(facts.iter().any(|f| f.path.ends_with("gone.pst") && f.kind == promail_model::job::DataFileKind::Pst && f.error.is_some()), "{facts:?}");
     p.submit(Job::ImportPst { account: "p1".into(), path, resume: false });
     let seen = until(&p, "the import to end", |e| matches!(e, Event::Imported { done: true, .. }));
     assert!(seen.iter().any(|e| matches!(e, Event::Imported { messages: 1, done: true, error: None, .. })), "{seen:?}");
@@ -178,7 +175,7 @@ fn a_mailcraft_data_file_is_imported() {
 /// password there, the account asks for one and is as one never started.
 #[test]
 fn pool_without_password_asks_for_one() {
-    let dir = std::env::temp_dir().join(format!("mailcraft-pool-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-pool-{}", std::process::id()));
     let store = Store::open(&dir).unwrap();
     let mut p = Pool::new(store, Arc::new(MemoryCredentials::default()));
     let a = AccountConfig { id: "a1".into(), ..Default::default() };
@@ -236,7 +233,7 @@ impl Credentials for Asked {
 /// till that's answered. Read at a start, kept when a password is given.
 #[test]
 fn the_keychain_is_asked_on_the_accounts_thread() {
-    let dir = std::env::temp_dir().join(format!("mailcraft-pool-keychain-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-pool-keychain-{}", std::process::id()));
     let store = Store::open(&dir).unwrap();
     let asked = Arc::new(Asked::default());
     let mut p = Pool::new(store, asked.clone());
@@ -261,7 +258,7 @@ fn indexed_mail(n: u32) -> Store {
 /// `n` messages in `s`'s account `a1`, as [`indexed_mail`] has them.
 fn fill(s: &Store, n: u32) {
     let messages = (1..=n)
-        .map(|uid| mailcraft_model::Summary {
+        .map(|uid| promail_model::Summary {
             key: MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 7, uid },
             message_id: format!("m{uid}@x"),
             size: 40,
@@ -272,7 +269,7 @@ fn fill(s: &Store, n: u32) {
         .collect();
     let inbox = Folder { account: "a1".into(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     s.save_folders("a1", &[inbox]).unwrap();
-    s.save_folder("a1", "INBOX", &mailcraft_store::FolderState { validity: 7, uid_next: n + 1, messages, ..Default::default() }).unwrap();
+    s.save_folder("a1", "INBOX", &promail_store::FolderState { validity: 7, uid_next: n + 1, messages, ..Default::default() }).unwrap();
     for uid in 1..=n {
         let key = MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 7, uid };
         s.write_body(&key, format!("Subject: m\r\nMessage-ID: <m{uid}@x>\r\n\r\nword{uid} common\r\n").as_bytes()).unwrap();
@@ -280,7 +277,7 @@ fn fill(s: &Store, n: u32) {
 }
 
 /// Google refusing an account's own password where it wants an app password (2-Step
-/// Verification on, issue #164): the password is asked for with MailCraft's own words, which are
+/// Verification on, issue #164): the password is asked for with Promail's own words, which are
 /// translated, not Google's English and its help page.
 #[test]
 fn googles_app_password_refusal_is_said_plainly() {
@@ -296,7 +293,7 @@ fn googles_app_password_refusal_is_said_plainly() {
         Event::Status { status: SyncStatus::NeedsPassword { error }, .. } => Some(error.clone()),
         _ => None,
     });
-    assert_eq!(said.as_deref(), Some(mailcraft_model::GOOGLE_APP_PASSWORD_NEEDED));
+    assert_eq!(said.as_deref(), Some(promail_model::GOOGLE_APP_PASSWORD_NEEDED));
     // Any other refusal is passed on as the server put it.
     st.lock().unwrap().refuse_passwords = Some("[AUTHENTICATIONFAILED] Invalid credentials (Failure)".into());
     p.submit(Job::Start { account: imap_account("g1", port), password: Some(Secret("typo".into())) });

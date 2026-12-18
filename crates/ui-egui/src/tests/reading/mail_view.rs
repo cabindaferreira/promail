@@ -60,8 +60,8 @@ fn the_reading_panes_date_reads_as_the_lists() {
     let texts = drawn_text(&ctx, &mut a, SIZE);
     let date = a.session.reading.as_ref().and_then(|r| r.parsed.as_ref()).map(|p| p.date).unwrap_or_default();
     let clock = &a.session.clock;
-    let short = crate::i18n::date(&mailcraft_engine::model::dates::when_text(date, clock));
-    let whole = crate::i18n::date(&mailcraft_engine::model::dates::full_time(date, clock));
+    let short = crate::i18n::date(&promail_engine::model::dates::when_text(date, clock));
+    let whole = crate::i18n::date(&promail_engine::model::dates::full_time(date, clock));
     assert_ne!(short, whole, "the sample's message is from this year");
     let all: Vec<&str> = texts.iter().map(|d| d.text.as_str()).collect();
     assert!(all.contains(&short.as_str()), "{short} in {all:?}");
@@ -93,7 +93,7 @@ fn the_single_line_lists_markers_line_up() {
         .list
         .iter()
         .filter(|m| m.has_attachments)
-        .map(|m| crate::i18n::date(&mailcraft_engine::model::dates::list_time(m.when(), &a.session.clock)))
+        .map(|m| crate::i18n::date(&promail_engine::model::dates::list_time(m.when(), &a.session.clock)))
         .collect();
     // Each row with a file: the rightmost small drawing left of its time.
     let clips: Vec<f32> = texts

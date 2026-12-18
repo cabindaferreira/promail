@@ -5,7 +5,7 @@
 //! `IPM.Note.SMIME.MultipartSigned` with one attachment, `smime.p7m` (`multipart/signed`),
 //! holding the whole signed entity, its `Content-*` header fields and all; an opaque-signed or
 //! encrypted one is `IPM.Note.SMIME` with `smime.p7m` (`application/pkcs7-mime`) holding the CMS.
-//! The body is the text MailCraft shows: what was signed (for an opaque signature, the content it
+//! The body is the text Promail shows: what was signed (for an opaque signature, the content it
 //! carries), nothing for encrypted mail.
 //!
 //! Reports (RFC 6522): a delivery report is `REPORT.IPM.Note.NDR`, `.DelayedDR` or `.DR` by its
@@ -14,7 +14,7 @@
 //! attached message), and its header block says `multipart/report`, which the import makes it
 //! again.
 
-use mailcraft_mime::smime::{self, Protection};
+use promail_mime::smime::{self, Protection};
 
 use super::files::File;
 use super::*;
@@ -49,7 +49,7 @@ pub(super) fn protected(raw: &[u8], p: &mime::Parsed) -> Option<Protected> {
         }
         Protection::Opaque(cms) => {
             // What the signature carries, as the reading pane shows it.
-            let shown = mailcraft_smime::carried(&cms).ok().map(|content| smime::with_entity(raw, &content));
+            let shown = promail_smime::carried(&cms).ok().map(|content| smime::with_entity(raw, &content));
             let body = shown.as_deref().and_then(mime::parse).map(|s| s.text).unwrap_or_default();
             let html = shown.as_deref().and_then(mime::html_body);
             Some(Protected { class: OPAQUE, file: p7m("application/pkcs7-mime", cms), body, html })

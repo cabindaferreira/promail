@@ -2,7 +2,7 @@
 //! a month, and when it reminds (gap 9); for a flagged message of the To-Do Bar (issue #160),
 //! the messages selected, or the message being written (issue #297).
 
-use mailcraft_engine::model::{MessageKey, Summary};
+use promail_engine::model::{MessageKey, Summary};
 
 use super::pattern::form_day;
 use super::*;
@@ -55,7 +55,7 @@ impl FollowUpForm {
 
     /// The form for the message being written, as it's flagged: Custom…, or (`remind`) Add
     /// Reminder…, its reminder on.
-    pub fn for_compose(c: &mailcraft_engine::Compose, clock: &dates::Clock, remind: bool) -> FollowUpForm {
+    pub fn for_compose(c: &promail_engine::Compose, clock: &dates::Clock, remind: bool) -> FollowUpForm {
         let f = c.follow_up.unwrap_or_default();
         FollowUpForm::with(clock, c.subject.clone(), f.due, f.reminder, FollowUpTarget::Compose, remind)
     }

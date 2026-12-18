@@ -1,6 +1,6 @@
 //! `cargo xtask locks`: the fuzz workspace builds the versions the app does. `fuzz/Cargo.lock`
 //! is a lock of its own, which an update to `Cargo.lock` doesn't touch: left behind, the weekly
-//! run fuzzes dependencies older than the ones MailCraft ships. Every package both name is at a
+//! run fuzzes dependencies older than the ones Promail ships. Every package both name is at a
 //! version `Cargo.lock` has; `locks --update` moves the fuzz workspace's to it.
 
 use std::collections::BTreeMap;

@@ -1,9 +1,9 @@
 //! Issue #186: the next (or previous) time everyone whose calendar is shown is free, for a length
 //! chosen, inside everyone's work hours, as Outlook's AutoPick finds one.
 
-use mailcraft_model::ical::ShowAs;
-use mailcraft_model::pim::free_busy::FreeBusyAnswer;
-use mailcraft_model::pim::work_hours::{WorkHours, WorkPeriod, WorkZone};
+use promail_model::ical::ShowAs;
+use promail_model::pim::free_busy::FreeBusyAnswer;
+use promail_model::pim::work_hours::{WorkHours, WorkPeriod, WorkZone};
 
 use super::free_busy::{ANA, at, busy, day, with_ana};
 use super::*;
@@ -22,7 +22,7 @@ fn quiet(name: &str) -> (Session, String, String) {
 fn found(r: &serde_json::Value) -> (String, String) {
     assert_eq!(r["found"], true, "{r}");
     let iso = |t: i64| {
-        let (y, m, d) = mailcraft_model::dates::civil_from_days(t.div_euclid(86_400));
+        let (y, m, d) = promail_model::dates::civil_from_days(t.div_euclid(86_400));
         let s = t.rem_euclid(86_400);
         format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:00Z", s / 3600, s % 3600 / 60)
     };
@@ -188,8 +188,8 @@ fn a_room_the_server_lists_is_invited_as_one_and_its_times_counted() {
     s.run("event.rooms", &json!({"account": account})).unwrap();
     assert!(s.take_jobs().is_empty(), "asked once while it's awaited");
     let rooms = vec![
-        mailcraft_model::pim::rooms::Room { email: ROOM.into(), name: "Harbour room".into(), cutype: "ROOM".into() },
-        mailcraft_model::pim::rooms::Room { email: "projector@contoso.example".into(), name: "Projector".into(), cutype: "RESOURCE".into() },
+        promail_model::pim::rooms::Room { email: ROOM.into(), name: "Harbour room".into(), cutype: "ROOM".into() },
+        promail_model::pim::rooms::Room { email: "projector@contoso.example".into(), name: "Projector".into(), cutype: "RESOURCE".into() },
     ];
     s.apply(Event::Rooms { account: account.clone(), rooms, error: None });
     let r = s.run("event.rooms", &json!({"account": account})).unwrap();
@@ -203,7 +203,7 @@ fn a_room_the_server_lists_is_invited_as_one_and_its_times_counted() {
     let uid = made["uid"].as_str().unwrap().to_string();
     let kinds = |s: &Session| s.find_event(&uid).unwrap().1.event.attendees.iter().map(|a| (a.email.clone(), a.cutype.clone())).collect::<Vec<_>>();
     assert_eq!(kinds(&s), [(ANA.to_string(), String::new()), (ROOM.to_string(), "ROOM".to_string())]);
-    let written = mailcraft_model::ical::write(std::slice::from_ref(&s.find_event(&uid).unwrap().1.event), Some("REQUEST"), 0).replace("\r\n ", "");
+    let written = promail_model::ical::write(std::slice::from_ref(&s.find_event(&uid).unwrap().1.event), Some("REQUEST"), 0).replace("\r\n ", "");
     assert!(written.contains(&format!("CUTYPE=ROOM:mailto:{ROOM}")), "{written}");
     // Forgotten (a refresh), the room stays one as the meeting is changed.
     s.refresh_directory().unwrap();

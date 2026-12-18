@@ -29,8 +29,8 @@ fn send_from_a_data_file_says_to_add_an_account() {
     a.run("compose.update", json!({"to": "ann@example.org", "subject": "Plans", "body": "See you"}));
     let written = a.session.compose.clone().expect("a message is being written");
     assert_eq!(written.account, file);
-    let why = crate::reading::send_block_text(mailcraft_engine::SendBlock::DataFile);
-    let blocked = crate::reading::ComposeAlert::Blocked(mailcraft_engine::SendBlock::DataFile);
+    let why = crate::reading::send_block_text(promail_engine::SendBlock::DataFile);
+    let blocked = crate::reading::ComposeAlert::Blocked(promail_engine::SendBlock::DataFile);
     for _ in 0..3 {
         frame(&ctx, &mut a, vec![]);
     }
@@ -44,7 +44,7 @@ fn send_from_a_data_file_says_to_add_an_account() {
     assert_eq!(a.session.compose.as_ref(), Some(&written));
     assert!(!a.session.notices.iter().any(|n| n.text.contains("sent")), "{:?}", a.session.notices);
     // Ctrl+Enter (set to send at once: issue #115's question is tested below) and Alt+S, the same.
-    a.session.prefs.ctrl_enter = mailcraft_engine::CtrlEnter::Send;
+    a.session.prefs.ctrl_enter = promail_engine::CtrlEnter::Send;
     for (k, m) in [(Key::Enter, Modifiers::COMMAND), (Key::S, Modifiers::ALT)] {
         a.ui.compose_alert = None;
         frame(&ctx, &mut a, vec![Event::ModifiersChanged(m), key(k, m)]);
@@ -177,7 +177,7 @@ fn a_check_before_sending_that_cant_be_shown_still_says_so() {
 /// a message in a window of its own asks the same.
 #[test]
 fn ctrl_enter_asks_before_sending() {
-    use mailcraft_engine::CtrlEnter;
+    use promail_engine::CtrlEnter;
     let (mut a, _) = app("ctrl-enter-asks");
     a.session.prefs.new_mail_window = false;
     let ctx = egui::Context::default();

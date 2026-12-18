@@ -1,7 +1,7 @@
 //! Engine tests: commands against the sample mailbox and scripted network events.
 
-use mailcraft_model::{Event, FailureKind, Flag, FolderRole, Job, Op, SyncStatus};
-use mailcraft_store::Store;
+use promail_model::{Event, FailureKind, Flag, FolderRole, Job, Op, SyncStatus};
+use promail_store::Store;
 use serde_json::{Value, json};
 
 use crate::session::{ListFilter, Row, SearchScope, View};
@@ -33,10 +33,10 @@ impl Drop for Scratch {
 
 thread_local!(static SCRATCH: std::cell::RefCell<Scratch> = std::cell::RefCell::default());
 
-/// A scratch folder for the test, `mailcraft-engine-<name>-<pid>` in the temporary folder: what
+/// A scratch folder for the test, `promail-engine-<name>-<pid>` in the temporary folder: what
 /// a run before left there is removed now, and the folder with all in it once the test is over.
 fn scratch(name: &str) -> std::path::PathBuf {
-    let folder = std::env::temp_dir().join(format!("mailcraft-engine-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("promail-engine-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     SCRATCH.with(|s| s.borrow_mut().folders.push(folder.clone()));
     folder
@@ -54,7 +54,7 @@ fn sample_session(name: &str) -> Session {
     let store = temp(name);
     assert!(sample::seed_if_empty(&store, NOW).unwrap());
     assert!(!sample::seed_if_empty(&store, NOW).unwrap());
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     assert!(s.take_jobs().is_empty(), "local accounts start no workers");
     s
 }
@@ -62,11 +62,11 @@ fn sample_session(name: &str) -> Session {
 /// A session on a [`temp`] cache with one account on a server, added with `add` (account.add's
 /// params), and its folders (each a path and its role) as its server lists them on connecting.
 fn server_account(name: &str, add: Value, folders: &[(&str, FolderRole)]) -> (Session, String) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &add).unwrap()["account"].as_str().unwrap().to_string();
     let folders = folders
         .iter()
-        .map(|&(path, role)| mailcraft_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() })
+        .map(|&(path, role)| promail_model::Folder { account: id.clone(), path: path.into(), role, selectable: true, ..Default::default() })
         .collect();
     s.apply(Event::Folders { account: id.clone(), folders });
     (s, id)
@@ -75,18 +75,18 @@ fn server_account(name: &str, add: Value, folders: &[(&str, FolderRole)]) -> (Se
 /// The sample in `store` with its Projects made a folder of `n` unread messages, `Report <uid>`
 /// a minute apart, and a session on it.
 fn big_projects(store: &Store, n: u32) -> Session {
-    big_projects_with(store, n, mailcraft_model::Flags::default(), false)
+    big_projects_with(store, n, promail_model::Flags::default(), false)
 }
 
 /// [`big_projects`] with each message's flags `flags`, and with `sources`, a short source for
 /// each, written in batches of 500.
-fn big_projects_with(store: &Store, n: u32, flags: mailcraft_model::Flags, sources: bool) -> Session {
+fn big_projects_with(store: &Store, n: u32, flags: promail_model::Flags, sources: bool) -> Session {
     sample::seed_if_empty(store, NOW).unwrap();
     let mut st = store.load_folder("sample", "Projects").unwrap();
     st.validity = 7;
     st.messages = (1..=n)
-        .map(|uid| mailcraft_model::Summary {
-            key: mailcraft_model::MessageKey { account: "sample".into(), folder: "Projects".into(), validity: 7, uid },
+        .map(|uid| promail_model::Summary {
+            key: promail_model::MessageKey { account: "sample".into(), folder: "Projects".into(), validity: 7, uid },
             subject: format!("Report {uid}"),
             date: NOW - i64::from(uid) * 60,
             flags: flags.clone(),
@@ -95,14 +95,14 @@ fn big_projects_with(store: &Store, n: u32, flags: mailcraft_model::Flags, sourc
         .map(Into::into)
         .collect();
     if sources {
-        let bodies: Vec<(mailcraft_model::MessageKey, Vec<u8>)> =
+        let bodies: Vec<(promail_model::MessageKey, Vec<u8>)> =
             st.messages.iter().map(|m| (m.key.clone(), format!("Subject: Report {}\r\n\r\nThe figures.\r\n", m.key.uid).into_bytes())).collect();
         for chunk in bodies.chunks(500) {
             store.write_bodies(chunk.to_vec()).unwrap();
         }
     }
     store.save_folder("sample", "Projects", &st).unwrap();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     s.run("folder.open", &json!({"account": "sample", "folder": "Projects"})).unwrap();
     assert_eq!(s.list.len(), n as usize);
     s
@@ -110,17 +110,17 @@ fn big_projects_with(store: &Store, n: u32, flags: mailcraft_model::Flags, sourc
 
 /// The key the next message to come into `account`'s `folder` gets: the validity of its list as
 /// kept, and the uid past its highest.
-fn next_key(s: &Session, account: &str, folder: &str) -> mailcraft_model::MessageKey {
+fn next_key(s: &Session, account: &str, folder: &str) -> promail_model::MessageKey {
     let st = s.store.as_ref().unwrap().load_folder(account, folder).unwrap();
     let uid = st.messages.iter().map(|m| m.key.uid).max().unwrap_or(0) + 1;
-    mailcraft_model::MessageKey { account: account.into(), folder: folder.into(), validity: st.validity, uid }
+    promail_model::MessageKey { account: account.into(), folder: folder.into(), validity: st.validity, uid }
 }
 
 /// A message come into its folder (its key's), as the network layer files one: `summary` at the
 /// top of the folder's list kept (in place of one under the same key), `raw` kept as its source
 /// (none: not downloaded yet), and the session told the folder changed. A folder with no list
 /// kept yet takes the key's validity, as its first sync would give it.
-fn file_in(s: &mut Session, summary: mailcraft_model::Summary, raw: Option<&[u8]>) -> mailcraft_model::MessageKey {
+fn file_in(s: &mut Session, summary: promail_model::Summary, raw: Option<&[u8]>) -> promail_model::MessageKey {
     let store = s.store.clone().unwrap();
     let key = summary.key.clone();
     let mut st = store.load_folder(&key.account, &key.folder).unwrap();
@@ -138,26 +138,26 @@ fn file_in(s: &mut Session, summary: mailcraft_model::Summary, raw: Option<&[u8]
 }
 
 /// [`file_in`] whole: its summary read from `raw` (dated `NOW` when it says no date), and `raw` kept.
-fn file_whole(s: &mut Session, key: mailcraft_model::MessageKey, raw: &[u8]) -> mailcraft_model::MessageKey {
-    let summary = mailcraft_mime::summary_from_full(raw, key, mailcraft_model::Flags::default(), 0, NOW);
+fn file_whole(s: &mut Session, key: promail_model::MessageKey, raw: &[u8]) -> promail_model::MessageKey {
+    let summary = promail_mime::summary_from_full(raw, key, promail_model::Flags::default(), 0, NOW);
     file_in(s, summary, Some(raw))
 }
 
 /// A message to Riley from `from` carrying a calendar file (`invite.ics`, of type `mime`): an
 /// invitation, or an answer to one, as it comes.
 fn calendar_mail(from: (&str, &str), subject: &str, mime: &str, ics: Vec<u8>, message_id: &str) -> Vec<u8> {
-    let d = mailcraft_mime::Draft {
-        to: vec![mailcraft_model::EmailAddress::new("Riley", "riley@studio.example")],
+    let d = promail_mime::Draft {
+        to: vec![promail_model::EmailAddress::new("Riley", "riley@studio.example")],
         subject: subject.into(),
         body: "See the calendar.".into(),
-        attachments: vec![mailcraft_mime::OutAttachment { name: "invite.ics".into(), mime: mime.into(), data: ics, ..Default::default() }],
+        attachments: vec![promail_mime::OutAttachment { name: "invite.ics".into(), mime: mime.into(), data: ics, ..Default::default() }],
         ..Default::default()
     };
-    mailcraft_mime::build(&d, &mailcraft_model::EmailAddress::new(from.0, from.1), NOW, message_id).unwrap()
+    promail_mime::build(&d, &promail_model::EmailAddress::new(from.0, from.1), NOW, message_id).unwrap()
 }
 
 /// How many waits the store has logged on this thread. A wait for the read marks, or for the
-/// lock every change of a list is made under, is logged (by `mailcraft_store::marking`, on the
+/// lock every change of a list is made under, is logged (by `promail_store::marking`, on the
 /// thread that waited) once it took over 50 ms or was given up. While a test holds the marks, a
 /// wait can't end sooner, so this count not moving shows the window's thread waited for none of
 /// them, without timing it on a busy machine.
@@ -167,7 +167,7 @@ fn waits_logged() -> usize {
     struct Waits;
     impl log::Log for Waits {
         fn enabled(&self, m: &log::Metadata<'_>) -> bool {
-            m.level() <= log::Level::Warn && m.target() == "mailcraft_store::marking"
+            m.level() <= log::Level::Warn && m.target() == "promail_store::marking"
         }
         fn log(&self, r: &log::Record<'_>) {
             if self.enabled(r.metadata()) {
@@ -232,14 +232,11 @@ fn sent_calendar(s: &Session, folder: &str, subject: &str) -> (String, String) {
 /// without them, the version alone.
 #[test]
 fn the_version_line_names_the_program_and_its_build() {
-    assert_eq!(
-        crate::build_line("mailcraft-cli", "1.2.3", Some("0123456789abcdef"), Some("2026-11-15")),
-        "mailcraft-cli 1.2.3 (012345678, 2026-11-15)"
-    );
-    assert_eq!(crate::build_line("mailcraft", "1.2.3", Some("abc"), Some("2026-11-15")), "mailcraft 1.2.3 (abc, 2026-11-15)");
-    assert_eq!(crate::build_line("mailcraft", "1.2.3", Some(""), Some("2026-11-15")), "mailcraft 1.2.3");
-    assert_eq!(crate::build_line("mailcraft", "1.2.3", Some("abc"), None), "mailcraft 1.2.3");
-    assert!(crate::version_line("mailcraft").starts_with(&format!("mailcraft {}", env!("CARGO_PKG_VERSION"))));
+    assert_eq!(crate::build_line("promail-cli", "1.2.3", Some("0123456789abcdef"), Some("2026-11-15")), "promail-cli 1.2.3 (012345678, 2026-11-15)");
+    assert_eq!(crate::build_line("promail", "1.2.3", Some("abc"), Some("2026-11-15")), "promail 1.2.3 (abc, 2026-11-15)");
+    assert_eq!(crate::build_line("promail", "1.2.3", Some(""), Some("2026-11-15")), "promail 1.2.3");
+    assert_eq!(crate::build_line("promail", "1.2.3", Some("abc"), None), "promail 1.2.3");
+    assert!(crate::version_line("promail").starts_with(&format!("promail {}", env!("CARGO_PKG_VERSION"))));
 }
 
 mod accounts;

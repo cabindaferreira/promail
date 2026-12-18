@@ -2,10 +2,10 @@
 //! or a month in the main one. Click an empty hour to add an event there, an event to open it.
 
 use egui::{Align2, Color32, Margin, Pos2, Rect, RichText, Sense, Ui, Vec2, pos2, vec2};
-use mailcraft_engine::model::dates::{self, civil_from_days, days_from_civil};
-use mailcraft_engine::model::ical::{Privacy, ShowAs};
-use mailcraft_engine::model::pim::work_hours::{outside, overlap};
-use mailcraft_engine::{AgendaItem, CalColor, CalMode, Session};
+use promail_engine::model::dates::{self, civil_from_days, days_from_civil};
+use promail_engine::model::ical::{Privacy, ShowAs};
+use promail_engine::model::pim::work_hours::{outside, overlap};
+use promail_engine::{AgendaItem, CalColor, CalMode, Session};
 use serde_json::json;
 
 pub(crate) mod assistant;
@@ -220,7 +220,7 @@ pub(crate) fn bar_busy_days(s: &Session, from: i64, to: i64) -> std::collections
 }
 
 /// The days from `from` up to `to` that these appointments are on.
-fn days_with(s: &Session, items: &[mailcraft_engine::AgendaItem], from: i64, to: i64) -> std::collections::BTreeSet<i64> {
+fn days_with(s: &Session, items: &[promail_engine::AgendaItem], from: i64, to: i64) -> std::collections::BTreeSet<i64> {
     let mut days = std::collections::BTreeSet::new();
     // Colleagues' times taken aren't the user's, and are only had around the days shown.
     for it in items.iter().filter(|it| !it.task && !it.busy_only) {
@@ -503,7 +503,7 @@ const MONTH_ROW_MIN: f32 = 42.0;
 
 /// A calendar's name as shown: the local one's in the language shown.
 fn calendar_name(id: &str, name: &str) -> String {
-    if id == mailcraft_engine::model::pim::LOCAL { tl!("Calendar").to_string() } else { crate::i18n::calendar(name).to_string() }
+    if id == promail_engine::model::pim::LOCAL { tl!("Calendar").to_string() } else { crate::i18n::calendar(name).to_string() }
 }
 
 fn month(s: &Session, t: &Tokens, ui: &mut Ui, items: &[AgendaItem], d0: i64, acts: &mut Vec<Action>) {

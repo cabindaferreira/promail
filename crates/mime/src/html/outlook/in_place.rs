@@ -10,13 +10,13 @@ use std::borrow::Cow;
 use super::mso_hidden;
 use super::reading::{Comments, RAW_TEXT, raw_text_end, tag_end_at};
 use crate::html::{Refs, decode_refs};
-use mailcraft_model::work::scanned;
+use promail_model::work::scanned;
 
 /// The attribute what's hidden from Outlook is marked with ([`marked_hidden`]).
-pub(crate) const HIDDEN_MARK: &str = "data-mailcraft-hidden";
+pub(crate) const HIDDEN_MARK: &str = "data-promail-hidden";
 /// The rule the text converters hide what's marked with: the reader's own, over any the message
 /// sets (`display: block !important` in its style sheet), as the elements' own styles can't.
-pub(crate) const HIDDEN_RULE: &str = "[data-mailcraft-hidden] { display: none !important }";
+pub(crate) const HIDDEN_RULE: &str = "[data-promail-hidden] { display: none !important }";
 
 /// How what's hidden from Outlook is hidden.
 pub(super) enum Hide {
@@ -77,7 +77,7 @@ pub(super) fn hidden_in_place(html: &str, how: Hide) -> Cow<'_, str> {
         }
         // A start tag: its name up to a space, `/` or `>`, as a browser reads it.
         let name_end = (at + 1..lower.len()).find(|&n| b.get(n).is_some_and(|c| c.is_ascii_whitespace() || *c == b'/' || *c == b'>'));
-        mailcraft_model::work::steps(name_end.unwrap_or(lower.len()).saturating_sub(at));
+        promail_model::work::steps(name_end.unwrap_or(lower.len()).saturating_sub(at));
         let name_end = name_end.unwrap_or(lower.len());
         // One not ended is no tag: a browser drops it, and all after it with it.
         let Some(end) = tag_end_at(b, name_end).map(|g| g + 1) else { break };

@@ -1,9 +1,9 @@
 //! A big mailbox, on demand: what opening it, its biggest folder, a search and the address book
 //! cost. An ignored test, run by hand on a cache a data file was imported into (see
-//! `mailcraft-net`'s `pst_bench`):
+//! `promail-net`'s `pst_bench`):
 //!
 //! ```text
-//! MC_CACHE=C:\mc-bench\cache-many cargo test -p mailcraft-engine --release --lib bench::big_mailbox -- --ignored --nocapture
+//! MC_CACHE=C:\mc-bench\cache-many cargo test -p promail-engine --release --lib bench::big_mailbox -- --ignored --nocapture
 //! ```
 //!
 //! Or `MC_DATA`, a data folder as the app's `--data` keeps it (a copy: Down marks mail read),
@@ -15,7 +15,7 @@
 //! and a search hold them. Steps
 //! are a few seconds apart so a watcher outside sees each. `MC_DATA_CACHE_MB` opens the
 //! account's data file with that cache instead of the usual one; built with
-//! `-F mailcraft-store/cache-metrics`, `cache` lines
+//! `-F promail-store/cache-metrics`, `cache` lines
 //! say how it was used before the searches and at the end.
 
 use std::path::PathBuf;
@@ -105,7 +105,7 @@ fn bench_store() -> Option<(Store, String)> {
 /// account: the big one.
 fn data_store(data: &str) -> (Store, String) {
     let data = PathBuf::from(data);
-    let store = Store::open_packed(data.clone(), data.join("MailCraft Files")).unwrap();
+    let store = Store::open_packed(data.clone(), data.join("Promail Files")).unwrap();
     open_files(&store);
     let account = store.load_accounts().unwrap().first().map(|a| a.id.clone()).expect("an account in MC_DATA");
     (store, account)

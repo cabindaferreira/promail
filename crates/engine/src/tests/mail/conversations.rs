@@ -3,7 +3,7 @@
 
 use super::*;
 
-fn open_subject(s: &mut Session, subject: &str) -> mailcraft_model::MessageKey {
+fn open_subject(s: &mut Session, subject: &str) -> promail_model::MessageKey {
     let k = s.list.iter().find(|m| m.subject == subject).map(|m| m.key.clone()).unwrap_or_else(|| panic!("{subject} in the list"));
     s.open_message(&k);
     k
@@ -62,7 +62,7 @@ fn deleting_a_conversations_row_deletes_the_whole_conversation() {
     s.run("view.conversations", &json!({"on": true})).unwrap();
     s.run("folder.open", &json!({"account": "sample", "folder": "INBOX"})).unwrap();
     let inbox =
-        |s: &mut Session| -> Vec<mailcraft_model::MessageKey> { s.folder_state("sample", "INBOX").messages.iter().map(|m| m.key.clone()).collect() };
+        |s: &mut Session| -> Vec<promail_model::MessageKey> { s.folder_state("sample", "INBOX").messages.iter().map(|m| m.key.clone()).collect() };
     let row = (0..s.row_count()).filter_map(|p| s.row_key(p).cloned()).find(|k| s.thread_of(k).len() > 1).expect("a conversation");
     let members = s.thread_of(&row);
     let before = inbox(&mut s).len();

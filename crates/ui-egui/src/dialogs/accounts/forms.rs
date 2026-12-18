@@ -28,7 +28,7 @@ pub struct AccountForm {
     pub jmap_url: String,
     /// EWS: the Exchange server's address or name (empty: Autodiscover finds it).
     pub ews_url: String,
-    /// The User-Agent EWS requests name (issue #9); empty for MailCraft's.
+    /// The User-Agent EWS requests name (issue #9); empty for Promail's.
     pub user_agent: String,
     /// POP: its POP3 server (mail is sent over SMTP).
     pub pop_host: String,
@@ -36,12 +36,12 @@ pub struct AccountForm {
     pub pop_security: Security,
     /// POP: when the server's copy of downloaded mail goes.
     pub pop_keep: PopKeep,
-    /// POP: an existing data file (Outlook's `.pst` or MailCraft's own `.mailcraft`) whose mail comes in first.
+    /// POP: an existing data file (Outlook's `.pst` or Promail's own `.promail`) whose mail comes in first.
     pub pst: String,
     /// Its part of the form opened.
     pub pst_open: bool,
     /// Keep none of its mail on this computer (issue #4; not for POP). Until it's chosen, as
-    /// MailCraft runs: on when portable.
+    /// Promail runs: on when portable.
     pub online_only: Option<bool>,
     pub error: Option<String>,
     /// The address whose looked-up settings are filled in, and where they came from.
@@ -132,7 +132,7 @@ impl SmtpSignIn {
 
 /// How the incoming and outgoing servers are signed in to with the password (issue #123), as
 /// Outlook's Secure Password Authentication and "My outgoing server requires authentication"
-/// choose it: left to MailCraft, the password, NTLM, or, for the outgoing server, no sign-in.
+/// choose it: left to Promail, the password, NTLM, or, for the outgoing server, no sign-in.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SignInMethods {
     pub incoming: SignInMethod,
@@ -363,7 +363,7 @@ pub struct EditForm {
     pub jmap_url: String,
     /// An Exchange server's EWS address (EWS accounts only).
     pub ews: Option<String>,
-    /// The User-Agent its EWS requests name (issue #9); empty for MailCraft's.
+    /// The User-Agent its EWS requests name (issue #9); empty for Promail's.
     pub user_agent: String,
     /// A POP account's POP3 server (host, port, security).
     pub pop: Option<(String, String, Security)>,

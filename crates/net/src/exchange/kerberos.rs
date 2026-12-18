@@ -1,7 +1,7 @@
 //! Kerberos sign-in for on-premises Exchange (gap 5): HTTP Negotiate (RFC 4559) with a Kerberos
 //! token, for a server that takes nothing else. sspi (Devolutions, MIT / Apache-2.0) builds the
-//! tokens; MailCraft talks to the KDC itself over TCP ([`Kdc`]), found as Active Directory
-//! publishes it (`_kerberos._tcp.<realm>` in DNS), or at `MAILCRAFT_KDC` (`host[:port]`).
+//! tokens; Promail talks to the KDC itself over TCP ([`Kdc`]), found as Active Directory
+//! publishes it (`_kerberos._tcp.<realm>` in DNS), or at `PROMAIL_KDC` (`host[:port]`).
 
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
@@ -48,9 +48,9 @@ pub fn principal(user: &str, email: &str) -> Option<(String, String)> {
     (ok(&name) && ok(&realm)).then(|| (name, realm.to_ascii_uppercase()))
 }
 
-/// Where the realm's KDC is: `MAILCRAFT_KDC` when set, else the realm's DNS SRV record.
+/// Where the realm's KDC is: `PROMAIL_KDC` when set, else the realm's DNS SRV record.
 pub fn kdc_for(realm: &str) -> Option<String> {
-    if let Some(k) = std::env::var("MAILCRAFT_KDC").ok().map(|k| k.trim().to_string()).filter(|k| !k.is_empty()) {
+    if let Some(k) = std::env::var("PROMAIL_KDC").ok().map(|k| k.trim().to_string()).filter(|k| !k.is_empty()) {
         return Some(if k.contains(':') { k } else { format!("{k}:88") });
     }
     crate::dns::srv(&format!("_kerberos._tcp.{}", realm.to_ascii_lowercase())).map(|(host, port)| format!("{host}:{port}"))
@@ -83,7 +83,7 @@ impl Negotiation {
         host: &str,
         bindings: Option<Vec<u8>>,
     ) -> std::result::Result<(Negotiation, Vec<u8>), Failure> {
-        let computer = std::env::var("COMPUTERNAME").or_else(|_| std::env::var("HOSTNAME")).unwrap_or_else(|_| "mailcraft".into());
+        let computer = std::env::var("COMPUTERNAME").or_else(|_| std::env::var("HOSTNAME")).unwrap_or_else(|_| "promail".into());
         let mut kerberos = Kerberos::new_client_from_config(KerberosConfig::new_with_kdc_url(&format!("tcp://{kdc}"), computer)).map_err(failure)?;
         let identity = AuthIdentity { username, password: password.to_string().into() };
         let creds = kerberos

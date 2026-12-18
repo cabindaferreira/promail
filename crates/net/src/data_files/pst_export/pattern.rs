@@ -6,7 +6,7 @@
 //! (`super::calendar`). A rule it can't say (hourly, `BYSETPOS`, several days of the month…) has
 //! no pattern, and one it says differently from the rule is checked by reading it back ([`says`]).
 
-use mailcraft_model::dates::{civil_from_days, days_from_civil};
+use promail_model::dates::{civil_from_days, days_from_civil};
 
 use crate::data_files::outlook::{DAYS, EPOCH_MINUTES, NO_END};
 /// A pattern's version (ReaderVersion, WriterVersion).
@@ -147,8 +147,8 @@ pub(super) fn write_with(rule: &str, from: i64, deleted: &[u32], modified: &[u32
     };
     // Where it ends: the last day said, or that of its last time.
     let times = || {
-        let e = mailcraft_model::ical::CalEvent { start: from, end: from, all_day: true, rrule: Some(rule.to_string()), ..Default::default() };
-        mailcraft_model::ical::starts(&e, i64::MAX)
+        let e = promail_model::ical::CalEvent { start: from, end: from, all_day: true, rrule: Some(rule.to_string()), ..Default::default() };
+        promail_model::ical::starts(&e, i64::MAX)
     };
     let (end_type, count, end) = match (r.until, r.count) {
         (Some(until), _) => (0x2021, u32::try_from(times().len()).ok()?, minutes(until)?),

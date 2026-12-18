@@ -11,9 +11,8 @@ fn two_folders(s: &Store) {
     folders.push(Folder { account: "a1".into(), path: "Archive".into(), selectable: true, ..Default::default() });
     s.save_folders("a1", &folders).unwrap();
     let key = MessageKey { account: "a1".into(), folder: "Archive".into(), validity: 9, uid: 1 };
-    let m = mailcraft_model::Summary { key: key.clone(), message_id: "old@x".into(), size: 40, ..Default::default() };
-    s.save_folder("a1", "Archive", &mailcraft_store::FolderState { validity: 9, uid_next: 2, messages: vec![m.into()], ..Default::default() })
-        .unwrap();
+    let m = promail_model::Summary { key: key.clone(), message_id: "old@x".into(), size: 40, ..Default::default() };
+    s.save_folder("a1", "Archive", &promail_store::FolderState { validity: 9, uid_next: 2, messages: vec![m.into()], ..Default::default() }).unwrap();
     s.write_body(&key, b"Subject: old\r\nMessage-ID: <old@x>\r\n\r\nfiled away\r\n").unwrap();
 }
 
@@ -63,7 +62,7 @@ fn an_index_found_damaged_part_way_is_made_again_at_once() {
     // A third message in the Inbox: its text goes in the page the others' are in, which is read.
     let key = MessageKey { account: "a1".into(), folder: "INBOX".into(), validity: 7, uid: 3 };
     let mut inbox = s.load_folder("a1", "INBOX").unwrap();
-    inbox.messages.push(mailcraft_model::Summary { key: key.clone(), message_id: "m3@x".into(), size: 40, date: 3, ..Default::default() }.into());
+    inbox.messages.push(promail_model::Summary { key: key.clone(), message_id: "m3@x".into(), size: 40, date: 3, ..Default::default() }.into());
     inbox.uid_next = 4;
     s.save_folder("a1", "INBOX", &inbox).unwrap();
     s.write_body(&key, b"Subject: m\r\nMessage-ID: <m3@x>\r\n\r\nword3 common\r\n").unwrap();

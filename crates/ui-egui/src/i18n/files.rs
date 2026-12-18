@@ -1,4 +1,4 @@
-//! The words of the system's file dialogs MailCraft opens, their titles and the kinds of file
+//! The words of the system's file dialogs Promail opens, their titles and the kinds of file
 //! they offer, in the window's language (issue #292: "Save as" and "Email message (*.eml)" were
 //! English in a German window). The desktop app opens the dialogs and asks for them here.
 
@@ -21,11 +21,11 @@ pub fn file_dialog_word(english: &str) -> String {
         "Certificate with its key" => tl!("Certificate with its key"),
         "Certificate" => tl!("Certificate"),
         "OpenPGP key" => tl!("OpenPGP key"),
-        "MailCraft rules" => tl!("MailCraft rules"),
-        "MailCraft categories" => tl!("MailCraft categories"),
+        "Promail rules" => tl!("Promail rules"),
+        "Promail categories" => tl!("Promail categories"),
         "Data files" => tl!("Data files"),
         "Outlook data files" => tl!("Outlook data files"),
-        "MailCraft data files" => tl!("MailCraft data files"),
+        "Promail data files" => tl!("Promail data files"),
         "Mail files" => tl!("Mail files"),
         "Pictures" => tl!("Pictures"),
         other => other,
@@ -38,13 +38,13 @@ pub fn file_dialog_word(english: &str) -> String {
 pub fn file_kind(ext: &str) -> String {
     match ext.to_ascii_lowercase().as_str() {
         "pst" => tl!("Outlook data file").to_string(),
-        "mailcraft" => tl!("MailCraft data file").to_string(),
+        "promail" => tl!("Promail data file").to_string(),
         "eml" => tl!("Email message").to_string(),
         "pdf" => tl!("PDF document").to_string(),
         "ics" => tl!("Calendar").to_string(),
         "vcf" => tl!("Contact card").to_string(),
         "txt" => tl!("Text").to_string(),
-        "json" => tl!("MailCraft rules").to_string(),
+        "json" => tl!("Promail rules").to_string(),
         "html" | "htm" => tl!("Web page").to_string(),
         e => tf!("{ext} file", ext = e.to_ascii_uppercase()),
     }

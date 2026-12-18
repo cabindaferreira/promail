@@ -96,7 +96,7 @@ const MAX_ID_HEAD: usize = 64 * 1024;
 /// the body counted as header.
 pub fn written_message_id(raw: &[u8]) -> String {
     let end = header_end(raw).map_or(raw.len(), |blank| blank.start).min(MAX_ID_HEAD);
-    header_field(raw.get(..end).unwrap_or(raw), "message-id").map(|v| mailcraft_model::thread::norm_id(&v)).unwrap_or_default()
+    header_field(raw.get(..end).unwrap_or(raw), "message-id").map(|v| promail_model::thread::norm_id(&v)).unwrap_or_default()
 }
 
 /// A `multipart/report` Content-Type's `report-type` (RFC 6522): lower case, its quotes off, when

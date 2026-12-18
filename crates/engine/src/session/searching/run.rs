@@ -18,8 +18,8 @@
 
 use std::collections::VecDeque;
 
-use mailcraft_store::FolderLoad;
-use mailcraft_store::search::Field;
+use promail_store::FolderLoad;
+use promail_store::search::Field;
 
 use super::finish::Finish;
 use super::folded::TextOf;
@@ -168,7 +168,7 @@ pub(crate) struct SearchRun {
 
 impl SearchRun {
     pub(crate) fn new(q: &str, scope: SearchScope, query: Query, folders: Vec<(String, String)>, wait: bool) -> SearchRun {
-        use mailcraft_model::search::Term;
+        use promail_model::search::Term;
         fn summary_words(t: &Term) -> bool {
             match t {
                 Term::Words(..) | Term::Phrase(..) => true,

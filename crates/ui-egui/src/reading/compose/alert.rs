@@ -56,7 +56,7 @@ fn alert_body(ui: &mut Ui, t: &Tokens, alert: &ComposeAlert, blocked: Option<Sen
         icons::paint(ui.painter(), r, Icon::Warning, t.warn);
         ui.add_space(6.0);
         crate::bidi::vertical(ui, |ui| {
-            ui.label(RichText::new(tl!("MailCraft")).font(theme::semibold(crate::sizes::SUBTITLE)).color(t.text));
+            ui.label(RichText::new(tl!("Promail")).font(theme::semibold(crate::sizes::SUBTITLE)).color(t.text));
             ui.add(egui::Label::new(RichText::new(alert.text()).color(t.text)).wrap());
         });
     });

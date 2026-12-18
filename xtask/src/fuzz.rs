@@ -89,7 +89,7 @@ mod tests {
 
     #[test]
     fn reads_the_targets_and_finds_whats_missing() {
-        let manifest = "[package]\nname = \"mailcraft-fuzz\"\n[[bin]]\nbin = [\n    { name = \"photo\", path = \"fuzz_targets/photo.rs\" }, # photos\n    { name = \"search_index\", bench = false, path = \"fuzz_targets/store/search_index.rs\" },\n    { name = \"nothing\", path = \"fuzz_targets/nothing.rs\" },\n]\n";
+        let manifest = "[package]\nname = \"promail-fuzz\"\n[[bin]]\nbin = [\n    { name = \"photo\", path = \"fuzz_targets/photo.rs\" }, # photos\n    { name = \"search_index\", bench = false, path = \"fuzz_targets/store/search_index.rs\" },\n    { name = \"nothing\", path = \"fuzz_targets/nothing.rs\" },\n]\n";
         let found = targets(manifest);
         assert_eq!(found.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["photo", "search_index", "nothing"]);
         assert_eq!(found[1].1, "fuzz_targets/store/search_index.rs", "a target in a folder of its role");
@@ -99,12 +99,12 @@ mod tests {
     }
 
     /// The backup target's dictionary as it was: its first line's end written raw cut the entry
-    /// in two, and the weekly run stopped there, reading `"MAILCRAFT-BACKUP`; its version and
+    /// in two, and the weekly run stopped there, reading `"PROMAIL-BACKUP`; its version and
     /// flags were raw bytes too.
     #[test]
     fn a_dictionary_libfuzzer_cant_read_is_found() {
-        assert_eq!(unreadable(b"# first line\r\n\"MAILCRAFT-BACKUP\r\n\"\r\n\"\x01\x00\"\r\n"), [2, 3, 4]);
-        assert_eq!(unreadable(b"  # spaces\n\n\"MAILCRAFT-BACKUP\\x0A\"\nkw=\"a\\\\b\\\"c\" \n\"\\x01\\x00\"\r\n"), [] as [usize; 0]);
+        assert_eq!(unreadable(b"# first line\r\n\"PROMAIL-BACKUP\r\n\"\r\n\"\x01\x00\"\r\n"), [2, 3, 4]);
+        assert_eq!(unreadable(b"  # spaces\n\n\"PROMAIL-BACKUP\\x0A\"\nkw=\"a\\\\b\\\"c\" \n\"\\x01\\x00\"\r\n"), [] as [usize; 0]);
         assert_eq!(unreadable(b"no quotes\n\"\\q\"\n\"\\x1\"\n\"\"\n\"\n\"caf\xc3\xa9\""), [1, 2, 3, 4, 5, 6]);
     }
 }

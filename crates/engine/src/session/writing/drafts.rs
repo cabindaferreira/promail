@@ -22,14 +22,14 @@ impl Drafted {
     /// Whether a draft answers or forwards `m`: the list marks it `[Draft]`.
     pub fn marks(&self, m: &Summary) -> bool {
         self.forwarded.contains(&m.key) || {
-            let id = mailcraft_model::thread::norm_id(&m.message_id);
+            let id = promail_model::thread::norm_id(&m.message_id);
             !id.is_empty() && self.answered.contains(&(m.key.account.clone(), id))
         }
     }
 
     /// Whether a draft answers the message with Message-ID `id` in `account`.
     pub fn answers(&self, account: &str, id: &str) -> bool {
-        self.answered.contains(&(account.to_string(), mailcraft_model::thread::norm_id(id)))
+        self.answered.contains(&(account.to_string(), promail_model::thread::norm_id(id)))
     }
 
     /// Whether a draft forwards the message at `key`.
@@ -38,7 +38,7 @@ impl Drafted {
     }
 
     fn add_reply(&mut self, account: &str, in_reply_to: &str) {
-        let id = mailcraft_model::thread::norm_id(in_reply_to);
+        let id = promail_model::thread::norm_id(in_reply_to);
         if !id.is_empty() {
             self.answered.insert((account.to_string(), id));
         }

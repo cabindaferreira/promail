@@ -2,7 +2,7 @@
 //! signatures to pick, make, rename and delete, each formatted here or HTML code made elsewhere,
 //! and which goes into new messages and which into replies and forwards ("(none)" for none).
 
-use mailcraft_engine::model::signature::FIRST_SIGNATURE;
+use promail_engine::model::signature::FIRST_SIGNATURE;
 use serde_json::Value;
 
 use super::signature_templates::{
@@ -48,10 +48,10 @@ pub struct SignatureForm {
     /// HTML code with pictures from the web, switched to the editor (which can't hold them,
     /// issue #91): the code and its pictures, and the editor's text and look it made. Switched
     /// back with these unchanged, the code comes back as it was, its pictures too.
-    kept_code: Option<(String, Vec<String>, String, mailcraft_engine::mime::rich::Styles)>,
+    kept_code: Option<(String, Vec<String>, String, promail_engine::mime::rich::Styles)>,
     /// The account's signatures and its defaults (for new messages, for replies) as the editor
     /// opened: what Cancel puts back, a signature saved on switching or deleted in it included.
-    before: (Vec<mailcraft_engine::model::Signature>, Option<String>, Option<String>),
+    before: (Vec<promail_engine::model::Signature>, Option<String>, Option<String>),
     /// Promail: on saving, the signature copied to the other accounts of the same domain too
     /// (each can be changed after).
     pub to_domain: bool,
@@ -138,10 +138,10 @@ impl SignatureForm {
     /// Edit signature `name` (`None`: a new one, given a name not taken).
     pub fn load(&mut self, s: &Session, name: Option<&str>) {
         let sig = name.and_then(|n| s.signature_of(&self.account, n));
-        let (body, styles, inline) = sig.as_ref().map(mailcraft_engine::signature_parts).unwrap_or_default();
+        let (body, styles, inline) = sig.as_ref().map(promail_engine::signature_parts).unwrap_or_default();
         let (code, pictures) = match sig.as_ref().map(|g| g.code.clone()).filter(|c| !c.trim().is_empty()) {
             Some(c) => {
-                let (c, p) = mailcraft_engine::mime::code_without_pictures(&c);
+                let (c, p) = promail_engine::mime::code_without_pictures(&c);
                 (Some(c), p)
             }
             None => (None, Vec::new()),
@@ -152,7 +152,7 @@ impl SignatureForm {
             None => self.free_name(),
         };
         // Its text with no font of its own shows in the font for new messages, as it's sent in
-        // them (issue #267); its size stays MailCraft's own, the one a signature keeps.
+        // them (issue #267); its size stays Promail's own, the one a signature keeps.
         let font = s.prefs.compose_font.clone();
         self.compose =
             Compose { id: crate::rich_edit::SIGNATURE_ID, account: self.account.clone(), body, styles, inline, font, ..Default::default() };
@@ -184,7 +184,7 @@ impl SignatureForm {
         match &self.code {
             Some(code) => {
                 v["signature"] = json!("");
-                v["code"] = json!(mailcraft_engine::mime::code_with_pictures(code, &self.pictures));
+                v["code"] = json!(promail_engine::mime::code_with_pictures(code, &self.pictures));
             }
             None => {
                 let text = self.compose.body.trim_end().to_string();
@@ -193,7 +193,7 @@ impl SignatureForm {
                 // Its pictures written into it, so it keeps them.
                 if !styles.is_plain() {
                     v["html"] =
-                        json!(mailcraft_engine::mime::embed_pictures(&mailcraft_engine::mime::rich::to_html(&text, &styles), &self.compose.inline));
+                        json!(promail_engine::mime::embed_pictures(&promail_engine::mime::rich::to_html(&text, &styles), &self.compose.inline));
                 }
                 v["signature"] = json!(text);
             }
@@ -204,7 +204,7 @@ impl SignatureForm {
     /// What keeps the one being edited from being saved: no name, or another's (saved under it,
     /// it would take that one's place).
     pub fn problem(&self) -> Option<String> {
-        if mailcraft_engine::model::signature::signature_name(&self.name).is_none() {
+        if promail_engine::model::signature::signature_name(&self.name).is_none() {
             return Some(tl!("A signature needs a name, on one line.").to_string());
         }
         let mine = |n: &str| self.editing.as_deref().is_some_and(|e| e.eq_ignore_ascii_case(n));
@@ -283,7 +283,7 @@ impl SignatureForm {
     /// To HTML code (the formatted signature's, to start from) or back to the editor (the
     /// code's text and look).
     pub fn switch(&mut self, to_code: bool) {
-        use mailcraft_engine::mime;
+        use promail_engine::mime;
         if to_code {
             // Back unchanged from code with web pictures: that code, as it was.
             if let Some((code, pictures, body, styles)) = self.kept_code.take()
@@ -356,7 +356,7 @@ impl SignatureForm {
 
     /// The person's own photo or logo in a template's place for it (not the stand-in).
     fn own_picture(&self, photo: bool) -> Option<Vec<u8>> {
-        use mailcraft_engine::mime;
+        use promail_engine::mime;
         let full = mime::code_with_pictures(self.code.as_deref()?, &self.pictures);
         let tag = full.get(Self::template_picture(&full, if photo { PHOTO_ALT } else { LOGO_ALT })?)?;
         let src = tag.split_once("src=\"")?.1.split('"').next()?;
@@ -392,7 +392,7 @@ impl SignatureForm {
     /// The pictures of a pasted signature that have come from the web, written into it: it keeps
     /// them, wherever it was copied from.
     pub(crate) fn take_web(&mut self, s: &Session, acts: &mut Vec<Action>) {
-        use mailcraft_engine::Picture;
+        use promail_engine::Picture;
         let mut failed = false;
         for url in std::mem::take(&mut self.web) {
             match s.pictures.get(&url) {
@@ -422,7 +422,8 @@ impl SignatureForm {
     /// Whether the one being edited is the one for new messages and replies.
     fn in_use(&self) -> bool {
         let mine = |d: &Option<String>| {
-            d.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(self.name.trim()) || self.editing.as_deref().is_some_and(|e| e.eq_ignore_ascii_case(n)))
+            d.as_deref()
+                .is_some_and(|n| n.eq_ignore_ascii_case(self.name.trim()) || self.editing.as_deref().is_some_and(|e| e.eq_ignore_ascii_case(n)))
         };
         mine(&self.for_new) && mine(&self.for_reply)
     }
@@ -455,7 +456,7 @@ impl SignatureForm {
     /// (each such picture, where the code has it twice). Whether there was one, and it's a
     /// picture.
     pub fn put_template_picture(&mut self, photo: bool, bytes: &[u8]) -> bool {
-        use mailcraft_engine::mime;
+        use promail_engine::mime;
         let Some(code) = self.code.as_deref() else { return false };
         let alt = if photo { PHOTO_ALT } else { LOGO_ALT };
         let mut full = mime::code_with_pictures(code, &self.pictures);
@@ -481,7 +482,7 @@ impl SignatureForm {
 
     /// The code in a file (as [`mime::signature_file`] reads it), with its pictures written in.
     pub fn take_code(&mut self, html: &str) {
-        let (code, pictures) = mailcraft_engine::mime::code_without_pictures(&mailcraft_engine::mime::signature_code(html));
+        let (code, pictures) = promail_engine::mime::code_without_pictures(&promail_engine::mime::signature_code(html));
         self.code = Some(code);
         self.pictures = pictures;
     }
@@ -612,7 +613,7 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
     ui.add_space(6.0);
     label_over(ui, t, "Name");
     let called = f.name.trim().to_string();
-    ui.add(crate::widgets::line_edit(&mut f.name).desired_width(f32::INFINITY).char_limit(mailcraft_engine::model::signature::MAX_SIGNATURE_NAME));
+    ui.add(crate::widgets::line_edit(&mut f.name).desired_width(f32::INFINITY).char_limit(promail_engine::model::signature::MAX_SIGNATURE_NAME));
     // A new one chosen by its name, named anew: still the one chosen.
     if f.editing.is_none() && f.name.trim() != called {
         let now = f.name.trim().to_string();
@@ -643,7 +644,13 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
     // control every such choice has (it had a style of its own).
     let was_code = f.code.is_some();
     let mut code = was_code;
-    let at = if !was_code { 1 } else if f.show_code { 2 } else { 0 };
+    let at = if !was_code {
+        1
+    } else if f.show_code {
+        2
+    } else {
+        0
+    };
     if let Some(i) = widgets::segmented(ui, t, "signature-kind", &["Visual", tl!("Formatted"), tl!("HTML code")], at) {
         code = i != 1;
         f.show_code = i == 2;
@@ -798,7 +805,7 @@ fn signature_text(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens, acts: &mut Vec
 /// Promail: the picture clicked in the signature, sized by name or taken out (dragging its
 /// corner and right-clicking it were the only ways, and nobody found them).
 fn picture_bar(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens) {
-    use mailcraft_engine::mime::rich::{Style, Styles, splice};
+    use promail_engine::mime::rich::{Style, Styles, splice};
     let sel = f.editor.0.sel.clone();
     let style = (sel.end == sel.start + 1).then(|| f.compose.styles.style(sel.start));
     let Some((cid, width)) = style.and_then(|st| st.picture.clone().map(|c| (c, st.picture_width))) else {
@@ -821,7 +828,11 @@ fn picture_bar(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens) {
             splice(&mut f.compose.body, &mut f.compose.styles, sel.clone(), "", &Styles::default());
             f.editor.0.sel = sel.start..sel.start;
             let body = f.compose.body.clone();
-            let still = |c: &str| body.chars().enumerate().any(|(i, ch)| ch == mailcraft_engine::mime::rich::PICTURE && f.compose.styles.style(i).picture.as_deref() == Some(c));
+            let still = |c: &str| {
+                body.chars()
+                    .enumerate()
+                    .any(|(i, ch)| ch == promail_engine::mime::rich::PICTURE && f.compose.styles.style(i).picture.as_deref() == Some(c))
+            };
             if !still(&cid) {
                 f.compose.inline.retain(|p| p.cid != cid);
             }
@@ -833,19 +844,25 @@ fn picture_bar(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens) {
 /// words in boxes.
 fn signature_visual(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     // Ctrl+V with no box being typed in: what was copied, as a new signature.
-    if ui.memory(|m| m.focused().is_none()) && ui.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Paste(_) | egui::Event::PasteImage(_)))) {
+    if ui.memory(|m| m.focused().is_none()) && ui.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Paste(_) | egui::Event::PasteImage(_))))
+    {
         ui.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Paste(_) | egui::Event::PasteImage(_))));
         acts.push(Action::SignaturePaste);
     }
     let code = f.code.clone().unwrap_or_default();
     if code.trim().is_empty() {
         ui.add_space(12.0);
-        ui.label(RichText::new("Escolha um modelo em «Modelos…», ou copie uma assinatura de outro programa e carregue em «Colar assinatura».").color(t.dim));
+        ui.label(
+            RichText::new("Escolha um modelo em «Modelos…», ou copie uma assinatura de outro programa e carregue em «Colar assinatura».")
+                .color(t.dim),
+        );
         ui.add_space(12.0);
         return;
     }
     ui.horizontal_wrapped(|ui| {
-        if f.has_template_picture(true) && ui.button("Escolher fotografia…").on_hover_text("A sua fotografia no lugar da do modelo (fica redonda)").clicked() {
+        if f.has_template_picture(true)
+            && ui.button("Escolher fotografia…").on_hover_text("A sua fotografia no lugar da do modelo (fica redonda)").clicked()
+        {
             acts.push(Action::SignatureTemplatePicture { photo: true });
         }
         if f.has_template_picture(false) && ui.button("Escolher logótipo…").on_hover_text("O seu logótipo no lugar do do modelo").clicked() {

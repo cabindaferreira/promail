@@ -1,10 +1,10 @@
-//! Mail an AI agent sends, or leaves open for the user, in one step (MailCraft's MCP server,
-//! `mailcraft-cli mcp`): a new message, a reply, a reply to all or a forward, made, filled in and
+//! Mail an AI agent sends, or leaves open for the user, in one step (Promail's MCP server,
+//! `promail-cli mcp`): a new message, a reply, a reply to all or a forward, made, filled in and
 //! then sent (`mail.send`) or left open in the window (`mail.write`). Each is one command, so the
 //! window asks the user about it once, with whom it goes to and its subject in words; sending is
 //! never run without asking ([`Session::agent_always_asks`]).
 
-use mailcraft_model::summary::MessageKey;
+use promail_model::summary::MessageKey;
 use serde_json::{Value, json};
 
 use super::*;
@@ -75,10 +75,10 @@ impl Session {
             Ok(r) if r.get("check").is_some() => Ok(json!({
                 "sent": false,
                 "check": r["check"],
-                "note": "held: the message stays open in MailCraft; send it again with \"checked\": true once the user agrees, or let them send it",
+                "note": "held: the message stays open in Promail; send it again with \"checked\": true once the user agrees, or let them send it",
             })),
             Ok(r) => Ok(json!({"sent": true, "compose": id, "result": r})),
-            Err(e) => Err(CmdError::Failed(format!("{e} (the message stays open in MailCraft)"))),
+            Err(e) => Err(CmdError::Failed(format!("{e} (the message stays open in Promail)"))),
         }
     }
 

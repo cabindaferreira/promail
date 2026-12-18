@@ -124,8 +124,8 @@ fn the_options_card_and_the_room_menu_draw() {
 /// a room's meeting draw together and are all saved.
 #[test]
 fn the_form_with_privacy_show_as_and_a_meeting() {
-    use mailcraft_engine::model::ical::{Privacy, ShowAs};
-    use mailcraft_engine::model::pim::CalendarInfo;
+    use promail_engine::model::ical::{Privacy, ShowAs};
+    use promail_engine::model::pim::CalendarInfo;
     let (mut a, _) = app("meeting-together");
     let ctx = egui::Context::default();
     rooms(&mut a);
@@ -165,7 +165,7 @@ fn the_form_with_privacy_show_as_and_a_meeting() {
         a.session.pim.iter().flat_map(|(acc, p)| p.events.iter().map(move |e| (acc, e))).find(|(_, e)| e.event.summary == "Doctor").unwrap();
     let e = &stored.event;
     assert_eq!(stored.calendar, own);
-    assert_eq!((mailcraft_engine::model::ical::privacy(e), mailcraft_engine::model::ical::show_as(e)), (Privacy::Confidential, ShowAs::OutOfOffice));
+    assert_eq!((promail_engine::model::ical::privacy(e), promail_engine::model::ical::show_as(e)), (Privacy::Confidential, ShowAs::OutOfOffice));
     assert_eq!(e.online_meeting().as_deref(), Some(room.url.as_str()));
 }
 
@@ -237,7 +237,7 @@ fn a_meeting_saved_unchanged_sends_no_update() {
     assert_eq!(save(&mut a, &|_| {}), e.sequence, "saved unchanged: the same version");
     assert_eq!(sent_updates(&a, "Planning"), 1, "and no update");
     assert_eq!(save(&mut a, &|f| f.reminder = Some(30)), e.sequence, "the user's own reminder");
-    assert_eq!(mailcraft_engine::model::ical::reminder_minutes(&a.session.find_event(&e.uid).unwrap().1.event), Some(30));
+    assert_eq!(promail_engine::model::ical::reminder_minutes(&a.session.find_event(&e.uid).unwrap().1.event), Some(30));
     assert_eq!(sent_updates(&a, "Planning"), 1);
     assert_eq!(save(&mut a, &|f| f.location = "Room 4".into()), e.sequence + 1, "a new place is a new version");
     assert_eq!(sent_updates(&a, "Planning"), 2, "and the guests hear of it");
@@ -251,9 +251,9 @@ fn an_invitation_says_what_it_clashes_with() {
     let (mut a, _) = app("invite-clash");
     let ctx = egui::Context::default();
     let s = &a.session;
-    let tomorrow = mailcraft_engine::model::dates::day_string(mailcraft_engine::model::dates::today(&s.clock) + 1);
+    let tomorrow = promail_engine::model::dates::day_string(promail_engine::model::dates::today(&s.clock) + 1);
     // The sample's render farm maintenance takes that morning: out of the way, for one clash.
-    a.session.run("event.delete", &json!({"uid": "render@sample.mailcraft"})).unwrap();
+    a.session.run("event.delete", &json!({"uid": "render@sample.promail"})).unwrap();
     a.session
         .run("event.create", &json!({"summary": "Grade check", "start": format!("{tomorrow}T11:30"), "end": format!("{tomorrow}T12:30")}))
         .unwrap();
@@ -319,14 +319,14 @@ fn a_guests_answer_says_it_was_recorded() {
     let p = json!({"summary": "Mix", "start": NOW + 86_400, "end": NOW + 90_000, "attendees": "Zoe Park <zoe@studio.example>"});
     let uid = a.session.run("event.create", &p).unwrap()["uid"].as_str().unwrap().to_string();
     let mut own = a.session.find_event(&uid).unwrap().1.event.clone();
-    own.attendees = vec![mailcraft_engine::model::ical::Attendee {
+    own.attendees = vec![promail_engine::model::ical::Attendee {
         email: "zoe@studio.example".into(),
         name: "Zoe Park".into(),
         partstat: "ACCEPTED".into(),
         rsvp: false,
         ..Default::default()
     }];
-    let ics = mailcraft_engine::model::ical::write(&[own], Some("REPLY"), NOW);
+    let ics = promail_engine::model::ical::write(&[own], Some("REPLY"), NOW);
     let raw = format!(
         "From: Zoe Park <zoe@studio.example>\r\nTo: riley@studio.example\r\nSubject: Accepted: Mix\r\nMessage-ID: <answer-236@x>\r\n\
          Date: Mon, 16 Nov 2026 09:00:00 +0000\r\nMIME-Version: 1.0\r\nContent-Type: text/calendar; method=REPLY; charset=utf-8\r\n\r\n{ics}"
@@ -357,7 +357,7 @@ fn a_new_time_is_proposed_and_taken() {
     proposal.start += 86_400;
     proposal.end += 86_400;
     proposal.attendees.retain(|x| x.email == "zoe@studio.example");
-    let ics = mailcraft_engine::model::ical::write(&[proposal.clone()], Some("COUNTER"), NOW);
+    let ics = promail_engine::model::ical::write(&[proposal.clone()], Some("COUNTER"), NOW);
     let raw = format!(
         "From: Zoe Park <zoe@studio.example>\r\nTo: riley@studio.example\r\nSubject: New time proposed: Mix\r\nMessage-ID: <counter-238@x>\r\n\
          Date: Mon, 16 Nov 2026 09:00:00 +0000\r\nMIME-Version: 1.0\r\nContent-Type: text/calendar; method=COUNTER; charset=utf-8\r\n\r\n{ics}"
@@ -371,7 +371,7 @@ fn a_new_time_is_proposed_and_taken() {
     let texts = drawn_strings(&ctx, &mut a, egui::vec2(1280.0, 900.0));
     assert!(texts.iter().any(|t| t.starts_with("Zoe Park proposes a new time: ")), "{texts:?}");
     // Answered invitations kept where they are: the proposal stays open to read.
-    a.session.prefs.answered_invites = mailcraft_engine::AnsweredInvites::Keep;
+    a.session.prefs.answered_invites = promail_engine::AnsweredInvites::Keep;
     click_named(&ctx, &mut a, "Accept proposal");
     frame(&ctx, &mut a, vec![]);
     assert_eq!(a.session.find_event(&uid).unwrap().1.event.start, proposal.start, "moved");
@@ -392,7 +392,7 @@ fn a_new_time_is_proposed_and_taken() {
     click_named(&ctx, &mut a, "Propose new time");
     let Some(Dialog::Propose(f)) = a.ui.dialog.as_mut() else { panic!("the form: {:?}", a.ui.dialog) };
     let day = crate::pim_dialogs::pattern_day(&f.date).unwrap();
-    f.date = mailcraft_engine::model::dates::day_string(day + 1);
+    f.date = promail_engine::model::dates::day_string(day + 1);
     f.end_date = f.date.clone();
     for _ in 0..2 {
         frame(&ctx, &mut a, vec![]);
@@ -465,17 +465,13 @@ fn invitations_waiting_in_the_inbox_are_put_in_the_calendar() {
     ctx.enable_accesskit();
     // Mail from before the account came: not taken in as it arrived.
     a.session.prefs.tentative_invites = false;
-    let e = mailcraft_engine::model::ical::CalEvent {
+    let e = promail_engine::model::ical::CalEvent {
         uid: "wait-237".into(),
         summary: "Colour grade".into(),
         start: NOW + 2 * 86_400,
         end: NOW + 2 * 86_400 + 3600,
-        organizer: Some(mailcraft_engine::model::ical::Attendee {
-            email: "zoe@studio.example".into(),
-            name: "Zoe Park".into(),
-            ..Default::default()
-        }),
-        attendees: vec![mailcraft_engine::model::ical::Attendee {
+        organizer: Some(promail_engine::model::ical::Attendee { email: "zoe@studio.example".into(), name: "Zoe Park".into(), ..Default::default() }),
+        attendees: vec![promail_engine::model::ical::Attendee {
             email: "riley@studio.example".into(),
             partstat: "NEEDS-ACTION".into(),
             rsvp: true,
@@ -483,7 +479,7 @@ fn invitations_waiting_in_the_inbox_are_put_in_the_calendar() {
         }],
         ..Default::default()
     };
-    let ics = mailcraft_engine::model::ical::write(&[e], Some("REQUEST"), NOW);
+    let ics = promail_engine::model::ical::write(&[e], Some("REQUEST"), NOW);
     let raw = format!(
         "From: Zoe Park <zoe@studio.example>\r\nTo: riley@studio.example\r\nSubject: Invitation: Colour grade\r\nMessage-ID: <wait-237@x>\r\n\
          Date: Mon, 16 Nov 2026 09:00:00 +0000\r\nMIME-Version: 1.0\r\nContent-Type: text/calendar; method=REQUEST; charset=utf-8\r\n\r\n{ics}"
@@ -698,7 +694,7 @@ fn deleting_a_meeting_asks_how_its_guests_are_told() {
         let st = a.session.store.as_ref().unwrap().load_folder("sample", "Sent").unwrap();
         st.messages.iter().find(|m| m.subject == subject).map(|m| {
             let raw = a.session.store.as_ref().unwrap().read_body(&m.key).unwrap();
-            mailcraft_engine::mime::parse(&raw).unwrap().text
+            promail_engine::mime::parse(&raw).unwrap().text
         })
     };
     let uid = made(&mut a, "Grading");
@@ -710,7 +706,7 @@ fn deleting_a_meeting_asks_how_its_guests_are_told() {
     assert!(sent(&a, "Cancelled: Pitch").is_none(), "nobody told");
 
     // In German: the mail, and the categories as they came.
-    a.session.prefs.categories = mailcraft_engine::model::organize::default_categories();
+    a.session.prefs.categories = promail_engine::model::organize::default_categories();
     a.ui.language = "de".into();
     frame(&ctx, &mut a, vec![]);
     let uid = made(&mut a, "Schnitt");

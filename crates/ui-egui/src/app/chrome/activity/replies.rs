@@ -1,14 +1,14 @@
 //! Automatic replies being sent now (issue #330): said in the bar over the panes, as Outlook says
 //! while they're on, with Turn off; they're easily forgotten, answering everyone till then.
 
-use mailcraft_engine::model::dates::Clock;
-use mailcraft_engine::model::job::Vacation;
+use promail_engine::model::dates::Clock;
+use promail_engine::model::job::Vacation;
 
 use super::*;
 
-/// The bar's words for an account's replies, and Turn off where they're MailCraft's (another
+/// The bar's words for an account's replies, and Turn off where they're Promail's (another
 /// program's are turned off there).
-pub(super) fn problem(a: &mailcraft_engine::AccountState, v: &Vacation, clock: &Clock) -> Problem {
+pub(super) fn problem(a: &promail_engine::AccountState, v: &Vacation, clock: &Clock) -> Problem {
     let detail = match crate::dialogs::mailbox::shown_when(v, clock).1 {
         Some(when) => tf!("{account}: until {when}", account = a.config.email, when = when),
         None => a.config.email.clone(),

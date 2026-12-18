@@ -1,22 +1,22 @@
 [package]
-name = "mailcraft-engine"
+name = "promail-engine"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "MailCraft engine: the session, its command registry and the sans-I/O job/event loop (no network, wasm-safe)"
+description = "Promail engine: the session, its command registry and the sans-I/O job/event loop (no network, wasm-safe)"
 
 [lints]
 workspace = true
 
 [dependencies]
-mailcraft-model = { workspace = true }
-mailcraft-mime = { workspace = true }
-mailcraft-smime = { workspace = true }
-mailcraft-pgp = { workspace = true }
-mailcraft-store = { workspace = true }
-mailcraft-print = { workspace = true }
+promail-model = { workspace = true }
+promail-mime = { workspace = true }
+promail-smime = { workspace = true }
+promail-pgp = { workspace = true }
+promail-store = { workspace = true }
+promail-print = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
@@ -53,4 +53,4 @@ proptest = "1"
 # The sample's pictures, drawn in code, decoded (the version the PDF export uses already).
 image = { version = "0.25", default-features = false, features = ["png"] }
 # The store's test hooks: its thread for read marks held up (tests/mail/marks.rs).
-mailcraft-store = { workspace = true, features = ["test-drive"] }
+promail-store = { workspace = true, features = ["test-drive"] }

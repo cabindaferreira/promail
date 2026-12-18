@@ -36,7 +36,7 @@ fn peoples_rows_have_room() {
 #[test]
 fn a_persons_details_show_the_contact_forms_fields() {
     let (mut a, ctx) = settled("people-details", "people");
-    let uid = "zoe@sample.mailcraft";
+    let uid = "zoe@sample.promail";
     let more = json!({"uid": uid, "department": "Story", "nickname": "Zo", "profession": "Producer", "anniversary": "2010-06-05",
         "webPages": [{"value": "https://zoe.example", "kind": "home"}], "ims": ["xmpp:zoe@chat.example"]});
     a.session.run("contact.update", &more).unwrap();

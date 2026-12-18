@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-use mailcraft_engine::Compose;
+use promail_engine::Compose;
 
 use super::*;
 

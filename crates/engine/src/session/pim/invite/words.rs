@@ -1,10 +1,10 @@
-//! The words of the meeting mail MailCraft writes (issue #235): invitations and their updates,
+//! The words of the meeting mail Promail writes (issue #235): invitations and their updates,
 //! cancellations, answers, a meeting forwarded or handed on, a new time proposed, and the online
 //! meeting's block in the notes, in the language the window is in (the window gives them; English
 //! here, for the CLI and tests). Each is a template with `{name}`s filled in. The header over the
 //! original a reply or forward quotes, and a printed message's, go in that language too.
 
-use mailcraft_model::ical::MeetingLabels;
+use promail_model::ical::MeetingLabels;
 
 use crate::mime;
 
@@ -36,7 +36,7 @@ pub struct MailWords {
     pub proposal_declined_body: String,
     /// The online meeting's block added to the notes.
     pub meeting: MeetingLabels,
-    /// A date as MailCraft writes it (`Tue 2026-11-24 17:00`), in the window's language.
+    /// A date as Promail writes it (`Tue 2026-11-24 17:00`), in the window's language.
     pub date: fn(&str) -> String,
     /// The five categories a new profile starts with, by name (`organize::default_categories`).
     pub categories: [String; 5],
@@ -47,7 +47,7 @@ pub struct MailWords {
     pub quote: mime::QuoteWords,
 }
 
-/// The words a printed message has of MailCraft's own, in the window's language.
+/// The words a printed message has of Promail's own, in the window's language.
 #[derive(Clone, Debug)]
 pub struct PrintWords {
     pub from: String,
@@ -63,11 +63,11 @@ pub struct PrintWords {
     /// the right.
     pub rtl: bool,
     /// One of [`PRINT_WORDS`] in the window's language: what a printed event, contact, task or
-    /// list says of MailCraft's own (issue #329).
+    /// list says of Promail's own (issue #329).
     pub word: fn(&str) -> String,
 }
 
-/// Every word of MailCraft's own in a printed event, contact, task, list of people or tasks, or
+/// Every word of Promail's own in a printed event, contact, task, list of people or tasks, or
 /// the calendar's days, in English: [`PrintWords::word`] gives each in the window's language.
 pub const PRINT_WORDS: &[&str] = &[
     "(no title)",
@@ -213,9 +213,9 @@ impl MailWords {
         out
     }
 
-    /// A time as meeting mail writes it: MailCraft's way, in the window's language.
-    pub fn time(&self, t: i64, clock: &mailcraft_model::dates::Clock) -> String {
-        (self.date)(&mailcraft_model::dates::full_time(t, clock))
+    /// A time as meeting mail writes it: Promail's way, in the window's language.
+    pub fn time(&self, t: i64, clock: &promail_model::dates::Clock) -> String {
+        (self.date)(&promail_model::dates::full_time(t, clock))
     }
 
     /// The `When:` line, and the `Where:` one when there's a place.

@@ -34,7 +34,7 @@ use std::rc::Rc;
 
 use harness::scratch;
 use libfuzzer_sys::fuzz_target;
-use mailcraft_pst::{
+use promail_pst::{
     GuidValue, Message, PS_PUBLIC_STRINGS, PstFile, PstStore,
     write::{
         self, ADD_MAX_VALUE_SIZE, AttachmentContent, AttachmentSource, BatchMessage, EmbeddedMessage, Name, NewAttachment, NewMessage, NewProperty,
@@ -135,7 +135,7 @@ fuzz_target!(|data: &[u8]| {
     // Half the inputs with the checksums taken for right: such a file holds anything, so all it
     // has to do is give an error or a result, with no panic. The rest hold the checks below.
     let forged = data.last().is_some_and(|b| b & 1 == 1);
-    mailcraft_pst::take_checksums_as_right(forged);
+    promail_pst::take_checksums_as_right(forged);
     let Some(path) = harness::write_input(data, good_file, "existing.pst") else { return };
     let attached = NewAttachment {
         filename: "Forwarded",

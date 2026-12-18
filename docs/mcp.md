@@ -1,11 +1,11 @@
 # Promail's MCP server
 
-`mailcraft-cli mcp` lets an AI assistant on this computer (Claude Desktop, Claude Code, any
+`promail-cli mcp` lets an AI assistant on this computer (Claude Desktop, Claude Code, any
 [Model Context Protocol](https://modelcontextprotocol.io) client) read your mail, calendar, tasks
 and people, and, with Promail open, run its commands once you allow each in Promail's window.
 It speaks newline-delimited JSON-RPC 2.0 on stdin and stdout (protocol `2025-06-18`; `2025-03-26`
 and `2024-11-05` clients are answered in theirs); its own messages go to stderr.
-It comes with Promail 0.42.0: an older `mailcraft-cli` has no `mcp`.
+It comes with Promail 0.42.0: an older `promail-cli` has no `mcp`.
 
 ## Turning it on
 
@@ -36,7 +36,7 @@ which the card shows. By hand:
 Claude Code:
 
 ```sh
-claude mcp add mailcraft -- mailcraft-cli mcp
+claude mcp add promail -- promail-cli mcp
 ```
 
 Claude Desktop and other clients (`mcpServers` in their settings):
@@ -44,15 +44,15 @@ Claude Desktop and other clients (`mcpServers` in their settings):
 ```json
 {
   "mcpServers": {
-    "mailcraft": { "command": "mailcraft-cli", "args": ["mcp"] }
+    "promail": { "command": "promail-cli", "args": ["mcp"] }
   }
 }
 ```
 
-The client's settings hold no port and no token: before each tool call, `mailcraft-cli mcp`
+The client's settings hold no port and no token: before each tool call, `promail-cli mcp`
 looks for the Promail that has the same data folder open and lets agents in. For another data
 folder (`--data` when Promail was started with one): `"args": ["--data", "D:\\Mail", "mcp"]`.
-A portable copy's `mailcraft-cli` (beside `portable.txt`) takes the `PromailData` folder beside
+A portable copy's `promail-cli` (beside `portable.txt`) takes the `PromailData` folder beside
 it, as the Promail beside it does: give its full path as the command.
 
 ## Where a call goes
@@ -137,7 +137,7 @@ and `inspect` too) and what came of it.
 
 ## The control channel
 
-What `mailcraft-cli mcp` sends the window, for another client: the Craft apps' control protocol
+What `promail-cli mcp` sends the window, for another client: the Craft apps' control protocol
 (`craft-control`), JSON lines on the port in `agent-connection.json`: each request
 `{"id": 1, "method": "…", "params": {…}}`, the first on a connection with `"token"` beside them,
 the token from the file it names. Each gets one reply, `{"ok": true, "result": …}` or

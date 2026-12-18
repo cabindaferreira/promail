@@ -1,14 +1,14 @@
 //! Issue #185: the work time, the days the work week shows and the hours the calendar shades
 //! outside of.
 
-use mailcraft_model::dates::day_string;
+use promail_model::dates::day_string;
 
 use super::*;
 
 /// The local day of `2026-10-24`.
 fn day(d: &str) -> i64 {
     let n = |a: usize, b: usize| d[a..b].parse::<u32>().unwrap();
-    mailcraft_model::dates::days_from_civil(i64::from(n(0, 4)), n(5, 7), n(8, 10))
+    promail_model::dates::days_from_civil(i64::from(n(0, 4)), n(5, 7), n(8, 10))
 }
 
 fn listed(s: &Session) -> Vec<String> {
@@ -65,7 +65,7 @@ fn the_work_hours_are_checked_and_kept() {
         assert!(s.run("calendar.workTime", &bad).is_err(), "{bad}");
     }
     let w = s.work_time();
-    assert_eq!((w.start, w.end, w.days), (9 * 60 + 30, 18 * 60, mailcraft_model::pim::work_hours::MONDAY_TO_FRIDAY), "unchanged by those refused");
+    assert_eq!((w.start, w.end, w.days), (9 * 60 + 30, 18 * 60, promail_model::pim::work_hours::MONDAY_TO_FRIDAY), "unchanged by those refused");
     let saved = serde_json::to_value(&s.prefs).unwrap();
     assert_eq!(saved["workTime"], json!({"days": 31, "start": 570, "end": 1080}));
 

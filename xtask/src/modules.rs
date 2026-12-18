@@ -454,8 +454,8 @@ mod tests {
             place("crates/net/src/worker/sync.rs").map(|p| (p.root, p.module)),
             Some(("crates/net/src/".into(), vec!["worker".into(), "sync".into()]))
         );
-        assert_eq!(place("apps/mailcraft/src/main.rs").map(|p| p.module), Some(vec![]));
-        assert_eq!(place("apps/mailcraft-cli/tests/real.rs"), None);
+        assert_eq!(place("apps/promail/src/main.rs").map(|p| p.module), Some(vec![]));
+        assert_eq!(place("apps/promail-cli/tests/real.rs"), None);
     }
 
     #[test]

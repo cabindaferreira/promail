@@ -5,7 +5,7 @@
 //! which closes the window (on Windows: "Focused ID … is not in the node list"). egui can send an
 //! update that drops the focused widget's node, when the widget holding the keyboard isn't drawn
 //! that frame. The guard points such an update's focus at the root, so the reader starts from the
-//! top of the window instead of MailCraft closing (WordCraft #2726 found it).
+//! top of the window instead of Promail closing (WordCraft #2726 found it).
 
 /// Whether a screen reader (or another assistive technology) is reading the window this frame:
 /// egui builds the tree it reads only once one has asked for it.

@@ -156,7 +156,7 @@ server.
 
 ## In the browser
 
-In the web build (`apps/mailcraft-web`), the local cache lives in memory and is copied to
+In the web build (`apps/promail-web`), the local cache lives in memory and is copied to
 IndexedDB. Jobs run over JMAP through `fetch`. New mail comes by push, and Promail checks every
 2 minutes when the push stream is closed. Passwords stay in the browser tab only. See
 [hosting the web build](../packaging/web/README.md).

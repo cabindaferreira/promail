@@ -1,8 +1,8 @@
-//! Data files: MailCraft's copy of an Outlook data file, kept beside it (`beside.rs` in the
+//! Data files: Promail's copy of an Outlook data file, kept beside it (`beside.rs` in the
 //! store). Such a copy is named in `datafiles.json` by its whole path; every other data file by
 //! its name in the data files' folder. A copy found there is only read, and read only when it
 //! was closed properly (one that would need a repair to open is no copy of this file's, as far
-//! as MailCraft can tell, and is left alone).
+//! as Promail can tell, and is left alone).
 
 use std::collections::HashSet;
 use std::fs::OpenOptions;
@@ -11,7 +11,7 @@ use super::owner::{owner_of, still_has};
 use super::*;
 use crate::{Beside, Found};
 
-/// Names tried beside a file: `archive.mailcraft`, then `archive (2).mailcraft` and on.
+/// Names tried beside a file: `archive.promail`, then `archive (2).promail` and on.
 const TRIES: u32 = 100;
 /// A copy's note of the file it read, and its folder list, are read only when this big at most.
 const NOTE_MAX: usize = 64 << 20;
@@ -30,14 +30,14 @@ pub(super) fn same_key(p: &Path) -> String {
 impl Packs {
     /// Where the copy of `source` goes: the first of its names beside it that's a copy made from
     /// a file of that name, no account's now and writable (unless `fresh`: a copy of its own),
-    /// else the first name that's free, when its folder can be written (a file of MailCraft's
+    /// else the first name that's free, when its folder can be written (a file of Promail's
     /// made there and removed at once says so); with the other data files otherwise. `take`:
     /// that account's data file is the one beside from now on. The folder is looked at without
     /// the data files' names held: it may be a slow drive or share, and naming any data file
     /// waits on them.
     pub(crate) fn beside(&self, source: &Path, take: Option<&str>, fresh: bool) -> Beside {
         let elsewhere = Beside { path: self.dir.clone(), found: None, elsewhere: true };
-        // A path named from where MailCraft runs (the CLI's) is in that folder.
+        // A path named from where Promail runs (the CLI's) is in that folder.
         let source = std::path::absolute(source).unwrap_or_else(|_| source.to_path_buf());
         let (Some(dir), Some(stem), Some(file)) = (
             source.parent().filter(|d| d.is_absolute()),
@@ -103,8 +103,8 @@ impl Packs {
     }
 }
 
-/// Whether a file can be made at `path` (nothing there): one of MailCraft's own is made beside
-/// it (`archive.mailcraft-probe`), and removed at once, so one left by a crash between the two
+/// Whether a file can be made at `path` (nothing there): one of Promail's own is made beside
+/// it (`archive.promail-probe`), and removed at once, so one left by a crash between the two
 /// never takes the copy's name (it's removed the next time the folder is tried).
 fn writable(path: &Path) -> bool {
     let mut probe = path.as_os_str().to_os_string();
@@ -143,7 +143,7 @@ fn note_of(path: &Path, source: &str) -> Option<Found> {
     let (owner, owner_path) = owner_of(&tx);
     let src = note.get("source")?;
     let noted = src.get("path")?.as_str()?;
-    if !mailcraft_model::file_name(noted).eq_ignore_ascii_case(source) {
+    if !promail_model::file_name(noted).eq_ignore_ascii_case(source) {
         return None;
     }
     let account = read(FOLDERS)

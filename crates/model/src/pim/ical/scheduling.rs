@@ -1,22 +1,22 @@
 //! Who sends a meeting's invitations and answers when its calendar's server could send them
-//! itself (CalDAV scheduling, RFC 6638): MailCraft does, so each guest gets one invitation and the
+//! itself (CalDAV scheduling, RFC 6638): Promail does, so each guest gets one invitation and the
 //! organizer one answer, wherever they are, whatever the server's settings (Mailcow's SOGo mails
 //! them, a stock SOGo mails nobody outside, Stalwart mails everyone).
 //!
-//! On a server that schedules, MailCraft's copy of the user's own meeting says
+//! On a server that schedules, Promail's copy of the user's own meeting says
 //! `SCHEDULE-AGENT=CLIENT` on the organizer (SOGo reads that one) and on every guest (Stalwart,
 //! Nextcloud and Cyrus read those): the server then mails nobody, though SOGo still puts the
 //! meeting in the calendars of its own users. A meeting changed in SOGo's web pages loses the
 //! organizer's `SCHEDULE-AGENT`, and SOGo mails that change itself.
 //!
-//! A guest's copy MailCraft puts in the calendar itself, of a meeting the server never had (an
+//! A guest's copy Promail puts in the calendar itself, of a meeting the server never had (an
 //! invitation from elsewhere), says so too, once answered, and carries a mark of its own
-//! ([`GUEST_COPY`]): the server sends no answer for it, MailCraft does, and the user's other
+//! ([`GUEST_COPY`]): the server sends no answer for it, Promail does, and the user's other
 //! computers know it from the mark. One not answered yet stays on this computer: SOGo answers
 //! the organizer itself for an answer changed in a copy it has, whatever the copy says, though
 //! for none stored new with it. An answer changed later, in a copy SOGo has, reaches the organizer
 //! twice when SOGo mails (Mailcow's setting): SOGo can't be told not to, and when it doesn't
-//! mail, MailCraft's is the only one.
+//! mail, Promail's is the only one.
 //!
 //! A meeting the server put in the calendar itself (a colleague's on the same server) is answered
 //! there, and the server takes the answer to the organizer: by mail, or in the organizer's
@@ -40,9 +40,9 @@ pub fn same_for_guests(a: &CalEvent, b: &CalEvent) -> bool {
     theirs(a) == theirs(b)
 }
 
-/// The line that marks a guest's own copy of a meeting, put in the calendar by MailCraft from
+/// The line that marks a guest's own copy of a meeting, put in the calendar by Promail from
 /// the invitation's mail (the server never had the meeting, so answers to it go by mail).
-pub const GUEST_COPY: &str = "X-MAILCRAFT-GUEST-COPY";
+pub const GUEST_COPY: &str = "X-PROMAIL-GUEST-COPY";
 
 /// `SCHEDULE-AGENT=CLIENT` (any case, quoted or not).
 pub(super) fn schedule_agent_client(value: Option<&str>) -> bool {
@@ -61,7 +61,7 @@ pub(super) fn is_guest_copy_line(raw: &str) -> bool {
     name.trim().eq_ignore_ascii_case(GUEST_COPY)
 }
 
-/// Whether this is a guest's own copy of a meeting that MailCraft put in the calendar.
+/// Whether this is a guest's own copy of a meeting that Promail put in the calendar.
 pub fn is_guest_copy(e: &CalEvent) -> bool {
     e.extra.iter().any(|l| is_guest_copy_line(l))
 }

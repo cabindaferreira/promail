@@ -58,8 +58,8 @@ pub(super) fn refusal(headers: &[(String, String)], body: &[u8]) -> Option<Strin
     if let Some((_, v)) = challenge {
         let scope = v.split_once("scope=\"").and_then(|(_, after)| after.split_once('"')).map(|(s, _)| s);
         return Some(match scope {
-            Some(s) => format!("sign in again to allow MailCraft this permission: {}", capped(s)),
-            None => "sign in again to allow MailCraft this permission".into(),
+            Some(s) => format!("sign in again to allow Promail this permission: {}", capped(s)),
+            None => "sign in again to allow Promail this permission".into(),
         });
     }
     let body = String::from_utf8_lossy(body.get(..body.len().min(64 << 10)).unwrap_or_default());

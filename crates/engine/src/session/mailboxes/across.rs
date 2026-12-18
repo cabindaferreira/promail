@@ -8,7 +8,7 @@
 //! went ([`Event::CopiesFiled`]).
 
 use super::*;
-use mailcraft_model::Flags;
+use promail_model::Flags;
 
 /// The most messages waiting to be downloaded before they're moved or copied.
 const WAITING_MAX: usize = 500;
@@ -18,8 +18,8 @@ const WAITING_MAX: usize = 500;
 const WAIT: i64 = 30 * 60;
 
 /// The error of mail that couldn't be filed in `folder`.
-fn not_kept(folder: &str) -> impl Fn(mailcraft_store::StoreError) -> CmdError + '_ {
-    move |e| CmdError::Failed(format!("The mail couldn't be kept in {}, so it stays where it was: {e}", mailcraft_model::utf7::decode(folder)))
+fn not_kept(folder: &str) -> impl Fn(promail_store::StoreError) -> CmdError + '_ {
+    move |e| CmdError::Failed(format!("The mail couldn't be kept in {}, so it stays where it was: {e}", promail_model::utf7::decode(folder)))
 }
 
 /// A message on its way to where it was moved or copied to.
@@ -121,7 +121,7 @@ impl Session {
                 at: now,
                 message_id: m.message_id.clone(),
             };
-            // Exchange's text first is MailCraft's, not the message's: its source is asked for.
+            // Exchange's text first is Promail's, not the message's: its source is asked for.
             match self.body_raw(&m.key).filter(|raw| !mime::is_text_first(raw)) {
                 Some(raw) if here => {
                     if filing.is_none() {
@@ -161,7 +161,7 @@ impl Session {
         if sending > 0 {
             let doing = if moved { "Moving" } else { "Copying" };
             let what = if sending == 1 { "1 message".to_string() } else { format!("{sending} messages") };
-            self.notice(format!("{doing} {what} to {}…", mailcraft_model::utf7::decode(folder)), false);
+            self.notice(format!("{doing} {what} to {}…", promail_model::utf7::decode(folder)), false);
         }
         if asked > 0 {
             self.notice(format!("{asked} not downloaded yet: {did} as soon as {} here.", if asked == 1 { "it's" } else { "they're" }), false);
@@ -210,7 +210,7 @@ impl Session {
             // Its copy is there already: one that can't be deleted here stays, in both.
             if let Err(e) = self.apply_op_checked(&a, Op::Expunge { keys }) {
                 self.notice(
-                    format!("The mail was copied to {}, but couldn't be deleted where it was: {e}", mailcraft_model::utf7::decode(folder)),
+                    format!("The mail was copied to {}, but couldn't be deleted where it was: {e}", promail_model::utf7::decode(folder)),
                     true,
                 );
                 all = false;
@@ -296,12 +296,12 @@ impl Session {
         if arrived > 0 && !said {
             let did = if moved { "moved" } else { "copied" };
             let what = if arrived == 1 { "1 message".to_string() } else { format!("{arrived} messages") };
-            self.notice(format!("{what} {did} to {}", mailcraft_model::utf7::decode(folder)), false);
+            self.notice(format!("{what} {did} to {}", promail_model::utf7::decode(folder)), false);
         }
         if let Some((_, why)) = failed.first() {
             let did = if moved { "moved" } else { "copied" };
             let n = failed.len();
-            let to = mailcraft_model::utf7::decode(folder);
+            let to = promail_model::utf7::decode(folder);
             self.notice(format!("{n} {} couldn't be {did} to {to}: {why}", if n == 1 { "message" } else { "messages" }), true);
         }
     }

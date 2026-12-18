@@ -91,7 +91,7 @@ fn requests_go_where_their_folder_is_and_nowhere_else() {
     assert_eq!(server.data.lock().unwrap().items.iter().filter(|i| i.folder == team).count(), 2);
     // A shared mailbox's calendar is asked for in that mailbox.
     forget(&server);
-    crate::ews_pim::sync(&c, &mailcraft_model::pim::Pim::default(), 0).unwrap();
+    crate::ews_pim::sync(&c, &promail_model::pim::Pim::default(), 0).unwrap();
     assert!(server.data.lock().unwrap().anchors.iter().any(|a| a == "sales@contoso.example"));
 }
 
@@ -150,7 +150,7 @@ fn a_public_folder_listing_that_never_ends_is_given_up() {
 }
 
 /// The names of the calendars and address books a calendar and contacts sync read.
-fn read(sync: &mailcraft_model::pim::DavSync) -> (Vec<String>, Vec<String>) {
+fn read(sync: &promail_model::pim::DavSync) -> (Vec<String>, Vec<String>) {
     let calendars = sync.calendars.iter().flatten().map(|c| c.name.clone()).collect();
     let books = sync.books.iter().flatten().map(|b| b.name.clone()).collect();
     (calendars, books)
@@ -171,7 +171,7 @@ fn a_sync_walks_the_public_folders_once() {
     let server = serve(d);
     let c = crate::ews::Client::connect(&server.url, &format!("{DOMAIN}\\{USER}"), PASSWORD, "riley@contoso.example").unwrap();
     c.set_shared(&["desk@contoso.example".to_string()]);
-    let (mut st, pim) = (crate::jmap::State::default(), mailcraft_model::pim::Pim::default());
+    let (mut st, pim) = (crate::jmap::State::default(), promail_model::pim::Pim::default());
     let paths =
         |st: &mut crate::jmap::State| -> Vec<String> { crate::ews::list_folders(&c, st, "a1").unwrap().into_iter().map(|f| f.path).collect() };
     assert!(paths(&mut st).contains(&"Front desk/Inbox".to_string()));
@@ -202,7 +202,7 @@ fn a_sync_walks_the_public_folders_once() {
 /// A sync (the folders listed, then the calendars and contacts read) with 420 public folders
 /// (40 of them calendars and address books) and three shared mailboxes added by hand, five
 /// times: how long, how many requests, and a digest of what was listed and read.
-/// Run: `cargo test --release -p mailcraft-net --lib measure_syncs_with_public_folders -- --ignored --nocapture`.
+/// Run: `cargo test --release -p promail-net --lib measure_syncs_with_public_folders -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_syncs_with_public_folders() {
@@ -227,7 +227,7 @@ fn measure_syncs_with_public_folders() {
     let server = serve(d);
     let c = crate::ews::Client::connect(&server.url, &format!("{DOMAIN}\\{USER}"), PASSWORD, "riley@contoso.example").unwrap();
     c.set_shared(&shared);
-    let (mut st, pim) = (crate::jmap::State::default(), mailcraft_model::pim::Pim::default());
+    let (mut st, pim) = (crate::jmap::State::default(), promail_model::pim::Pim::default());
     forget(&server);
     let mut digest = std::collections::hash_map::DefaultHasher::new();
     let began = std::time::Instant::now();

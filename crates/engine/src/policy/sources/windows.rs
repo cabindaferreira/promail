@@ -1,5 +1,5 @@
-//! Windows: Group Policy's key `Software\Policies\MailCraft` (the user's, then the computer's
-//! over it), and `%ProgramData%\MailCraft\policies.json` when only an administrator can have
+//! Windows: Group Policy's key `Software\Policies\Promail` (the user's, then the computer's
+//! over it), and `%ProgramData%\Promail\policies.json` when only an administrator can have
 //! written it. Every user may make folders and files in `%ProgramData%` and owns what they make,
 //! so a file there is taken only when Administrators, SYSTEM or TrustedInstaller own it and its
 //! folder, and no one else may change, replace or delete it. Its owner and access list are read
@@ -11,11 +11,11 @@ use std::path::PathBuf;
 use super::named::{Named, from_named};
 use super::*;
 
-/// The key Group Policy and Intune write MailCraft's policies under.
-pub const KEY: &str = r"Software\Policies\MailCraft";
+/// The key Group Policy and Intune write Promail's policies under.
+pub const KEY: &str = r"Software\Policies\Promail";
 
 /// Windows' own folder, as the computer's registry has it: not `%SystemRoot%`, which whoever
-/// starts MailCraft may set.
+/// starts Promail may set.
 fn system_root() -> PathBuf {
     windows_registry::LOCAL_MACHINE
         .open(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
@@ -26,7 +26,7 @@ fn system_root() -> PathBuf {
 }
 
 /// `ProgramData`, as the computer's registry has it (`%SystemDrive%\ProgramData`, the drive
-/// Windows is on): not `%ProgramData%`, which whoever starts MailCraft may set, so as to read
+/// Windows is on): not `%ProgramData%`, which whoever starts Promail may set, so as to read
 /// no administrator's profile.
 fn program_data() -> PathBuf {
     let root = system_root().display().to_string();
@@ -40,7 +40,10 @@ fn program_data() -> PathBuf {
 }
 
 pub(super) fn system(found: &mut Vec<Found>, ignored: &mut Vec<String>) {
-    let path = program_data().join("MailCraft").join(FILE_NAME);
+    let path = [program_data().join("Promail").join(FILE_NAME)]
+        .into_iter()
+        .find(|p| p.is_file())
+        .unwrap_or_else(|| program_data().join("Promail").join(FILE_NAME));
     if path.is_file() {
         match admin_file(&path).and_then(|b| parse(&b)) {
             Ok(v) => found.push((path.display().to_string(), v, true)),
@@ -79,7 +82,7 @@ fn from_key(key: &windows_registry::Key, at: &str, found: &mut Vec<Found>, ignor
     }
 }
 
-/// The values under `key` that MailCraft reads, as they're kept (a list of lines is one text).
+/// The values under `key` that Promail reads, as they're kept (a list of lines is one text).
 fn named_values(key: &windows_registry::Key) -> Vec<(String, Named)> {
     use windows_registry::Type;
     let mut out = Vec::new();
@@ -118,22 +121,22 @@ fn admin_file(path: &Path) -> Result<Vec<u8>, String> {
         "$f = ''; if ($a.AceFlags.HasFlag([Security.AccessControl.AceFlags]::InheritOnly)) { $f = 'IO' }; ",
         "$sid = ''; if ($a.SecurityIdentifier) { $sid = $a.SecurityIdentifier.Value }; ",
         "$s += '(' + $t + ';' + $f + ';' + $a.AccessMask + ';;;' + $sid + ')' } }; return $s }; ",
-        "$p = $env:MAILCRAFT_POLICY_PATH; $fs = [IO.File]::Open($p, 'Open', 'Read', 'Read'); try { ",
+        "$p = $env:PROMAIL_POLICY_PATH; $fs = [IO.File]::Open($p, 'Open', 'Read', 'Read'); try { ",
         "$file = Describe $fs.GetAccessControl().GetSecurityDescriptorBinaryForm(); ",
         "$dir = Describe ([IO.Directory]::GetAccessControl([IO.Path]::GetDirectoryName($p)).GetSecurityDescriptorBinaryForm()); ",
-        "$max = [int]$env:MAILCRAFT_POLICY_MAX + 1; $buf = New-Object byte[] $max; $total = 0; ",
+        "$max = [int]$env:PROMAIL_POLICY_MAX + 1; $buf = New-Object byte[] $max; $total = 0; ",
         "while ($total -lt $max) { $n = $fs.Read($buf, $total, $max - $total); if ($n -le 0) { break }; $total += $n }; ",
         "[Console]::Out.Write($file + [char]10 + $dir + [char]10 + [Convert]::ToBase64String($buf, 0, $total)) } finally { $fs.Dispose() }"
     );
     use std::os::windows::process::CommandExt as _;
-    /// `CREATE_NO_WINDOW`: no console window flashing up as MailCraft starts.
+    /// `CREATE_NO_WINDOW`: no console window flashing up as Promail starts.
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     // By its full path, in Windows' own folder: a `powershell.exe` found first elsewhere would
     // answer instead.
     let out = std::process::Command::new(system_root().join(r"System32\WindowsPowerShell\v1.0\powershell.exe"))
         .args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT])
-        .env("MAILCRAFT_POLICY_PATH", path)
-        .env("MAILCRAFT_POLICY_MAX", PROFILE_MAX.to_string())
+        .env("PROMAIL_POLICY_PATH", path)
+        .env("PROMAIL_POLICY_MAX", PROFILE_MAX.to_string())
         .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map_err(|e| format!("its owner couldn't be read ({e})"))?;
@@ -251,7 +254,7 @@ mod tests {
     /// `%ProgramData%`) is refused, its owner said.
     #[test]
     fn a_users_own_profile_file_is_refused() {
-        let dir = std::env::temp_dir().join(format!("mailcraft-policy-owner-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("promail-policy-owner-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(FILE_NAME);
         std::fs::write(&path, b"{\"organisation\": \"Theirs\"}").unwrap();
@@ -264,7 +267,7 @@ mod tests {
     /// user's hive, removed after).
     #[test]
     fn a_policy_key_is_read() {
-        let path = format!(r"Software\MailCraftTests\policy-{}", std::process::id());
+        let path = format!(r"Software\PromailTests\policy-{}", std::process::id());
         let key = windows_registry::CURRENT_USER.create(&path).unwrap();
         key.set_u32("RequireEncryption", 1).unwrap();
         key.set_string("Updates", "stable").unwrap();
@@ -277,7 +280,7 @@ mod tests {
         assert_eq!(o.top.organisation.as_deref(), Some("Contoso"));
         assert_eq!(o.top.require_encryption, Some(true));
         assert_eq!(o.top.updates, Some((super::super::super::Updates::Stable, true)));
-        assert!(ignored.is_empty(), "values MailCraft doesn't read are left alone: {ignored:?}");
+        assert!(ignored.is_empty(), "values Promail doesn't read are left alone: {ignored:?}");
     }
 
     #[test]

@@ -2,8 +2,8 @@
 //! failure, as its thread would have: nothing waits for an answer that never comes (a message to
 //! be signed before it's sent waited for good).
 
-use mailcraft_model::Revocation;
-use mailcraft_model::job::{PgpWork, Private, Secret};
+use promail_model::Revocation;
+use promail_model::job::{PgpWork, Private, Secret};
 
 use super::*;
 use crate::worker::routing::NO_THREADS;

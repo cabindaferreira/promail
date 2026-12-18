@@ -20,7 +20,7 @@ mod which_account;
 #[test]
 fn jmap_accounts_need_no_imap_servers() {
     let store = temp("jmap-account");
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     let id = s
         .run("account.add", &json!({"email": "zoe@fastmail.example", "password": "pw", "jmap": " https://api.fastmail.example/jmap/session "}))
         .unwrap()["account"]
@@ -33,14 +33,14 @@ fn jmap_accounts_need_no_imap_servers() {
     assert!(matches!(s.take_jobs().as_slice(), [Job::Start { account, .. }] if account.jmap.is_some()));
     // Saved and read back.
     let root = s.store.as_ref().unwrap().root().to_path_buf();
-    let s2 = Session::open(Some(Store::open(&root).unwrap()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let s2 = Session::open(Some(Store::open(&root).unwrap()), promail_model::dates::Clock::new(NOW, 0));
     assert!(s2.account(&id).is_some_and(|a| a.config.jmap.is_some()));
 }
 
 #[test]
 fn oauth_accounts_sign_in_through_the_browser() {
     let store = temp("oauth");
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     let add = json!({"email": "zoe@gmail.com", "oauth": "google"});
     assert!(s.run("account.add", &add).is_err(), "not offered without a registration");
     s.oauth_available = vec!["google".into()];
@@ -64,7 +64,7 @@ fn oauth_accounts_sign_in_through_the_browser() {
     assert!(saved.contains("\"oauth\":\"google\""));
 }
 
-/// A Google account signed in before MailCraft asked for its calendar (issue #262) has none
+/// A Google account signed in before Promail asked for its calendar (issue #262) has none
 /// saved: signing in again looks for it at once, not a day on. One whose calendar is known
 /// isn't looked for again.
 #[test]
@@ -94,7 +94,7 @@ fn server_settings_are_looked_up_once() {
     assert!(matches!(s.take_jobs().as_slice(), [Job::Discover { email, .. }] if email == "zoe@example.org"));
     assert_eq!(s.run("account.discover", &json!({"email": "zoe@example.org"})).unwrap()["pending"], true);
     assert!(s.take_jobs().is_empty(), "asked once");
-    let mut c = mailcraft_model::AccountConfig::guess("zoe@example.org");
+    let mut c = promail_model::AccountConfig::guess("zoe@example.org");
     c.imap.host = "imap.example.org".into();
     s.apply(Event::Discovered { email: "zoe@example.org".into(), config: Some(Box::new(c)), source: "example.org".into() });
     let r = s.run("account.discover", &json!({"email": "zoe@example.org"})).unwrap();
@@ -104,7 +104,7 @@ fn server_settings_are_looked_up_once() {
 #[test]
 fn remote_accounts_go_through_jobs_and_events() {
     let store = temp("remote");
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     assert_eq!(s.view, View::Empty);
     assert!(s.run("mail.new", &json!({})).is_err());
     assert!(s.run("account.add", &json!({"email": "zoe@example.org"})).is_err(), "password required");
@@ -122,16 +122,16 @@ fn remote_accounts_go_through_jobs_and_events() {
 
     // The worker reports folders and a synced Inbox.
     let folders = vec![
-        mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() },
-        mailcraft_model::Folder { account: id.clone(), path: "Trash".into(), role: FolderRole::Trash, selectable: true, ..Default::default() },
+        promail_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() },
+        promail_model::Folder { account: id.clone(), path: "Trash".into(), role: FolderRole::Trash, selectable: true, ..Default::default() },
     ];
     s.apply(Event::Folders { account: id.clone(), folders });
-    let key = mailcraft_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: 1 };
-    let st = mailcraft_store::FolderState {
+    let key = promail_model::MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 9, uid: 1 };
+    let st = promail_store::FolderState {
         validity: 9,
         uid_next: 2,
         highest_modseq: 0,
-        messages: vec![mailcraft_model::Summary { key: key.clone(), subject: "Hello".into(), date: NOW - 60, ..Default::default() }.into()],
+        messages: vec![promail_model::Summary { key: key.clone(), subject: "Hello".into(), date: NOW - 60, ..Default::default() }.into()],
         window: 0,
     };
     s.store.as_ref().unwrap().save_folder(&id, "INBOX", &st).unwrap();
@@ -177,7 +177,7 @@ fn remote_accounts_go_through_jobs_and_events() {
     assert!(s.compose.is_none(), "the compose closes anyway");
     assert!(!s.take_jobs().iter().any(|j| matches!(j, Job::Apply { op: Op::SetFlag { flag: Flag::Answered, .. }, .. })), "no flag before delivery");
     // The owed flag survives a restart and is set on delivery.
-    let mut again = Session::open(s.store.clone(), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut again = Session::open(s.store.clone(), promail_model::dates::Clock::new(NOW, 0));
     again.take_jobs();
     again.apply(Event::Sent { account: id.clone(), id: send_id });
     assert!(
@@ -186,17 +186,17 @@ fn remote_accounts_go_through_jobs_and_events() {
     again.apply(Event::Sent { account: id.clone(), id: send_id });
     assert!(!again.take_jobs().iter().any(|j| matches!(j, Job::Apply { op: Op::SetFlag { .. }, .. })), "set a single time");
     drop(again);
-    let mut s = Session::open(s.store.clone(), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(s.store.clone(), promail_model::dates::Clock::new(NOW, 0));
     s.apply(Event::Folders {
         account: id.clone(),
         folders: vec![
-            mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() },
-            mailcraft_model::Folder { account: id.clone(), path: "Trash".into(), role: FolderRole::Trash, selectable: true, ..Default::default() },
+            promail_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() },
+            promail_model::Folder { account: id.clone(), path: "Trash".into(), role: FolderRole::Trash, selectable: true, ..Default::default() },
         ],
     });
     let answered = |s: &mut Session| s.take_jobs().iter().any(|j| matches!(j, Job::Apply { op: Op::SetFlag { flag: Flag::Answered, .. }, .. }));
     // Queue a reply in the Outbox (as the network layer does when it can't send) and show it.
-    let queue_reply = |s: &mut Session| -> mailcraft_model::MessageKey {
+    let queue_reply = |s: &mut Session| -> promail_model::MessageKey {
         s.run("folder.open", &json!({"account": id, "folder": "INBOX"})).unwrap();
         s.run("list.open", &json!({"key": key.to_id()})).unwrap();
         s.apply(Event::Body { key: key.clone(), raw: b"From: a@b.example\r\nSubject: Hello\r\nMessage-ID: <h@b>\r\n\r\nHi there\r\n".to_vec() });
@@ -205,7 +205,7 @@ fn remote_accounts_go_through_jobs_and_events() {
         let Some(Job::Send { id: send_id, raw, from, recipients, .. }) = s.take_jobs().into_iter().find(|j| matches!(j, Job::Send { .. })) else {
             panic!()
         };
-        let item = mailcraft_store::OutboxItem { id: send_id, from, recipients, queued: NOW, error: Some("offline".into()), ..Default::default() };
+        let item = promail_store::OutboxItem { id: send_id, from, recipients, queued: NOW, error: Some("offline".into()), ..Default::default() };
         s.store.as_ref().unwrap().outbox_add(&id, &item, &raw).unwrap();
         s.apply(Event::Queued { account: id.clone(), id: send_id, error: "offline".into(), kind: Default::default() });
         s.run("folder.outbox", &json!({})).unwrap();
@@ -238,7 +238,7 @@ fn remote_accounts_go_through_jobs_and_events() {
     s.apply(Event::Status { account: id.clone(), status: SyncStatus::NeedsPassword { error: "bad".into() } });
     assert!(s.notices.last().unwrap().text.contains("needs its password"));
     // Google asking for an app password (issue #164): its fixed words alone, to be translated.
-    let google = mailcraft_model::GOOGLE_APP_PASSWORD_NEEDED;
+    let google = promail_model::GOOGLE_APP_PASSWORD_NEEDED;
     s.apply(Event::Status { account: id.clone(), status: SyncStatus::NeedsPassword { error: google.into() } });
     assert_eq!(s.notices.last().unwrap().text, google);
     s.run("account.setPassword", &json!({"account": id, "password": "new"})).unwrap();
@@ -249,33 +249,33 @@ fn remote_accounts_go_through_jobs_and_events() {
     assert!(s.accounts.is_empty());
     let root = s.store.as_ref().unwrap().root().to_path_buf();
     // Accounts persist across sessions (without passwords).
-    let s2 = Session::open(Some(Store::open(&root).unwrap()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let s2 = Session::open(Some(Store::open(&root).unwrap()), promail_model::dates::Clock::new(NOW, 0));
     assert!(s2.accounts.is_empty());
 }
 
 #[test]
 fn exchange_accounts_go_through_microsoft_graph() {
     let store = temp("graph-account");
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     // Graph signs in with Microsoft: refused when this copy has no registration.
     assert!(s.run("account.add", &json!({"email": "ana@contoso.example", "graph": true})).is_err());
     s.oauth_available = vec!["microsoft".into()];
     let id = s.run("account.add", &json!({"email": "ana@contoso.example", "graph": true})).unwrap()["account"].as_str().unwrap().to_string();
     let a = s.account(&id).unwrap();
-    assert_eq!(a.config.graph.as_deref(), Some(mailcraft_model::GRAPH_URL));
+    assert_eq!(a.config.graph.as_deref(), Some(promail_model::GRAPH_URL));
     assert_eq!(a.config.oauth.as_deref(), Some("microsoft"));
     assert!(a.config.is_api() && !a.is_local() && a.config.imap.host.is_empty(), "no IMAP or SMTP");
     assert!(matches!(s.take_jobs().as_slice(), [Job::SignIn { account }] if account.graph.is_some()));
     // Server settings can't turn it into an IMAP account by accident.
     s.run("account.update", &json!({"account": id, "name": "Ana Ruiz"})).unwrap();
     assert_eq!(s.account(&id).unwrap().config.name, "Ana Ruiz");
-    assert_eq!(s.run("account.list", &json!({})).map(|v| v[0]["graph"].clone()).unwrap_or_default(), json!(mailcraft_model::GRAPH_URL));
+    assert_eq!(s.run("account.list", &json!({})).map(|v| v[0]["graph"].clone()).unwrap_or_default(), json!(promail_model::GRAPH_URL));
 }
 
 #[test]
 fn on_premises_exchange_accounts_go_through_ews() {
     let store = temp("ews-account");
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     assert!(s.run("account.add", &json!({"email": "riley@contoso.example", "ews": "mail.contoso.example"})).is_err(), "a password is needed");
     let id = s
         .run("account.add", &json!({"email": "riley@contoso.example", "ews": "mail.contoso.example", "username": "CONTOSO\\riley", "password": "pw"}))
@@ -294,7 +294,7 @@ fn on_premises_exchange_accounts_go_through_ews() {
             .as_str()
             .unwrap()
             .to_string();
-    assert_eq!(s.account(&auto).unwrap().config.ews.as_deref(), Some(mailcraft_model::EWS_AUTODISCOVER));
+    assert_eq!(s.account(&auto).unwrap().config.ews.as_deref(), Some(promail_model::EWS_AUTODISCOVER));
     s.take_jobs();
     // A full address is kept as it is, and can be changed.
     s.run("account.update", &json!({"account": id, "ews": "https://owa.contoso.example/ews/exchange.asmx"})).unwrap();
@@ -310,7 +310,7 @@ fn shared_calendars_open_from_exchange_accounts_and_close() {
     let mut s = sample_session("shared-cal");
     assert!(s.run("calendar.openShared", &json!({"email": "ana@soundlab.example"})).is_err(), "the sample isn't an Exchange account");
     drop(s);
-    let mut s = Session::open(Some(temp("shared-cal-ews")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("shared-cal-ews")), promail_model::dates::Clock::new(NOW, 0));
     let id = s
         .run("account.add", &json!({"email": "zoe@contoso.example", "password": "pw", "ews": "https://mail.contoso.example/EWS/Exchange.asmx"}))
         .unwrap()["account"]
@@ -325,17 +325,17 @@ fn shared_calendars_open_from_exchange_accounts_and_close() {
     assert_eq!(s.pim[&id].shared, vec!["ana@contoso.example".to_string()], "once, lower-case");
     assert!(s.take_jobs().iter().any(|j| matches!(j, Job::SyncDav { .. })));
     // The server shows it: read-only, with its events; closing takes it and them away.
-    let cal = mailcraft_model::pim::shared_calendar_id("ana@contoso.example");
-    let sync = mailcraft_model::pim::DavSync {
+    let cal = promail_model::pim::shared_calendar_id("ana@contoso.example");
+    let sync = promail_model::pim::DavSync {
         calendars: Some(vec![
-            mailcraft_model::pim::CalendarInfo { id: "ews:calendar".into(), name: "Calendar".into(), ..Default::default() },
-            mailcraft_model::pim::CalendarInfo { id: cal.clone(), name: "ana@contoso.example".into(), read_only: true, ..Default::default() },
+            promail_model::pim::CalendarInfo { id: "ews:calendar".into(), name: "Calendar".into(), ..Default::default() },
+            promail_model::pim::CalendarInfo { id: cal.clone(), name: "ana@contoso.example".into(), read_only: true, ..Default::default() },
         ]),
         synced_calendars: vec![cal.clone()],
-        events: vec![mailcraft_model::pim::StoredEvent {
+        events: vec![promail_model::pim::StoredEvent {
             calendar: cal.clone(),
             href: "S1".into(),
-            event: mailcraft_model::ical::CalEvent {
+            event: promail_model::ical::CalEvent {
                 uid: "b1".into(),
                 summary: "Budget review".into(),
                 start: NOW,
@@ -358,8 +358,8 @@ fn shared_calendars_open_from_exchange_accounts_and_close() {
 /// and accounts can be put in another order, which is kept.
 #[test]
 fn the_first_account_opens_and_accounts_can_be_reordered() {
-    use mailcraft_model::dates::Clock;
-    use mailcraft_model::{AccountConfig, Folder};
+    use promail_model::dates::Clock;
+    use promail_model::{AccountConfig, Folder};
     let dir = scratch("acct-order");
     let store = Store::open(&dir).unwrap();
     let config = |id: &str, email: &str| AccountConfig { id: id.into(), email: email.into(), ..Default::default() };
@@ -404,14 +404,14 @@ fn collapsing_in_the_folder_pane_is_kept() {
 #[test]
 fn a_microsoft_account_with_a_password_switches_to_microsoft_sign_in() {
     let store = temp("ms-switch");
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     s.oauth_available = vec!["microsoft".into()];
     let id = s.run("account.add", &json!({"email": "zoe@hotmail.com", "password": "old"})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     s.apply(Event::Status {
         account: id.clone(),
         status: SyncStatus::Error {
-            error: format!("{} (Basic authentication is disabled)", mailcraft_model::MICROSOFT_NO_PASSWORDS),
+            error: format!("{} (Basic authentication is disabled)", promail_model::MICROSOFT_NO_PASSWORDS),
             kind: FailureKind::MicrosoftNoPasswords,
         },
     });
@@ -420,7 +420,7 @@ fn a_microsoft_account_with_a_password_switches_to_microsoft_sign_in() {
     s.apply(Event::Status {
         account: id.clone(),
         status: SyncStatus::Error {
-            error: format!("{} (Basic authentication is disabled)", mailcraft_model::MICROSOFT_NO_PASSWORDS),
+            error: format!("{} (Basic authentication is disabled)", promail_model::MICROSOFT_NO_PASSWORDS),
             kind: FailureKind::MicrosoftNoPasswords,
         },
     });
@@ -453,7 +453,7 @@ fn a_microsoft_account_with_a_password_switches_to_microsoft_sign_in() {
 #[test]
 fn a_microsoft_account_moves_to_graph() {
     let store = temp("ms-graph");
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     s.oauth_available = vec!["microsoft".into()];
     let first = s.run("account.add", &json!({"email": "ann@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let id = s.run("account.add", &json!({"email": "zoe@hotmail.com", "oauth": "microsoft", "name": "Zoe"})).unwrap()["account"]
@@ -463,7 +463,7 @@ fn a_microsoft_account_moves_to_graph() {
     let last = s.run("account.add", &json!({"email": "bo@studio.example", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     s.run("account.setSignature", &json!({"account": id, "signature": "Zoe x"})).unwrap();
     s.take_jobs();
-    let closed = format!("{}. Turn on IMAP", mailcraft_model::MICROSOFT_IMAP_CLOSED);
+    let closed = format!("{}. Turn on IMAP", promail_model::MICROSOFT_IMAP_CLOSED);
     s.apply(Event::Status { account: id.clone(), status: SyncStatus::Error { error: closed, kind: FailureKind::MicrosoftImapClosed } });
     assert!(s.notices.last().unwrap().text.contains("IMAP"));
     assert!(s.run("account.useGraph", &json!({"account": first})).is_err(), "not a Microsoft account");
@@ -473,7 +473,7 @@ fn a_microsoft_account_moves_to_graph() {
     let c = &s.account(&new).unwrap().config;
     assert_eq!((c.email.as_str(), c.name.as_str()), ("zoe@hotmail.com", "Zoe"));
     assert_eq!(c.default_signature(true).map(|g| g.text.as_str()), Some("Zoe x"), "its signature goes with it");
-    assert_eq!((c.graph.as_deref(), c.oauth.as_deref()), (Some(mailcraft_model::GRAPH_URL), Some("microsoft")));
+    assert_eq!((c.graph.as_deref(), c.oauth.as_deref()), (Some(promail_model::GRAPH_URL), Some("microsoft")));
     let jobs = s.take_jobs();
     assert!(jobs.iter().any(|j| matches!(j, Job::Remove { account } if *account == id)));
     assert!(jobs.iter().any(|j| matches!(j, Job::SignIn { account } if account.id == new && account.graph.is_some())));
@@ -576,7 +576,7 @@ fn the_outgoing_server_keeps_a_sign_in_of_its_own() {
     );
     let saved = std::fs::read_to_string(s.store.as_ref().unwrap().root().join("accounts.json")).unwrap();
     assert!(saved.contains("relay-user"));
-    assert!(!saved.contains("smtp-pw") && !saved.contains("imap-pw"), "passwords stay out of MailCraft's files");
+    assert!(!saved.contains("smtp-pw") && !saved.contains("imap-pw"), "passwords stay out of Promail's files");
     // Its password changed alone: kept, no reconnecting.
     s.run("account.update", &json!({"account": id, "smtpUsername": "relay-user", "smtpPassword": "new-pw"})).unwrap();
     assert!(matches!(s.take_jobs().as_slice(), [Job::SmtpPassword { password, .. }] if password.0 == "new-pw"));
@@ -592,19 +592,19 @@ fn the_outgoing_server_keeps_a_sign_in_of_its_own() {
     assert!(s.run("account.add", &ews).is_err());
 }
 
-/// Issue #1 (an Update button): MailCraft's releases are test builds of a version; a newer
+/// Issue #1 (an Update button): Promail's releases are test builds of a version; a newer
 /// version is an update, and so is a later test build of this one when this build is an earlier
 /// test build (known by its commit). A developer's build, ahead or level, is up to date.
 #[test]
 fn update_checks_tell_newer_releases_and_test_builds() {
-    use mailcraft_model::job::Release;
+    use promail_model::job::Release;
     let r = |tag: &str, version: &str, build: u32, commit: &str| Release {
         tag: tag.into(),
         version: version.into(),
         build,
         pre: tag.contains('-'),
         commit: commit.into(),
-        page: format!("https://github.com/ZIDAN44/mailcraft/releases/tag/{tag}"),
+        page: format!("https://github.com/cabindaferreira/promail/releases/tag/{tag}"),
         download: String::new(),
         ..Default::default()
     };
@@ -656,16 +656,16 @@ fn update_checks_tell_newer_releases_and_test_builds() {
 fn each_accounts_calendar_has_the_accounts_colour() {
     let mut s = sample_session("calendar-colours");
     let a = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
-    let mut p = mailcraft_model::pim::Pim::default();
+    let mut p = promail_model::pim::Pim::default();
     p.ensure_defaults();
     s.pim.insert(a.clone(), p);
     let colour = |s: &Session, account: &str, cal: &str| s.shown_calendars().into_iter().find(|c| c.0 == account && c.1 == cal).map(|c| c.3);
-    let (sample, zoe) = (colour(&s, "sample", mailcraft_model::pim::LOCAL).unwrap(), colour(&s, &a, mailcraft_model::pim::LOCAL).unwrap());
+    let (sample, zoe) = (colour(&s, "sample", promail_model::pim::LOCAL).unwrap(), colour(&s, &a, promail_model::pim::LOCAL).unwrap());
     assert_ne!(sample, zoe, "two accounts' calendars, two colours");
     assert_eq!(zoe, crate::CalColor::Account(s.account(&a).unwrap().config.color));
     assert_eq!(colour(&s, "sample", crate::sample::STUDIO_CALENDAR), Some(crate::CalColor::Palette(2)), "another calendar keeps its own");
     let (from, to) = (s.clock.now - 7 * 86_400, s.clock.now + 7 * 86_400);
-    assert!(s.agenda(from, to).iter().filter(|i| i.calendar == mailcraft_model::pim::LOCAL).all(|i| i.color == sample));
+    assert!(s.agenda(from, to).iter().filter(|i| i.calendar == promail_model::pim::LOCAL).all(|i| i.color == sample));
 }
 
 /// Issue #4: an account kept online only (from when it's added, or switched in Options) has none
@@ -702,7 +702,7 @@ fn an_account_can_be_kept_online_only() {
     assert!(s.accounts.iter().all(|x| x.config.email != "pop@example.org"));
 
     // Snoozed: remembered without the subject (the sample mailbox's keeps it).
-    let snooze = |account: &str, subject: &str| mailcraft_model::organize::Snooze {
+    let snooze = |account: &str, subject: &str| promail_model::organize::Snooze {
         account: account.into(),
         message_id: format!("<{}@example.org>", subject.len()),
         folder: "Snoozed".into(),
@@ -711,14 +711,14 @@ fn an_account_can_be_kept_online_only() {
         subject: subject.into(),
     };
     // (One of an account that's gone, due: dropped, and the rest saved.)
-    let gone = mailcraft_model::organize::Snooze { until: NOW - 60, ..snooze("gone", "Gone") };
+    let gone = promail_model::organize::Snooze { until: NOW - 60, ..snooze("gone", "Gone") };
     s.snoozes = vec![snooze(&a, "SECRET-SNOOZED"), snooze("sample", "Sample snoozed"), gone];
     s.tick();
     let saved = std::fs::read_to_string(store.root().join("snoozes.json")).unwrap();
     assert!(!saved.contains("SECRET-SNOOZED") && saved.contains("Sample snoozed") && saved.contains(&a), "{saved}");
 
     // Opened again: held in memory from the start.
-    let again = Session::open(Some(Store::open(store.root()).unwrap()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let again = Session::open(Some(Store::open(store.root()).unwrap()), promail_model::dates::Clock::new(NOW, 0));
     assert!(again.store.as_ref().unwrap().is_online_only(&a));
     assert!(!again.store.as_ref().unwrap().is_online_only("sample"));
 }
@@ -728,7 +728,7 @@ fn an_account_can_be_kept_online_only() {
 /// own order follows); the order is kept with the settings.
 #[test]
 fn shared_mailboxes_are_mailboxes_of_their_own_in_the_pane() {
-    use mailcraft_model::Folder;
+    use promail_model::Folder;
     let mut s = sample_session("pane-order");
     let a = s
         .run("account.add", &json!({"email": "riley@contoso.example", "password": "pw", "ews": "http://127.0.0.1:1/EWS/Exchange.asmx"}))

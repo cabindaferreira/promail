@@ -12,7 +12,7 @@ fn names_of(ctx: &egui::Context, a: &mut MailApp, n: usize) {
     a.ui.dialog = Some(Dialog::select_names(&c, crate::dialogs::Recipients::To));
     frame(ctx, a, vec![]);
     let Some(Dialog::SelectNames(f)) = a.ui.dialog.as_mut() else { panic!("no dialog") };
-    f.list = (0..n).map(|i| mailcraft_engine::model::EmailAddress::new(format!("Person {i:04}"), format!("p{i:04}@x.example"))).collect();
+    f.list = (0..n).map(|i| promail_engine::model::EmailAddress::new(format!("Person {i:04}"), format!("p{i:04}@x.example"))).collect();
     frame(ctx, a, vec![]);
 }
 
@@ -86,7 +86,7 @@ fn a_long_address_book_scrolls_and_selects() {
 /// A frame of Select Names with 2,000 people (address_book's most), at the top and scrolled,
 /// and a fingerprint of what it draws (the same before and after a change that only makes it
 /// faster). Run in release under the machine's lock:
-/// `cargo test --release -p mailcraft-ui-egui --lib measure_select_names -- --ignored --nocapture`.
+/// `cargo test --release -p promail-ui-egui --lib measure_select_names -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_select_names() {
@@ -142,7 +142,7 @@ fn select_names_adds_to_the_field_asked() {
     a.ui.dialog = Some(Dialog::select_names(&c, Recipients::Bcc));
     frame(&ctx, &mut a, vec![]);
     let Some(Dialog::SelectNames(f)) = a.ui.dialog.as_mut() else { panic!("no dialog") };
-    f.list = (0..3).map(|i| mailcraft_engine::model::EmailAddress::new(format!("Person {i:04}"), format!("p{i:04}@x.example"))).collect();
+    f.list = (0..3).map(|i| promail_engine::model::EmailAddress::new(format!("Person {i:04}"), format!("p{i:04}@x.example"))).collect();
     frame(&ctx, &mut a, vec![]);
     let fields = |a: &MailApp| match a.ui.dialog.as_ref() {
         Some(Dialog::SelectNames(f)) => (f.to.clone(), f.cc.clone(), f.bcc.clone()),

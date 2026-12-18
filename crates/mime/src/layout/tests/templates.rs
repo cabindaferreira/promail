@@ -324,7 +324,7 @@ fn boxes_put_straight_in_outlooks_table_are_shown() {
 
 /// A template's style sheet written into its elements: boxes with classes nested as deep as the
 /// tree goes, a few thousand words at the bottom, timed. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-mime --lib measure_deep_style_sheet -- --ignored --nocapture`.
+/// `cargo test --release -p promail-mime --lib measure_deep_style_sheet -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_deep_style_sheet() {
@@ -338,7 +338,7 @@ fn measure_deep_style_sheet() {
     let t = std::time::Instant::now();
     let styled = inline_css(&html);
     let took = t.elapsed().as_millis();
-    let hash = mailcraft_model::hash::fnv1a(styled.as_bytes());
+    let hash = promail_model::hash::fnv1a(styled.as_bytes());
     println!("MEASURE style sheet into {} KB, 240 boxes deep: {took} ms (written: {hash:016x})", html.len() / 1024);
     assert!(styled.contains("font-size: 14px"), "{}", &styled[..400]);
 }

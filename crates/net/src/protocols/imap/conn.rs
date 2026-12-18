@@ -73,7 +73,7 @@ impl Default for Limits {
 
 /// The error for a command whose responses ran past its byte or count budget.
 fn over_budget() -> NetError {
-    NetError::Protocol("one command's responses went over MailCraft's size budget".into())
+    NetError::Protocol("one command's responses went over Promail's size budget".into())
 }
 
 /// Buffered protocol connection.

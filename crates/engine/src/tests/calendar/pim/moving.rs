@@ -2,14 +2,14 @@
 //! keeps its occurrences taken out out and its changed ones the ones they were, and the guests
 //! hear of all of it.
 
-use mailcraft_model::ical::{self, CalEvent};
-use mailcraft_model::pim::{CalendarInfo, StoredEvent};
+use promail_model::ical::{self, CalEvent};
+use promail_model::pim::{CalendarInfo, StoredEvent};
 
 use super::*;
 
 /// 18:10 in Berlin on a day of November 2026 (UTC+1).
 fn berlin(day: u32, h: i64, m: i64) -> i64 {
-    mailcraft_model::dates::days_from_civil(2026, 11, day) * 86_400 + (h - 1) * 3600 + m * 60
+    promail_model::dates::days_from_civil(2026, 11, day) * 86_400 + (h - 1) * 3600 + m * 60
 }
 
 /// The report's series: the user's daily meeting at 18:10 in Berlin with a guest, in a calendar

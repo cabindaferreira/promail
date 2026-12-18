@@ -342,7 +342,7 @@ fn an_attached_message_is_the_same_each_time() {
     let first = eml();
     assert_eq!(first, eml());
     let inner = crate::parse(&first).unwrap();
-    assert_eq!(inner.message_id, "winmail.15ea124d783d9ef5@mailcraft.invalid");
+    assert_eq!(inner.message_id, "winmail.15ea124d783d9ef5@promail.invalid");
     // One without a date of its own: none read back, not the time it was read.
     let mut a = Vec::new();
     attr(&mut a, 1, ATT_SUBJECT, b"Undated\0");
@@ -609,10 +609,10 @@ fn search_reads_what_a_winmail_dat_holds() {
         .expect("the message builds");
     let d = crate::index_doc(&raw);
     assert_eq!((d.text.as_str(), d.has_text, d.files), ("Only in the winmail.dat", true, 0));
-    let key = mailcraft_model::MessageKey { account: "a".into(), folder: "INBOX".into(), validity: 1, uid: 1 };
-    assert!(!crate::summary_from_header(&raw, key.clone(), mailcraft_model::Flags::default(), 0, 0).has_attachments);
+    let key = promail_model::MessageKey { account: "a".into(), folder: "INBOX".into(), validity: 1, uid: 1 };
+    assert!(!crate::summary_from_header(&raw, key.clone(), promail_model::Flags::default(), 0, 0).has_attachments);
     let raw = outlook_message(outlook_stream());
-    assert!(crate::summary_from_header(&raw, key, mailcraft_model::Flags::default(), 0, 0).has_attachments);
+    assert!(crate::summary_from_header(&raw, key, promail_model::Flags::default(), 0, 0).has_attachments);
 }
 
 /// A picture the body shows is matched by its whole `cid:`, whatever its case; one whose
@@ -714,7 +714,7 @@ fn a_winmail_dat_in_a_draft_is_a_file_when_it_holds_one() {
 }
 
 #[test]
-#[ignore = "a measurement: cargo test --release -p mailcraft-mime --lib rtf_cost -- --ignored --nocapture"]
+#[ignore = "a measurement: cargo test --release -p promail-mime --lib rtf_cost -- --ignored --nocapture"]
 fn rtf_cost() {
     // 4 MB of text, plain and inside a link, as Outlook's own RTF (no HTML in it).
     let text = r"Some words, \'e9t\'e9 and {\b bold} ones. ".repeat(100_000);

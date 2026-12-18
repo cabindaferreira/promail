@@ -3,7 +3,7 @@
 //! the message (`PidLidReminderSet`, `PidLidReminderSignalTime`, `PidLidReminderTime`), which
 //! Graph reads and writes as single-value extended properties.
 
-use mailcraft_model::{Flag, Flags, Op};
+use promail_model::{Flag, Flags, Op};
 use serde_json::{Value, json};
 
 /// The reminder's properties, as Graph names them (PSETID_Common).
@@ -31,7 +31,7 @@ fn extended<'a>(m: &'a Value, id: &str) -> Option<&'a str> {
 /// A time Graph gives (`2026-11-20T09:00:00Z`, with fractions of a second or none, in UTC).
 fn utc(t: &str) -> Option<i64> {
     let t = t.trim();
-    mailcraft_jmap::utc_date(&format!("{}Z", t.get(..19).unwrap_or(t)))
+    promail_jmap::utc_date(&format!("{}Z", t.get(..19).unwrap_or(t)))
 }
 
 /// A message's flags as the model knows them.
@@ -46,7 +46,7 @@ pub(super) fn flags(m: &Value) -> Flags {
     match m.get("flag").and_then(|f| f.get("flagStatus")).and_then(Value::as_str) {
         Some("flagged") => names.push("\\Flagged"),
         // Marked complete: Graph keeps one status for both.
-        Some("complete") => names.push(mailcraft_model::FOLLOW_UP_COMPLETE),
+        Some("complete") => names.push(promail_model::FOLLOW_UP_COMPLETE),
         _ => {}
     }
     let mut f = Flags::from_imap(names);
@@ -59,7 +59,7 @@ pub(super) fn flags(m: &Value) -> Flags {
         .and_then(|d| d.get("dateTime"))
         .and_then(Value::as_str)
         .and_then(utc)
-        .map(|t| mailcraft_model::pim::task_day(t).div_euclid(86_400));
+        .map(|t| promail_model::pim::task_day(t).div_euclid(86_400));
     // Its reminder, when set: when it reminds (a snooze moves that), else its time.
     if extended(m, REMINDER_SET).is_some_and(|v| v.trim().eq_ignore_ascii_case("true")) {
         f.reminder = extended(m, REMINDER_SIGNAL).and_then(utc).or_else(|| extended(m, REMINDER_TIME).and_then(utc));
@@ -74,20 +74,20 @@ pub(super) fn flag_patch(op: &Op) -> Option<Value> {
     match op {
         Op::SetFlag { flag: Flag::Seen, on, .. } => Some(json!({"isRead": on})),
         Op::SetFlag { flag: Flag::Flagged, on, .. } => Some(json!({"flag": {"flagStatus": if *on { "flagged" } else { "notFlagged" }}})),
-        Op::SetKeyword { keyword, on, .. } if keyword.eq_ignore_ascii_case(mailcraft_model::FOLLOW_UP_COMPLETE) => {
+        Op::SetKeyword { keyword, on, .. } if keyword.eq_ignore_ascii_case(promail_model::FOLLOW_UP_COMPLETE) => {
             Some(json!({"flag": {"flagStatus": if *on { "complete" } else { "notFlagged" }}}))
         }
         // A flagged message's days (gap 9), as the instants they start where the user is: sent
         // only for a flagged one (Graph flags one given days).
         Op::SetFollowUp { due, .. } => {
-            let at = |d: &mailcraft_model::FollowUpDay| json!({"dateTime": mailcraft_model::dates::utc_date_time(d.at), "timeZone": "UTC"});
+            let at = |d: &promail_model::FollowUpDay| json!({"dateTime": promail_model::dates::utc_date_time(d.at), "timeZone": "UTC"});
             let day = due.as_ref().map(at).unwrap_or(Value::Null);
             Some(json!({"flag": {"flagStatus": "flagged", "startDateTime": day, "dueDateTime": day}}))
         }
         // A flag's reminder (gap 9): set, at both times (Outlook shows the one, reminds at the
         // other); or no longer set (Graph can't take a property off).
         Op::SetReminder { at: Some(at), .. } => {
-            let at = mailcraft_model::dates::utc_stamp(*at);
+            let at = promail_model::dates::utc_stamp(*at);
             Some(json!({"singleValueExtendedProperties": [
                 {"id": REMINDER_SET, "value": "true"},
                 {"id": REMINDER_TIME, "value": at},
@@ -102,7 +102,7 @@ pub(super) fn flag_patch(op: &Op) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailcraft_model::MessageKey;
+    use promail_model::MessageKey;
 
     /// Mark Complete, its Undo and a flag set again reach Graph's one flag status in the order
     /// the engine sends them; other keywords (categories) stay on this computer.
@@ -111,7 +111,7 @@ mod tests {
         let keys = vec![MessageKey::default()];
         let status = |op: Op| flag_patch(&op).and_then(|p| p["flag"]["flagStatus"].as_str().map(str::to_string));
         let flag = |on| Op::SetFlag { keys: keys.clone(), flag: Flag::Flagged, on };
-        let complete = |on| Op::SetKeyword { keys: keys.clone(), keyword: mailcraft_model::FOLLOW_UP_COMPLETE.into(), on };
+        let complete = |on| Op::SetKeyword { keys: keys.clone(), keyword: promail_model::FOLLOW_UP_COMPLETE.into(), on };
         // Mark Complete: the flag off, then complete.
         assert_eq!([status(flag(false)), status(complete(true))], [Some("notFlagged".into()), Some("complete".into())]);
         // Its Undo, or flagged again: the keyword off, then the flag on.
@@ -119,8 +119,8 @@ mod tests {
         assert_eq!(flag_patch(&Op::SetKeyword { keys: keys.clone(), keyword: "work".into(), on: true }), None);
         assert_eq!(flag_patch(&Op::SetFlag { keys: keys.clone(), flag: Flag::Seen, on: true }), Some(json!({"isRead": true})));
         // A day (gap 9): the instants it starts where the user is, in UTC; none, taken off.
-        let day = mailcraft_model::dates::days_from_civil(2026, 11, 25);
-        let due = mailcraft_model::FollowUpDay { day, at: day * 86_400 - 3600 };
+        let day = promail_model::dates::days_from_civil(2026, 11, 25);
+        let due = promail_model::FollowUpDay { day, at: day * 86_400 - 3600 };
         let at = json!({"dateTime": "2026-11-24T23:00:00", "timeZone": "UTC"});
         assert_eq!(
             flag_patch(&Op::SetFollowUp { keys: keys.clone(), due: Some(due) }),
@@ -137,7 +137,7 @@ mod tests {
     #[test]
     fn a_flags_due_day_is_read() {
         let due = |d: Value| flags(&json!({"flag": {"flagStatus": "flagged", "dueDateTime": d}})).follow_up_due;
-        let day = mailcraft_model::dates::days_from_civil(2026, 11, 20);
+        let day = promail_model::dates::days_from_civil(2026, 11, 20);
         assert_eq!(due(json!({"dateTime": "2026-11-19T18:00:00.0000000", "timeZone": "UTC"})), Some(day), "set six hours east");
         assert_eq!(due(json!({"dateTime": "2026-11-20T05:00:00.0000000", "timeZone": "UTC"})), Some(day), "five hours west");
         assert_eq!(due(json!({"dateTime": "2026-11-20T00:00:00", "timeZone": "Pacific Standard Time"})), None);
@@ -150,7 +150,7 @@ mod tests {
     #[test]
     fn a_flags_reminder_goes_both_ways() {
         let keys = vec![MessageKey::default()];
-        let at = mailcraft_model::dates::days_from_civil(2026, 11, 20) * 86_400 + 9 * 3600;
+        let at = promail_model::dates::days_from_civil(2026, 11, 20) * 86_400 + 9 * 3600;
         let sent = flag_patch(&Op::SetReminder { keys: keys.clone(), at: Some(at) }).unwrap();
         assert_eq!(
             sent,

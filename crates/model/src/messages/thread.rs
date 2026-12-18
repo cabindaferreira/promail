@@ -523,7 +523,7 @@ mod tests {
     fn the_index_places_a_reply_to_an_id_not_listed() {
         // The sent original is listed under a fallback id; the replies name its real one.
         let mut a = indexed("Plan", 1, &index(3, &[]));
-        a.message_id = "<pst.a.1.1@mailcraft.invalid>".into();
+        a.message_id = "<pst.a.1.1@promail.invalid>".into();
         let mut b = indexed("Other words", 5, &index(3, &[1]));
         (b.message_id, b.in_reply_to) = ("<b@x>".into(), "<real-a@x>".into());
         let mut c = indexed("Re: Other words", 6, &index(3, &[1, 2]));
@@ -598,7 +598,7 @@ mod tests {
 
     /// A folder of 50,000 messages in 30,000 threads, threaded: each group's subject was read
     /// again for every comparison of the sort.
-    /// `cargo test --release -p mailcraft-model --lib measure_threads -- --ignored --nocapture`.
+    /// `cargo test --release -p promail-model --lib measure_threads -- --ignored --nocapture`.
     #[test]
     #[ignore = "a measurement: run in release"]
     fn measure_threads() {

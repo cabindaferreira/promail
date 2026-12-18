@@ -1,6 +1,6 @@
 //! Engine tests: a message shown as its text first, its files still coming (issue #24).
 
-use mailcraft_mime as mime;
+use promail_mime as mime;
 
 use super::*;
 

@@ -6,12 +6,12 @@ use super::*;
 /// agenda, the small months' busy days (each an agenda of its own) and the To-Do Bar's week.
 /// 20,000 events, one every six hours from five years ago, each with two guests, 50 of them
 /// weekly series. Run under the heavy lock:
-/// `cargo test --release -p mailcraft-engine --lib measure_agenda_frame -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_agenda_frame -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_agenda_frame() {
-    use mailcraft_model::ical::{Attendee, CalEvent};
-    use mailcraft_model::pim::{LOCAL, StoredEvent};
+    use promail_model::ical::{Attendee, CalEvent};
+    use promail_model::pim::{LOCAL, StoredEvent};
     let mut s = sample_session("measure-agenda");
     let guest = |email: &str| Attendee { email: email.into(), name: "Guest".into(), partstat: "ACCEPTED".into(), rsvp: true, ..Default::default() };
     let p = s.pim_mut("sample");
@@ -43,12 +43,12 @@ fn measure_agenda_frame() {
 
 /// A month's calendar of 200 daily series begun ten years ago, drawn: each was walked from its
 /// first day, 3,650 of them, each time.
-/// `cargo test --release -p mailcraft-engine --lib measure_old_series_frame -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_old_series_frame -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_old_series_frame() {
-    use mailcraft_model::ical::CalEvent;
-    use mailcraft_model::pim::{LOCAL, StoredEvent};
+    use promail_model::ical::CalEvent;
+    use promail_model::pim::{LOCAL, StoredEvent};
     let mut s = sample_session("measure-old-series");
     let p = s.pim_mut("sample");
     for i in 0..200_i64 {
@@ -75,12 +75,12 @@ fn measure_old_series_frame() {
 
 /// Six weeks of 3,000 events as Outlook writes them (some 18 lines kept as written each): each
 /// one's classification and Show as read for every item drawn.
-/// `cargo test --release -p mailcraft-engine --lib measure_outlook_events_frame -- --ignored --nocapture`.
+/// `cargo test --release -p promail-engine --lib measure_outlook_events_frame -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_outlook_events_frame() {
-    use mailcraft_model::ical::CalEvent;
-    use mailcraft_model::pim::{LOCAL, StoredEvent};
+    use promail_model::ical::CalEvent;
+    use promail_model::pim::{LOCAL, StoredEvent};
     let mut s = sample_session("measure-outlook-events");
     let extra: Vec<String> = [
         "X-MICROSOFT-CDO-APPT-SEQUENCE:0",
@@ -127,10 +127,10 @@ fn measure_outlook_events_frame() {
 #[test]
 fn a_calendar_has_its_servers_colour_or_the_one_chosen_here() {
     use crate::CalColor;
-    use mailcraft_model::ical::CalEvent;
-    use mailcraft_model::pim::{CalendarInfo, DavSync, StoredEvent};
+    use promail_model::ical::CalEvent;
+    use promail_model::pim::{CalendarInfo, DavSync, StoredEvent};
     let store = temp("calendar-colour");
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     let cal = "https://dav.example.org/cal/work/".to_string();
     let synced = |server_color: Option<[u8; 3]>| DavSync {
@@ -161,7 +161,7 @@ fn a_calendar_has_its_servers_colour_or_the_one_chosen_here() {
     // Changed on the server meanwhile: still the one chosen here.
     s.apply(Event::DavSynced { account: id.clone(), sync: Box::new(synced(Some([0, 0x82, 0xC9]))) });
     assert_eq!(colour(&s), Some(CalColor::Palette(3)));
-    let s2 = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let s2 = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     assert_eq!(colour(&s2), Some(CalColor::Palette(3)), "kept through a restart");
 
     s.run("calendar.color", &json!({"account": id, "calendar": cal, "color": null})).unwrap();

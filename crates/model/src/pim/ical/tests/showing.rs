@@ -298,7 +298,7 @@ proptest! {
 
 /// An event as Outlook writes it (18 lines kept as written), its classification and Show as read
 /// as each name was looked for alone, then in one pass.
-/// `cargo test --release -p mailcraft-model --lib measure_showing -- --ignored --nocapture`.
+/// `cargo test --release -p promail-model --lib measure_showing -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]
 fn measure_showing() {

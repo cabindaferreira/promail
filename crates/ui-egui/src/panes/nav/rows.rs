@@ -1,7 +1,7 @@
 //! The folder pane's rows: how a folder's, a section heading's look, how tightly they sit (the
 //! density), and the room the first keeps for Minimize.
 
-use mailcraft_engine::FolderDensity;
+use promail_engine::FolderDensity;
 
 use super::*;
 

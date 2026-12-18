@@ -2,7 +2,7 @@
 //! written from any of its addresses, with that address's name, signature and place for
 //! replies, and the server is told that address sends it.
 
-use mailcraft_model::MessageKey;
+use promail_model::MessageKey;
 
 use super::*;
 
@@ -33,10 +33,10 @@ fn body(s: &Session) -> String {
 }
 
 /// The message handed to the network layer: who the server is told sends it, and its source.
-fn sent(s: &mut Session) -> (String, mailcraft_mime::Parsed, Vec<u8>) {
+fn sent(s: &mut Session) -> (String, promail_mime::Parsed, Vec<u8>) {
     let jobs = s.take_jobs();
     let Some(Job::Send { from, raw, .. }) = jobs.into_iter().find(|j| matches!(j, Job::Send { .. })) else { panic!("nothing sent") };
-    (from, mailcraft_mime::parse(&raw).unwrap(), raw)
+    (from, promail_mime::parse(&raw).unwrap(), raw)
 }
 
 /// Addresses are added to an account, changed and taken out; what can't be one is refused, and
@@ -190,7 +190,7 @@ fn replies_and_drafts_keep_the_address() {
         _ => None,
     });
     let Some((raw, folder)) = draft else { panic!("no draft: {jobs:?}") };
-    assert_eq!(mailcraft_mime::parse(&raw).unwrap().from.email, "shop@example.org");
+    assert_eq!(promail_mime::parse(&raw).unwrap().from.email, "shop@example.org");
     let draft = put(&mut s, &id, &folder, 5, &raw);
     s.run("draft.edit", &json!({"key": draft.to_id()})).unwrap();
     assert_eq!(s.compose.as_ref().unwrap().from, "shop@example.org");
@@ -249,7 +249,7 @@ fn a_jmap_servers_identities_become_the_accounts_addresses() {
     s.take_jobs();
     s.run("account.findAddresses", &json!({"account": id})).unwrap();
     assert!(matches!(s.take_jobs().as_slice(), [Job::FindIdentities { account }] if account == &id));
-    let identity = |email: &str, name: &str, reply_to: &str| mailcraft_model::Identity {
+    let identity = |email: &str, name: &str, reply_to: &str| promail_model::Identity {
         email: email.into(),
         name: name.into(),
         reply_to: reply_to.into(),
@@ -313,12 +313,12 @@ fn what_is_being_written_is_neither_lost_nor_opened_twice() {
     s.run("account.remove", &json!({"account": other})).unwrap();
     assert!(s.compose.as_ref().is_some_and(|c| c.body.contains("Half written")));
     assert!(s.run("compose.send", &json!({})).is_err());
-    // MailCraft closed like that: kept all the same, and being written again when it opens
+    // Promail closed like that: kept all the same, and being written again when it opens
     // (with no Drafts folder to go to, it was let go).
     assert_eq!(s.keep_drafts(), 1);
-    let again = Session::open(s.store.clone(), mailcraft_model::dates::Clock::new(NOW, 0));
-    assert!(again.all_composes().any(|c| c.body.contains("Half written") && c.window), "back when MailCraft opens");
-    assert!(Session::open(s.store.clone(), mailcraft_model::dates::Clock::new(NOW, 0)).all_composes().next().is_none(), "once");
+    let again = Session::open(s.store.clone(), promail_model::dates::Clock::new(NOW, 0));
+    assert!(again.all_composes().any(|c| c.body.contains("Half written") && c.window), "back when Promail opens");
+    assert!(Session::open(s.store.clone(), promail_model::dates::Clock::new(NOW, 0)).all_composes().next().is_none(), "once");
     let third =
         s.run("account.add", &json!({"email": "cy@example.net", "password": "pw", "name": "Cy"})).unwrap()["account"].as_str().unwrap().to_string();
     assert_eq!(s.compose.as_ref().unwrap().account, third);
@@ -393,6 +393,6 @@ fn new_mail_is_written_from_the_address_chosen_for_it() {
     s.run("compose.discard", &json!({})).unwrap();
     s.run("account.setAddress", &json!({"account": id, "address": "press@example.org", "newMail": true})).unwrap();
     let kept = serde_json::to_value(config(&s)).unwrap();
-    let back: mailcraft_model::AccountConfig = serde_json::from_value(kept).unwrap();
+    let back: promail_model::AccountConfig = serde_json::from_value(kept).unwrap();
     assert_eq!(back.new_mail_from(), "press@example.org");
 }

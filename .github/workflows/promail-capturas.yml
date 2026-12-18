@@ -19,11 +19,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Rebrand as Promail
+      - name: Version
         shell: bash
         run: |
-          python -m pip install --quiet pillow
-          python promail/rebrand.py
+          python promail/versao.py
+          python promail/capturas/exemplo.py
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
@@ -33,7 +33,7 @@ jobs:
           save-if: false
       - name: Build
         shell: pwsh
-        run: cargo build --release --locked -p mailcraft --target x86_64-pc-windows-msvc
+        run: cargo build --release --locked -p promail --target x86_64-pc-windows-msvc
       - name: Portuguese, as a free install would be set to (nothing locked)
         shell: pwsh
         run: |
@@ -58,8 +58,10 @@ jobs:
       - name: Screenshots
         shell: pwsh
         run: |
-          $exe = (Resolve-Path target/x86_64-pc-windows-msvc/release/mailcraft.exe).Path
-          $env:WGPU_FORCE_FALLBACK_ADAPTER = '1'
+          $exe = (Resolve-Path target/x86_64-pc-windows-msvc/release/promail.exe).Path
+          # A full-size screen: the runner starts at 1024x768.
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop } catch { Write-Output "::warning::resolution: $_" }
+          Start-Sleep 3
           Add-Type -AssemblyName System.Drawing, System.Windows.Forms
           Add-Type @'
           using System; using System.Runtime.InteropServices;
@@ -72,6 +74,7 @@ jobs:
           '@
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           Write-Output "Screen: $($b.Width)x$($b.Height)"
+          $ww = [Math]::Min(1600, $b.Width); $wh = [Math]::Min(1000, $b.Height)
           New-Item -ItemType Directory -Force shots | Out-Null
           $scenes = [ordered]@{
             'leitura'       = @('--light', '--cmd', 'list.open={"key":"sample:1:1:INBOX"}')
@@ -84,7 +87,9 @@ jobs:
             'chat-escolha'  = @('--light', '--cmd', 'view.chat')
             'chat-whatsapp' = @('--light', '--cmd', 'chat.service={"service":"whatsapp"}', '--cmd', 'view.chat')
             'chat-telegram' = @('--dark', '--cmd', 'chat.service={"service":"telegram"}', '--cmd', 'view.chat')
-            'chat-empresa'  = @('--light', '--cmd', 'chat.url={"url":"https://talk.procenter.co.ao"}', '--cmd', 'view.chat')
+            'calendario'    = @('--light', '--cmd', 'view.calendar')
+            'contactos'     = @('--light', '--cmd', 'view.people')
+            'tarefas'       = @('--dark', '--cmd', 'view.tasks')
           }
           foreach ($name in $scenes.Keys) {
             $data = Join-Path $env:RUNNER_TEMP "promail-$name"
@@ -95,11 +100,11 @@ jobs:
             $h = [IntPtr]::Zero
             for ($i = 0; $i -lt 60 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $p.Refresh(); $h = $p.MainWindowHandle }
             if ($h -eq [IntPtr]::Zero) { Write-Output "::warning::${name}: no window"; Stop-Process $p -Force -ErrorAction SilentlyContinue; continue }
-            [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
+            [W]::MoveWindow($h, 0, 0, $ww, $wh, $true) | Out-Null
             [W]::SetForegroundWindow($h) | Out-Null
             # The first handle may be a window of the start, gone by now: the real one, again.
             Start-Sleep 3; $p.Refresh(); $h = $p.MainWindowHandle
-            [W]::MoveWindow($h, 0, 0, $b.Width, $b.Height, $true) | Out-Null
+            [W]::MoveWindow($h, 0, 0, $ww, $wh, $true) | Out-Null
             [W]::SetForegroundWindow($h) | Out-Null
             Start-Sleep $(if ($name -like 'chat-*') { 30 } else { 10 })
             $r = New-Object W+R; [W]::GetWindowRect($h, [ref]$r) | Out-Null
@@ -110,9 +115,9 @@ jobs:
             $g.CopyFromScreen($x, $y, 0, 0, $bmp.Size)
             $bmp.Save((Join-Path shots "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
             $g.Dispose(); $bmp.Dispose()
-            Write-Output "${name}: window '$((Get-Process -Id $p.Id -ErrorAction SilentlyContinue).MainWindowTitle)', processes: $((Get-Process | Where-Object { $_.ProcessName -match 'mailcraft|promail' } | ForEach-Object { "$($_.Id):$($_.MainWindowTitle)" }) -join ', ')"
+            Write-Output "${name}: window '$((Get-Process -Id $p.Id -ErrorAction SilentlyContinue).MainWindowTitle)', processes: $((Get-Process | Where-Object { $_.ProcessName -match 'promail|promail' } | ForEach-Object { "$($_.Id):$($_.MainWindowTitle)" }) -join ', ')"
             $mb = { param($n) [int]((Get-Process $n -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB) }
-            Write-Output "${name}: memory $(& $mb 'mailcraft') MB, web view $(& $mb 'msedgewebview2') MB"
+            Write-Output "${name}: memory $(& $mb 'promail') MB, web view $(& $mb 'msedgewebview2') MB"
             # Closed as a person does: it must go by itself, its web view with it.
             if ($name -like 'chat-*') {
               $p.Refresh(); $p.CloseMainWindow() | Out-Null

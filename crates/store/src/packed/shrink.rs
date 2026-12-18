@@ -31,7 +31,7 @@
 use std::collections::BTreeSet;
 use std::time::{Duration, Instant};
 
-use mailcraft_model::job::{PACE_ONE, Work, compact_ms, next_pace};
+use promail_model::job::{PACE_ONE, Work, compact_ms, next_pace};
 use redb::CompactionMode;
 
 use super::compact::{BIGGEST, Next, batch_after, compress, count};

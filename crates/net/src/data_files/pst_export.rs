@@ -1,6 +1,6 @@
 //! Exporting an account's mail to an Outlook data file (`.pst`).
 //!
-//! The file is written with MailCraft's own `.pst` crate (`mailcraft-pst`; MS-PST, Unicode format):
+//! The file is written with Promail's own `.pst` crate (`promail-pst`; MS-PST, Unicode format):
 //! each folder kept on this computer becomes a folder of the same name, and
 //! the account's Sent, Trash, Drafts and Junk folders go to the file's own Sent Items, Deleted
 //! Items, Drafts and Junk Email ([`place`]). Each message whose body is here goes in with its
@@ -30,14 +30,14 @@ use std::io;
 use std::path::Path;
 use std::rc::Rc;
 
-use mailcraft_mime as mime;
-use mailcraft_model::organize::FollowUpDays;
-use mailcraft_model::{Folder, FolderRole, MessageKey, utf7};
-use mailcraft_pst::{
+use promail_mime as mime;
+use promail_model::organize::FollowUpDays;
+use promail_model::{Folder, FolderRole, MessageKey, utf7};
+use promail_pst::{
     Format, NodeId,
     write::{self, BatchMessage, NewAttachment, NewMessage, NewProperty, NewRecipient, PropertyKey, RecipientType},
 };
-use mailcraft_store::Store;
+use promail_store::Store;
 
 mod archive;
 mod calendar;
@@ -121,7 +121,7 @@ fn ids_in(path: &Path) -> Result<HashMap<String, Vec<Vec<String>>>, String> {
                 for row in contents.rows_matrix().take(super::pst::MAX_ROWS) {
                     let Ok(props) = any.message_properties(row.id(), &[0x1035]) else { continue };
                     if let Some(id) = props.get(0x1035).and_then(crate::pst::text_of) {
-                        let places = ids.entry(mailcraft_model::thread::norm_id(&id)).or_default();
+                        let places = ids.entry(promail_model::thread::norm_id(&id)).or_default();
                         if !places.contains(&names) {
                             places.push(names.clone());
                         }
@@ -153,7 +153,7 @@ fn ids_in(path: &Path) -> Result<HashMap<String, Vec<Vec<String>>>, String> {
 
 /// Write `account`'s mail to a data file at `path`, named `name` when it's new; a file already
 /// there is added to. `follow_up`: when flagged messages are due and completed ones were done
-/// (local days, by [`mailcraft_model::Summary::follow_up_id`]). Calls `progress` with the number of messages
+/// (local days, by [`promail_model::Summary::follow_up_id`]). Calls `progress` with the number of messages
 /// written so far.
 pub fn export(
     store: &Store,
@@ -195,7 +195,7 @@ fn write_file(
     let format = if existing { format_of(&temp) } else { Format::Unicode };
     // The special folders a file added to records, else the names a new one gets.
     let targets = place::Targets::of(existing.then_some(temp.as_path()));
-    let pim: mailcraft_model::pim::Pim = store.load_account_doc(account, mailcraft_model::pim::PIM_DOC).unwrap_or_default();
+    let pim: promail_model::pim::Pim = store.load_account_doc(account, promail_model::pim::PIM_DOC).unwrap_or_default();
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| i64::try_from(d.as_secs()).unwrap_or(0)).unwrap_or(0);
     let owner = owner(store, account, &pim);
     // Where the mail went, so the contacts, notes and tasks of a new file don't go there.
@@ -314,7 +314,7 @@ fn there_already(had: &HashMap<String, Vec<Vec<String>>>, id: &str, folder: Opti
     if id.trim().is_empty() {
         return false;
     }
-    match (had.get(&mailcraft_model::thread::norm_id(id)), folder) {
+    match (had.get(&promail_model::thread::norm_id(id)), folder) {
         (Some(places), Some(folder)) => places.iter().any(|p| p.as_slice() == folder),
         (Some(_), None) => true,
         (None, _) => false,
@@ -324,15 +324,15 @@ fn there_already(had: &HashMap<String, Vec<Vec<String>>>, id: &str, folder: Opti
 /// Whose mail and calendar `account`'s are: its addresses (the one it sends from, the one it
 /// signs in as, the one its provider says it signed in as), the meetings its calendar keeps as a
 /// guest, and this computer's zone.
-fn owner_addresses(a: &mailcraft_model::AccountConfig) -> Vec<String> {
+fn owner_addresses(a: &promail_model::AccountConfig) -> Vec<String> {
     let known = a.addresses().chain([a.username.as_str(), a.oauth_user.as_deref().unwrap_or_default()]);
     known.filter(|m| m.contains('@')).map(str::to_string).collect()
 }
 
-fn owner(store: &Store, account: &str, pim: &mailcraft_model::pim::Pim) -> calendar::Owner {
+fn owner(store: &Store, account: &str, pim: &promail_model::pim::Pim) -> calendar::Owner {
     let config = store.load_accounts().unwrap_or_default().into_iter().find(|a| a.id == account);
     let me = config.map(|a| owner_addresses(&a)).unwrap_or_default();
-    let zone = iana_time_zone::get_timezone().ok().and_then(|z| mailcraft_model::zone::Zone::named(&z)).unwrap_or_default();
+    let zone = iana_time_zone::get_timezone().ok().and_then(|z| promail_model::zone::Zone::named(&z)).unwrap_or_default();
     calendar::Owner { me, guest: pim.guest_copies.clone(), zone }
 }
 
@@ -383,7 +383,7 @@ pub fn task_pattern(rule: &str, from: i64) -> Option<(Vec<u8>, bool)> {
 /// A contact's and a task's text as the import reads it back, what an export kept there
 /// (`pst_pim::rest`) put back in its place. For the fuzz target.
 #[doc(hidden)]
-pub fn read_back_text(body: &str) -> (mailcraft_model::vcard::Card, mailcraft_model::pim::Task) {
+pub fn read_back_text(body: &str) -> (promail_model::vcard::Card, promail_model::pim::Task) {
     let x = crate::pst_pim::Extra::default();
     (crate::pst_pim::card_of(&x, body, "c".into()), crate::pst_pim::task_of(&x, "Task", body, 0, "t".into()))
 }
@@ -394,7 +394,7 @@ pub fn read_back_text(body: &str) -> (mailcraft_model::vcard::Card, mailcraft_mo
 /// series. For the fuzz target, whose reader reads it back.
 #[doc(hidden)]
 pub fn appointment_pattern(rule: &str, start: i64, tzid: &str, moves: &[(usize, i64, &str)]) -> Option<Vec<u8>> {
-    use mailcraft_model::ical::{self, CalEvent};
+    use promail_model::ical::{self, CalEvent};
     let e = CalEvent { uid: "u".into(), start, end: start.saturating_add(3600), tzid: tzid.into(), rrule: Some(rule.into()), ..Default::default() };
     let all = ical::starts(&e, i64::MAX);
     let own: Vec<CalEvent> = moves

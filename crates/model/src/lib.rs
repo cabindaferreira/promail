@@ -1,4 +1,4 @@
-//! MailCraft data model.
+//! Promail data model.
 //!
 //! Pure data and algorithms shared by every layer: accounts and servers, folders (with their
 //! RFC 6154 special-use roles), message keys and summaries, flags, the jobs the engine asks the
@@ -14,8 +14,8 @@ pub mod encoding;
 pub mod job;
 pub mod load;
 pub mod mailto;
-pub mod outlook;
 pub mod messages;
+pub mod outlook;
 pub mod pim;
 pub mod search;
 

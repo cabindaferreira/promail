@@ -22,10 +22,10 @@ impl MailApp {
 
     /// What the command `id` writes as a PDF (its `params` and the path), printed as `name`: handed
     /// to the system's printing ([`Self::hand_to_printer`]). Not asked where to save it first
-    /// (that's Save as PDF): a copy of MailCraft's own, in its scratch folder.
+    /// (that's Save as PDF): a copy of Promail's own, in its scratch folder.
     pub(super) fn print_with(&mut self, name: &str, id: &str, mut params: Value, quick: bool) {
         let title = name.to_string();
-        let name = mailcraft_engine::mime::sanitize_filename(&format!("{name}.pdf"));
+        let name = promail_engine::mime::sanitize_filename(&format!("{name}.pdf"));
         let Some(dir) = crate::scratch_dir("print") else {
             self.session.notice(tl!("There's no folder to put the PDF in for the viewer"), true);
             return;
@@ -49,7 +49,7 @@ impl MailApp {
                     return;
                 }
                 // One that's there and couldn't be written over: held.
-                Err(mailcraft_engine::CmdError::Failed(e)) if path.is_file() => {
+                Err(promail_engine::CmdError::Failed(e)) if path.is_file() => {
                     first_error.get_or_insert(e);
                 }
                 Err(e) => {
@@ -114,7 +114,7 @@ impl MailApp {
         let mut names: Vec<String> = Vec::new();
         let mut files = Vec::new();
         for i in v {
-            let name = mailcraft_engine::mime::sanitize_filename(&self.attachment_name(i)).to_lowercase();
+            let name = promail_engine::mime::sanitize_filename(&self.attachment_name(i)).to_lowercase();
             let before = names.iter().filter(|n| **n == name).count();
             names.push(name);
             if let Some(path) = self.attachment_to_temp_in(i, false, (before > 0).then_some(before.saturating_add(1))) {
@@ -126,7 +126,7 @@ impl MailApp {
 
     /// An attachment downloaded (the browser's, to save or open it).
     fn download_attachment(&mut self, i: usize) {
-        let name = mailcraft_engine::mime::sanitize_filename(&self.attachment_name(i));
+        let name = promail_engine::mime::sanitize_filename(&self.attachment_name(i));
         match self.session.attachment_bytes(i) {
             Ok(b) => self.services.download(&name, &b),
             Err(e) => self.session.notice(e.to_string(), true),
@@ -186,7 +186,7 @@ impl MailApp {
             // One that can't be had is said, not skipped unseen (the rest looked like all).
             for (i, name) in files {
                 match self.session.attachment_bytes(i) {
-                    Ok(b) => self.services.download(&mailcraft_engine::mime::sanitize_filename(&name), &b),
+                    Ok(b) => self.services.download(&promail_engine::mime::sanitize_filename(&name), &b),
                     Err(e) => self.session.notice(tf!("{name} couldn't be downloaded: {error}", name = name, error = e), true),
                 }
             }
@@ -210,7 +210,7 @@ impl MailApp {
     /// A file name for the open message (its subject, made safe).
     pub(crate) fn message_file_name(&self) -> String {
         let subject = self.session.reading.as_ref().and_then(|r| r.parsed.as_ref()).map(|p| p.subject.clone()).unwrap_or_default();
-        let name = mailcraft_engine::mime::sanitize_filename(if subject.trim().is_empty() { "message" } else { &subject });
+        let name = promail_engine::mime::sanitize_filename(if subject.trim().is_empty() { "message" } else { &subject });
         name.chars().take(80).collect()
     }
 
@@ -225,7 +225,7 @@ impl MailApp {
         if !self.ui.has_files {
             return None;
         }
-        let name = mailcraft_engine::mime::sanitize_filename(&self.attachment_name(i));
+        let name = promail_engine::mime::sanitize_filename(&self.attachment_name(i));
         let from = self.session.reading.as_ref().map(|r| format!("{}#{i}", r.key.to_id())).filter(|_| open);
         self.write_for_app(&name, "attachment.save", json!({"index": i, "open": open}), from, sub)
     }
@@ -262,7 +262,7 @@ impl MailApp {
                     return Some(path);
                 }
                 // Not written over a file that's there: one its app holds.
-                Err(mailcraft_engine::CmdError::Failed(e)) if from.is_some() && path.is_file() => {
+                Err(promail_engine::CmdError::Failed(e)) if from.is_some() && path.is_file() => {
                     if self.ui.opened_files.get(&path) == from.as_ref() {
                         return Some(path);
                     }
@@ -295,7 +295,7 @@ impl MailApp {
             .notes("")
             .iter()
             .find(|n| n.note.uid == uid)
-            .and_then(|n| n.note.kept_files().get(index).map(|f| mailcraft_engine::mime::sanitize_filename(f.file_name())))
+            .and_then(|n| n.note.kept_files().get(index).map(|f| promail_engine::mime::sanitize_filename(f.file_name())))
             .unwrap_or_else(|| "attachment".into());
         if open {
             let from = Some(format!("note:{uid}#{index}"));

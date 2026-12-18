@@ -1,11 +1,11 @@
 //! UI tests: an account's data file made smaller. The File page's row (what could be given
 //! back, Compact now, what it came to), the dialog in each part, the status bar, the idle policy
-//! told how long MailCraft was left alone and an idle compaction stopped by the user coming back,
-//! and compacting as MailCraft closes; every state drawn in light, dark and right to left.
+//! told how long Promail was left alone and an idle compaction stopped by the user coming back,
+//! and compacting as Promail closes; every state drawn in light, dark and right to left.
 
-use mailcraft_engine::Compacting;
-use mailcraft_engine::model::Job;
-use mailcraft_engine::model::job::{CompactMode, CompactPhase, CompactReport, DataFileHealth, Work};
+use promail_engine::Compacting;
+use promail_engine::model::Job;
+use promail_engine::model::job::{CompactMode, CompactPhase, CompactReport, DataFileHealth, Work};
 
 use super::*;
 use crate::Action;
@@ -17,7 +17,7 @@ const TALL: egui::Vec2 = egui::vec2(1280.0, 2400.0);
 /// The window over a store of data files, with one account kept in one.
 fn with_data_file(name: &str) -> (MailApp, Jobs, String) {
     let dir = scratch(&format!("compact-{name}"));
-    let store = scratch_store(Store::open_packed(dir.join("app"), dir.join("MailCraft Files")).unwrap());
+    let store = scratch_store(Store::open_packed(dir.join("app"), dir.join("Promail Files")).unwrap());
     let mut s = Session::open(Some(store), Clock::new(NOW, 0));
     let id = kept_in_a_data_file(&mut s, "zoe@example.org");
     let jobs = Jobs::default();
@@ -27,10 +27,10 @@ fn with_data_file(name: &str) -> (MailApp, Jobs, String) {
 /// An account added whose mail is kept in a data file of its own; its id.
 fn kept_in_a_data_file(s: &mut Session, email: &str) -> String {
     let id = s.run("account.add", &json!({"email": email, "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
-    let inbox = mailcraft_engine::model::Folder {
+    let inbox = promail_engine::model::Folder {
         account: id.clone(),
         path: "INBOX".into(),
-        role: mailcraft_engine::model::FolderRole::Inbox,
+        role: promail_engine::model::FolderRole::Inbox,
         selectable: true,
         ..Default::default()
     };
@@ -265,7 +265,7 @@ fn closing_compacts_when_chosen_and_short_and_offers_a_long_one() {
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
     measured(&mut a, &id, bloated());
-    // Off unless chosen: MailCraft just closes.
+    // Off unless chosen: Promail just closes.
     close(&ctx, &mut a);
     assert!(a.ui.dialog.is_none() && !a.ui.close_asked);
 
@@ -300,14 +300,14 @@ fn closing_compacts_when_chosen_and_short_and_offers_a_long_one() {
     assert!(matches!(&a.ui.dialog, Some(Dialog::Compacting { closing: true, .. })));
     frame(&ctx, &mut a, vec![]);
     assert!(jobs.take().iter().any(|j| matches!(j, Job::CompactDataFile { mode: CompactMode::Manual, .. })));
-    // Close now: closed though it runs (stopped as MailCraft goes; what's done is kept).
+    // Close now: closed though it runs (stopped as Promail goes; what's done is kept).
     a.act(Action::CompactOnClose(None));
     assert!(a.ui.closing_anyway && a.ui.close_now);
 }
 
 /// "Compact, then close" clicked in the offer compacts the data file and closes once it's done.
 /// The dialog is put away before its answer runs, and the answer once read the account from it:
-/// on a 38 GB file MailCraft closed at once with nothing compacted.
+/// on a 38 GB file Promail closed at once with nothing compacted.
 #[test]
 fn compact_then_close_clicked_compacts_before_closing() {
     let (mut a, jobs, id) = with_data_file("close-click");
@@ -349,7 +349,7 @@ fn compact_then_close_clicked_compacts_before_closing() {
 }
 
 #[test]
-fn putting_the_closing_dialog_away_keeps_mailcraft_open() {
+fn putting_the_closing_dialog_away_keeps_promail_open() {
     let (mut a, _jobs, id) = with_data_file("close-kept");
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
@@ -362,7 +362,7 @@ fn putting_the_closing_dialog_away_keeps_mailcraft_open() {
     assert!(!a.ui.compact.closing, "the close is off");
     a.session.apply(MailEvent::Compacted { account: id.clone(), report: Box::new(CompactReport { mode: CompactMode::Close, ..Default::default() }) });
     frame(&ctx, &mut a, vec![]);
-    assert!(!a.ui.closing_anyway && !a.ui.close_now, "done, and MailCraft stays open");
+    assert!(!a.ui.closing_anyway && !a.ui.close_now, "done, and Promail stays open");
 }
 
 /// A compaction is said in the Activity panel, how far it has come with it.
@@ -388,7 +388,7 @@ fn the_activity_panel_shows_a_compaction() {
 }
 
 /// Closing waits for every data file it compacts: the dialog goes on to the next as one ends,
-/// and MailCraft closes once the last is done (it once stayed open, the close dropped silently).
+/// and Promail closes once the last is done (it once stayed open, the close dropped silently).
 #[test]
 fn closing_waits_for_every_data_file_it_compacts() {
     let (mut a, jobs, id) = with_data_file("close-two");

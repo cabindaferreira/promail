@@ -1,7 +1,7 @@
 //! OpenPGP's MIME (RFC 3156, PGP/MIME): finding what protects a message (`multipart/signed` with
 //! an `application/pgp-signature`, `multipart/encrypted` with `application/pgp-encrypted`, or a
 //! PGP block in a text alone), writing them for sending, and the keys a message carries (its
-//! `Autocrypt:` header, `application/pgp-keys` parts). The cryptography is `mailcraft-pgp`'s;
+//! `Autocrypt:` header, `application/pgp-keys` parts). The cryptography is `promail-pgp`'s;
 //! taking a message apart and putting it back together is S/MIME's ([`super`]).
 //!
 //! As with S/MIME, only a message protected as a whole counts (EFAIL): a signed or encrypted

@@ -158,7 +158,9 @@ pub fn account(profile: &str, values: &BTreeMap<String, RegValue>, unprotect: &d
         (Kind::Imap, Some(imap), "IMAP User", "IMAP Password")
     } else if let Some(pop) = server(values, "POP3") {
         (Kind::Pop, Some(pop), "POP3 User", "POP3 Password")
-    } else if MICROSOFT_CLSIDS.iter().any(|c| *c == clsid) || values.contains_key("Service UID") && values.contains_key("Account Name") && email_is_microsoft(&email) {
+    } else if MICROSOFT_CLSIDS.iter().any(|c| *c == clsid)
+        || values.contains_key("Service UID") && values.contains_key("Account Name") && email_is_microsoft(&email)
+    {
         (Kind::Microsoft, None, "", "")
     } else {
         return None;

@@ -13,7 +13,7 @@ fn add(s: &mut Session) -> String {
 
 #[test]
 fn a_calendar_only_account_starts_with_its_server_and_no_mail_one() {
-    let mut s = Session::open(Some(temp("calendar-only-add")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("calendar-only-add")), promail_model::dates::Clock::new(NOW, 0));
     let id = add(&mut s);
     let c = s.account(&id).unwrap().config.clone();
     assert!(c.is_calendar_only() && c.is_local() && c.has_server());
@@ -28,7 +28,7 @@ fn a_calendar_only_account_starts_with_its_server_and_no_mail_one() {
     assert!(!s.account(&id).unwrap().is_data_file());
     // Opened again, it connects again.
     let store = s.store.clone();
-    let mut again = Session::open(store, mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut again = Session::open(store, promail_model::dates::Clock::new(NOW, 0));
     assert!(again.take_jobs().iter().any(|j| matches!(j, Job::Start { account, .. } if account.id == id)));
     // Send / Receive and working offline take it in; a plain local account isn't.
     let local = again.run("account.add", &json!({"email": "me@example.org", "local": true})).unwrap()["account"].as_str().unwrap().to_string();
@@ -36,7 +36,7 @@ fn a_calendar_only_account_starts_with_its_server_and_no_mail_one() {
     assert_eq!(again.sync_all(None), 1);
     assert!(matches!(again.take_jobs().as_slice(), [Job::SyncAll { account }] if *account == id));
     again.set_work_offline(true);
-    assert_eq!(again.account(&id).unwrap().status, mailcraft_model::SyncStatus::Offline);
+    assert_eq!(again.account(&id).unwrap().status, promail_model::SyncStatus::Offline);
     assert!(again.account(&local).is_some());
 }
 
@@ -69,7 +69,7 @@ fn it_is_no_mailbox_in_the_folder_pane() {
 
 #[test]
 fn what_it_needs_is_asked_for() {
-    let mut s = Session::open(Some(temp("calendar-only-asks")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("calendar-only-asks")), promail_model::dates::Clock::new(NOW, 0));
     let add = |s: &mut Session, v: serde_json::Value| s.run("account.add", &v).err().map(|e| e.to_string());
     assert!(add(&mut s, json!({"email": "zoe@example.org", "dav": SERVER})).is_some_and(|e| e.contains("password")));
     assert!(add(&mut s, json!({"dav": SERVER, "password": "pw"})).is_some_and(|e| e.contains("email")));
@@ -88,23 +88,18 @@ fn what_it_needs_is_asked_for() {
 
 #[test]
 fn its_calendar_and_contacts_go_to_its_server() {
-    let mut s = Session::open(Some(temp("calendar-only-changes")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("calendar-only-changes")), promail_model::dates::Clock::new(NOW, 0));
     let id = add(&mut s);
     s.take_jobs();
     // Waiting for its calendars, as an invitation's arrival does for any account's.
     assert!(s.calendars_pending(&id));
     let cal = "https://cloud.example.org/remote.php/dav/calendars/zoe/personal/".to_string();
     let book = "https://cloud.example.org/remote.php/dav/addressbooks/users/zoe/contacts/".to_string();
-    let sync = mailcraft_model::pim::DavSync {
+    let sync = promail_model::pim::DavSync {
         caldav_home: Some("https://cloud.example.org/remote.php/dav/calendars/zoe/".into()),
-        calendars: Some(vec![mailcraft_model::pim::CalendarInfo {
-            id: cal.clone(),
-            name: "Personal".into(),
-            ctag: "1".into(),
-            ..Default::default()
-        }]),
+        calendars: Some(vec![promail_model::pim::CalendarInfo { id: cal.clone(), name: "Personal".into(), ctag: "1".into(), ..Default::default() }]),
         carddav_home: Some("https://cloud.example.org/remote.php/dav/addressbooks/users/zoe/".into()),
-        books: Some(vec![mailcraft_model::pim::BookInfo { id: book.clone(), name: "Contacts".into(), ..Default::default() }]),
+        books: Some(vec![promail_model::pim::BookInfo { id: book.clone(), name: "Contacts".into(), ..Default::default() }]),
         checked: NOW,
         ..Default::default()
     };
@@ -121,7 +116,7 @@ fn its_calendar_and_contacts_go_to_its_server() {
 
 #[test]
 fn its_server_and_sign_in_can_change_but_not_go() {
-    let mut s = Session::open(Some(temp("calendar-only-settings")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("calendar-only-settings")), promail_model::dates::Clock::new(NOW, 0));
     let id = add(&mut s);
     s.take_jobs();
     // Its server's address: changed through Calendars and contacts, never emptied.
@@ -154,12 +149,12 @@ fn its_server_and_sign_in_can_change_but_not_go() {
 #[test]
 fn a_meetings_invitations_go_through_a_server_that_schedules() {
     for schedules in [true, false] {
-        let mut s = Session::open(Some(temp(&format!("calendar-only-meetings-{schedules}"))), mailcraft_model::dates::Clock::new(NOW, 0));
+        let mut s = Session::open(Some(temp(&format!("calendar-only-meetings-{schedules}"))), promail_model::dates::Clock::new(NOW, 0));
         let id = add(&mut s);
         let cal = "https://cloud.example.org/remote.php/dav/calendars/zoe/personal/".to_string();
-        let sync = mailcraft_model::pim::DavSync {
+        let sync = promail_model::pim::DavSync {
             caldav_home: Some("https://cloud.example.org/remote.php/dav/calendars/zoe/".into()),
-            calendars: Some(vec![mailcraft_model::pim::CalendarInfo { id: cal.clone(), name: "Personal".into(), ..Default::default() }]),
+            calendars: Some(vec![promail_model::pim::CalendarInfo { id: cal.clone(), name: "Personal".into(), ..Default::default() }]),
             auto_schedule: Some(schedules),
             checked: NOW,
             ..Default::default()
@@ -189,7 +184,7 @@ fn a_meetings_invitations_go_through_a_server_that_schedules() {
 /// looked at by Send / Receive on it; a time set again makes it look by itself as before.
 #[test]
 fn an_account_looking_only_when_asked_is_left_out_of_send_receive_for_all() {
-    let mut s = Session::open(Some(temp("check-by-hand")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("check-by-hand")), promail_model::dates::Clock::new(NOW, 0));
     let add = |s: &mut Session, email: &str| {
         let p = json!({"email": email, "deferSignIn": true, "imapHost": "imap.example.org", "imapPort": 993, "smtpHost": "smtp.example.org", "smtpPort": 465});
         s.run("account.add", &p).unwrap()["account"].as_str().unwrap().to_string()

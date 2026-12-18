@@ -1,4 +1,4 @@
-//! Data files: which MailCraft data folder each is an account of. A data folder has an id of its
+//! Data files: which Promail data folder each is an account of. A data folder has an id of its
 //! own, made once (`datafolder.json` in its root), and every data file it makes says it's that
 //! folder's (`owner` in the file's `META`: the id, and the folder's path to show). A copy beside
 //! an Outlook file found by another data folder (the CLI's, a `--data` run) is then told apart
@@ -40,7 +40,7 @@ fn new_id(root: &Path) -> String {
 }
 
 /// The id in the data folder at `root`: `Ok(None)` when it has none; an `InvalidData` error when
-/// the file is there but isn't one (damaged, or not MailCraft's).
+/// the file is there but isn't one (damaged, or not Promail's).
 pub(crate) fn read_folder_id(root: &Path) -> io::Result<Option<String>> {
     let path = root.join(FOLDER_ID);
     let bytes = match fs::metadata(&path) {
@@ -122,7 +122,7 @@ pub fn fuzz_data_folder(input: &[u8]) -> bool {
         let shared = [r"\\", "//", r"\/", r"/\"].iter().any(|s| p.starts_with(s));
         p.len() <= PATH_MAX && !p.contains('\0') && !shared && p.as_ref() == path
     });
-    let _ = names_copy(input, &beside::same_key(Path::new("C:/Mail/Archive.mailcraft")), Some("Archive.mailcraft"));
+    let _ = names_copy(input, &beside::same_key(Path::new("C:/Mail/Archive.promail")), Some("Archive.promail"));
     let account_ok = account_from(input).is_none_or(|a| !a.is_empty() && a.len() <= OWNER_MAX);
     id_ok && owner_ok && path_ok && account_ok
 }

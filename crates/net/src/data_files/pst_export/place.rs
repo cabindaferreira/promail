@@ -3,9 +3,9 @@
 //! own special folders.
 
 use super::*;
-use mailcraft_pst::write::SpecialFolder as Special;
+use promail_pst::write::SpecialFolder as Special;
 
-/// The roles that have a special folder in a data file. MailCraft has no Outbox folder.
+/// The roles that have a special folder in a data file. Promail has no Outbox folder.
 pub(super) const SPECIAL: [(FolderRole, Special); 4] = [
     (FolderRole::Sent, Special::SentItems),
     (FolderRole::Trash, Special::DeletedItems),

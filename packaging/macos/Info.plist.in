@@ -33,13 +33,13 @@
     <string>zh-Hant</string>
   </array>
   <key>CFBundleDisplayName</key>
-  <string>MailCraft</string>
+  <string>Promail</string>
   <key>CFBundleName</key>
-  <string>MailCraft</string>
+  <string>Promail</string>
   <key>CFBundleExecutable</key>
-  <string>MailCraft</string>
+  <string>Promail</string>
   <key>CFBundleIdentifier</key>
-  <string>io.github.zidan44.MailCraft</string>
+  <string>io.github.cabindaferreira.Promail</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -50,12 +50,12 @@
   <string>@SHORT_VERSION@</string>
   <key>CFBundleVersion</key>
   <string>@SHORT_VERSION@</string>
-  <key>MailCraftVersion</key>
+  <key>PromailVersion</key>
   <string>@VERSION@</string>
-  <key>MailCraftBuildCommit</key>
+  <key>PromailBuildCommit</key>
   <string>@BUILD_SHA@</string>
   <key>CFBundleIconFile</key>
-  <string>MailCraft</string>
+  <string>Promail</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.productivity</string>
   <!-- Must match MACOSX_DEPLOYMENT_TARGET in package.sh. Big Sur is the first release on
@@ -69,21 +69,21 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the MailCraft authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the Promail authors. MIT OR Apache-2.0.</string>
 
-  <!-- Documents MailCraft can be asked to open. Rank Alternate: it shows up in Open With and
+  <!-- Documents Promail can be asked to open. Rank Alternate: it shows up in Open With and
        can be picked as the default in Get Info, but never takes a type over by itself. A saved
        message opens for reading; events and contacts are imported. macOS delivers them through
-       an Apple event that apps/mailcraft/src/platform/apple_events.rs reads.
+       an Apple event that apps/promail/src/platform/apple_events.rs reads.
 
        There is deliberately no CFBundleURLTypes entry for mailto. Links arrive as a different
-       Apple event that MailCraft has no safe way to receive yet, so registering the scheme would
+       Apple event that Promail has no safe way to receive yet, so registering the scheme would
        start the app and drop the address. -->
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>MailCraft saved message</string>
+      <string>Promail saved message</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>public.email-message</string>
@@ -96,7 +96,7 @@
     </dict>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>MailCraft iCalendar file</string>
+      <string>Promail iCalendar file</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>public.calendar-event</string>
@@ -109,7 +109,7 @@
     </dict>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>MailCraft vCard file</string>
+      <string>Promail vCard file</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>public.vcard</string>
@@ -120,12 +120,12 @@
       <string>Viewer</string>
     </dict>
     <!-- Any other file, to be dropped on the Dock icon and sent (issue #96): attached to a new
-         message (apple_events.rs). Rank None: MailCraft never becomes the app a type opens with
+         message (apple_events.rs). Rank None: Promail never becomes the app a type opens with
          and isn't offered for one; it takes a file only when it's given one. No folder:
          public.data is files alone. -->
     <dict>
       <key>CFBundleTypeName</key>
-      <string>MailCraft attachment</string>
+      <string>Promail attachment</string>
       <key>LSItemContentTypes</key>
       <array>
         <string>public.data</string>

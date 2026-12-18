@@ -4,7 +4,7 @@
 //! so nothing leaves the mailbox before its copy is there.
 
 use super::*;
-use mailcraft_model::Summary;
+use promail_model::Summary;
 
 /// Which mail an archive takes.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

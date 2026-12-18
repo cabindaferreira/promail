@@ -1,12 +1,12 @@
 //! Imports as the pool runs them: one at a time into an account, stopped as asked, and never
-//! holding MailCraft up as it closes.
+//! holding Promail up as it closes.
 
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
-use mailcraft_model::Summary;
-use mailcraft_model::job::{DataFileKind, ImportPhase, StopHow};
-use mailcraft_pst::write::{self, BatchMessage, NewMessage, NewRecipient, RecipientType};
+use promail_model::Summary;
+use promail_model::job::{DataFileKind, ImportPhase, StopHow};
+use promail_pst::write::{self, BatchMessage, NewMessage, NewRecipient, RecipientType};
 
 use super::*;
 use crate::data_files::test_data::filetime;
@@ -101,7 +101,7 @@ pub(super) fn space_for(key: &str) -> Option<Arc<dyn crate::space::Space>> {
 /// of its own; and a pool over a store of data files beside it, whose imports into `account`
 /// take `ms` longer an item.
 fn setup(name: &str, inbox: usize, projects: usize, account: &str, ms: u64) -> (PathBuf, String, Store, Pool) {
-    let dir = std::env::temp_dir().join(format!("mailcraft-imports-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("promail-imports-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let pst = dir.join("in.pst");
@@ -247,7 +247,7 @@ fn removing_an_account_mid_import_stops_it_and_leaves_no_file() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// Thrown away, then MailCraft closes (which pauses every import): it stays thrown away, and
+/// Thrown away, then Promail closes (which pauses every import): it stays thrown away, and
 /// nothing of it is left to go on with.
 #[test]
 fn a_discard_then_closing_stays_a_discard() {
@@ -291,7 +291,7 @@ fn removing_a_paused_import_completes() {
 
 /// An import thrown away removes the data file it wrote, and nothing later does by the account's
 /// name: an account added under the same id once it's over keeps its mail when the pool next
-/// lets go of ended imports, and when MailCraft closes.
+/// lets go of ended imports, and when Promail closes.
 #[test]
 fn a_discarded_import_never_removes_a_later_accounts_file() {
     let (dir, pst, store, mut p) = setup("reuse", 2000, 0, "u1", 10);
@@ -367,7 +367,7 @@ fn a_file_looked_at_is_imported_as_planned_then() {
     };
     assert_eq!(*messages, 30, "{report:?}");
     let skips: Vec<_> = report.skips.iter().map(|s| (s.reason, s.count)).collect();
-    assert_eq!(skips, [(mailcraft_model::job::SkipReason::FolderUnreadable, 1)], "{report:?}");
+    assert_eq!(skips, [(promail_model::job::SkipReason::FolderUnreadable, 1)], "{report:?}");
     assert_eq!(listed("l2"), [("INBOX".to_string(), 30)], "what came in is listed");
     // By the plan made as it was looked at, the same fault left nothing out.
     assert_eq!(listed("l1").iter().map(|(_, n)| n).sum::<usize>(), 35, "{:?}", listed("l1"));
@@ -485,11 +485,11 @@ fn an_import_queued_and_thrown_away_gives_way_to_the_next() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A MailCraft data file whose copy is cancelled, or paused, once part of it is in: none of it
+/// A Promail data file whose copy is cancelled, or paused, once part of it is in: none of it
 /// is kept (a part of a data file is folder lists naming messages not there, all of them another
 /// account's), and a cancel ends as a file that couldn't be opened.
 #[test]
-fn a_mailcraft_copy_stopped_part_way_keeps_nothing() {
+fn a_promail_copy_stopped_part_way_keeps_nothing() {
     let (dir, _pst, store, mut p) = setup("copy-stop", 0, 0, "m1", 200);
     let source = big_data_file(&dir);
     let path = source.to_string_lossy().into_owned();
@@ -521,16 +521,16 @@ fn a_mailcraft_copy_stopped_part_way_keeps_nothing() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A MailCraft data file whose copy finds the drive full: as it begins, it waits on the user with
+/// A Promail data file whose copy finds the drive full: as it begins, it waits on the user with
 /// nothing copied; part-way, none of it is kept (as when paused) and it waits the same. Gone on
 /// with once there's room, it's copied whole.
 #[test]
-fn a_mailcraft_copy_onto_a_full_drive_waits_with_nothing_kept() {
+fn a_promail_copy_onto_a_full_drive_waits_with_nothing_kept() {
     let (dir, _pst, store, mut p) = setup("copy-full", 0, 0, "c1", 0);
     let source = big_data_file(&dir);
     let path = source.to_string_lossy().into_owned();
     let blocked = |e: &Event| matches!(e, Event::ImportProgress { progress, .. } if progress.phase == ImportPhase::Blocked);
-    let full = |seen: &[Event], free: u64| matches!(seen.last(), Some(Event::ImportProgress { progress, .. }) if progress.blocked == Some(mailcraft_model::job::Blocked::DiskFull { free }));
+    let full = |seen: &[Event], free: u64| matches!(seen.last(), Some(Event::ImportProgress { progress, .. }) if progress.blocked == Some(promail_model::job::Blocked::DiskFull { free }));
     // Too full to begin: asked once, nothing copied.
     let drive = give_drive("c1", Filling::new(0, LOW_SPACE - 1));
     p.submit(Job::ImportPst { account: "c1".into(), path: path.clone(), resume: false });
@@ -548,7 +548,7 @@ fn a_mailcraft_copy_onto_a_full_drive_waits_with_nothing_kept() {
     p.submit(Job::InspectDataFile { path: path.clone() });
     let seen = until(&p, "the file looked at", |e| matches!(e, Event::DataFileInspected { .. }));
     let Some(Event::DataFileInspected { facts, .. }) = seen.last() else { panic!("{seen:?}") };
-    assert_eq!((facts.kind, facts.size, facts.free), (DataFileKind::MailCraft, size, Some(short)), "{facts:?}");
+    assert_eq!((facts.kind, facts.size, facts.free), (DataFileKind::Promail, size, Some(short)), "{facts:?}");
     assert!(facts.need > 2 * size + NEED_EXTRA && facts.need > short, "{facts:?}");
     let drive = give_drive("c1", Filling::new(0, short));
     p.submit(Job::ImportPst { account: "c1".into(), path: path.clone(), resume: true });
@@ -580,7 +580,7 @@ fn a_mailcraft_copy_onto_a_full_drive_waits_with_nothing_kept() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A MailCraft data file of more than one batch, in `dir`: big messages that don't compress, filed
+/// A Promail data file of more than one batch, in `dir`: big messages that don't compress, filed
 /// after the folder list, so the list comes in with the first batch.
 fn big_data_file(dir: &Path) -> PathBuf {
     let old = Store::open_packed(dir.join("old"), dir.join("Old Files")).unwrap();
@@ -601,7 +601,7 @@ fn big_data_file(dir: &Path) -> PathBuf {
     source
 }
 
-/// Paused as MailCraft closes, an import asked to go on does, from where it stopped: it ends with
+/// Paused as Promail closes, an import asked to go on does, from where it stopped: it ends with
 /// every message, in two runs. Asked to go on with a file that's gone, it waits on the user,
 /// saying why.
 #[test]
@@ -639,7 +639,7 @@ fn a_paused_import_goes_on_where_it_stopped() {
     p2.submit(Job::ImportPst { account: "g2".into(), path: pst2, resume: true });
     let seen = until(&p2, "the import to wait", |e| matches!(e, Event::ImportProgress { progress, .. } if progress.phase == ImportPhase::Blocked));
     assert!(
-        matches!(seen.last(), Some(Event::ImportProgress { progress, .. }) if progress.blocked == Some(mailcraft_model::job::Blocked::SourceMissing)),
+        matches!(seen.last(), Some(Event::ImportProgress { progress, .. }) if progress.blocked == Some(promail_model::job::Blocked::SourceMissing)),
         "{seen:?}"
     );
     assert!(!seen.iter().any(ended), "nothing ends: it waits");
@@ -719,7 +719,7 @@ fn a_full_drive_stops_an_import_with_nothing_lost() {
     let blocked = |e: &Event| matches!(e, Event::ImportProgress { progress, .. } if progress.phase == ImportPhase::Blocked);
     let seen = until(&p, "the import to wait or end", |e| blocked(e) || ended(e));
     let Some(Event::ImportProgress { progress, .. }) = seen.last() else { panic!("{seen:?}") };
-    assert_eq!(progress.blocked, Some(mailcraft_model::job::Blocked::DiskFull { free: 300 << 20 }));
+    assert_eq!(progress.blocked, Some(promail_model::job::Blocked::DiskFull { free: 300 << 20 }));
     assert!(progress.imported > 0 && progress.imported < 2020, "stopped part-way: {progress:?}");
     assert_eq!(progress.skipped, 0, "nothing counted as left out");
     assert!(drive.asks() >= 2);
@@ -731,7 +731,7 @@ fn a_full_drive_stops_an_import_with_nothing_lost() {
     p.submit(Job::ImportPst { account: "f1".into(), path: pst.clone(), resume: true });
     let seen = until(&p, "the import to wait or end", |e| blocked(e) || ended(e));
     assert!(
-        matches!(seen.last(), Some(Event::ImportProgress { progress, .. }) if progress.blocked == Some(mailcraft_model::job::Blocked::DiskFull { free: LOW_SPACE - 1 })),
+        matches!(seen.last(), Some(Event::ImportProgress { progress, .. }) if progress.blocked == Some(promail_model::job::Blocked::DiskFull { free: LOW_SPACE - 1 })),
         "{seen:?}"
     );
     assert_eq!(drive.asks(), 1);
@@ -749,7 +749,7 @@ fn a_full_drive_stops_an_import_with_nothing_lost() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A data file looked at says how big MailCraft's copy will be, the room asked for, and the room
+/// A data file looked at says how big Promail's copy will be, the room asked for, and the room
 /// there is where the data files go (none when that can't be told).
 #[test]
 fn a_file_looked_at_says_the_room_for_its_copy() {
@@ -774,11 +774,11 @@ fn a_file_looked_at_says_the_room_for_its_copy() {
     let Some(Event::DataFileInspected { facts, .. }) = seen.last() else { panic!("{seen:?}") };
     assert!(facts.error.is_some() && !facts.destination.is_empty(), "{facts:?}");
     assert!(facts.free.is_some(), "the drive's own room: {facts:?}");
-    // A copy beside it made by another MailCraft data folder, closed now: said to be that one's.
+    // A copy beside it made by another Promail data folder, closed now: said to be that one's.
     let theirs = dir.join("their data");
     let other = Store::open_packed(&theirs, dir.join("their files")).unwrap();
     other.place_beside("t1", Path::new(&pst)).unwrap();
-    let (size, modified) = mailcraft_store::file_stamp(Path::new(&pst)).unwrap();
+    let (size, modified) = promail_store::file_stamp(Path::new(&pst)).unwrap();
     other
         .save_account_doc("t1", "import.json", &serde_json::json!({"state": "done", "source": {"path": pst, "size": size, "modified": modified}}))
         .unwrap();

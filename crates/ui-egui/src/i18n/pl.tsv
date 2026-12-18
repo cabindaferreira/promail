@@ -1,6 +1,6 @@
-# MailCraft interface strings: Polish (polski).
+# Promail interface strings: Polish (polski).
 # context<TAB>English<TAB>translation; escapes \n \t \\. Placeholders like {name} stay as they are.
-# Written for MailCraft (clean room): no wording is taken from other mail clients.
+# Written for Promail (clean room): no wording is taken from other mail clients.
 
 	  Loading folders…	  Wczytywanie folderów…
 	(Top level)	(Najwyższy poziom)
@@ -131,8 +131,8 @@
 	Local-first: mail is cached on this computer for fast offline search. Passwords stay in the system keychain.	Najpierw lokalnie: poczta jest przechowywana na tym komputerze, co umożliwia szybkie wyszukiwanie offline. Hasła pozostają w systemowym magazynie kluczy.
 	Looking up the server settings…	Wyszukiwanie ustawień serwera…
 	Mail from {sender}	Wiadomości od {sender}
-	MailCraft	MailCraft
-	MailCraft {version} · an ArtCraft app · MIT OR Apache-2.0	MailCraft {version} · aplikacja ArtCraft · MIT OR Apache-2.0
+	Promail	Promail
+	Promail {version} · an ArtCraft app · MIT OR Apache-2.0	Promail {version} · aplikacja ArtCraft · MIT OR Apache-2.0
 	Mar	mar
 	Mark all as read	Oznacz wszystkie jako przeczytane
 	Mark as read	Oznacz jako przeczytane
@@ -280,18 +280,18 @@
 	Server settings	Ustawienia serwera
 	Servers: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})	Serwery: {imap} (IMAP {imap_port}), {smtp} (SMTP {smtp_port})
 	Show a desktop notification when new mail arrives	Pokazuj powiadomienie na pulpicie po nadejściu nowej poczty
-	Keep MailCraft running when its window is closed	Pozostaw MailCraft uruchomiony po zamknięciu okna
-	Start MailCraft in the notification area	Uruchamiaj MailCraft w obszarze powiadomień
-	Start MailCraft minimized	Uruchamiaj MailCraft zminimalizowany
-	Start MailCraft when you sign in	Uruchamiaj MailCraft po zalogowaniu
+	Keep Promail running when its window is closed	Pozostaw Promail uruchomiony po zamknięciu okna
+	Start Promail in the notification area	Uruchamiaj Promail w obszarze powiadomień
+	Start Promail minimized	Uruchamiaj Promail zminimalizowany
+	Start Promail when you sign in	Uruchamiaj Promail po zalogowaniu
 	It starts as you sign in to this computer and checks for mail. Its window comes up too, unless it's kept running when closed and started put away (below).	Uruchamia się, gdy logujesz się na tym komputerze, i sprawdza pocztę. Okno też się otwiera, chyba że program działa dalej po zamknięciu i uruchamia się ukryty (poniżej).
-	Starting MailCraft at sign-in couldn't be changed: {error}	Nie można zmienić uruchamiania MailCraft po zalogowaniu: {error}
+	Starting Promail at sign-in couldn't be changed: {error}	Nie można zmienić uruchamiania Promail po zalogowaniu: {error}
 	It checks for mail and announces it with its window put away, as when it's closed. Started to open a link or a file, it opens the window.	Sprawdza pocztę i powiadamia o niej przy schowanym oknie, tak jak po jego zamknięciu. Uruchomiony w celu otwarcia łącza lub pliku, otwiera okno.
 	Show the unread mail on its icon	Pokazuj nieprzeczytaną pocztę na ikonie
-	How many unread messages the Inboxes have, in the corner of MailCraft's icon in the notification area	Liczba nieprzeczytanych wiadomości w Skrzynkach odbiorczych, w rogu ikony MailCraft w obszarze powiadomień
+	How many unread messages the Inboxes have, in the corner of Promail's icon in the notification area	Liczba nieprzeczytanych wiadomości w Skrzynkach odbiorczych, w rogu ikony Promail w obszarze powiadomień
 	It stays in the notification area, checks for mail and announces it. Exit on the File page, or in its icon's menu, closes it.	Pozostaje w obszarze powiadomień, sprawdza pocztę i powiadamia o nowej. Zamyka go polecenie „Zakończ” na stronie „Plik” lub w menu ikony.
-	Its window is minimized, and MailCraft goes on checking for mail and announcing it. Exit on the File page closes it.	Okno zostaje zminimalizowane, a MailCraft nadal sprawdza pocztę i powiadamia o nowej. Zamyka go polecenie „Zakończ” na stronie „Plik”.
-	Open MailCraft	Otwórz MailCraft
+	Its window is minimized, and Promail goes on checking for mail and announcing it. Exit on the File page closes it.	Okno zostaje zminimalizowane, a Promail nadal sprawdza pocztę i powiadamia o nowej. Zamyka go polecenie „Zakończ” na stronie „Plik”.
+	Open Promail	Otwórz Promail
 	Show as plain text	Pokaż jako zwykły tekst
 	Show formatted	Pokaż z formatowaniem
 	Show in Favorites	Pokaż w Ulubionych
@@ -353,7 +353,7 @@
 	Waiting in the Outbox: it will be sent when you're back online.	Oczekuje w Skrzynce nadawczej: zostanie wysłana po przywróceniu połączenia.
 	Wed	śr
 	Wednesday	środa
-	Welcome to MailCraft	Witamy w MailCraft
+	Welcome to Promail	Witamy w Promail
 	Without encryption your password travels in the clear. Use only for local test servers.	Bez szyfrowania hasło jest przesyłane otwartym tekstem. Używaj tylko w przypadku lokalnych serwerów testowych.
 	Work	Praca
 	Write your message…	Napisz wiadomość…
@@ -378,7 +378,7 @@
 	{n} new messages	Nowe wiadomości: {n}
 	• List	• Lista
 	Select a message to read it	Wybierz wiadomość, aby ją przeczytać
-	MailCraft – Sample mailbox	MailCraft – Przykładowa skrzynka pocztowa
+	Promail – Sample mailbox	Promail – Przykładowa skrzynka pocztowa
 	Mail server	Serwer poczty
 	IMAP and SMTP	IMAP i SMTP
 	JMAP	JMAP
@@ -387,7 +387,7 @@
 	Open in new window	Otwórz w nowym oknie
 	{subject} – Message	{subject} – Wiadomość
 	About	O programie
-	About MailCraft	MailCraft – informacje
+	About Promail	Promail – informacje
 	Account information	Informacje o koncie
 	Account settings	Ustawienia konta
 	Free and open source · MIT OR Apache-2.0	Bezpłatny i otwartoźródłowy · MIT OR Apache-2.0
@@ -415,8 +415,8 @@
 	Inbox and notifications	Skrzynka odbiorcza i powiadomienia
 	Info	Informacje
 	Kept on this computer: {size}	Na tym komputerze: {size}
-	MailCraft talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	MailCraft łączy się tylko z Twoimi serwerami poczty, przez szyfrowane połączenia. Obrazy z internetu są ładowane tylko na Twoje żądanie.
-	MailCraft {version}	MailCraft {version}
+	Promail talks only to your own mail servers, over encrypted connections. Pictures from the web load only when you ask.	Promail łączy się tylko z Twoimi serwerami poczty, przez szyfrowane połączenia. Obrazy z internetu są ładowane tylko na Twoje żądanie.
+	Promail {version}	Promail {version}
 	Mailbox	Skrzynka pocztowa
 	Mailbox settings	Ustawienia skrzynki pocztowej
 	Manage rules	Zarządzaj regułami
@@ -543,10 +543,10 @@
 	Exchange (Microsoft 365)	Exchange (Microsoft 365)
 	Exchange (Microsoft Graph)	Exchange (Microsoft Graph)
 	Server: {url} (Microsoft Graph)	Serwer: {url} (Microsoft Graph)
-	Signing in with Microsoft isn't set up in this copy of MailCraft.	Logowanie przez konto Microsoft nie jest skonfigurowane w tej kopii programu MailCraft.
+	Signing in with Microsoft isn't set up in this copy of Promail.	Logowanie przez konto Microsoft nie jest skonfigurowane w tej kopii programu Promail.
 	Syncs through Microsoft Graph, for work and school accounts where IMAP is switched off. You sign in with Microsoft in the browser: no password is stored.	Synchronizacja przez Microsoft Graph, dla kont służbowych i szkolnych z wyłączonym protokołem IMAP. Logowanie odbywa się przez Microsoft w przeglądarce: hasło nie jest przechowywane.
-	In the browser, MailCraft works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	W przeglądarce MailCraft działa z dostawcami JMAP. Hasło pozostaje tylko w tej karcie i jest wysyłane wyłącznie do Twojego serwera poczty.
-	Your mail in the browser. Add a JMAP account (such as Fastmail): MailCraft talks to your mail server directly, and your password stays in this tab only.	Twoja poczta w przeglądarce. Dodaj konto JMAP (np. Fastmail): MailCraft łączy się bezpośrednio z Twoim serwerem poczty, a hasło pozostaje tylko w tej karcie.
+	In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server.	W przeglądarce Promail działa z dostawcami JMAP. Hasło pozostaje tylko w tej karcie i jest wysyłane wyłącznie do Twojego serwera poczty.
+	Your mail in the browser. Add a JMAP account (such as Fastmail): Promail talks to your mail server directly, and your password stays in this tab only.	Twoja poczta w przeglądarce. Dodaj konto JMAP (np. Fastmail): Promail łączy się bezpośrednio z Twoim serwerem poczty, a hasło pozostaje tylko w tej karcie.
 	Pop out	Otwórz w osobnym oknie
 	Pop in	Przywróć do okienka odczytu
 	Back to the reading pane	Wróć do okienka odczytu
@@ -612,12 +612,12 @@
 	Open folder	Otwórz folder
 	Move…	Przenieś…
 	Save as an Outlook data file…	Zapisz jako plik danych programu Outlook…
-	Moves to {folder} the next time MailCraft starts.	Przeniesienie do {folder} nastąpi przy następnym uruchomieniu programu MailCraft.
-	Chosen when MailCraft was started (--data or MAILCRAFT_DATA), so it can't be moved here.	Wybrano przy uruchamianiu programu MailCraft (--data lub MAILCRAFT_DATA), więc nie można go tu przenieść.
+	Moves to {folder} the next time Promail starts.	Przeniesienie do {folder} nastąpi przy następnym uruchomieniu programu Promail.
+	Chosen when Promail was started (--data or PROMAIL_DATA), so it can't be moved here.	Wybrano przy uruchamianiu programu Promail (--data lub PROMAIL_DATA), więc nie można go tu przenieść.
 	Your mail couldn't be moved, so it stays where it was: {error}	Nie można przenieść poczty, więc pozostaje w dotychczasowym miejscu: {error}
 	Your mail is now kept in {folder}	Poczta jest teraz przechowywana w {folder}
-	Your mail moves there the next time MailCraft starts.	Poczta zostanie tam przeniesiona przy następnym uruchomieniu programu MailCraft.
-	Each account's mail, contacts and calendar are kept in a MailCraft data file (.mailcraft) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .mailcraft file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	Poczta, kontakty i kalendarz każdego konta są przechowywane w pliku danych programu MailCraft (.mailcraft) w tym folderze, podobnie jak Outlook przechowuje każde konto w pliku .pst w folderze Outlook Files. Otwarty plik danych programu Outlook otrzymuje tutaj własny plik .mailcraft; plik programu Outlook pozostaje bez zmian. Aby mieć kopię w formacie .pst, użyj polecenia Zapisz jako plik danych programu Outlook w sekcji Informacje.
+	Your mail moves there the next time Promail starts.	Poczta zostanie tam przeniesiona przy następnym uruchomieniu programu Promail.
+	Each account's mail, contacts and calendar are kept in a Promail data file (.promail) in this folder, as Outlook keeps each account in a .pst in Outlook Files. An Outlook data file you open gets a .promail file of its own here; Outlook's file is left as it was. To have a copy as a .pst, use Save as an Outlook data file under Info.	Poczta, kontakty i kalendarz każdego konta są przechowywane w pliku danych programu Promail (.promail) w tym folderze, podobnie jak Outlook przechowuje każde konto w pliku .pst w folderze Outlook Files. Otwarty plik danych programu Outlook otrzymuje tutaj własny plik .promail; plik programu Outlook pozostaje bez zmian. Aby mieć kopię w formacie .pst, użyj polecenia Zapisz jako plik danych programu Outlook w sekcji Informacje.
 	Keep a copy of downloaded mail on the server	Zachowaj kopię pobranych wiadomości na serwerze
 	Remove it from the server after	Usuń ją z serwera po
 	days	dniach
@@ -713,7 +713,7 @@
 	Don't send before	Nie wysyłaj przed
 	Have replies sent to another address	Wysyłaj odpowiedzi na inny adres
 	Held in the Outbox: it will be sent {when}.	Wstrzymano w Skrzynce nadawczej: zostanie wysłana {when}.
-	Keep it in the Outbox and send it later (MailCraft has to be running then)	Zatrzymaj w Skrzynce nadawczej i wyślij później (program MailCraft musi być wtedy uruchomiony)
+	Keep it in the Outbox and send it later (Promail has to be running then)	Zatrzymaj w Skrzynce nadawczej i wyślij później (program Promail musi być wtedy uruchomiony)
 	Replies to	Odpowiedzi do
 	Send right away	Wyślij od razu
 	Sends {when}	Wysyłka: {when}
@@ -750,7 +750,7 @@
 	Clear formatting	Wyczyść formatowanie
 	Insert link	Wstaw link
 	The selected text	Zaznaczony tekst
-	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of MailCraft wasn't built with Microsoft sign-in, so it can't add this account.	Adresy Outlook.com, Hotmail i Live łączą się tylko przez „Zaloguj się przez Microsoft”: Microsoft nie przyjmuje już haseł z aplikacji pocztowych. Ta kopia MailCraft nie została zbudowana z logowaniem Microsoft, więc nie może dodać tego konta.
+	Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account.	Adresy Outlook.com, Hotmail i Live łączą się tylko przez „Zaloguj się przez Microsoft”: Microsoft nie przyjmuje już haseł z aplikacji pocztowych. Ta kopia Promail nie została zbudowana z logowaniem Microsoft, więc nie może dodać tego konta.
 	Back to message	Wróć do wiadomości
 	Esc	Esc
 	Open it in its app, or save it.	Otwórz go w odpowiedniej aplikacji lub zapisz.
@@ -785,9 +785,9 @@
 	Public Folders	Foldery publiczne
 	Copy the whole message	Kopiuj całą wiadomość
 	Existing data file (optional)	Istniejący plik danych (opcjonalnie)
-	Mail from an old .pst or .mailcraft file comes in first	Najpierw zostanie wczytana poczta ze starego pliku .pst lub .mailcraft
+	Mail from an old .pst or .promail file comes in first	Najpierw zostanie wczytana poczta ze starego pliku .pst lub .promail
 	Open a data file	Otwórz plik danych
-	Bring in an Outlook data file (.pst) or a MailCraft one (.mailcraft). It opens as a mailbox of its own, with its folders, kept on this computer.	Wczytaj plik danych programu Outlook (.pst) lub MailCraft (.mailcraft). Otworzy się jako osobna skrzynka pocztowa z własnymi folderami, przechowywana na tym komputerze.
+	Bring in an Outlook data file (.pst) or a Promail one (.promail). It opens as a mailbox of its own, with its folders, kept on this computer.	Wczytaj plik danych programu Outlook (.pst) lub Promail (.promail). Otworzy się jako osobna skrzynka pocztowa z własnymi folderami, przechowywana na tym komputerze.
 	Move up	Przenieś w górę
 	Move down	Przenieś w dół
 	Updating…	Aktualizowanie…
@@ -801,7 +801,7 @@
 	Trust this computer's mail server?	Ufać serwerowi poczty na tym komputerze?
 	{host} is on this computer and shows a certificate it made itself, which no authority vouches for. A program that connects a mail service to mail apps does this. Trust it only if you set that program up.	{host} działa na tym komputerze i przedstawia certyfikat wystawiony samemu sobie, za który nie poręcza żaden urząd certyfikacji. Tak działa program łączący usługę pocztową z aplikacjami pocztowymi. Zaufaj mu tylko wtedy, gdy ten program został skonfigurowany przez Ciebie.
 	Certificate fingerprint (SHA-256)	Odcisk palca certyfikatu (SHA-256)
-	MailCraft asks again if the server shows another certificate.	MailCraft zapyta ponownie, jeśli serwer przedstawi inny certyfikat.
+	Promail asks again if the server shows another certificate.	Promail zapyta ponownie, jeśli serwer przedstawi inny certyfikat.
 	Trust this certificate	Ufaj temu certyfikatowi
 	Certificate not trusted yet	Certyfikat nie jest jeszcze zaufany
 	The mailbox won't open	Nie można otworzyć skrzynki pocztowej
@@ -882,29 +882,29 @@
 	Delete this contact?	Usunąć ten kontakt?
 	This contact will be deleted, along with everything kept about them. This can't be undone.	Ten kontakt zostanie usunięty wraz ze wszystkimi przechowywanymi o nim informacjami. Tej operacji nie można cofnąć.
 	Export…	Eksportuj…
-	{file} isn't a MailCraft backup.	{file} nie jest kopią zapasową MailCraft.
-	A backup is brought in where MailCraft runs in the browser.	Kopię zapasową wczytuje się tam, gdzie MailCraft działa w przeglądarce.
+	{file} isn't a Promail backup.	{file} nie jest kopią zapasową Promail.
+	A backup is brought in where Promail runs in the browser.	Kopię zapasową wczytuje się tam, gdzie Promail działa w przeglądarce.
 	Backup saved as {file}	Kopia zapasowa zapisana jako {file}
 	Restore…	Przywróć…
 	Bring a backup file in. It takes the place of what's kept here now.	Wczytaj plik kopii zapasowej. Zastąpi on to, co jest tu teraz przechowywane.
 	Back up…	Utwórz kopię zapasową…
 	Save what's kept here to a file, with a password if you like.	Zapisz w pliku to, co jest tu przechowywane, opcjonalnie z hasłem.
-	MailCraft keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	MailCraft przechowuje konta, ustawienia i pocztę tylko w tej przeglądarce. Wyczyszczenie danych przeglądarki dla tej witryny je usuwa: plik kopii zapasowej je przywróci, tutaj lub w innej przeglądarce.
+	Promail keeps your accounts, settings and mail in this browser only. Clearing the browser's data for this site removes them: a backup file brings them back, here or in another browser.	Promail przechowuje konta, ustawienia i pocztę tylko w tej przeglądarce. Wyczyszczenie danych przeglądarki dla tej witryny je usuwa: plik kopii zapasowej je przywróci, tutaj lub w innej przeglądarce.
 	Backup	Kopia zapasowa
 	The backup's password	Hasło kopii zapasowej
-	This takes the place of everything MailCraft keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Spowoduje to zastąpienie wszystkiego, co MailCraft przechowuje teraz w tej przeglądarce: kont, ich ustawień i poczty. Hasło do każdego konta trzeba będzie podać ponownie.
+	This takes the place of everything Promail keeps in this browser now: its accounts, their settings and their mail. Each account's password is asked for again.	Spowoduje to zastąpienie wszystkiego, co Promail przechowuje teraz w tej przeglądarce: kont, ich ustawień i poczty. Hasło do każdego konta trzeba będzie podać ponownie.
 	Restore from a backup…	Przywróć z kopii zapasowej…
 	Restore from backup	Przywracanie z kopii zapasowej
 	The two passwords aren't the same.	Hasła nie są takie same.
 	Save backup	Zapisz kopię zapasową
-	The file can't be opened without this password: MailCraft can't recover it.	Bez tego hasła nie można otworzyć pliku: MailCraft nie może go odzyskać.
+	The file can't be opened without this password: Promail can't recover it.	Bez tego hasła nie można otworzyć pliku: Promail nie może go odzyskać.
 	Without a password, anyone who has the file can read what's in it.	Bez hasła każdy, kto ma ten plik, może odczytać jego zawartość.
 	The password again	Powtórz hasło
 	Password for the file (optional)	Hasło do pliku (opcjonalnie)
 	Include the mail downloaded to this browser	Dołącz pocztę pobraną do tej przeglądarki
 	Your accounts and their settings, rules, signatures, calendars and contacts go into one file. Passwords are never in it.	Konta wraz z ich ustawieniami, reguły, podpisy, kalendarze i kontakty trafiają do jednego pliku. Nigdy nie ma w nim haseł.
 	Back up	Utwórz kopię zapasową
-	Add the rules from a file saved by MailCraft. A rule for an account this computer doesn't have comes in turned off.	Dodaj reguły z pliku zapisanego przez MailCraft. Reguła dla konta, którego nie ma na tym komputerze, zostanie dodana jako wyłączona.
+	Add the rules from a file saved by Promail. A rule for an account this computer doesn't have comes in turned off.	Dodaj reguły z pliku zapisanego przez Promail. Reguła dla konta, którego nie ma na tym komputerze, zostanie dodana jako wyłączona.
 	Change…	Zmień…
 	Clean up	Oczyść
 	Export rules	Eksportuj reguły
@@ -948,10 +948,10 @@
 	Its folders show under this account. You need access to it on the Exchange server; the ones you have full access to open by themselves.	Jej foldery będą widoczne pod tym kontem. Potrzebny jest dostęp do niej na serwerze Exchange; skrzynki z pełnym dostępem otwierają się same.
 	Mailboxes you have full access to open by themselves.	Skrzynki pocztowe, do których masz pełny dostęp, otwierają się same.
 	Shared mailboxes	Udostępnione skrzynki pocztowe
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	Konto {email} zostanie usunięte z MailCraft. Jego plik danych, {file}, pozostanie w folderze MailCraft Files: otwórz go, wybierając Plik › Otwórz i eksportuj, aby ponownie zobaczyć jego pocztę. Na serwerze nic nie zostanie usunięte.
-	{email} will be removed from MailCraft. Nothing is deleted on the server.	Konto {email} zostanie usunięte z MailCraft. Na serwerze nic nie zostanie usunięte.
-	{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again.	Konto {email} zostanie usunięte z MailCraft. Jego plik danych, {file}, pozostanie w folderze MailCraft Files: otwórz go, wybierając Plik › Otwórz i eksportuj, aby ponownie zobaczyć jego pocztę.
-	{email} will be removed from MailCraft.	Konto {email} zostanie usunięte z MailCraft.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.	Konto {email} zostanie usunięte z Promail. Jego plik danych, {file}, pozostanie w folderze Promail Files: otwórz go, wybierając Plik › Otwórz i eksportuj, aby ponownie zobaczyć jego pocztę. Na serwerze nic nie zostanie usunięte.
+	{email} will be removed from Promail. Nothing is deleted on the server.	Konto {email} zostanie usunięte z Promail. Na serwerze nic nie zostanie usunięte.
+	{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.	Konto {email} zostanie usunięte z Promail. Jego plik danych, {file}, pozostanie w folderze Promail Files: otwórz go, wybierając Plik › Otwórz i eksportuj, aby ponownie zobaczyć jego pocztę.
+	{email} will be removed from Promail.	Konto {email} zostanie usunięte z Promail.
 
 # The Archive folder, where the plain entry is the command.
 folder	Archive	Archiwum
@@ -987,33 +987,33 @@ date	December	grudnia
 	Download	Pobierz
 	Join meeting	Dołącz do spotkania
 	Links:	Linki:
-	MailCraft {version} is available.	Dostępna jest wersja MailCraft {version}.
+	Promail {version} is available.	Dostępna jest wersja Promail {version}.
 	What's new	Co nowego
 	You have the newest version.	Używana jest najnowsza wersja.
 	Online only: keep none of this account's mail on this computer	Tylko online: nie przechowuj na tym komputerze żadnych wiadomości z tego konta
 	Online only: none of this account's mail is kept on this computer.	Tylko online: żadne wiadomości z tego konta nie są przechowywane na tym komputerze.
 	Online only: {email}	Tylko online: {email}
 	New message	Nowa wiadomość
-	Open MailCraft to read it.	Otwórz MailCraft, aby ją przeczytać.
-	Portable: everything is kept in MailCraftData beside MailCraft, and passwords only until it closes.	Tryb przenośny: wszystko jest przechowywane w folderze MailCraftData obok MailCraft, a hasła tylko do jego zamknięcia.
-	Close MailCraft?	Zamknąć MailCraft?
+	Open Promail to read it.	Otwórz Promail, aby ją przeczytać.
+	Portable: everything is kept in PromailData beside Promail, and passwords only until it closes.	Tryb przenośny: wszystko jest przechowywane w folderze PromailData obok Promail, a hasła tylko do jego zamknięcia.
+	Close Promail?	Zamknąć Promail?
 	Close anyway	Zamknij mimo to
 	Edit notes	Edytuj notatki
 	Getting them from the server…	Pobieranie z serwera…
-	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in MailCraft are lost when it closes (you're asked first).	Wiadomości są pobierane po otwarciu i przechowywane tylko w pamięci: nic nie jest zapisywane na tym komputerze. Zmiany wprowadzone w trybie offline, wiadomości oczekujące na wysłanie oraz kalendarze, kontakty i notatki przechowywane tylko w MailCraft zostaną utracone po jego zamknięciu (najpierw pojawi się pytanie).
+	Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first).	Wiadomości są pobierane po otwarciu i przechowywane tylko w pamięci: nic nie jest zapisywane na tym komputerze. Zmiany wprowadzone w trybie offline, wiadomości oczekujące na wysłanie oraz kalendarze, kontakty i notatki przechowywane tylko w Promail zostaną utracone po jego zamknięciu (najpierw pojawi się pytanie).
 	Mail older than what's kept here is only on the server.	Wiadomości starsze niż przechowywane tutaj są tylko na serwerze.
 	Search the server	Przeszukaj serwer
 	Searching the server…	Przeszukiwanie serwera…
 	Show more	Pokaż więcej
 	The account list (no passwords), the window's settings and the log	Lista kont (bez haseł), ustawienia okna i dziennik
 	The server found {n}	Znalezione na serwerze: {n}
-	These are held in memory only, as their accounts are online only, and are lost if MailCraft closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	Są one przechowywane tylko w pamięci, ponieważ ich konta działają tylko online, i zostaną utracone, jeśli MailCraft zostanie teraz zamknięty: {what}. Najpierw połącz się i wyślij je (Wyślij/odbierz) albo zamknij mimo to.
+	These are held in memory only, as their accounts are online only, and are lost if Promail closes now: {what}. Connect and send them first (Send / Receive), or close anyway.	Są one przechowywane tylko w pamięci, ponieważ ich konta działają tylko online, i zostaną utracone, jeśli Promail zostanie teraz zamknięty: {what}. Najpierw połącz się i wyślij je (Wyślij/odbierz) albo zamknij mimo to.
 	{n} more on the server	Więcej na serwerze: {n}
 	Changes not yet on the server: {n}	Zmiany jeszcze niezapisane na serwerze: {n}
 	Messages waiting to be sent: {n}	Wiadomości oczekujące na wysłanie: {n}
 	{day} {month}	{day} {month}
 	Restart to update	Uruchom ponownie, aby zaktualizować
-	MailCraft {version} is downloaded. It installs when you close MailCraft.	Pobrano MailCraft {version}. Zostanie zainstalowany po zamknięciu MailCraft.
+	Promail {version} is downloaded. It installs when you close Promail.	Pobrano Promail {version}. Zostanie zainstalowany po zamknięciu Promail.
 	Reminder	Przypomnienie
 	None	Brak
 	1 minute	1 minuta
@@ -1178,7 +1178,7 @@ date	December	grudnia
 	Certificates from signed mail: {n}	Certyfikaty z podpisanych wiadomości: {n}
 	Import certificate	Import certyfikatu
 	The password {file} was saved with:	Hasło, z którym zapisano {file}:
-	Its private key is kept in the system's keychain, not in MailCraft's files.	Jego klucz prywatny jest przechowywany w systemowym pęku kluczy, a nie w plikach MailCraft.
+	Its private key is kept in the system's keychain, not in Promail's files.	Jego klucz prywatny jest przechowywany w systemowym pęku kluczy, a nie w plikach Promail.
 	Import	Importuj
 	Sign	Podpisz
 	Encrypt	Szyfruj
@@ -1225,7 +1225,7 @@ date	December	grudnia
 	Use	Użyj
 	no certificate with its key was found	nie znaleziono certyfikatu z kluczem
 	the PIN is wrong, or the card is locked	kod PIN jest nieprawidłowy lub karta jest zablokowana
-	this system's keychain can't sign for MailCraft: use a smart card's module, or import a .p12 file	pęk kluczy tego systemu nie może podpisywać dla MailCraft: użyj modułu karty inteligentnej lub zaimportuj plik .p12
+	this system's keychain can't sign for Promail: use a smart card's module, or import a .p12 file	pęk kluczy tego systemu nie może podpisywać dla Promail: użyj modułu karty inteligentnej lub zaimportuj plik .p12
 	Unlock	Odblokuj
 	Unlock…	Odblokuj…
 	Unlock certificate	Odblokuj certyfikat
@@ -1234,7 +1234,7 @@ date	December	grudnia
 	Give its password again to sign and decrypt in this page (it opens every certificate it's the password of)	Podaj ponownie hasło, aby podpisywać i odszyfrowywać na tej stronie (otworzy ono wszystkie certyfikaty chronione tym hasłem)
 	your certificate is locked in this browser: unlock it with its password (File › Info › Security)	certyfikat jest zablokowany w tej przeglądarce: odblokuj go hasłem (Plik › Informacje › Zabezpieczenia)
 	there's no certificate kept in this browser: import its .p12 file	w tej przeglądarce nie ma zapisanego certyfikatu: zaimportuj jego plik .p12
-	smart cards and the system's keychain are used by the MailCraft desktop app, not in the browser	karty inteligentne i systemowy pęk kluczy są używane w aplikacji klasycznej MailCraft, a nie w przeglądarce
+	smart cards and the system's keychain are used by the Promail desktop app, not in the browser	karty inteligentne i systemowy pęk kluczy są używane w aplikacji klasycznej Promail, a nie w przeglądarce
 	the browser can't ask a certificate's authority	przeglądarka nie może wysłać zapytania do urzędu certyfikacji
 	A certificate this computer already has, its key staying where it is	Certyfikat, który już jest na tym komputerze; klucz pozostaje na miejscu
 	Look in Windows	Szukaj w systemie Windows
@@ -1247,37 +1247,37 @@ date	December	grudnia
 	the certificate is in another computer's certificate store	certyfikat jest w magazynie certyfikatów innego komputera
 	On a smart card, or kept by the system: the key stays where it is.	Na karcie inteligentnej lub przechowywany przez system: klucz pozostaje na miejscu.
 	Windows can't agree a key with this EC key (its provider may keep it for signing only)	System Windows nie może uzgodnić klucza z tym kluczem EC (jego dostawca może go przechowywać tylko do podpisywania)
-	the card has few PIN tries left, so MailCraft won't try it: give its PIN again (File › Info › Security › Use a smart card…)	na karcie zostało niewiele prób wprowadzenia kodu PIN, więc MailCraft nie będzie próbować: podaj ponownie kod PIN (Plik › Informacje › Zabezpieczenia › Użyj karty inteligentnej…)
+	the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)	na karcie zostało niewiele prób wprowadzenia kodu PIN, więc Promail nie będzie próbować: podaj ponownie kod PIN (Plik › Informacje › Zabezpieczenia › Użyj karty inteligentnej…)
 	the list holds only what changed since another one	lista zawiera tylko zmiany od innej listy
 	the list covers only some certificates or reasons	lista obejmuje tylko niektóre certyfikaty lub przyczyny
 	the list is for other certificates	lista dotyczy innych certyfikatów
-	the list has a part MailCraft can't read	lista zawiera część, której MailCraft nie może odczytać
+	the list has a part Promail can't read	lista zawiera część, której Promail nie może odczytać
 	the list's entry for the certificate can't be read	nie można odczytać wpisu listy dotyczącego tego certyfikatu
 	the certificate has no password, so the browser uses it until the page is closed and doesn't keep it	certyfikat nie ma hasła, więc przeglądarka używa go do zamknięcia strony i go nie zachowuje
 	the card needs its PIN (give it in File › Info › Security › Use a smart card…)	karta wymaga kodu PIN (podaj go w Plik › Informacje › Zabezpieczenia › Użyj karty inteligentnej…)
-	the card refused its PIN, so MailCraft forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	karta odrzuciła kod PIN, więc MailCraft go zapomniał: przy kolejnej próbie karta zostałaby zablokowana (podaj go ponownie w Plik › Informacje › Zabezpieczenia › Użyj karty inteligentnej…)
+	the card refused its PIN, so Promail forgot it: the card would lock if it were tried again (give it again in File › Info › Security › Use a smart card…)	karta odrzuciła kod PIN, więc Promail go zapomniał: przy kolejnej próbie karta zostałaby zablokowana (podaj go ponownie w Plik › Informacje › Zabezpieczenia › Użyj karty inteligentnej…)
 	Close without updating	Zamknij bez aktualizacji
-	Downloading MailCraft {version}…	Pobieranie MailCraft {version}…
-	Downloading MailCraft {version}… {percent}%	Pobieranie MailCraft {version}… {percent}%
-	If you close MailCraft now, the download pauses, and carries on from where it stopped the next time you open MailCraft.	Jeśli zamkniesz teraz MailCraft, pobieranie zostanie wstrzymane i będzie kontynuowane od miejsca przerwania przy następnym uruchomieniu MailCraft.
-	Install MailCraft {version} as it closes?	Zainstalować MailCraft {version} przy zamykaniu?
-	It installs the next time you close MailCraft.	Aktualizacja zostanie zainstalowana przy następnym zamknięciu MailCraft.
-	It installs when you close MailCraft.	Aktualizacja zostanie zainstalowana po zamknięciu MailCraft.
-	Keep MailCraft open	Nie zamykaj MailCraft
-	MailCraft {version} is downloading.	Trwa pobieranie MailCraft {version}.
-	MailCraft {version} is ready	MailCraft {version} jest gotowy
-	MailCraft {version} is ready. Restart now to install it, or it installs when you close MailCraft.	MailCraft {version} jest gotowy. Uruchom ponownie teraz, aby go zainstalować, albo zostanie zainstalowany po zamknięciu MailCraft.
-	Restart MailCraft to install it now, or it installs when you close MailCraft.	Uruchom ponownie MailCraft, aby zainstalować aktualizację teraz, albo zostanie zainstalowana po zamknięciu MailCraft.
-	MailCraft is updated to {version}.	MailCraft został zaktualizowany do wersji {version}.
-	MailCraft {version} didn't install. It's offered again.	MailCraft {version} nie został zainstalowany. Zostanie zaproponowany ponownie.
+	Downloading Promail {version}…	Pobieranie Promail {version}…
+	Downloading Promail {version}… {percent}%	Pobieranie Promail {version}… {percent}%
+	If you close Promail now, the download pauses, and carries on from where it stopped the next time you open Promail.	Jeśli zamkniesz teraz Promail, pobieranie zostanie wstrzymane i będzie kontynuowane od miejsca przerwania przy następnym uruchomieniu Promail.
+	Install Promail {version} as it closes?	Zainstalować Promail {version} przy zamykaniu?
+	It installs the next time you close Promail.	Aktualizacja zostanie zainstalowana przy następnym zamknięciu Promail.
+	It installs when you close Promail.	Aktualizacja zostanie zainstalowana po zamknięciu Promail.
+	Keep Promail open	Nie zamykaj Promail
+	Promail {version} is downloading.	Trwa pobieranie Promail {version}.
+	Promail {version} is ready	Promail {version} jest gotowy
+	Promail {version} is ready. Restart now to install it, or it installs when you close Promail.	Promail {version} jest gotowy. Uruchom ponownie teraz, aby go zainstalować, albo zostanie zainstalowany po zamknięciu Promail.
+	Restart Promail to install it now, or it installs when you close Promail.	Uruchom ponownie Promail, aby zainstalować aktualizację teraz, albo zostanie zainstalowana po zamknięciu Promail.
+	Promail is updated to {version}.	Promail został zaktualizowany do wersji {version}.
+	Promail {version} didn't install. It's offered again.	Promail {version} nie został zainstalowany. Zostanie zaproponowany ponownie.
 	Restart now	Uruchom ponownie teraz
-	The update is downloaded and checked. It installs now, as MailCraft closes, which takes a moment; open MailCraft again when it's done.	Aktualizacja została pobrana i sprawdzona. Zostanie zainstalowana teraz, podczas zamykania MailCraft, co chwilę potrwa; po zakończeniu otwórz MailCraft ponownie.
+	The update is downloaded and checked. It installs now, as Promail closes, which takes a moment; open Promail again when it's done.	Aktualizacja została pobrana i sprawdzona. Zostanie zainstalowana teraz, podczas zamykania Promail, co chwilę potrwa; po zakończeniu otwórz Promail ponownie.
 	Update and close	Aktualizuj i zamknij
 	Windows asks for an administrator's permission.	System Windows poprosi o zgodę administratora.
 	The system asks for your password to install it.	System poprosi o hasło, aby ją zainstalować.
 	Your software installer opens to install it.	Do instalacji otworzy się instalator oprogramowania.
 	An update is still downloading	Aktualizacja jest nadal pobierana
-	MailCraft {version} is downloading ({done} of {total}).	Trwa pobieranie MailCraft {version} ({done} z {total}).
+	Promail {version} is downloading ({done} of {total}).	Trwa pobieranie Promail {version} ({done} z {total}).
 	Add another…	Dodaj kolejny…
 	A renewed certificate takes over signing and encrypting; an older one is kept to read old mail	Odnowiony certyfikat przejmuje podpisywanie i szyfrowanie; starszy jest zachowywany do odczytu starych wiadomości
 	Older certificate, valid until {date}: kept to read mail encrypted to it	Starszy certyfikat, ważny do {date}: zachowany do odczytu wiadomości zaszyfrowanych dla niego
@@ -1291,7 +1291,7 @@ date	December	grudnia
 	Calendars at {url}	Kalendarze: {url}
 	Calendars come from a server of their own: give its address and sign-in	Kalendarze są na osobnym serwerze: podaj jego adres i dane logowania
 	Looked for when the account syncs	Wyszukiwany podczas synchronizacji konta
-	MailCraft looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	MailCraft szuka kalendarzy i kontaktów na serwerze dostawcy poczty. Jeśli ich nie znajdzie, podaj adresy ze stron pomocy dostawcy; pozostaw pole puste, aby nadal go szukać.
+	Promail looks for your calendars and contacts on your mail provider's server. If it can't find them, give the addresses from your provider's help pages; leave one empty to keep looking for it.	Promail szuka kalendarzy i kontaktów na serwerze dostawcy poczty. Jeśli ich nie znajdzie, podaj adresy ze stron pomocy dostawcy; pozostaw pole puste, aby nadal go szukać.
 	No calendars were found at the address given: check it, and its sign-in	Pod podanym adresem nie znaleziono kalendarzy: sprawdź adres i dane logowania
 	Some providers want an app password for calendars: make one in your account's settings there.	Niektórzy dostawcy wymagają hasła do aplikacji dla kalendarzy: utwórz je w ustawieniach konta u dostawcy.
 	The calendar server has its own user name and password	Serwer kalendarza ma własną nazwę użytkownika i hasło
@@ -1322,15 +1322,15 @@ date	December	grudnia
 	Everyone in your organisation's directory, asked of the server	Wszyscy w katalogu organizacji, wyszukiwani na serwerze
 	Global Address List	Globalna lista adresów
 	Indigo	Indygo
-	Left empty: MailCraft's own	Puste: własny identyfikator MailCraft
-	Only if your organisation's server refuses MailCraft: the name of a mail program it lets in.	Tylko jeśli serwer organizacji odrzuca MailCraft: nazwa programu pocztowego, który wpuszcza.
+	Left empty: Promail's own	Puste: własny identyfikator Promail
+	Only if your organisation's server refuses Promail: the name of a mail program it lets in.	Tylko jeśli serwer organizacji odrzuca Promail: nazwa programu pocztowego, który wpuszcza.
 	Only letters, digits, spaces and punctuation, up to 256 characters.	Tylko litery, cyfry, spacje i znaki interpunkcyjne, maksymalnie 256 znaków.
 	Orange	Pomarańczowy
 	Minimize	Minimalizuj
 	Maximize	Maksymalizuj
 	Restore	Przywróć
 	Use the system title bar	Użyj systemowego paska tytułu
-	Applies when MailCraft starts again	Obowiązuje po ponownym uruchomieniu MailCraft
+	Applies when Promail starts again	Obowiązuje po ponownym uruchomieniu Promail
 	Red	Czerwony
 	Refresh: search the directory again and read the address books from the server	Odśwież: ponownie przeszukaj katalog i wczytaj książki adresowe z serwera
 	Rose	Różowy
@@ -1347,7 +1347,7 @@ date	December	grudnia
 	Violet	Fioletowy
 	Allow searching the directory…	Zezwól na przeszukiwanie katalogu…
 	Microsoft asks in your browser; your mail's sign-in stays as it is	Microsoft zapyta w przeglądarce; logowanie do poczty pozostanie bez zmian
-	Your organisation's directory needs your permission to be searched from MailCraft.	Przeszukiwanie katalogu organizacji z poziomu MailCraft wymaga zgody.
+	Your organisation's directory needs your permission to be searched from Promail.	Przeszukiwanie katalogu organizacji z poziomu Promail wymaga zgody.
 	Keep unlocked in this browser	Pozostaw odblokowany w tej przeglądarce
 	The password is kept sealed with a key this browser makes and never lets out: anyone using this browser profile can sign and read your encrypted mail, nobody can take the key elsewhere.	Hasło jest zapieczętowane kluczem, który ta przeglądarka tworzy i nigdy nie udostępnia: każdy, kto korzysta z tego profilu przeglądarki, może podpisywać i czytać zaszyfrowaną pocztę, ale nikt nie może przenieść klucza gdzie indziej.
 	The browser keeps the file, locked with its password, and the password sealed with a key that never leaves this browser.	Przeglądarka przechowuje plik zabezpieczony hasłem, a hasło zapieczętowane kluczem, który nigdy nie opuszcza tej przeglądarki.
@@ -1367,7 +1367,7 @@ date	December	grudnia
 	Original size	Oryginalny rozmiar
 	Write replies and forwards in a window of their own	Pisz odpowiedzi i przekazywane wiadomości w osobnym oknie
 	Show Favorites at the top of the folder pane	Pokazuj Ulubione na górze okienka folderów
-	Messages still being sent: {n}. They may not go if MailCraft closes now: wait a moment, or close anyway.	Wiadomości nadal wysyłane: {n}. Mogą nie zostać wysłane, jeśli MailCraft zostanie teraz zamknięty: poczekaj chwilę lub zamknij mimo to.
+	Messages still being sent: {n}. They may not go if Promail closes now: wait a moment, or close anyway.	Wiadomości nadal wysyłane: {n}. Mogą nie zostać wysłane, jeśli Promail zostanie teraz zamknięty: poczekaj chwilę lub zamknij mimo to.
 	Add meeting invitations to the calendar as tentative when they arrive	Dodawaj zaproszenia na spotkania do kalendarza jako wstępne po ich nadejściu
 	Before they're answered; nothing is sent until you answer	Zanim na nie odpowiesz; nic nie jest wysyłane, dopóki nie odpowiesz
 	View message source	Wyświetl źródło wiadomości
@@ -1469,13 +1469,13 @@ date	December	grudnia
 	What replies waiting in the Outbox answer couldn't be read: that mail may not be marked as answered	Nie udało się odczytać, na które wiadomości odpowiadają odpowiedzi czekające w Skrzynce nadawczej: te wiadomości mogą nie zostać oznaczone jako odpowiedziane
 	Checking your data file	Sprawdzanie pliku danych
 	Opening your mail…	Otwieranie poczty…
-	{file} wasn't closed properly last time. MailCraft is checking it; a large file can take a minute or two.	Plik {file} nie został ostatnio poprawnie zamknięty. MailCraft go sprawdza; w przypadku dużego pliku może to potrwać minutę lub dwie.
+	{file} wasn't closed properly last time. Promail is checking it; a large file can take a minute or two.	Plik {file} nie został ostatnio poprawnie zamknięty. Promail go sprawdza; w przypadku dużego pliku może to potrwać minutę lub dwie.
 	{percent}% checked	Sprawdzono {percent}%
 	{done} of {total} data files	Pliki danych: {done} z {total}
 	Some of your mail couldn't be opened	Nie udało się otworzyć części poczty
-	MailCraft opens without them; each account says what's wrong when you use it.	MailCraft otworzy się bez nich; każde konto poinformuje o problemie, gdy zostanie użyte.
+	Promail opens without them; each account says what's wrong when you use it.	Promail otworzy się bez nich; każde konto poinformuje o problemie, gdy zostanie użyte.
 	Continue	Kontynuuj
-	MailCraft couldn't open its data files, so it runs without its mail cache this time.	MailCraft nie mógł otworzyć swoich plików danych, więc tym razem działa bez pamięci podręcznej poczty.
+	Promail couldn't open its data files, so it runs without its mail cache this time.	Promail nie mógł otworzyć swoich plików danych, więc tym razem działa bez pamięci podręcznej poczty.
 	Indexing {percent}%	Indeksowanie {percent}%
 	Indexing…	Indeksowanie…
 	Making your mail searchable: {done} of {total} messages	Przygotowywanie poczty do wyszukiwania: wiadomości {done} z {total}
@@ -1492,7 +1492,7 @@ date	December	grudnia
 	About {n} min left	Pozostało około {n} min
 	Another program is using the data file.	Inny program używa pliku danych.
 	Calendar items: {n}	Elementy kalendarza: {n}
-	Close MailCraft	Zamknij MailCraft
+	Close Promail	Zamknij Promail
 	Contacts: {n}	Kontakty: {n}
 	Continue importing	Kontynuuj importowanie
 	Counting items…	Liczenie elementów…
@@ -1520,9 +1520,9 @@ date	December	grudnia
 	Keep what's imported	Zachowaj zaimportowane
 	Not imported yet	Jeszcze nie zaimportowano
 	Less than a minute left	Pozostała mniej niż minuta
-	MailCraft is importing {file} ({percent}%). If you close it now, the import goes on the next time you open MailCraft.	MailCraft importuje {file} ({percent}%). Jeśli program zostanie teraz zamknięty, import będzie kontynuowany przy następnym uruchomieniu MailCraft.
-	MailCraft is importing {file}. If you close it now, the import goes on the next time you open MailCraft.	MailCraft importuje {file}. Jeśli program zostanie teraz zamknięty, import będzie kontynuowany przy następnym uruchomieniu MailCraft.
-	MailCraft makes its own copy, about {size}, in {folder}.	MailCraft tworzy własną kopię, około {size}, w folderze {folder}.
+	Promail is importing {file} ({percent}%). If you close it now, the import goes on the next time you open Promail.	Promail importuje {file} ({percent}%). Jeśli program zostanie teraz zamknięty, import będzie kontynuowany przy następnym uruchomieniu Promail.
+	Promail is importing {file}. If you close it now, the import goes on the next time you open Promail.	Promail importuje {file}. Jeśli program zostanie teraz zamknięty, import będzie kontynuowany przy następnym uruchomieniu Promail.
+	Promail makes its own copy, about {size}, in {folder}.	Promail tworzy własną kopię, około {size}, w folderze {folder}.
 	Messages: {done} of {total}	Wiadomości: {done} z {total}
 	Not brought in	Nie przeniesiono
 	Not brought in so far: {n}	Dotąd nie przeniesiono: {n}
@@ -1542,7 +1542,7 @@ date	December	grudnia
 	The data file isn't where it was.	Pliku danych nie ma już tam, gdzie był.
 	The file is damaged: reading stopped early ({n})	Plik jest uszkodzony: odczyt przerwano przedwcześnie ({n})
 	The part imported so far is deleted. The data file itself isn't changed.	Zaimportowana dotąd część zostanie usunięta. Sam plik danych nie zostanie zmieniony.
-	There isn't room for the copy. Free up space, or move MailCraft's data folder (File › Options).	Brak miejsca na kopię. Zwolnij miejsce lub przenieś folder danych MailCraft (Plik › Opcje).
+	There isn't room for the copy. Free up space, or move Promail's data folder (File › Options).	Brak miejsca na kopię. Zwolnij miejsce lub przenieś folder danych Promail (Plik › Opcje).
 	There's too little room left on the drive ({free} free).	Na dysku zostało za mało miejsca (wolne: {free}).
 	This data file is already open as {name}.	Ten plik danych jest już otwarty jako {name}.
 	This file couldn't be looked at: {error}	Nie udało się sprawdzić tego pliku: {error}
@@ -1558,14 +1558,14 @@ date	December	grudnia
 	{n} attachments were too big to bring in	Załączniki zbyt duże, by je przenieść: {n}
 	{n} contacts, calendar items, tasks or notes couldn't be read	Nie udało się odczytać kontaktów, elementów kalendarza, zadań lub notatek: {n}
 	{n} folders couldn't be read	Nie udało się odczytać folderów: {n}
-	{n} folders of a kind MailCraft has no place for	Foldery rodzaju, dla którego MailCraft nie ma miejsca: {n}
+	{n} folders of a kind Promail has no place for	Foldery rodzaju, dla którego Promail nie ma miejsca: {n}
 	{n} folders were nested too deep	Foldery zagnieżdżone zbyt głęboko: {n}
 	{n} folders' lists couldn't be saved (their mail is kept, unlisted)	Nie udało się zapisać list folderów: {n} (ich poczta jest zachowana, ale poza listą)
 	{n} items couldn't be used (such as an empty note)	Elementy, których nie można użyć (np. pusta notatka): {n}
 	{n} items for other reasons	Elementy pominięte z innych powodów: {n}
 	{n} items in those folders	Elementy w tych folderach: {n}
 	{n} message texts couldn't be converted	Nie udało się przekonwertować tekstu wiadomości: {n}
-	{n} message texts were in a character set MailCraft can't read	Teksty wiadomości w zestawie znaków, którego MailCraft nie odczytuje: {n}
+	{n} message texts were in a character set Promail can't read	Teksty wiadomości w zestawie znaków, którego Promail nie odczytuje: {n}
 	{n} messages couldn't be put back together	Nie udało się ponownie złożyć wiadomości: {n}
 	{n} messages couldn't be read	Nie udało się odczytać wiadomości: {n}
 	{n} messages couldn't be saved	Nie udało się zapisać wiadomości: {n}
@@ -1574,7 +1574,7 @@ date	December	grudnia
 	{n} recipients had no address	Adresaci bez adresu: {n}
 	{n} s	{n} s
 	{time} so far	Upłynęło: {time}
-	A data file with room to give back is made smaller as MailCraft closes, when that takes half a minute at most. Otherwise it's done while MailCraft is left alone, or with Compact now under Info.	Plik danych, w którym można odzyskać miejsce, jest zmniejszany przy zamykaniu MailCraft, jeśli zajmie to najwyżej pół minuty. W przeciwnym razie odbywa się to, gdy MailCraft nie jest używany, albo za pomocą przycisku „Kompaktuj teraz” w sekcji Informacje.
+	A data file with room to give back is made smaller as Promail closes, when that takes half a minute at most. Otherwise it's done while Promail is left alone, or with Compact now under Info.	Plik danych, w którym można odzyskać miejsce, jest zmniejszany przy zamykaniu Promail, jeśli zajmie to najwyżej pół minuty. W przeciwnym razie odbywa się to, gdy Promail nie jest używany, albo za pomocą przycisku „Kompaktuj teraz” w sekcji Informacje.
 	Being compacted…	Trwa kompaktowanie…
 	Close now	Zamknij teraz
 	Close without compacting	Zamknij bez kompaktowania
@@ -1594,10 +1594,10 @@ date	December	grudnia
 	Gives the room deleted mail took back to the drive. Your mail stays as it is.	Zwraca na dysk miejsce zajmowane przez usuniętą pocztę. Poczta pozostaje bez zmian.
 	Hide	Ukryj
 	It goes on in the background if you hide this. Your mail stays as it is: only the room it takes changes.	Po ukryciu tego okna praca będzie kontynuowana w tle. Poczta pozostaje bez zmian: zmienia się tylko zajmowane przez nią miejsce.
-	It has about {size} to give back, but that takes {time}, longer than MailCraft waits as it closes. Meanwhile nothing of this account can be opened.	Można odzyskać około {size}, ale zajmie to {time}, dłużej, niż MailCraft czeka przy zamykaniu. W tym czasie nie można otworzyć niczego z tego konta.
-	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; MailCraft closes when it's done.	Można odzyskać około {size}. Odbywa się to przez skopiowanie pliku do nowego, co w przypadku dużego pliku może potrwać wiele minut; MailCraft zamknie się po zakończeniu.
+	It has about {size} to give back, but that takes {time}, longer than Promail waits as it closes. Meanwhile nothing of this account can be opened.	Można odzyskać około {size}, ale zajmie to {time}, dłużej, niż Promail czeka przy zamykaniu. W tym czasie nie można otworzyć niczego z tego konta.
+	It has about {size} to give back. That's done by copying it into a new file, which can take many minutes for a large file; Promail closes when it's done.	Można odzyskać około {size}. Odbywa się to przez skopiowanie pliku do nowego, co w przypadku dużego pliku może potrwać wiele minut; Promail zamknie się po zakończeniu.
 	Left as it was: compacting it takes about {time}. Compact now does it however long it takes.	Pozostawiono bez zmian: kompaktowanie zajmie około {time}. „Kompaktuj teraz” wykona je bez względu na czas trwania.
-	MailCraft has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time MailCraft opens.	Na tym etapie MailCraft ma wyłączny dostęp do pliku danych, więc nie można go zatrzymać. Nic nie zostanie utracone, jeśli komputer w tym czasie się wyłączy: plik zostanie sprawdzony przy następnym uruchomieniu MailCraft.
+	Promail has the data file to itself for this part, so it can't be stopped. Nothing is lost if the computer goes off meanwhile: the file is checked the next time Promail opens.	Na tym etapie Promail ma wyłączny dostęp do pliku danych, więc nie można go zatrzymać. Nic nie zostanie utracone, jeśli komputer w tym czasie się wyłączy: plik zostanie sprawdzony przy następnym uruchomieniu Promail.
 	Making the data file smaller: the room deleted mail took goes back to the drive.	Zmniejszanie pliku danych: miejsce zajmowane przez usuniętą pocztę wraca na dysk.
 	Measuring the data file…	Mierzenie pliku danych…
 	Not compacted: {error}	Nie skompaktowano: {error}
@@ -1644,15 +1644,15 @@ date	December	grudnia
 	High	Wysoki
 	Hide completed	Ukryj ukończone
 	Tasks: {n}	Zadania: {n}
-	MailCraft's copy of this file is beside it, with what was changed in MailCraft: {file}	Kopia tego pliku w MailCraft znajduje się obok niego, ze zmianami wprowadzonymi w MailCraft: {file}
-	The file has changed since MailCraft read it.	Plik zmienił się od czasu, gdy MailCraft go odczytał.
-	MailCraft has no note of what came in from this file before, so its changes can't be read in.	MailCraft nie ma informacji o tym, co wcześniej wczytano z tego pliku, więc nie może wczytać jego zmian.
-	This file's folder can't be written: MailCraft's copy, about {size}, goes in {folder}.	Nie można zapisywać w folderze tego pliku: kopia MailCraft, około {size}, trafi do folderu {folder}.
-	MailCraft keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	MailCraft przechowuje własną kopię obok pliku, około {size}, w folderze {folder}. Sam plik nigdy nie jest zmieniany.
+	Promail's copy of this file is beside it, with what was changed in Promail: {file}	Kopia tego pliku w Promail znajduje się obok niego, ze zmianami wprowadzonymi w Promail: {file}
+	The file has changed since Promail read it.	Plik zmienił się od czasu, gdy Promail go odczytał.
+	Promail has no note of what came in from this file before, so its changes can't be read in.	Promail nie ma informacji o tym, co wcześniej wczytano z tego pliku, więc nie może wczytać jego zmian.
+	This file's folder can't be written: Promail's copy, about {size}, goes in {folder}.	Nie można zapisywać w folderze tego pliku: kopia Promail, około {size}, trafi do folderu {folder}.
+	Promail keeps its own copy beside the file, about {size}, in {folder}. The file itself is never changed.	Promail przechowuje własną kopię obok pliku, około {size}, w folderze {folder}. Sam plik nigdy nie jest zmieniany.
 	There isn't room for the copy beside the file. Free up space on that drive.	Obok pliku nie ma miejsca na kopię. Zwolnij miejsce na tym dysku.
 	Read the changes in	Wczytaj zmiany
 	Open as it was	Otwórz w poprzednim stanie
-	It's an account in another MailCraft data folder: {folder}	To konto należy do innego folderu danych MailCraft: {folder}
+	It's an account in another Promail data folder: {folder}	To konto należy do innego folderu danych Promail: {folder}
 	Open it there, or take it over here: it's then this data folder's, and its account there should be removed.	Otwórz je tam lub przejmij tutaj: będzie wtedy należeć do tego folderu danych, a jego konto tam należy usunąć.
 	Take it over and read the changes in	Przejmij i wczytaj zmiany
 	Take it over	Przejmij
@@ -1668,7 +1668,7 @@ date	December	grudnia
 	its owner withdrew the key on {date}	właściciel unieważnił klucz {date}
 	OpenPGP key {fingerprint}	Klucz OpenPGP {fingerprint}
 	Signed by {signer}: the signature holds (OpenPGP key {key}).	Podpisane przez {signer}: podpis jest prawidłowy (klucz OpenPGP {key}).
-	Signed with the OpenPGP key {key}, which MailCraft doesn't have, so the signature can't be checked.	Podpisane kluczem OpenPGP {key}, którego MailCraft nie ma, więc nie można sprawdzić podpisu.
+	Signed with the OpenPGP key {key}, which Promail doesn't have, so the signature can't be checked.	Podpisane kluczem OpenPGP {key}, którego Promail nie ma, więc nie można sprawdzić podpisu.
 	Their key comes with their mail (Autocrypt), or can be imported in File › Info › Security.	Klucz tej osoby przychodzi z jej wiadomościami (Autocrypt) lub można go zaimportować w menu Plik › Informacje › Zabezpieczenia.
 	Encryption available: every recipient can receive it (S/MIME)	Szyfrowanie dostępne: każdy adresat może je odebrać (S/MIME)
 	Encryption available: every recipient can receive it (OpenPGP)	Szyfrowanie dostępne: każdy adresat może je odebrać (OpenPGP)
@@ -1677,10 +1677,10 @@ date	December	grudnia
 	OpenPGP	OpenPGP
 	Sign and encrypt with S/MIME or OpenPGP; Automatic takes the one every recipient can receive	Podpisuj i szyfruj za pomocą S/MIME lub OpenPGP; opcja „Automatycznie” wybiera ten, który mogą odebrać wszyscy adresaci
 	Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged	Podpisane własnym certyfikatem lub kluczem OpenPGP: adresaci mogą sprawdzić, że wiadomość pochodzi od nadawcy i nie została zmieniona
-	Only the recipients can read it: each needs a certificate or OpenPGP key MailCraft has	Tylko adresaci mogą ją przeczytać: każdy potrzebuje certyfikatu lub klucza OpenPGP, który ma MailCraft
+	Only the recipients can read it: each needs a certificate or OpenPGP key Promail has	Tylko adresaci mogą ją przeczytać: każdy potrzebuje certyfikatu lub klucza OpenPGP, który ma Promail
 	Signing and encryption	Podpisywanie i szyfrowanie
 	Encrypt when every recipient can receive it	Szyfruj, gdy każdy adresat może je odebrać
-	A new message is encrypted by itself while MailCraft has a certificate or OpenPGP key for everyone in it.	Nowa wiadomość jest szyfrowana automatycznie, jeśli MailCraft ma certyfikat lub klucz OpenPGP dla każdego jej adresata.
+	A new message is encrypted by itself while Promail has a certificate or OpenPGP key for everyone in it.	Nowa wiadomość jest szyfrowana automatycznie, jeśli Promail ma certyfikat lub klucz OpenPGP dla każdego jej adresata.
 	Withdrawn on {date}	Unieważniony {date}
 	It ran out on {date}	Wygasł {date}
 	Valid until {date}	Ważny do {date}
@@ -1701,10 +1701,10 @@ date	December	grudnia
 	They come with their mail, or from a key file they gave you.	Przychodzą wraz z ich pocztą lub z otrzymanego od nich pliku klucza.
 	Import someone's key…	Importuj klucz innej osoby…
 	Import OpenPGP key	Importuj klucz OpenPGP
-	Its secret part is kept in the system's keychain, not in MailCraft's files; the passphrase isn't kept.	Część prywatna jest przechowywana w systemowym magazynie kluczy, a nie w plikach MailCraft; hasło nie jest zapisywane.
+	Its secret part is kept in the system's keychain, not in Promail's files; the passphrase isn't kept.	Część prywatna jest przechowywana w systemowym magazynie kluczy, a nie w plikach Promail; hasło nie jest zapisywane.
 	this account has no OpenPGP key to decrypt it with (File › Info › Security)	to konto nie ma klucza OpenPGP, którym można by ją odszyfrować (Plik › Informacje › Zabezpieczenia)
 	it can't be decrypted with your OpenPGP key	nie można jej odszyfrować posiadanym kluczem OpenPGP
-	your OpenPGP keys are used by the MailCraft desktop app, not in the browser	klucze OpenPGP są używane przez aplikację komputerową MailCraft, a nie w przeglądarce
+	your OpenPGP keys are used by the Promail desktop app, not in the browser	klucze OpenPGP są używane przez aplikację komputerową Promail, a nie w przeglądarce
 	Not sent yet: this is a draft.	Jeszcze nie wysłano: to wersja robocza.
 	Show web pictures unless a message looks suspicious	Pokazuj obrazy z sieci, chyba że wiadomość wygląda podejrzanie
 	This message looks suspicious or its sender couldn't be confirmed, so its pictures stay hidden.	Ta wiadomość wygląda podejrzanie lub nie udało się potwierdzić jej nadawcy, więc jej obrazy pozostają ukryte.
@@ -1725,7 +1725,7 @@ date	December	grudnia
 	Add an email account instead	Zamiast tego dodaj konto e-mail
 	Server: {url} (CalDAV and CardDAV)	Serwer: {url} (CalDAV i CardDAV)
 	Not available: this account has no mail server.	Niedostępne: to konto nie ma serwera poczty.
-	Your mail came over from MailCraft's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	Poczta została przeniesiona z wcześniejszej wersji Flatpak MailCraft, która jest nadal zainstalowana. Aby ją usunąć, uruchom: flatpak uninstall --delete-data {id}
+	Your mail came over from Promail's earlier Flatpak, which is still installed. To remove it, run: flatpak uninstall --delete-data {id}	Poczta została przeniesiona z wcześniejszej wersji Flatpak Promail, która jest nadal zainstalowana. Aby ją usunąć, uruchom: flatpak uninstall --delete-data {id}
 	Opened from {file}. It isn't in any folder, its pictures from the web are loaded only if you ask, and closing it leaves no trace.	Otwarto z {file}. Wiadomość nie jest w żadnym folderze, obrazy z sieci są ładowane tylko na żądanie, a zamknięcie nie pozostawia śladu.
 	To-Do Bar	Pasek Do zrobienia
 	Appointments	Terminy
@@ -1735,7 +1735,7 @@ date	December	grudnia
 	Show the calendar, what's coming up and your tasks beside the mail	Pokazuj kalendarz, nadchodzące wydarzenia i zadania obok poczty
 	Read / Unread (Ctrl+Q / Ctrl+U)	Przeczytane / nieprzeczytane (Ctrl+Q / Ctrl+U)
 	{name} couldn't be downloaded: {error}	Nie udało się pobrać {name}: {error}
-	Something went wrong in the window, and what it was doing was stopped. MailCraft goes on; the log says where it happened.	W oknie wystąpił problem i wykonywana czynność została zatrzymana. MailCraft działa dalej; dziennik wskazuje, gdzie to się stało.
+	Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened.	W oknie wystąpił problem i wykonywana czynność została zatrzymana. Promail działa dalej; dziennik wskazuje, gdzie to się stało.
 	Font size	Rozmiar czcionki
 	Repeats every	Powtarzaj co
 	On these days	W te dni
@@ -1809,7 +1809,7 @@ count	occurrences	wystąpieniach
 	Sending	Wysyłanie
 	Receiving	Odbieranie
 	On the server: {account}	Na serwerze: {account}
-	The server runs these on new mail, even while MailCraft is closed.	Serwer stosuje je do nowej poczty, nawet gdy MailCraft jest zamknięty.
+	The server runs these on new mail, even while Promail is closed.	Serwer stosuje je do nowej poczty, nawet gdy Promail jest zamknięty.
 	Reading the rules on the server…	Odczytywanie reguł z serwera…
 	New rule on the server…	Nowa reguła na serwerze…
 	Made in another program: it can be turned on or off, moved or deleted here	Utworzona w innym programie: można ją tutaj włączyć lub wyłączyć, przenieść albo usunąć
@@ -1841,7 +1841,7 @@ count	occurrences	wystąpieniach
 	Make an app password	Utwórz hasło do aplikacji
 	Custom…	Niestandardowe…
 	Start in	Uruchamiaj w
-	What opens when MailCraft starts	Co otwiera się po uruchomieniu MailCraft
+	What opens when Promail starts	Co otwiera się po uruchomieniu Promail
 	The first account's Inbox	Skrzynka odbiorcza pierwszego konta
 	The folder open last	Ostatnio otwarty folder
 	Add reminder…	Dodaj przypomnienie…
@@ -2031,18 +2031,18 @@ count	occurrences	wystąpieniach
 	{name} asked {delegate} to go in their place.	{name} prosi {delegate} o pójście w zastępstwie.
 	{name} (delegated to {delegate})	{name} (delegowano do: {delegate})
 	AI agents	Agenci AI
-	Add MailCraft's MCP server to it: the command mailcraft-cli with the argument mcp	Dodaj do niego serwer MCP MailCraft: polecenie mailcraft-cli z argumentem mcp
+	Add Promail's MCP server to it: the command promail-cli with the argument mcp	Dodaj do niego serwer MCP Promail: polecenie promail-cli z argumentem mcp
 	Agents run this command from now on without asking	Agenci uruchamiają to polecenie od teraz bez pytania
 	Allow	Zezwól
 	Always allow	Zawsze zezwalaj
 	An AI agent asks	Agent AI pyta
 	An AI agent wants to: {command}	Agent AI chce: {command}
-	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through MailCraft's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	Asystent AI na tym komputerze (Claude Desktop, Claude Code…) czyta Twoją pocztę, kalendarz, zadania i kontakty przez serwer MCP MailCraft i pyta tutaj przed każdym poleceniem, które chce uruchomić. Wyłączony nie ma do niczego dostępu.
+	An AI assistant on this computer (Claude Desktop, Claude Code…) reads your mail, calendar, tasks and people through Promail's MCP server, and asks here before each command it wants to run. Off, it reaches nothing.	Asystent AI na tym komputerze (Claude Desktop, Claude Code…) czyta Twoją pocztę, kalendarz, zadania i kontakty przez serwer MCP Promail i pyta tutaj przed każdym poleceniem, które chce uruchomić. Wyłączony nie ma do niczego dostępu.
 	Commands agents run without asking first	Polecenia, które agenci uruchamiają bez pytania
 	Connect an assistant	Połącz asystenta
 	Deny	Odmów
 	Forget	Zapomnij
-	Let AI agents use MailCraft	Pozwól agentom AI używać MailCraft
+	Let AI agents use Promail	Pozwól agentom AI używać Promail
 	Nothing yet	Jeszcze nic
 	Run without asking	Uruchamiaj bez pytania
 	What AI agents did	Co zrobili agenci AI
@@ -2058,7 +2058,7 @@ count	occurrences	wystąpieniach
 	Accounts AI agents read	Konta czytane przez agentów AI
 	One turned off is left out of all they read, and they can't take pictures of the window	Wyłączone konto jest pomijane we wszystkim, co czytają, i nie mogą robić zdjęć okna
 	… and {n} more characters	… i jeszcze {n} znaków
-	A copy installed from MailCraft's releases looks for a newer one and installs it as it closes	Kopia zainstalowana z wydań MailCraft szuka nowszej i instaluje ją przy zamykaniu
+	A copy installed from Promail's releases looks for a newer one and installs it as it closes	Kopia zainstalowana z wydań Promail szuka nowszej i instaluje ją przy zamykaniu
 	A notice under every message sent	Uwaga pod każdą wysłaną wiadomością
 	Accounts of {domains} only	Tylko konta z {domains}
 	Encrypted connections only	Tylko szyfrowane połączenia
@@ -2071,11 +2071,11 @@ count	occurrences	wystąpieniach
 	Releases only	Tylko wydania
 	Set by your organisation	Ustawione przez Twoją organizację
 	Set up for {organisation}	Skonfigurowano dla: {organisation}
-	Update MailCraft by itself	Aktualizuj MailCraft samoczynnie
+	Update Promail by itself	Aktualizuj Promail samoczynnie
 	Your details for its signature	Twoje dane do jej podpisu
 	Your organisation	Twoja organizacja
 	Your organisation doesn't allow trusting a certificate by hand.	Twoja organizacja nie pozwala ręcznie ufać certyfikatowi.
-	Your organisation set up MailCraft on this computer. What it locked, you can't change.	Twoja organizacja skonfigurowała MailCraft na tym komputerze. Tego, co zablokowała, nie możesz zmienić.
+	Your organisation set up Promail on this computer. What it locked, you can't change.	Twoja organizacja skonfigurowała Promail na tym komputerze. Tego, co zablokowała, nie możesz zmienić.
 	Text size	Rozmiar tekstu
 	Everything in the window, larger or smaller. Ctrl and + or − change it too, and Ctrl+0 puts it back.	Wszystko w oknie, większe lub mniejsze. Zmieniają go też Ctrl i + lub −, a Ctrl+0 przywraca.
 	Text size: {percent}%	Rozmiar tekstu: {percent}%
@@ -2128,11 +2128,11 @@ count	occurrences	wystąpieniach
 	Delete without sending	Usuń bez wysyłania
 	Message to your guests	Wiadomość do uczestników
 	Your guests are sent a cancellation. Add a message to them, if you like.	Uczestnicy otrzymają odwołanie. Możesz dodać dla nich wiadomość.
-	MailCraft's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	Automatyczne odpowiedzi i reguły MailCraft na serwerze nie działają: inny program ustawił swoje filtry („{name}”) jako działające.
-	Off: another program's filters (“{name}”) run in place of MailCraft's	Wyłączone: zamiast filtrów MailCraft działają filtry innego programu („{name}”)
+	Promail's automatic replies and rules on the server aren't running: another program made its own filters (“{name}”) the ones that run.	Automatyczne odpowiedzi i reguły Promail na serwerze nie działają: inny program ustawił swoje filtry („{name}”) jako działające.
+	Off: another program's filters (“{name}”) run in place of Promail's	Wyłączone: zamiast filtrów Promail działają filtry innego programu („{name}”)
 	On, sent by your other filters on the server (“{name}”)	Włączone, wysyłane przez Twoje inne filtry na serwerze („{name}”)
 	Run my rules again	Uruchom ponownie moje reguły
-	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. MailCraft's can be on only while those are off: the server sends one reply.	To odpowiedzi wysyłane przez Twoje inne filtry na serwerze („{name}”): zmień je w programie, który je utworzył. Odpowiedzi MailCraft mogą być włączone tylko wtedy, gdy tamte są wyłączone: serwer wysyła jedną odpowiedź.
+	These are the replies your other filters on the server (“{name}”) send: change them in the program that made them. Promail's can be on only while those are off: the server sends one reply.	To odpowiedzi wysyłane przez Twoje inne filtry na serwerze („{name}”): zmień je w programie, który je utworzył. Odpowiedzi Promail mogą być włączone tylko wtedy, gdy tamte są wyłączone: serwer wysyła jedną odpowiedź.
 	These rules aren't running: another program made its own filters the ones that run. Run them again here, with that program's.	Te reguły nie działają: inny program ustawił swoje filtry jako działające. Uruchom je tutaj ponownie, razem z filtrami tamtego programu.
 	Account: {email}	Konto: {email}
 	Details	Szczegóły
@@ -2162,9 +2162,9 @@ count	occurrences	wystąpieniach
 	Certificate with its key	Certyfikat z kluczem
 	Certificate	Certyfikat
 	Mail files	Pliki wiadomości
-	MailCraft categories	Kategorie MailCraft
-	MailCraft data files	Pliki danych MailCraft
-	MailCraft rules	Reguły MailCraft
+	Promail categories	Kategorie Promail
+	Promail data files	Pliki danych Promail
+	Promail rules	Reguły Promail
 	OpenPGP key	Klucz OpenPGP
 	Outlook data files	Pliki danych programu Outlook
 	PDF document	Dokument PDF
@@ -2252,12 +2252,12 @@ count	occurrences	wystąpieniach
 	Keep messages light in the dark theme	Zostaw wiadomości jasne w ciemnym motywie
 	Top bar in the panes' colours	Górny pasek w kolorach okienek
 	Use a certificate on this computer	Użyj certyfikatu z tego komputera
-	How MailCraft works	Jak działa MailCraft
+	How Promail works	Jak działa Promail
 	No rules yet: make one in Rules, on the Home tab.	Brak reguł: utwórz regułę w Regułach na karcie Narzędzia główne.
 	Open data file…	Otwórz plik danych…
 	Open message file…	Otwórz plik wiadomości…
 	Open on GitHub	Otwórz w GitHub
-	Outlook or MailCraft data file	Plik danych Outlook lub MailCraft
+	Outlook or Promail data file	Plik danych Outlook lub Promail
 	Saved message (.eml or .msg)	Zapisana wiadomość (.eml lub .msg)
 	Signing and encrypting mail: S/MIME certificates and OpenPGP keys	Podpisywanie i szyfrowanie poczty: certyfikaty S/MIME i klucze OpenPGP
 	Updates	Aktualizacje
@@ -2272,7 +2272,7 @@ count	occurrences	wystąpieniach
 	Mail isn't sent or received until you go online	Poczta nie jest wysyłana ani odbierana, dopóki nie przejdziesz w tryb online
 	Go online	Przejdź w tryb online
 	Couldn't connect	Nie udało się połączyć
-	It installs when you close MailCraft, or now as it restarts	Zainstaluje się po zamknięciu MailCraft lub teraz, przy ponownym uruchomieniu
+	It installs when you close Promail, or now as it restarts	Zainstaluje się po zamknięciu Promail lub teraz, przy ponownym uruchomieniu
 	Exporting {account} to {file}	Eksportowanie {account} do {file}
 	Deleting old mail	Usuwanie starej poczty
 	Archiving old mail to {file}	Archiwizowanie starej poczty w {file}
@@ -2354,7 +2354,7 @@ count	occurrences	wystąpieniach
 	Condition	Warunek
 	Action	Akcja
 	Remember on this computer	Zapamiętaj na tym komputerze
-	Kept in this computer's system keychain, not in the MailCraft folder: on another computer, it's asked for again.	Przechowywane w systemowym magazynie kluczy tego komputera, nie w folderze MailCraft: na innym komputerze trzeba je podać ponownie.
+	Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.	Przechowywane w systemowym magazynie kluczy tego komputera, nie w folderze Promail: na innym komputerze trzeba je podać ponownie.
 	Nickname	Pseudonim
 	Profession	Zawód
 	IM address	Adres komunikatora
@@ -2367,7 +2367,7 @@ count	occurrences	wystąpieniach
 	Add IM address	Dodaj adres komunikatora
 	Web and IM	Strony i komunikatory
 	{key}, waiting for the next key	{key}, czekanie na następny klawisz
-	Your keyboard shortcuts in {file} couldn't be read, so MailCraft's own are used: {error}	Nie udało się odczytać twoich skrótów klawiaturowych z {file}, więc działają skróty MailCraft: {error}
+	Your keyboard shortcuts in {file} couldn't be read, so Promail's own are used: {error}	Nie udało się odczytać twoich skrótów klawiaturowych z {file}, więc działają skróty Promail: {error}
 	Some keys in {file} were left out: {keys}	Niektóre klawisze w {file} zostały pominięte: {keys}
 	Ctrl+X	Ctrl+X
 	Ctrl+C	Ctrl+C
@@ -2376,9 +2376,9 @@ count	occurrences	wystąpieniach
 	Ctrl+Shift+{n}	Ctrl+Shift+{n}
 	Ctrl+Space	Ctrl+Spacja
 	Services	Usługi
-	Hide MailCraft	Ukryj MailCraft
+	Hide Promail	Ukryj Promail
 	Hide others	Ukryj pozostałe
-	Quit MailCraft	Zakończ MailCraft
+	Quit Promail	Zakończ Promail
 	Redo	Ponów
 	Move left	Przenieś w lewo
 	Move right	Przenieś w prawo
@@ -2388,14 +2388,14 @@ count	occurrences	wystąpieniach
 	Select none	Odznacz wszystko
 	New data file	Nowy plik danych
 	New data file…	Nowy plik danych…
-	MailCraft data file	Plik danych MailCraft
-	MailCraft data file (.mailcraft)	Plik danych MailCraft (.mailcraft)
+	Promail data file	Plik danych Promail
+	Promail data file (.promail)	Plik danych Promail (.promail)
 	Make a data file	Utwórz plik danych
 	An empty data file on this computer: a mailbox of its own, with no server. Mail you move or copy into it is kept here, off the server.	Pusty plik danych na tym komputerze: osobna skrzynka bez serwera. Poczta przeniesiona lub skopiowana do niej jest przechowywana tutaj, poza serwerem.
 	Add picture…	Dodaj zdjęcie…
 	Change picture…	Zmień zdjęcie…
 	Remove picture	Usuń zdjęcie
-	{name} can't be a contact's picture: it isn't a picture MailCraft can read	{name} nie może być zdjęciem kontaktu: to nie jest obraz, który MailCraft potrafi odczytać
+	{name} can't be a contact's picture: it isn't a picture Promail can read	{name} nie może być zdjęciem kontaktu: to nie jest obraz, który Promail potrafi odczytać
 	Use the modern look	Przełącz na nowoczesny wygląd
 	Use the classic look	Przełącz na klasyczny wygląd
 	Also copy it to the other @{domain} accounts ({n})	Skopiuj też do pozostałych kont @{domain} ({n})
@@ -2437,10 +2437,10 @@ count	occurrences	wystąpieniach
 	Text: {text}	Tekst: {text}
 	Deleted for good: it can't be undone	Usunięte na stałe: nie można tego cofnąć
 	Still asked about every time: sending, deleting, settings, accounts and security, the web, and saving files.	Pytane za każdym razem: wysyłanie, usuwanie, ustawienia, konta i bezpieczeństwo, internet i zapisywanie plików.
-	Adds MailCraft to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Dodaje MailCraft do ustawień Claude Desktop ({path}), zachowując całą resztę. Następnie uruchom ponownie Claude Desktop.
+	Adds Promail to Claude Desktop's settings ({path}), keeping everything else in them. Restart Claude Desktop afterwards.	Dodaje Promail do ustawień Claude Desktop ({path}), zachowując całą resztę. Następnie uruchom ponownie Claude Desktop.
 	Connect to Claude Desktop	Połącz z Claude Desktop
-	Add MailCraft to Claude Desktop?	Dodać MailCraft do Claude Desktop?
-	Claude Desktop is connected: restart it to use MailCraft	Claude Desktop jest połączony: uruchom go ponownie, aby używać MailCraft
+	Add Promail to Claude Desktop?	Dodać Promail do Claude Desktop?
+	Claude Desktop is connected: restart it to use Promail	Claude Desktop jest połączony: uruchom go ponownie, aby używać Promail
 	Claude Desktop's settings weren't changed: {why}	Ustawienia Claude Desktop nie zostały zmienione: {why}
 	Connected	Połączono
 	Connect…	Połącz…

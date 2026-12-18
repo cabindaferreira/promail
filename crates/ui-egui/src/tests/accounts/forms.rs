@@ -3,7 +3,7 @@
 //! draws, what it asks for, and the command params it gives.
 
 use egui::{Event, PointerButton, Pos2};
-use mailcraft_engine::model::{AccountConfig, Security, ServerConfig};
+use promail_engine::model::{AccountConfig, Security, ServerConfig};
 
 use super::*;
 use crate::Action;
@@ -322,8 +322,8 @@ fn cases() -> Vec<Case> {
                 c.smtp_username = Some("out".into());
                 c.online_only = true;
                 // Issue #123: NTLM in, no sign-in out.
-                c.sign_in = mailcraft_engine::model::SignInMethod::Ntlm;
-                c.smtp_sign_in = mailcraft_engine::model::SignInMethod::None;
+                c.sign_in = promail_engine::model::SignInMethod::Ntlm;
+                c.smtp_sign_in = promail_engine::model::SignInMethod::None;
             }),
             Some("Save"),
         ),
@@ -401,7 +401,7 @@ fn every_kind_of_account_draws_its_rows_and_gives_its_params() {
     // What most leave as it is, POP's copy on the server and a data file to start from, in parts
     // of their own, closed, saying what they're set to; opened, their choices.
     let copy = "Keep a copy of downloaded mail on the server";
-    let pst_hint = "Mail from an old .pst or .mailcraft file comes in first";
+    let pst_hint = "Mail from an old .pst or .promail file comes in first";
     rows(
         "pop",
         &["A copy on the server", "Kept for 30 days, or until deleted from Deleted Items", "Existing data file (optional)", "C:/Mail/old.pst"],
@@ -413,7 +413,7 @@ fn every_kind_of_account_draws_its_rows_and_gives_its_params() {
     rows("imap", &["Mail server", "IMAP and SMTP"], &["POP and SMTP", "Exchange server (EWS)"]);
     rows("jmap", &["JMAP session address", "User name"], &["Outgoing mail (SMTP)", "Incoming mail (IMAP)"]);
     rows("graph", &["Sign in with Microsoft"], &["Password", "User name", "Outgoing mail (SMTP)"]);
-    rows("graph, no Microsoft sign-in", &["Exchange (Microsoft 365)", "Signing in with Microsoft isn't set up in this copy of MailCraft."], &[]);
+    rows("graph, no Microsoft sign-in", &["Exchange (Microsoft 365)", "Signing in with Microsoft isn't set up in this copy of Promail."], &[]);
     rows(
         "ews",
         &["Exchange server", "User name", "User-Agent (optional)", "Only letters, digits, spaces and punctuation, up to 256 characters."],
@@ -645,12 +645,12 @@ fn a_google_address_is_told_of_app_passwords() {
 }
 
 /// Issue #176: the calendar and contacts servers a provider's settings name go with the account
-/// added; the Calendar server dialog shows a server MailCraft found itself under its empty field.
+/// added; the Calendar server dialog shows a server Promail found itself under its empty field.
 #[test]
 fn found_calendar_servers_go_with_the_account_and_show_in_its_dialog() {
     let mut s = session();
     let mut provider = AccountConfig::guess("zoe@example.org");
-    provider.dav = Some(mailcraft_engine::model::DavSettings {
+    provider.dav = Some(promail_engine::model::DavSettings {
         caldav: "https://cloud.example.org/remote.php/dav".into(),
         carddav: "https://cloud.example.org/remote.php/dav".into(),
         username: None,

@@ -2,7 +2,7 @@
 //! organizer's invitation goes to them, with them among its guests; the user's own copy and
 //! answer stay; an organizer who doesn't allow it isn't overruled.
 
-use mailcraft_model::ical::CalEvent;
+use promail_model::ical::CalEvent;
 
 use super::*;
 use super::{WEEK, ZOE, deliver, invitation, parts, weekly_series};
@@ -66,7 +66,7 @@ fn one_occurrence_is_forwarded_on_its_own() {
     let st = s.store.as_ref().unwrap().load_folder("sample", "Sent").unwrap();
     let m = st.messages.iter().find(|m| m.subject == "Fwd: Mix review").unwrap();
     let body = String::from_utf8_lossy(&s.store.as_ref().unwrap().read_body(&m.key).unwrap()).to_string();
-    let day = mailcraft_model::dates::full_time(at, &s.clock);
+    let day = promail_model::dates::full_time(at, &s.clock);
     assert!(body.contains(&day), "the mail says that occurrence's day: {day}");
     let after: Vec<CalEvent> = parts(&s, &series.uid).iter().map(|p| p.event.clone()).collect();
     assert_eq!(after, before, "the user's copy unchanged");

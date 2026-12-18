@@ -5,7 +5,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_mime::office;
+use promail_mime::office;
 
 const NAMES: [&str; 6] = ["a.docx", "a.xlsx", "a.pptx", "a.odt", "a.ods", "a.odp"];
 

@@ -58,7 +58,7 @@ fn a_table_stands_where_its_text_is() {
 }
 
 /// A draft keeps its tables: the HTML it's saved as, opened again, has the same text and the
-/// same tables; what the server keeps is written again as MailCraft writes a table, nothing of
+/// same tables; what the server keeps is written again as Promail writes a table, nothing of
 /// it sent as it came.
 #[test]
 fn a_draft_opened_again_has_its_tables() {
@@ -69,7 +69,7 @@ fn a_draft_opened_again_has_its_tables() {
     let (text, _) = text_with_tables(&html, &mut tables);
     assert_eq!(text, c.body);
     assert_eq!(tables, c.tables);
-    // A table changed on the server: what goes out is MailCraft's writing of it.
+    // A table changed on the server: what goes out is Promail's writing of it.
     let tampered =
         format!("<div class=\"{}\"><table><tr><td onclick=\"x()\">A<script>x()</script></td><td>B</td></tr></table></div>", mime::TABLE_CLASS);
     let mut tables = Vec::new();

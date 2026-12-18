@@ -16,8 +16,8 @@ use cryptoki::mechanism::{Mechanism, MechanismType};
 use cryptoki::object::{Attribute, AttributeType, KeyType, ObjectClass, ObjectHandle};
 use cryptoki::session::{Session, UserType};
 use cryptoki::types::{AuthPin, Ulong};
-use mailcraft_smime::cert::Hash;
-use mailcraft_smime::{PrivateKey, key};
+use promail_smime::cert::Hash;
+use promail_smime::{PrivateKey, key};
 
 use crate::{Error, Found, KeyRef, hex, unhex};
 
@@ -165,8 +165,8 @@ pub fn open(key: &KeyRef, pin: Option<&str>, from: PinFrom) -> Result<CardKey, E
     Err(Error::Missing)
 }
 
-fn failed(e: cryptoki::error::Error) -> mailcraft_smime::Error {
-    mailcraft_smime::Error::Unsupported(format!("the smart card: {}", card(e)))
+fn failed(e: cryptoki::error::Error) -> promail_smime::Error {
+    promail_smime::Error::Unsupported(format!("the smart card: {}", card(e)))
 }
 
 impl CardKey {
@@ -181,7 +181,7 @@ impl CardKey {
 }
 
 impl PrivateKey for CardKey {
-    fn sign_sha256(&mut self, digest: &[u8]) -> Result<Vec<u8>, mailcraft_smime::Error> {
+    fn sign_sha256(&mut self, digest: &[u8]) -> Result<Vec<u8>, promail_smime::Error> {
         if self.is_ec() {
             let raw = self.session.sign(&Mechanism::Ecdsa, self.key, digest).map_err(failed)?;
             return key::ecdsa_der(&raw);
@@ -189,7 +189,7 @@ impl PrivateKey for CardKey {
         self.session.sign(&Mechanism::RsaPkcs, self.key, &key::sha256_digest_info(digest)).map_err(failed)
     }
 
-    fn rsa_decrypt(&mut self, wrapped: &[u8], oaep: Option<Hash>) -> Result<Vec<u8>, mailcraft_smime::Error> {
+    fn rsa_decrypt(&mut self, wrapped: &[u8], oaep: Option<Hash>) -> Result<Vec<u8>, promail_smime::Error> {
         let mechanism = match oaep {
             None => Mechanism::RsaPkcs,
             Some(h) => {
@@ -202,26 +202,26 @@ impl PrivateKey for CardKey {
                 Mechanism::RsaPkcsOaep(PkcsOaepParams::new(hash, mgf, PkcsOaepSource::empty()))
             }
         };
-        self.session.decrypt(&mechanism, self.key, wrapped).map_err(|_| mailcraft_smime::Error::Decrypt)
+        self.session.decrypt(&mechanism, self.key, wrapped).map_err(|_| promail_smime::Error::Decrypt)
     }
 
-    fn ecdh(&mut self, point: &[u8]) -> Result<Vec<u8>, mailcraft_smime::Error> {
+    fn ecdh(&mut self, point: &[u8]) -> Result<Vec<u8>, promail_smime::Error> {
         // The secret is the curve's size: P-256's 32 bytes, P-384's 48.
         let len = match point.len() {
             65 => 32,
             97 => 48,
-            _ => return Err(mailcraft_smime::Error::Decrypt),
+            _ => return Err(promail_smime::Error::Decrypt),
         };
         let template = [
             Attribute::Class(ObjectClass::SECRET_KEY),
             Attribute::KeyType(KeyType::GENERIC_SECRET),
-            Attribute::ValueLen(Ulong::try_from(len).map_err(|_| mailcraft_smime::Error::Decrypt)?),
+            Attribute::ValueLen(Ulong::try_from(len).map_err(|_| promail_smime::Error::Decrypt)?),
             Attribute::Token(false),
             Attribute::Sensitive(false),
             Attribute::Extractable(true),
         ];
         // The point as it is, or as a DER OCTET STRING, which some cards want instead.
-        let mut wrapped = vec![0x04, u8::try_from(point.len()).map_err(|_| mailcraft_smime::Error::Decrypt)?];
+        let mut wrapped = vec![0x04, u8::try_from(point.len()).map_err(|_| promail_smime::Error::Decrypt)?];
         wrapped.extend_from_slice(point);
         for public in [point, wrapped.as_slice()] {
             let mechanism = Mechanism::Ecdh1Derive(Ecdh1DeriveParams::new(EcKdf::null(), public));
@@ -233,7 +233,7 @@ impl PrivateKey for CardKey {
                 }
             }
         }
-        Err(mailcraft_smime::Error::Decrypt)
+        Err(promail_smime::Error::Decrypt)
     }
 }
 

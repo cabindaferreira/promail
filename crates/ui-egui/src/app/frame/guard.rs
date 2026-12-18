@@ -1,15 +1,15 @@
 //! The last guard around each frame (PdfCraft's): a panic in what a frame does or draws (a
-//! dialog's button, a pane, a message laid out) used to end MailCraft, with the messages being
-//! written in it. The app (`apps/mailcraft`) runs each part of a frame under `catch_unwind` and
-//! tells MailCraft how it went: a panic is said, what was on top (a dialog) is put away, and
-//! MailCraft goes on. Only a window that panics frame after frame (nothing in it can be used, or
+//! dialog's button, a pane, a message laid out) used to end Promail, with the messages being
+//! written in it. The app (`apps/promail`) runs each part of a frame under `catch_unwind` and
+//! tells Promail how it went: a panic is said, what was on top (a dialog) is put away, and
+//! Promail goes on. Only a window that panics frame after frame (nothing in it can be used, or
 //! even closed) is let go as before, with what's being written kept as drafts first.
 
 use std::any::Any;
 
 use crate::*;
 
-/// Frames in a row that may panic before the panic is let go to end MailCraft.
+/// Frames in a row that may panic before the panic is let go to end Promail.
 const PANICKING_FRAMES: u32 = 3;
 
 /// The part of a frame run under the guard: eframe runs `logic` every frame, and `ui` after it
@@ -29,7 +29,7 @@ pub(crate) struct FrameGuard {
     panicked: bool,
     /// The last frame ran `logic` with no `ui` after it (a minimized or hidden window).
     logic_alone: bool,
-    /// The panic is being let go to end MailCraft (what's written is kept once, not again as
+    /// The panic is being let go to end Promail (what's written is kept once, not again as
     /// it passes the main window's guard on its way out).
     letting_go: bool,
     /// The passes in a row that panicked, of each window of its own drawn by itself (issue
@@ -134,7 +134,7 @@ impl MailApp {
         }
     }
 
-    /// [`MailApp::frame_part_ended`] after a panic: the panic back when it's to end MailCraft.
+    /// [`MailApp::frame_part_ended`] after a panic: the panic back when it's to end Promail.
     fn frame_panicked(&mut self, part: FramePart, payload: Box<dyn Any + Send>) -> Option<Box<dyn Any + Send>> {
         let g = &mut self.ui.frame_guard;
         if g.letting_go {
@@ -150,7 +150,7 @@ impl MailApp {
 
     /// A panic, the `panicking`th in a row: said, the dialog on top put away; or, at the
     /// [`PANICKING_FRAMES`]th, what's being written kept as drafts and the panic given back to
-    /// end MailCraft.
+    /// end Promail.
     fn panic_said(&mut self, part: FramePart, panicking: u32, payload: Box<dyn Any + Send>) -> Option<Box<dyn Any + Send>> {
         let g = &mut self.ui.frame_guard;
         if panicking >= PANICKING_FRAMES {
@@ -164,10 +164,10 @@ impl MailApp {
             self.flush_jobs();
             return Some(payload);
         }
-        log::error!("the window's {part:?} panicked and was stopped; MailCraft goes on");
+        log::error!("the window's {part:?} panicked and was stopped; Promail goes on");
         self.ui.dialog = None;
         self.session.notice(
-            tl!("Something went wrong in the window, and what it was doing was stopped. MailCraft goes on; the log says where it happened."),
+            tl!("Something went wrong in the window, and what it was doing was stopped. Promail goes on; the log says where it happened."),
             true,
         );
         None
@@ -211,12 +211,12 @@ mod tests {
         }))
     }
 
-    /// A panic in a frame no longer ends MailCraft: it's said, the dialog it may have come from is
+    /// A panic in a frame no longer ends Promail: it's said, the dialog it may have come from is
     /// put away, and the next frames draw as before; the run of panicking frames starts again
     /// after a good one. Only a window that panics frame after frame is let go, with what's being
     /// written kept in Drafts first.
     #[test]
-    fn a_panic_in_a_frame_is_said_and_mailcraft_goes_on() {
+    fn a_panic_in_a_frame_is_said_and_promail_goes_on() {
         let (mut a, _) = app("frame-guard");
         a.session.prefs.new_mail_window = false;
         let ctx = egui::Context::default();
@@ -234,7 +234,7 @@ mod tests {
         assert_eq!(a.session.all_composes().count(), 1, "the message being written is still open");
         // Frame after frame: let go on the third, the message kept in Drafts first.
         assert!(guarded_frame(&ctx, &mut a, true).is_ok() && guarded_frame(&ctx, &mut a, true).is_ok());
-        assert!(guarded_frame(&ctx, &mut a, true).is_err(), "the third in a row ends MailCraft");
+        assert!(guarded_frame(&ctx, &mut a, true).is_err(), "the third in a row ends Promail");
         a.run("folder.open", json!({"account": "sample", "folder": "Drafts"}));
         assert_eq!(a.session.list.iter().filter(|m| m.subject == "Not lost").count(), 1);
     }

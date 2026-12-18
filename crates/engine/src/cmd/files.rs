@@ -1,7 +1,7 @@
-//! Commands: what the system hands MailCraft as its mail app (`mailto:` links, and `.eml`,
+//! Commands: what the system hands Promail as its mail app (`mailto:` links, and `.eml`,
 //! `.ics` and `.vcf` files opened with it).
 
-use mailcraft_model::Job;
+use promail_model::Job;
 
 use super::*;
 
@@ -16,11 +16,11 @@ pub(super) fn commands() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("mail.mailto", "Write to a mailto: link", "Another app › mailto: link", |s, v| {
             let link = p::req_str(v, "url")?;
-            let m = mailcraft_model::mailto::parse(link).ok_or_else(|| CmdError::Params("not a mailto: link".into()))?;
+            let m = promail_model::mailto::parse(link).ok_or_else(|| CmdError::Params("not a mailto: link".into()))?;
             s.mailto_compose(&m)
         })
         .params(r#"{"url": "mailto:…" (RFC 6068: to, cc, bcc, subject and body; nothing is attached)}"#),
-        CommandSpec::new("file.open", "Open a mail file", "Another app › Open with MailCraft", open_mail_file)
+        CommandSpec::new("file.open", "Open a mail file", "Another app › Open with Promail", open_mail_file)
             .params(r#"{"path": string (.eml and .msg show the message; .ics adds its events to the calendar, .vcf its people to the contacts)}"#),
         CommandSpec::new("file.addToFolder", "Add message files to a folder", "Folder pane (files dropped on a folder)", add_to_folder)
             .params(r#"{"paths": [string] (.eml and Outlook .msg files), "folder"?: string (the folder open), "account"?: string}"#),
@@ -33,7 +33,7 @@ pub fn is_message_file(path: &str) -> bool {
     matches!(ext.as_str(), "eml" | "msg")
 }
 
-/// Whether MailCraft opens a file itself, by its name: a message, calendar or contacts file
+/// Whether Promail opens a file itself, by its name: a message, calendar or contacts file
 /// (`file.open`). Others the Finder sends it are attached to a new message (issue #96).
 pub fn is_mail_file(path: &str) -> bool {
     Kind::by_name(path).is_some()
@@ -52,7 +52,7 @@ fn add_to_folder(s: &mut Session, v: &Value) -> CmdResult {
                 .map(str::trim)
                 .filter(|p| !p.is_empty())
                 .map(str::to_string)
-                .take(mailcraft_model::job::MESSAGE_FILES_MAX)
+                .take(promail_model::job::MESSAGE_FILES_MAX)
                 .collect()
         })
         .unwrap_or_default();
@@ -80,7 +80,7 @@ fn add_to_folder(s: &mut Session, v: &Value) -> CmdResult {
 /// How much of a file tells what it is ([`Kind::of`]).
 const HEAD: u64 = 64;
 
-/// What a file opened with MailCraft holds.
+/// What a file opened with Promail holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind {
     Calendar,
@@ -147,7 +147,7 @@ fn open_mail_file(s: &mut Session, v: &Value) -> CmdResult {
     if path.is_empty() {
         return Err(CmdError::Params("`path` is required".into()));
     }
-    let name = mailcraft_model::file_name(path).to_string();
+    let name = promail_model::file_name(path).to_string();
     // Opened once: its first bytes say what it is, and the rest is read up to that kind's cap.
     let size = plain_file_size(path)?;
     let mut file = open_file(path)?;
@@ -167,7 +167,7 @@ fn open_mail_file(s: &mut Session, v: &Value) -> CmdResult {
     let bytes = read_more(path, file, head, kind.max(), too_big)?;
     match kind {
         Kind::Calendar => {
-            let cal = mailcraft_model::ical::parse(&String::from_utf8_lossy(&bytes), i64::from(s.clock.offset));
+            let cal = promail_model::ical::parse(&String::from_utf8_lossy(&bytes), i64::from(s.clock.offset));
             let (mut added, mut skipped, mut first) = (0usize, 0usize, None);
             for e in cal.events {
                 let start = e.start;
@@ -197,7 +197,7 @@ fn open_mail_file(s: &mut Session, v: &Value) -> CmdResult {
         }
         Kind::Contacts => {
             let (mut added, mut skipped) = (0usize, 0usize);
-            for c in mailcraft_model::vcard::parse(&String::from_utf8_lossy(&bytes)) {
+            for c in promail_model::vcard::parse(&String::from_utf8_lossy(&bytes)) {
                 match s.create_card(None, c) {
                     Ok(_) => added += 1,
                     Err(e @ CmdError::Disabled(_)) => return Err(e),
@@ -214,7 +214,7 @@ fn open_mail_file(s: &mut Session, v: &Value) -> CmdResult {
 /// What to show of a message file: as `attachment.preview` answers.
 pub(crate) fn message_preview(s: &mut Session, name: &str, bytes: &[u8]) -> CmdResult {
     let unreadable = || CmdError::Failed(format!("{name} can't be read as a message"));
-    let m = mailcraft_mime::parse(bytes).ok_or_else(unreadable)?;
+    let m = promail_mime::parse(bytes).ok_or_else(unreadable)?;
     // Nothing a message has: a file of something else, which parsing takes for a body.
     if m.subject.is_empty() && m.from.email.is_empty() && m.to.is_empty() && m.cc.is_empty() && m.date == 0 {
         return Err(unreadable());
@@ -224,14 +224,14 @@ pub(crate) fn message_preview(s: &mut Session, name: &str, bytes: &[u8]) -> CmdR
     let warning = s.sender_warning(&m.from);
     Ok(json!({
         "kind": "message", "name": name, "subject": m.subject, "from": m.from.to_string(),
-        "to": mailcraft_model::addr::format_list(&m.to), "cc": mailcraft_model::addr::format_list(&m.cc),
+        "to": promail_model::addr::format_list(&m.to), "cc": promail_model::addr::format_list(&m.cc),
         "date": m.date, "text": shown_text(&m), "attachments": attachments, "warning": warning,
     }))
 }
 
 /// A message's words as plain text: formatted mail without the marks its plain form has (`**`),
 /// and beside a link's words, when they say something else, where it really goes.
-fn shown_text(m: &mailcraft_mime::Parsed) -> String {
+fn shown_text(m: &promail_mime::Parsed) -> String {
     if m.rich.is_empty() {
         return m.text.clone();
     }

@@ -3,21 +3,21 @@
 //! otherwise, and one dismissed leaves the rest.
 //!
 //! ```text
-//! MAILCRAFT_REAL_CALDAV="http://127.0.0.1:25232/riley/work/ riley pw" \
-//!   cargo test -p mailcraft-net real_caldav_several_reminders -- --ignored --nocapture
+//! PROMAIL_REAL_CALDAV="http://127.0.0.1:25232/riley/work/ riley pw" \
+//!   cargo test -p promail-net real_caldav_several_reminders -- --ignored --nocapture
 //! ```
 
-use mailcraft_model::ical::{CalEvent, acknowledge, acknowledged, reminders_minutes, set_reminders};
-use mailcraft_model::pim::{Pim, StoredEvent};
+use promail_model::ical::{CalEvent, acknowledge, acknowledged, reminders_minutes, set_reminders};
+use promail_model::pim::{Pim, StoredEvent};
 
 use super::real_servers::{caldav_env, caldav_where};
 
 #[test]
-#[ignore = "needs a real CalDAV server in MAILCRAFT_REAL_CALDAV"]
+#[ignore = "needs a real CalDAV server in PROMAIL_REAL_CALDAV"]
 fn real_caldav_several_reminders() {
     let Some((url, user, dav)) = caldav_env() else { return };
     let at = caldav_where(&url, &user);
-    let zone = mailcraft_model::zone::Zone::Fixed(0);
+    let zone = promail_model::zone::Zone::Fixed(0);
     let now = 1_793_782_000;
     let sync = |pim: &Pim| {
         let s = crate::dav::sync(&dav, &at, pim, now, zone).unwrap();
@@ -26,7 +26,7 @@ fn real_caldav_several_reminders() {
     };
     let first = sync(&Pim::default());
     let cal = first.calendars.as_ref().and_then(|c| c.iter().find(|c| !c.read_only)).map(|c| c.id.clone()).expect("a calendar to write to");
-    let uid = format!("mc224-reminders-{}@mailcraft", std::process::id());
+    let uid = format!("mc224-reminders-{}@promail", std::process::id());
     let mut e = CalEvent { uid: uid.clone(), summary: "Standup".into(), start: now + 7200, end: now + 9000, dtstamp: now, ..Default::default() };
     set_reminders(&mut e, &[60, 2]);
     let mut pim = Pim { calendars: first.calendars.clone().unwrap_or_default(), caldav_home: first.caldav_home.clone(), ..Default::default() };

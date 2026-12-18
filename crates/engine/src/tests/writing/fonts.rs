@@ -23,10 +23,10 @@ fn a_message_written_in_a_font_prints_in_it() {
     s.run("compose.discard", &json!({})).unwrap();
     let k = key_of(&s, "Storyboard review on Thursday");
     s.run("list.open", &k).unwrap();
-    s.reading.as_mut().unwrap().parsed = Some(std::sync::Arc::new(mailcraft_mime::parse(raw.as_bytes()).unwrap()));
+    s.reading.as_mut().unwrap().parsed = Some(std::sync::Arc::new(promail_mime::parse(raw.as_bytes()).unwrap()));
     s.print_fonts = Some((font.clone(), None));
     let usual = String::from_utf8_lossy(&s.message_pdf().unwrap()).into_owned();
-    assert!(usual.contains("MailCraftFont0") && !usual.contains("MailCraftFont2"), "no typefaces given: the usual font");
+    assert!(usual.contains("PromailFont0") && !usual.contains("PromailFont2"), "no typefaces given: the usual font");
     let face: std::sync::Arc<[u8]> = std::sync::Arc::from(font);
     let asked = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let seen = std::sync::Arc::clone(&asked);
@@ -35,14 +35,14 @@ fn a_message_written_in_a_font_prints_in_it() {
         name.eq_ignore_ascii_case("Testface").then(|| std::sync::Arc::clone(&face))
     }));
     let printed = String::from_utf8_lossy(&s.message_pdf().unwrap()).into_owned();
-    assert!(printed.contains("/BaseFont /MailCraftFont2"), "its typeface embedded");
+    assert!(printed.contains("/BaseFont /PromailFont2"), "its typeface embedded");
     assert_eq!(*asked.lock().unwrap(), [("Testface".to_string(), false), ("Testface".to_string(), true)]);
 }
 
 #[test]
 fn the_font_for_new_messages_is_kept_and_sent() {
     let mut s = sample_session("compose-font");
-    assert_eq!(s.prefs.compose_font, None, "MailCraft's own unless chosen");
+    assert_eq!(s.prefs.compose_font, None, "Promail's own unless chosen");
     assert_eq!(s.run("options.composeFont", &json!({"font": " Georgia "})).unwrap()["font"], "Georgia");
     // Not a name a style can carry: refused, the font kept.
     for bad in [json!({"font": ""}), json!({"font": "'\";<>"}), json!({"font": 7})] {
@@ -73,7 +73,7 @@ fn the_font_for_new_messages_is_kept_and_sent() {
     assert!(r.bodies().1.is_some_and(|h| h.contains("'Georgia'")));
     s.run("compose.discard", &json!({})).unwrap();
 
-    // Back to MailCraft's own: a new message with nothing formatted goes as text again.
+    // Back to Promail's own: a new message with nothing formatted goes as text again.
     assert_eq!(s.run("options.composeFont", &json!({"font": null})).unwrap()["font"], json!(null));
     s.run("mail.new", &json!({})).unwrap();
     s.run("compose.update", &json!({"to": "ann@x.example", "subject": "Plan", "body": "Hello"})).unwrap();
@@ -99,7 +99,7 @@ fn the_font_for_new_messages_is_kept_and_sent() {
 #[test]
 fn the_size_for_new_messages_is_kept_and_sent() {
     let mut s = sample_session("compose-size");
-    assert_eq!(s.prefs.compose_size, None, "MailCraft's own unless chosen");
+    assert_eq!(s.prefs.compose_size, None, "Promail's own unless chosen");
     assert_eq!(s.run("options.composeSize", &json!({"size": 14})).unwrap()["size"], 14);
     // Not one the size box offers: refused, the size kept.
     for bad in [json!({"size": 13}), json!({"size": 0}), json!({"size": 300}), json!({"size": -1}), json!({"size": "14"}), json!({"size": 14.5})] {
@@ -128,7 +128,7 @@ fn the_size_for_new_messages_is_kept_and_sent() {
     assert!(r.bodies().1.is_some_and(|h| h.contains("font-size: 14pt")));
     s.run("compose.discard", &json!({})).unwrap();
 
-    // MailCraft's own size, chosen, is no size of its own: a message with nothing formatted
+    // Promail's own size, chosen, is no size of its own: a message with nothing formatted
     // goes as text again.
     assert_eq!(s.run("options.composeSize", &json!({"size": 11})).unwrap()["size"], json!(null));
     s.run("options.composeSize", &json!({"size": 18})).unwrap();

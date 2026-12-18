@@ -7,7 +7,7 @@ use crate::look::people_box;
 
 /// Send, beside From, To, Cc and Bcc (when shown); then Replies to (when shown), who can read it
 /// encrypted, and the subject. `focus_to`: a new message starts in To.
-pub(super) fn address_rows(ui: &mut Ui, st: &mut UiState, c: &mut mailcraft_engine::Compose, f: &Form, focus_to: bool, acts: &mut Vec<Action>) {
+pub(super) fn address_rows(ui: &mut Ui, st: &mut UiState, c: &mut promail_engine::Compose, f: &Form, focus_to: bool, acts: &mut Vec<Action>) {
     let t = st.tokens;
     // Send beside the address rows (From, To, Cc and Bcc when shown), at their top.
     ui.horizontal_top(|ui| {
@@ -74,7 +74,7 @@ pub(super) fn address_rows(ui: &mut Ui, st: &mut UiState, c: &mut mailcraft_engi
             crate::bidi::vertical(ui, |ui| field(ui, &t, "Replies to", &mut c.reply_to, "Where replies go instead of to you", true, false));
         });
     }
-    if let Some(r) = f.reach.as_ref().filter(|r| !matches!(r, mailcraft_engine::Reach::NotSetUp | mailcraft_engine::Reach::NoOne)) {
+    if let Some(r) = f.reach.as_ref().filter(|r| !matches!(r, promail_engine::Reach::NotSetUp | promail_engine::Reach::NoOne)) {
         ui.horizontal(|ui| {
             ui.add_space(PAST_SEND + LABEL_W);
             security::encryption_line(ui, &t, r, c.encrypt);
@@ -103,7 +103,7 @@ pub(super) fn from_choices(s: &Session) -> Vec<(String, String, String)> {
 }
 
 /// From, and who the message is from: a menu of `accounts` when there's more than one.
-fn from_row(ui: &mut Ui, t: &Tokens, c: &mailcraft_engine::Compose, accounts: &[(String, String, String)], acts: &mut Vec<Action>) {
+fn from_row(ui: &mut Ui, t: &Tokens, c: &promail_engine::Compose, accounts: &[(String, String, String)], acts: &mut Vec<Action>) {
     ui.horizontal(|ui| {
         let is_from = |id: &str, address: &str| c.account == id && c.from.eq_ignore_ascii_case(address);
         let current = accounts.iter().find(|(id, address, _)| is_from(id, address)).map(|(_, _, l)| l.clone());
@@ -142,7 +142,7 @@ pub(super) fn suggestions(s: &mut Session, st: &mut UiState) -> Vec<Contact> {
             // Escape put them away for what's being typed after the chips (all the box hands
             // the suggestions).
             let typing = recipients::entries(&text).1;
-            if mailcraft_engine::model::contacts::last_token(&text).is_empty() || st.suggest_dismissed.as_deref() == Some(typing.as_str()) {
+            if promail_engine::model::contacts::last_token(&text).is_empty() || st.suggest_dismissed.as_deref() == Some(typing.as_str()) {
                 Vec::new()
             } else {
                 suggested(s, st, text)
@@ -166,7 +166,7 @@ fn suggested(s: &mut Session, st: &mut UiState, text: String) -> Vec<Contact> {
     if let Some(kept) = st.suggested.as_ref().filter(|k| k.text == text && k.rev == s.suggestions_rev()) {
         return kept.people.clone();
     }
-    let token = mailcraft_engine::model::contacts::last_token(&text);
+    let token = promail_engine::model::contacts::last_token(&text);
     let present = text.to_lowercase();
     let people: Vec<Contact> =
         s.suggest_contacts(token, 8).into_iter().filter(|x| !present.contains(&x.address.email.to_lowercase())).take(6).collect();

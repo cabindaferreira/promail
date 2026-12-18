@@ -1,9 +1,9 @@
 //! The session: a mailbox's rules on its server, which the server keeps and runs: an Exchange
-//! mailbox's Inbox rules (issue #139), and an IMAP server's Sieve (issue #243), where MailCraft
+//! mailbox's Inbox rules (issue #139), and an IMAP server's Sieve (issue #243), where Promail
 //! keeps its rules in its own script. Asked for when the Rules dialog opens, changed by the
 //! `rules.server…` commands, and shown as the server has them once it says.
 
-use mailcraft_model::organize::{NO_SERVER_RULES, Rule, ServerRule, ServerRuleOp, ServerRules};
+use promail_model::organize::{NO_SERVER_RULES, Rule, ServerRule, ServerRuleOp, ServerRules};
 
 use super::*;
 
@@ -19,7 +19,7 @@ pub enum ServerRulesState {
     Loaded { rules: ServerRules, error: Option<String> },
     /// The server gave none (reading them failed).
     Failed(String),
-    /// The server keeps no rules MailCraft can change (an IMAP server without ManageSieve):
+    /// The server keeps no rules Promail can change (an IMAP server without ManageSieve):
     /// nothing to show for it.
     NotOffered,
 }
@@ -50,7 +50,7 @@ impl Session {
     pub fn load_server_rules(&mut self, account: &str) -> CmdResult {
         let a = self.account_mut(account).ok_or_else(|| CmdError::Params(format!("no account `{account}`")))?;
         if a.config.ews.is_none() && !a.config.is_imap() {
-            return Err(CmdError::Params("only an Exchange or IMAP account keeps rules on its server that MailCraft can show".into()));
+            return Err(CmdError::Params("only an Exchange or IMAP account keeps rules on its server that Promail can show".into()));
         }
         a.server_rules = ServerRulesState::Loading;
         self.jobs.push(Job::GetServerRules { account: account.to_string() });
@@ -136,12 +136,12 @@ impl Session {
         self.change_server_rules(account, vec![op], drop_outlook_list)
     }
 
-    /// Make MailCraft's rules on an IMAP server run again (issue #243): another program (SOGo's
+    /// Make Promail's rules on an IMAP server run again (issue #243): another program (SOGo's
     /// "Manage everything in SOGo") made its own filters the ones that run. Theirs still run,
-    /// first, included by MailCraft's.
+    /// first, included by Promail's.
     pub fn resume_server_rules(&mut self, account: &str) -> CmdResult {
         if !self.rules_to_change(account, false)?.not_running {
-            return Err(CmdError::Params("MailCraft's rules on this server are running already".into()));
+            return Err(CmdError::Params("Promail's rules on this server are running already".into()));
         }
         self.change_server_rules(account, Vec::new(), false)
     }

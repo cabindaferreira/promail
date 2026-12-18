@@ -4,7 +4,7 @@
 //! off, and their Undo puts it back. An IMAP account's are kept here; an Exchange account's are
 //! the server's, as Outlook keeps them on the message.
 
-use mailcraft_model::{Flags, MessageKey, Summary};
+use promail_model::{Flags, MessageKey, Summary};
 
 use super::*;
 
@@ -33,8 +33,8 @@ fn flagged_mail_reminds_and_is_answered_here() {
     read_all(&mut s);
     assert!(due_mail(&s).is_empty());
     let k = key_of(&s, "Character turnarounds");
-    let today = mailcraft_model::dates::today(&s.clock);
-    let tomorrow = mailcraft_model::dates::day_string(today + 1);
+    let today = promail_model::dates::today(&s.clock);
+    let tomorrow = promail_model::dates::day_string(today + 1);
     s.run("list.select", &k).unwrap();
     // A day alone: nine in its morning, as a task's.
     let r = s.run("mail.flag", &json!({"reminder": tomorrow})).unwrap();
@@ -65,7 +65,7 @@ fn flagged_mail_reminds_and_is_answered_here() {
 
     // Given one again (a time of its own); Clear Flag takes it off, Undo puts it back.
     s.run("list.select", &k).unwrap();
-    let when = format!("{}T08:15", mailcraft_model::dates::day_string(today));
+    let when = format!("{}T08:15", promail_model::dates::day_string(today));
     s.run("mail.flag", &json!({"reminder": when})).unwrap();
     let at = s.clock.utc(today * 86_400 + 8 * 3600 + 15 * 60);
     assert_eq!(due_mail(&s).first().map(|d| d.1), Some(at));
@@ -99,7 +99,7 @@ fn flagged_mail_reminds_and_is_answered_here() {
 /// left out as they're read.
 #[test]
 fn the_preferences_flag_reminders_read_from_disk_are_times() {
-    let long = "x".repeat(mailcraft_model::organize::MAX_FOLLOW_UP_ID + 1);
+    let long = "x".repeat(promail_model::organize::MAX_FOLLOW_UP_ID + 1);
     let read = json!({"mailReminders": {"ok@x": 1_795_000_000, "far@x": i64::MAX, "early@x": i64::MIN, (long): 1_795_000_000, "": 1}});
     let p: crate::Prefs = serde_json::from_value(read).unwrap();
     assert_eq!(p.mail_reminders, std::collections::BTreeMap::from([("ok@x".to_string(), 1_795_000_000)]));
@@ -111,15 +111,14 @@ fn the_preferences_flag_reminders_read_from_disk_are_times() {
 /// Complete take it off there. Nothing is kept here for it.
 #[test]
 fn an_exchange_flags_reminder_is_the_servers() {
-    let mut s = Session::open(Some(temp("flag-reminders-ews")), mailcraft_model::dates::Clock::new(NOW, 3600));
+    let mut s = Session::open(Some(temp("flag-reminders-ews")), promail_model::dates::Clock::new(NOW, 3600));
     let id = s
         .run("account.add", &json!({"email": "zoe@contoso.example", "password": "pw", "ews": "https://mail.contoso.example/EWS/Exchange.asmx"}))
         .unwrap()["account"]
         .as_str()
         .unwrap()
         .to_string();
-    let inbox =
-        mailcraft_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
+    let inbox = promail_model::Folder { account: id.clone(), path: "INBOX".into(), role: FolderRole::Inbox, selectable: true, ..Default::default() };
     s.apply(Event::Folders { account: id.clone(), folders: vec![inbox] });
     let key = MessageKey { account: id.clone(), folder: "INBOX".into(), validity: 1, uid: 1 };
     let flags = Flags { flagged: true, reminder: Some(NOW - 60), ..Default::default() };
@@ -160,7 +159,7 @@ fn an_exchange_flags_reminder_is_the_servers() {
     // Set here: sent; Undo sends back none.
     s.selection = vec![key.clone()];
     s.run("mail.flag", &json!({"reminder": "2026-12-01T10:30"})).unwrap();
-    let at = s.clock.utc(mailcraft_model::dates::days_from_civil(2026, 12, 1) * 86_400 + 10 * 3600 + 30 * 60);
+    let at = s.clock.utc(promail_model::dates::days_from_civil(2026, 12, 1) * 86_400 + 10 * 3600 + 30 * 60);
     assert!(sent(&mut s).contains(&Op::SetReminder { keys: vec![key.clone()], at: Some(at) }));
     assert_eq!(s.summary(&key).and_then(|m| s.message_reminder(m)), Some(at));
     s.run("edit.undo", &json!({})).unwrap();
@@ -177,7 +176,7 @@ fn an_exchange_flags_reminder_is_the_servers() {
     }
 }
 
-/// A reminder already due when its folder's flagged mail is first read (MailCraft started, or
+/// A reminder already due when its folder's flagged mail is first read (Promail started, or
 /// Add Reminder… before the folders were read): the Reminders window is told at once, not at its
 /// next look a quarter of a minute on.
 #[test]

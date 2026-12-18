@@ -2,7 +2,7 @@
 //! (issue #82), or of an account on a server, from another account or within one. Dragged
 //! there, nothing happened.
 
-use mailcraft_model::{Flags, Folder, MessageKey, Summary};
+use promail_model::{Flags, Folder, MessageKey, Summary};
 
 use super::*;
 
@@ -17,7 +17,7 @@ fn folder(account: &str, path: &str, role: FolderRole) -> Folder {
 /// Inbox holds two messages: the first downloaded and flagged, the second only listed. Returns
 /// the session, the data file's account, the server's, and the two messages' keys.
 fn two_accounts(name: &str) -> (Session, String, String, [MessageKey; 2]) {
-    let mut s = Session::open(Some(temp(name)), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp(name)), promail_model::dates::Clock::new(NOW, 0));
     let file = s.run("account.importPst", &json!({"path": r"C:\Mail\Archive.pst"})).unwrap()["account"].as_str().unwrap().to_string();
     s.apply(Event::Folders {
         account: file.clone(),
@@ -32,9 +32,9 @@ fn two_accounts(name: &str) -> (Session, String, String, [MessageKey; 2]) {
     let key = |uid| MessageKey { account: server.clone(), folder: "INBOX".into(), validity: 9, uid };
     let store = s.store.clone().unwrap();
     let flagged = Flags { seen: true, flagged: true, keywords: vec!["work".into()], ..Default::default() };
-    let first: Summary = mailcraft_mime::summary_from_full(FIRST, key(1), flagged, 0, NOW);
-    let second: Summary = mailcraft_mime::summary_from_header(SECOND, key(2), Flags::default(), 0, NOW);
-    let st = mailcraft_store::FolderState { validity: 9, uid_next: 3, highest_modseq: 0, messages: vec![second.into(), first.into()], window: 0 };
+    let first: Summary = promail_mime::summary_from_full(FIRST, key(1), flagged, 0, NOW);
+    let second: Summary = promail_mime::summary_from_header(SECOND, key(2), Flags::default(), 0, NOW);
+    let st = promail_store::FolderState { validity: 9, uid_next: 3, highest_modseq: 0, messages: vec![second.into(), first.into()], window: 0 };
     store.save_folder(&server, "INBOX", &st).unwrap();
     store.write_body(&key(1), FIRST).unwrap();
     s.apply(Event::FolderChanged { account: server.clone(), folder: "INBOX".into() });
@@ -64,7 +64,7 @@ fn mail_moves_from_a_server_into_a_data_file() {
     let kept = s.store.as_ref().unwrap().load_folder(&file, "Kept").unwrap();
     let there = kept.messages[0].key.clone();
     assert_eq!(s.store.as_ref().unwrap().read_body(&there).as_deref(), Some(FIRST));
-    assert_eq!(kept.messages[0].date, mailcraft_mime::summary_from_full(FIRST, there, Flags::default(), 0, 0).date, "its own date");
+    assert_eq!(kept.messages[0].date, promail_mime::summary_from_full(FIRST, there, Flags::default(), 0, 0).date, "its own date");
     // Deleted on the server, the other asked for; that one is still in the list.
     let jobs = s.take_jobs();
     assert!(
@@ -230,7 +230,7 @@ fn mail_goes_into_a_folder_on_a_server_once_its_copy_is_there() {
 }
 
 /// Found in review. A move the network layer never answered (its connection ended first) kept
-/// the message "on its way": moved again, nothing happened, until MailCraft started again; and
+/// the message "on its way": moved again, nothing happened, until Promail started again; and
 /// one that waited for its download went when the message was merely opened, long after. Such
 /// a one is forgotten after a while. Mail put into another account's Inbox didn't arrive
 /// there: no rule runs on it.
@@ -314,7 +314,7 @@ fn nothing_moved_leaves_the_message_open_and_an_undo_that_cant_be_done_is_droppe
 fn data_files_to_copy(name: &str, here: u32, listed: u32, text: &str) -> (Store, Session, String) {
     let dir = scratch(name);
     let store = Store::open_packed(dir.join("cache"), dir.join("files")).unwrap();
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     let local = s.run("account.add", &json!({"email": "ben@example.org", "local": true})).unwrap()["account"].as_str().unwrap().to_string();
     s.apply(Event::Folders { account: local.clone(), folders: vec![folder(&local, "INBOX", FolderRole::Inbox)] });
     let server = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
@@ -325,15 +325,15 @@ fn data_files_to_copy(name: &str, here: u32, listed: u32, text: &str) -> (Store,
         let raw =
             format!("From: Ana <ana@x.example>\r\nTo: zoe@example.org\r\nSubject: Note {uid}\r\nMessage-ID: <{uid}@x.example>\r\n\r\n{text}\r\n");
         if uid <= here {
-            messages.push(mailcraft_mime::summary_from_full(raw.as_bytes(), key.clone(), Flags::default(), 0, NOW).into());
+            messages.push(promail_mime::summary_from_full(raw.as_bytes(), key.clone(), Flags::default(), 0, NOW).into());
             bodies.push((key, Store::prepare(store.packs(&server), raw.into_bytes())));
         } else {
-            messages.push(mailcraft_mime::summary_from_header(raw.as_bytes(), key, Flags::default(), 0, NOW).into());
+            messages.push(promail_mime::summary_from_header(raw.as_bytes(), key, Flags::default(), 0, NOW).into());
         }
     }
     store.write_prepared(bodies, true).unwrap();
     let st =
-        mailcraft_store::FolderState { validity: 9, uid_next: here.saturating_add(listed).saturating_add(1), highest_modseq: 0, messages, window: 0 };
+        promail_store::FolderState { validity: 9, uid_next: here.saturating_add(listed).saturating_add(1), highest_modseq: 0, messages, window: 0 };
     store.save_folder(&server, "INBOX", &st).unwrap();
     s.apply(Event::FolderChanged { account: server.clone(), folder: "INBOX".into() });
     s.run("folder.open", &json!({"account": server, "folder": "INBOX"})).unwrap();
@@ -345,7 +345,7 @@ fn data_files_to_copy(name: &str, here: u32, listed: u32, text: &str) -> (Store,
 
 /// 5,000 messages of about 4 KB copied from a server account into a folder of an account kept on
 /// this computer, in data files as the app keeps them, timed. Run under the heavy lock:
-/// `cargo test -p mailcraft-engine --lib measure_copy_many -- --ignored --nocapture`.
+/// `cargo test -p promail-engine --lib measure_copy_many -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
 fn measure_copy_many() {

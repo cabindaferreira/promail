@@ -4,7 +4,7 @@
 //! working offline, the other accounts). Its words are Portuguese, as the rest of Promail's own.
 
 use egui::{Align2, Color32, FontId, Painter, Pos2, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
-use mailcraft_engine::Session;
+use promail_engine::Session;
 use serde_json::json;
 
 use crate::backstage::Page;
@@ -59,7 +59,7 @@ pub fn theme_button(ui: &mut Ui, chosen: Option<bool>, t: &Tokens, acts: &mut Ve
 /// Notes, beside the theme: shown with a click, and Mail again with another (washed while
 /// they're the ones shown).
 pub fn notes_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
-    let on = s.module == mailcraft_engine::Module::Notes;
+    let on = s.module == promail_engine::Module::Notes;
     let tip = if on { "Voltar ao correio" } else { tl!("Notes") };
     let r = round_button(ui, tip, t, |p, r, ink| {
         if on {
@@ -88,7 +88,7 @@ pub fn density_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Actio
         }
         ui.separator();
         menu_title(ui, "PASTAS");
-        use mailcraft_engine::FolderDensity as D;
+        use promail_engine::FolderDensity as D;
         for (d, label) in [(D::Spacious, "Espaçosas"), (D::Medium, "Médias"), (D::Compact, "Compactas")] {
             if choice(ui, s.prefs.folder_density == d, label) {
                 acts.push(Action::Run("view.folderDensity", json!({"value": d.code()})));
@@ -208,8 +208,8 @@ pub fn shortcuts_window(ctx: &egui::Context, t: &Tokens) {
 }
 
 /// The colour of how an account is: connected, on its way, waiting for its password, offline.
-fn status_colour(s: &Session, status: &mailcraft_engine::model::SyncStatus, t: &Tokens) -> (Color32, &'static str) {
-    use mailcraft_engine::model::SyncStatus as S;
+fn status_colour(s: &Session, status: &promail_engine::model::SyncStatus, t: &Tokens) -> (Color32, &'static str) {
+    use promail_engine::model::SyncStatus as S;
     if s.prefs.work_offline {
         return (Color32::from_rgb(150, 150, 158), "A trabalhar offline");
     }
@@ -361,7 +361,7 @@ fn badge(p: &Painter, r: Rect, n: usize, t: &Tokens) {
 
 /// "+ Novo" after the logo: a new message from anywhere (an event in the Calendar).
 pub fn new_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
-    let calendar = matches!(s.module, mailcraft_engine::Module::Calendar);
+    let calendar = matches!(s.module, promail_engine::Module::Calendar);
     let (label, tip) = if calendar { ("Novo evento", "Novo evento (Ctrl+N)") } else { ("Novo e-mail", "Novo e-mail (Ctrl+N)") };
     let on_red = t.on_bar == Color32::WHITE;
     let (fill, ink) = if on_red { (Color32::WHITE, t.accent) } else { (t.accent, t.on_accent) };
@@ -401,8 +401,14 @@ pub fn notifications_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(280.0);
         menu_title(ui, "NOTIFICAÇÕES");
-        let inbox = s.accounts.iter().find_map(|a| a.folder(mailcraft_engine::model::FolderRole::Inbox).map(|f| (a.config.id.clone(), f.path.clone())));
-        let mail = if unread == 0 { "Nenhuma mensagem por ler".to_string() } else if unread == 1 { "1 mensagem por ler".to_string() } else { format!("{unread} mensagens por ler") };
+        let inbox = s.accounts.iter().find_map(|a| a.folder(promail_engine::model::FolderRole::Inbox).map(|f| (a.config.id.clone(), f.path.clone())));
+        let mail = if unread == 0 {
+            "Nenhuma mensagem por ler".to_string()
+        } else if unread == 1 {
+            "1 mensagem por ler".to_string()
+        } else {
+            format!("{unread} mensagens por ler")
+        };
         if ui.add(egui::Button::new(format!("✉  {mail}")).frame(false).min_size(vec2(ui.available_width(), 24.0))).clicked() {
             if let Some((account, folder)) = inbox {
                 acts.push(Action::Run("view.module", json!({"value": "mail"})));
@@ -432,9 +438,9 @@ pub fn notifications_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec
 
 /// The calendar: what's on today, the next events first; opening the Calendar.
 pub fn agenda_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
-    let today = mailcraft_engine::model::dates::today(&s.clock);
+    let today = promail_engine::model::dates::today(&s.clock);
     let now = s.clock.now;
-    let items: Vec<mailcraft_engine::AgendaItem> = s
+    let items: Vec<promail_engine::AgendaItem> = s
         .todo_appointments(s.local_midnight(today), s.local_midnight(today + 1))
         .into_iter()
         .filter(|it| !it.task && !it.busy_only && it.status != "CANCELLED")
@@ -494,7 +500,7 @@ pub fn quick_settings_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Ve
         }
         ui.separator();
         menu_title(ui, "PAINEL DE LEITURA");
-        use mailcraft_engine::ReadingPane as P;
+        use promail_engine::ReadingPane as P;
         for (v, code, label) in [(P::Right, "right", "À direita"), (P::Bottom, "bottom", "Em baixo"), (P::Off, "off", "Desligado")] {
             if choice(ui, s.prefs.reading_pane == v, label) {
                 acts.push(Action::Run("view.readingPane", json!({"value": code})));

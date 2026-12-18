@@ -285,7 +285,7 @@ fn file(f: Building, index: usize, oem: u32, cp: u32, depth: u8) -> Option<TnefF
         (Some(Value::Object(o)), true) => {
             let stream = o.get(16..).filter(|_| depth < MAX_DEPTH)?;
             let inner = read_at(stream, depth + 1)?;
-            let eml = to_eml(&inner, mailcraft_model::hash::fnv1a(stream))?;
+            let eml = to_eml(&inner, promail_model::hash::fnv1a(stream))?;
             let title = name.unwrap_or_else(|| if inner.subject.is_empty() { format!("message {}", index + 1) } else { inner.subject.clone() });
             (Some(format!("{}.eml", title.trim_end_matches(".msg"))), "message/rfc822".to_string(), eml)
         }
@@ -311,7 +311,7 @@ fn file(f: Building, index: usize, oem: u32, cp: u32, depth: u8) -> Option<TnefF
 /// mail-builder, they came from the clock and a random number: a crate that runs in the browser
 /// too doesn't read either, and the same `winmail.dat` gave a different message every time.
 fn to_eml(t: &Tnef, seed: u64) -> Option<Vec<u8>> {
-    let mut b = MessageBuilder::new().subject(t.subject.clone()).message_id(format!("winmail.{seed:016x}@mailcraft.invalid")).date(t.date.max(0));
+    let mut b = MessageBuilder::new().subject(t.subject.clone()).message_id(format!("winmail.{seed:016x}@promail.invalid")).date(t.date.max(0));
     if !t.from_email.is_empty() {
         b = b.from((t.from_name.clone(), t.from_email.clone()));
     }

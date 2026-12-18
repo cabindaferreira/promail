@@ -1,10 +1,10 @@
-//! Where MailCraft keeps its things, and moving its data files (as Outlook moves a `.pst`).
+//! Where Promail keeps its things, and moving its data files (as Outlook moves a `.pst`).
 //!
 //! As Outlook keeps each account in a `.pst` in Documents\Outlook Files and its settings
-//! elsewhere, MailCraft keeps each account in a data file (`<address>.mailcraft`) in
-//! Documents\MailCraft Files ([`files_dir`]), and its account list and window state in the
+//! elsewhere, Promail keeps each account in a data file (`<address>.promail`) in
+//! Documents\Promail Files ([`files_dir`]), and its account list and window state in the
 //! per-user app folder ([`base_root`]). The data files' folder can be moved: the move is asked
-//! for while MailCraft runs ([`schedule_move`]) and carried out when it next starts, before
+//! for while Promail runs ([`schedule_move`]) and carried out when it next starts, before
 //! anything is open ([`apply_pending_move`]); then `location.json` in the app folder points at
 //! the new folder. The old files go only once every file has been copied and checked.
 
@@ -17,7 +17,7 @@ const LOCATION: &str = "location.json";
 /// In the app folder: a move asked for, carried out at the next start.
 const PENDING: &str = "move-pending.json";
 /// The data files' folder, in Documents (or wherever it's moved to inside a folder in use).
-pub const FILES_FOLDER: &str = "MailCraft Files";
+pub const FILES_FOLDER: &str = "Promail";
 
 #[derive(serde::Serialize, serde::Deserialize)]
 struct Pointer {
@@ -34,31 +34,31 @@ fn write_pointer(file: &Path, path: &Path) -> Result<(), String> {
     crate::write_atomic(file, &json).map_err(|e| e.to_string())
 }
 
-/// The per-user app folder: `%APPDATA%\MailCraft` on Windows, `~/Library/Application
-/// Support/MailCraft` on macOS, `$XDG_DATA_HOME/mailcraft` (or `~/.local/share/mailcraft`)
+/// The per-user app folder: `%APPDATA%\Promail` on Windows, `~/Library/Application
+/// Support/Promail` on macOS, `$XDG_DATA_HOME/promail` (or `~/.local/share/promail`)
 /// elsewhere.
 pub fn base_root() -> Option<PathBuf> {
-    // A relative value (`APPDATA=data`, an empty `HOME`) would put the mail wherever MailCraft was
+    // A relative value (`APPDATA=data`, an empty `HOME`) would put the mail wherever Promail was
     // started from; the XDG spec says to ignore one (craft-libs' app folders found this).
     let var = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute());
     if cfg!(target_os = "windows") {
-        return var("APPDATA").map(|d| d.join("MailCraft"));
+        return var("APPDATA").map(|d| d.join("Promail"));
     }
     let home = var("HOME")?;
     if cfg!(target_os = "macos") {
-        return Some(home.join("Library").join("Application Support").join("MailCraft"));
+        return Some(home.join("Library").join("Application Support").join("Promail"));
     }
     match var("XDG_DATA_HOME") {
-        Some(x) => Some(x.join("mailcraft")),
-        None => Some(home.join(".local").join("share").join("mailcraft")),
+        Some(x) => Some(x.join("promail")),
+        None => Some(home.join(".local").join("share").join("promail")),
     }
 }
 
 /// Files beside the executable that make a copy portable (issue #4): either one, whatever it
 /// holds.
-pub const PORTABLE_MARKERS: [&str; 2] = ["portable.txt", "MailCraft.portable"];
+pub const PORTABLE_MARKERS: [&str; 2] = ["portable.txt", "Promail.portable"];
 /// The folder a portable copy keeps everything in, beside its executable.
-pub const PORTABLE_DATA: &str = "MailCraftData";
+pub const PORTABLE_DATA: &str = "PromailData";
 
 /// The folder a copy's markers go in: the executable's, or on macOS the folder its `.app`
 /// bundle is in (writing inside a signed bundle breaks its signature).
@@ -82,7 +82,7 @@ pub fn portable_data(exe_dir: &Path) -> Option<PathBuf> {
     PORTABLE_MARKERS.iter().any(|m| base.join(m).is_file()).then(|| base.join(PORTABLE_DATA))
 }
 
-/// Where the data files go unless moved: "MailCraft Files" in Documents (wherever the system
+/// Where the data files go unless moved: "Promail Files" in Documents (wherever the system
 /// keeps Documents), or in the app folder when there's no Documents folder.
 pub fn default_files_dir(base: &Path) -> PathBuf {
     #[cfg(not(target_arch = "wasm32"))]
@@ -106,8 +106,8 @@ fn has_files(p: &Path) -> bool {
     fs::read_dir(p).is_ok_and(|mut d| d.next().is_some())
 }
 
-/// Ask for the data files to move into `to` when MailCraft next starts; returns the folder
-/// they'll be in. A folder that already has other files gets a "MailCraft Files" folder inside
+/// Ask for the data files to move into `to` when Promail next starts; returns the folder
+/// they'll be in. A folder that already has other files gets a "Promail Files" folder inside
 /// it; moving into, or above, the folder in use is refused.
 pub fn schedule_move(base: &Path, to: &Path) -> Result<PathBuf, String> {
     if !to.is_absolute() {
@@ -247,7 +247,7 @@ mod tests {
         assert_eq!(portable_data(&exe), None);
         fs::create_dir_all(exe.join("portable.txt")).unwrap();
         assert_eq!(portable_data(&exe), None, "a folder isn't a marker");
-        fs::write(exe.join("MailCraft.portable"), b"").unwrap();
+        fs::write(exe.join("Promail.portable"), b"").unwrap();
         assert_eq!(portable_data(&exe), Some(exe.join(PORTABLE_DATA)));
         assert_eq!(portable_base(&exe), exe.as_path());
     }
@@ -255,8 +255,8 @@ mod tests {
     /// An app folder whose data files were moved to `files` (as if from Documents).
     fn seed(base: &Path, files: &Path) {
         fs::create_dir_all(files).unwrap();
-        fs::write(files.join("zoe@studio.example.mailcraft"), vec![7u8; 3 << 20]).unwrap();
-        fs::write(files.join("old.mailcraft"), b"small").unwrap();
+        fs::write(files.join("zoe@studio.example.promail"), vec![7u8; 3 << 20]).unwrap();
+        fs::write(files.join("old.promail"), b"small").unwrap();
         fs::create_dir_all(base).unwrap();
         write_pointer(&base.join(LOCATION), files).unwrap();
     }
@@ -270,11 +270,11 @@ mod tests {
         // Asked for: nothing moves yet.
         assert_eq!(schedule_move(&base, &elsewhere).unwrap(), elsewhere);
         assert_eq!(pending_move(&base), Some(elsewhere.clone()));
-        assert!(first.join("old.mailcraft").exists() && !elsewhere.exists());
+        assert!(first.join("old.promail").exists() && !elsewhere.exists());
         // At the next start: copied, checked, pointed at, and the old ones gone.
         assert_eq!(apply_pending_move(&base).unwrap(), Some(elsewhere.clone()));
         assert_eq!(files_dir(&base), elsewhere);
-        assert_eq!(fs::read(elsewhere.join("zoe@studio.example.mailcraft")).unwrap(), vec![7u8; 3 << 20]);
+        assert_eq!(fs::read(elsewhere.join("zoe@studio.example.promail")).unwrap(), vec![7u8; 3 << 20]);
         assert!(!first.exists(), "the old folder went once empty");
         assert_eq!(pending_move(&base), None);
         assert_eq!(apply_pending_move(&base).unwrap(), None, "done once");
@@ -287,7 +287,7 @@ mod tests {
         seed(&base, &files);
         assert!(schedule_move(&base, Path::new("relative")).is_err());
         assert!(schedule_move(&base, &files.join("inner")).is_err(), "not into itself");
-        // A folder with other files in it gets a "MailCraft Files" folder inside.
+        // A folder with other files in it gets a "Promail Files" folder inside.
         let docs = t.join("Documents");
         fs::create_dir_all(&docs).unwrap();
         fs::write(docs.join("cv.pdf"), b"%PDF").unwrap();
@@ -300,7 +300,7 @@ mod tests {
         write_pointer(&base.join(PENDING), &blocked.join("x")).unwrap();
         assert!(apply_pending_move(&base).is_err());
         assert_eq!(files_dir(&base), files);
-        assert!(files.join("old.mailcraft").exists() && pending_move(&base).is_none());
+        assert!(files.join("old.promail").exists() && pending_move(&base).is_none());
         // A damaged pointer is ignored.
         fs::write(base.join(LOCATION), b"{nope").unwrap();
         assert_eq!(files_dir(&base), default_files_dir(&base));
@@ -353,11 +353,11 @@ mod tests {
         assert_eq!(schedule_move(&base, &target).unwrap(), target);
         // Meanwhile, an older copy of one of them turns up there.
         fs::create_dir_all(&target).unwrap();
-        fs::write(target.join("old.mailcraft"), b"an older copy").unwrap();
+        fs::write(target.join("old.promail"), b"an older copy").unwrap();
         assert!(apply_pending_move(&base).is_err());
-        assert_eq!(fs::read(target.join("old.mailcraft")).unwrap(), b"an older copy", "what was there stays");
-        assert!(!target.join("zoe@studio.example.mailcraft").exists(), "what the move copied goes");
+        assert_eq!(fs::read(target.join("old.promail")).unwrap(), b"an older copy", "what was there stays");
+        assert!(!target.join("zoe@studio.example.promail").exists(), "what the move copied goes");
         assert_eq!(files_dir(&base), files);
-        assert!(files.join("old.mailcraft").exists() && files.join("zoe@studio.example.mailcraft").exists(), "nothing moved");
+        assert!(files.join("old.promail").exists() && files.join("zoe@studio.example.promail").exists(), "nothing moved");
     }
 }

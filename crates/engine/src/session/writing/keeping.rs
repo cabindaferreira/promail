@@ -6,7 +6,7 @@ use super::*;
 /// Messages held at most while their drafts are on the way to the server ([`Session::saving`]).
 const MAX_SAVING: usize = 64;
 
-/// Where messages being written with no account are kept as MailCraft closes, and the most.
+/// Where messages being written with no account are kept as Promail closes, and the most.
 const UNSENT_DOC: &str = "unsent.json";
 const UNSENT_MAX: usize = 20;
 
@@ -57,8 +57,8 @@ impl Session {
     /// says it was saved beside Save draft, not in a notice; that it couldn't be, once.
     pub(crate) fn draft_saved(&mut self, account: &str, message_id: &str, error: Option<String>) {
         let now = self.clock.now;
-        let id = mailcraft_model::thread::norm_id(message_id);
-        let same = |c: &Compose| c.account == account && mailcraft_model::thread::norm_id(&c.draft_id) == id;
+        let id = promail_model::thread::norm_id(message_id);
+        let same = |c: &Compose| c.account == account && promail_model::thread::norm_id(&c.draft_id) == id;
         // No Message-ID read from it: the account's oldest, as its drafts are saved in turn.
         let at = if id.is_empty() { self.saving.iter().position(|c| c.account == account) } else { self.saving.iter().position(same) };
         // Held until its last save on the way is said done.
@@ -195,13 +195,13 @@ impl Session {
         Ok(serde_json::json!({ "saved": c.id }))
     }
 
-    /// Every message being written with something in it, kept as a draft as MailCraft closes:
+    /// Every message being written with something in it, kept as a draft as Promail closes:
     /// on this computer at once, and in Drafts on the server at the next connection. How many.
     /// Those whose drafts are still on the way to the server too ([`Session::keep_held`]).
     pub fn keep_drafts(&mut self) -> usize {
         let written: Vec<Compose> = self.all_composes().filter(|c| self.written(c) && !c.sending).cloned().collect();
         // Those of no account (theirs was removed, and there's none to send from): kept apart,
-        // to be written on when MailCraft opens again. With no Drafts folder to go to, they
+        // to be written on when Promail opens again. With no Drafts folder to go to, they
         // were let go as it closed.
         let (homeless, written): (Vec<Compose>, Vec<Compose>) = written.into_iter().partition(|c| self.account(&c.account).is_none());
         let kept = written.iter().filter(|c| self.keep_draft(c)).count();
@@ -223,7 +223,7 @@ impl Session {
         }
     }
 
-    /// As MailCraft opens: the messages kept by [`Session::keep_drafts`] for want of an account
+    /// As Promail opens: the messages kept by [`Session::keep_drafts`] for want of an account
     /// are being written again, from an account that can send when there is one.
     pub(crate) fn restore_unsent(&mut self) {
         let Some(store) = self.store.clone() else { return };
@@ -239,7 +239,7 @@ impl Session {
     }
 
     /// The messages held while their drafts are on the way to the server ([`Session::saving`]),
-    /// kept as drafts as MailCraft closes, however it closes (they were chosen to be kept): the
+    /// kept as drafts as Promail closes, however it closes (they were chosen to be kept): the
     /// save may never finish. How many.
     pub fn keep_held(&mut self) -> usize {
         let held = std::mem::take(&mut self.saving);
@@ -281,16 +281,16 @@ impl Session {
     }
 
     /// The job filing `c`'s draft `raw` in `folder` on the server (`keep`: kept on this computer
-    /// first, as MailCraft closes): encrypted to the account's own certificate first when the
+    /// first, as Promail closes): encrypted to the account's own certificate first when the
     /// message is to be encrypted.
     fn draft_job(&self, c: &Compose, raw: Vec<u8>, folder: String, replaces: Option<MessageKey>, keep: bool) -> Job {
         let config = self.account(&c.account).map(|a| a.config.clone());
         match config {
             Some(account) if self.seals_with_pgp(c) => {
-                Job::Pgp { account, work: mailcraft_model::PgpWork::SealDraft { raw: mailcraft_model::Private(raw), folder, replaces, keep } }
+                Job::Pgp { account, work: promail_model::PgpWork::SealDraft { raw: promail_model::Private(raw), folder, replaces, keep } }
             }
             Some(account) if c.encrypt && self.identity(&c.account).is_some() => {
-                Job::SealDraft { account, raw: mailcraft_model::Private(raw), folder, replaces, keep }
+                Job::SealDraft { account, raw: promail_model::Private(raw), folder, replaces, keep }
             }
             _ if keep => Job::KeepDraft { account: c.account.clone(), raw, folder, replaces },
             _ => Job::SaveDraft { account: c.account.clone(), raw, folder, replaces },
@@ -319,7 +319,7 @@ impl Session {
             Some(id) => self.compose_bytes_as(c, &d, id)?,
             None => self.compose_bytes_with_id(c, &d)?,
         };
-        // Its follow-up kept with the draft, in MailCraft's own data (issue #297).
+        // Its follow-up kept with the draft, in Promail's own data (issue #297).
         self.keep_draft_follow_up(c, &mid);
         Ok((raw, folder, mid))
     }
@@ -329,8 +329,8 @@ impl Session {
     /// mail gone), or listed a message that had no source.
     pub(crate) fn file_locally(&mut self, account: &str, folder: &str, raw: &[u8], seen: bool) -> Result<MessageKey, CmdError> {
         let store = self.store.clone().ok_or_else(|| CmdError::Failed("there is nowhere to keep it".into()))?;
-        let failed = |e: mailcraft_store::StoreError| CmdError::Failed(format!("The message couldn't be kept in {folder}: {e}"));
-        let flags = mailcraft_model::Flags { seen, draft: !seen, ..Default::default() };
+        let failed = |e: promail_store::StoreError| CmdError::Failed(format!("The message couldn't be kept in {folder}: {e}"));
+        let flags = promail_model::Flags { seen, draft: !seen, ..Default::default() };
         let mut filing = Filing::new(&store, account, folder).map_err(failed)?;
         let key = Self::file_raw(&mut filing, raw.to_vec(), flags, self.clock.now).map_err(failed)?;
         filing.finish().map_err(failed)?;

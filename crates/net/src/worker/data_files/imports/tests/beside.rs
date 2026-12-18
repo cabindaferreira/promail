@@ -1,9 +1,9 @@
-//! An Outlook data file opened as a mailbox: its copy is made beside it, MailCraft's changes go
-//! there, and the file itself is never written, opened, changed in MailCraft and closed, or read
+//! An Outlook data file opened as a mailbox: its copy is made beside it, Promail's changes go
+//! there, and the file itself is never written, opened, changed in Promail and closed, or read
 //! again once it has changed.
 
-use mailcraft_model::{Flag, Op};
-use mailcraft_pst::write;
+use promail_model::{Flag, Op};
+use promail_pst::write;
 
 use super::*;
 
@@ -44,8 +44,8 @@ fn an_opened_file_is_never_written_and_its_copy_beside_it_keeps_the_changes() {
     add_to_file(&pst, "No id, kept", "");
     add_to_file(&pst, "No id, deleted", "");
     let before = as_it_is(&pst);
-    store.save_accounts(&[mailcraft_model::AccountConfig { id: "b1".into(), email: "in.pst".into(), ..Default::default() }]).unwrap();
-    let copy = dir.join("in.mailcraft");
+    store.save_accounts(&[promail_model::AccountConfig { id: "b1".into(), email: "in.pst".into(), ..Default::default() }]).unwrap();
+    let copy = dir.join("in.promail");
     assert_eq!(store.place_beside("b1", Path::new(&pst)).unwrap().path, copy);
 
     // Opened: the copy is made beside it, nothing with the other data files.
@@ -56,15 +56,15 @@ fn an_opened_file_is_never_written_and_its_copy_beside_it_keeps_the_changes() {
     assert!(copy.is_file() && data_files(&dir).is_empty(), "{:?}", data_files(&dir));
     let made_up = |store: &Store| {
         let inbox = store.load_folder("b1", "INBOX").unwrap();
-        let mut v: Vec<String> = inbox.messages.iter().filter(|m| m.message_id.ends_with("@mailcraft.invalid")).map(|m| m.subject.clone()).collect();
+        let mut v: Vec<String> = inbox.messages.iter().filter(|m| m.message_id.ends_with("@promail.invalid")).map(|m| m.subject.clone()).collect();
         v.sort();
         v
     };
     assert_eq!(made_up(&store), ["No id, deleted", "No id, kept"]);
-    let real = |store: &Store| ids(store, "b1", "INBOX").into_iter().filter(|i| !i.ends_with("@mailcraft.invalid")).collect::<Vec<_>>();
+    let real = |store: &Store| ids(store, "b1", "INBOX").into_iter().filter(|i| !i.ends_with("@promail.invalid")).collect::<Vec<_>>();
     assert_eq!(real(&store), ["r0-0@run.example", "r0-1@run.example", "r0-2@run.example"]);
 
-    // Changed in MailCraft: one read, two deleted.
+    // Changed in Promail: one read, two deleted.
     let inbox = store.load_folder("b1", "INBOX").unwrap();
     let key = |id: &str| inbox.messages.iter().find(|m| m.message_id == id || m.subject == id).unwrap().key.clone();
     store.apply_op("b1", &Op::SetFlag { keys: vec![key("r0-0@run.example")], flag: Flag::Seen, on: true }).unwrap();
@@ -80,13 +80,13 @@ fn an_opened_file_is_never_written_and_its_copy_beside_it_keeps_the_changes() {
     let store = Store::open_packed(dir.join("app"), dir.join("files")).unwrap();
     let mut p = Pool::new(store.clone(), Arc::new(MemoryCredentials::default()));
     let found = store.copy_beside(Path::new(&pst)).unwrap();
-    assert_eq!(found.path, dir.join("in (2).mailcraft"), "the copy is the account's still");
+    assert_eq!(found.path, dir.join("in (2).promail"), "the copy is the account's still");
     assert!(store.data_file("b1").is_some());
     p.submit(Job::RereadDataFile { account: "b1".into(), path: pst.clone() });
     let seen = until(&p, "the import to end", ended);
     let Some(Event::Imported { messages: 1, error: None, report: Some(report), .. }) = seen.last() else { panic!("{seen:?}") };
     assert_eq!((report.messages, report.folders), (1, 1));
-    // What's new came in; what was done in MailCraft stayed done, the messages with no
+    // What's new came in; what was done in Promail stayed done, the messages with no
     // Message-ID of their own neither doubled nor brought back.
     assert_eq!(real(&store), ["late@run.example", "r0-0@run.example", "r0-2@run.example"]);
     assert_eq!(made_up(&store), ["No id, kept"]);

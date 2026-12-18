@@ -1,4 +1,4 @@
-//! The card before MailCraft is in the window, drawn headless.
+//! The card before Promail is in the window, drawn headless.
 
 use egui::{Pos2, RawInput, Rect, vec2};
 
@@ -77,7 +77,7 @@ fn a_clean_start_draws_nothing() {
         assert_eq!(frame(&ctx, &mut card, &progress, false, time), (false, 0), "drawn at {time}");
     }
     progress.finish();
-    assert_eq!(frame(&ctx, &mut card, &progress, false, 10.29), (false, 0), "open, MailCraft not yet");
+    assert_eq!(frame(&ctx, &mut card, &progress, false, 10.29), (false, 0), "open, Promail not yet");
     assert_eq!(frame(&ctx, &mut card, &progress, true, 10.29), (true, 0));
     // Done before the first frame: straight on.
     let mut card = BootCard::new("auto", None);
@@ -91,31 +91,31 @@ fn opening_then_a_check_is_shown() {
     let ctx = egui::Context::default();
     let progress = OpenProgress::default();
     progress.start(1);
-    progress.opening("zoe@studio.example.mailcraft");
+    progress.opening("zoe@studio.example.promail");
     let mut card = BootCard::new("auto", Some(false));
     frame(&ctx, &mut card, &progress, false, 0.0);
     let (go, shapes) = frame(&ctx, &mut card, &progress, false, 0.31);
     assert!(!go && shapes > 0, "no card after a moment");
     assert!(text(&ctx, &mut card, &progress, false, 0.4).contains("Opening your mail…"));
-    progress.checking("zoe@studio.example.mailcraft", 0.0);
+    progress.checking("zoe@studio.example.promail", 0.0);
     let s = text(&ctx, &mut card, &progress, false, 0.5);
-    assert!(s.contains("Checking your data file") && s.contains("zoe@studio.example.mailcraft wasn't closed properly"), "{s}");
+    assert!(s.contains("Checking your data file") && s.contains("zoe@studio.example.promail wasn't closed properly"), "{s}");
     assert!(!s.contains("data files"), "one file: no count");
     assert!(s.contains("0% checked"), "{s}");
-    progress.checking("zoe@studio.example.mailcraft", 0.6);
+    progress.checking("zoe@studio.example.promail", 0.6);
     assert_eq!(progress.permille(), 600);
     assert!(text(&ctx, &mut card, &progress, false, 0.6).contains("60% checked"));
     // Dark, and several files.
     let several = OpenProgress::default();
     several.start(3);
-    several.opening("a.mailcraft");
+    several.opening("a.promail");
     several.opened();
-    several.opening("b.mailcraft");
-    several.checking("b.mailcraft", 0.3);
+    several.opening("b.promail");
+    several.checking("b.promail", 0.3);
     let mut card = BootCard::new("auto", Some(true));
     frame(&ctx, &mut card, &several, false, 0.0);
     let s = text(&ctx, &mut card, &several, false, 1.0);
-    assert!(s.contains("b.mailcraft wasn't closed properly") && s.contains("1 of 3 data files"), "{s}");
+    assert!(s.contains("b.promail wasn't closed properly") && s.contains("1 of 3 data files"), "{s}");
     several.opened();
     several.opened();
     several.finish();
@@ -123,28 +123,28 @@ fn opening_then_a_check_is_shown() {
 }
 
 /// A data file that couldn't be opened is said at once, and the window goes on when Continue is
-/// pressed (once what MailCraft opens with has come).
+/// pressed (once what Promail opens with has come).
 #[test]
 fn a_file_that_couldnt_be_opened_is_said() {
     let ctx = egui::Context::default();
     let progress = OpenProgress::default();
     progress.start(2);
-    progress.fail("zoe@studio.example.mailcraft", "it is open in another copy of MailCraft".into());
+    progress.fail("zoe@studio.example.promail", "it is open in another copy of Promail".into());
     progress.finish();
     let mut card = BootCard::new("auto", None);
     let s = text(&ctx, &mut card, &progress, true, 0.0);
     assert!(s.contains("Some of your mail couldn't be opened"), "said at once: {s}");
-    assert!(s.contains("zoe@studio.example.mailcraft: it is open in another copy of MailCraft"), "{s}");
+    assert!(s.contains("zoe@studio.example.promail: it is open in another copy of Promail"), "{s}");
     assert!(s.contains("each account says what's wrong"), "{s}");
     assert!(!frame(&ctx, &mut card, &progress, true, 0.1).0, "waits for Continue");
     assert!(!card.may_go(&progress, true));
     press_continue(&ctx, &mut card, &progress, 0.2);
     assert!(card.may_go(&progress, true) && !card.may_go(&progress, false), "pressed");
-    assert!(!frame(&ctx, &mut card, &progress, false, 0.3).0, "MailCraft not there yet");
+    assert!(!frame(&ctx, &mut card, &progress, false, 0.3).0, "Promail not there yet");
     assert_eq!(frame(&ctx, &mut card, &progress, true, 0.4), (true, 0));
 }
 
-/// Opening that failed altogether (its thread stopped) says MailCraft runs without its cache, in
+/// Opening that failed altogether (its thread stopped) says Promail runs without its cache, in
 /// the interface's words: not the panic's, and not that accounts will say why.
 #[test]
 fn opening_that_failed_altogether_is_said_plainly() {
@@ -154,19 +154,19 @@ fn opening_that_failed_altogether_is_said_plainly() {
     progress.finish();
     let mut card = BootCard::new("auto", None);
     let s = text(&ctx, &mut card, &progress, true, 0.0);
-    assert!(s.contains("MailCraft couldn't open its data files, so it runs without its mail cache this time."), "{s}");
+    assert!(s.contains("Promail couldn't open its data files, so it runs without its mail cache this time."), "{s}");
     assert!(!s.contains("unwrap") && !s.contains("each account"), "{s}");
 }
 
 /// The window can go on with nothing drawn (minimized, or hidden): once the files are open and
-/// what MailCraft opens with has come.
+/// what Promail opens with has come.
 #[test]
 fn going_on_needs_no_frame() {
     let progress = OpenProgress::default();
     let card = BootCard::new("auto", None);
     assert!(!card.may_go(&progress, true), "still opening");
     progress.finish();
-    assert!(!card.may_go(&progress, false), "MailCraft not there yet");
+    assert!(!card.may_go(&progress, false), "Promail not there yet");
     assert!(card.may_go(&progress, true));
 }
 
@@ -174,13 +174,13 @@ fn going_on_needs_no_frame() {
 pub(crate) fn tour(ctx: &egui::Context) {
     let progress = OpenProgress::default();
     progress.start(2);
-    progress.opening("a.mailcraft");
+    progress.opening("a.promail");
     let mut card = BootCard::new("auto", None);
     frame(ctx, &mut card, &progress, false, 0.0);
     frame(ctx, &mut card, &progress, false, 1.0);
-    progress.checking("a.mailcraft", 0.5);
+    progress.checking("a.promail", 0.5);
     frame(ctx, &mut card, &progress, false, 1.1);
-    progress.fail("a.mailcraft", "failed".into());
+    progress.fail("a.promail", "failed".into());
     progress.finish();
     frame(ctx, &mut card, &progress, false, 1.2);
     let whole = OpenProgress::default();
@@ -189,7 +189,7 @@ pub(crate) fn tour(ctx: &egui::Context) {
     frame(ctx, &mut BootCard::new("auto", None), &whole, false, 0.0);
 }
 
-/// In a window with no system title bar (Windows), the card draws MailCraft's while a data file is
+/// In a window with no system title bar (Windows), the card draws Promail's while a data file is
 /// checked, which can take minutes: the window's buttons work, and its bar drags it (found in
 /// review: the start-up window had no way to be moved, minimized or closed).
 #[test]

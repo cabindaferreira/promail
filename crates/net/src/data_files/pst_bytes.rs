@@ -24,7 +24,7 @@ pub(super) fn put64(b: &mut [u8], at: usize, v: u64) {
 }
 
 /// MS-PST's CRC: CRC-32's table, started at 0 and not inverted at the end.
-pub(super) use mailcraft_pst::crc;
+pub(super) use promail_pst::crc;
 
 /// The size of a block of `size` bytes of data in the file: with its 16-byte trailer, in 64-byte
 /// steps.

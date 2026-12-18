@@ -492,7 +492,7 @@ pub fn pdf(doc: &Doc, fonts: Option<Fonts<'_>>) -> Vec<u8> {
         .collect();
 
     // Objects: 1 catalog, 2 page tree, 3 info, then fonts, pictures, and page + content pairs.
-    let info = format!("<< /Producer (MailCraft {}) /Title {} >>", env!("CARGO_PKG_VERSION"), info_string(&title)).into_bytes();
+    let info = format!("<< /Producer (Promail {}) /Title {} >>", env!("CARGO_PKG_VERSION"), info_string(&title)).into_bytes();
     let mut objects: Vec<Vec<u8>> = vec![b"<< /Type /Catalog /Pages 2 0 R >>".to_vec(), Vec::new(), info];
     let mut fonts_dict: String =
         faces.main.iter().enumerate().map(|(i, f)| format!("/F{} {} 0 R", i + 1, font_objects(f, i, &mut objects))).collect::<Vec<_>>().join(" ");
@@ -648,7 +648,7 @@ fn font_objects(face: &Face<'_>, i: usize, objects: &mut Vec<Vec<u8>>) -> usize 
     let m = &font.metrics;
     let bbox = m.bounds.unwrap_or(skrifa::metrics::BoundingBox { x_min: 0.0, y_min: 0.0, x_max: 0.0, y_max: 0.0 });
     let descriptor = format!(
-        "<< /Type /FontDescriptor /FontName /MailCraftFont{i} /Flags 32 /FontBBox [{} {} {} {}] /ItalicAngle 0 /Ascent {} /Descent {} /CapHeight {} /StemV {} /FontFile2 {file_ref} 0 R >>",
+        "<< /Type /FontDescriptor /FontName /PromailFont{i} /Flags 32 /FontBBox [{} {} {} {}] /ItalicAngle 0 /Ascent {} /Descent {} /CapHeight {} /StemV {} /FontFile2 {file_ref} 0 R >>",
         scale(bbox.x_min),
         scale(bbox.y_min),
         scale(bbox.x_max),
@@ -667,7 +667,7 @@ fn font_objects(face: &Face<'_>, i: usize, objects: &mut Vec<Vec<u8>>) -> usize 
     // Each code's glyph ([`codes`]).
     let map_ref = add(objects, flate_stream("", &codes.glyph_map()));
     let cid = format!(
-        "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /MailCraftFont{i} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {desc_ref} 0 R /DW 1000 /W {w} /CIDToGIDMap {map_ref} 0 R >>"
+        "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /PromailFont{i} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {desc_ref} 0 R /DW 1000 /W {w} /CIDToGIDMap {map_ref} 0 R >>"
     );
     let cid_ref = add(objects, cid.into_bytes());
     let mut cmap = String::from(
@@ -688,7 +688,7 @@ fn font_objects(face: &Face<'_>, i: usize, objects: &mut Vec<Vec<u8>>) -> usize 
     let tu_ref = add(objects, flate_stream("", cmap.as_bytes()));
     add(
         objects,
-        format!("<< /Type /Font /Subtype /Type0 /BaseFont /MailCraftFont{i} /Encoding /Identity-H /DescendantFonts [{cid_ref} 0 R] /ToUnicode {tu_ref} 0 R >>")
+        format!("<< /Type /Font /Subtype /Type0 /BaseFont /PromailFont{i} /Encoding /Identity-H /DescendantFonts [{cid_ref} 0 R] /ToUnicode {tu_ref} 0 R >>")
             .into_bytes(),
     )
 }

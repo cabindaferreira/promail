@@ -193,7 +193,7 @@ pub(crate) fn pattern(blob: &[u8], start: i64, tzid: &str) -> Option<Pattern> {
     if shift.saturating_abs() > 2 * 86_400 {
         return Some(Pattern { rule, ..Default::default() });
     }
-    let zone = mailcraft_model::zone::Zone::named(tzid).filter(|_| !tzid.trim().is_empty());
+    let zone = promail_model::zone::Zone::named(tzid).filter(|_| !tzid.trim().is_empty());
     let utc = |local_minutes: i64| {
         let local = local_minutes.saturating_sub(EPOCH_MINUTES).saturating_mul(60);
         match zone {

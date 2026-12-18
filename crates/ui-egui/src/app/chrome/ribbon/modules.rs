@@ -156,7 +156,7 @@ fn free_time(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Action>) {
     let r = widgets::menu_tool_button(ui, Icon::Timer, widgets::Label::shown("Meeting length", &length), &t, true)
         .on_hover_text(tl!("How long a time free for everyone is looked for"));
     egui::Popup::menu(&r).show(|ui| {
-        for m in mailcraft_engine::FREE_LENGTHS {
+        for m in promail_engine::FREE_LENGTHS {
             if ui.selectable_label(s.prefs.free_time_minutes == m, label(m)).clicked() {
                 acts.push(Action::Run("calendar.freeLength", json!({"minutes": m})));
                 ui.close();
@@ -205,7 +205,7 @@ fn side_by_side(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Action>) {
 fn tasks_arrangement(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Action>) {
     let r = widgets::menu_tool_button(ui, Icon::Sort, "Arrange by", &t, true);
     egui::Popup::menu(&r).show(|ui| {
-        use mailcraft_engine::TasksOrder as O;
+        use promail_engine::TasksOrder as O;
         // Under headings, as Outlook's (issue #325), but A to Z and Last changed.
         for (order, label) in [
             (O::Due, "Due date"),
@@ -229,7 +229,7 @@ fn tasks_arrangement(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Action>
 fn notes_arrangement(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Action>) {
     let r = widgets::menu_tool_button(ui, Icon::Sort, "Arrange by", &t, true);
     egui::Popup::menu(&r).show(|ui| {
-        use mailcraft_engine::NotesOrder as O;
+        use promail_engine::NotesOrder as O;
         for (order, label, code) in [(O::Modified, "Last changed", "modified"), (O::Title, "Title (A to Z)", "title"), (O::Color, "Color", "color")] {
             if ui.radio(s.prefs.notes_order == order, tl!(label)).clicked() {
                 acts.push(Action::Run("note.arrange", json!({"by": code})));

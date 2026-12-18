@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use mailcraft_model::search::{TextField, TextSource, Tri, fold_all};
+use promail_model::search::{TextField, TextSource, Tri, fold_all};
 use proptest::prelude::*;
 
 use super::*;
@@ -45,7 +45,7 @@ fn in_text(t: &str, words: &[String]) -> bool {
 
 /// Whether a text has a word too long to index (its places can't tell what it starts with).
 fn has_long(t: &str) -> bool {
-    fold_all(t).split(' ').any(|w| w.chars().count() > mailcraft_model::search::MAX_TOKEN_CHARS)
+    fold_all(t).split(' ').any(|w| w.chars().count() > promail_model::search::MAX_TOKEN_CHARS)
 }
 
 const VOCAB: [&str; 22] = [
@@ -355,7 +355,7 @@ fn an_index_from_before_places_is_made_again_from_its_texts() {
     assert!(Reader::open(&s, "a1").unwrap().is_none(), "nothing to read until its words are made again");
     let w = Writer::open(&s, "a1").unwrap();
     let meta = load_meta(&s, "a1").unwrap().unwrap();
-    assert_eq!(meta.tokenizer, mailcraft_model::search::TOKENIZER_VERSION);
+    assert_eq!(meta.tokenizer, promail_model::search::TOKENIZER_VERSION);
     assert!(meta.segments.iter().all(|seg| seg.pos_pages > 0));
     let mut r = Reader::open(&s, "a1").unwrap().unwrap();
     let words: Vec<String> = ["thank", "you", "for", "the", "update"].map(String::from).to_vec();

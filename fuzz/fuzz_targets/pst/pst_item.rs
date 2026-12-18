@@ -16,8 +16,8 @@
 use std::borrow::Cow;
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_mime as mime;
-use mailcraft_net::pst::{self, Val};
+use promail_mime as mime;
+use promail_net::pst::{self, Val};
 
 fn props(mut data: &[u8]) -> (Vec<(u16, Val<'_>)>, Vec<Vec<(u16, Val<'_>)>>) {
     let mut item = Vec::new();
@@ -55,7 +55,7 @@ fuzz_target!(|data: &[u8]| {
     let (item, recipients) = props(data);
     let Ok((raw, summary)) = pst::rebuilt(&item, &recipients) else { return };
     assert!((-1..=1).contains(&summary.importance));
-    assert!(summary.flags.keywords.len() <= 64 && summary.flags.keywords.iter().all(|k| mailcraft_model::is_keyword(k)));
+    assert!(summary.flags.keywords.len() <= 64 && summary.flags.keywords.iter().all(|k| promail_model::is_keyword(k)));
     let end = raw.windows(4).position(|w| w == b"\r\n\r\n").unwrap_or(raw.len());
     let head = String::from_utf8_lossy(&raw[..end]);
     // An original header (0x007D, read as the import reads it: its first value, when it has a

@@ -49,7 +49,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         .asks(),
         CommandSpec::new("security.certificates", "Certificates", "File › Info › Security", |s, v| {
             let account = account_param(s, v)?;
-            let show = |i: &mailcraft_smime::CertInfo| {
+            let show = |i: &promail_smime::CertInfo| {
                 json!({ "name": i.name, "emails": i.emails, "issuer": i.issuer, "notBefore": i.not_before, "notAfter": i.not_after, "fingerprint": i.fingerprint })
             };
             Ok(json!({ "inUse": s.identity(&account).map(show), "older": s.older_identities(&account).iter().map(show).collect::<Vec<_>>() }))

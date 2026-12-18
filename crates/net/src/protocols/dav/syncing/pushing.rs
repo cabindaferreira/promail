@@ -91,7 +91,7 @@ impl Run<'_> {
         }
         let etag = (!master.href.is_empty()).then_some(master.etag.as_str());
         // A new meeting the calendar may have already: SOGo puts a meeting in the calendar of
-        // each of its users invited itself, under the organizer's item name (MailCraft's names
+        // each of its users invited itself, under the organizer's item name (Promail's names
         // it by its uid too), before the invitation's mail is taken in here; and it stores a new
         // item over one of the same name, though asked not to (If-None-Match). Looked for first.
         let found = match master.href.is_empty() && master.event.organizer.is_some() {
@@ -299,11 +299,11 @@ impl Run<'_> {
 pub(super) enum Role {
     /// The server doesn't schedule: nothing is said.
     Plain,
-    /// The user's own meeting on a server that schedules: MailCraft does
+    /// The user's own meeting on a server that schedules: Promail does
     /// (`SCHEDULE-AGENT=CLIENT`).
     Organizer,
-    /// The user's own copy of someone else's meeting, put on the server by MailCraft (the server
-    /// never had it): MailCraft answers, and the copy is marked as such.
+    /// The user's own copy of someone else's meeting, put on the server by Promail (the server
+    /// never had it): Promail answers, and the copy is marked as such.
     GuestCopy,
     /// Anything else as it is: a meeting the server put in the calendar is answered there, and
     /// the server takes the answer on.
@@ -347,7 +347,7 @@ fn answered(at: &Where, parts: &[&StoredEvent]) -> bool {
 }
 
 /// The calendar's own item with this uid: its address, etag, newest `SEQUENCE` and events.
-fn the_servers(dav: &Dav, calendar: &str, uid: &str, local: mailcraft_model::zone::Zone) -> Result<Option<(String, String, u32, Vec<CalEvent>)>> {
+fn the_servers(dav: &Dav, calendar: &str, uid: &str, local: promail_model::zone::Zone) -> Result<Option<(String, String, u32, Vec<CalEvent>)>> {
     // As the server stores it: a uid kept here as its sender wrote it has what a server leaves out.
     let stored = ical::stored_uid(uid);
     let found = dav.find_uid(calendar, uid)?;

@@ -261,7 +261,7 @@ fn span_font_at_full_size(sp: &mime::Span) -> egui::FontId {
     // The size the message sets, one of its pixels a point here, as its layout is.
     let size = |unset: f32| sp.size.map_or(unset, f32::from);
     // The typeface it sets, where the computer has it (issue #323: a message written in a font
-    // was shown in MailCraft's own); code keeps its monospace.
+    // was shown in Promail's own); code keeps its monospace.
     let face = |bold: bool| sp.font.as_deref().filter(|_| !sp.code).and_then(|f| crate::mail_fonts::family(f, bold));
     if sp.heading > 0 {
         let px = size(match sp.heading {
@@ -664,7 +664,7 @@ pub(crate) fn line_width(ui: &Ui, line: &[mime::Span]) -> f32 {
         (&sp.text, sp.heading, sp.code, sp.bold, sp.size, &sp.font, sp.rise == mime::Rise::Normal).hash(&mut h);
     }
     let key = h.finish();
-    let store = egui::Id::unique("mailcraft-line-widths");
+    let store = egui::Id::unique("promail-line-widths");
     if let Some(w) = ui.ctx().data_mut(|d| d.get_temp_mut_or_default::<LineWidths>(store).0.get(&key).copied()) {
         return w;
     }

@@ -15,9 +15,7 @@ pub(super) fn add_account(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &Tok
         about(
             ui,
             t,
-            tl!(
-                "In the browser, MailCraft works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server."
-            ),
+            tl!("In the browser, Promail works with JMAP providers. Your password stays in this tab only and is only ever sent to your mail server."),
         );
     } else {
         about(
@@ -33,13 +31,13 @@ pub(super) fn add_account(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &Tok
         found_note(ui, f, s, t);
     }
     // Outlook.com, Hotmail and Live take no passwords from mail apps any more.
-    let consumer = !matches!(f.kind, AccountKind::Jmap | AccountKind::Ews) && mailcraft_engine::model::microsoft_consumer(&f.email);
+    let consumer = !matches!(f.kind, AccountKind::Jmap | AccountKind::Ews) && promail_engine::model::microsoft_consumer(&f.email);
     let provider = browser_sign_in(f, s);
     if let Some(p) = browser_note(ui, f, t, consumer, provider) {
         submit_signed_in(f, p, acts);
     }
     // A Google address signing in with a password: an app password, before it's refused.
-    if f.kind.imap_or_pop() && mailcraft_engine::model::google_mail(&f.email, &f.imap_host) {
+    if f.kind.imap_or_pop() && promail_engine::model::google_mail(&f.email, &f.imap_host) {
         super::google_app_password(ui, t, acts, false);
     }
     ui.add_space(8.0);
@@ -114,10 +112,7 @@ fn basics(ui: &mut Ui, f: &mut AccountForm, s: &Session, acts: &mut Vec<Action>)
         }
         // Look the settings up once the address is typed (when the box is left).
         let email = f.email.trim().to_ascii_lowercase();
-        if !s.jmap_only
-            && (r.lost_focus() || f.advanced)
-            && mailcraft_engine::model::addr::is_valid_email(&email)
-            && !s.discovered.contains_key(&email)
+        if !s.jmap_only && (r.lost_focus() || f.advanced) && promail_engine::model::addr::is_valid_email(&email) && !s.discovered.contains_key(&email)
         {
             acts.push(Action::Run("account.discover", json!({"email": email})));
         }
@@ -152,7 +147,7 @@ fn basics(ui: &mut Ui, f: &mut AccountForm, s: &Session, acts: &mut Vec<Action>)
         // Exchange signs in with Microsoft in the browser; so do Outlook.com, Hotmail and
         // Live, which take no passwords from mail apps (when this copy can sign in there).
         let browser_only = f.kind == AccountKind::Graph
-            || (f.kind.imap_or_pop() && mailcraft_engine::model::microsoft_consumer(&f.email) && s.oauth_available.iter().any(|p| p == "microsoft"));
+            || (f.kind.imap_or_pop() && promail_engine::model::microsoft_consumer(&f.email) && s.oauth_available.iter().any(|p| p == "microsoft"));
         if !browser_only {
             ui.add_space(6.0);
             field_label(ui, "Password");
@@ -221,7 +216,7 @@ fn server_settings(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &Tokens, ac
     edited |= server_row(ui, w, Server::Smtp, "", &mut f.smtp_host, &mut f.smtp_port, &mut f.smtp_security, !s.org.require_encryption);
     f.sign_in.outgoing_ui(ui);
     // Its own user name only matters when it's signed in to.
-    if f.sign_in.outgoing != mailcraft_engine::model::SignInMethod::None {
+    if f.sign_in.outgoing != promail_engine::model::SignInMethod::None {
         f.smtp_sign_in.ui(ui, w);
     }
     f.servers_edited |= edited;
@@ -231,7 +226,7 @@ fn server_settings(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &Tokens, ac
         ui.add_space(6.0);
         f.pop_keep.ui(ui, t);
         // Outlook's "use an existing data file": mail kept from before comes in first.
-        let hint = tl!("Mail from an old .pst or .mailcraft file comes in first");
+        let hint = tl!("Mail from an old .pst or .promail file comes in first");
         let note = if f.pst.trim().is_empty() { hint } else { f.pst.trim() };
         disclosure(ui, t, &mut f.pst_open, "Existing data file (optional)", Some(note));
         if f.pst_open {
@@ -342,7 +337,7 @@ fn found_note(ui: &mut Ui, f: &AccountForm, s: &Session, t: &Tokens) {
 /// The provider to sign in with through the browser (OAuth), when this copy can: Microsoft for
 /// Exchange (Microsoft 365), else the one the incoming server belongs to.
 fn browser_sign_in(f: &AccountForm, s: &Session) -> Option<&'static str> {
-    let p = if f.kind == AccountKind::Graph { Some("microsoft") } else { mailcraft_engine::model::oauth_provider_for(&f.imap_host) };
+    let p = if f.kind == AccountKind::Graph { Some("microsoft") } else { promail_engine::model::oauth_provider_for(&f.imap_host) };
     p.filter(|p| s.oauth_available.iter().any(|a| a == p))
 }
 
@@ -358,13 +353,13 @@ fn browser_note(ui: &mut Ui, f: &AccountForm, t: &Tokens, consumer: bool, provid
         warn(
             ui,
             tl!(
-                "Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of MailCraft wasn't built with Microsoft sign-in, so it can't add this account."
+                "Outlook.com, Hotmail and Live addresses only connect with Sign in with Microsoft: Microsoft no longer accepts passwords from mail apps. This copy of Promail wasn't built with Microsoft sign-in, so it can't add this account."
             ),
         );
         return None;
     }
     if f.kind == AccountKind::Graph && provider.is_none() {
-        warn(ui, tl!("Signing in with Microsoft isn't set up in this copy of MailCraft."));
+        warn(ui, tl!("Signing in with Microsoft isn't set up in this copy of Promail."));
         return None;
     }
     // The main button signs in through the browser when it's the only way; here it's the other.

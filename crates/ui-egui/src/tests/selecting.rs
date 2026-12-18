@@ -1,7 +1,7 @@
 //! UI tests: selecting several messages from the keyboard and with the mouse (issue #26).
 
 use egui::accesskit::Role;
-use mailcraft_engine::Row;
+use promail_engine::Row;
 
 use super::*;
 
@@ -257,7 +257,7 @@ fn a_long_selection_is_drawn_without_copies() {
 }
 
 /// Audit #466: a frame of the message list readies nothing for a row's right-click menu, which
-/// only its open menu reads. Run in release: `cargo test --release -p mailcraft-ui-egui --lib
+/// only its open menu reads. Run in release: `cargo test --release -p promail-ui-egui --lib
 /// list_frames_measure -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement"]
@@ -442,7 +442,7 @@ fn unread_is_the_bar_and_semibold_not_colour() {
     };
     let subject = colour_of(&unread.subject).expect("its subject drawn");
     assert_ne!(subject, accent, "the subject in the text's colour");
-    let time = crate::i18n::date(&mailcraft_engine::model::dates::list_time(unread.when(), &a.session.clock));
+    let time = crate::i18n::date(&promail_engine::model::dates::list_time(unread.when(), &a.session.clock));
     assert_ne!(colour_of(&time), Some(accent), "the time quiet");
 }
 
@@ -505,13 +505,13 @@ fn keys_of_ones_own_run_their_commands() {
     for k in [Key::G, Key::I] {
         frame(&ctx, &mut a, vec![key(k, Modifiers::NONE)]);
     }
-    assert!(!matches!(a.session.view, mailcraft_engine::View::Unified { .. }), "run from the search box");
+    assert!(!matches!(a.session.view, promail_engine::View::Unified { .. }), "run from the search box");
     ctx.memory_mut(|m| m.stop_text_input());
     frame(&ctx, &mut a, vec![]);
     for k in [Key::G, Key::I] {
         frame(&ctx, &mut a, vec![key(k, Modifiers::NONE)]);
     }
-    assert!(matches!(a.session.view, mailcraft_engine::View::Unified { .. }), "{:?}", a.session.view);
+    assert!(matches!(a.session.view, promail_engine::View::Unified { .. }), "{:?}", a.session.view);
 }
 
 /// A key of one's own with Shift on punctuation: `Ctrl+Shift+/` is pressed as the system sends

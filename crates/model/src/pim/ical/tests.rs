@@ -490,7 +490,7 @@ fn nth_weekdays() {
 /// stored event keeps it when written again, an invitation is stamped when it's sent.
 #[test]
 fn the_stamp_of_an_invitation_is_kept() {
-    let text = "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nPRODID:-//MailCraft tests//EN\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:s1\r\nDTSTAMP:20261020T080000Z\r\nSEQUENCE:3\r\n\
+    let text = "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nPRODID:-//Promail tests//EN\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:s1\r\nDTSTAMP:20261020T080000Z\r\nSEQUENCE:3\r\n\
                 DTSTART:20261021T100000Z\r\nDTEND:20261021T110000Z\r\nX-OTHER:kept\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
     let e = parse(text, 0).events.remove(0);
     assert_eq!((e.sequence, e.dtstamp), (3, days_from_civil(2026, 10, 20) * 86_400 + 8 * 3600));
@@ -547,20 +547,20 @@ fn scheduling_is_said_to_the_server_only() {
     let text = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:s1\r\nDTSTART:20261110T100000Z\r\nDTEND:20261110T110000Z\r\n\
                 ORGANIZER;CN=Ann;SCHEDULE-AGENT=\"client\":mailto:ann@x.example\r\n\
                 ATTENDEE;PARTSTAT=NEEDS-ACTION;SCHEDULE-STATUS=\"3.7,1.2\":mailto:bob@x.example\r\n\
-                X-MAILCRAFT-GUEST-COPY:TRUE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+                X-PROMAIL-GUEST-COPY:TRUE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
     let e = parse(text, 0).events.remove(0);
     assert!(e.client_scheduled && e.server_delivered && is_guest_copy(&e));
     let server = write_for_server(std::slice::from_ref(&e), 0).replace("\r\n ", "");
     assert!(server.contains("ORGANIZER;CN=\"Ann\";SCHEDULE-AGENT=CLIENT:mailto:ann@x.example"), "{server}");
     assert!(server.contains("ATTENDEE;PARTSTAT=NEEDS-ACTION;SCHEDULE-AGENT=CLIENT:mailto:bob@x.example"), "{server}");
-    assert!(server.contains("X-MAILCRAFT-GUEST-COPY:TRUE") && !server.contains("SCHEDULE-STATUS"), "{server}");
+    assert!(server.contains("X-PROMAIL-GUEST-COPY:TRUE") && !server.contains("SCHEDULE-STATUS"), "{server}");
     for plain in [write(std::slice::from_ref(&e), Some("REPLY"), 0), write(std::slice::from_ref(&e), None, 0)] {
-        assert!(!plain.contains("SCHEDULE-") && !plain.contains("X-MAILCRAFT"), "{plain}");
+        assert!(!plain.contains("SCHEDULE-") && !plain.contains("X-PROMAIL"), "{plain}");
     }
     let mut back = parse(&server, 0).events.remove(0);
     assert!(back.client_scheduled && !back.server_delivered);
     mark_guest_copy(&mut back);
-    assert_eq!(back.extra.iter().filter(|l| l.starts_with("X-MAILCRAFT-GUEST-COPY")).count(), 1, "marked once");
+    assert_eq!(back.extra.iter().filter(|l| l.starts_with("X-PROMAIL-GUEST-COPY")).count(), 1, "marked once");
     let failed = "BEGIN:VEVENT\r\nUID:s2\r\nATTENDEE;SCHEDULE-STATUS=5.1:mailto:b@x\r\nORGANIZER;SCHEDULE-AGENT=SERVER:mailto:a@x\r\nEND:VEVENT\r\n";
     let f = parse(failed, 0).events.remove(0);
     assert!(!f.client_scheduled && !f.server_delivered);
@@ -601,7 +601,7 @@ fn notes_full_of_addresses() -> (String, String) {
     (notes, format!("See https://studio.example/x{}", ")".repeat(200_000)))
 }
 
-/// How long a big calendar and those notes take: `cargo test --release -p mailcraft-model --lib
+/// How long a big calendar and those notes take: `cargo test --release -p promail-model --lib
 /// how_long_big_calendars_take -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement: run in release"]

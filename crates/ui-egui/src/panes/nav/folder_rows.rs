@@ -91,7 +91,7 @@ pub(super) fn folder_row(
     }
     // A folder over one of the user's: at its edges, put beside it (a line says where); over
     // the middle, inside it.
-    let orderable = mailcraft_engine::model::is_orderable(f) && !favorite;
+    let orderable = promail_engine::model::is_orderable(f) && !favorite;
     let beside = if orderable { place(ui, resp.rect) } else { None };
     if let Some(after) = beside
         && resp.dnd_hover_payload::<DragFolder>().is_some_and(|p| p.account == f.account && p.path != f.path)

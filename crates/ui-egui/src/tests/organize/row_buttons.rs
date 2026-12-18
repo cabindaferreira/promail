@@ -66,7 +66,7 @@ fn a_rows_buttons_are_the_ones_chosen() {
     click(&ctx, &mut a, at(&buttons, "Archive"));
     frame(&ctx, &mut a, vec![]);
     assert!(a.session.summary(&target).is_none(), "out of the Inbox");
-    let archive = a.session.account("sample").unwrap().folder(mailcraft_engine::model::FolderRole::Archive).unwrap().path.clone();
+    let archive = a.session.account("sample").unwrap().folder(promail_engine::model::FolderRole::Archive).unwrap().path.clone();
     assert!(a.session.folder_state("sample", &archive).messages.iter().any(|m| m.subject == subject), "into the Archive");
     assert_eq!(a.session.selection, selected, "the selection stays");
 }
@@ -96,9 +96,9 @@ fn a_message_is_snoozed_from_beside_it_to_a_time_chosen() {
     let Some(Dialog::Snooze(f)) = &mut a.ui.dialog else { panic!("the form") };
     assert_eq!(f.subject, a.session.summary(&open).unwrap().subject);
     // Begun at the menu's Tomorrow, eight in the morning.
-    let tomorrow = mailcraft_engine::model::dates::day_string(NOW.div_euclid(86_400) + 1);
+    let tomorrow = promail_engine::model::dates::day_string(NOW.div_euclid(86_400) + 1);
     assert_eq!((f.date.as_str(), f.time.as_str()), (tomorrow.as_str(), "08:00"));
-    f.date = mailcraft_engine::model::dates::day_string(NOW.div_euclid(86_400) - 1);
+    f.date = promail_engine::model::dates::day_string(NOW.div_euclid(86_400) - 1);
     frame(&ctx, &mut a, vec![]);
     let texts = drawn_strings(&ctx, &mut a, size);
     assert!(has(&texts, "Pick a time in the future."), "a day past isn't taken");
@@ -116,7 +116,7 @@ fn a_message_is_snoozed_from_beside_it_to_a_time_chosen() {
     click(&ctx, &mut a, at);
     frame(&ctx, &mut a, vec![]);
     assert!(a.ui.dialog.is_none(), "the form closed");
-    let day = mailcraft_engine::model::dates::days_from_civil(2026, 10, 20);
+    let day = promail_engine::model::dates::days_from_civil(2026, 10, 20);
     assert_eq!(a.session.snoozes.iter().map(|z| z.until).collect::<Vec<_>>(), [day * 86_400 + 17 * 3600 + 45 * 60]);
     assert!(a.session.summary(&open).is_none(), "out of the Inbox until then");
 }

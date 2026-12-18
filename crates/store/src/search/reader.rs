@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::sync::Arc;
 
-use mailcraft_model::search::TOKENIZER_VERSION;
+use promail_model::search::TOKENIZER_VERSION;
 
 use super::format::{Blob, LexEntry, Meta, Postings, Run, SegInfo, decode_blob, decode_head, decode_lex, decode_postings, text_page_index};
 use super::*;
@@ -376,7 +376,7 @@ impl Reader {
     }
 
     /// Set in `out` the live docs with a word of `field` starting with `prefix` (folded as
-    /// [`tokens`](mailcraft_model::search::tokens) gives words; an [address](address_words)
+    /// [`tokens`](promail_model::search::tokens) gives words; an [address](address_words)
     /// lower-cased), reading at most about `max_pages` pages and setting the docs of about as
     /// many pages' worth of words ([`DOCS_A_PAGE`]), at least one word's: `true` once done,
     /// `false` to be called again with the same cursor.

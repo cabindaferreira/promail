@@ -30,8 +30,8 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                 tf!("Enter the password for {email}, which signs in as {user}.", email = email, user = user)
             };
             ui.add(egui::Label::new(RichText::new(about).color(t.dim)).wrap());
-            if let Some(a) = s.account(account).filter(|a| mailcraft_engine::model::google_mail(&a.config.email, &a.config.imap.host)) {
-                let refused = matches!(&a.status, mailcraft_engine::model::SyncStatus::NeedsPassword { error } if error == mailcraft_engine::model::GOOGLE_APP_PASSWORD_NEEDED);
+            if let Some(a) = s.account(account).filter(|a| promail_engine::model::google_mail(&a.config.email, &a.config.imap.host)) {
+                let refused = matches!(&a.status, promail_engine::model::SyncStatus::NeedsPassword { error } if error == promail_engine::model::GOOGLE_APP_PASSWORD_NEEDED);
                 google_app_password(ui, t, acts, refused);
             }
             ui.add_space(8.0);
@@ -48,8 +48,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                 ui.add_space(6.0);
                 widgets::checkbox_wrapped(ui, remember, tl!("Remember on this computer"));
                 if *remember {
-                    let about =
-                        tl!("Kept in this computer's system keychain, not in the MailCraft folder: on another computer, it's asked for again.");
+                    let about = tl!("Kept in this computer's system keychain, not in the Promail folder: on another computer, it's asked for again.");
                     ui.add(egui::Label::new(RichText::new(about).color(t.faint).small()).wrap());
                 }
             }
@@ -73,17 +72,17 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
             let local = s.account(account).is_some_and(|a| a.is_local());
             let text = match file.as_ref().and_then(|f| f.file_name()).map(|n| n.to_string_lossy().into_owned()) {
                 Some(file) if local => tf!(
-                    "{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again.",
+                    "{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again.",
                     email = email,
                     file = file
                 ),
                 Some(file) => tf!(
-                    "{email} will be removed from MailCraft. Its data file, {file}, stays in your MailCraft Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.",
+                    "{email} will be removed from Promail. Its data file, {file}, stays in your Promail Files folder: open it from File › Open & Export to see its mail again. Nothing is deleted on the server.",
                     email = email,
                     file = file
                 ),
-                None if local => tf!("{email} will be removed from MailCraft.", email = email),
-                None => tf!("{email} will be removed from MailCraft. Nothing is deleted on the server.", email = email),
+                None if local => tf!("{email} will be removed from Promail.", email = email),
+                None => tf!("{email} will be removed from Promail. Nothing is deleted on the server.", email = email),
             };
             ui.add(egui::Label::new(RichText::new(text).color(t.dim)).wrap());
             let (ok, cancel) = danger_buttons(ui, t, "Remove", true);
@@ -263,11 +262,11 @@ fn clear_text_warning(ui: &mut Ui, t: &Tokens, incoming: Security, outgoing: Sec
 pub(super) fn user_agent_field(ui: &mut Ui, t: &Tokens, w: f32, agent: &mut String) {
     ui.add_space(4.0);
     field_label(ui, "User-Agent (optional)");
-    ui.add_sized([w, crate::sizes::CONTROL_H], crate::widgets::line_edit(agent).hint_text(tl!("Left empty: MailCraft's own")).char_limit(300));
-    let note = if !agent.trim().is_empty() && mailcraft_engine::model::user_agent(agent).is_none() {
+    ui.add_sized([w, crate::sizes::CONTROL_H], crate::widgets::line_edit(agent).hint_text(tl!("Left empty: Promail's own")).char_limit(300));
+    let note = if !agent.trim().is_empty() && promail_engine::model::user_agent(agent).is_none() {
         RichText::new(tl!("Only letters, digits, spaces and punctuation, up to 256 characters.")).color(t.danger)
     } else {
-        RichText::new(tl!("Only if your organisation's server refuses MailCraft: the name of a mail program it lets in.")).color(t.faint)
+        RichText::new(tl!("Only if your organisation's server refuses Promail: the name of a mail program it lets in.")).color(t.faint)
     };
     ui.add(egui::Label::new(note.small()).wrap());
 }
@@ -294,7 +293,7 @@ pub(super) fn online_only(ui: &mut Ui, t: &Tokens, on: &mut bool) {
 /// What online only means, said where it's chosen.
 pub(crate) fn online_only_about() -> &'static str {
     tl!(
-        "Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in MailCraft are lost when it closes (you're asked first)."
+        "Messages download when you open them and are held in memory only: nothing is written to this computer. Changes made while offline, mail still waiting to be sent, and calendars, contacts and notes kept only in Promail are lost when it closes (you're asked first)."
     )
 }
 
@@ -328,12 +327,12 @@ pub(super) fn security_combo(ui: &mut Ui, id: &str, v: &mut Security, plain: boo
 pub(super) fn google_app_password(ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>, refused: bool) {
     ui.add_space(6.0);
     let (text, colour) = if refused {
-        (tl!(mailcraft_engine::model::GOOGLE_APP_PASSWORD_NEEDED), t.danger)
+        (tl!(promail_engine::model::GOOGLE_APP_PASSWORD_NEEDED), t.danger)
     } else {
         (tl!("With 2-Step Verification on, Google takes an app password here, not your Google password."), t.faint)
     };
     ui.add(egui::Label::new(RichText::new(text).color(colour).small()).wrap());
     if ui.link(RichText::new(tl!("Make an app password")).color(t.accent).small()).clicked() {
-        acts.push(Action::OpenUrl(mailcraft_engine::model::GOOGLE_APP_PASSWORDS.into()));
+        acts.push(Action::OpenUrl(promail_engine::model::GOOGLE_APP_PASSWORDS.into()));
     }
 }

@@ -2,7 +2,7 @@
 //! unread mail is what nobody has dealt with yet), with its subfolders; mail elsewhere is marked
 //! as before.
 
-use mailcraft_model::MessageKey;
+use promail_model::MessageKey;
 
 use super::*;
 

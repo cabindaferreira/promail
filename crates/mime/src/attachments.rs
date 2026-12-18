@@ -5,7 +5,7 @@ use std::borrow::Cow;
 
 use super::*;
 use crate::tnef::{TnefBody, is_tnef, read_tnef};
-use mailcraft_model::{file_name, work};
+use promail_model::{file_name, work};
 
 pub(crate) mod fields;
 pub(super) mod files;
@@ -189,7 +189,7 @@ impl Refs {
 /// `%xx` escapes decoded (RFC 3986), as the reading pane decodes a picture's address
 /// ([`picture_attachment`]).
 pub(crate) fn percent_decoded(s: &str) -> String {
-    mailcraft_model::mailto::percent_decode(s)
+    promail_model::mailto::percent_decode(s)
 }
 
 impl<'a> HtmlRefs<'a> {
@@ -420,7 +420,7 @@ pub fn quoted_pictures_given(p: &mut Parsed, raw: &[u8]) -> (Vec<InlinePicture>,
                     .content_id
                     .clone()
                     .filter(|c| !c.is_empty())
-                    .unwrap_or_else(|| format!("quoted-{}-{:012x}@mailcraft", a.index, crate::fnv(&src) & 0xFFFF_FFFF_FFFF));
+                    .unwrap_or_else(|| format!("quoted-{}-{:012x}@promail", a.index, crate::fnv(&src) & 0xFFFF_FFFF_FFFF));
                 InlinePicture { cid, name: a.name.clone(), mime: a.mime.clone(), data }
             }),
             Some(_) => None,
@@ -428,7 +428,7 @@ pub fn quoted_pictures_given(p: &mut Parsed, raw: &[u8]) -> (Vec<InlinePicture>,
                 let n = out.len() + 1;
                 let ext = Some(crate::files::ext_for_mime(&mime)).filter(|e| !e.is_empty()).unwrap_or(".png");
                 InlinePicture {
-                    cid: format!("quoted{n}-{:012x}@mailcraft", crate::fnv(&src) & 0xFFFF_FFFF_FFFF),
+                    cid: format!("quoted{n}-{:012x}@promail", crate::fnv(&src) & 0xFFFF_FFFF_FFFF),
                     name: format!("image{n:03}{ext}"),
                     mime,
                     data,

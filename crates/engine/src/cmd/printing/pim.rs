@@ -1,13 +1,13 @@
 //! An event, a contact, a task, the people and the tasks listed, and the calendar's days on
-//! paper (issue #329), as the open message is: a PDF, printed or saved. MailCraft's own words
-//! are in the window's language ([`crate::PrintWords::word`]), its dates as MailCraft writes
+//! paper (issue #329), as the open message is: a PDF, printed or saved. Promail's own words
+//! are in the window's language ([`crate::PrintWords::word`]), its dates as Promail writes
 //! them for text that leaves the window.
 
-use mailcraft_model::dates;
-use mailcraft_model::ical::{Attendee, CalEvent};
-use mailcraft_model::pim::{TaskPriority, TaskStatus};
-use mailcraft_model::vcard::Card;
-use mailcraft_print as print;
+use promail_model::dates;
+use promail_model::ical::{Attendee, CalEvent};
+use promail_model::pim::{TaskPriority, TaskStatus};
+use promail_model::vcard::Card;
+use promail_print as print;
 
 use super::*;
 use crate::AgendaItem;
@@ -75,7 +75,7 @@ fn label_of(template: &str) -> String {
 }
 
 impl Session {
-    /// A word of MailCraft's own, in the window's language.
+    /// A word of Promail's own, in the window's language.
     fn word(&self, english: &str) -> String {
         (self.mail_words.print.word)(english)
     }
@@ -90,7 +90,7 @@ impl Session {
         (self.mail_words.date)(&dates::hm(t, &self.clock))
     }
 
-    /// The PDF of a document of MailCraft's own, in the fonts the window gives.
+    /// The PDF of a document of Promail's own, in the fonts the window gives.
     pub fn pdf_of(&self, doc: &print::Doc) -> Vec<u8> {
         let fallbacks: Vec<&[u8]> = self.print_fallbacks.iter().map(|f| (**f).as_ref()).collect();
         let fonts = self.print_fonts.as_ref().map(|(r, b)| print::Fonts { regular: r, bold: b.as_deref(), fallbacks: &fallbacks, typefaces: &[] });
@@ -188,7 +188,7 @@ impl Session {
             .and_then(|a| self.pim.get(a))
             .and_then(|p| p.calendars.iter().find(|c| calendar.is_some_and(|x| c.id == x || c.name == x)))
             .map(|c| c.name.clone());
-        // The calendar MailCraft names, in the window's language.
+        // The calendar Promail names, in the window's language.
         let calendar = calendar.map(|c| if c == "Calendar" { self.word("Calendar") } else { c });
         header.push((self.word("Calendar"), calendar.unwrap_or_default()));
         header.push((self.word("Categories"), e.categories.join(", ")));
@@ -239,7 +239,7 @@ impl Session {
             let lines: Vec<&str> = [a.street.trim(), place.trim(), a.region.trim(), a.country.trim()].into_iter().filter(|x| !x.is_empty()).collect();
             header.push((kind, lines.join("\n")));
         }
-        let birthday = mailcraft_model::vcard::birthday_of(&c.birthday).unwrap_or_else(|| c.birthday.clone());
+        let birthday = promail_model::vcard::birthday_of(&c.birthday).unwrap_or_else(|| c.birthday.clone());
         header.push((self.word("Birthday"), birthday));
         header.push((self.word("Anniversary"), c.anniversary()));
         header.push((self.word("Categories"), c.categories().join(", ")));
@@ -255,7 +255,7 @@ impl Session {
         } else {
             uids.iter().filter_map(|u| everyone.iter().find(|p| &p.card.uid == u).map(|p| p.card)).collect()
         };
-        let first = |v: &[mailcraft_model::vcard::Typed]| v.first().map(|x| x.value.clone()).unwrap_or_default();
+        let first = |v: &[promail_model::vcard::Typed]| v.first().map(|x| x.value.clone()).unwrap_or_default();
         let rows =
             people.iter().take(MAX_ROWS).map(|c| vec![bold(c.display()), run(c.org.clone()), run(first(&c.emails)), run(first(&c.phones))]).collect();
         let heading = ["Name", "Company", "Email", "Phone"].map(|h| self.word(h)).to_vec();
@@ -282,7 +282,7 @@ impl Session {
 
     /// A task's day (kept as its UTC midnight), as a day is written.
     fn task_day(&self, t: Option<i64>) -> String {
-        t.map(|t| self.print_day(mailcraft_model::pim::task_day(t).div_euclid(86_400))).unwrap_or_default()
+        t.map(|t| self.print_day(promail_model::pim::task_day(t).div_euclid(86_400))).unwrap_or_default()
     }
 
     /// A task's details as printed (issue #329): its title; start and due dates, status (how far
@@ -292,7 +292,7 @@ impl Session {
     pub fn task_doc(&self, v: &Value) -> Result<print::Doc, CmdError> {
         let base = match p::str(v, "uid") {
             Some(uid) => self.find_task(uid).ok_or_else(|| CmdError::Params(format!("no task `{uid}`")))?.task,
-            None => mailcraft_model::pim::Task::default(),
+            None => promail_model::pim::Task::default(),
         };
         let t = &super::super::tasks::task_from(self, v, base)?;
         let mut status = self.status_word(t.status);

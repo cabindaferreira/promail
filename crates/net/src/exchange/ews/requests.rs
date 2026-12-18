@@ -154,7 +154,7 @@ impl Client {
             } else if starts("Basic") {
                 Scheme::Basic
             } else {
-                return Err(NetError::Auth("the server offers no sign-in MailCraft knows".into()));
+                return Err(NetError::Auth("the server offers no sign-in Promail knows".into()));
             };
             // A server that asks again on a connection already signed in (its sign-in held per
             // request, not per connection), or on the new connection opened in place of one

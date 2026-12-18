@@ -12,7 +12,7 @@ fn three_deleted(a: &mut MailApp) -> String {
         a.run("list.select", json!({"key": k.to_id()}));
         a.run("mail.delete", json!({}));
     }
-    a.session.account("sample").and_then(|acc| acc.folder(mailcraft_engine::model::FolderRole::Trash)).map(|f| f.path.clone()).expect("Deleted Items")
+    a.session.account("sample").and_then(|acc| acc.folder(promail_engine::model::FolderRole::Trash)).map(|f| f.path.clone()).expect("Deleted Items")
 }
 
 /// The first row's own Delete button, shown under the pointer.

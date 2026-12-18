@@ -119,7 +119,7 @@ pub fn tcp(host: &str, port: u16) -> Result<TcpStream> {
 }
 
 /// [`tcp`] to the internet only: never this computer, its network, or a link-local address,
-/// whatever the name resolves to. For what a message makes MailCraft fetch (its pictures): a
+/// whatever the name resolves to. For what a message makes Promail fetch (its pictures): a
 /// picture address must not reach a router's or printer's web page, or a service on this
 /// computer. Checked on the addresses connected to, so a name that resolves to one is refused.
 pub fn tcp_public(host: &str, port: u16) -> Result<TcpStream> {
@@ -279,8 +279,8 @@ fn secure(sock: TcpStream, host: &str, config: Arc<ClientConfig>, local: Option<
     Ok(Stream::Tls(Box::new(s)))
 }
 
-/// What a handshake that failed says. A server that hangs up on MailCraft's hello, or answers
-/// that they have no encryption in common, most likely offers only what's older than MailCraft
+/// What a handshake that failed says. A server that hangs up on Promail's hello, or answers
+/// that they have no encryption in common, most likely offers only what's older than Promail
 /// uses (TLS 1.0 or 1.1, or TLS 1.2 with CBC ciphers alone): said so, with the server's name.
 /// An Exchange 2013 server reset the connection, and all that was said was the system's "an
 /// existing connection was forcibly closed", in its language (#153).
@@ -296,7 +296,7 @@ fn handshake_failed(host: &str, e: &io::Error) -> String {
     }
     log::warn!("{host}: the secure connection failed as it began: {e}");
     format!(
-        "{host} ended the connection as it was being secured ({e}): it may offer only older encryption than MailCraft \
+        "{host} ended the connection as it was being secured ({e}): it may offer only older encryption than Promail \
          uses (TLS 1.0 or 1.1, or TLS 1.2 without an ECDHE cipher with AES-GCM or ChaCha20), which the server's administrator can turn on"
     )
 }

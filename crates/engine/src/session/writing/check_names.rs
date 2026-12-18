@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 
-use mailcraft_model::addr::check_names::{self, MAX_PEOPLE};
+use promail_model::addr::check_names::{self, MAX_PEOPLE};
 use serde_json::{Value, json};
 
 use super::*;

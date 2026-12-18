@@ -88,7 +88,7 @@ fn compose_reply_and_send_locally() {
 #[test]
 fn offline_sends_wait_in_the_outbox() {
     let store = temp("outbox");
-    let mut s = Session::open(Some(store.clone()), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store.clone()), promail_model::dates::Clock::new(NOW, 0));
     let id = s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap()["account"].as_str().unwrap().to_string();
     s.take_jobs();
     s.run("mail.new", &json!({})).unwrap();
@@ -99,7 +99,7 @@ fn offline_sends_wait_in_the_outbox() {
         panic!()
     };
     // The network layer couldn't send: it put the message in the Outbox.
-    let item = mailcraft_store::OutboxItem { id: send_id, from, recipients, queued: NOW, error: Some("offline".into()), ..Default::default() };
+    let item = promail_store::OutboxItem { id: send_id, from, recipients, queued: NOW, error: Some("offline".into()), ..Default::default() };
     store.outbox_add(&id, &item, &raw).unwrap();
     s.apply(Event::Queued { account: id.clone(), id: send_id, error: "offline".into(), kind: Default::default() });
     assert!(s.compose.is_none(), "a queued message is done for the user");
@@ -199,7 +199,7 @@ fn the_list_is_arranged_by_sender_size_flag_and_reversed() {
 #[test]
 fn working_offline_comes_first_and_stops_send_receive() {
     let store = temp("offline");
-    let mut s = Session::open(Some(store), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(store), promail_model::dates::Clock::new(NOW, 0));
     s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap();
     s.run("mail.workOffline", &json!({})).unwrap();
     assert!(s.prefs.work_offline);
@@ -212,7 +212,7 @@ fn working_offline_comes_first_and_stops_send_receive() {
 
 #[test]
 fn delay_delivery_holds_mail_in_the_outbox_until_its_time() {
-    let mut s = Session::open(Some(temp("delay")), mailcraft_model::dates::Clock::new(NOW, 0));
+    let mut s = Session::open(Some(temp("delay")), promail_model::dates::Clock::new(NOW, 0));
     s.run("account.add", &json!({"email": "zoe@example.org", "password": "pw"})).unwrap();
     s.take_jobs();
     s.run("mail.new", &json!({})).unwrap();
@@ -313,12 +313,12 @@ fn closing_keeps_every_message_being_written() {
     let drafts = s.account("sample").and_then(|a| a.folder(FolderRole::Drafts)).map(|f| f.path.clone()).unwrap();
     let subjects: Vec<String> = s.folder_state("sample", &drafts).messages.iter().map(|m| m.subject.clone()).collect();
     assert!(subjects.contains(&"Kept one".into()) && subjects.contains(&"Kept two".into()), "{subjects:?}");
-    // A server account's: handed to the network side, kept before MailCraft goes.
+    // A server account's: handed to the network side, kept before Promail goes.
     s.accounts[0].config.imap.host = "imap.studio.example".into();
     s.take_jobs();
     s.activate_compose(s.composes[0].id);
     s.keep_drafts();
-    assert!(s.take_jobs().iter().any(|j| matches!(j, mailcraft_model::Job::KeepDraft { .. })));
+    assert!(s.take_jobs().iter().any(|j| matches!(j, promail_model::Job::KeepDraft { .. })));
 }
 
 /// An edit refused for one of its params changes nothing of the message: the recipients and
@@ -365,6 +365,6 @@ fn replies_can_open_in_a_window_of_their_own() {
 /// same thread's later ones only count up, which two runs in the same second wouldn't).
 #[test]
 fn sessions_started_together_make_different_message_ids() {
-    let open = || std::thread::spawn(|| Session::open(Some(Store::memory()), mailcraft_model::dates::Clock::new(NOW, 0)).random()).join().unwrap();
+    let open = || std::thread::spawn(|| Session::open(Some(Store::memory()), promail_model::dates::Clock::new(NOW, 0)).random()).join().unwrap();
     assert_ne!(open(), open());
 }

@@ -9,7 +9,7 @@ use super::*;
 /// the left; Pop out (or in) and Discard at the right, as icons. Each option was a control of its
 /// own kind on the row (buttons, checkboxes, a bare "!" and "↓"), and a long label (German's Pop
 /// in) put the row on two lines.
-pub(super) fn options_row(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, f: &Form, acts: &mut Vec<Action>) {
+pub(super) fn options_row(ui: &mut Ui, t: &Tokens, c: &mut promail_engine::Compose, f: &Form, acts: &mut Vec<Action>) {
     let (icon, label, id) = if f.in_window { (Icon::PopIn, "Pop in", "compose.popIn") } else { (Icon::PopOut, "Pop out", "compose.popOut") };
     // Where windows can't open (the browser), messages stay in the reading pane.
     let can_pop = !ui.ctx().embed_viewports();
@@ -35,7 +35,7 @@ pub(super) fn options_row(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Com
 }
 
 /// The options at the left of the row.
-fn left_options(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, f: &Form, acts: &mut Vec<Action>) {
+fn left_options(ui: &mut Ui, t: &Tokens, c: &mut promail_engine::Compose, f: &Form, acts: &mut Vec<Action>) {
     if widgets::tool_button(ui, Icon::Save, "Save draft", t, !c.sending).on_hover_text(tl!("Save draft (Ctrl+S)")).clicked() {
         acts.push(Action::Run("compose.saveDraft", json!({})));
     }
@@ -92,7 +92,7 @@ fn left_options(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, f: &
         if f.can_delay {
             ui.menu_button(tl!("Delay delivery"), |ui| delay_menu(ui, t, c, &f.clock))
                 .response
-                .on_hover_text(tl!("Keep it in the Outbox and send it later (MailCraft has to be running then)"));
+                .on_hover_text(tl!("Keep it in the Outbox and send it later (Promail has to be running then)"));
         }
     });
     // Held back: when it goes, in sight.
@@ -122,9 +122,9 @@ fn follow_up_about() -> &'static str {
 /// today, tomorrow, this week, next week or no day (each with its date), a day and reminder of
 /// its own (Custom…, Add reminder…), and Clear flag. Its copy in Sent is flagged so once it's
 /// sent.
-fn follow_up_menu(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, clock: &dates::Clock, acts: &mut Vec<Action>) {
+fn follow_up_menu(ui: &mut Ui, t: &Tokens, c: &mut promail_engine::Compose, clock: &dates::Clock, acts: &mut Vec<Action>) {
     let reminder = c.follow_up.and_then(|x| x.reminder);
-    let pick = |ui: &mut Ui, label: &str, due: Option<i64>, c: &mut mailcraft_engine::Compose| {
+    let pick = |ui: &mut Ui, label: &str, due: Option<i64>, c: &mut promail_engine::Compose| {
         let on = c.follow_up.is_some_and(|x| x.due == due);
         let clicked = ui
             .horizontal(|ui| {
@@ -136,7 +136,7 @@ fn follow_up_menu(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, cl
             })
             .inner;
         if clicked {
-            c.follow_up = Some(mailcraft_engine::SentFollowUp { due, reminder });
+            c.follow_up = Some(promail_engine::SentFollowUp { due, reminder });
             ui.close();
         }
     };
@@ -162,7 +162,7 @@ fn follow_up_menu(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, cl
 
 /// Sign and Encrypt, for an account with a certificate or an OpenPGP key; which of the two,
 /// when it has both.
-fn sign_and_encrypt(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, f: &Form) {
+fn sign_and_encrypt(ui: &mut Ui, t: &Tokens, c: &mut promail_engine::Compose, f: &Form) {
     // Each on its row of the Options menu, its icon before it.
     let toggle = |ui: &mut Ui, on: &mut bool, icon: Icon, label: &str, about: &str| {
         ui.horizontal(|ui| {
@@ -175,7 +175,7 @@ fn sign_and_encrypt(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, 
     let (sign_about, encrypt_about) = if f.has_pgp {
         (
             "Signed with your certificate or OpenPGP key: the recipients can tell it's from you and unchanged",
-            "Only the recipients can read it: each needs a certificate or OpenPGP key MailCraft has",
+            "Only the recipients can read it: each needs a certificate or OpenPGP key Promail has",
         )
     } else {
         (
@@ -200,7 +200,7 @@ fn sign_and_encrypt(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, 
 
 /// When to send a held-back message: in an hour, tomorrow or Monday morning, a time of one's
 /// own, or at once again.
-fn delay_menu(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, clock: &dates::Clock) {
+fn delay_menu(ui: &mut Ui, t: &Tokens, c: &mut promail_engine::Compose, clock: &dates::Clock) {
     let today = dates::today(clock);
     let at = |day: i64, minutes: i64| clock.utc(day.saturating_mul(86_400).saturating_add(minutes * 60));
     let weekday = i64::from(dates::weekday_index(today));
@@ -259,7 +259,7 @@ fn delay_menu(ui: &mut Ui, t: &Tokens, c: &mut mailcraft_engine::Compose, clock:
 
 /// A local `YYYY-MM-DD` and a time as typed, on either clock (gap 9), as (day, minutes into it).
 pub(crate) fn parse_local(day: &str, time: &str) -> Option<(i64, i64)> {
-    if !mailcraft_engine::model::job::is_day(day.trim()) {
+    if !promail_engine::model::job::is_day(day.trim()) {
         return None;
     }
     let d = day.trim();

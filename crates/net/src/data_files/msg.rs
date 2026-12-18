@@ -214,7 +214,7 @@ fn eight_bit(b: &[u8], code_page: u32) -> String {
     if code_page == 0 || code_page == 65001 {
         return String::from_utf8_lossy(b).into_owned();
     }
-    mailcraft_mime::decode_code_page(b, code_page)
+    promail_mime::decode_code_page(b, code_page)
 }
 
 /// A property as the import reads one (its types as the `.pst` reader gives them).

@@ -29,8 +29,8 @@ impl crate::Services for Prints {
         self.answer.clone()
     }
     // A computer in the US.
-    fn paper(&mut self) -> Option<mailcraft_engine::Paper> {
-        Some(mailcraft_engine::Paper::LETTER)
+    fn paper(&mut self) -> Option<promail_engine::Paper> {
+        Some(promail_engine::Paper::LETTER)
     }
 }
 
@@ -102,12 +102,12 @@ fn prints_hover_text_says_what_it_does() {
 }
 
 /// Hand-run: what Calendar, People and Tasks print, and a message in Hebrew and Arabic, in
-/// English, German, Hebrew and Arabic, with a system font, into the folder `MAILCRAFT_KEEP_PDF`
-/// names, to look at (`cargo test -p mailcraft-ui-egui --lib pdfs_to_look_at -- --ignored`).
+/// English, German, Hebrew and Arabic, with a system font, into the folder `PROMAIL_KEEP_PDF`
+/// names, to look at (`cargo test -p promail-ui-egui --lib pdfs_to_look_at -- --ignored`).
 #[test]
-#[ignore = "writes PDFs to look at, where MAILCRAFT_KEEP_PDF says"]
+#[ignore = "writes PDFs to look at, where PROMAIL_KEEP_PDF says"]
 fn pdfs_to_look_at() {
-    let keep = PathBuf::from(std::env::var_os("MAILCRAFT_KEEP_PDF").expect("MAILCRAFT_KEEP_PDF: a folder for the PDFs"));
+    let keep = PathBuf::from(std::env::var_os("PROMAIL_KEEP_PDF").expect("PROMAIL_KEEP_PDF: a folder for the PDFs"));
     let windows = std::env::var_os("WINDIR").map_or_else(|| PathBuf::from("C:\\Windows"), PathBuf::from).join("Fonts");
     let font = |name: &str| std::fs::read(windows.join(name)).ok();
     let (mut a, _) = app("print-look");
@@ -121,16 +121,16 @@ fn pdfs_to_look_at() {
         a.session.mail_words = crate::i18n::mail_words();
         let s = &a.session;
         let month = {
-            let (y, m, _) = mailcraft_engine::model::dates::civil_from_days(from);
-            let first = mailcraft_engine::model::dates::days_from_civil(y, m, 1);
-            let monday = first - i64::from(mailcraft_engine::model::dates::weekday_index(first));
+            let (y, m, _) = promail_engine::model::dates::civil_from_days(from);
+            let first = promail_engine::model::dates::days_from_civil(y, m, 1);
+            let monday = first - i64::from(promail_engine::model::dates::weekday_index(first));
             s.calendar_doc(monday, monday + 42, true)
         };
         let docs = [
-            ("event", s.event_doc(&json!({"uid": "review@sample.mailcraft"})).unwrap()),
-            ("contact", s.contact_doc(&json!({"uid": "zoe@sample.mailcraft"})).unwrap()),
+            ("event", s.event_doc(&json!({"uid": "review@sample.promail"})).unwrap()),
+            ("contact", s.contact_doc(&json!({"uid": "zoe@sample.promail"})).unwrap()),
             ("people", s.people_doc(&[])),
-            ("task", s.task_doc(&json!({"uid": "task-grade@sample.mailcraft"})).unwrap()),
+            ("task", s.task_doc(&json!({"uid": "task-grade@sample.promail"})).unwrap()),
             ("tasks", s.tasks_doc("")),
             ("calendar-list", s.calendar_doc(from, to, false)),
             ("calendar-week", s.calendar_doc(from, to, true)),
@@ -144,7 +144,7 @@ fn pdfs_to_look_at() {
     crate::i18n::set_current(crate::i18n::Lang::EN);
     // On Letter, as in the US.
     a.session.mail_words = crate::i18n::mail_words();
-    a.session.print_paper = mailcraft_engine::Paper::LETTER;
+    a.session.print_paper = promail_engine::Paper::LETTER;
     std::fs::write(keep.join("letter-message.pdf"), a.session.message_pdf().unwrap()).unwrap();
     let doc = a.session.calendar_doc(from, to, false);
     std::fs::write(keep.join("letter-calendar-list.pdf"), a.session.pdf_of(&doc)).unwrap();
@@ -184,7 +184,7 @@ fn calendar_people_and_tasks_print() {
     a.run("view.module", json!({"name": "tasks"}));
     assert_eq!(printed(&mut a, &ctx, &["Print"]).as_deref(), Some("Tasks"));
     // A form prints what it holds, saved or not, as Outlook prints an open form.
-    a.ui.dialog = crate::Dialog::open_task(&a.session, "task-grade@sample.mailcraft");
+    a.ui.dialog = crate::Dialog::open_task(&a.session, "task-grade@sample.promail");
     if let Some(crate::Dialog::Task(f)) = a.ui.dialog.as_mut() {
         f.title = "Send the notes, edited".into();
     }
@@ -197,7 +197,7 @@ fn calendar_people_and_tasks_print() {
     }
     assert_eq!(printed(&mut a, &ctx, &["Print"]).as_deref(), Some("Not saved yet"));
     // A contact's form too, as Outlook's contact window prints.
-    let zoe = a.session.find_person("zoe@sample.mailcraft").map(|p| p.card.clone()).unwrap();
+    let zoe = a.session.find_person("zoe@sample.promail").map(|p| p.card.clone()).unwrap();
     a.ui.dialog = Some(crate::Dialog::edit_contact(&zoe));
     if let Some(crate::Dialog::Contact(f)) = a.ui.dialog.as_mut() {
         f.name = "Zoe Park-Lee".into();
@@ -205,10 +205,10 @@ fn calendar_people_and_tasks_print() {
     assert_eq!(printed(&mut a, &ctx, &["Print"]).as_deref(), Some("Zoe Park-Lee"));
     let pdf = handed.borrow().last().map(|h| std::fs::read(&h.0).unwrap()).unwrap();
     assert!(String::from_utf8_lossy(&pdf).contains("(Zoe Park-Lee)"), "the PDF's title is the form's");
-    assert_eq!(a.session.find_person("zoe@sample.mailcraft").map(|p| p.card.display()).as_deref(), Some("Zoe Park"), "nothing saved");
+    assert_eq!(a.session.find_person("zoe@sample.promail").map(|p| p.card.display()).as_deref(), Some("Zoe Park"), "nothing saved");
     a.ui.dialog = None;
     a.run("view.module", json!({"name": "calendar"}));
-    let review = "review@sample.mailcraft";
+    let review = "review@sample.promail";
     let at = a.session.find_event(review).map(|(_, e)| e.event.start).unwrap();
     a.ui.dialog = crate::pim_dialogs::EventForm::open(&a.session, review, at).map(|f| crate::Dialog::Event(Box::new(f)));
     if let Some(crate::Dialog::Event(f)) = a.ui.dialog.as_mut() {
@@ -217,7 +217,7 @@ fn calendar_people_and_tasks_print() {
     assert_eq!(printed(&mut a, &ctx, &["Print"]).as_deref(), Some("Storyboard review, moved"));
     assert_eq!(a.session.find_event(review).map(|(_, e)| e.event.summary.clone()).as_deref(), Some("Storyboard review"), "nothing saved");
     a.ui.dialog = None;
-    a.act(crate::Action::PrintItem(PrintWhat::Contact(json!({"uid": "zoe@sample.mailcraft"}))));
+    a.act(crate::Action::PrintItem(PrintWhat::Contact(json!({"uid": "zoe@sample.promail"}))));
     assert_eq!(handed.borrow().last().map(|h| h.1.as_str()), Some("Zoe Park"));
     assert!(a.session.notices.iter().all(|n| !n.error), "{:?}", a.session.notices);
 }
@@ -228,7 +228,7 @@ fn open_saying(a: &mut MailApp, uid: u32, html: &str) -> MessageKey {
     let mut inbox = store.load_folder("sample", "INBOX").unwrap();
     let key = MessageKey { account: "sample".into(), folder: "INBOX".into(), validity: inbox.validity, uid };
     let raw = format!("From: Ann <ann@news.example>\r\nSubject: Summit\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{html}\r\n").into_bytes();
-    inbox.messages.insert(0, mailcraft_engine::mime::summary_from_full(&raw, key.clone(), Default::default(), 0, NOW).into());
+    inbox.messages.insert(0, promail_engine::mime::summary_from_full(&raw, key.clone(), Default::default(), 0, NOW).into());
     store.save_folder("sample", "INBOX", &inbox).unwrap();
     store.write_body(&key, &raw).unwrap();
     a.session.apply(MailEvent::FolderChanged { account: "sample".into(), folder: "INBOX".into() });

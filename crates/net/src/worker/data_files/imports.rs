@@ -1,16 +1,16 @@
 //! Data files read into accounts, each on a thread of its own: one import at a time into an
-//! account, and each stopped as asked. Cancelled, it keeps what came in; paused (MailCraft
+//! account, and each stopped as asked. Cancelled, it keeps what came in; paused (Promail
 //! closing), the same, less the folder it was part-way through; thrown away (the account
 //! removed), the data file it made goes once the import has let go of it, while the account
-//! still has it. A MailCraft data file is copied in whole or not at all. A file looked at before
+//! still has it. A Promail data file is copied in whole or not at all. A file looked at before
 //! it's imported is planned then, and its import goes by that plan.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-use mailcraft_model::job::{Blocked, DataFileFacts, ITEM_WEIGHT, ImportPhase, ImportProgress, ImportReport, StopHow, Work};
-use mailcraft_model::pim::{PIM_DOC, Pim};
+use promail_model::job::{Blocked, DataFileFacts, ITEM_WEIGHT, ImportPhase, ImportProgress, ImportReport, StopHow, Work};
+use promail_model::pim::{PIM_DOC, Pim};
 
 use super::*;
 use crate::pst::{ImportOptions, ImportSink, Imported, Planned, Progress, Stop};
@@ -20,7 +20,7 @@ mod looking;
 mod rereading;
 use looking::*;
 
-/// How long closing MailCraft waits for its imports to pause: each lets go of the items it's
+/// How long closing Promail waits for its imports to pause: each lets go of the items it's
 /// reading at their next read and writes what it holds. One that takes longer (a read stuck on a
 /// drive that doesn't answer) is let go.
 pub(crate) const IMPORT_STOP_WAIT: Duration = Duration::from_secs(10);
@@ -38,7 +38,7 @@ const COPY_PCT: u64 = 98;
 /// the drive keeps some room after.
 const NEED_PCT: u64 = 130;
 const NEED_EXTRA: u64 = 2 << 30;
-/// How often a copy of MailCraft's own data file asks the room left as it goes.
+/// How often a copy of Promail's own data file asks the room left as it goes.
 const ROOM_EVERY: Duration = Duration::from_millis(250);
 
 /// The imports running, by account, and the data file looked at last, as planned.
@@ -79,8 +79,8 @@ enum Next {
 }
 
 impl Pool {
-    /// Import a data file on a thread of its own: an Outlook one (`.pst`), or MailCraft's own
-    /// (`.mailcraft`, copied in as it is). An account already importing isn't given a second;
+    /// Import a data file on a thread of its own: an Outlook one (`.pst`), or Promail's own
+    /// (`.promail`, copied in as it is). An account already importing isn't given a second;
     /// one whose import is being thrown away gets it once that's over. One whose data file is
     /// being compacted isn't begun (a compaction isn't begun beside an import either): one going
     /// on stays paused, a new one is refused.
@@ -272,7 +272,7 @@ impl Pool {
     }
 
     /// Stop every account's threads, and pause the imports, waiting a few seconds at most for
-    /// them to write what they hold (MailCraft closing). The changes to mail made so far are on
+    /// them to write what they hold (Promail closing). The changes to mail made so far are on
     /// disk first (a message marked read just before closing stays read).
     pub fn shutdown(&mut self) {
         self.cancel_compacts();
@@ -311,7 +311,7 @@ fn run(store: &Store, sink: &Sink, account: &str, path: &str, stop: &Stop, plann
     let own = file.is_none();
     let mut told = Told::new(sink, store, account, stop, file, own);
     told.say(ImportPhase::Planning);
-    if path.to_ascii_lowercase().ends_with(".mailcraft") {
+    if path.to_ascii_lowercase().ends_with(".promail") {
         return copy_in(&mut told, path);
     }
     let opts = ImportOptions { stop: stop.clone(), planned, resume, ..ImportOptions::default() };
@@ -409,7 +409,7 @@ fn never_began(sink: &Sink, account: &str, path: &str, how: StopHow) -> Option<P
     None
 }
 
-/// MailCraft's own data file copied in, asked as it's copied whether to stop. Stopped part-way,
+/// Promail's own data file copied in, asked as it's copied whether to stop. Stopped part-way,
 /// nothing of it is kept: a part of a data file, copied in the order it keeps its files, is no
 /// account's mail (folder lists naming messages not there, all of them still the old account's).
 /// The room left is asked as it begins and every [`ROOM_EVERY`] as it goes: short of what writing
@@ -453,7 +453,7 @@ fn copy_in(told: &mut Told<'_>, path: &str) -> Option<PathBuf> {
     let messages = match copied {
         Ok(n) => n,
         // A stop asked for wins over a full drive.
-        Err(mailcraft_store::StoreError::Io { source, .. }) if source.kind() == std::io::ErrorKind::Interrupted && stop.raised() => {
+        Err(promail_store::StoreError::Io { source, .. }) if source.kind() == std::io::ErrorKind::Interrupted && stop.raised() => {
             return stopped_copy(told, path);
         }
         Err(e) if full.get().is_some() || crate::space::for_want_of_room(&e) => {
@@ -505,7 +505,7 @@ fn copy_blocked(told: &Told<'_>, free: u64) {
     told.sink.emit(Event::ImportProgress { account: told.account.to_string(), progress });
 }
 
-/// A copy cancelled, or paused as MailCraft closes, part-way: what came in goes (the account is
+/// A copy cancelled, or paused as Promail closes, part-way: what came in goes (the account is
 /// still this one: it wasn't removed). Cancelled, it ends as a file that couldn't be opened, none
 /// of it kept; paused, only a word that it stopped is said.
 fn stopped_copy(told: &Told<'_>, path: &str) -> Option<PathBuf> {
@@ -708,7 +708,7 @@ impl<'a> Told<'a> {
 }
 
 impl ImportSink for Told<'_> {
-    fn planned(&mut self, folders: &[mailcraft_model::job::PlannedFolder]) {
+    fn planned(&mut self, folders: &[promail_model::job::PlannedFolder]) {
         if !self.thrown_away() {
             self.sink.emit(Event::ImportPlanned { account: self.account.to_string(), folders: folders.to_vec() });
         }

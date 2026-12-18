@@ -4,7 +4,7 @@
 //! chosen on a colleague's row (clicked, or dragged across) makes a meeting with them; on the
 //! row of all together, with everyone shown; on one's own calendar, an event in it.
 
-use mailcraft_engine::model::pim::shared_calendar_owner;
+use promail_engine::model::pim::shared_calendar_owner;
 
 use super::*;
 
@@ -213,7 +213,7 @@ fn hour_lines(s: &Session, t: &Tokens, ui: &mut Ui, day: &Day, rows: usize) {
         if h < hours {
             // The local hour the line stands at: the day may start later (Only work hours).
             let hour = s.clock.local(day.day0.saturating_add(h.saturating_mul(3600))).rem_euclid(86_400) / 3600;
-            let at = crate::i18n::date(&mailcraft_engine::model::dates::hour_label(u32::try_from(hour).unwrap_or(0), s.clock.style));
+            let at = crate::i18n::date(&promail_engine::model::dates::hour_label(u32::try_from(hour).unwrap_or(0), s.clock.style));
             // After its line, the way the hours go.
             let name = pos2(day.m.x(x + 4.0), g.min.y + HEAD / 2.0);
             ui.painter().text(name, day.m.align(Align2::LEFT_CENTER), at, theme::regular(crate::sizes::CAPTION), t.faint);
@@ -380,7 +380,7 @@ fn shown_title(ui: &Ui, cr: Rect, it: &AgendaItem) -> String {
     let fits = |s: &str| ui.painter().layout_no_wrap(s.to_string(), font.clone(), Color32::PLACEHOLDER).size().x <= room;
     // The rule the printed day and week cut their events' titles by (a plain block here, where
     // not even the first word fits: the title is on hover).
-    mailcraft_engine::whole_words(&title, 1, false, fits).into_iter().next().unwrap_or_default()
+    promail_engine::whole_words(&title, 1, false, fits).into_iter().next().unwrap_or_default()
 }
 
 /// Now, down every row, when the day shown is today.

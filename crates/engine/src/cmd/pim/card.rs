@@ -3,7 +3,7 @@
 use super::*;
 
 /// A card from command params, starting from `c`.
-pub(crate) fn card_from(v: &Value, mut c: mailcraft_model::vcard::Card) -> Result<mailcraft_model::vcard::Card, CmdError> {
+pub(crate) fn card_from(v: &Value, mut c: promail_model::vcard::Card) -> Result<promail_model::vcard::Card, CmdError> {
     let list = |k: &str| -> Option<Vec<String>> {
         match v.get(k)? {
             Value::String(s) => Some(s.split([',', ';', '\n']).map(str::trim).filter(|x| !x.is_empty()).map(str::to_string).collect()),
@@ -43,7 +43,7 @@ pub(crate) fn card_from(v: &Value, mut c: mailcraft_model::vcard::Card) -> Resul
             c.name = composed(&c);
         }
     }
-    use mailcraft_model::vcard::{PostalAddress, Typed};
+    use promail_model::vcard::{PostalAddress, Typed};
     // A list of values, each a string or {"value", "kind"} (a phone's kind: work, home, cell,
     // fax, pager, or none), each at most `longest` characters.
     let typed = |k: &str, longest: usize| -> Option<Vec<Typed>> {
@@ -113,7 +113,7 @@ pub(crate) fn card_from(v: &Value, mut c: mailcraft_model::vcard::Card) -> Resul
         if b.trim().is_empty() {
             return Ok(Some(String::new()));
         }
-        mailcraft_model::vcard::birthday_of(b).map(Some).ok_or_else(|| CmdError::Params(format!("`{b}` is not a date (YYYY-MM-DD)")))
+        promail_model::vcard::birthday_of(b).map(Some).ok_or_else(|| CmdError::Params(format!("`{b}` is not a date (YYYY-MM-DD)")))
     };
     if let Some(b) = day("birthday")? {
         c.birthday = b;
@@ -177,13 +177,13 @@ fn photo_of(x: &str) -> Result<Option<(&'static str, Vec<u8>)>, CmdError> {
     if data.len() > MAX_PHOTO.saturating_mul(2) {
         return Err(refused());
     }
-    let bytes = mailcraft_mime::decode_base64(data).filter(|b| !b.is_empty() && b.len() <= MAX_PHOTO).ok_or_else(refused)?;
+    let bytes = promail_mime::decode_base64(data).filter(|b| !b.is_empty() && b.len() <= MAX_PHOTO).ok_or_else(refused)?;
     Ok(Some((kind, bytes)))
 }
 
 /// The name its parts make, as Outlook's Full Name: prefix, given, middle and family names,
 /// suffix.
-fn composed(c: &mailcraft_model::vcard::Card) -> String {
+fn composed(c: &promail_model::vcard::Card) -> String {
     [c.prefix(), c.given.trim().to_string(), c.middle(), c.family.trim().to_string(), c.suffix()]
         .into_iter()
         .filter(|x| !x.is_empty())

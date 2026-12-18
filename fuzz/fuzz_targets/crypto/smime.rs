@@ -6,8 +6,8 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_mime::smime::{Protection, is_protected, protection};
-use mailcraft_smime as smime;
+use promail_mime::smime::{Protection, is_protected, protection};
+use promail_smime as smime;
 
 /// A small RSA test identity (the crate's test CA's Riley), read once.
 fn riley() -> Option<&'static smime::Identity> {
@@ -29,8 +29,8 @@ fuzz_target!(|input: &[u8]| {
     // Protected header fields taken from an entity inside a message (RFC 9788), and the outer
     // sender put back (GHSA-54mx-6wcm-6mjg): the input split in two, a message and its entity.
     let (outer, entity) = input.split_at(input.len() / 2);
-    let (shown, _) = mailcraft_mime::smime::with_entity_protected(outer, entity);
-    let _ = mailcraft_mime::smime::with_outer_sender(&shown, outer);
+    let (shown, _) = promail_mime::smime::with_entity_protected(outer, entity);
+    let _ = promail_mime::smime::with_outer_sender(&shown, outer);
     // The input as a message: one its header says isn't protected is not, whatever its body.
     if !is_protected(input) {
         assert_eq!(protection(input), Protection::None);

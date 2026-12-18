@@ -9,8 +9,8 @@
 //!
 //! Providers only issue tokens to registered apps. The registration (a client id, and for
 //! Google a client "secret" that isn't secret for installed apps) belongs to whoever ships
-//! MailCraft: it is read from `MAILCRAFT_GOOGLE_CLIENT_ID` / `MAILCRAFT_GOOGLE_CLIENT_SECRET` and
-//! `MAILCRAFT_MICROSOFT_CLIENT_ID`, at run time or baked in at build time. Without one, a
+//! Promail: it is read from `PROMAIL_GOOGLE_CLIENT_ID` / `PROMAIL_GOOGLE_CLIENT_SECRET` and
+//! `PROMAIL_MICROSOFT_CLIENT_ID`, at run time or baked in at build time. Without one, a
 //! provider isn't offered.
 
 use std::io::{ErrorKind, Write};
@@ -50,12 +50,12 @@ pub struct OrganisationApp {
     pub tenant: Option<String>,
 }
 
-/// The organisation's registrations. Set once, as MailCraft starts.
+/// The organisation's registrations. Set once, as Promail starts.
 static ORGANISATION_APPS: std::sync::OnceLock<Vec<OrganisationApp>> = std::sync::OnceLock::new();
 
 /// Sign in with Microsoft through the organisation's own app registrations, each for the
 /// accounts of its domains (those of others, a personal one among them, sign in through
-/// MailCraft's own). Kept to an id's and a domain's characters; taken once.
+/// Promail's own). Kept to an id's and a domain's characters; taken once.
 pub fn set_organisation_apps(apps: Vec<OrganisationApp>) {
     let name_ok = |t: &str| t.bytes().all(|b| b.is_ascii_alphanumeric() || b"-.".contains(&b));
     let apps: Vec<OrganisationApp> = apps
@@ -70,8 +70,8 @@ pub fn set_organisation_apps(apps: Vec<OrganisationApp>) {
 }
 
 /// The registration account `email` signs in with Microsoft through: its domain's
-/// organisation's, else MailCraft's own. With no address (sign-in offered, no account yet),
-/// MailCraft's own, else the first organisation's.
+/// organisation's, else Promail's own. With no address (sign-in offered, no account yet),
+/// Promail's own, else the first organisation's.
 fn microsoft_for(apps: &[OrganisationApp], email: &str) -> Option<Provider> {
     let domain = email.rsplit_once('@').map(|(_, d)| d.trim().trim_end_matches('.').to_ascii_lowercase()).unwrap_or_default();
     match apps.iter().find(|a| !domain.is_empty() && a.domains.contains(&domain)) {
@@ -82,11 +82,11 @@ fn microsoft_for(apps: &[OrganisationApp], email: &str) -> Option<Provider> {
 }
 
 /// Microsoft's provider: through an organisation's registration (`org`, with its directory,
-/// else any work or school account's), else MailCraft's own.
+/// else any work or school account's), else Promail's own.
 fn microsoft(org: Option<&OrganisationApp>) -> Option<Provider> {
     let (client_id, tenant) = match org {
         Some(app) => (app.client_id.clone(), app.tenant.clone().unwrap_or_else(|| "organizations".into())),
-        None => (setting("MAILCRAFT_MICROSOFT_CLIENT_ID", option_env!("MAILCRAFT_MICROSOFT_CLIENT_ID"))?, "common".into()),
+        None => (setting("PROMAIL_MICROSOFT_CLIENT_ID", option_env!("PROMAIL_MICROSOFT_CLIENT_ID"))?, "common".into()),
     };
     Some(Provider {
         id: "microsoft".into(),
@@ -99,7 +99,7 @@ fn microsoft(org: Option<&OrganisationApp>) -> Option<Provider> {
     })
 }
 
-/// A provider by id, when MailCraft has a registration for it.
+/// A provider by id, when Promail has a registration for it.
 pub fn provider(id: &str) -> Option<Provider> {
     provider_of(id, "")
 }
@@ -117,8 +117,8 @@ fn provider_of(id: &str, email: &str) -> Option<Provider> {
             auth_url: "https://accounts.google.com/o/oauth2/v2/auth".into(),
             token_url: "https://oauth2.googleapis.com/token".into(),
             scope: GOOGLE_SCOPE.into(),
-            client_id: setting("MAILCRAFT_GOOGLE_CLIENT_ID", option_env!("MAILCRAFT_GOOGLE_CLIENT_ID"))?,
-            client_secret: setting("MAILCRAFT_GOOGLE_CLIENT_SECRET", option_env!("MAILCRAFT_GOOGLE_CLIENT_SECRET")),
+            client_id: setting("PROMAIL_GOOGLE_CLIENT_ID", option_env!("PROMAIL_GOOGLE_CLIENT_ID"))?,
+            client_secret: setting("PROMAIL_GOOGLE_CLIENT_SECRET", option_env!("PROMAIL_GOOGLE_CLIENT_SECRET")),
         }),
         "microsoft" => microsoft_for(ORGANISATION_APPS.get().map_or(&[], Vec::as_slice), email),
         other => test_provider(other),
@@ -139,11 +139,11 @@ fn test_provider(id: &str) -> Option<Provider> {
     TEST_PROVIDERS.lock().ok()?.iter().find(|p| p.id == id).cloned()
 }
 
-pub use mailcraft_model::oauth_provider_for as provider_for_host;
+pub use promail_model::oauth_provider_for as provider_for_host;
 
 /// The provider an account signs in with: Graph accounts ask Microsoft for Graph's mail
 /// permissions instead of IMAP's and SMTP's (a token is for one service).
-pub fn provider_for_account(account: &mailcraft_model::AccountConfig) -> Option<Provider> {
+pub fn provider_for_account(account: &promail_model::AccountConfig) -> Option<Provider> {
     let mut p = provider_of(account.oauth.as_deref()?, &account.email)?;
     if account.graph.is_some() && p.id == "microsoft" {
         p.scope = GRAPH_SCOPE.into();
@@ -161,7 +161,7 @@ pub const DIRECTORY_SCOPE: &str = "https://graph.microsoft.com/User.ReadBasic.Al
 
 /// The provider an Exchange Online account asks for the directory's permissions with (its own
 /// sign-in, [`DIRECTORY_SCOPE`]).
-pub fn directory_provider(account: &mailcraft_model::AccountConfig) -> Option<Provider> {
+pub fn directory_provider(account: &promail_model::AccountConfig) -> Option<Provider> {
     account.graph.as_ref()?;
     let mut p = provider_of(account.oauth.as_deref()?, &account.email)?;
     p.scope = DIRECTORY_SCOPE.into();
@@ -177,7 +177,7 @@ pub fn available() -> Vec<String> {
 
 /// Base64url without padding (RFC 4648 §5), as PKCE wants.
 pub fn b64url(data: &[u8]) -> String {
-    mailcraft_model::base64::encode(data).replace('+', "-").replace('/', "_").trim_end_matches('=').to_string()
+    promail_model::base64::encode(data).replace('+', "-").replace('/', "_").trim_end_matches('=').to_string()
 }
 
 fn random(n: usize) -> Result<Vec<u8>> {
@@ -446,10 +446,10 @@ fn authorize_with(
             continue;
         }
         let (status, page) = match (get("code"), get("error")) {
-            (Some(_), _) => ("200 OK", "You're signed in to MailCraft. You can close this window."),
-            _ => ("400 Bad Request", "MailCraft wasn't allowed to sign in. You can close this window and try again."),
+            (Some(_), _) => ("200 OK", "You're signed in to Promail. You can close this window."),
+            _ => ("400 Bad Request", "Promail wasn't allowed to sign in. You can close this window and try again."),
         };
-        let body = format!("<!doctype html><meta charset=utf-8><title>MailCraft</title><p style=\"font:16px sans-serif;margin:3em\">{page}</p>");
+        let body = format!("<!doctype html><meta charset=utf-8><title>Promail</title><p style=\"font:16px sans-serif;margin:3em\">{page}</p>");
         let _ = (&sock).write_all(
             format!(
                 "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -471,7 +471,7 @@ fn authorize_with(
 
 /// The SASL XOAUTH2 initial response (base64 of `user=…^Aauth=Bearer …^A^A`).
 pub fn xoauth2(user: &str, token: &str) -> String {
-    mailcraft_model::base64::encode(format!("user={user}\x01auth=Bearer {token}\x01\x01").as_bytes())
+    promail_model::base64::encode(format!("user={user}\x01auth=Bearer {token}\x01\x01").as_bytes())
 }
 
 use std::io::Read as _;
@@ -497,10 +497,10 @@ pub(crate) mod tests {
         assert!(p.token_url.starts_with("https://login.microsoftonline.com/contoso.example/"));
         let any = microsoft_for(&apps, "zoe@fabrikam.example").unwrap();
         assert!(any.client_id == "0f1e" && any.auth_url.contains("/organizations/"));
-        // Another domain's account, a personal one among them: MailCraft's own registration,
+        // Another domain's account, a personal one among them: Promail's own registration,
         // where this build has one (none in a test build), never the organisation's.
         assert!(microsoft_for(&apps, "me@outlook.example").is_none_or(|p| p.auth_url.contains("/common/") && !p.client_id.starts_with("0f1e")));
-        // No account yet: MailCraft's own, else the organisation's, so sign-in is offered.
+        // No account yet: Promail's own, else the organisation's, so sign-in is offered.
         assert!(microsoft_for(&apps, "").is_some());
     }
 
@@ -512,7 +512,7 @@ pub(crate) mod tests {
             auth_url: "http://127.0.0.1:9/auth".into(),
             token_url: token_url.into(),
             scope: "mail".into(),
-            client_id: "mailcraft-test".into(),
+            client_id: "promail-test".into(),
             client_secret: None,
         }
     }
@@ -527,7 +527,7 @@ pub(crate) mod tests {
             b64url(ring::digest::digest(&ring::digest::SHA256, b"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk").as_ref()),
             "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
         );
-        assert_eq!(xoauth2("a@b.c", "tok"), mailcraft_model::base64::encode(b"user=a@b.c\x01auth=Bearer tok\x01\x01"));
+        assert_eq!(xoauth2("a@b.c", "tok"), promail_model::base64::encode(b"user=a@b.c\x01auth=Bearer tok\x01\x01"));
         assert_eq!(query_params("/?code=4%2F0A&state=s+1"), vec![("code".to_string(), "4/0A".to_string()), ("state".into(), "s 1".into())]);
         assert_eq!(provider_for_host("IMAP.gmail.com"), Some("google"));
         assert_eq!(provider_for_host("outlook.office365.com"), Some("microsoft"));

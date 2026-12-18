@@ -8,8 +8,8 @@
 
 use std::collections::BTreeMap;
 
-use mailcraft_model::job::Work;
-use mailcraft_model::search::IndexDoc;
+use promail_model::job::Work;
+use promail_model::search::IndexDoc;
 
 use super::*;
 

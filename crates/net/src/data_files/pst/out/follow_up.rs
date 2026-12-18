@@ -1,12 +1,12 @@
 //! The days flagged messages are due, the days completed ones were done, and when flagged ones
 //! remind, as they come in: kept by each message's follow-up id
-//! ([`Summary::follow_up_id`](mailcraft_model::Summary::follow_up_id)), at most
+//! ([`Summary::follow_up_id`](promail_model::Summary::follow_up_id)), at most
 //! [`MAX_FOLLOW_UP`] of each, and written to the account's [`FOLLOW_UP_DOC`],
 //! [`FOLLOW_UP_DONE_DOC`] and [`FOLLOW_UP_REMINDER_DOC`] with the checkpoints (when they changed)
-//! and at the end, for the engine to take into the preferences, which is where MailCraft keeps
+//! and at the end, for the engine to take into the preferences, which is where Promail keeps
 //! them.
 
-use mailcraft_model::organize::{
+use promail_model::organize::{
     FOLLOW_UP_DOC, FOLLOW_UP_DONE_DOC, FOLLOW_UP_REMINDER_DOC, MAX_FOLLOW_UP, MAX_FOLLOW_UP_ID, merge_follow_up, merge_reminders,
 };
 
@@ -59,7 +59,7 @@ impl Due {
     /// `summary`'s due day, when it's flagged (or its follow-up complete) and has one, the day
     /// it was done, when it's complete and has one, and when it reminds, when it's flagged and
     /// does.
-    pub(super) fn note(&mut self, summary: &mailcraft_model::Summary, due: Option<i64>, done: Option<i64>, reminder: Option<i64>) {
+    pub(super) fn note(&mut self, summary: &promail_model::Summary, due: Option<i64>, done: Option<i64>, reminder: Option<i64>) {
         let complete = summary.flags.follow_up_complete();
         if (!summary.flags.flagged && !complete) || (due.is_none() && done.is_none() && reminder.is_none()) {
             return;

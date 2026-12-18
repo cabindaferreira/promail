@@ -1,7 +1,7 @@
 //! The Activity button, its panel and the bar over the panes, where the status bar was: work under
-//! way and how far it has come, what needs you, and what MailCraft said lately.
+//! way and how far it has come, what needs you, and what Promail said lately.
 
-use mailcraft_engine::model::Event as MailEvent;
+use promail_engine::model::Event as MailEvent;
 
 use super::*;
 
@@ -71,7 +71,7 @@ fn what_needs_you_is_a_bar_until_put_away() {
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
     a.session.prefs.work_offline = false;
-    let c = mailcraft_engine::model::AccountConfig::guess("zoe@studio.example");
+    let c = promail_engine::model::AccountConfig::guess("zoe@studio.example");
     let id = a.session.add_account(c, None).unwrap();
     a.session.apply(MailEvent::Status { account: id.clone(), status: SyncStatus::NeedsPassword { error: String::new() } });
     // The password asked for at once is put away: the bar is what stays.
@@ -94,13 +94,13 @@ fn what_needs_you_is_a_bar_until_put_away() {
     assert!(words(&settled(&ctx, &mut a)).iter().any(|t| t == "Password needed"), "still in the panel");
     a.ui.activity.open = false;
     // Said otherwise (Microsoft's sign-in now asked for): over the panes again.
-    use mailcraft_engine::model::{FailureKind, MICROSOFT_NO_PASSWORDS};
+    use promail_engine::model::{FailureKind, MICROSOFT_NO_PASSWORDS};
     let status = SyncStatus::Error { error: MICROSOFT_NO_PASSWORDS.into(), kind: FailureKind::MicrosoftNoPasswords };
     a.session.apply(MailEvent::Status { account: id, status });
     assert!(words(&settled(&ctx, &mut a)).iter().any(|t| t == "Sign in with Microsoft"), "said again");
 }
 
-/// What MailCraft said lately stays in the panel under Recent (a notice is gone in seconds), the
+/// What Promail said lately stays in the panel under Recent (a notice is gone in seconds), the
 /// newest first, until it's cleared.
 #[test]
 fn recent_notices_stay_in_the_panel_until_cleared() {

@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use mailcraft_engine::Session;
+use promail_engine::Session;
 use serde_json::json;
 
 use crate::MailApp;

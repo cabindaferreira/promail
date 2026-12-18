@@ -3,7 +3,7 @@
 use super::*;
 
 /// What a key is, as the commands answer.
-fn show(i: &mailcraft_pgp::KeyInfo) -> Value {
+fn show(i: &promail_pgp::KeyInfo) -> Value {
     json!({
         "name": i.name, "emails": i.emails, "fingerprint": i.fingerprint, "keyId": i.key_id, "created": i.created,
         "expires": i.expires, "revoked": i.revoked, "encrypts": i.encrypts, "signs": i.signs, "algorithm": i.algorithm,

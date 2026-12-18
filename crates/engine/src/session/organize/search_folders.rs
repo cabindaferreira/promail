@@ -2,7 +2,7 @@
 //! from certain people…), its messages found in every folder of every account, except Deleted
 //! Items and Junk, whenever it's opened.
 
-use mailcraft_model::search::Query;
+use promail_model::search::Query;
 
 use super::*;
 

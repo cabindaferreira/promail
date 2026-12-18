@@ -1,7 +1,7 @@
 //! Engine tests: meeting invitations in the calendar as tentative as soon as they arrive, before
 //! they're answered (issue #20).
 
-use mailcraft_model::ical::{Attendee, CalEvent};
+use promail_model::ical::{Attendee, CalEvent};
 
 use super::*;
 use super::{ZOE, deliver, invitation, parts};
@@ -104,9 +104,9 @@ fn updates_and_cancellations_from_the_organizer_follow() {
 #[test]
 fn nothing_is_added_twice_or_when_turned_off() {
     let mut s = sample_session("tentative-twice");
-    let stored = s.find_event("mix@sample.mailcraft").unwrap().1.event.clone();
+    let stored = s.find_event("mix@sample.promail").unwrap().1.event.clone();
     deliver(&mut s, 1, ("Ana Lima", "ana@soundlab.example"), "REQUEST", std::slice::from_ref(&stored), NOW);
-    assert_eq!(parts(&s, "mix@sample.mailcraft").len(), 1);
+    assert_eq!(parts(&s, "mix@sample.promail").len(), 1);
     // The same invitation twice (a copy of the mail): one.
     deliver(&mut s, 2, ZOE, "REQUEST", &[invitation("twice@studio.example", "Twice", 0)], NOW);
     deliver(&mut s, 3, ZOE, "REQUEST", &[invitation("twice@studio.example", "Twice", 0)], NOW);
@@ -127,10 +127,10 @@ fn nothing_is_added_twice_or_when_turned_off() {
 #[test]
 fn an_invitation_whose_body_comes_later_is_taken_then() {
     let mut s = sample_session("tentative-later");
-    let ics = mailcraft_model::ical::write(&[invitation("later@studio.example", "Later", 0)], Some("REQUEST"), NOW);
+    let ics = promail_model::ical::write(&[invitation("later@studio.example", "Later", 0)], Some("REQUEST"), NOW);
     let raw = calendar_mail(ZOE, "Invitation: Later", "text/calendar; method=REQUEST", ics.into_bytes(), "<later@x>");
-    let key = mailcraft_model::MessageKey { uid: 9500, ..next_key(&s, "sample", "INBOX") };
-    let key = file_in(&mut s, mailcraft_mime::summary_from_header(&raw, key, mailcraft_model::Flags::default(), 0, NOW), None);
+    let key = promail_model::MessageKey { uid: 9500, ..next_key(&s, "sample", "INBOX") };
+    let key = file_in(&mut s, promail_mime::summary_from_header(&raw, key, promail_model::Flags::default(), 0, NOW), None);
     assert!(parts(&s, "later@studio.example").is_empty(), "no body yet");
     s.store.as_ref().unwrap().write_body(&key, &raw).unwrap();
     s.apply(Event::Body { key, raw });
@@ -141,7 +141,7 @@ fn an_invitation_whose_body_comes_later_is_taken_then() {
 /// tentative until answered; accepted, it shows as busy, and an update to it keeps that.
 #[test]
 fn an_accepted_outlook_invitation_shows_as_busy() {
-    use mailcraft_model::ical::ShowAs;
+    use promail_model::ical::ShowAs;
     let mut s = sample_session("tentative-outlook-busy");
     let mut e = invitation("plan@studio.example", "Planning", 0);
     e.extra = vec!["TRANSP:OPAQUE".into(), "X-MICROSOFT-CDO-BUSYSTATUS:TENTATIVE".into(), "X-MICROSOFT-CDO-INTENDEDSTATUS:BUSY".into()];

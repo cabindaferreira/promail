@@ -29,7 +29,7 @@ pub fn search_directory(base: &str, token: &str, query: &str) -> Result<Vec<(Str
 }
 
 /// [`search_directory`] with each one's job title and department (issue #213).
-pub fn search_directory_full(base: &str, token: &str, query: &str) -> Result<Vec<mailcraft_model::DirectoryPerson>> {
+pub fn search_directory_full(base: &str, token: &str, query: &str) -> Result<Vec<promail_model::DirectoryPerson>> {
     // The search goes inside quotes (OData's $search): quotes and backslashes in it are dropped,
     // and controls never sent.
     let q: String = query.trim().chars().filter(|c| !c.is_control() && !matches!(c, '"' | '\\')).take(MAX_QUERY).collect();
@@ -82,8 +82,8 @@ fn answer(r: &Request) -> Result<Value> {
 
 /// The people in an answer's `value`, each with an address that is one, once, at most
 /// [`DIRECTORY_TOP`] of them.
-fn people_of(v: &Value, address: impl Fn(&Value) -> Option<String>) -> Vec<mailcraft_model::DirectoryPerson> {
-    let mut out: Vec<mailcraft_model::DirectoryPerson> = Vec::new();
+fn people_of(v: &Value, address: impl Fn(&Value) -> Option<String>) -> Vec<promail_model::DirectoryPerson> {
+    let mut out: Vec<promail_model::DirectoryPerson> = Vec::new();
     for p in v.get("value").and_then(Value::as_array).into_iter().flatten() {
         let Some(a) = address(p).map(|a| a.trim().to_string()).filter(|a| a.contains('@') && a.len() <= 320 && !a.chars().any(char::is_control))
         else {
@@ -94,12 +94,7 @@ fn people_of(v: &Value, address: impl Fn(&Value) -> Option<String>) -> Vec<mailc
         }
         let field =
             |k: &str| -> String { p.get(k).and_then(Value::as_str).unwrap_or("").trim().chars().filter(|c| !c.is_control()).take(256).collect() };
-        out.push(mailcraft_model::DirectoryPerson {
-            name: field("displayName"),
-            email: a,
-            title: field("jobTitle"),
-            department: field("department"),
-        });
+        out.push(promail_model::DirectoryPerson { name: field("displayName"), email: a, title: field("jobTitle"), department: field("department") });
         if out.len() >= DIRECTORY_TOP {
             break;
         }

@@ -2,7 +2,7 @@ use std::cell::Cell;
 
 use super::*;
 
-/// Found in review: the list of MailCraft's own copies of drafts, when it couldn't be read, was
+/// Found in review: the list of Promail's own copies of drafts, when it couldn't be read, was
 /// taken for none and written over with the one just filed, every other copy in it forgotten
 /// (and left on the server beside the next filing of its draft). It's left as it was.
 #[test]

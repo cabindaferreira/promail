@@ -8,11 +8,11 @@
 
 use std::collections::HashMap;
 
-use mailcraft_model::EmailAddress;
-use mailcraft_model::dates::civil_from_days;
-use mailcraft_model::ical::{self, Attendee, CalEvent, Privacy, ShowAs};
-use mailcraft_model::vcard::{Card, PostalAddress, Typed};
-use mailcraft_pst::{GuidValue, NamedPropertyGuid, NamedPropertyId, PS_MAPI, PS_PUBLIC_STRINGS, PstStore};
+use promail_model::EmailAddress;
+use promail_model::dates::civil_from_days;
+use promail_model::ical::{self, Attendee, CalEvent, Privacy, ShowAs};
+use promail_model::vcard::{Card, PostalAddress, Typed};
+use promail_pst::{GuidValue, NamedPropertyGuid, NamedPropertyId, PS_MAPI, PS_PUBLIC_STRINGS, PstStore};
 
 use crate::pst::Val;
 
@@ -61,16 +61,16 @@ fn key(g: &GuidValue) -> GuidKey {
 
 /// The property (in PS_PUBLIC_STRINGS) an export marks each contact, note and task with: the
 /// item's uid in the account and a digest of what was written, so a file added to again tells
-/// the items it has from MailCraft from changed ones and from its own (`pst_export::pim`).
-pub(crate) const EXPORTED_ITEM: &str = "X-MailCraft-Item";
+/// the items it has from Promail from changed ones and from its own (`pst_export::pim`).
+pub(crate) const EXPORTED_ITEM: &str = "X-Promail-Item";
 
 /// The property (in PS_PUBLIC_STRINGS, a PtypBoolean) an export gives a pinned message: MS-OXPROPS
-/// has no pin (Outlook's files keep none), so it is MailCraft's own, which Outlook ignores and
+/// has no pin (Outlook's files keep none), so it is Promail's own, which Outlook ignores and
 /// the import reads back as `$Pinned` (`pst_export::item`).
-pub(crate) const PINNED: &str = "X-MailCraft-Pinned";
+pub(crate) const PINNED: &str = "X-Promail-Pinned";
 
 /// The data file's named properties: (property set, number) → property id; and those named by a
-/// string that MailCraft reads, the categories (`Keywords` in PS_PUBLIC_STRINGS), an exported
+/// string that Promail reads, the categories (`Keywords` in PS_PUBLIC_STRINGS), an exported
 /// item's mark ([`EXPORTED_ITEM`]) and a message's pin ([`PINNED`]).
 #[derive(Default)]
 pub(crate) struct Named {
@@ -309,7 +309,7 @@ fn zone_key_name(def: &[u8]) -> Option<String> {
 /// UTC.
 fn known_zone(name: &str) -> Option<String> {
     let name = name.trim();
-    mailcraft_model::zone::Zone::named(name).filter(|z| *z != mailcraft_model::zone::Zone::UTC).map(|_| name.to_string())
+    promail_model::zone::Zone::named(name).filter(|z| *z != promail_model::zone::Zone::UTC).map(|_| name.to_string())
 }
 
 /// Read the contact and appointment properties of an item.
@@ -384,7 +384,7 @@ pub(crate) fn extract<'a>(p: &dyn Fn(u16) -> Option<Val<'a>>, named: &Named) -> 
         .unwrap_or_default();
     x.response_requested = matches!(p(0x0063), Some(Val::Bool(true)));
     if let Some(Val::Int(c)) = n(PSETID_NOTE, 0x8B00) {
-        x.note_color = u8::try_from(c).ok().filter(|c| *c < mailcraft_model::pim::NOTE_COLORS);
+        x.note_color = u8::try_from(c).ok().filter(|c| *c < promail_model::pim::NOTE_COLORS);
     }
     x.modified = p(0x3008).and_then(|v| v.time());
     x.sequence = match n(PSETID_APPOINTMENT, 0x8201) {
@@ -532,7 +532,7 @@ pub(crate) fn card_of(x: &Extra, body: &str, uid: String) -> Card {
         card.set_anniversary(&day(t));
     }
     let more =
-        if rest.is_empty() { None } else { mailcraft_model::vcard::parse(&format!("BEGIN:VCARD\r\n{}\r\nEND:VCARD\r\n", rest.join("\r\n"))).pop() };
+        if rest.is_empty() { None } else { promail_model::vcard::parse(&format!("BEGIN:VCARD\r\n{}\r\nEND:VCARD\r\n", rest.join("\r\n"))).pop() };
     if let Some(more) = more {
         // An address's kind, which Outlook doesn't keep, beside the address it kept.
         for e in more.emails {

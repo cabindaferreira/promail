@@ -10,7 +10,7 @@ use std::io::{self, Read, Write};
 use std::time::{Duration, Instant};
 
 use imap_proto::{AttributeValue, Capability, MailboxDatum, NameAttribute, Response, ResponseCode, Status, StatusAttribute};
-use mailcraft_model::{Folder, FolderRole, ServerConfig};
+use promail_model::{Folder, FolderRole, ServerConfig};
 
 use crate::stream::{self, IO_TIMEOUT, Stream, Timeouts};
 use crate::{NetError, Result};
@@ -88,7 +88,7 @@ pub fn internal_date(t: i64) -> Option<String> {
     if !(1..253_402_300_800).contains(&t) {
         return None;
     }
-    let (y, m, d) = mailcraft_model::dates::civil_from_days(t.div_euclid(86_400));
+    let (y, m, d) = promail_model::dates::civil_from_days(t.div_euclid(86_400));
     let secs = t.rem_euclid(86_400);
     let month = MONTHS.get(usize::try_from(m.checked_sub(1)?).ok()?)?;
     Some(format!("{d:02}-{month}-{y:04} {:02}:{:02}:{:02} +0000", secs / 3600, secs / 60 % 60, secs % 60))
@@ -123,7 +123,7 @@ pub fn parse_internal_date(s: &str) -> Option<i64> {
         return None;
     }
     let day = u32::try_from(day).ok()?;
-    let days = mailcraft_model::dates::days_from_civil(year, month, day);
+    let days = promail_model::dates::days_from_civil(year, month, day);
     Some(days * 86_400 + h * 3600 + m * 60 + sec - sign * (zh * 3600 + zm * 60))
 }
 
@@ -179,9 +179,9 @@ impl Client<Stream> {
     pub fn connect_trusting(cfg: &ServerConfig, trusted: stream::Trusted<'_>) -> Result<Client<Stream>> {
         let sock = stream::tcp(&cfg.host, cfg.port)?;
         match cfg.security {
-            mailcraft_model::Security::Tls => Client::from_stream(stream::tls_trusting(sock, &cfg.host, trusted)?),
-            mailcraft_model::Security::None => Client::from_stream(Stream::Plain(sock)),
-            mailcraft_model::Security::StartTls => {
+            promail_model::Security::Tls => Client::from_stream(stream::tls_trusting(sock, &cfg.host, trusted)?),
+            promail_model::Security::None => Client::from_stream(Stream::Plain(sock)),
+            promail_model::Security::StartTls => {
                 let mut c = Client::from_stream(Stream::Plain(sock))?;
                 if !c.has("STARTTLS") {
                     c.capability()?;

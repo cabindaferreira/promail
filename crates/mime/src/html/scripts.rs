@@ -19,7 +19,7 @@ pub(crate) fn size_mark(px: u16) -> char {
 /// The mark that starts text in typeface `name` (its letters, digits, spaces, `-` and `_`, at
 /// most [`crate::rich::FONT_NAME_MAX`]): its place among `faces`, the typefaces the message names
 /// as they come; none past [`TYPEFACES_MAX`] of them. [`TYPEFACE_END`] ends it (issue #323: a
-/// message's font was shown in MailCraft's own). A place, not the name: a name written before
+/// message's font was shown in Promail's own). A place, not the name: a name written before
 /// each piece of text made a long paragraph longer than a line is read as, cut in two.
 pub(crate) fn typeface_mark(name: &str, faces: &mut Vec<String>) -> Option<char> {
     let name = crate::rich::font_name(name)?;

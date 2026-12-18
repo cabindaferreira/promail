@@ -215,9 +215,9 @@ fn ctrl_a_takes_a_plain_message_whole_in_either_direction() {
     ] {
         let (mut a, _) = app("select-plain");
         let ctx = egui::Context::default();
-        let d = mailcraft_engine::mime::Draft { subject: "Plain".into(), body: body.into(), ..Default::default() };
-        let from = mailcraft_engine::model::EmailAddress::new("Sam", "sam@studio.example");
-        let area = open(&mut a, &ctx, mailcraft_engine::mime::build(&d, &from, NOW, "<plain@x>").unwrap());
+        let d = promail_engine::mime::Draft { subject: "Plain".into(), body: body.into(), ..Default::default() };
+        let from = promail_engine::model::EmailAddress::new("Sam", "sam@studio.example");
+        let area = open(&mut a, &ctx, promail_engine::mime::build(&d, &from, NOW, "<plain@x>").unwrap());
         let text = a.session.reading.as_ref().and_then(|r| r.parsed.as_ref()).map(|p| p.text.clone()).unwrap();
         click_at(&ctx, &mut a, area.center_top() + egui::vec2(0.0, 6.0), egui::PointerButton::Primary, Modifiers::NONE);
         frame(&ctx, &mut a, vec![key(Key::A, Modifiers::COMMAND)]);

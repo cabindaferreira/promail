@@ -1,5 +1,5 @@
-//! MailCraft's private keys held where it can't read them, signing and decrypting S/MIME mail
-//! there through [`mailcraft_smime::PrivateKey`]:
+//! Promail's private keys held where it can't read them, signing and decrypting S/MIME mail
+//! there through [`promail_smime::PrivateKey`]:
 //!
 //! * [`pkcs11`]: a smart card or token (a PIV card, a YubiKey, a national ID card, a company's
 //!   badge), through the PKCS #11 module its maker ships (OpenSC's, for most). The key never
@@ -12,7 +12,7 @@
 //! are the only files that allow `unsafe` (the crate denies it; every other crate forbids it),
 //! each block with its `SAFETY:` reasoning, as PhotoCraft's tablet crate does.
 //!
-//! What a key is, is said by [`KeyRef`], which MailCraft keeps instead of the key: where to find
+//! What a key is, is said by [`KeyRef`], which Promail keeps instead of the key: where to find
 //! it again. Native only (they load the system's code).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
@@ -33,7 +33,7 @@ pub enum Error {
     #[error("the PIN is wrong, or the card is locked")]
     Pin,
     /// The card has few PIN tries left, so a kept PIN isn't tried: the user gives it.
-    #[error("the card has few PIN tries left, so MailCraft won't try it: give its PIN again (File › Info › Security › Use a smart card…)")]
+    #[error("the card has few PIN tries left, so Promail won't try it: give its PIN again (File › Info › Security › Use a smart card…)")]
     PinAtRisk,
     /// The card's key shows only after its PIN, and there's none to give.
     #[error("the card needs its PIN (give it in File › Info › Security › Use a smart card…)")]

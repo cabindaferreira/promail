@@ -7,9 +7,9 @@
 use std::io::{Read, Write};
 
 use libfuzzer_sys::fuzz_target;
-use mailcraft_net::http::{self, Request, Url};
-use mailcraft_net::stream::Timeouts;
-use mailcraft_net::updates;
+use promail_net::http::{self, Request, Url};
+use promail_net::stream::Timeouts;
+use promail_net::updates;
 
 /// The server's side of a connection: the input, a few bytes at a time; what's sent is dropped.
 struct Server<'a> {
@@ -43,7 +43,7 @@ impl Timeouts for Server<'_> {
 }
 
 fuzz_target!(|data: &[u8]| {
-    let Ok(url) = Url::parse("https://github.com/ZIDAN44/mailcraft/releases/download/v1/m.msi") else { return };
+    let Ok(url) = Url::parse("https://github.com/cabindaferreira/promail/releases/download/v1/m.msi") else { return };
     let req = Request::get(&url.path, 4096);
     // The step the bytes come in at, from the first byte: chunk sizes and lines split anywhere.
     let step = usize::from(data.first().copied().unwrap_or(1)).max(1);
@@ -60,7 +60,7 @@ fuzz_target!(|data: &[u8]| {
     if let Ok(text) = std::str::from_utf8(body) {
         let _ = updates::content_range(text);
         let _ = updates::parse(text, Some("-windows-x64.msi"));
-        let _ = updates::sum_for(text, "mailcraft-0.25.0-windows-x64.msi");
+        let _ = updates::sum_for(text, "promail-0.25.0-windows-x64.msi");
         let _ = updates::tag_version(text);
         let _ = updates::rate_limited(Some(text), 1_800_000_000);
         let _ = updates::Feed::local(text);
