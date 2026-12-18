@@ -6223,7 +6223,7 @@ checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
 
 [[package]]
 name = "promail"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "arboard",
  "blake2 0.11.0",
@@ -6274,7 +6274,7 @@ dependencies = [
 
 [[package]]
 name = "promail-cli"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "chrono",
  "craft-control",
@@ -6287,7 +6287,7 @@ dependencies = [
 
 [[package]]
 name = "promail-desenho-cpu"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "constify",
  "egui",
@@ -6298,7 +6298,7 @@ dependencies = [
 
 [[package]]
 name = "promail-engine"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "aes-gcm 0.11.1",
  "craft-plist",
@@ -6325,7 +6325,7 @@ dependencies = [
 
 [[package]]
 name = "promail-jmap"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "log",
  "promail-mime",
@@ -6338,7 +6338,7 @@ dependencies = [
 
 [[package]]
 name = "promail-keys"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "core-foundation 0.10.1",
  "cryptoki",
@@ -6357,7 +6357,7 @@ dependencies = [
 
 [[package]]
 name = "promail-mime"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "craft-odf",
  "craft-opc",
@@ -6377,7 +6377,7 @@ dependencies = [
 
 [[package]]
 name = "promail-model"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -6390,7 +6390,7 @@ dependencies = [
 
 [[package]]
 name = "promail-net"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "blake2 0.11.0",
  "cfb",
@@ -6431,7 +6431,7 @@ dependencies = [
 
 [[package]]
 name = "promail-pgp"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "getrandom 0.4.3",
  "pgp",
@@ -6444,7 +6444,7 @@ dependencies = [
 
 [[package]]
 name = "promail-print"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "harfrust 0.16.2",
  "image",
@@ -6455,7 +6455,7 @@ dependencies = [
 
 [[package]]
 name = "promail-pst"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "craft-atomic",
  "log",
@@ -6463,7 +6463,7 @@ dependencies = [
 
 [[package]]
 name = "promail-smime"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "aes 0.9.4",
  "aes-gcm 0.11.1",
@@ -6492,7 +6492,7 @@ dependencies = [
 
 [[package]]
 name = "promail-store"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "craft-atomic",
  "dirs",
@@ -6509,7 +6509,7 @@ dependencies = [
 
 [[package]]
 name = "promail-ui-egui"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "accesskit_consumer",
  "craft-heif",
@@ -6530,7 +6530,7 @@ dependencies = [
 
 [[package]]
 name = "promail-web"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "eframe",
  "egui",
@@ -9877,7 +9877,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "1.10.0"
+version = "1.10.1"
 dependencies = [
  "icu_normalizer",
  "png",

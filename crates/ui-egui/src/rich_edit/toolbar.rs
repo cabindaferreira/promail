@@ -111,7 +111,8 @@ pub(crate) fn ribbon(
     let (sel, cur, para) = ribbon_state(ed, c);
     let mut ops: Vec<Op> = Vec::new();
     // In a narrow pane (a reply in the reading pane), what's used less is in More.
-    let compact = ui.available_width() < 920.0;
+    // (Every button without its words is 1010 points wide, with the AI's own.)
+    let compact = ui.available_width() < 1024.0;
     // One row, its buttons' words given up from the end as the width needs (as the main
     // ribbon's), wrapping only when even their icons don't fit: it wrapped onto three rows of a
     // reply in the reading pane, over half of it before the text.
@@ -151,7 +152,9 @@ pub(crate) fn ribbon(
             }
             // Promail's AI: write, improve, translate, reply (in a narrow pane, in More).
             // Always on the row (short in a narrow pane), so it's found.
-            ui.add_enabled_ui(!c.sending, |ui| crate::promail_ia::compose_button(ui, t, c, &sel, compact, acts));
+            // On the row itself: in a part of its own (`add_enabled_ui`) it couldn't go to the next
+            // line, and pushed the message past the window's edge.
+            crate::promail_ia::compose_button(ui, t, c, &sel, compact, acts);
             // The rest, used less: Check Names, the date and time, the word count; in a narrow
             // pane the formatting left out and the files too.
             let more = crate::widgets::icon_more(ui, "More actions", t);

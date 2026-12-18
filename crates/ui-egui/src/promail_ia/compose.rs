@@ -181,25 +181,28 @@ pub(crate) fn compose_button(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<u
     // In a narrow pane only "IA" (its full name stays its accessible name and tip).
     let label = if compact { "IA" } else { "Escrever com IA" };
     let (rect, _) = ui.allocate_exact_size(vec2(if compact { 54.0 } else { 118.0 }, 30.0), Sense::hover());
-    let resp = ui.interact(rect, ui.make_persistent_id(("promail-ai-button", c.id)), Sense::click());
+    let enabled = ui.is_enabled() && !c.sending;
+    let resp = ui.interact(rect, ui.make_persistent_id(("promail-ai-button", c.id)), if enabled { Sense::click() } else { Sense::hover() });
     let resp = resp.on_hover_text("Inteligência artificial: escrever o e-mail, sugerir a resposta, melhorar, traduzir");
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), "Escrever com IA"));
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, "Escrever com IA"));
     let inner = rect.shrink2(vec2(0.0, 1.0));
-    ui.painter().rect_filled(inner, 6.0, if resp.hovered() { t.hover } else { t.accent.gamma_multiply(0.10) });
+    ui.painter().rect_filled(inner, 6.0, if enabled && resp.hovered() { t.hover } else { t.accent.gamma_multiply(0.10) });
     icons::paint(
         ui.painter(),
         icons::centered(egui::Rect::from_min_size(inner.min + vec2(4.0, 0.0), vec2(22.0, inner.height())), 16.0),
         Icon::Sparkles,
-        t.accent,
+        if enabled { t.accent } else { t.faint },
     );
     ui.painter().text(
         egui::pos2(inner.min.x + 28.0, inner.center().y),
         egui::Align2::LEFT_CENTER,
         label,
         crate::theme::semibold(crate::sizes::BODY),
-        t.text,
+        if enabled { t.text } else { t.faint },
     );
-    egui::Popup::menu(&resp).show(|ui| compose_menu(ui, t, c, sel, acts));
+    if enabled {
+        egui::Popup::menu(&resp).show(|ui| compose_menu(ui, t, c, sel, acts));
+    }
 }
 
 /// The IA menu of message `c`: the request to write, the reply, and the rewrites. With the AI

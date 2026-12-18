@@ -1,3 +1,7 @@
+## Novidades da 1.10.1
+
+- **Responder no painel de leitura**: com certas larguras de janela, a barra de escrita não cabia e empurrava a resposta para fora da janela, do lado direito (o botão **Escrever com IA** ficava cortado e o texto também). Agora a barra ajusta-se a qualquer largura: quando falta espaço, os botões menos usados passam para o menu **⋯**.
+
 ## Novidades da 1.10.0
 
 - **Rápido em qualquer PC, com ou sem placa gráfica.** Medido num Windows sem placa gráfica: até agora cada tecla custava cerca de meio segundo ao processador (todos os núcleos ocupados) e mexer o rato ocupava três núcleos — era daí que vinha o atraso ao escrever nos PCs mais fracos. O Promail passa a ter o **seu próprio motor de desenho por processador**, feito para o tipo de janela que desenha: só volta a desenhar o que mudou, e uma tecla fica desenhada em cerca de **1 milésimo de segundo** (centenas de vezes menos). Não depende de drivers de placa gráfica.

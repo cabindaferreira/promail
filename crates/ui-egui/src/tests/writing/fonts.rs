@@ -25,6 +25,11 @@ impl FontSource for OneFont {
     }
 }
 
+/// The computer's fonts offered in `ctx`, for a test of the form as it is on Windows.
+pub(super) fn offer(ctx: &egui::Context) {
+    crate::mail_fonts::install(ctx, Arc::new(OneFont));
+}
+
 const SIZE: egui::Vec2 = egui::vec2(1280.0, 800.0);
 
 /// A message being written in the window, its text "Hello" selected, the computer's fonts offered

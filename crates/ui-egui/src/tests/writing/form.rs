@@ -279,3 +279,46 @@ fn a_narrow_window_has_no_button_over_another() {
         }
     }
 }
+
+/// A reply in the reading pane stays inside the window at every width, in Portuguese: at some
+/// (a pane of 920 to 1010 points) the ribbon kept every button, the AI's couldn't go to the next
+/// line, and the whole reply ran past the window's right edge. And it settles: no width leaves
+/// the ribbon changing from one frame to the next.
+#[test]
+fn a_reply_stays_inside_the_window_at_every_width() {
+    let _portuguese = crate::tests::windows::layout::Dressed::new(egui::vec2(1600.0, 900.0), "pt-PT");
+    let (mut a, _) = app("reply-widths");
+    a.session.prefs.new_mail_window = false;
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    // With the font box, as on Windows.
+    super::fonts::offer(&ctx);
+    frame(&ctx, &mut a, vec![]);
+    let k = a.session.list.first().map(|m| m.key.clone()).unwrap();
+    a.run("list.open", json!({"key": k.to_id()}));
+    a.run("mail.reply", json!({}));
+    let mut wrong = Vec::new();
+    let mut seen = 0;
+    for w in (900..=2000).step_by(20) {
+        let size = egui::vec2(w as f32, 900.0);
+        for _ in 0..8 {
+            let _ = sized_frame(&ctx, &mut a, size, vec![]);
+        }
+        let rects = |out: &egui::FullOutput| -> Vec<(String, egui::Rect)> {
+            // Not a box's text itself, which may be longer than the box (it's cut there).
+            named_in(out).iter().filter(|n| n.role != egui::accesskit::Role::TextRun).filter_map(|n| Some((n.name()?.to_string(), n.rect?))).collect()
+        };
+        let one = rects(&sized_frame(&ctx, &mut a, size, vec![]));
+        let two = rects(&sized_frame(&ctx, &mut a, size, vec![]));
+        let ai = |r: &[(String, egui::Rect)]| r.iter().find(|(n, _)| n == "Escrever com IA").map(|(_, r)| *r);
+        seen += usize::from(ai(&one).is_some());
+        if ai(&one) != ai(&two) {
+            wrong.push(format!("{w}: not settled {:?} {:?}", ai(&one), ai(&two)));
+        }
+        for (n, r) in one.iter().filter(|(_, r)| r.width() > 1.0 && r.right() > size.x + 0.5) {
+            wrong.push(format!("{w}: {n} {r:?}"));
+        }
+    }
+    assert!(seen > 50, "the AI button was found at {seen} widths");
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
