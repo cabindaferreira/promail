@@ -30,6 +30,9 @@ pub(crate) use reading::strips;
 
 /// Work handed out at once: one done lets the next be read.
 const AWAY: usize = 3;
+/// How long after the last page is closed what they work on is let go of, in seconds: going from
+/// one to a message and back finds it as it was.
+const RESTS: f64 = 120.0;
 /// How often what's found is put together again while more is.
 const AGAIN: f64 = 0.6;
 
@@ -86,6 +89,8 @@ struct State {
     /// Sources read on the lane, on their way back to the session.
     read: Arc<Mutex<Vec<(MessageKey, BodyFacts)>>>,
     away: usize,
+    /// When what the pages work on is let go of, once none is open.
+    rest_at: Option<f64>,
     reading: reading::Reading,
 }
 
@@ -238,7 +243,8 @@ pub(crate) fn show(s: &Session, t: &Tokens, ui: &mut Ui) -> bool {
     let shared = state(ui.ctx());
     let mut st = lock(&shared);
     let Some(page) = st.page else { return false };
-    pages::show(s, t, ui, &mut st, page);
+    let id = egui::Id::unique(("promail-page", page, st.tab));
+    crate::motion::arrive(ui, id, |ui| pages::show(s, t, ui, &mut st, page));
     true
 }
 
@@ -286,17 +292,32 @@ pub(crate) fn frame(
             }
             ctx.request_repaint();
         }
+        st.rest_at = Some(now + RESTS);
+    } else if let Some(at) = st.rest_at {
+        // What was still being read when the page closed isn't lost.
+        take_back(s, st);
+        let now = ctx.input(|i| i.time);
+        if now >= at && s.look_rest() {
+            st.rest_at = None;
+        } else {
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64((at - now).max(1.0)));
+        }
     }
     st.reading.frame(s, services, ctx, acts);
 }
 
-/// A few steps of looking through the mail: a frame's worth, the sources read on their lane.
-fn look(s: &mut Session, services: &mut dyn Services, fonts: &crate::thumbs::Fonts, st: &mut State, ctx: &egui::Context) {
+/// The sources read on the lane since, handed to the session.
+fn take_back(s: &mut Session, st: &mut State) {
     let back = std::mem::take(&mut *lock(&st.read));
     for (key, facts) in back {
         st.away = st.away.saturating_sub(1);
         s.look_read(key, facts);
     }
+}
+
+/// A few steps of looking through the mail: a frame's worth, the sources read on their lane.
+fn look(s: &mut Session, services: &mut dyn Services, fonts: &crate::thumbs::Fonts, st: &mut State, ctx: &egui::Context) {
+    take_back(s, st);
     s.look();
     let start = web_time::Instant::now();
     while s.look_state().busy && st.away < AWAY && start.elapsed().as_millis() < 6 {

@@ -15,6 +15,7 @@ use super::*;
 
 mod export;
 pub mod facts;
+mod kept;
 
 pub use facts::{BodyFacts, Payment, PaymentKind, body_facts};
 
@@ -63,6 +64,11 @@ pub(crate) struct Looked {
     /// Messages whose source isn't on this computer.
     missing: usize,
     revision: u64,
+    /// What was kept on the disk is in `facts`; the accounts with more to write down, and how
+    /// many sources that is.
+    loaded: bool,
+    unkept: HashSet<String>,
+    read_since: usize,
 }
 
 /// How far the look has gone.
@@ -285,7 +291,8 @@ impl Session {
         }
         (l.started, l.stale) = (true, false);
         l.gathering.clear();
-        l.folders = self
+        self.load_facts();
+        self.looked.folders = self
             .accounts
             .iter()
             .flat_map(|a| a.folders.iter().filter(|f| f.selectable && f.mailbox.is_none()).map(|f| (a.config.id.clone(), f.path.clone(), f.role)))
@@ -293,12 +300,12 @@ impl Session {
             .collect();
         // The Inboxes and what was sent last (they're taken from the end): met first, a message
         // in several folders (Gmail's labels) is kept where it's met in them.
-        l.folders.sort_by_key(|(_, _, r)| match r {
+        self.looked.folders.sort_by_key(|(_, _, r)| match r {
             FolderRole::Inbox => 2,
             FolderRole::Sent => 1,
             _ => 0,
         });
-        if l.folders.is_empty() {
+        if self.looked.folders.is_empty() {
             self.gathered();
         }
     }
@@ -342,8 +349,11 @@ impl Session {
     /// What a source handed out by [`Session::look_step`] says.
     pub fn look_read(&mut self, key: MessageKey, facts: BodyFacts) {
         self.looked.away = self.looked.away.saturating_sub(1);
+        self.looked.unkept.insert(key.account.clone());
+        self.looked.read_since += 1;
         self.looked.facts.insert(key, Arc::new(facts));
         self.looked.revision += 1;
+        self.keep_facts_in_time();
     }
 
     /// All of it at once, here (the CLI, tests).
@@ -367,22 +377,35 @@ impl Session {
         mail.truncate(MAIL_MAX);
         let mine = self.own_addresses();
         let mut lists: HashSet<String> = HashSet::new();
-        let mut bodies = VecDeque::new();
+        let (mut bodies, mut worth) = (VecDeque::new(), 0);
         for (m, _) in &mail {
             // The newest of each list says how to leave it.
             let newest_of_list = m.bulk && lists.insert(list_of(m));
             let pays = || facts::kind_of(&facts::plain(&format!("{}\n{}", m.subject, m.preview))).is_some();
-            if (m.has_attachments || newest_of_list || pays()) && !self.looked.facts.contains_key(&m.key) && bodies.len() < BODIES_MAX {
+            if worth >= BODIES_MAX || !(m.has_attachments || newest_of_list || pays()) {
+                continue;
+            }
+            // Those read before count too: a mailbox with more isn't read further at each look.
+            worth += 1;
+            if !self.looked.facts.contains_key(&m.key) {
                 bodies.push_back((m.key.clone(), mine.contains(&m.from.email.trim().to_lowercase())));
             }
         }
         // What's known of mail since gone goes too.
         let here: HashSet<&MessageKey> = mail.iter().map(|(m, _)| &m.key).collect();
-        self.looked.facts.retain(|k, _| here.contains(k));
+        let unkept = &mut self.looked.unkept;
+        self.looked.facts.retain(|k, _| {
+            let stays = here.contains(k);
+            if !stays && !unkept.contains(&k.account) {
+                unkept.insert(k.account.clone());
+            }
+            stays
+        });
         self.looked.missing = 0;
         self.looked.mail = mail;
         self.looked.bodies = bodies;
         self.looked.revision += 1;
+        self.keep_facts_in_time();
     }
 
     fn own_addresses(&self) -> HashSet<String> {
@@ -519,7 +542,9 @@ impl Session {
         // By supplier, the IBANs of the bills before: read from the oldest.
         let mut known: HashMap<String, Vec<String>> = HashMap::new();
         let mut out: Vec<Bill> = Vec::new();
-        for (m, _) in self.looked.mail.iter().rev() {
+        // Read when an address wasn't the user's yet, their own mail was taken for a supplier's.
+        let mine = self.own_addresses();
+        for (m, _) in self.looked.mail.iter().rev().filter(|(m, _)| !mine.contains(&m.from.email.trim().to_lowercase())) {
             let Some(p) = self.looked.facts.get(&m.key).and_then(|f| f.payment.clone()) else { continue };
             let id = id_of(m);
             if self.choices.not_bills.contains_key(&id) {

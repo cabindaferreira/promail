@@ -223,3 +223,104 @@ fn every_file_is_listed_and_saved_without_writing_over() {
     let read = |n: &str| std::fs::read_to_string(dir.join(n)).unwrap().trim().to_string();
     assert_eq!((read("dados.csv"), read("dados (2).csv")), ("um".to_string(), "dois".to_string()));
 }
+
+#[test]
+fn what_the_mail_says_is_read_once() {
+    let bill = |n: u32| {
+        mail("Contas <contas@fornecedor.example>", ME, &format!("Fatura {n}"), "", &format!("Total a pagar: {n}00,00 Kz\r\nVencimento: 10/01/2027"))
+    };
+    let (mut s, id) = mailbox("funcoes-lidos", &[("INBOX", 1, bill(1)), ("INBOX", 2, bill(2)), ("INBOX", 3, bill(3))]);
+    let found = s.bills();
+    assert_eq!(found.len(), 3);
+    let sources = |s: &mut Session| {
+        let mut n = 0;
+        s.look();
+        while s.look_state().busy {
+            if let Some(b) = s.look_step() {
+                n += 1;
+                let f = crate::session::body_facts(&b.raw, b.mine, &|_| None);
+                s.look_read(b.key, f);
+            }
+        }
+        n
+    };
+    // Let go of, it's found again without a source read.
+    assert!(s.look_rest() && s.bills().is_empty());
+    assert_eq!(sources(&mut s), 0);
+    assert_eq!(s.bills(), found);
+    // The same after a restart.
+    let store = s.store.clone().unwrap();
+    let clock = s.clock;
+    drop(s);
+    let mut s = Session::open(Some(store.clone()), clock);
+    assert_eq!(sources(&mut s), 0);
+    assert_eq!(s.bills(), found);
+    // Kept by another version's reader: read again.
+    store.save_account_doc(&id, "promail-lidos.json", &json!({"reader": 0, "folders": {}})).unwrap();
+    assert!(s.look_rest());
+    assert_eq!(sources(&mut s), 3);
+    assert_eq!(s.bills(), found);
+    // A message gone is let go of on the disk too.
+    let mut st = store.load_folder(&id, "INBOX").unwrap();
+    st.messages.remove(0);
+    store.save_folder(&id, "INBOX", &st).unwrap();
+    s.apply(Event::FolderChanged { account: id.clone(), folder: "INBOX".into() });
+    assert_eq!((sources(&mut s), s.bills().len()), (0, 2));
+    let kept: serde_json::Value = store.load_account_doc(&id, "promail-lidos.json").unwrap();
+    assert_eq!(kept["folders"]["INBOX"].as_array().unwrap().len(), 2);
+}
+
+/// What it costs with a big mailbox: `cargo test --release … -- --ignored --nocapture`.
+#[test]
+#[ignore = "a measurement"]
+fn the_look_through_a_big_mailbox_measured() {
+    fn rss() -> usize {
+        let s = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+        s.lines().find_map(|l| l.strip_prefix("VmRSS:")).and_then(|l| l.trim().split(' ').next()?.parse::<usize>().ok()).unwrap_or(0) / 1024
+    }
+    let body = |i: usize| {
+        let text = "Bom dia, segue o que foi pedido na reuniao desta semana.\r\n".repeat(40);
+        if i % 3 == 0 {
+            format!(
+                "From: Contas <c{}@fornecedor{}.example>\r\nTo: {ME}\r\nSubject: Fatura {i}\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nTotal a pagar: {i}.000,00 Kz\r\n{text}\r\n--b\r\nContent-Type: application/octet-stream; name=\"f{i}.bin\"\r\nContent-Disposition: attachment; filename=\"f{i}.bin\"\r\n\r\n{}\r\n--b--\r\n",
+                i % 300,
+                i % 300,
+                "x".repeat(60_000)
+            )
+        } else {
+            mail("Ana <ana@x.example>", ME, &format!("Assunto {i}"), "", &text)
+        }
+    };
+    let all: Vec<(&str, i64, String)> = (0..12_000).map(|i| ("INBOX", (i / 40) as i64, body(i))).collect();
+    let start = std::time::Instant::now();
+    let (mut s, id) = mailbox("funcoes-medida", &all);
+    drop(all);
+    println!("made and looked through in {:?}, {} MB", start.elapsed(), rss());
+    s.look_rest();
+    let store = s.store.clone().unwrap();
+    let clock = s.clock;
+    drop(s);
+    let mut s = Session::open(Some(store.clone()), clock);
+    store.remove_account_doc(&id, "promail-lidos.json").unwrap();
+    for what in ["first look", "again, kept"] {
+        println!("before: {} MB", rss());
+        let t = std::time::Instant::now();
+        let mut longest = std::time::Duration::ZERO;
+        s.look();
+        longest = longest.max(t.elapsed());
+        while s.look_state().busy {
+            let t = std::time::Instant::now();
+            let b = s.look_step();
+            longest = longest.max(t.elapsed());
+            if let Some(b) = b {
+                let f = crate::session::body_facts(&b.raw, b.mine, &|_| None);
+                let t = std::time::Instant::now();
+                s.look_read(b.key, f);
+                longest = longest.max(t.elapsed());
+            }
+        }
+        println!("{what}: {:?}, the window held {longest:?} at most, {} bills, {} MB", t.elapsed(), s.bills().len(), rss());
+        s.look_rest();
+        println!("let go of: {} MB", rss());
+    }
+}

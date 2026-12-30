@@ -133,17 +133,67 @@ pub fn set_enabled(ctx: &Context, on: bool) {
     });
 }
 
+/// Promail: how things move, as chosen: what opens slides in a little as it fades, and how long
+/// everything takes against the durations here (none past [`GENTLE`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Feel {
+    slide: bool,
+    pace: f32,
+}
+
+fn feel(ctx: &Context) -> Feel {
+    ctx.data(|d| d.get_temp(Id::unique("motion-feel"))).unwrap_or(Feel { slide: false, pace: 1.0 })
+}
+
+pub fn set_feel(ctx: &Context, style: &str, speed: &str) {
+    let pace = match speed {
+        "fast" => 0.6,
+        "smooth" => 1.4,
+        _ => 1.0,
+    };
+    let new = Feel { slide: style == "slide", pace };
+    if feel(ctx) != new {
+        ctx.data_mut(|d| d.insert_temp(Id::unique("motion-feel"), new));
+    }
+}
+
+fn paced(ctx: &Context, secs: f32) -> f32 {
+    (secs * feel(ctx).pace).min(GENTLE)
+}
+
+/// How far what opens slides, in points.
+const SLIDES: f32 = 18.0;
+
+/// What's drawn by `add` comes in when `id` is new on screen: fading, and sliding a little from
+/// the side it's read from, as chosen. Its room is the same throughout.
+pub fn arrive<R>(ui: &mut egui::Ui, id: Id, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let k = entrance(ui.ctx(), id, NORMAL);
+    let mut rect = ui.available_rect_before_wrap();
+    if k < 1.0 && feel(ui.ctx()).slide {
+        let way = if crate::i18n::current().rtl() { -1.0 } else { 1.0 };
+        rect = rect.translate(egui::vec2(way * SLIDES * (1.0 - k), 0.0));
+    }
+    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+        if k < 1.0 {
+            // Never from nothing: a pane gone blank for a frame reads as a flash.
+            ui.multiply_opacity(0.3 + 0.7 * k);
+        }
+        add(ui)
+    })
+    .inner
+}
+
 /// 0 to 1 easing toward `on` over `secs` (a hover, a selection); at once with motion off.
 pub fn toward(ctx: &Context, id: Id, on: bool, secs: f32) -> f32 {
     if !enabled(ctx) {
         return if on { 1.0 } else { 0.0 };
     }
-    ctx.animate_bool_with_time_and_easing(id, on, secs, standard)
+    ctx.animate_bool_with_time_and_easing(id, on, paced(ctx, secs), standard)
 }
 
 /// A value gliding to `target` over `secs` (a marker moving between tabs); at once with motion off.
 pub fn glide(ctx: &Context, id: Id, target: f32, secs: f32) -> f32 {
-    ctx.animate_value_with_time(id, target, if enabled(ctx) { secs } else { 0.0 })
+    ctx.animate_value_with_time(id, target, if enabled(ctx) { paced(ctx, secs) } else { 0.0 })
 }
 
 /// 0 to 1 since `id` came into view (drawn this frame but not the last), decelerating: for
@@ -152,6 +202,7 @@ pub fn entrance(ctx: &Context, id: Id, secs: f32) -> f32 {
     if !enabled(ctx) {
         return 1.0;
     }
+    let secs = paced(ctx, secs);
     let (now, frame) = (ctx.input(|i| i.time), ctx.cumulative_frame_nr());
     let key = id.with("entrance");
     let start = ctx.data_mut(|d| {
@@ -216,5 +267,31 @@ mod tests {
         set_enabled(&ctx, true);
         assert!(enabled(&ctx));
         assert_eq!(ctx.global_style().animation_time, NORMAL);
+    }
+
+    /// Promail: what opens is in place within a quarter of a second at the slowest, moves aside
+    /// only when sliding was chosen, and with motion off is there at once.
+    #[test]
+    fn what_opens_arrives_quickly_and_settles() {
+        let ctx = Context::default();
+        let at = |time: f64, id: u8| {
+            let mut left = 0.0;
+            let input = egui::RawInput { time: Some(time), ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    left = arrive(ui, Id::unique(("page", id)), |ui| ui.max_rect().left());
+                });
+            });
+            out.textures_delta.clear();
+            left
+        };
+        let rest = at(0.0, 1);
+        set_feel(&ctx, "slide", "smooth");
+        let first = at(1.0, 2);
+        assert!(first > rest && first <= rest + SLIDES, "{first} from {rest}");
+        assert!(at(1.05, 2) < first);
+        assert_eq!(at(1.0 + f64::from(GENTLE) + 0.01, 2), rest);
+        set_enabled(&ctx, false);
+        assert_eq!(at(2.0, 3), rest);
     }
 }

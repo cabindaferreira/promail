@@ -741,6 +741,8 @@ fn a_fitted_ribbon_holds_still() {
 #[test]
 fn every_other_message_is_shaded_when_asked() {
     let (mut a, _) = app("striped-list");
+    // The colours as they settle.
+    a.session.prefs.animations = false;
     let ctx = egui::Context::default();
     let size = egui::vec2(1280.0, 800.0);
     let shaded = |ctx: &egui::Context, a: &mut MailApp| {

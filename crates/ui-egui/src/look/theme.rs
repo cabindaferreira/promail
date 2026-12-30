@@ -4,8 +4,9 @@ use std::sync::Arc;
 
 use egui::{Color32, CornerRadius, FontData, FontDefinitions, FontFamily, Stroke, Visuals};
 
-/// Promail's app colour: a deep teal, distinct from the other Craft apps.
-pub const APP_COLOR: Color32 = Color32::from_rgb(0xC8, 0x10, 0x1E);
+/// Promail's own colour, its logo's: a light yellow, with graphite ([`INK`]) on it. The window
+/// starts without a colour, in greys; this is one that can be chosen.
+pub const APP_COLOR: Color32 = Color32::from_rgb(0xFF, 0xD4, 0x40);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tokens {
@@ -63,26 +64,26 @@ impl Tokens {
     pub fn light() -> Tokens {
         Tokens {
             dark: false,
-            // Promail: the window, folder pane, toolbar and top bar one soft grey, the list and
-            // the message on white cards over it.
-            bg: Color32::from_rgb(0xF2, 0xF4, 0xF7),
+            // Promail: the window, folder pane, toolbar and top bar one soft grey with no
+            // blue in it, the list and the message on white cards over it.
+            bg: Color32::from_rgb(0xF2, 0xF2, 0xF2),
             surface: Color32::WHITE,
-            chrome: Color32::from_rgb(0xF2, 0xF4, 0xF7),
-            border: Color32::from_rgb(0xCF, 0xD4, 0xDB),
-            text: Color32::from_rgb(0x1F, 0x23, 0x28),
-            dim: Color32::from_rgb(0x5B, 0x63, 0x6E),
-            faint: Color32::from_rgb(0x84, 0x8B, 0x95),
-            accent: APP_COLOR,
+            chrome: Color32::from_rgb(0xF2, 0xF2, 0xF2),
+            border: Color32::from_rgb(0xD0, 0xD0, 0xD0),
+            text: Color32::from_rgb(0x22, 0x22, 0x22),
+            dim: Color32::from_rgb(0x60, 0x60, 0x60),
+            faint: Color32::from_rgb(0x87, 0x87, 0x87),
+            accent: color(INK),
             on_accent: Color32::WHITE,
-            accent_soft: Color32::from_rgb(0xFB, 0xDA, 0xDC),
-            hover: Color32::from_rgb(0xE8, 0xEB, 0xEE),
-            hover_row: Color32::from_rgb(0xFD, 0xEE, 0xEF),
+            accent_soft: Color32::from_rgb(0xE5, 0xE5, 0xE5),
+            hover: Color32::from_rgb(0xE9, 0xE9, 0xE9),
+            hover_row: Color32::from_rgb(0xF3, 0xF3, 0xF3),
             danger: Color32::from_rgb(0xC4, 0x2B, 0x1C),
             flag: Color32::from_rgb(0xC5, 0x3B, 0x2F),
             ok: Color32::from_rgb(0x1E, 0x8E, 0x3E),
             warn: Color32::from_rgb(0xB2, 0x6B, 0x00),
-            bar: APP_COLOR,
-            on_bar: Color32::WHITE,
+            bar: Color32::from_rgb(0xF2, 0xF2, 0xF2),
+            on_bar: Color32::from_rgb(0x22, 0x22, 0x22),
         }
     }
 
@@ -98,18 +99,17 @@ impl Tokens {
             text: Color32::from_rgb(0xE8, 0xEA, 0xED),
             dim: Color32::from_rgb(0xA9, 0xAF, 0xB7),
             faint: Color32::from_rgb(0x7C, 0x83, 0x8C),
-            accent: Color32::from_rgb(0xF2, 0x6B, 0x74),
-            on_accent: Color32::from_rgb(0x21, 0x07, 0x09),
-            accent_soft: Color32::from_rgb(0x4A, 0x1C, 0x20),
+            accent: Color32::from_rgb(0xE8, 0xEA, 0xED),
+            on_accent: Color32::from_rgb(0x1F, 0x23, 0x28),
+            accent_soft: Color32::from_rgb(0x3B, 0x3F, 0x46),
             hover: Color32::from_rgb(0x36, 0x3A, 0x41),
-            hover_row: Color32::from_rgb(0x36, 0x27, 0x29),
+            hover_row: Color32::from_rgb(0x2F, 0x33, 0x38),
             danger: Color32::from_rgb(0xF0, 0x6A, 0x5C),
             flag: Color32::from_rgb(0xF0, 0x6A, 0x5C),
             ok: Color32::from_rgb(0x5C, 0xC9, 0x7B),
             warn: Color32::from_rgb(0xE8, 0xA8, 0x3C),
-            // The light accent with white on it read 2.3:1 (issue #8): a deep teal instead.
-            bar: Color32::from_rgb(0x9E, 0x0C, 0x18),
-            on_bar: Color32::WHITE,
+            bar: Color32::from_rgb(0x17, 0x18, 0x1B),
+            on_bar: Color32::from_rgb(0xE8, 0xEA, 0xED),
         }
     }
 
@@ -118,7 +118,7 @@ impl Tokens {
     }
 
     /// The tokens for a theme with an accent colour of the user's (issue #8: `None` for
-    /// Promail's teal) and the top bar coloured or plain. Any colour is made to read: the
+    /// no colour) and the top bar coloured or plain. Any colour is made to read: the
     /// accent is darkened (light) or lightened (dark) until text in it reads on the panes, and
     /// the selection and hover tints are made from it light enough for text on them.
     pub fn themed(dark: bool, accent: Option<[u8; 3]>, plain_bar: bool) -> Tokens {
@@ -156,7 +156,7 @@ impl Tokens {
             };
             t.accent_soft = tint(if dark { 0.24 } else { 0.18 }, 0.02);
             t.hover_row = tint(if dark { 0.10 } else { 0.08 }, 0.01);
-            // The bar: the accent made deep enough for white.
+            // The bar: the accent made deep enough for white (without one it's plain).
             let mut b = base;
             for _ in 0..40 {
                 if contrast([255, 255, 255], b) >= 5.0 {
@@ -168,6 +168,10 @@ impl Tokens {
                 b = mix(b, [0, 0, 0], 0.2);
             }
             t.bar = color(b);
+            t.on_bar = Color32::WHITE;
+        }
+        if let Some(base) = accent.filter(|c| light_colour(*c)) {
+            t.light_accent(base);
         }
         if plain_bar {
             t.bar = t.chrome;
@@ -175,6 +179,34 @@ impl Tokens {
         }
         t
     }
+
+    /// A light colour (a yellow) as itself: darkened until white reads on it, it would be brown.
+    /// The bar and the tints keep it, and what's drawn on it, and in the accent over the white
+    /// panes, is graphite. In the dark theme it reads as it is, on a graphite bar.
+    fn light_accent(&mut self, base: [u8; 3]) {
+        if self.dark {
+            self.accent = color(base);
+            self.on_accent = color(INK);
+            self.bar = color(INK);
+            self.on_bar = color(base);
+        } else {
+            self.accent = color(INK);
+            self.on_accent = color(base);
+            self.accent_soft = color(mix(rgb(self.surface), base, 0.30));
+            self.hover_row = color(mix(rgb(self.surface), base, 0.13));
+            self.bar = color(base);
+            self.on_bar = color(INK);
+        }
+    }
+}
+
+/// Graphite: what's written on a light app colour.
+const INK: [u8; 3] = [0x26, 0x24, 0x1F];
+
+/// Whether a colour is so light that only dark text reads on it, and a colour, not a grey.
+fn light_colour(c: [u8; 3]) -> bool {
+    let (most, least) = (c[0].max(c[1]).max(c[2]), c[0].min(c[1]).min(c[2]));
+    contrast(INK, c) >= 7.0 && most - least >= 90
 }
 
 /// `a` moved `share` (0…1) of the way to `b`.
@@ -184,7 +216,7 @@ fn mix(a: [u8; 3], b: [u8; 3], share: f32) -> [u8; 3] {
     [m(a[0], b[0]), m(a[1], b[1]), m(a[2], b[2])]
 }
 
-fn color(c: [u8; 3]) -> Color32 {
+const fn color(c: [u8; 3]) -> Color32 {
     Color32::from_rgb(c[0], c[1], c[2])
 }
 
@@ -278,10 +310,17 @@ pub fn apply(ctx: &egui::Context, t: &Tokens) {
     v.faint_bg_color = t.chrome;
     // Windows, menus and lists that open over the window: a firm edge and a soft shadow, so
     // they stand off what's under them (issue #8).
-    v.window_stroke = Stroke::new(1.0, if t.dark { Color32::from_rgb(0x5A, 0x60, 0x69) } else { Color32::from_rgb(0xBF, 0xC5, 0xCD) });
+    v.window_stroke = Stroke::new(1.0, if t.dark { Color32::from_rgb(0x5A, 0x60, 0x69) } else { Color32::from_rgb(0xC4, 0xC4, 0xC4) });
     v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 14, spread: 0, color: Color32::from_black_alpha(if t.dark { 110 } else { 38 }) };
     v.window_shadow = egui::epaint::Shadow { offset: [0, 8], blur: 24, spread: 0, color: Color32::from_black_alpha(if t.dark { 120 } else { 45 }) };
-    v.selection.bg_fill = t.accent.gamma_multiply(if t.dark { 0.55 } else { 0.35 });
+    // Graphite see-through is a dull grey: the yellow itself, or a light grey.
+    v.selection.bg_fill = if t.dark || t.accent != color(INK) {
+        t.accent.gamma_multiply(if t.dark { 0.55 } else { 0.35 })
+    } else if t.bar == t.chrome {
+        color(mix(rgb(t.border), INK, 0.05))
+    } else {
+        t.bar.gamma_multiply(0.7)
+    };
     v.selection.stroke = Stroke::new(1.0, t.accent);
     v.hyperlink_color = t.accent;
     // Text in the theme's colour through each widget state, not forced on all of it: forced, it
@@ -297,10 +336,10 @@ pub fn apply(ctx: &egui::Context, t: &Tokens) {
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, t.border);
     v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, t.text);
     v.widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
-    v.widgets.inactive.bg_fill = if t.dark { Color32::from_rgb(0x2C, 0x2F, 0x34) } else { Color32::from_rgb(0xF1, 0xF3, 0xF5) };
+    v.widgets.inactive.bg_fill = if t.dark { Color32::from_rgb(0x2C, 0x2F, 0x34) } else { Color32::from_rgb(0xF3, 0xF3, 0xF3) };
     v.widgets.inactive.fg_stroke = Stroke::new(1.0, t.text);
     // A hairline so text boxes and drop-downs read as fields on any background.
-    v.widgets.inactive.bg_stroke = Stroke::new(1.0, if t.dark { Color32::from_rgb(0x55, 0x5A, 0x63) } else { Color32::from_rgb(0xC6, 0xCC, 0xD3) });
+    v.widgets.inactive.bg_stroke = Stroke::new(1.0, if t.dark { Color32::from_rgb(0x55, 0x5A, 0x63) } else { Color32::from_rgb(0xCA, 0xCA, 0xCA) });
     v.widgets.hovered.weak_bg_fill = t.hover;
     v.widgets.hovered.bg_fill = t.hover;
     v.widgets.hovered.bg_stroke = Stroke::new(1.0, t.border);

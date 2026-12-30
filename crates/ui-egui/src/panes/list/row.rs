@@ -59,6 +59,9 @@ struct MessageRow<'a> {
     /// The single-line list's columns.
     cols: Option<&'a Columns>,
     shaded: bool,
+    /// Promail's own look ("Limpa", its modern layout's): who, the subject and the first words; a dot
+    /// and the time say unread, and the address is on hover unless there's reason to see it.
+    clean: bool,
 }
 
 /// How far apart a row's lines are: two sizes of text (14 for who and the subject, 12 for the rest),
@@ -86,6 +89,7 @@ pub(super) fn message_row(s: &Session, t: &theme::Tokens, ui: &mut Ui, of: RowOf
     let marks = if sent_view { promail_engine::SenderMarks::default() } else { s.sender_marks(m) };
     let single = s.prefs.single_line && cols.is_some();
     let compact = s.prefs.compact || single;
+    let clean = !s.prefs.classic_layout && !single;
     let first_line = match (single, compact) {
         (true, _) => 5.0,
         (false, true) => 6.0,
@@ -106,12 +110,21 @@ pub(super) fn message_row(s: &Session, t: &theme::Tokens, ui: &mut Ui, of: RowOf
         selected,
         hovered,
         marks,
-        x: r.min.x + 14.0 + if compact { 0.0 } else { 44.0 },
+        x: r.min.x
+            + 14.0
+            + if compact {
+                0.0
+            } else if clean {
+                52.0
+            } else {
+                44.0
+            },
         right: r.max.x - 14.0,
         line1: r.min.y + first_line,
         single,
         cols,
         shaded,
+        clean,
     };
     resp.widget_info(|| row.spoken());
     let p = ui.painter_at(r);
@@ -181,10 +194,10 @@ impl MessageRow<'_> {
         };
         let fill = crate::motion::mix(crate::motion::mix(rest, t.hover_row, hover), t.accent_soft, sel);
         p.rect_filled(r.shrink2(vec2(4.0, 1.0)), f32::from(crate::sizes::CONTROL_RADIUS), fill);
-        if self.unread {
+        if self.unread && !self.clean {
             p.rect_filled(mr.rect(Rect::from_min_size(r.min + vec2(4.0, 8.0), vec2(3.0, r.height() - 16.0))), 2.0, t.accent);
         }
-        let rule = [mr.pos(r.left_bottom() + vec2(14.0, 0.0)), mr.pos(r.right_bottom() - vec2(8.0, 0.0))];
+        let rule = [mr.pos(egui::pos2(if self.clean { self.x } else { r.left() + 14.0 }, r.bottom())), mr.pos(r.right_bottom() - vec2(8.0, 0.0))];
         p.line_segment(rule, egui::Stroke::new(1.0, t.border.gamma_multiply(0.6)));
     }
 
@@ -228,18 +241,26 @@ impl MessageRow<'_> {
         if !s.prefs.compact && !self.single {
             let nobody = promail_engine::model::EmailAddress::default();
             let who_addr = if self.sent_view { m.to.first().unwrap_or(&nobody) } else { &m.from };
-            // 32 points across, as the reading pane's is 40 (it was 34, off the scale).
-            let c = mr.pos(egui::pos2(r.min.x + 14.0 + 17.0, r.min.y + 26.0));
-            crate::photos::avatar(ui, s, c, 16.0, &who_addr.email, &who_addr.initials(), theme::avatar_color(&who_addr.email, t.dark));
+            // 32 points across, as the reading pane's is 40 (it was 34, off the scale); as large as
+            // that in Promail's own.
+            let (at, radius) = if self.clean { (vec2(34.0, 31.0), 20.0) } else { (vec2(31.0, 26.0), 16.0) };
+            let c = mr.pos(r.min + at);
+            crate::photos::avatar(ui, s, c, radius, &who_addr.email, &who_addr.initials(), theme::avatar_color(&who_addr.email, t.dark));
         }
         // Sender (or recipients in Sent) and time.
         let time = crate::i18n::date(&dates::list_time(m.when(), &s.clock));
         // Quiet, read or not (the bar and the sender say unread; the time in the app colour, and
         // the subject, made it four marks).
-        let time_g = p.layout_no_wrap(time, theme::regular(crate::sizes::CAPTION), t.dim);
+        let new = self.clean && self.unread;
+        let (font, color) = if new { (theme::semibold(crate::sizes::CAPTION), t.accent) } else { (theme::regular(crate::sizes::CAPTION), t.dim) };
+        let time_g = p.layout_no_wrap(time, font, color);
         let time_w = time_g.size().x;
-        p.galley(egui::pos2(mr.start(right - time_w, time_w), line1 + 1.0), time_g, t.dim);
+        p.galley(egui::pos2(mr.start(right - time_w, time_w), line1 + 1.0), time_g, color);
         let mut tw = time_w;
+        if new {
+            p.circle_filled(mr.pos(egui::pos2(right - time_w - 11.0, line1 + 10.0)), 4.0, t.accent);
+            tw += 16.0;
+        }
         // In a narrow list the sender comes first: where a tag before the time would leave the name
         // (and the address beside it) no room to be read, the tag isn't drawn.
         let who_least = if marks.address { 150.0 } else { 90.0 };
@@ -302,7 +323,11 @@ impl MessageRow<'_> {
         let who_font = if unread { theme::semibold(crate::sizes::BODY) } else { theme::regular(crate::sizes::BODY) };
         // The single-line list's sender column too narrow for both: the name alone ("Com… <…@g…"
         // said neither), the address on hover.
-        if marks.address && !(single && who_right - who_x < 220.0) {
+        // Promail's own look keeps it for a sender something doesn't add up about, or when it's
+        // asked for always; else it's on hover.
+        let asked = marks.warning || self.s.prefs.sender_addresses == promail_engine::SenderAddresses::Always;
+        let address = marks.address && (!self.clean || asked);
+        if address && !(single && who_right - who_x < 220.0) {
             // The name, then the address it really came from, dimmer. The address is what tells, so
             // it's laid out first (cut to its domain if it must be: `<…@example.com>`), but the name
             // keeps up to nine twentieths of the room, so a narrow row still says who.
@@ -329,6 +354,10 @@ impl MessageRow<'_> {
             let nw = who_g.size().x;
             let at = self.place(who_rtl, who_x, who_right - badge_w, nw);
             p.galley(egui::pos2(at, line1), who_g, t.text);
+            if self.clean && self.hovered && !m.from.email.trim().is_empty() && !self.sent_view {
+                let name = Rect::from_min_size(egui::pos2(at, line1), vec2(nw, LINE_PITCH));
+                ui.interact(name, self.id.with("who"), Sense::hover()).on_hover_text(m.from.email.trim());
+            }
             // After the name, the way it reads.
             let after = if who_rtl && !mr.on() { who_right - badge_w + 6.0 } else { who_x + nw + 6.0 };
             self.count_badge(p, badge, after);

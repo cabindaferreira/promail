@@ -272,11 +272,80 @@ pub(in crate::panes::backstage) fn photos(s: &Session, st: &UiState, ui: &mut Ui
         // Promail's own words (Portuguese, see `promail.rs`).
         let web = Switch {
             label: "Fotos dos remetentes da Internet",
-            about: Some("Quem não tem foto nos contactos aparece com a do Gravatar, se tiver (só vai um código do endereço, nunca o endereço)"),
+            about: Some(
+                "Quem não tem foto nos contactos aparece com a do Gravatar ou do Libravatar (só vai um código do endereço, nunca o endereço), ou com o logótipo do site da empresa",
+            ),
             on: s.prefs.web_photos,
             cmd: "view.webPhotos",
         };
         switch_row(s, ui, &t, true, web, acts);
+        let service = Switch {
+            label: "Logótipo do serviço de e-mail",
+            about: Some("Quem escreve de um serviço gratuito (Gmail, Yahoo…) e não tem foto aparece com o logótipo dele; desligado, com as iniciais"),
+            on: s.prefs.service_logos,
+            cmd: "view.serviceLogos",
+        };
+        switch_row(s, ui, &t, false, service, acts);
+        choice(
+            s,
+            ui,
+            &t,
+            false,
+            "view.photoShape",
+            "Forma das imagens",
+            None,
+            &s.prefs.photo_shape,
+            &[("circle", "Círculo"), ("rounded", "Quadrado")],
+            acts,
+        );
+    });
+}
+
+/// One of a few codes, side by side. Promail's own words.
+#[allow(clippy::too_many_arguments)]
+fn choice(
+    s: &Session,
+    ui: &mut Ui,
+    t: &Tokens,
+    first: bool,
+    cmd: &'static str,
+    name: &str,
+    about: Option<&str>,
+    now: &str,
+    of: &[(&'static str, &'static str)],
+    acts: &mut Vec<Action>,
+) {
+    setting_by(s, cmd, ui, t, first, name, about, |ui| {
+        let names: Vec<&str> = of.iter().map(|o| o.1).collect();
+        let at = of.iter().position(|o| o.0 == now).unwrap_or(0);
+        if let Some(o) = widgets::segmented(ui, t, cmd, &names, at).and_then(|i| of.get(i)) {
+            acts.push(Action::Run(cmd, json!({"value": o.0})));
+        }
+    });
+}
+
+/// How things move: whether, how and how fast.
+pub(in crate::panes::backstage) fn transitions(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
+    let t = st.tokens;
+    let about = if s.performance_knobs().animations {
+        "Curtas e discretas: nenhuma passa de um quarto de segundo"
+    } else {
+        "Este PC está no modo Leve: as transições ficam paradas para não o atrasar"
+    };
+    card(ui, &t, "Transições", Some(about), |ui| {
+        let play = Switch {
+            label: "Usar transições",
+            about: Some("As mensagens, as páginas e os botões mudam com suavidade; desligado, tudo muda de uma vez"),
+            on: s.prefs.animations,
+            cmd: "view.animations",
+        };
+        switch_row(s, ui, &t, true, play, acts);
+        if s.prefs.animations {
+            let styles = [("fade", "Esbater"), ("slide", "Deslizar")];
+            choice(s, ui, &t, false, "view.motionStyle", "Ao abrir", None, &s.prefs.motion_style, &styles, acts);
+            let speeds = [("fast", "Rápida"), ("normal", "Normal"), ("smooth", "Suave")];
+            choice(s, ui, &t, false, "view.motionSpeed", "Velocidade", None, &s.prefs.motion_speed, &speeds, acts);
+        }
     });
 }
 

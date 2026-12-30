@@ -15,6 +15,7 @@ pub(super) mod sign_in;
 pub(super) mod text_size;
 #[cfg(windows)]
 pub(super) mod toast;
+pub(crate) mod tones;
 #[cfg(windows)]
 pub(super) mod voice;
 
@@ -25,5 +26,7 @@ pub(super) mod voice;
 pub(crate) enum Chime {
     Silent,
     NewMail,
+    /// Promail: one of its own sounds, by its name (`tones.rs`).
+    Tone(&'static str),
     Reminder,
 }

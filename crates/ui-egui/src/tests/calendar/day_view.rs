@@ -58,6 +58,8 @@ fn only_events_that_overlap_share_the_column() {
 #[test]
 fn the_work_week_shows_the_days_worked_and_shades_the_hours_off() {
     let (mut a, _) = app("work-week-days");
+    // The colours as they settle.
+    a.session.prefs.animations = false;
     let ctx = egui::Context::default();
     a.run("view.calendar", json!({}));
     a.run("calendar.view", json!({"mode": "workWeek"}));

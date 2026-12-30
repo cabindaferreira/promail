@@ -109,7 +109,7 @@ pub fn base_domain(host: &str) -> String {
     let n = labels.len();
     let keep = if n >= 3
         && labels.get(n - 1).is_some_and(|t| t.len() == 2)
-        && labels.get(n - 2).is_some_and(|s| ["co", "com", "net", "org", "ac", "gov", "edu", "ne", "or"].contains(s))
+        && labels.get(n - 2).is_some_and(|s| ["co", "com", "net", "org", "ac", "gov", "edu", "ne", "or", "gv", "ed", "og", "it"].contains(s))
     {
         3
     } else {

@@ -1,5 +1,5 @@
-//! Promail's logo, the P with a speech bubble's tail: red, or white where red wouldn't show (on
-//! a coloured bar). Drawn from a white picture tinted, so one picture serves every colour.
+//! Promail's logo, a P that is a speech bubble with an envelope's flap: graphite on a light
+//! colour, white on a deep one, and yellow in the dark theme. Drawn from a white picture tinted, so one picture serves every colour.
 
 use egui::{Color32, Rect, pos2, vec2};
 

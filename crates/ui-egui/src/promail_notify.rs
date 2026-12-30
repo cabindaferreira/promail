@@ -32,8 +32,34 @@ pub struct MailNote {
     pub opens: Option<MessageKey>,
     /// It's about that message alone: it can be answered and marked read from the notification.
     pub one: bool,
-    /// With the system's new mail sound.
+    /// With a sound.
     pub sound: bool,
+    /// Which: one of Promail's own ([`TONES`]), else the system's new mail sound.
+    pub tone: String,
+    /// The picture of the mailbox it came to, a PNG (`None`: it has none, or isn't wanted).
+    pub photo: Option<std::sync::Arc<[u8]>>,
+}
+
+/// The sounds there are: each its code and its name.
+pub(crate) const TONES: [(&str, &str); 6] = [
+    ("quissange", "Quissange"),
+    ("cristal", "Cristal"),
+    ("harpa", "Harpa"),
+    ("brisa", "Brisa"),
+    ("marimba", "Marimba"),
+    ("windows", "Som do Windows"),
+];
+
+/// The picture of the account `id`, as a notification shows it.
+pub(crate) fn mailbox_photo(s: &Session, id: &str) -> Option<std::sync::Arc<[u8]>> {
+    use crate::promail_avatar::{AccountAvatar, account_avatar_source, photo_for_notification};
+    if !s.prefs.notify_photo {
+        return None;
+    }
+    match account_avatar_source(s, &s.account(id)?.config) {
+        AccountAvatar::Chosen(p) | AccountAvatar::Web(p) => photo_for_notification(&p).map(Into::into),
+        AccountAvatar::Initials { .. } => None,
+    }
 }
 
 impl MailNote {
@@ -82,6 +108,8 @@ pub(crate) fn notes(s: &Session, news: &[Summary]) -> Vec<MailNote> {
                     opens: Some(m.key.clone()),
                     one: true,
                     sound: sound && i == 0,
+                    tone: s.prefs.notify_tone.clone(),
+                    photo: mailbox_photo(s, &m.key.account),
                 }
             })
             .collect();
@@ -112,6 +140,8 @@ pub(crate) fn notes(s: &Session, news: &[Summary]) -> Vec<MailNote> {
         mailbox: if one_box { mailbox(newest) } else { String::new() },
         opens: Some(newest.key.clone()),
         sound,
+        tone: s.prefs.notify_tone.clone(),
+        photo: if one_box { mailbox_photo(s, &newest.key.account) } else { None },
         ..MailNote::default()
     }]
 }
@@ -123,19 +153,27 @@ pub(crate) fn bell_mail(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Act
         let width = ui.available_width();
         let who = line(m.from.display(), 34);
         let subject = if m.subject.trim().is_empty() { tl!("(no subject)").to_string() } else { line(&m.subject, 46) };
-        let (rect, r) = ui.allocate_exact_size(vec2(width, 40.0), egui::Sense::click());
+        let (rect, r) = ui.allocate_exact_size(vec2(width, 44.0), egui::Sense::click());
         crate::widgets::named(ui, &r, &format!("{who}: {subject}"), true, None);
         if r.hovered() || r.has_focus() {
             ui.painter().rect_filled(rect, 6.0, ui.visuals().widgets.hovered.weak_bg_fill);
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
         let p = ui.painter().with_clip_rect(rect.shrink2(vec2(6.0, 0.0)));
-        let (left, right) = (rect.left() + 8.0, rect.right() - 8.0);
+        // Who wrote, with their picture; the mailbox's own, small, at its corner when there are several.
+        let face = egui::pos2(rect.left() + 24.0, rect.center().y);
+        crate::photos::avatar(ui, s, face, 15.0, &m.from.email, &m.from.initials(), crate::theme::avatar_color(&m.from.email, t.dark));
+        if several && let Some(a) = s.account(&m.key.account) {
+            let at = face + vec2(11.0, 11.0);
+            ui.painter().circle_filled(at, 8.0, ui.visuals().window_fill);
+            crate::promail_avatar::paint_account_avatar(ui, s, &a.config, at, 6.5);
+        }
+        let (left, right) = (rect.left() + 48.0, rect.right() - 8.0);
         let small = egui::FontId::proportional(11.0);
         let when = promail_engine::model::dates::list_time(m.when(), &s.clock);
-        p.text(egui::pos2(right, rect.top() + 12.0), egui::Align2::RIGHT_CENTER, when, small.clone(), t.faint);
-        p.text(egui::pos2(left, rect.top() + 12.0), egui::Align2::LEFT_CENTER, &who, egui::FontId::proportional(13.0), t.text);
-        p.text(egui::pos2(left, rect.top() + 29.0), egui::Align2::LEFT_CENTER, &subject, small, t.dim);
+        p.text(egui::pos2(right, rect.top() + 14.0), egui::Align2::RIGHT_CENTER, when, small.clone(), t.faint);
+        p.text(egui::pos2(left, rect.top() + 14.0), egui::Align2::LEFT_CENTER, &who, egui::FontId::proportional(13.0), t.text);
+        p.text(egui::pos2(left, rect.top() + 31.0), egui::Align2::LEFT_CENTER, &subject, small, t.dim);
         let mailbox = s.account(&m.key.account).map(|a| a.config.email.clone()).unwrap_or_default();
         let r = if several { r.on_hover_text(format!("Recebida em {mailbox}")) } else { r };
         if r.clicked() {

@@ -1,14 +1,15 @@
 //! The interface's look kept in the settings: its accent colour and its text size.
 
-/// The accent colours offered by name (issue #8), each `(name, #rrggbb)`: Promail's teal
-/// first. Any other colour can be given as `#rrggbb`.
-pub const ACCENTS: [(&str, &str); 8] = [
+/// The accent colours offered by name (issue #8), each `(name, #rrggbb)`: first the one
+/// that stands for no colour (kept as "teal", the first default's name), then Promail's yellow. Any other colour can be given as `#rrggbb`.
+pub const ACCENTS: [(&str, &str); 9] = [
     ("teal", "#0e7c86"),
+    ("yellow", "#ffd440"),
     ("blue", "#2563c9"),
     ("indigo", "#4f52b8"),
     ("violet", "#7a4cc2"),
     ("rose", "#b8326a"),
-    ("red", "#b83a2c"),
+    ("red", "#c8101e"),
     ("orange", "#b35a14"),
     ("green", "#2a7d3a"),
 ];
@@ -41,7 +42,7 @@ pub(super) fn checked_text_size<'de, D: serde::Deserializer<'de>>(d: D) -> Resul
 }
 
 /// An accent as it's kept: a name from [`ACCENTS`] or `#rrggbb` (lower case); `""` for
-/// Promail's own. `None` when it's neither.
+/// no colour. `None` when it's neither.
 pub fn accent_code(given: &str) -> Option<String> {
     let g = given.trim().to_ascii_lowercase();
     if g.is_empty() || g == "teal" || g == "default" {
@@ -54,7 +55,7 @@ pub fn accent_code(given: &str) -> Option<String> {
     (hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit())).then(|| format!("#{hex}"))
 }
 
-/// The colour an accent code stands for (`None`: Promail's own).
+/// The colour an accent code stands for (`None`: no colour).
 pub fn accent_rgb(code: &str) -> Option<[u8; 3]> {
     let hex = ACCENTS.iter().find(|(n, _)| *n == code).map_or(code, |(_, h)| h);
     let hex = hex.strip_prefix('#')?;

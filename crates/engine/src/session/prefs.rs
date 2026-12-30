@@ -197,7 +197,7 @@ pub struct Prefs {
     /// Send / Receive asked for (F9) opens its progress window. Off unless asked for, as
     /// Outlook's: the status bar says how it goes, and opens the window when clicked.
     pub open_send_receive: bool,
-    /// The accent colour (issue #8): empty for Promail's teal, a named one ([`ACCENTS`]), or
+    /// The accent colour (issue #8): empty for none (greys), a named one ([`ACCENTS`]), or
     /// any colour as `#rrggbb`. The window adjusts it to read well in light and dark.
     pub accent: String,
     /// The top bar in plain pane colours instead of the accent colour (issue #8, as Office's
@@ -210,6 +210,14 @@ pub struct Prefs {
     /// Promail: senders' photos from Gravatar for those with no contact photo (only a hash of
     /// their address goes out).
     pub web_photos: bool,
+    /// Promail: someone at a free mail service with no photo is shown with the service's mark
+    /// (off: with their initials); people's pictures are `circle`s or `rounded` squares.
+    pub service_logos: bool,
+    pub photo_shape: String,
+    /// Promail: how what opens comes in (`fade` or `slide`), and how fast (`fast`, `normal`,
+    /// `smooth`), while `animations` is on.
+    pub motion_style: String,
+    pub motion_speed: String,
     /// Promail: the address of the chat the Chat module shows (a Campfire, or any page); empty:
     /// the company's for its mailboxes, else none. An organisation sets it as `chatUrl`.
     pub chat_url: String,
@@ -246,6 +254,10 @@ pub struct Prefs {
     /// "Play a sound" does: on Windows its New Mail Notification sound, which Windows' sound
     /// settings can change to any file. On unless turned off.
     pub notify_sound: bool,
+    /// Promail: which sound: one of its own (`quissange`, `cristal`…), or `windows`, the system's.
+    pub notify_tone: String,
+    /// Promail: a notification shows the picture of the mailbox the mail came to.
+    pub notify_photo: bool,
     /// Promail: when new mail is announced (quiet hours, a pause, mailboxes left out), and
     /// whether with its first words.
     pub notify_when: NotifyWhen,
@@ -564,6 +576,10 @@ impl Default for Prefs {
             plain_top_bar: true,
             classic_layout: false,
             web_photos: true,
+            service_logos: true,
+            photo_shape: "circle".into(),
+            motion_style: "fade".into(),
+            motion_speed: "normal".into(),
             chat_url: String::new(),
             chat_service: String::new(),
             performance: String::new(),
@@ -582,6 +598,8 @@ impl Default for Prefs {
             notify: true,
             notify_other: false,
             notify_sound: true,
+            notify_tone: "quissange".into(),
+            notify_photo: true,
             notify_when: NotifyWhen::default(),
             spelling: true,
             dictionary: BTreeSet::new(),

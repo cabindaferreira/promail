@@ -4,6 +4,7 @@
 
 use promail_mime as mime;
 use promail_model::dates::days_from_civil;
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// A PDF's text, read by who has a PDF reader (the window); `None`: it can't be read.
 pub type PdfText<'a> = &'a dyn Fn(&[u8]) -> Option<String>;
@@ -14,17 +15,21 @@ const PDF_MAX: usize = 8 << 20;
 /// How much of a text is looked through.
 const TEXT_MAX: usize = 60_000;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BodyFacts {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub files: Vec<FileFact>,
     /// The mailing list's way out, and whether it takes a request made without a page (RFC 8058).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unsubscribe: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub one_click: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub payment: Option<Payment>,
 }
 
 /// A file a message carries (its pictures shown in the text aside).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FileFact {
     pub index: usize,
     pub name: String,
@@ -33,7 +38,7 @@ pub struct FileFact {
 }
 
 /// What a message about money is.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PaymentKind {
     /// An invoice, a bill, a reminder of one.
     ToPay,
@@ -43,15 +48,22 @@ pub enum PaymentKind {
     Received,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Payment {
     pub kind: PaymentKind,
     /// In cents, and the currency's code.
+    #[serde(deserialize_with = "amount_kept")]
     pub amount: Option<(i64, &'static str)>,
     /// Valid ones, without spaces.
     pub ibans: Vec<String>,
     /// The day it's due (days since 1970).
     pub due: Option<i64>,
+}
+
+/// An amount written down, its currency one of those known.
+fn amount_kept<'de, D: Deserializer<'de>>(d: D) -> Result<Option<(i64, &'static str)>, D::Error> {
+    let kept = Option::<(i64, String)>::deserialize(d)?;
+    Ok(kept.and_then(|(cents, code)| CURRENCIES.iter().find(|(_, c)| *c == code).map(|(_, c)| (cents, *c))))
 }
 
 /// Read a message's source. `mine`: sent from here (what's to pay in it is someone else's).

@@ -127,6 +127,8 @@ fn the_schedule_moves_a_day_at_a_time() {
 fn each_row_shades_the_hours_not_worked() {
     use promail_engine::model::pim::work_hours::{WorkHours, WorkPeriod, WorkZone};
     let (mut a, ctx, _) = with_ana("schedule-work-hours");
+    // The colours as they settle.
+    a.session.prefs.animations = false;
     // A Wednesday.
     a.run("calendar.goto", json!({"date": "2026-11-04"}));
     let account = a.session.accounts[0].config.id.clone();

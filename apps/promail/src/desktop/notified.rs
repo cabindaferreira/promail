@@ -31,7 +31,7 @@ pub(crate) use crate::platform::Chime;
 /// comes.
 #[cfg(windows)]
 pub(crate) fn send(title: &str, body: &str, opens: Option<MessageKey>, clicks: &Clicks, sending: &Sending, chime: Chime) {
-    send_toast(&[title, body], "", false, opens, clicks, sending, chime);
+    send_toast(&Said { lines: &[title, body], ..Said::default() }, opens, clicks, sending, chime);
 }
 
 /// Promail: new mail's, with its first words, the mailbox it came to and, about one message,
@@ -39,18 +39,37 @@ pub(crate) fn send(title: &str, body: &str, opens: Option<MessageKey>, clicks: &
 #[cfg(windows)]
 pub(crate) fn send_mail(note: &promail_ui_egui::promail_notify::MailNote, clicks: &Clicks, sending: &Sending) {
     let lines = [note.title.as_str(), note.subject.as_str(), note.preview.as_str()];
-    let chime = if note.sound { Chime::NewMail } else { Chime::Silent };
-    send_toast(&lines, &note.mailbox, note.one, note.opens.clone(), clicks, sending, chime);
+    let said = Said { lines: &lines, mailbox: &note.mailbox, buttons: note.one, photo: note.photo.as_deref() };
+    send_toast(&said, note.opens.clone(), clicks, sending, chime(note));
+}
+
+/// The sound a new mail notification plays.
+fn chime(note: &promail_ui_egui::promail_notify::MailNote) -> Chime {
+    if !note.sound {
+        return Chime::Silent;
+    }
+    crate::platform::tones::named(&note.tone).map_or(Chime::NewMail, Chime::Tone)
+}
+
+/// What a toast shows.
+#[cfg(windows)]
+#[derive(Default)]
+struct Said<'a> {
+    lines: &'a [&'a str],
+    mailbox: &'a str,
+    /// It's about one message: with buttons.
+    buttons: bool,
+    /// The mailbox's picture, a PNG.
+    photo: Option<&'a [u8]>,
 }
 
 #[cfg(not(windows))]
 pub(crate) fn send_mail(note: &promail_ui_egui::promail_notify::MailNote, clicks: &Clicks, sending: &Sending) {
-    let chime = if note.sound { Chime::NewMail } else { Chime::Silent };
-    send(&note.title, &note.body(), note.opens.clone(), clicks, sending, chime);
+    send(&note.title, &note.body(), note.opens.clone(), clicks, sending, chime(note));
 }
 
 #[cfg(windows)]
-fn send_toast(lines: &[&str], mailbox: &str, buttons: bool, opens: Option<MessageKey>, clicks: &Clicks, sending: &Sending, chime: Chime) {
+fn send_toast(said: &Said<'_>, opens: Option<MessageKey>, clicks: &Clicks, sending: &Sending, chime: Chime) {
     use crate::platform::toast;
     use promail_engine::model::app_link::{Button, button_link, show_link};
     use promail_ui_egui::i18n::t;
@@ -66,12 +85,23 @@ fn send_toast(lines: &[&str], mailbox: &str, buttons: bool, opens: Option<Messag
     );
     // A button is a link: none where links don't reach this Promail.
     let buttons = match &opens {
-        Some(key) if reaches && buttons => {
-            vec![(t("Reply").to_string(), button_link(Button::Reply, key)), (t("Mark as read").to_string(), button_link(Button::Read, key))]
+        Some(key) if reaches && said.buttons => {
+            vec![
+                (t("Open").to_string(), show_link(Some(key))),
+                (t("Reply").to_string(), button_link(Button::Reply, key)),
+                (t("Mark as read").to_string(), button_link(Button::Read, key)),
+            ]
         }
         _ => Vec::new(),
     };
-    let toast = toast::Toast { lines, under: mailbox, link: reaches.then(|| show_link(opens.as_ref())), buttons, sound: toast::for_toast(chime) };
+    let toast = toast::Toast {
+        lines: said.lines,
+        under: said.mailbox,
+        photo: said.photo.and_then(toast::picture),
+        link: reaches.then(|| show_link(opens.as_ref())),
+        buttons,
+        sound: toast::for_toast(chime),
+    };
     match toast::show(app_id, &toast) {
         Ok(true) => {
             log::info!("notification clicked");
@@ -105,7 +135,7 @@ pub(crate) fn send(title: &str, body: &str, opens: Option<MessageKey>, clicks: &
         _ if cfg!(target_os = "macos") => {
             n.sound_name("default");
         }
-        Chime::NewMail => {
+        Chime::NewMail | Chime::Tone(_) => {
             n.sound_name("message-new-email");
         }
         Chime::Reminder => {

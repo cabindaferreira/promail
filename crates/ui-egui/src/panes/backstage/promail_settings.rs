@@ -135,7 +135,7 @@ impl Category {
 fn cards(c: Category) -> &'static [Card] {
     match c {
         Category::General => &[general::general, performance],
-        Category::Appearance => &[general::appearance],
+        Category::Appearance => &[general::appearance, general::transitions],
         Category::Notifications => &[|s, st, ui, acts| inbox::notifications(s, &st.tokens, ui, acts)],
         Category::Mail => &[
             |s, st, ui, acts| mail::reading(s, &st.tokens, ui, acts),
@@ -344,7 +344,8 @@ pub(super) fn show(s: &Session, st: &mut UiState, ui: &mut Ui, b: &mut Backstage
                     ui.set_max_width(wide);
                     ui.set_width(wide);
                     if b.find.trim().is_empty() {
-                        page(s, st, ui, b, acts);
+                        let id = egui::Id::unique(("promail-settings-page", b.category as u8));
+                        crate::motion::arrive(ui, id, |ui| page(s, st, ui, b, acts));
                     } else {
                         found(s, st, ui, b, acts);
                     }
@@ -433,7 +434,9 @@ fn found(s: &Session, st: &mut UiState, ui: &mut Ui, b: &mut Backstage, acts: &m
         for card in cards(c) {
             // Counted in a pass that draws nothing first.
             ui.data_mut(|d| d.insert_temp(options::found_id(), 0usize));
-            ui.scope_builder(egui::UiBuilder::new().invisible().sizing_pass(), |ui| card(s, st, ui, &mut Vec::new()));
+            // (A child of its own: a scope would keep the room of what isn't found.)
+            let mut unseen = ui.new_child(egui::UiBuilder::new().id_salt("counted").invisible().sizing_pass());
+            card(s, st, &mut unseen, &mut Vec::new());
             if ui.data(|d| d.get_temp::<usize>(options::found_id())).unwrap_or(0) == 0 {
                 continue;
             }

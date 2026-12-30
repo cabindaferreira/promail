@@ -503,7 +503,7 @@ fn accent_button_drawn(ui: &mut Ui, icon: Icon, label: &str, t: &Tokens, enabled
 
 /// The top bar's hover: a lighter wash on the coloured bar, the pane's hover on a plain one.
 pub fn bar_wash(t: &Tokens) -> Color32 {
-    if t.on_bar == Color32::WHITE { Color32::from_white_alpha(40) } else { t.hover }
+    if t.bar == t.chrome { t.hover } else { t.on_bar.gamma_multiply(0.16) }
 }
 
 /// An icon button on the coloured title bar.

@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// Promail's own colour, the accent when none is chosen ([`theme::APP_COLOR`]).
+/// Promail's own colour, where the picker of any colour starts when none is chosen ([`theme::APP_COLOR`]).
 const APP_RGB: [u8; 3] = [theme::APP_COLOR.r(), theme::APP_COLOR.g(), theme::APP_COLOR.b()];
 
 pub(super) mod agents;
@@ -51,6 +51,7 @@ fn cards(section: Section) -> &'static [Card] {
     match section {
         Section::General => &[
             |s, st, ui, acts| general::appearance(s, st, ui, acts),
+            |s, st, ui, acts| general::transitions(s, st, ui, acts),
             |s, st, ui, acts| general::general(s, st, ui, acts),
             |s, st, ui, acts| general::photos(s, st, ui, acts),
             |s, st, ui, acts| super::promail_settings::chat(s, st, ui, acts),
@@ -179,10 +180,11 @@ fn switch_row(s: &Session, ui: &mut Ui, t: &Tokens, first: bool, w: Switch<'_>, 
     });
 }
 
-/// The accent colours as swatches (Promail's teal first), then any colour with a picker.
+/// The accent colours as swatches (no colour first), then any colour with a picker.
 fn accent_choice(ui: &mut Ui, t: &Tokens, current: &str, acts: &mut Vec<Action>) {
     let names = [
-        ("teal", tl!("Teal")),
+        ("teal", "Sem cor"),
+        ("yellow", "Amarelo Promail"),
         ("blue", tl!("Blue")),
         ("indigo", tl!("Indigo")),
         ("violet", tl!("Violet")),
@@ -201,7 +203,8 @@ fn accent_choice(ui: &mut Ui, t: &Tokens, current: &str, acts: &mut Vec<Action>)
             // A round swatch like the others, ringed only when it's the one chosen; a "+" on
             // it while it isn't (a block in the accent's colour read as a second chosen swatch).
             let rgb = promail_engine::accent_rgb(current).unwrap_or(APP_RGB);
-            let mine = current.starts_with('#');
+            // One of the swatches given by its code (a company's settings) is that swatch.
+            let mine = current.starts_with('#') && !names.iter().any(|(n, _)| *n != "teal" && promail_engine::accent_rgb(n) == Some(rgb));
             let (rect, r) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
             widgets::named(ui, &r, tl!("Any colour"), true, Some(mine));
             if mine {
@@ -229,7 +232,7 @@ fn accent_choice(ui: &mut Ui, t: &Tokens, current: &str, acts: &mut Vec<Action>)
         let ordered: Vec<(&str, &str)> = if from_end { names.iter().rev().copied().collect() } else { names.to_vec() };
         for (code, label) in ordered {
             let rgb = promail_engine::accent_rgb(code).unwrap_or(APP_RGB);
-            let on = current == code || (code == "teal" && current.is_empty());
+            let on = if code == "teal" { current.is_empty() || current == code } else { promail_engine::accent_rgb(current) == Some(rgb) };
             let (rect, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
             widgets::named(ui, &resp, label, true, Some(on));
             let fill = egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
@@ -238,7 +241,14 @@ fn accent_choice(ui: &mut Ui, t: &Tokens, current: &str, acts: &mut Vec<Action>)
             } else if resp.hovered() {
                 ui.painter().circle_stroke(rect.center(), 11.5, egui::Stroke::new(1.0, t.border));
             }
-            ui.painter().circle_filled(rect.center(), 8.5, fill);
+            if code == "teal" {
+                // No colour: an empty ring crossed out.
+                let (c, ink) = (rect.center(), egui::Stroke::new(1.5, t.dim));
+                ui.painter().circle_stroke(c, 8.0, ink);
+                ui.painter().line_segment([c + vec2(-5.6, 5.6), c + vec2(5.6, -5.6)], ink);
+            } else {
+                ui.painter().circle_filled(rect.center(), 8.5, fill);
+            }
             if resp.on_hover_text(label).clicked() && !on {
                 acts.push(Action::Run("view.accent", json!({"color": code})));
             }

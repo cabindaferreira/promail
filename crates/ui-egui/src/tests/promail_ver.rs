@@ -212,7 +212,11 @@ fn see_the_functions() {
     crate::i18n::set_current(crate::i18n::Lang::from_code("pt-pt").unwrap());
     let only = std::env::var("SO").unwrap_or_default();
     // (name, wide, dark, what's clicked)
-    let shots: [(&str, usize, bool, &str); 16] = [
+    let shots: [(&str, usize, bool, &str); 20] = [
+        ("cartao-mensagens", 1340, false, "Mostrar o painel do contacto"),
+        ("tira-mensagens", 1340, false, "Mensagens recentes ("),
+        ("cartao", 1340, false, "Mostrar o painel do contacto"),
+        ("cartao-escuro", 1340, true, "Mostrar o painel do contacto"),
         ("inicio", 1920, false, ""),
         ("inicio-portatil", 1340, false, ""),
         ("inicio-escuro", 1340, true, ""),
@@ -239,6 +243,9 @@ fn see_the_functions() {
         fill(&mut a);
         a.session.prefs.classic_layout = false;
         a.session.prefs.animations = false;
+        if let Ok(c) = std::env::var("COR") {
+            a.session.prefs.accent = c;
+        }
         a.ui.dark = Some(dark);
         a.ui.language = "pt-pt".into();
         a.session.prefs.ai.enabled = true;
@@ -255,7 +262,13 @@ fn see_the_functions() {
             &ctx,
             crate::theme::UiFont { regular: face("selawk.ttf"), semibold: face("selawksb.ttf"), bold: face("selawkb.ttf"), ..Default::default() },
         );
-        let want = if name.starts_with("traduzir") { "Shipment" } else { "Reunião de planeamento" };
+        let want = if name.ends_with("-mensagens") {
+            "Loja Online"
+        } else if name.starts_with("traduzir") {
+            "Shipment"
+        } else {
+            "Reunião de planeamento"
+        };
         let key = a.session.list.iter().find(|m| m.subject.starts_with(want)).map(|m| m.key.to_id()).unwrap();
         a.run("list.open", json!({"key": key}));
         let size = egui::vec2(w as f32 / 1.5, h as f32 / 1.5);
@@ -285,14 +298,14 @@ fn see_the_functions() {
                     pressed: i % 2 == 0,
                     modifiers: egui::Modifiers::NONE,
                 });
-            } else if i > 9 && name != "importantes" {
+            } else if i > 9 && name != "importantes" && name != "tira-mensagens" {
                 input.events.push(egui::Event::PointerMoved(egui::pos2(700.0, 795.0)));
             }
             input.viewports.entry(egui::ViewportId::ROOT).or_default().native_pixels_per_point = Some(1.5);
             let mut out = ctx.run_ui(input, |ui| a.ui(ui));
             if let Some(u) = &out.platform_output.accesskit_update {
                 for (_, n) in &u.nodes {
-                    if n.label() == Some(again)
+                    if n.label().is_some_and(|l| l == again || again.ends_with('(') && l.starts_with(again))
                         && let Some(b) = n.bounds()
                     {
                         let k = 1.0;

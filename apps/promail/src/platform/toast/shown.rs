@@ -24,6 +24,8 @@ pub struct Toast<'a> {
     pub lines: &'a [&'a str],
     /// Small, under them (the mailbox the message came to); empty: nothing.
     pub under: &'a str,
+    /// A picture beside them, round: a file's place.
+    pub photo: Option<std::path::PathBuf>,
     /// The link a click starts.
     pub link: Option<String>,
     /// Its buttons: each its name and the link it starts.
@@ -102,6 +104,9 @@ pub fn toast_xml(what: &Toast<'_>) -> String {
     if !what.under.is_empty() {
         text.push_str(&format!("<text placement=\"attribution\">{}</text>", xml_text(what.under)));
     }
+    if let Some(p) = &what.photo {
+        text.push_str(&format!("<image placement=\"appLogoOverride\" hint-crop=\"circle\" src=\"{}\"/>", xml_text(&sound::file_uri(p))));
+    }
     let buttons: String = what
         .buttons
         .iter()
@@ -136,7 +141,7 @@ mod tests {
 
     /// A toast of a title and a text.
     fn plain(title: &str, body: &str, link: Option<&str>, sound: Sound) -> String {
-        toast_xml(&Toast { lines: &[title, body], under: "", link: link.map(str::to_string), buttons: Vec::new(), sound })
+        toast_xml(&Toast { lines: &[title, body], under: "", photo: None, link: link.map(str::to_string), buttons: Vec::new(), sound })
     }
 
     /// Promail: one message's toast has its first words, its mailbox and its buttons.
@@ -145,12 +150,14 @@ mod tests {
         let what = Toast {
             lines: &["Ana", "Proposta <1>", "Bom dia & obrigado"],
             under: "zoe@studio.example",
+            photo: Some(r"C:\Foto da caixa.png".into()),
             link: Some("promail:show?key=a".into()),
             buttons: vec![("Responder".into(), "promail:reply?key=a&x=1".into())],
             sound: Sound::Silent,
         };
         let xml = toast_xml(&what);
-        assert!(xml.contains("<text>Bom dia &amp; obrigado</text><text placement=\"attribution\">zoe@studio.example</text></binding>"), "{xml}");
+        assert!(xml.contains("<text>Bom dia &amp; obrigado</text><text placement=\"attribution\">zoe@studio.example</text><image "), "{xml}");
+        assert!(xml.contains("hint-crop=\"circle\" src=\"file:///C:/Foto%20da%20caixa.png\"/></binding>"), "{xml}");
         let button = "<actions><action content=\"Responder\" activationType=\"protocol\" arguments=\"promail:reply?key=a&amp;x=1\"/></actions>";
         assert!(xml.contains(button), "{xml}");
         let doc = XmlDocument::new().unwrap();

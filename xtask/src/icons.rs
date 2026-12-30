@@ -1,12 +1,14 @@
-//! `cargo xtask icons`: render Promail's app icon into `assets/app-icon/`.
+//! `cargo xtask icons`: render Promail's logo and app icon.
 //!
-//! The icon is drawn here, from the geometry below, so it is Promail's own and every size comes
-//! from one definition: a rounded teal square with a white envelope. Each pixel's coverage comes
-//! from signed distances (one sample per pixel, antialiased analytically), so small sizes stay
-//! sharp without supersampling.
+//! The logo is drawn here, from the geometry below, so it is Promail's own and every size comes
+//! from one definition: a P that is a speech bubble (its leg ends in the bubble's tail), with an
+//! envelope's flap filled in at its top. The app icon is that mark in graphite on a rounded
+//! yellow square. Each pixel's coverage comes from signed distances (one sample per pixel, antialiased
+//! analytically), so small sizes stay sharp without supersampling.
 //!
 //! Writes the hicolor PNGs (16–512 px, Linux and FreeBSD), a 1024 px master, an SVG of the same
-//! drawing, `promail.ico` (Windows) and `promail.icns` (macOS). The outputs are committed, so
+//! drawing, `promail.ico` (Windows), `promail.icns` (macOS), the white mark the app tints
+//! (`promail-mark.png`), and the logo's copies in `promail/`. The outputs are committed, so
 //! builds and packaging never run this.
 
 use std::path::Path;
@@ -15,19 +17,25 @@ pub const ID: &str = "io.github.cabindaferreira.Promail";
 const HICOLOR: &[u32] = &[16, 24, 32, 48, 64, 128, 256, 512];
 const ICO: &[u32] = &[16, 24, 32, 48, 64, 128, 256];
 
-// Geometry, in units of the icon's side (0..1).
-const MARGIN: f32 = 0.0625;
-const RADIUS: f32 = 0.2;
-const ENV_CX: f32 = 0.5;
-const ENV_CY: f32 = 0.52;
-const ENV_HW: f32 = 0.30;
-const ENV_HH: f32 = 0.205;
-const ENV_R: f32 = 0.045;
-const FLAP_Y: f32 = 0.575;
-const STROKE: f32 = 0.05;
-// Colours: Promail teal (theme::APP_COLOR, #0E7C86) lightened at the top.
-const TOP: [f32; 3] = [0x16 as f32, 0x9a as f32, 0xa6 as f32];
-const BOTTOM: [f32; 3] = [0x0b as f32, 0x66 as f32, 0x70 as f32];
+/// The app's yellow (`theme::APP_COLOR`), and the graphite written on it.
+const YELLOW: [f32; 3] = [0xff as f32, 0xd4 as f32, 0x40 as f32];
+const INK: [f32; 3] = [0x26 as f32, 0x24 as f32, 0x1f as f32];
+const WHITE: [f32; 3] = [255.0; 3];
+
+// The mark, on a 100 × 100 grid: a bubble's outline, and the flap inside its top.
+const BOWL: (f32, f32) = (51.0, 43.0);
+const BOWL_R: f32 = 30.0;
+const LINE: f32 = 11.0;
+/// The outline's straight parts: the leg, the tail, and the bubble's foot.
+const STRAIGHT: [((f32, f32), (f32, f32)); 3] = [((21.0, 43.0), (21.0, 87.0)), ((21.0, 87.0), (35.0, 73.0)), ((35.0, 73.0), (51.0, 73.0))];
+/// The flap's point before rounding, how fast its sides rise, and the point's radius.
+const FLAP_TIP: f32 = 54.6;
+const FLAP_SLOPE: f32 = 0.9;
+const FLAP_R: f32 = 6.0;
+/// The mark's box on the grid: left, top, width, height.
+const BOX: (f32, f32, f32, f32) = (15.5, 7.5, 71.0, 85.0);
+/// The mark as an SVG's elements, on the same grid.
+const MARK_SVG: &str = r##"<path d="M21 87V43A30 30 0 1 1 51 73H35z" fill="none" stroke="INK" stroke-width="11" stroke-linejoin="round"/><path d="M21 43A30 30 0 0 1 81 43L79.444 29L54.98 51.07A6 6 0 0 1 47.02 51.07L22.556 29z" fill="INK"/>"##;
 
 /// Distance from `p` to a rounded box centred at `c` with half-size `h` and corner radius `r`.
 fn rounded_box(p: (f32, f32), c: (f32, f32), h: (f32, f32), r: f32) -> f32 {
@@ -42,6 +50,23 @@ fn segment(p: (f32, f32), a: (f32, f32), b: (f32, f32)) -> f32 {
     let (px, py, bx, by) = (p.0 - a.0, p.1 - a.1, b.0 - a.0, b.1 - a.1);
     let t = ((px * bx + py * by) / (bx * bx + by * by)).clamp(0.0, 1.0);
     (px - bx * t).hypot(py - by * t)
+}
+
+/// Distance from `p`, on the grid, to the mark's edge (negative inside).
+fn mark(p: (f32, f32)) -> f32 {
+    let (dx, dy) = (p.0 - BOWL.0, p.1 - BOWL.1);
+    let centre = dx.hypot(dy);
+    // Three quarters of a circle: all but the lower left, where the leg and the tail are.
+    let mut outline = if dx < 0.0 && dy > 0.0 { f32::MAX } else { (centre - BOWL_R).abs() };
+    for (a, b) in STRAIGHT {
+        outline = outline.min(segment(p, a, b));
+    }
+    // The flap: a wedge pointing down with its point rounded, cut by the bowl.
+    let long = 1.0f32.hypot(FLAP_SLOPE);
+    let (x, y) = (dx.abs(), p.1 - (FLAP_TIP - FLAP_R * long));
+    let along = (x - FLAP_SLOPE * y) / long;
+    let wedge = if along < 0.0 { x.hypot(y) } else { (FLAP_SLOPE * x + y) / long };
+    (outline - LINE / 2.0).min((wedge - FLAP_R).max(centre - BOWL_R))
 }
 
 /// Coverage (0..1) of a pixel whose centre is `d` (in pixels) from a shape's edge.
@@ -61,28 +86,30 @@ fn over(dst: &mut [f32; 4], src: [f32; 3], a: f32) {
     dst[3] = out_a;
 }
 
-/// The icon at `size` × `size`, as straight-alpha RGBA bytes.
-pub fn render(size: u32) -> Vec<u8> {
-    let n = size as f32;
-    let px = 1.0 / n;
-    // At 16–24 px a proportional stroke would vanish; keep it at least ~1.4 px.
-    let stroke = STROKE.max(1.4 * px);
-    let flap_l = (ENV_CX - ENV_HW + ENV_R * 0.5, ENV_CY - ENV_HH + ENV_R * 0.5);
-    let flap_r = (ENV_CX + ENV_HW - ENV_R * 0.5, ENV_CY - ENV_HH + ENV_R * 0.5);
-    let flap_m = (ENV_CX, FLAP_Y);
-    let mut out = Vec::with_capacity((size * size * 4) as usize);
-    for y in 0..size {
-        for x in 0..size {
-            let p = ((x as f32 + 0.5) * px, (y as f32 + 0.5) * px);
+/// The square's margin and the mark's height, as parts of the icon's side: a small icon uses
+/// all its room, so the flap stays clear.
+fn layout(size: u32) -> (f32, f32) {
+    if size <= 32 { (0.0, 0.76) } else { (0.03, 0.64) }
+}
+
+/// `w` × `h` pixels with the mark in `ink`, `tall` pixels high and centred, on a yellow square with
+/// that margin when `tile` is given.
+fn draw(w: u32, h: u32, tall: f32, ink: [f32; 3], tile: Option<f32>) -> Vec<u8> {
+    let (fw, fh) = (w as f32, h as f32);
+    let k = tall / BOX.3;
+    let left = (fw - BOX.2 * k) / 2.0;
+    let top = (fh - tall) / 2.0;
+    let mut out = Vec::with_capacity((w * h * 4) as usize);
+    for y in 0..h {
+        for x in 0..w {
+            let p = (x as f32 + 0.5, y as f32 + 0.5);
             let mut c = [0.0f32; 4];
-            let bg = coverage(rounded_box(p, (0.5, 0.5), (0.5 - MARGIN, 0.5 - MARGIN), RADIUS) * n);
-            let t = ((p.1 - MARGIN) / (1.0 - 2.0 * MARGIN)).clamp(0.0, 1.0);
-            let teal = [TOP[0] + (BOTTOM[0] - TOP[0]) * t, TOP[1] + (BOTTOM[1] - TOP[1]) * t, TOP[2] + (BOTTOM[2] - TOP[2]) * t];
-            over(&mut c, teal, bg);
-            let body = coverage(rounded_box(p, (ENV_CX, ENV_CY), (ENV_HW, ENV_HH), ENV_R) * n);
-            over(&mut c, [255.0; 3], body);
-            let flap = segment(p, flap_l, flap_m).min(segment(p, flap_m, flap_r)) - stroke / 2.0;
-            over(&mut c, teal, coverage(flap * n).min(body));
+            if let Some(margin) = tile {
+                let half = fw * (0.5 - margin);
+                over(&mut c, YELLOW, coverage(rounded_box(p, (fw / 2.0, fh / 2.0), (half, half), fw * 0.22)));
+            }
+            let on_grid = ((p.0 - left) / k + BOX.0, (p.1 - top) / k + BOX.1);
+            over(&mut c, ink, coverage(mark(on_grid) * k));
             out.extend(c[..3].iter().map(|v| v.round().clamp(0.0, 255.0) as u8));
             out.push((c[3] * 255.0).round().clamp(0.0, 255.0) as u8);
         }
@@ -90,50 +117,46 @@ pub fn render(size: u32) -> Vec<u8> {
     out
 }
 
-/// The same drawing as an SVG (hicolor `scalable`), on a 1024 canvas.
+/// The app icon at `size` × `size`, as straight-alpha RGBA bytes.
+pub fn render(size: u32) -> Vec<u8> {
+    let (margin, tall) = layout(size);
+    draw(size, size, size as f32 * tall, INK, Some(margin))
+}
+
+/// The app icon as an SVG (hicolor `scalable`), on a 1024 canvas.
 pub fn svg() -> String {
-    let s = |v: f32| format!("{:.1}", v * 1024.0);
-    let hex = |c: [f32; 3]| format!("#{:02x}{:02x}{:02x}", c[0] as u8, c[1] as u8, c[2] as u8);
-    let (l, t) = (ENV_CX - ENV_HW + ENV_R * 0.5, ENV_CY - ENV_HH + ENV_R * 0.5);
-    let r = ENV_CX + ENV_HW - ENV_R * 0.5;
+    let (margin, tall) = layout(1024);
+    let k = tall * 1024.0 / BOX.3;
     format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <!-- Promail app icon. Generated by `cargo xtask icons` (xtask/src/icons.rs); edit there. -->
-  <defs>
-    <linearGradient id="teal" x1="0" y1="{m}" x2="0" y2="{m2}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="{top}"/>
-      <stop offset="1" stop-color="{bottom}"/>
-    </linearGradient>
-  </defs>
-  <rect x="{m}" y="{m}" width="{side}" height="{side}" rx="{rad}" fill="url(#teal)"/>
-  <rect x="{ex}" y="{ey}" width="{ew}" height="{eh}" rx="{er}" fill="#ffffff"/>
-  <polyline points="{l},{t} {cx},{fy} {r},{t}" fill="none" stroke="url(#teal)" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="{m:.1}" y="{m:.1}" width="{side:.1}" height="{side:.1}" rx="{r:.1}" fill="#ffd440"/>
+  <g transform="translate({x:.2} {y:.2}) scale({k:.4})">{mark}</g>
 </svg>
 "##,
-        m = s(MARGIN),
-        m2 = s(1.0 - MARGIN),
-        top = hex(TOP),
-        bottom = hex(BOTTOM),
-        side = s(1.0 - 2.0 * MARGIN),
-        rad = s(RADIUS),
-        ex = s(ENV_CX - ENV_HW),
-        ey = s(ENV_CY - ENV_HH),
-        ew = s(2.0 * ENV_HW),
-        eh = s(2.0 * ENV_HH),
-        er = s(ENV_R),
-        l = s(l),
-        t = s(t),
-        cx = s(ENV_CX),
-        fy = s(FLAP_Y),
-        r = s(r),
-        sw = s(STROKE),
+        m = margin * 1024.0,
+        side = (1.0 - 2.0 * margin) * 1024.0,
+        r = 0.22 * 1024.0,
+        x = 512.0 - (BOX.0 + BOX.2 / 2.0) * k,
+        y = 512.0 - (BOX.1 + BOX.3 / 2.0) * k,
+        mark = MARK_SVG.replace("INK", "#26241f"),
     )
+}
+
+/// The mark alone as an SVG, in `ink`.
+fn mark_svg(ink: &str) -> String {
+    let (x, y, w, h) = BOX;
+    format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"{x} {y} {w} {h}\">{}</svg>\n", MARK_SVG.replace("INK", ink))
 }
 
 /// RGBA bytes as a PNG file.
 pub fn png(size: u32, rgba: &[u8]) -> Result<Vec<u8>, String> {
+    png_of(size, size, rgba)
+}
+
+fn png_of(w: u32, h: u32, rgba: &[u8]) -> Result<Vec<u8>, String> {
     let mut out = Vec::new();
-    let mut enc = png::Encoder::new(&mut out, size, size);
+    let mut enc = png::Encoder::new(&mut out, w, h);
     enc.set_color(png::ColorType::Rgba);
     enc.set_depth(png::BitDepth::Eight);
     enc.set_compression(png::Compression::High);
@@ -209,6 +232,17 @@ pub fn run(root: &Path) -> Result<(), String> {
     write(&dir.join("promail.ico"), &crate::ico::pack(&ico)?)?;
     let small: Vec<(u32, Vec<u8>)> = [16, 32].into_iter().map(|size| (size, render(size))).collect();
     write(&dir.join("promail.icns"), &icns(&pngs, &small)?)?;
+    // The white mark the app tints, with a pixel or two clear around it.
+    write(&root.join("crates/ui-egui/src/look/promail-mark.png"), &png_of(216, 256, &draw(216, 256, 252.0, WHITE, None))?)?;
+    // The logo's copies for the installer, the README and the company package.
+    let copies = root.join("promail").join("icon");
+    for (size, bytes) in pngs.iter().filter(|(s, _)| [256, 512, 1024].contains(s)) {
+        write(&copies.join(format!("promail-{size}.png")), bytes)?;
+    }
+    write(&copies.join("promail.ico"), &crate::ico::pack(&ico)?)?;
+    write(&copies.join("promail-logo.svg"), mark_svg("#26241f").as_bytes())?;
+    write(&copies.join("promail-logo-branco.svg"), mark_svg("#ffffff").as_bytes())?;
+    write(&root.join("promail/procenter/promail-logo.png"), &png(256, &render(256))?)?;
     Ok(())
 }
 
@@ -222,30 +256,34 @@ mod tests {
     }
 
     #[test]
-    fn draws_a_teal_square_with_a_white_envelope() {
+    fn draws_the_mark_on_a_yellow_square() {
         let n = 256;
         let img = render(n);
         assert_eq!(img.len(), (n * n * 4) as usize);
-        // Corners are transparent (rounded, with a margin).
+        // Corners are transparent (rounded).
         assert_eq!(pixel(&img, n, 0, 0)[3], 0);
         assert_eq!(pixel(&img, n, n - 1, n - 1)[3], 0);
-        // Inside the square, away from the envelope: opaque teal.
-        let bg = pixel(&img, n, n / 2, n / 8);
-        assert_eq!(bg[3], 255);
-        assert!(bg[2] > bg[0] && bg[1] > bg[0], "{bg:?}");
-        // The envelope's lower half is white.
-        assert_eq!(pixel(&img, n, n / 2, (n as f32 * 0.68) as u32), &[255, 255, 255, 255]);
-        // The flap's tip is teal on the envelope.
-        let tip = pixel(&img, n, n / 2, (n as f32 * FLAP_Y) as u32);
-        assert!(tip[0] < 100, "{tip:?}");
+        // Beside the mark: opaque yellow.
+        assert_eq!(pixel(&img, n, n / 10, n / 2), &[0xff, 0xd4, 0x40, 255]);
     }
 
     #[test]
-    fn small_sizes_keep_the_flap() {
+    fn the_mark_has_its_parts() {
+        // Inside: the leg, the bowl's right side, the flap. Outside: under the flap, past the tail.
+        for p in [(21.0, 60.0), (81.0, 43.0), (51.0, 73.0), (51.0, 30.0), (51.0, 51.0)] {
+            assert!(mark(p) < 0.0, "{p:?} should be in the mark");
+        }
+        for p in [(51.0, 60.0), (32.0, 50.0), (70.0, 50.0), (51.0, 85.0), (5.0, 50.0)] {
+            assert!(mark(p) > 0.0, "{p:?} should be clear");
+        }
+    }
+
+    #[test]
+    fn small_sizes_keep_the_space_under_the_flap() {
         let n = 16;
         let img = render(n);
-        let darkest_in_envelope = (6..10).flat_map(|y| (5..11).map(move |x| (x, y))).map(|(x, y)| pixel(&img, n, x, y)[0]).min().unwrap_or(255);
-        assert!(darkest_in_envelope < 160, "the flap disappears at 16 px");
+        let lightest = (7..11).flat_map(|y| (6..10).map(move |x| (x, y))).map(|(x, y)| pixel(&img, n, x, y)[1]).max().unwrap_or(0);
+        assert!(lightest > 170, "the bubble fills up at 16 px ({lightest})");
     }
 
     /// The entries of an `.icns`, by type.
@@ -329,9 +367,11 @@ mod tests {
 
     #[test]
     fn svg_is_well_formed() {
-        let s = svg();
-        assert!(s.starts_with("<svg") && s.trim_end().ends_with("</svg>"));
-        assert!(s.contains(r##"stop-color="#169aa6""##), "the gradient starts at TOP");
-        assert!(s.contains(r##"stop-color="#0b6670""##), "the gradient ends at BOTTOM");
+        for s in [svg(), mark_svg("#26241f")] {
+            assert!(s.starts_with("<svg") && s.trim_end().ends_with("</svg>"));
+            assert!(s.contains("#26241f"), "the logo's graphite");
+            assert!(!s.contains("INK"), "every part has its colour");
+            assert_eq!(s.matches('"').count() % 2, 0);
+        }
     }
 }

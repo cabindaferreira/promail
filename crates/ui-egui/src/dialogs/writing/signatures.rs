@@ -77,6 +77,9 @@ pub struct SignatureForm {
     pub accent: usize,
     /// Promail: Esc pressed: saved and closed, as Save does (it was closed and lost).
     pub closing: bool,
+    /// Promail: saved with "Guardar e continuar": once the account has it, it's what Cancel goes
+    /// back to.
+    settled: bool,
     /// Promail: the organisation's signature, locked as the one for new messages and replies.
     pub org_locked: Option<String>,
 }
@@ -146,6 +149,7 @@ impl SignatureForm {
             gallery: false,
             accent: 0,
             closing: false,
+            settled: false,
             org_locked: s.organisation.signature_for(&config.email).filter(|r| r.locked).map(|r| r.name.clone()),
         };
         f.load(s, first.as_deref());
@@ -357,6 +361,68 @@ impl SignatureForm {
             self.editing = Some(name);
         }
         self.loaded = self.params();
+    }
+
+    /// Promail: the one being edited saved, when there's something in it; false when it can't be
+    /// (its name).
+    pub(crate) fn keep_first(&mut self, acts: &mut Vec<Action>) -> bool {
+        if self.is_empty() {
+            return true;
+        }
+        if self.problem().is_some() {
+            return false;
+        }
+        self.save(acts);
+        true
+    }
+
+    /// Promail: a name for an imported signature called `given`: its own, on one line, with a
+    /// number when another has it.
+    pub(crate) fn name_for(&self, given: &str) -> String {
+        use promail_engine::model::signature::{MAX_SIGNATURE_NAME, signature_name};
+        let line = given.split_whitespace().collect::<Vec<_>>().join(" ");
+        // Room for the number.
+        let short: String = line.chars().take(MAX_SIGNATURE_NAME - 4).collect();
+        self.free_name_from(signature_name(&short).unwrap_or_else(|| "Assinatura importada".into()))
+    }
+
+    /// Promail: those just imported (`added`) are the account's already: Cancel leaves them, and
+    /// the last one is shown.
+    pub(crate) fn imported(&mut self, s: &Session, added: &[String]) {
+        let Some(last) = added.last() else { return };
+        let Some(c) = s.account(&self.account).map(|a| a.config.clone()) else { return };
+        self.before.0.extend(added.iter().filter_map(|n| c.signature_named(n).cloned()));
+        // An account's first is the one it uses.
+        for (now, before, shown) in
+            [(&c.signature_new, &mut self.before.1, &mut self.for_new), (&c.signature_reply, &mut self.before.2, &mut self.for_reply)]
+        {
+            if now.as_ref().is_some_and(|n| added.contains(n)) {
+                before.clone_from(now);
+                shown.clone_from(now);
+            }
+        }
+        self.gallery = false;
+        self.show_code = false;
+        self.load(s, Some(last));
+    }
+
+    /// Promail: what's exported: the file's name, and the signature being edited as it is now or
+    /// (`all`) every one of the account's with it.
+    pub(crate) fn to_export(&self, s: &Session, all: bool) -> (String, Vec<Value>) {
+        let mut list = Vec::new();
+        if !self.is_empty() {
+            list.push(self.params());
+        }
+        let email = s.account(&self.account).map(|a| a.config.email.clone()).unwrap_or_default();
+        if all && let Some(c) = s.account(&self.account).map(|a| &a.config) {
+            let edited = |n: &str| self.editing.as_deref().is_some_and(|e| e.eq_ignore_ascii_case(n)) || n.eq_ignore_ascii_case(self.name.trim());
+            for g in c.signatures.iter().filter(|g| self.is_empty() || !edited(&g.name)) {
+                list.push(json!({"name": g.name, "signature": g.text, "html": g.html, "code": g.code}));
+            }
+        }
+        let called = if all { format!("Assinaturas {email}") } else { format!("Assinatura {}", self.name.trim()) };
+        let safe: String = called.chars().map(|c| if c.is_control() || "\\/:*?\"<>|".contains(c) { '-' } else { c }).collect();
+        (format!("{}.json", safe.trim()), list)
     }
 
     /// Put the account's signatures and defaults back as they were when the editor opened (Cancel):
@@ -742,6 +808,12 @@ fn default_picker(ui: &mut Ui, t: &Tokens, id: &str, label: &str, names: &[Strin
 
 pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {
     ui.set_width(crate::sizes::DIALOG_L);
+    // Promail: saved a moment ago with "Guardar e continuar": the account has it now.
+    if std::mem::take(&mut f.settled)
+        && let Some(c) = s.account(&f.account).map(|a| &a.config)
+    {
+        f.before = (c.signatures.clone(), c.signature_new.clone(), c.signature_reply.clone());
+    }
     title(ui, t, "Signatures");
     // Promail: another account's: this one's kept first.
     let next = account_picker(ui, f, s, t);
@@ -813,6 +885,25 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         {
             acts.push(Action::SignaturePaste);
         }
+        if ui
+            .button("Importar…")
+            .on_hover_text("Assinaturas exportadas pelo Promail, ou uma assinatura .htm do Outlook. As que já tem não são alteradas.")
+            .clicked()
+        {
+            acts.push(Action::ImportSignatures);
+        }
+        let some = !f.is_empty() || !f.names.is_empty();
+        let export = ui.add_enabled(some, egui::Button::new("Exportar")).on_hover_text("Guardar num ficheiro, para outro computador ou outra pessoa");
+        egui::Popup::menu(&export).show(|ui| {
+            if ui.add_enabled(!f.is_empty(), egui::Button::new("Só esta assinatura…")).clicked() {
+                acts.push(Action::ExportSignatures { all: false });
+                ui.close();
+            }
+            if ui.button("Todas as desta caixa de correio…").clicked() {
+                acts.push(Action::ExportSignatures { all: true });
+                ui.close();
+            }
+        });
         if ui.add_enabled(f.editing.is_some(), egui::Button::new(tl!("Delete"))).clicked()
             && let Some(name) = f.editing.take()
         {
@@ -852,7 +943,22 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
     ui.add_space(6.0);
     label_over(ui, t, "Name");
     let called = f.name.trim().to_string();
-    ui.add(crate::widgets::line_edit(&mut f.name).desired_width(f32::INFINITY).char_limit(promail_engine::model::signature::MAX_SIGNATURE_NAME));
+    // Promail: beside it, saved without closing, to go on to the next one.
+    let mut keep = false;
+    ui.horizontal(|ui| {
+        let w = (ui.available_width() - 160.0).max(120.0);
+        ui.add(crate::widgets::line_edit(&mut f.name).desired_width(w).char_limit(promail_engine::model::signature::MAX_SIGNATURE_NAME));
+        keep = ui
+            .add_enabled(f.problem().is_none() && !f.is_empty(), egui::Button::new("Guardar e continuar"))
+            .on_hover_text("Guarda esta assinatura e deixa a janela aberta")
+            .clicked();
+    });
+    if keep {
+        f.save(acts);
+        push_defaults(f, acts);
+        acts.push(Action::Notice(format!("Assinatura «{}» guardada.", f.name.trim())));
+        f.settled = true;
+    }
     // A new one chosen by its name, named anew: still the one chosen.
     if f.editing.is_none() && f.name.trim() != called {
         let now = f.name.trim().to_string();
@@ -1168,4 +1274,44 @@ fn signature_code(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens, acts: &mut Vec
             ui.add(egui::TextEdit::multiline(code).code_editor().desired_width(f32::INFINITY).frame(egui::Frame::NONE));
         });
     });
+}
+
+/// Promail: the most an imported file of signatures is read.
+pub(crate) const SIGNATURES_FILE_MAX: u64 = 64 * 1024 * 1024;
+
+/// Promail: signatures as a file: each its name, text, look and code, with its pictures in it;
+/// nothing of the account's.
+pub(crate) fn signatures_file(list: &[Value]) -> Vec<u8> {
+    let kept: Vec<Value> = list
+        .iter()
+        .map(|v| {
+            let of = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("");
+            json!({"name": of("name"), "signature": of("signature"), "html": of("html"), "code": of("code")})
+        })
+        .collect();
+    serde_json::to_vec_pretty(&json!({"promailSignatures": 1, "signatures": kept})).unwrap_or_default()
+}
+
+/// Promail: the signatures in such a file, as `account.setSignature` takes them (none when it
+/// isn't one).
+pub(crate) fn signatures_in(bytes: &[u8]) -> Vec<Value> {
+    let text = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
+    let Ok(v) = serde_json::from_slice::<Value>(text) else { return Vec::new() };
+    if v.get("promailSignatures").is_none() {
+        return Vec::new();
+    }
+    let all = v.get("signatures").and_then(Value::as_array).cloned().unwrap_or_default();
+    all.iter()
+        .take(promail_engine::model::signature::MAX_SIGNATURES)
+        .map(|g| {
+            let of = |k: &str| g.get(k).and_then(Value::as_str).unwrap_or("");
+            let mut out = json!({"name": of("name"), "signature": of("signature")});
+            for k in ["html", "code"] {
+                if !of(k).trim().is_empty() {
+                    out[k] = json!(of(k));
+                }
+            }
+            out
+        })
+        .collect()
 }

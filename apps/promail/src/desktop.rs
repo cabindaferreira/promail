@@ -400,6 +400,15 @@ impl Services for Desktop {
         });
         self.used(file, false)
     }
+    fn pick_signatures_file(&mut self) -> Option<PathBuf> {
+        let file = Self::modal(|| {
+            self.dialog("Importar assinaturas")
+                .add_filter("Assinaturas (Promail e páginas Web)", &["json", "htm", "html"])
+                .add_filter(words("All files"), &["*"])
+                .pick_file()
+        });
+        self.used(file, false)
+    }
     fn pick_categories_file(&mut self) -> Option<PathBuf> {
         let file = Self::modal(|| {
             self.dialog(&words("Import categories"))
@@ -484,6 +493,11 @@ impl Services for Desktop {
         off_thread(std::thread::Builder::new().name("notify".into()), "notification", move || {
             notified::send_mail(&note, &clicks, &sending);
         });
+    }
+    #[cfg(windows)]
+    fn play_tone(&mut self, tone: &str) {
+        let tone = crate::platform::tones::named(tone);
+        off_thread(std::thread::Builder::new().name("tone".into()), "sound", move || crate::platform::toast::hear(tone));
     }
     fn notify_reminder(&mut self, title: &str, body: &str) {
         let (title, body) = (title.to_string(), body.to_string());

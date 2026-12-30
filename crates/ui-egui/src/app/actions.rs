@@ -30,6 +30,8 @@ pub enum Action {
     NotificationSettings,
     /// Promail: a notification to see that they show on this computer (Settings › Notifications).
     TryNotification,
+    /// Promail: one of its notification sounds, heard.
+    PlayTone(&'static str),
     /// Closing, with the update asked about: installed as Promail closes (true), or kept for
     /// later (false).
     UpdateOnClose(bool),
@@ -167,6 +169,12 @@ pub enum Action {
     /// Promail: what's on the clipboard (a signature copied from Outlook, Gmail or a web page,
     /// its pictures too) as a new signature.
     SignaturePaste,
+    /// Promail: the signature being edited, or (`all`) every one of its account, to a file; and
+    /// signatures from such a file, or one saved as a web page, as new ones.
+    ExportSignatures {
+        all: bool,
+    },
+    ImportSignatures,
     /// Promail: picture `n` of the signature's code replaced by one chosen from files.
     SignatureCodePicture(usize),
     /// Promail: the pictures the signature being edited takes from the web, fetched to show it.
@@ -338,12 +346,17 @@ impl MailApp {
             Action::CloseAnyway => self.close_anyway(),
             Action::SendDiagnostics => self.send_diagnostics(),
             Action::RestartToUpdate => self.restart_to_update(),
+            Action::PlayTone(tone) => self.services.play_tone(tone),
             Action::TryNotification => {
+                let main = self.session.accounts.first().map(|a| (a.config.id.clone(), a.config.email.clone())).unwrap_or_default();
                 let note = crate::promail_notify::MailNote {
                     title: "Promail".into(),
                     subject: "As notificações estão a funcionar".into(),
                     preview: "É assim que será avisado quando chegar um e-mail.".into(),
                     sound: self.session.prefs.notify_sound,
+                    tone: self.session.prefs.notify_tone.clone(),
+                    photo: crate::promail_notify::mailbox_photo(&self.session, &main.0),
+                    mailbox: main.1,
                     ..Default::default()
                 };
                 self.services.notify_mail(&note);
@@ -485,6 +498,8 @@ impl MailApp {
             Action::SignatureFile => self.signature_file(),
             Action::SignatureTemplatePicture { photo } => self.signature_template_picture(photo),
             Action::SignaturePaste => self.signature_paste(),
+            Action::ExportSignatures { all } => self.export_signatures(all),
+            Action::ImportSignatures => self.import_signatures(),
             Action::SignatureCodePicture(n) => self.signature_code_picture(n),
             Action::SignatureWebPictures => {
                 if let Some(Dialog::Signature(f)) = &self.ui.dialog {

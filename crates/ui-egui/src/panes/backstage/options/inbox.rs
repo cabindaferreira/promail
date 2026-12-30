@@ -13,8 +13,13 @@ pub(in crate::panes::backstage) fn notifications(s: &Session, t: &Tokens, ui: &m
         switch_row(s, ui, t, true, Switch { label, about: None, on, cmd: "view.notifications" }, acts);
         // Issue #308: the system's new mail sound with each, as Outlook's Play a sound.
         if s.prefs.notify {
-            let (label, about) = (tl!("Play a sound"), Some(tl!("The system's new mail sound, which its sound settings can change")));
+            let (label, about) = (tl!("Play a sound"), None);
             switch_row(s, ui, t, false, Switch { label, about, on: s.prefs.notify_sound, cmd: "view.notifySound" }, acts);
+            if s.prefs.notify_sound {
+                tones(s, t, ui, acts);
+            }
+            let (label, about) = ("Foto da caixa de correio", Some("A notificação mostra a foto da caixa onde o e-mail chegou"));
+            switch_row(s, ui, t, false, Switch { label, about, on: s.prefs.notify_photo, cmd: "view.notifyPhoto" }, acts);
         }
         // With both on, Other's mail is announced only when asked (issue #199).
         if s.prefs.focused_inbox && s.prefs.notify {
@@ -24,6 +29,30 @@ pub(in crate::panes::backstage) fn notifications(s: &Session, t: &Tokens, ui: &m
         if s.prefs.notify {
             when_announced(s, t, ui, acts);
         }
+    });
+}
+
+/// Promail: which sound, each heard as it's chosen.
+fn tones(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+    const CMD: &str = "view.notifyTone";
+    let tones = crate::promail_notify::TONES;
+    let now = tones.iter().find(|o| o.0 == s.prefs.notify_tone).copied().unwrap_or(tones[0]);
+    let label = "Som das notificações";
+    setting_by(s, CMD, ui, t, false, label, Some("Sons próprios do Promail, curtos e suaves; cada um toca quando o escolhe"), |ui| {
+        ui.horizontal(|ui| {
+            let r = egui::ComboBox::from_id_salt("notify-tone").selected_text(now.1).width(150.0).show_ui(ui, |ui| {
+                for (code, name) in tones {
+                    if ui.selectable_label(code == now.0, name).clicked() {
+                        acts.push(Action::Run(CMD, json!({ "value": code })));
+                        acts.push(Action::PlayTone(code));
+                    }
+                }
+            });
+            widgets::named(ui, &r.response, label, true, None);
+            if ui.button("Ouvir").clicked() {
+                acts.push(Action::PlayTone(now.0));
+            }
+        });
     });
 }
 

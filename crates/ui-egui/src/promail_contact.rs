@@ -1,8 +1,8 @@
-//! Promail: the person a message is with (as eM Client's contact sidebar). As a message is opened,
-//! a pane slides in at the window's end, and goes again by itself; it shows who it's from (or, for mail you sent, who it went to): their
-//! picture or initials, name and address, what the address book knows of them, and the other
-//! messages with them in the list on view, those with attachments apart; one click writes to them,
-//! finds everything with them in every mailbox, or adds them to the contacts.
+//! Promail: the person a message is with, beside it. At rest it's a narrow strip of icons at the
+//! window's end: their picture, writing to them, finding everything with them, adding them to the
+//! contacts, and the other messages with them in the list on view (all, and those with
+//! attachments), counted, each opening its list. Their picture, or the toolbar's button, opens
+//! the strip into a small card with their name and address; it never opens by itself.
 //!
 //! Its words are Portuguese, as the rest of Promail's own (see `promail.rs`).
 
@@ -15,44 +15,24 @@ use crate::icons::{self, Icon};
 use crate::theme::{self, Tokens};
 use crate::{Action, Dialog};
 
-/// The pane's width, and the least room it leaves the list and the message.
-const WIDTH: f32 = 270.0;
-/// The messages listed in each part at most.
+/// The strip's width, and the card's it opens into.
+const STRIP: f32 = 44.0;
+const WIDTH: f32 = 216.0;
+/// The messages listed at most.
 const SHOWN: usize = 8;
 
-/// How long the pane stays once nobody's on it, in seconds: opened with a message, and once the
-/// pointer has been on it and left.
-const STAYS: f64 = 6.0;
-const LEAVES: f64 = 1.2;
-
-/// The pane, from one frame to the next.
-#[derive(Clone, Default)]
-struct Shown {
-    /// Turned off with its button or its ×: it doesn't open by itself until turned on again.
-    off: bool,
-    /// The message it opened for, so it opens once for each.
-    of: Option<promail_engine::model::MessageKey>,
-    /// When it goes by itself (`None`: it's away).
-    until: Option<f64>,
+fn open_id() -> egui::Id {
+    egui::Id::unique("promail-contact-open")
 }
 
-fn shown(ctx: &egui::Context) -> Shown {
-    ctx.data(|d| d.get_temp(egui::Id::unique("promail-contact-shown"))).unwrap_or_default()
-}
-
-fn keep(ctx: &egui::Context, v: Shown) {
-    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("promail-contact-shown"), v));
-}
-
-/// Whether the pane is away (gone by itself, or turned off).
+/// Whether only the strip of icons is shown.
 pub fn closed(ctx: &egui::Context) -> bool {
-    shown(ctx).until.is_none()
+    !ctx.data(|d| d.get_temp::<bool>(open_id())).unwrap_or(false)
 }
 
-/// The pane put away for good (`on`), or opened now and by itself from now on.
+/// The card folded into its strip (`on`), or opened.
 pub fn set_closed(ctx: &egui::Context, on: bool) {
-    let until = (!on).then(|| ctx.input(|i| i.time) + STAYS);
-    keep(ctx, Shown { off: on, until, ..shown(ctx) });
+    ctx.data_mut(|d| d.insert_temp(open_id(), !on));
     ctx.request_repaint();
 }
 
@@ -73,189 +53,243 @@ pub fn with(m: &Summary, email: &str) -> bool {
     is(&m.from) || m.to.iter().any(is) || m.cc.iter().any(is)
 }
 
-/// The pane, at the window's end beside the message, when one is open and there's room for it
-/// beside the `least` the list and the message need. It slides in when another message is opened,
-/// the message making room for it, and goes by itself: a few seconds after, or soon after the
-/// pointer leaves it; not while the pointer's on it, nor with a button down (what's being
-/// selected or clicked would move).
+/// The strip or the card, at the window's end beside the message, when one is open and there's
+/// room for it beside the `least` the list and the message need.
 pub fn panel(s: &Session, t: &Tokens, ui: &mut Ui, least: f32, busy: bool, acts: &mut Vec<Action>) {
     let ctx = ui.ctx().clone();
-    let room = ui.available_rect_before_wrap();
-    let mut st = shown(&ctx);
-    let was = (st.of.clone(), st.until);
-    let now = ctx.input(|i| i.time);
-    let open = s.first_selected().and_then(|m| Some((m, person_of(s, m)?)));
-    let fits = !s.prefs.classic_layout && !busy && room.width() - least >= WIDTH;
-    let Some((m, person)) = open.filter(|_| fits) else {
-        if st.until.take().is_some() {
-            keep(&ctx, st);
-        }
+    let room = ui.available_width() - least;
+    let Some((m, person)) = s.first_selected().and_then(|m| Some((m, person_of(s, m)?))) else { return };
+    if s.prefs.classic_layout || busy || room < STRIP {
         return;
-    };
-    if st.of.as_ref() != Some(&m.key) {
-        st.of = Some(m.key.clone());
-        st.until = (!st.off).then_some(now + STAYS);
     }
-    if st.until.is_some_and(|u| now >= u) {
-        st.until = None;
-    }
-    let slid = ctx.animate_bool_with_time(egui::Id::unique("promail-contact-slide"), st.until.is_some(), crate::motion::NORMAL);
-    if slid > 0.0 {
-        let rtl = crate::i18n::current().rtl();
-        let side = if rtl { egui::Panel::left("promail-contact") } else { egui::Panel::right("promail-contact") };
-        let shown_at = side
-            .resizable(false)
-            .exact_size((WIDTH * slid).max(1.0))
-            .show_separator_line(false)
-            .frame(egui::Frame::new().fill(t.chrome))
-            .show(ui, |ui| {
-                // Laid out at its whole width from the start: it slides, its words don't wrap anew.
-                let strip = ui.max_rect();
-                let left = if rtl { strip.right() - WIDTH } else { strip.left() };
-                let whole = egui::Rect::from_min_size(egui::pos2(left, strip.top()), vec2(WIDTH, strip.height()));
-                let within = Margin { left: 6, right: 12, top: 4, bottom: 8 };
-                let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(whole - within));
-                inner.set_clip_rect(strip.intersect(ui.clip_rect()));
-                inner.multiply_opacity(slid);
-                egui::ScrollArea::vertical().id_salt("promail-contact-scroll").show(&mut inner, |ui| {
-                    ui.set_width(ui.available_width());
-                    body(s, t, ui, m, &person, acts);
-                });
-            })
-            .response
-            .rect;
-        // Its × turned it off as it was drawn.
-        if shown(&ctx).off && !st.off {
-            st.off = true;
-            st.until = None;
-        }
-        let (at, down) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.any_down()));
-        if let Some(until) = st.until {
-            if at.is_some_and(|p| shown_at.contains(p)) {
-                st.until = Some(now + LEAVES);
-            } else if down {
-                st.until = Some(until.max(now + LEAVES));
-            }
-        }
-    }
-    if let Some(u) = st.until {
-        ctx.request_repaint_after(std::time::Duration::from_secs_f64((u - now).max(0.02)));
-    }
-    if was != (st.of.clone(), st.until) || shown(&ctx).off != st.off {
-        keep(&ctx, st);
-    }
-}
-
-fn body(s: &Session, t: &Tokens, ui: &mut Ui, open: &Summary, person: &EmailAddress, acts: &mut Vec<Action>) {
-    let card = s.contact_by_address(&person.email);
-    // The person: a card of its own.
-    egui::Frame::new().fill(t.surface).corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 2)).inner_margin(Margin::same(14)).show(ui, |ui| {
-        ui.set_width(ui.available_width());
-        ui.horizontal(|ui| {
-            ui.add_space(ui.available_width() - 24.0);
-            if round_button(ui, t, Icon::Close, "Fechar o painel do contacto", 24.0).clicked() {
-                set_closed(ui.ctx(), true);
-            }
-        });
-        ui.vertical_centered(|ui| {
-            let (r, _) = ui.allocate_exact_size(vec2(64.0, 64.0), Sense::hover());
-            crate::photos::avatar(ui, s, r.center(), 32.0, &person.email, &person.initials(), theme::avatar_color(&person.email, t.dark));
-            ui.add_space(8.0);
-            let name = card.map(|c| c.name.trim()).filter(|n| !n.is_empty()).unwrap_or_else(|| person.display());
-            ui.label(RichText::new(name).font(theme::semibold(crate::sizes::BODY + 2.0)).color(t.text));
-            ui.label(RichText::new(&person.email).color(t.dim).size(crate::sizes::CAPTION));
-            if let Some(c) = card {
-                let job = [c.title.trim(), c.org.trim()].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ");
-                if !job.is_empty() {
-                    ui.label(RichText::new(job).color(t.dim).size(crate::sizes::CAPTION));
-                }
-                for p in c.phones.iter().take(2) {
-                    ui.label(RichText::new(format!("☎ {}", p.value)).color(t.dim).size(crate::sizes::CAPTION));
-                }
-            }
-            ui.add_space(10.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 6.0;
-                // Centred: the buttons' row as wide as they are.
-                let n = if card.is_none() { 3.0 } else { 2.0 };
-                ui.add_space(((ui.available_width() - n * 40.0 - (n - 1.0) * 6.0) / 2.0).max(0.0));
-                if round_button(ui, t, Icon::NewMail, "Escrever-lhe", 40.0).clicked() {
-                    acts.push(Action::Run("mail.new", json!({"to": person.email})));
-                }
-                if round_button(ui, t, Icon::Search, "Tudo com esta pessoa: mensagens, ficheiros e reuniões, em todas as caixas", 40.0).clicked() {
-                    acts.push(Action::Person(person.email.clone()));
-                }
-                if card.is_none() && round_button(ui, t, Icon::People, "Adicionar aos contactos", 40.0).clicked() {
-                    acts.push(Action::Dialog(Dialog::contact_from(person)));
-                }
-            });
-        });
-    });
-    ui.add_space(10.0);
+    let wide = !closed(&ctx) && room >= WIDTH;
+    let grown = ctx.animate_bool_with_time(egui::Id::unique("promail-contact-slide"), wide, crate::motion::NORMAL);
     // The other messages with them in the list on view, newest first.
-    let mut others: Vec<&Summary> = s.list.iter().map(|m| &**m).filter(|m| m.key != open.key && with(m, &person.email)).collect();
-    others.sort_by_key(|m| std::cmp::Reverse(m.when()));
-    part(ui, t, "Mensagens recentes", others.iter().take(SHOWN).copied(), s, acts);
-    let attached: Vec<&Summary> = others.iter().filter(|m| m.has_attachments).take(SHOWN).copied().collect();
-    if !attached.is_empty() {
-        ui.add_space(10.0);
-        part(ui, t, "Com anexos", attached.into_iter(), s, acts);
-    }
-}
-
-/// A part of the pane: its heading and its messages, each opened by a click.
-fn part<'a>(ui: &mut Ui, t: &Tokens, heading: &str, items: impl Iterator<Item = &'a Summary>, s: &Session, acts: &mut Vec<Action>) {
-    egui::Frame::new().fill(t.surface).corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 2)).inner_margin(Margin::symmetric(6, 10)).show(
+    let mut others: Vec<&Summary> = s.list.iter().map(|o| &**o).filter(|o| o.key != m.key && with(o, &person.email)).collect();
+    others.sort_by_key(|o| std::cmp::Reverse(o.when()));
+    let rtl = crate::i18n::current().rtl();
+    let side = if rtl { egui::Panel::left("promail-contact") } else { egui::Panel::right("promail-contact") };
+    side.resizable(false).exact_size(STRIP + (WIDTH - STRIP) * grown).show_separator_line(false).frame(egui::Frame::new().fill(t.chrome)).show(
         ui,
         |ui| {
-            ui.set_width(ui.available_width());
-            ui.horizontal(|ui| {
-                ui.add_space(6.0);
-                ui.label(RichText::new(heading).font(theme::semibold(crate::sizes::BODY)).color(t.text));
+            let r = ui.max_rect();
+            if !wide {
+                let x = if rtl { r.left() } else { r.right() - STRIP };
+                let at = egui::Rect::from_min_size(egui::pos2(x, r.top()), vec2(STRIP, r.height()));
+                let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(at.shrink2(vec2(4.0, 6.0))));
+                strip(s, t, &mut inner, &person, &others, acts);
+                return;
+            }
+            // Laid out at its whole width from the start: it grows, its words don't wrap anew.
+            let x = if rtl { r.right() - WIDTH } else { r.left() };
+            let whole = egui::Rect::from_min_size(egui::pos2(x, r.top()), vec2(WIDTH, r.height()));
+            let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(whole - Margin { left: 4, right: 8, top: 4, bottom: 8 }));
+            inner.set_clip_rect(r.intersect(ui.clip_rect()));
+            inner.multiply_opacity(grown);
+            egui::ScrollArea::vertical().id_salt("promail-contact-scroll").show(&mut inner, |ui| {
+                ui.set_width(ui.available_width());
+                body(s, t, ui, &person, &others, acts);
             });
-            ui.add_space(4.0);
-            let mut any = false;
-            for m in items {
-                any = true;
-                row(ui, t, m, s, acts);
-            }
-            if !any {
-                ui.horizontal(|ui| {
-                    ui.add_space(6.0);
-                    ui.label(RichText::new("Nenhuma outra mensagem nesta pasta.").color(t.faint).size(crate::sizes::CAPTION));
-                });
-            }
         },
     );
 }
 
+/// Their name in the address book, else as the message gives it.
+fn name_of(s: &Session, person: &EmailAddress) -> String {
+    let known = s.contact_by_address(&person.email).map(|c| c.name.trim()).filter(|n| !n.is_empty());
+    known.map_or_else(|| person.display().to_string(), str::to_string)
+}
+
+/// What the address book has on them, a line each: their post and company, their telephones.
+fn known(s: &Session, person: &EmailAddress) -> Vec<String> {
+    let Some(c) = s.contact_by_address(&person.email) else { return Vec::new() };
+    let job = [c.title.trim(), c.org.trim()].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ");
+    std::iter::once(job).chain(c.phones.iter().take(2).map(|p| p.value.trim().to_string())).filter(|l| !l.is_empty()).collect()
+}
+
+/// What can be done with them, as `(name, icon)`: writing, finding all of it, adding them.
+fn deeds(s: &Session, person: &EmailAddress) -> Vec<(&'static str, Icon)> {
+    let mut all = vec![("Escrever-lhe", Icon::NewMail), ("Tudo com esta pessoa: mensagens, ficheiros e reuniões, em todas as caixas", Icon::Search)];
+    if s.contact_by_address(&person.email).is_none() {
+        all.push(("Adicionar aos contactos", Icon::PersonAdd));
+    }
+    all
+}
+
+fn does(icon: Icon, person: &EmailAddress, acts: &mut Vec<Action>) {
+    acts.push(match icon {
+        Icon::NewMail => Action::Run("mail.new", json!({"to": person.email})),
+        Icon::Search => Action::Person(person.email.clone()),
+        _ => Action::Dialog(Dialog::contact_from(person)),
+    });
+}
+
+/// The strip: an icon for each thing, its name on hover.
+fn strip(s: &Session, t: &Tokens, ui: &mut Ui, person: &EmailAddress, others: &[&Summary], acts: &mut Vec<Action>) {
+    ui.spacing_mut().item_spacing.y = 4.0;
+    let (r, resp) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::click());
+    crate::widgets::named(ui, &resp, "Abrir o cartão do contacto", true, None);
+    if resp.hovered() || resp.has_focus() {
+        ui.painter().circle_filled(r.center(), 18.0, t.hover);
+    }
+    crate::photos::avatar(ui, s, r.center(), 15.0, &person.email, &person.initials(), theme::avatar_color(&person.email, t.dark));
+    let tip = std::iter::once(name_of(s, person)).chain([person.email.clone()]).chain(known(s, person)).collect::<Vec<_>>().join("\n");
+    if resp.on_hover_text(tip).clicked() {
+        set_closed(ui.ctx(), false);
+    }
+    line(ui, t);
+    for (tip, icon) in deeds(s, person) {
+        if strip_button(ui, t, icon, tip, 0).clicked() {
+            does(icon, person, acts);
+        }
+    }
+    let attached: Vec<&Summary> = others.iter().copied().filter(|m| m.has_attachments).collect();
+    if others.is_empty() {
+        return;
+    }
+    line(ui, t);
+    for (tip, icon, items) in [("Mensagens recentes", Icon::Inbox, others), ("Com anexos", Icon::Attach, &attached[..])] {
+        if items.is_empty() {
+            continue;
+        }
+        let r = strip_button(ui, t, icon, tip, items.len());
+        egui::Popup::menu(&r).show(|ui| {
+            ui.set_width(270.0);
+            ui.label(RichText::new(tip).font(theme::semibold(crate::sizes::BODY)).color(t.text));
+            ui.add_space(2.0);
+            for m in items.iter().take(SHOWN) {
+                row(ui, t, m, s, acts);
+            }
+        });
+    }
+}
+
+/// A short line between the strip's groups.
+fn line(ui: &mut Ui, t: &Tokens) {
+    let (r, _) = ui.allocate_exact_size(vec2(36.0, 7.0), Sense::hover());
+    ui.painter().hline(r.center().x - 10.0..=r.center().x + 10.0, r.center().y, egui::Stroke::new(1.0, t.border));
+}
+
+/// One of the strip's icons, with how many there are of what it opens.
+fn strip_button(ui: &mut Ui, t: &Tokens, icon: Icon, tip: &str, count: usize) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(36.0, 34.0), Sense::click());
+    let name = if count > 0 { format!("{tip} ({count})") } else { tip.to_string() };
+    crate::widgets::named(ui, &resp, &name, true, None);
+    if resp.hovered() || resp.has_focus() {
+        ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), t.hover);
+    }
+    icons::paint(ui.painter(), icons::centered(r, 17.0), icon, if resp.hovered() { t.accent } else { t.dim });
+    if count > 0 {
+        let text = if count > 99 { "99+".to_string() } else { count.to_string() };
+        let g = ui.painter().layout_no_wrap(text, theme::semibold(crate::sizes::CAPTION - 1.5), t.text);
+        let at = egui::Rect::from_center_size(r.center() + vec2(9.0, -8.0), vec2((g.size().x + 6.0).max(14.0), 14.0));
+        ui.painter().rect_filled(at, 7.0, t.accent_soft);
+        ui.painter().galley(at.center() - g.size() / 2.0, g, t.text);
+    }
+    resp.on_hover_text(name)
+}
+
+/// The card: who they are in one line of picture and words, what can be done as icons, and the
+/// messages with them, all or only those with attachments.
+fn body(s: &Session, t: &Tokens, ui: &mut Ui, person: &EmailAddress, others: &[&Summary], acts: &mut Vec<Action>) {
+    egui::Frame::new().fill(t.surface).corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 2)).inner_margin(Margin::same(10)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.spacing_mut().item_spacing = vec2(8.0, 3.0);
+        ui.horizontal(|ui| {
+            let (r, _) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::hover());
+            crate::photos::avatar(ui, s, r.center(), 18.0, &person.email, &person.initials(), theme::avatar_color(&person.email, t.dark));
+            let w = (ui.available_width() - 30.0).max(20.0);
+            let (r, resp) = ui.allocate_exact_size(vec2(w, 36.0), Sense::hover());
+            let name = name_of(s, person);
+            let g = crate::widgets::one_line(ui, &name, theme::semibold(crate::sizes::BODY), t.text, w);
+            ui.painter().galley(r.left_top() + vec2(0.0, 1.0), g, t.text);
+            let g = crate::widgets::one_line(ui, &person.email, theme::regular(crate::sizes::CAPTION), t.dim, w);
+            ui.painter().galley(r.left_top() + vec2(0.0, 19.0), g, t.dim);
+            resp.on_hover_text(format!("{name}\n{}", person.email));
+            let fold = if crate::i18n::current().rtl() { Icon::ChevronLeft } else { Icon::ChevronRight };
+            if small_button(ui, t, fold, "Recolher o cartão do contacto", 22.0).clicked() {
+                set_closed(ui.ctx(), true);
+            }
+        });
+        for l in known(s, person) {
+            ui.add(egui::Label::new(RichText::new(l).color(t.dim).size(crate::sizes::CAPTION)).truncate());
+        }
+        ui.add_space(5.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 6.0;
+            for (tip, icon) in deeds(s, person) {
+                if small_button(ui, t, icon, tip, 32.0).clicked() {
+                    does(icon, person, acts);
+                }
+            }
+        });
+    });
+    if others.is_empty() {
+        return;
+    }
+    ui.add_space(8.0);
+    let attached: Vec<&Summary> = others.iter().copied().filter(|m| m.has_attachments).collect();
+    egui::Frame::new().fill(t.surface).corner_radius(f32::from(crate::sizes::SURFACE_RADIUS + 2)).inner_margin(Margin::same(6)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        let id = egui::Id::unique("promail-contact-attached");
+        let mut only = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false) && !attached.is_empty();
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            for (tip, icon, n, on) in [("Mensagens recentes", Icon::Inbox, others.len(), false), ("Com anexos", Icon::Attach, attached.len(), true)] {
+                if n > 0 && tab(ui, t, icon, tip, n, only == on).clicked() {
+                    only = on;
+                    ui.data_mut(|d| d.insert_temp(id, on));
+                }
+            }
+        });
+        ui.add_space(2.0);
+        for m in if only { &attached[..] } else { others }.iter().take(SHOWN) {
+            row(ui, t, m, s, acts);
+        }
+    });
+}
+
+/// Which messages the card lists: an icon and how many.
+fn tab(ui: &mut Ui, t: &Tokens, icon: Icon, tip: &str, n: usize, on: bool) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(vec2(52.0, 28.0), Sense::click());
+    let name = format!("{tip} ({n})");
+    crate::widgets::named(ui, &resp, &name, true, Some(on));
+    if on || resp.hovered() {
+        ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), if on { t.accent_soft } else { t.hover });
+    }
+    let ink = if on { t.text } else { t.dim };
+    icons::paint(ui.painter(), icons::centered(egui::Rect::from_center_size(r.center() - vec2(10.0, 0.0), vec2(16.0, 16.0)), 15.0), icon, ink);
+    ui.painter().text(r.center() + vec2(4.0, 0.0), egui::Align2::LEFT_CENTER, n, theme::semibold(crate::sizes::CAPTION), ink);
+    resp.on_hover_text(name)
+}
+
+/// A message on one line: its subject, and when; opened by a click.
 fn row(ui: &mut Ui, t: &Tokens, m: &Summary, s: &Session, acts: &mut Vec<Action>) {
     let w = ui.available_width();
-    let (r, resp) = ui.allocate_exact_size(vec2(w, 40.0), Sense::click());
+    let (r, resp) = ui.allocate_exact_size(vec2(w, 28.0), Sense::click());
     if resp.hovered() {
         ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), t.hover_row);
     }
-    let x = r.left() + 6.0;
-    let icon_w = if m.has_attachments { 16.0 } else { 0.0 };
-    let date = dates::when_text(m.when(), &s.clock);
-    let date_g = ui.painter().layout_no_wrap(date, theme::regular(crate::sizes::CAPTION), t.faint);
+    let date = ui.painter().layout_no_wrap(
+        crate::i18n::date(&dates::day_short(s.clock.local_day(m.when()), &s.clock)),
+        theme::regular(crate::sizes::CAPTION),
+        t.dim,
+    );
     let subject = if m.subject.trim().is_empty() { "(sem assunto)" } else { m.subject.trim() };
     let ink = if m.flags.seen { t.text } else { t.accent };
     let font = if m.flags.seen { theme::regular(crate::sizes::BODY - 1.0) } else { theme::semibold(crate::sizes::BODY - 1.0) };
     crate::widgets::named(ui, &resp, subject, true, None);
-    let sub_g = crate::widgets::one_line(ui, subject, font, ink, w - 12.0 - icon_w);
-    ui.painter().galley(egui::pos2(x, r.top() + 4.0), sub_g, ink);
-    ui.painter().galley(egui::pos2(x, r.top() + 22.0), date_g, t.faint);
-    if m.has_attachments {
-        icons::paint(ui.painter(), egui::Rect::from_min_size(egui::pos2(r.right() - 18.0, r.top() + 6.0), vec2(12.0, 12.0)), Icon::Attach, t.dim);
-    }
+    let left = (w - 12.0 - date.size().x - 8.0).max(20.0);
+    let words = crate::widgets::one_line(ui, subject, font, ink, left);
+    ui.painter().galley(egui::pos2(r.left() + 6.0, r.center().y - words.size().y / 2.0), words, ink);
+    ui.painter().galley(egui::pos2(r.right() - 6.0 - date.size().x, r.center().y - date.size().y / 2.0), date, t.dim);
     if resp.on_hover_text(subject).clicked() {
         acts.push(Action::Open(m.key.clone()));
     }
 }
 
 /// A round button with an icon, `size` across, named for a screen reader and on hover.
-fn round_button(ui: &mut Ui, t: &Tokens, icon: Icon, tip: &str, size: f32) -> egui::Response {
+fn small_button(ui: &mut Ui, t: &Tokens, icon: Icon, tip: &str, size: f32) -> egui::Response {
     let (r, resp) = ui.allocate_exact_size(vec2(size, size), Sense::click());
     crate::widgets::named(ui, &resp, tip, true, None);
     let fill = if resp.hovered() { t.accent_soft } else { t.hover };
@@ -264,9 +298,9 @@ fn round_button(ui: &mut Ui, t: &Tokens, icon: Icon, tip: &str, size: f32) -> eg
     resp.on_hover_text(tip)
 }
 
-/// The toolbar's button showing or closing the pane.
+/// The toolbar's button opening the card or folding it.
 pub fn toolbar_toggle(ui: &mut Ui, t: &Tokens, away: bool) {
-    // Under a page of Promail's there's no pane to show or put away.
+    // Under a page of Promail's there's no card to open or fold.
     let shut = closed(ui.ctx()) || away;
     let tip = if shut { "Mostrar o painel do contacto" } else { "Fechar o painel do contacto" };
     let (r, resp) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::click());

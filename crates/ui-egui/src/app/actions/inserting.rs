@@ -287,22 +287,104 @@ impl MailApp {
                 return;
             }
         };
-        let folder = path.parent().and_then(|p| p.canonicalize().ok());
-        let html = mime::local_pictures(&mime::pictures_beside(&mime::signature_file(&bytes)), |src| {
-            let folder = folder.as_ref()?;
-            let rel = percent_decoded(src.trim().get(5..)?);
-            let file = folder.join(rel.trim_start_matches(['/', '\\'])).canonicalize().ok()?;
-            let meta = std::fs::metadata(&file).ok()?;
-            if !file.starts_with(folder) || !meta.is_file() || meta.len() > mime::SIGNATURE_PICTURE_MAX as u64 {
-                return None;
-            }
-            let kind = mime::mime_from_name(&file.file_name()?.to_string_lossy()).to_string();
-            mime::SIGNATURE_PICTURE_TYPES.contains(&kind.as_str()).then_some(())?;
-            Some((kind, std::fs::read(&file).ok()?))
-        });
+        let html = signature_page(&path, &bytes);
         if let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() {
             f.take_code(&html);
         }
+    }
+
+    /// Promail: the signature being edited, as it is now, or every one of its account, to a file
+    /// where the person says.
+    pub(crate) fn export_signatures(&mut self, all: bool) {
+        let Some(Dialog::Signature(f)) = &self.ui.dialog else { return };
+        let (name, list) = f.to_export(&self.session, all);
+        if list.is_empty() {
+            self.session.notice("Não há nenhuma assinatura para exportar.", true);
+            return;
+        }
+        let n = list.len();
+        let bytes = crate::dialogs::signatures_file(&list);
+        let file = if self.services.downloads() {
+            self.services.download(&name, &bytes);
+            name
+        } else {
+            let Some(path) = self.services.save_path(&name) else { return };
+            if let Err(e) = std::fs::write(&path, &bytes) {
+                self.session.notice(format!("Não foi possível guardar o ficheiro: {e}"), true);
+                return;
+            }
+            path.file_name().unwrap_or_default().to_string_lossy().to_string()
+        };
+        let what = if n == 1 { "1 assinatura exportada".to_string() } else { format!("{n} assinaturas exportadas") };
+        self.session.notice(format!("{what} para {file}."), false);
+    }
+
+    /// Promail: signatures from a file Promail exported, or one saved as a web page (Outlook's
+    /// `.htm`), added to the account being edited: none there is replaced, and the last one is
+    /// shown.
+    pub(crate) fn import_signatures(&mut self) {
+        use promail_engine::mime;
+        if !matches!(self.ui.dialog, Some(Dialog::Signature(_))) {
+            return;
+        }
+        let Some(path) = self.services.pick_signatures_file() else { return };
+        let file = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let most = crate::dialogs::SIGNATURES_FILE_MAX;
+        let bytes = match read_capped(&path, most + 1) {
+            Ok(b) if b.len() as u64 <= most => b,
+            _ => {
+                self.session.notice(format!("Não foi possível ler {file}."), true);
+                return;
+            }
+        };
+        let page = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("htm") || e.eq_ignore_ascii_case("html"));
+        let found = if page && bytes.len() <= mime::SIGNATURE_CODE_MAX {
+            let name = path.file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            vec![json!({"name": name, "signature": "", "code": signature_page(&path, &bytes)})]
+        } else {
+            crate::dialogs::signatures_in(&bytes)
+        };
+        if found.is_empty() {
+            self.session
+                .notice(format!("{file} não tem assinaturas. Escolha um ficheiro exportado pelo Promail ou uma assinatura .htm do Outlook."), true);
+            return;
+        }
+        // The one being edited is kept first, as on picking another.
+        let mut acts = Vec::new();
+        let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
+        if !f.keep_first(&mut acts) {
+            self.session.notice("Dê primeiro um nome válido à assinatura que está a editar.", true);
+            return;
+        }
+        let account = f.account.clone();
+        for a in acts {
+            self.act(a);
+        }
+        let (mut added, mut why) = (Vec::new(), None);
+        for mut sig in found {
+            let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
+            let name = f.name_for(sig.get("name").and_then(serde_json::Value::as_str).unwrap_or(""));
+            sig["name"] = json!(name);
+            sig["account"] = json!(account);
+            match self.session.run("account.setSignature", &sig) {
+                Ok(v) if v.get("saved").is_some() => {
+                    f.names.push(name.clone());
+                    added.push(name);
+                }
+                Ok(_) => why = Some("está vazia".to_string()),
+                Err(e) => why = Some(e.to_string()),
+            }
+        }
+        if let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() {
+            f.imported(&self.session, &added);
+        }
+        let text = match (added.as_slice(), why) {
+            ([], why) => format!("Nenhuma assinatura foi importada: {}.", why.unwrap_or_default()),
+            ([one], None) => format!("Assinatura «{one}» importada."),
+            (many, None) => format!("{} assinaturas importadas.", many.len()),
+            (some, Some(why)) => format!("{} importadas; as outras não: {why}.", some.len()),
+        };
+        self.session.notice(text, added.is_empty());
     }
 
     pub(crate) fn place_picture(&mut self, r: promail_engine::CmdResult) {
@@ -322,6 +404,25 @@ impl MailApp {
             Err(e) => self.session.notice(e.to_string(), true),
         }
     }
+}
+
+/// A signature saved as a web page as HTML code, its pictures read from the folder beside it
+/// (that folder only, pictures only, each 1 MB at most).
+fn signature_page(path: &std::path::Path, bytes: &[u8]) -> String {
+    use promail_engine::mime;
+    let folder = path.parent().and_then(|p| p.canonicalize().ok());
+    mime::local_pictures(&mime::pictures_beside(&mime::signature_file(bytes)), |src| {
+        let folder = folder.as_ref()?;
+        let rel = percent_decoded(src.trim().get(5..)?);
+        let file = folder.join(rel.trim_start_matches(['/', '\\'])).canonicalize().ok()?;
+        let meta = std::fs::metadata(&file).ok()?;
+        if !file.starts_with(folder) || !meta.is_file() || meta.len() > mime::SIGNATURE_PICTURE_MAX as u64 {
+            return None;
+        }
+        let kind = mime::mime_from_name(&file.file_name()?.to_string_lossy()).to_string();
+        mime::SIGNATURE_PICTURE_TYPES.contains(&kind.as_str()).then_some(())?;
+        Some((kind, std::fs::read(&file).ok()?))
+    })
 }
 
 /// A file's first `max` bytes (all of it, when it's no bigger): what's read of a file picked,

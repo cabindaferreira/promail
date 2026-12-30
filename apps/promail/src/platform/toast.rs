@@ -13,7 +13,7 @@ mod link;
 mod shown;
 mod sound;
 pub use shown::{POWERSHELL, Toast, show};
-pub use sound::for_toast;
+pub use sound::{for_toast, hear, picture};
 
 /// Promail's id: also the Linux app id and the macOS bundle id.
 pub const APP_ID: &str = promail_ui_egui::APP_ID;

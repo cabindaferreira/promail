@@ -83,7 +83,26 @@ pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) 
         // Against the right in a right-to-left interface (egui runs its rows from there too).
         ui.with_layout(crate::bidi::column(), |ui| list_head(s, &t, ui, acts));
     });
-    list_body(s, st, ui, acts);
+    // Another folder's list comes in; a search's, changed as it's typed, is just there.
+    let id = if s.search.is_some() { egui::Id::unique("list-search") } else { egui::Id::unique(("list-of", crate::view_title(s))) };
+    crate::motion::arrive(ui, id, |ui| list_body(s, st, ui, acts));
+}
+
+/// Promail: how many of the folder shown's messages (or of every Inbox's) are unread; none where it
+/// isn't said (what was sent, drafts, a search).
+fn unread_shown(s: &Session) -> u32 {
+    use promail_engine::{View, model::FolderRole};
+    if s.search.is_some() {
+        return 0;
+    }
+    match &s.view {
+        View::Folder { account, folder } => s
+            .folder(account, folder)
+            .filter(|f| !matches!(f.look(), FolderRole::Sent | FolderRole::Drafts | FolderRole::Trash | FolderRole::Archive))
+            .map_or(0, |f| f.unread),
+        View::Unified { role: FolderRole::Inbox } => s.accounts.iter().filter_map(|a| a.folder(FolderRole::Inbox)).map(|f| f.unread).sum(),
+        _ => 0,
+    }
 }
 
 /// The list's name, its Focused and Other tabs, its filters and how it's arranged.
@@ -97,6 +116,13 @@ fn list_head(s: &Session, t: &theme::Tokens, ui: &mut Ui, acts: &mut Vec<Action>
     // holds its query, and a long one widened the list as far as it goes, then ran past it.
     ui.horizontal(|ui| {
         ui.add(egui::Label::new(RichText::new(crate::view_title(s)).font(theme::semibold(crate::sizes::SUBTITLE)).color(t.text)).truncate());
+        // Promail: how many are unread, beside its name.
+        let unread = if s.prefs.classic_layout { 0 } else { unread_shown(s) };
+        if unread > 0 {
+            ui.add(
+                egui::Label::new(RichText::new(format!("{unread} por ler")).font(theme::semibold(crate::sizes::CAPTION)).color(t.accent)).truncate(),
+            );
+        }
     });
     ui.add_space(4.0);
     if s.focus_split() {

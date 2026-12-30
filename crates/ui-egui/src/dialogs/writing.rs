@@ -14,7 +14,7 @@ pub use signatures::SignatureForm;
 pub(crate) use signatures::domain_accounts;
 #[cfg(test)]
 pub(crate) use signatures::has_web_pictures;
-pub(crate) use signatures::sending_accounts;
+pub(crate) use signatures::{SIGNATURES_FILE_MAX, sending_accounts, signatures_file, signatures_in};
 pub use templates::TemplatesForm;
 
 pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {

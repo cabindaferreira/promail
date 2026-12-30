@@ -206,6 +206,8 @@ fn the_people_list_names_address_books_as_the_side_pane_does() {
 #[test]
 fn the_people_list_view_lights_the_row_pointed_at() {
     let (mut a, _) = app("people-list-hover");
+    // The colours as they settle.
+    a.session.prefs.animations = false;
     let ctx = egui::Context::default();
     frame(&ctx, &mut a, vec![]);
     a.run("view.module", json!({"name": "people"}));

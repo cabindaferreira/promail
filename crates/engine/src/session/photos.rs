@@ -6,7 +6,7 @@
 //! Promail: with "Photos from the internet" on (File › Options › Personalize), someone the
 //! server has none of is looked for on the internet too, on the network layer's own threads
 //! whatever state the accounts are in: Gravatar, Libravatar, else their company's logo (an
-//! address at a free mail service's has none), which is shown until a photo of their own is
+//! address at a free mail service has the service's), which is shown until a photo of their own is
 //! found. What was found is kept on disk there, so the next start shows it at once. An answer
 //! that couldn't be had (offline, the account not started yet) is asked again in minutes, not
 //! taken for "none" for hours.
@@ -107,7 +107,11 @@ impl Session {
         if let Some(p) = self.photos.cards.get(&k) {
             return Some(p.clone());
         }
+        // Promail: a mail service's mark (a picture asked about again), when the user would rather
+        // have the initials.
+        let initials = !self.prefs.service_logos && k.rsplit_once('@').is_some_and(|(_, d)| promail_model::lookalike::is_free_mail(d));
         match self.photos.known.get(&k) {
+            Some(Known::Asking { .. } | Known::Have { until: Some(_), .. }) if initials => None,
             Some(Known::Have { photo, .. }) => Some(photo.clone()),
             Some(Known::Asking { had, .. }) => had.clone(),
             _ => None,

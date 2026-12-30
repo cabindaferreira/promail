@@ -78,3 +78,26 @@ pub fn photo_for_account(data: &[u8]) -> Option<Vec<u8>> {
     image::codecs::png::PngEncoder::new(&mut out).write_image(small.as_raw(), out_side, out_side, image::ExtendedColorType::Rgba8).ok()?;
     (!out.is_empty()).then_some(out)
 }
+
+/// Pixels across a picture in a notification (48 points, on a screen at twice the size).
+const NOTE_SIDE: u32 = 96;
+
+/// A picture as a notification shows it: a PNG, whole, on white where it's clear (the system
+/// cuts it round, and draws neither icons nor WebP).
+pub(crate) fn photo_for_notification(data: &[u8]) -> Option<Vec<u8>> {
+    let (img, _) = crate::reading::decode_pixels(data, NOTE_SIDE * 2, NOTE_SIDE * 8)?;
+    let clear = photos::cut_out(&img);
+    let (w, h) = (u32::try_from(img.size[0]).ok()?, u32::try_from(img.size[1]).ok()?);
+    let rgba: Vec<u8> = img.pixels.iter().flat_map(|p| p.to_srgba_unmultiplied()).collect();
+    let full = image::RgbaImage::from_raw(w, h, rgba)?;
+    // A photo fills it; a logo cut out of nothing keeps clear of the round edge.
+    let (most, edge) = if clear { (NOTE_SIDE * 68 / 100, w.max(h)) } else { (NOTE_SIDE, w.min(h)) };
+    let of = |v: u32| (v * most / edge.max(1)).max(1);
+    let small = image::imageops::resize(&full, of(w), of(h), image::imageops::FilterType::Lanczos3);
+    let mut out = image::RgbaImage::from_pixel(NOTE_SIDE, NOTE_SIDE, image::Rgba([255; 4]));
+    let at = |v: u32| (i64::from(NOTE_SIDE) - i64::from(v)) / 2;
+    image::imageops::overlay(&mut out, &small, at(small.width()), at(small.height()));
+    let mut png = Vec::new();
+    image::codecs::png::PngEncoder::new(&mut png).write_image(out.as_raw(), NOTE_SIDE, NOTE_SIDE, image::ExtendedColorType::Rgba8).ok()?;
+    Some(png)
+}

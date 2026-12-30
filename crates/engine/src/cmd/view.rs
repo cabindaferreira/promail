@@ -48,6 +48,25 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         toggle!("view.plainTopBar", "Plain top bar", "File › Options › Personalize", plain_top_bar),
         toggle!("view.classicLayout", "Classic layout", "File › Options › Personalize", classic_layout),
         toggle!("view.webPhotos", "Photos from the internet", "File › Options › Personalize", web_photos),
+        toggle!("view.serviceLogos", "Mail services' logos for people without a photo", "File › Options › Personalize", service_logos),
+        CommandSpec::new("view.photoShape", "Shape of people's pictures", "File › Options › Personalize", |s, v| {
+            s.prefs.photo_shape = one_of(p::req_str(v, "value")?, &["circle", "rounded"])?;
+            Ok(json!({ "value": s.prefs.photo_shape }))
+        })
+        .setting("photo_shape")
+        .params(r#"{"value": "circle" | "rounded"}"#),
+        CommandSpec::new("view.motionStyle", "Transitions", "File › Options › Personalize", |s, v| {
+            s.prefs.motion_style = one_of(p::req_str(v, "value")?, &["fade", "slide"])?;
+            Ok(json!({ "value": s.prefs.motion_style }))
+        })
+        .setting("motion_style")
+        .params(r#"{"value": "fade" | "slide" (how what opens comes in, while animations play)}"#),
+        CommandSpec::new("view.motionSpeed", "Speed of the transitions", "File › Options › Personalize", |s, v| {
+            s.prefs.motion_speed = one_of(p::req_str(v, "value")?, &["fast", "normal", "smooth"])?;
+            Ok(json!({ "value": s.prefs.motion_speed }))
+        })
+        .setting("motion_speed")
+        .params(r#"{"value": "fast" | "normal" | "smooth"}"#),
         toggle!("view.lightMessages", "Messages on a light background", "File › Options › General", light_messages),
         CommandSpec::new("view.dateFormat", "Dates and times", "File › Options › General", |s, v| {
             let mut style = s.prefs.date_style;
@@ -130,6 +149,13 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         toggle!("view.notifications", "Desktop notifications", "File › Options › Mail", notify),
         toggle!("view.notifyOther", "Notify of mail in Other too", "File › Options › Mail", notify_other),
         toggle!("view.notifySound", "Play a sound with new mail notifications", "File › Options › Mail", notify_sound),
+        toggle!("view.notifyPhoto", "Show the mailbox's picture in notifications", "Settings › Notifications", notify_photo),
+        CommandSpec::new("view.notifyTone", "Sound of new mail notifications", "Settings › Notifications", |s, v| {
+            s.prefs.notify_tone = one_of(p::req_str(v, "value")?, &["quissange", "cristal", "harpa", "brisa", "marimba", "windows"])?;
+            Ok(json!({ "value": s.prefs.notify_tone }))
+        })
+        .setting("notify_tone")
+        .params(r#"{"value": "quissange" | "cristal" | "harpa" | "brisa" | "marimba" | "windows" (the system's own)}"#),
         CommandSpec::new("notify.when", "When new mail is announced", "Settings › Notifications", |s, v| s.set_notify_when(v))
             .setting("notify_when")
             .params(r#"{"preview"?: bool (with the message's first words), "account"?: string and "on"?: bool (whether that account's new mail is announced), "quiet"?: bool (quiet hours), "from"?: number and "to"?: number (theirs, minutes past midnight), "pause"?: number (minutes with nothing announced; 0 ends it) | "tomorrow" (until 7:00)}"#),
@@ -676,4 +702,9 @@ pub(super) fn reading_pane(s: &mut Session, v: &Value) -> CmdResult {
         other => return Err(CmdError::Params(format!("unknown reading pane position `{other}`"))),
     };
     Ok(json!({"value": p::req_str(v, "value")?}))
+}
+
+/// `v`, when it's one of `known`.
+fn one_of(v: &str, known: &[&str]) -> Result<String, CmdError> {
+    known.iter().find(|k| **k == v).map(|k| (*k).to_string()).ok_or_else(|| CmdError::Params(format!("`value` is one of {}", known.join(", "))))
 }

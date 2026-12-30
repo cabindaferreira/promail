@@ -1130,10 +1130,127 @@ fn see_the_signature_editor() {
     a.run("notify.when", json!({"quiet": true}));
     a.act(crate::Action::NotificationSettings);
     shot(&mut a, "notificacoes");
+    for (c, name) in [(crate::backstage::Category::Appearance, "def-aspeto"), (crate::backstage::Category::Contacts, "def-contactos")] {
+        if let Some(b) = &mut a.ui.backstage {
+            b.category = c;
+        }
+        shot(&mut a, name);
+    }
+    if let Some(b) = &mut a.ui.backstage {
+        b.find = "o abrir".into();
+    }
+    shot(&mut a, "def-transicoes");
     a.ui.backstage = None;
     a.run("notify.when", json!({"quiet": false}));
     let bell =
         named(&ctx, &mut a, egui::vec2(w as f32, h as f32)).into_iter().find_map(|n| n.label.filter(|l| l.starts_with("Notificações:"))).unwrap();
     click_named(&ctx, &mut a, &bell);
     shot(&mut a, "sino");
+}
+
+/// Services whose pickers give this file, to open and to save to.
+struct OneFile(PathBuf);
+
+impl crate::Services for OneFile {
+    stub_services!(clock, open_path);
+    fn pick_files(&mut self) -> Vec<PathBuf> {
+        vec![self.0.clone()]
+    }
+    fn save_path(&mut self, _: &str) -> Option<PathBuf> {
+        Some(self.0.clone())
+    }
+}
+
+/// Promail: signatures to a file and back: every one with its look, code and pictures, as new
+/// ones beside those there, kept on Cancel; a file that isn't one changes nothing.
+#[test]
+fn signatures_go_to_a_file_and_come_back() {
+    let (mut a, dir) = app("signatures-export");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let code = format!(
+        "<table><tr><td><b>Ana</b></td><td><img src=\"{}\"></td></tr></table>",
+        crate::dialogs::signature_templates::data_png(&promail_engine::sample::sample_png())
+    );
+    let names = |a: &MailApp| a.session.account("sample").unwrap().config.signatures.iter().map(|g| g.name.clone()).collect::<Vec<_>>();
+    for n in names(&a) {
+        a.run("account.removeSignature", json!({"account": "sample", "name": n}));
+    }
+    a.run("account.setSignature", json!({"account": "sample", "name": "Vendas", "signature": "", "code": code}));
+    a.run("account.setSignature", json!({"account": "sample", "name": "Curta", "signature": "Ana"}));
+    let file = dir.join("Assinaturas.json");
+    a.services = Box::new(OneFile(file.clone()));
+    frame(&ctx, &mut a, vec![]);
+    a.ui.dialog = Dialog::signature(&a.session);
+    a.act(crate::Action::ExportSignatures { all: true });
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(text.contains("Vendas") && text.contains("Curta") && text.contains("data:image/png;base64,"), "{text}");
+    assert!(!text.contains("\"account\""), "nothing of the account's");
+
+    // Beside those there, named apart, the same as they were.
+    a.act(crate::Action::ImportSignatures);
+    assert_eq!(names(&a), ["Vendas", "Curta", "Vendas 2", "Curta 2"]);
+    let c = a.session.account("sample").unwrap().config.clone();
+    assert_eq!(c.signatures[0].code, c.signatures[2].code);
+    assert_eq!(c.signatures[1].text, c.signatures[3].text);
+    assert_eq!(c.signature_new.as_deref(), Some("Vendas"), "the one in use stays");
+    assert_eq!(form(&a).editing.as_deref(), Some("Curta 2"), "the last one is shown");
+    // Cancel leaves them.
+    let nodes = named(&ctx, &mut a, egui::vec2(1280.0, 1000.0));
+    for n in ["Importar…", "Exportar", "Guardar e continuar"] {
+        assert!(nodes.iter().any(|x| x.name() == Some(n)), "{n} is there");
+    }
+    click_named(&ctx, &mut a, "Cancel");
+    assert!(a.ui.dialog.is_none());
+    assert_eq!(names(&a).len(), 4);
+
+    // One alone, into an account with none: it's the one used.
+    a.ui.dialog = Dialog::signature(&a.session);
+    a.act(crate::Action::ExportSignatures { all: false });
+    for n in names(&a) {
+        a.run("account.removeSignature", json!({"account": "sample", "name": n}));
+    }
+    a.ui.dialog = Dialog::signature(&a.session);
+    a.act(crate::Action::ImportSignatures);
+    assert_eq!(names(&a), ["Vendas"]);
+    assert_eq!(form(&a).for_new.as_deref(), Some("Vendas"));
+
+    // Not a file of signatures.
+    std::fs::write(&file, "{\"rules\": []}").unwrap();
+    a.act(crate::Action::ImportSignatures);
+    assert_eq!(names(&a), ["Vendas"]);
+    assert!(a.session.notices.last().is_some_and(|n| n.error && n.text.contains("não tem assinaturas")));
+    // Outlook's web page: named after its file.
+    let page = dir.join("Rui Costa.htm");
+    std::fs::write(&page, "<html><body><p><b>Rui Costa</b></p></body></html>").unwrap();
+    a.services = Box::new(OneFile(page));
+    a.act(crate::Action::ImportSignatures);
+    assert_eq!(names(&a), ["Vendas", "Rui Costa"]);
+}
+
+/// Promail: "Guardar e continuar" keeps the signature and the window; Cancel after it goes back
+/// to what was kept, not before it.
+#[test]
+fn a_signature_is_saved_without_closing() {
+    let (mut a, _) = app("signature-save-on");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    a.ui.dialog = Dialog::signature(&a.session);
+    let Some(Dialog::Signature(f)) = a.ui.dialog.as_mut() else { panic!() };
+    f.load(&a.session, None);
+    f.name = "Nova".into();
+    f.compose.body = "Ana Silva".into();
+    // Opened, it settles in its place.
+    for _ in 0..3 {
+        frame(&ctx, &mut a, vec![]);
+    }
+    click_named(&ctx, &mut a, "Guardar e continuar");
+    frame(&ctx, &mut a, vec![]);
+    assert!(matches!(a.ui.dialog, Some(Dialog::Signature(_))), "still open");
+    let has = |a: &MailApp| a.session.account("sample").unwrap().config.signature_named("Nova").is_some();
+    assert!(has(&a));
+    frame(&ctx, &mut a, vec![]);
+    click_named(&ctx, &mut a, "Cancel");
+    assert!(a.ui.dialog.is_none() && has(&a), "kept");
 }

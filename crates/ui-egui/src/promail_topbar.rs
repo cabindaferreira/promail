@@ -353,7 +353,7 @@ fn badge(p: &Painter, r: Rect, n: usize, t: &Tokens) {
     }
     let text = if n > 99 { "99+".to_string() } else { n.to_string() };
     let on_red = t.on_bar == Color32::WHITE;
-    let (fill, ink) = if on_red { (Color32::WHITE, t.accent) } else { (t.accent, Color32::WHITE) };
+    let (fill, ink) = if on_red { (Color32::WHITE, t.accent) } else { (t.accent, t.on_accent) };
     let font = FontId::proportional(9.5);
     let w = (text.chars().count() as f32 * 5.6 + 6.0).max(14.0);
     let at = Rect::from_center_size(pos2(r.center().x + 8.0, r.center().y - 7.0), vec2(w, 14.0));

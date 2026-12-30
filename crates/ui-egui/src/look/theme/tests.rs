@@ -202,13 +202,21 @@ fn every_theme() -> Vec<(String, Tokens)> {
     out
 }
 
-/// Promail's own teal is the theme it always had, and its dark top bar is now deep enough
-/// for white on it.
+/// Without a colour chosen the window has none, and what's on its top bar reads.
 #[test]
 fn the_default_accent_is_the_theme_as_it_was() {
     for dark in [false, true] {
         let (t, was) = (Tokens::themed(dark, None, false), Tokens::for_dark(dark));
         assert_eq!(t, was);
+        // No colour of its own: the bar is the chrome's, and the accent a grey.
+        assert_eq!((t.bar, t.on_bar), (t.chrome, t.text));
+        for c in [t.accent, t.accent_soft, t.hover_row, t.bar] {
+            let [r, g, b] = rgb(c);
+            assert!(r.max(g).max(b) - r.min(g).min(b) <= 16, "{dark}: {c:?} has a colour");
+        }
+        // Promail's yellow, when it's chosen, stays yellow.
+        let own = Tokens::themed(dark, Some(rgb(APP_COLOR)), false);
+        assert_eq!(if dark { own.accent } else { own.bar }, APP_COLOR);
         assert!(contrast(rgb(t.on_bar), rgb(t.bar)) >= 4.5, "{dark}: {}", contrast(rgb(t.on_bar), rgb(t.bar)));
     }
 }

@@ -1,3 +1,17 @@
+## Novidades da 1.11.1
+
+- **Logótipo novo**: um P em forma de balão, com a aba de uma carta, em amarelo-claro e grafite. Muda no programa, no ícone do Windows, no instalador e nas notificações.
+- **O Promail abre sem cor**: o modo padrão é neutro, em branco e cinzento (ou escuro). Em Definições › Aspeto, na cor de destaque, escolhe-se uma das cores, com o **Amarelo Promail** à cabeça, ou outra qualquer. Quem já tinha escolhido uma cor fica com ela. As cores claras passam a aparecer como são, com letras escuras, em vez de ficarem castanhas.
+- **Caixa de entrada mais limpa**: fotografia maior, um ponto nas mensagens por ler e o número **por ler** ao lado do título. O endereço de quem escreveu aparece ao passar o rato, e sempre quando o remetente é suspeito.
+- **Contacto ao lado da mensagem, recolhido**: em vez do painel largo que se abria sozinho, fica uma tira estreita de ícones: escrever, ver tudo com a pessoa, guardar o contacto, mensagens recentes e anexos, com o número de cada. A fotografia abre um cartão pequeno, só quando se pede.
+- **Fundo cinzento no modo claro**: deixou de ter azul, para se distinguir melhor do branco das mensagens.
+- **Assinaturas para ficheiro e de volta**: na janela **Assinaturas**, **Exportar** guarda uma ou todas as assinaturas da caixa, com as imagens, e **Importar** junta-as noutro computador (também lê uma assinatura guardada como página Web, .htm), sem alterar as que já existem. **Guardar e continuar** guarda sem fechar a janela.
+- **Imagens para quase todos os remetentes**: quando a pessoa não tem fotografia, aparece o logótipo da empresa ou do serviço de e-mail. Escolhe-se a forma (redonda ou de cantos arredondados) e se os logótipos aparecem.
+- **Notificações com a fotografia da caixa** e os botões **Abrir**, **Responder** e **Marcar como lida**.
+- **Cinco sons novos**, feitos para o Promail: Quissange, Cristal, Harpa, Brisa e Marimba. Escolhem-se e ouvem-se em Definições › Notificações.
+- **Transições suaves** ao abrir mensagens e painéis, com estilo e velocidade à escolha, ou desligadas.
+- **Mais rápido a abrir**: o que as funções novas já leram nos e-mails fica guardado, e não é lido outra vez de cada vez que o programa arranca.
+
 ## Novidades da 1.11.0
 
 - **Oito funções novas na barra por baixo da pesquisa:**

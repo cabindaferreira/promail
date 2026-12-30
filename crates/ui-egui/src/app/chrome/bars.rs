@@ -410,6 +410,6 @@ impl MailApp {
 /// A short upright line between groups of the bar's buttons.
 fn bar_divider(ui: &mut Ui, t: &Tokens) {
     let (r, _) = ui.allocate_exact_size(vec2(12.0, 18.0), Sense::hover());
-    let ink = if t.on_bar == Color32::WHITE { Color32::from_white_alpha(70) } else { t.border };
+    let ink = if t.bar == t.chrome { t.border } else { t.on_bar.gamma_multiply(0.27) };
     ui.painter().line_segment([r.center_top(), r.center_bottom()], egui::Stroke::new(1.0, ink));
 }

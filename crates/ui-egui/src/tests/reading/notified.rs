@@ -150,6 +150,14 @@ fn a_notification_says_who_what_and_where() {
     assert!(many.len() == 1 && !many[0].one && many[0].title.contains('9') && many[0].opens == Some(nth(9).key), "{many:?}");
     a.run("notify.when", json!({"preview": false}));
     assert_eq!(told(&mut a, vec![m.clone()])[0].preview, "");
+    // Its sound, one of Promail's own unless Windows' is chosen; no picture without one.
+    assert_eq!((one[0].tone.as_str(), one[0].photo.is_none()), ("quissange", true));
+    a.run("view.notifyTone", json!({"value": "windows"}));
+    assert_eq!(told(&mut a, vec![m])[0].tone, "windows");
+    assert!(a.session.run("view.notifyTone", &json!({"value": "buzina"})).is_err());
+    // The mailbox's picture: square whatever it was, whole on white when it has no ground.
+    let wide = crate::promail_avatar::photo_for_notification(&crate::tests::pictures::png(300, 80)).expect("a picture");
+    assert_eq!(&wide[16..24], [0, 0, 0, 96, 0, 0, 0, 96]);
 }
 
 /// Promail: a notification's buttons: the message marked read with Promail left where it is; an

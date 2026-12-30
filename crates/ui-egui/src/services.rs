@@ -266,6 +266,8 @@ pub trait Services: Sendable {
     fn notify_mail(&mut self, note: &crate::promail_notify::MailNote) {
         self.notify_about(&note.title, &note.body(), note.opens.clone(), note.sound);
     }
+    /// Promail: one of its own sounds ([`crate::promail_notify::MailNote::tone`]) played now, to hear it.
+    fn play_tone(&mut self, _tone: &str) {}
     /// A calendar reminder on the desktop: a notification that sounds each time, as Outlook's
     /// reminders do (issue #239: the second of two came silent). The default: as [`Services::notify`].
     fn notify_reminder(&mut self, title: &str, body: &str) {
@@ -287,6 +289,11 @@ pub trait Services: Sendable {
     /// A rules file to import (`None` when cancelled, or where there's no file picker).
     fn pick_rules_file(&mut self) -> Option<PathBuf> {
         None
+    }
+    /// Promail: a file with signatures to import, Promail's own or a web page (`None` when
+    /// cancelled). The default offers the file picker.
+    fn pick_signatures_file(&mut self) -> Option<PathBuf> {
+        self.pick_files().into_iter().next()
     }
     /// A categories file to import (`None` when cancelled, or where there's no file picker).
     fn pick_categories_file(&mut self) -> Option<PathBuf> {

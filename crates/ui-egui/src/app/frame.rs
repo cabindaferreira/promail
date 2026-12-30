@@ -327,6 +327,7 @@ impl MailApp {
         }
         self.apply_language(&ctx);
         motion::set_enabled(&ctx, self.session.prefs.animations && self.session.performance_knobs().animations);
+        motion::set_feel(&ctx, &self.session.prefs.motion_style, &self.session.prefs.motion_speed);
         // Promail: on a Low profile the text cursor doesn't blink (each blink is a whole frame).
         let blink = self.session.performance_knobs().animations;
         if ctx.global_style().visuals.text_cursor.blink != blink {
@@ -687,7 +688,11 @@ impl MailApp {
             match (other, pane) {
                 (Some(show), _) => {
                     let main = egui::CentralPanel::default().frame(whole_card).show(ui, |ui| {
-                        show(&self.session, &mut self.ui, ui, acts);
+                        // Not a chat's page: it's a window of its own over this one.
+                        if module == Module::Chat {
+                            return show(&self.session, &mut self.ui, ui, acts);
+                        }
+                        motion::arrive(ui, egui::Id::unique(("module", module as u8)), |ui| show(&self.session, &mut self.ui, ui, acts));
                     });
                     self.ui.panes.push((Pane::Reading, main.response.rect));
                 }

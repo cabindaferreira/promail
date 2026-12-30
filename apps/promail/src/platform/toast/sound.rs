@@ -33,6 +33,10 @@ pub enum Sound {
 pub fn for_toast(chime: Chime) -> Sound {
     let var = |n: &str| std::env::var(n).ok();
     let Some(event) = event(chime) else { return Sound::Silent };
+    if let Chime::Tone(name) = chime {
+        // Promail's own; Windows' when it can't be put where Windows reads it.
+        return crate::platform::tones::wav(name).and_then(|w| kept(w, event, "wav")).map_or(Sound::Event("Notification.Mail"), Sound::File);
+    }
     match chosen_with(chime, current, var, |p| p.is_file()) {
         Sound::File(file) => {
             let media = PathBuf::from(expand(r"%SystemRoot%\Media", &var));
@@ -43,11 +47,56 @@ pub fn for_toast(chime: Chime) -> Sound {
     }
 }
 
+/// Play one of Promail's sounds (`None`: the system's new mail sound) now, to hear it; on the
+/// calling thread, until it's over.
+pub fn hear(tone: Option<&'static str>) {
+    let sound = for_toast(tone.map_or(Chime::NewMail, Chime::Tone));
+    let file = match sound {
+        Sound::File(f) => f,
+        // Windows' own for the event, from its Media folder.
+        Sound::Event(_) => PathBuf::from(expand(r"%SystemRoot%\Media\Windows Notify Email.wav", &|n: &str| std::env::var(n).ok())),
+        Sound::Silent => return,
+    };
+    let play = || -> windows::core::Result<()> {
+        use windows::Media::{Core::MediaSource, Playback::MediaPlayer};
+        let player = MediaPlayer::new()?;
+        player.CommandManager()?.SetIsEnabled(false)?;
+        let uri = windows::Foundation::Uri::CreateUri(&windows::core::HSTRING::from(file_uri(&file)))?;
+        player.SetSource(&MediaSource::CreateFromUri(&uri)?)?;
+        player.Play()?;
+        // The longest is under 2 seconds, and it takes a moment to start.
+        std::thread::sleep(std::time::Duration::from_secs(4));
+        player.Close()
+    };
+    if let Err(e) = play() {
+        log::warn!("notification sound: {e}");
+    }
+}
+
+/// A mailbox's picture where Windows can read it for a toast. Named after what's in it, as each
+/// mailbox's stays while toasts show it.
+pub fn picture(png: &[u8]) -> Option<PathBuf> {
+    kept(png, &format!("Photo{:08x}", png.iter().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(*b)))), "png")
+}
+
+/// `bytes` in a file a toast can use ([`copy::playable`]).
+fn kept(bytes: &[u8], name: &str, ext: &str) -> Option<PathBuf> {
+    let from = promail_engine::store::scratch_dir("notification-files")?;
+    std::fs::create_dir_all(&from).ok()?;
+    let file = from.join(format!("{name}.{ext}"));
+    if std::fs::read(&file).ok().as_deref() != Some(bytes) {
+        std::fs::write(&file, bytes).ok()?;
+    }
+    let media = PathBuf::from(expand(r"%SystemRoot%\Media", &|n: &str| std::env::var(n).ok()));
+    copy::playable(&file, name, promail_engine::store::scratch_dir("notification-sounds").as_deref(), &media)
+}
+
 /// The event Windows' Sounds settings list `chime`'s sound under: New Mail Notification and
 /// Calendar Reminder.
 fn event(chime: Chime) -> Option<&'static str> {
     match chime {
         Chime::NewMail => Some("Notification.Mail"),
+        Chime::Tone(_) => Some("Promail.Mail"),
         Chime::Reminder => Some("Notification.Reminder"),
         Chime::Silent => None,
     }
