@@ -2,7 +2,7 @@
 //! `{name}`, `{title}`, `{department}`, `{phone}`, `{mobile}`, `{office}`, `{company}` and
 //! `{email}`, filled from the person's details (theirs to give, in File › Info, and their
 //! organisation's directory's on Exchange and Microsoft 365). A line of it whose details are
-//! missing goes. Locked, it's in every account of its domain as the organisation wrote it, the
+//! missing goes, in its HTML as in its text. Locked, it's in every account of its domain as the organisation wrote it, the
 //! one for new messages and replies, and can't be changed or removed; otherwise it's put in once
 //! and again only when the organisation's changes. The disclaimer goes under every message sent
 //! from the domain's accounts, as it's sent: before it's signed or encrypted, and never in the
@@ -26,8 +26,31 @@ fn escape(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
-/// `template` with each `{detail}` filled from `values` (escaped for HTML when `html`). In
-/// text, a line whose details are all missing goes: no "Phone: " with nothing after it.
+/// Whether each tag opened in `part` is closed in it and none else is: it can be taken out
+/// whole.
+fn stands_alone(part: &str) -> bool {
+    let mut open: Vec<String> = Vec::new();
+    let mut rest = part;
+    while let Some(at) = rest.find('<') {
+        let tag = rest.get(at + 1..).unwrap_or_default();
+        let Some(end) = tag.find('>') else { return false };
+        let inside = tag.get(..end).unwrap_or_default();
+        let name: String = inside.trim_start_matches('/').chars().take_while(char::is_ascii_alphanumeric).collect::<String>().to_lowercase();
+        if inside.starts_with('/') {
+            if open.pop().as_ref() != Some(&name) {
+                return false;
+            }
+        } else if !inside.ends_with('/') && !["img", "hr", "wbr"].contains(&name.as_str()) {
+            open.push(name);
+        }
+        rest = tag.get(end + 1..).unwrap_or_default();
+    }
+    open.is_empty()
+}
+
+/// `template` with each `{detail}` filled from `values` (escaped for HTML when `html`). A line
+/// whose details are all missing goes: no "Phone: " with nothing after it (in HTML, what's
+/// between two `<br>`).
 pub fn fill(template: &str, values: &BTreeMap<String, String>, html: bool) -> String {
     let put = |line: &str| -> (String, bool, bool) {
         let mut out = String::with_capacity(line.len());
@@ -54,7 +77,23 @@ pub fn fill(template: &str, values: &BTreeMap<String, String>, html: bool) -> St
         (out, asked, given)
     };
     if html {
-        return put(template).0;
+        let mut out = String::with_capacity(template.len());
+        let mut parts = template.split("<br>").peekable();
+        while let Some(part) = parts.next() {
+            let (line, asked, given) = put(part);
+            // Taken out with the break after it (the last one's before it).
+            if asked && !given && stands_alone(part) {
+                if parts.peek().is_none() && out.ends_with("<br>") {
+                    out.truncate(out.len() - "<br>".len());
+                }
+                continue;
+            }
+            out.push_str(&line);
+            if parts.peek().is_some() {
+                out.push_str("<br>");
+            }
+        }
+        return out;
     }
     template
         .lines()
@@ -79,6 +118,11 @@ impl Session {
     /// The organisation's signature for account `c`, filled in, and its rule.
     pub fn org_signature(&self, c: &AccountConfig) -> Option<(Signature, SignatureRule)> {
         let rule = self.organisation.signature_for(&c.email)?.clone();
+        Some((Self::brand_filled(&rule, c)?, rule))
+    }
+
+    /// Signature `rule` filled in with account `c`'s details.
+    pub fn brand_filled(rule: &SignatureRule, c: &AccountConfig) -> Option<Signature> {
         let details = Self::details_of(c);
         let text = fill(&rule.text, &details, false);
         let html = fill(&rule.html, &details, true);
@@ -91,14 +135,32 @@ impl Session {
         if !text.trim().is_empty() {
             sig.text = text;
         }
-        Some((sig, rule))
+        Some(sig)
+    }
+
+    /// Promail: account `c` rid of the signatures of the group's other companies that were put
+    /// in it (its domain had no profile yet, or it was another address), while they're still as
+    /// they were filled in; one the person changed is theirs. Whether any went.
+    fn drop_other_brands(&self, c: &mut AccountConfig) -> bool {
+        let strange: Vec<String> = self
+            .organisation
+            .other_brands(&c.email)
+            .filter(|r| c.signature_named(&r.name).is_some_and(|g| as_filled(&g.text, &r.text, c)))
+            .map(|r| r.name.clone())
+            .collect();
+        for name in &strange {
+            log::info!("signature {name} isn't {}'s: taken out", crate::policy::domain_of(&c.email));
+            c.remove_signature(name);
+        }
+        !strange.is_empty()
     }
 
     /// The organisation's signature put into `c` as its rule says; whether `c` changed. `before`
     /// is `c` before its details changed: an unlocked signature still as they filled it is
     /// filled again from the new ones.
     pub(crate) fn impose_org_signature(&self, c: &mut AccountConfig, before: Option<&AccountConfig>) -> bool {
-        let Some((sig, rule)) = self.org_signature(c) else { return false };
+        let dropped = self.drop_other_brands(c);
+        let Some((sig, rule)) = self.org_signature(c) else { return dropped };
         // Its template is what's kept, not its filled-in text: an unlocked one the person
         // changed or removed stays so when their details or name change.
         let made = format!("{}\n{}", rule.text, rule.html);
@@ -107,8 +169,16 @@ impl Session {
         let refill = !rule.locked
             && there.as_ref().is_some_and(|t| *t != sig)
             && before.and_then(|b| self.org_signature(b)).is_some_and(|(old, _)| there.as_ref() == Some(&old));
-        let mut changed = false;
-        if due || refill {
+        let mut changed = dropped;
+        // Promail: the organisation's changed, but the person had changed theirs: it stays (their
+        // telephone, their photo), and only what the organisation sent is noted.
+        let theirs = due
+            && !rule.locked
+            && there.as_ref().is_some_and(|t| c.org_signature.split_once("\n<").is_some_and(|(old, _)| !as_filled(&t.text, old, c)));
+        if theirs {
+            c.org_signature = made;
+            changed = true;
+        } else if due || refill {
             changed |= c.keep_signature(there.as_ref().map(|s| s.name.as_str()), sig.clone()).is_ok();
             c.org_signature = made;
         }
@@ -128,7 +198,8 @@ impl Session {
         let mut changed = false;
         let mut configs: Vec<AccountConfig> = self.accounts.iter().map(|a| a.config.clone()).collect();
         for c in &mut configs {
-            if self.impose_org_signature(c, None) {
+            // Not a data file's: nothing is sent from one.
+            if c.email.contains('@') && self.impose_org_signature(c, None) {
                 changed = true;
                 if let Some(a) = self.accounts.iter_mut().find(|a| a.config.id == c.id) {
                     a.config = c.clone();
@@ -250,6 +321,13 @@ impl Session {
     }
 }
 
+/// Whether `text` is template `template` as it was filled for `c`, whatever its spacing (a line
+/// with nothing in it was kept by earlier versions).
+fn as_filled(text: &str, template: &str, c: &AccountConfig) -> bool {
+    let words = |s: &str| s.split_whitespace().map(str::to_string).collect::<Vec<_>>();
+    words(text) == words(&fill(template, &Session::details_of(c), false))
+}
+
 /// Whether `body` ends with `disclaimer` on lines of its own: under it already, not in a reply's
 /// quote of a message that had it (`> This message…`).
 fn ends_with_disclaimer(body: &str, disclaimer: &str) -> bool {
@@ -271,5 +349,9 @@ mod tests {
         let text = fill("{name}\n{title}, {department}\nPhone: {phone}\n{nonsense} and { braces }\nThanks", &values, false);
         assert_eq!(text, "Zoe <Park>\nEditor, \n{nonsense} and { braces }\nThanks");
         assert_eq!(fill("<b>{name}</b>{", &values, true), "<b>Zoe &lt;Park&gt;</b>{");
+        // In HTML too, what's between two breaks; never half of a tag.
+        let html = "<p><b>{name}</b><br>{title}<br>{department}<br><span>Phone:</span> {phone}<br>Street<br><i>{office}</i></p>";
+        assert_eq!(fill(html, &values, true), "<p><b>Zoe &lt;Park&gt;</b><br>Editor<br>Street<br><i></i></p>");
+        assert_eq!(fill("<b>X</b><br>{phone}", &values, true), "<b>X</b>");
     }
 }

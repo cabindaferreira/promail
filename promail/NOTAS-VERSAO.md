@@ -1,3 +1,12 @@
+## Novidades da 1.11.0
+
+- **Cada marca com a sua assinatura.** Cada caixa de correio usa só a assinatura da sua empresa. Ao mudar o remetente (campo **De**), a assinatura e o aviso legal mudam com ele, também quando a conta tem um endereço de outra empresa do grupo. As contas de fora do grupo deixam de receber a assinatura da empresa principal. Se uma mensagem ainda levar a assinatura de outra marca (alterada à mão ou colada), o Promail avisa antes de enviar.
+- **Imagens dentro do e-mail.** O logótipo da assinatura segue dentro da mensagem, em vez de ficar num site: quem recebe vê-o logo. As assinaturas que já existem, com imagens da Internet, são corrigidas sozinhas.
+- **Configurar é simples**: em Definições › Escrita e assinaturas vê-se cada caixa e a assinatura que usa. Na janela **Assinaturas** escolhe-se a **caixa de correio**, carrega-se em **Assinatura da** empresa e preenche-se nome, cargo e telefone. O que ficar vazio não aparece (antes saía "Telefone:" sem número).
+- **Pré-visualização corrigida**: as assinaturas simples apareciam em branco no editor; agora vê-se exatamente o que é enviado, com a imagem.
+- **Modelos corrigidos**: vêm com o logótipo, a morada e o site da empresa; os textos de exemplo ("Cargo", número inventado, "Rua Exemplo") e a fotografia de exemplo nunca são enviados; os ícones das redes sociais só aparecem com a página preenchida.
+- **Imagens recebidas**: um clique numa imagem abre-a. No pacote da empresa, as imagens dos e-mails recebidos passam a aparecer logo, exceto no Lixo Eletrónico, nos remetentes bloqueados e nas imagens de rastreio (muda-se em Definições › Privacidade e segurança).
+
 ## Novidades da 1.10.1
 
 - **Responder no painel de leitura**: com certas larguras de janela, a barra de escrita não cabia e empurrava a resposta para fora da janela, do lado direito (o botão **Escrever com IA** ficava cortado e o texto também). Agora a barra ajusta-se a qualquer largura: quando falta espaço, os botões menos usados passam para o menu **⋯**.

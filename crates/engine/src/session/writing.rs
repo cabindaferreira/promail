@@ -15,6 +15,7 @@ mod quote;
 mod reactions;
 mod reopen;
 mod sending;
+mod signature_pictures;
 mod signatures;
 mod tables;
 mod templates;
@@ -26,6 +27,8 @@ pub use groups::RecipientGroups;
 pub use quote::Quote;
 pub use reactions::Reactions;
 pub use sending::SendBlock;
+pub(crate) use signature_pictures::as_sent;
+pub use signature_pictures::{STAND_IN_LOGO, STAND_IN_PHOTO, is_stand_in};
 pub use signatures::signature_parts;
 #[cfg(test)]
 pub(crate) use templates::{TEMPLATE_TEXT_MAX, TEMPLATES_MAX};
@@ -48,6 +51,8 @@ pub enum SendCheck {
     /// other (each organisation outside the sender's own counted once, each address at a big mail
     /// service on its own).
     Exposed { count: usize },
+    /// Promail: the signature in it is another company's (`company`) than the one it's from.
+    OtherBrand { company: String, from: String },
 }
 
 /// What a reply or forward goes with ([`Session::reply_head`]).
@@ -598,6 +603,10 @@ impl Session {
                 found.push(SendCheck::Lookalike { address: a.email.trim().to_string(), like: like.to_string() });
             }
         }
+        if let Some(company) = self.other_brand_in(c) {
+            let from = self.account(&c.account).map(|a| a.config.sender(&c.from).email).unwrap_or_default();
+            found.push(SendCheck::OtherBrand { company, from });
+        }
         let mine = self.account(&c.account).map(|a| lookalike::domain_of(&a.config.sender(&c.from).email)).unwrap_or_default();
         let mut people = BTreeSet::new();
         for a in d.to.iter().chain(&d.cc) {
@@ -643,7 +652,8 @@ impl Session {
         self.can_send(&c.account)?;
         let mut d = self.draft_of(&c, false)?;
         // The organisation's disclaimer, as it's sent (issue #245).
-        if let Some(email) = self.account(&c.account).map(|a| a.config.email.clone()) {
+        // Promail: the company's of the address it's from (one of the account's others).
+        if let Some(email) = self.account(&c.account).map(|a| a.config.sender(&c.from).email) {
             self.add_disclaimer(&email, &mut d);
         }
         if sending::no_recipient(&d) {

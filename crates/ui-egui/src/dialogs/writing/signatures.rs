@@ -11,6 +11,20 @@ use super::signature_templates::{
 use super::signature_visual::{self as visual, Visual};
 use super::*;
 
+/// Promail: what a signature is made from while its code is still as it was made: the company's
+/// template, or a ready-made one. Changing the person's details makes it again.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Source {
+    Company,
+    Template(usize),
+}
+
+/// The person's details asked for, and what each is called.
+const ASKED: [(&str, &str); 5] =
+    [("name", "Nome"), ("title", "Cargo"), ("department", "Departamento"), ("phone", "Telefone"), ("mobile", "Telemóvel")];
+/// Those only a ready-made signature with social icons takes.
+const PAGES: [(&str, &str); 3] = [("linkedin", "Página do LinkedIn"), ("facebook", "Página do Facebook"), ("instagram", "Página do Instagram")];
+
 /// The signature editor: the account's signatures, the one being edited in a message editor of
 /// its own (so it can be formatted, or pasted from Outlook with its look), and its defaults.
 #[derive(Clone, Debug)]
@@ -37,6 +51,8 @@ pub struct SignatureForm {
     pub(crate) web: Vec<String>,
     /// The details typed in the boxes: for another template, and the account's once saved.
     pub(crate) typed: std::collections::BTreeMap<String, String>,
+    /// Promail: what the code was made from, and the code it made.
+    pub(crate) source: Option<(Source, String)>,
     /// Which goes into new messages, and which into replies and forwards (`None`: none).
     pub for_new: Option<String>,
     pub for_reply: Option<String>,
@@ -119,6 +135,7 @@ impl SignatureForm {
             show_code: false,
             web: Vec::new(),
             typed: Default::default(),
+            source: None,
             for_new: config.signature_new.clone(),
             for_reply: config.signature_reply.clone(),
             picked: false,
@@ -161,7 +178,92 @@ impl SignatureForm {
         self.pictures = pictures;
         self.visual = Visual::default();
         self.web.clear();
+        self.source = None;
+        // The company's, still as it was filled in: made again as the details change.
+        if let Some(made) = self.company_code(s).filter(|_| sig.is_some())
+            && self.full_code().as_deref() == Some(made.as_str())
+        {
+            self.source = Some((Source::Company, self.code.clone().unwrap_or_default()));
+        }
         self.loaded = self.params();
+    }
+
+    /// The code with its pictures written in.
+    fn full_code(&self) -> Option<String> {
+        self.code.as_deref().map(|c| promail_engine::mime::code_with_pictures(c, &self.pictures))
+    }
+
+    /// The person's details as the account has them, and over them what was typed here.
+    fn known(&self, s: &Session) -> std::collections::BTreeMap<String, String> {
+        let mut d = s.account(&self.account).map(|a| Session::details_of(&a.config)).unwrap_or_default();
+        d.extend(self.typed.iter().map(|(k, v)| (k.clone(), v.clone())));
+        d
+    }
+
+    /// The company's signature for this account, filled in with the details as they are here.
+    fn company_code(&self, s: &Session) -> Option<String> {
+        let mut c = s.account(&self.account)?.config.clone();
+        c.details = self.known(s);
+        Some(s.org_signature(&c)?.0.code).filter(|c| !c.is_empty())
+    }
+
+    /// Promail: made from a template and not changed by hand since.
+    fn live(&self) -> Option<Source> {
+        self.source.as_ref().filter(|(_, made)| Some(made) == self.code.as_ref()).map(|(from, _)| *from)
+    }
+
+    /// Detail `key` of the person's is `text`: the signature made again with it.
+    pub(crate) fn tell(&mut self, s: &Session, key: &str, text: &str) {
+        self.typed.insert(key.to_string(), text.to_string());
+        self.make_again(s);
+    }
+
+    /// The code made again from its template, the photo and logo chosen kept.
+    fn make_again(&mut self, s: &Session) {
+        let Some(from) = self.live() else { return };
+        let (photo, logo) = (self.own_picture(true), self.own_picture(false));
+        self.make(s, from, photo, logo);
+    }
+
+    fn make(&mut self, s: &Session, from: Source, photo: Option<Vec<u8>>, logo: Option<Vec<u8>>) {
+        let code = match from {
+            Source::Company => self.company_code(s),
+            Source::Template(i) => TEMPLATES.get(i).map(|t| t.html(&self.details(s), Accent::nth(self.accent))),
+        };
+        let Some(code) = code else { return };
+        self.take_code(&code);
+        if matches!(from, Source::Template(_)) {
+            for (is_photo, bytes) in [(true, photo), (false, logo)] {
+                if let Some(b) = bytes {
+                    self.put_template_picture(is_photo, &b);
+                }
+            }
+        }
+        self.source = Some((from, self.code.clone().unwrap_or_default()));
+    }
+
+    /// Promail: the company's signature as the one of this account, for new messages and
+    /// replies: made anew from what the company gives and the person's details.
+    pub fn use_company(&mut self, s: &Session, acts: &mut Vec<Action>) -> bool {
+        let Some(name) = s.account(&self.account).and_then(|a| s.org_signature(&a.config)).map(|(_, r)| r.name) else { return false };
+        if !self.is_empty() {
+            if self.problem().is_some() {
+                return false;
+            }
+            self.save(acts);
+        }
+        let had = self.names.iter().find(|n| n.eq_ignore_ascii_case(&name)).cloned();
+        self.load(s, had.as_deref());
+        // Just saved here under that name, not yet in the account.
+        self.editing = had;
+        self.name = name.clone();
+        self.make(s, Source::Company, None, None);
+        self.for_new = Some(name.clone());
+        self.for_reply = Some(name);
+        self.picked = true;
+        self.gallery = false;
+        self.show_code = false;
+        true
     }
 
     /// A name no signature has: "Signature", else "Signature 2"…
@@ -229,7 +331,7 @@ impl SignatureForm {
         acts.push(Action::Run("account.setSignature", params));
         // Promail: what was typed of the person is theirs from now on, for the next template.
         let mut keep: serde_json::Map<String, Value> =
-            self.typed.iter().filter(|(k, _)| !matches!(k.as_str(), "email" | "website")).map(|(k, v)| (k.clone(), json!(v))).collect();
+            self.typed.iter().filter(|(k, _)| promail_engine::DETAILS.contains(&k.as_str())).map(|(k, v)| (k.clone(), json!(v))).collect();
         if !keep.is_empty() {
             keep.insert("account".into(), json!(self.account));
             acts.push(Action::Run("account.details", Value::Object(keep)));
@@ -328,16 +430,14 @@ impl SignatureForm {
         // The photo and logo of the one before, else the account's own photo: changing template
         // doesn't start again.
         let photo = self.own_picture(true).or_else(|| s.account_photo(&self.account).map(|b| b.to_vec()));
-        let logo = self.own_picture(false);
-        let details = self.details(s);
+        // The company's logo where the person chose none.
+        let logo = self.own_picture(false).or_else(|| {
+            let email = &s.account(&self.account)?.config.email;
+            promail_engine::mime::data_picture(&s.organisation.signature_for(email)?.logo)
+        });
         self.load(s, None);
         self.name = self.free_name_from(tpl.name.to_string());
-        self.take_code(&tpl.html(&details, Accent::nth(self.accent)));
-        for (is_photo, bytes) in [(true, photo), (false, logo)] {
-            if let Some(b) = bytes {
-                self.put_template_picture(is_photo, &b);
-            }
-        }
+        self.make(s, Source::Template(i), photo, logo);
         self.gallery = false;
         self.show_code = false;
         true
@@ -345,13 +445,17 @@ impl SignatureForm {
 
     /// The person's details: the account's, and over them what was typed here.
     fn details(&self, s: &Session) -> Details {
-        let mut d = s.account(&self.account).map(|a| Session::details_of(&a.config)).unwrap_or_default();
-        d.extend(self.typed.iter().map(|(k, v)| (k.clone(), v.clone())));
-        let mut out = Details::from_map(&d);
-        if let Some(w) = self.typed.get("website") {
-            out.website = w.trim_start_matches("https://").trim_start_matches("http://").to_string();
+        let mut d = self.known(s);
+        // The company's own where the person gave none.
+        let email = s.account(&self.account).map(|a| a.config.email.clone()).unwrap_or_default();
+        if let Some(rule) = s.organisation.signature_for(&email) {
+            for (k, v) in &rule.details {
+                if d.get(k).is_none_or(|h| h.trim().is_empty()) {
+                    d.insert(k.clone(), v.clone());
+                }
+            }
         }
-        out
+        Details::known(&d)
     }
 
     /// The person's own photo or logo in a template's place for it (not the stand-in).
@@ -360,7 +464,7 @@ impl SignatureForm {
         let full = mime::code_with_pictures(self.code.as_deref()?, &self.pictures);
         let tag = full.get(Self::template_picture(&full, if photo { PHOTO_ALT } else { LOGO_ALT })?)?;
         let src = tag.split_once("src=\"")?.1.split('"').next()?;
-        mime::data_picture(src).filter(|b| !signature_templates::is_stand_in(b))
+        mime::data_picture(src).filter(|b| !promail_engine::is_stand_in(b))
     }
 
     /// Promail: a signature copied from another program (`html`, its pictures made small
@@ -480,12 +584,120 @@ impl SignatureForm {
         true
     }
 
+    /// Whether the template's own logo or photo is still there, for the person's.
+    fn has_stand_in(&self) -> bool {
+        self.pictures.iter().any(|p| promail_engine::mime::data_picture(p).is_some_and(|b| promail_engine::is_stand_in(&b)))
+    }
+
+    /// A picture the person chose for the template: it goes on being made from it.
+    pub fn choose_template_picture(&mut self, photo: bool, bytes: &[u8]) -> bool {
+        let from = self.live();
+        let put = self.put_template_picture(photo, bytes);
+        if let Some(from) = from.filter(|_| put) {
+            self.source = Some((from, self.code.clone().unwrap_or_default()));
+        }
+        put
+    }
+
     /// The code in a file (as [`mime::signature_file`] reads it), with its pictures written in.
     pub fn take_code(&mut self, html: &str) {
         let (code, pictures) = promail_engine::mime::code_without_pictures(&promail_engine::mime::signature_code(html));
         self.code = Some(code);
         self.pictures = pictures;
     }
+}
+
+/// The accounts mail is sent from, a company's together, each with the signature it uses.
+pub(crate) fn sending_accounts(s: &Session) -> Vec<(String, String, String)> {
+    let mut all: Vec<(String, String, String)> = s
+        .accounts
+        .iter()
+        .filter(|a| !a.is_data_file() && !a.config.is_calendar_only())
+        .map(|a| {
+            let c = &a.config;
+            let uses = match (c.default_signature(false), c.default_signature(true)) {
+                (None, None) => "sem assinatura".to_string(),
+                (Some(n), Some(r)) if n.name != r.name => format!("{}, respostas: {}", n.name, r.name),
+                (Some(g), _) => g.name.clone(),
+                (None, Some(g)) => format!("só respostas: {}", g.name),
+            };
+            (c.id.clone(), c.email.clone(), uses)
+        })
+        .collect();
+    all.sort_by_key(|(_, email, _)| (domain_of(email), email.to_lowercase()));
+    all
+}
+
+/// Promail: whose signature it is: each account has its own, picked here. The one picked.
+fn account_picker(ui: &mut Ui, f: &SignatureForm, s: &Session, t: &Tokens) -> Option<String> {
+    let all = sending_accounts(s);
+    if f.insert || all.len() < 2 {
+        return None;
+    }
+    let mut chosen = None;
+    ui.label(RichText::new("Caixa de correio").color(t.dim).small());
+    let shown = all.iter().find(|(id, ..)| *id == f.account).map(|(_, email, _)| email.clone()).unwrap_or_default();
+    egui::ComboBox::from_id_salt("signature-account")
+        .width(ui.available_width().min(460.0))
+        .selected_text(shown)
+        .show_ui(ui, |ui| {
+            let mut last = None;
+            for (id, email, uses) in &all {
+                let domain = domain_of(email);
+                if last != domain {
+                    ui.label(RichText::new(domain.clone().unwrap_or_default()).color(t.dim).small());
+                    last = domain;
+                }
+                if ui.selectable_label(*id == f.account, format!("{email}  ({uses})")).clicked() && *id != f.account {
+                    chosen = Some(id.clone());
+                }
+            }
+        })
+        .response
+        .accessible_name("Caixa de correio");
+    ui.add_space(6.0);
+    chosen
+}
+
+/// Promail: the person's details in boxes, while the signature is as its template made it: each
+/// change makes it again.
+fn details_boxes(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens) {
+    let Some(from) = f.live() else { return };
+    let known = f.known(s);
+    let pages = matches!(from, Source::Template(i) if TEMPLATES.get(i).is_some_and(|p| p.has_socials()));
+    let asked: Vec<(&str, &str)> = ASKED.iter().chain(if pages { PAGES.iter() } else { [].iter() }).copied().collect();
+    let gap = 12.0;
+    let width = ((ui.available_width() - gap * 2.0) / 3.0).floor();
+    let mut told: Option<(&str, String)> = None;
+    for row in asked.chunks(3) {
+        ui.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = gap;
+            for (key, label) in row {
+                ui.allocate_ui_with_layout(vec2(width, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+                    ui.set_width(width);
+                    ui.label(RichText::new(*label).color(t.dim).small());
+                    let mut now = known.get(*key).cloned().unwrap_or_default();
+                    let r =
+                        ui.push_id(("signature-detail", *key), |ui| ui.add(crate::widgets::line_edit(&mut now).desired_width(f32::INFINITY))).inner;
+                    if r.changed() {
+                        told = Some((*key, now));
+                    }
+                    r.accessible_name(*label);
+                });
+            }
+        });
+        ui.add_space(2.0);
+    }
+    if let Some((key, now)) = told {
+        f.tell(s, key, &now);
+    }
+    ui.horizontal(|ui| {
+        ui.label(RichText::new("O que ficar vazio não aparece na assinatura.").color(t.dim).small());
+        if ui.link(RichText::new("Mudar o resto do texto").small()).clicked() {
+            f.source = None;
+        }
+    });
+    ui.add_space(4.0);
 }
 
 /// The editor's state (undo, the selection); a copy starts afresh.
@@ -531,6 +743,15 @@ fn default_picker(ui: &mut Ui, t: &Tokens, id: &str, label: &str, names: &[Strin
 pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {
     ui.set_width(crate::sizes::DIALOG_L);
     title(ui, t, "Signatures");
+    // Promail: another account's: this one's kept first.
+    let next = account_picker(ui, f, s, t);
+    if let Some(next) = next.filter(|_| f.is_empty() || f.problem().is_none()) {
+        if !f.is_empty() {
+            f.save(acts);
+        }
+        push_defaults(f, acts);
+        *f = SignatureForm::new(s, &next, false);
+    }
     // Which one: picked from the account's (the one being edited saved first), a new one, or
     // this one deleted.
     let mut pick: Option<Option<String>> = None;
@@ -562,8 +783,26 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         if ui.button(tl!("New")).clicked() {
             pick = Some(None);
         }
+        // Promail: the company's own, one click away.
+        let company = s.account(&f.account).and_then(|a| s.organisation.signature_for(&a.config.email));
+        if let Some(rule) = company.filter(|r| !r.locked) {
+            let on = matches!(f.live(), Some(Source::Company)) && f.in_use();
+            let label = format!("Assinatura da {}", rule.details.get("company").unwrap_or(&rule.name));
+            if ui
+                .add(egui::Button::new(label).selected(on))
+                .on_hover_text("A assinatura da empresa, com os seus dados e o logótipo, já em uso nesta caixa")
+                .clicked()
+                && !on
+            {
+                f.use_company(s, acts);
+            }
+        }
         // Promail: a ready-made one to start from.
-        if ui.selectable_label(f.gallery, "Modelos…").on_hover_text("Assinaturas prontas, com logótipo, fotografia ou ícones").clicked() {
+        if ui
+            .add(egui::Button::new("Modelos…").selected(f.gallery))
+            .on_hover_text("Assinaturas prontas, com logótipo, fotografia ou ícones")
+            .clicked()
+        {
             f.gallery = !f.gallery;
         }
         // Promail: one copied from another program, photo and all.
@@ -723,9 +962,7 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
     if ok || closing {
         let empty = f.is_empty();
         f.save(acts);
-        // A default naming one that isn't kept (emptied) is none.
-        let kept = |d: &Option<String>| d.clone().filter(|n| f.names.iter().any(|x| x.eq_ignore_ascii_case(n)));
-        acts.push(Action::Run("account.signatureDefaults", json!({"account": f.account, "new": kept(&f.for_new), "reply": kept(&f.for_reply)})));
+        push_defaults(f, acts);
         if f.to_domain && !empty {
             copy_to_domain(f, &others, acts);
         }
@@ -740,6 +977,12 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         f.put_back(s, acts);
     }
     !cancel
+}
+
+/// The account's defaults as they're chosen; one that isn't kept (emptied) is none.
+fn push_defaults(f: &SignatureForm, acts: &mut Vec<Action>) {
+    let kept = |d: &Option<String>| d.clone().filter(|n| f.names.iter().any(|x| x.eq_ignore_ascii_case(n)));
+    acts.push(Action::Run("account.signatureDefaults", json!({"account": f.account, "new": kept(&f.for_new), "reply": kept(&f.for_reply)})));
 }
 
 /// The signature as saved, into each of `others` under the same name (one of that name there is
@@ -853,7 +1096,7 @@ fn signature_visual(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens,
     if code.trim().is_empty() {
         ui.add_space(12.0);
         ui.label(
-            RichText::new("Escolha um modelo em «Modelos…», ou copie uma assinatura de outro programa e carregue em «Colar assinatura».")
+            RichText::new("Carregue na assinatura da empresa, escolha um modelo em «Modelos…», ou copie uma assinatura de outro programa e carregue em «Colar assinatura».")
                 .color(t.dim),
         );
         ui.add_space(12.0);
@@ -882,13 +1125,18 @@ fn signature_visual(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens,
             acts.push(Action::SignatureWebPictures);
         }
     });
+    if f.has_stand_in() {
+        ui.label(RichText::new("A imagem de exemplo do modelo não é enviada: escolha a sua.").color(t.dim).small());
+    }
     ui.add_space(4.0);
     let details = f.details(s);
     f.visual.follow(&code, &f.pictures, &details);
-    if let Some((code, typed)) = f.visual.show(ui, t, &f.pictures) {
+    if let Some((code, typed)) = f.visual.show(ui, t, &f.pictures, f.live().is_none()) {
         f.code = Some(code);
         f.typed.extend(typed.into_iter().map(|(k, v)| (k.to_string(), v)));
     }
+    ui.add_space(6.0);
+    details_boxes(ui, f, s, t);
 }
 
 /// The signature as HTML code: the code, from a file too, saved as written.

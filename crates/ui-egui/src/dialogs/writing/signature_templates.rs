@@ -29,8 +29,7 @@ const ICONS_IN: [u8; 3] = [0x1F, 0x4E, 0x79];
 pub(crate) const PREVIEW_KEY: [u8; 3] = [0xFF, 0x00, 0xFF];
 
 /// The pictures they show, small PNGs kept with the program.
-const LOGO: &[u8] = include_bytes!("../../look/signature/placeholder-logo.png");
-const PHOTO: &[u8] = include_bytes!("../../look/signature/placeholder-photo.png");
+use promail_engine::{STAND_IN_LOGO as LOGO, STAND_IN_PHOTO as PHOTO};
 const ICON_PHONE: &[u8] = include_bytes!("../../look/signature/icon-phone.png");
 const ICON_MAIL: &[u8] = include_bytes!("../../look/signature/icon-mail.png");
 const ICON_GLOBE: &[u8] = include_bytes!("../../look/signature/icon-globe.png");
@@ -71,6 +70,11 @@ impl SignatureTemplate {
     /// Its look in the gallery, as PNG, drawn in [`PREVIEW_KEY`].
     pub fn preview_png(&self) -> &'static [u8] {
         self.preview
+    }
+
+    /// Whether it has icons of social pages.
+    pub fn has_socials(&self) -> bool {
+        matches!(self.key, "cartao" | "colunas")
     }
 
     /// The name of its look's picture: `preview-<this>.png`.
@@ -236,6 +240,10 @@ pub(crate) struct Details {
     pub email: String,
     pub address: String,
     pub website: String,
+    /// The person's or company's pages; one not given has no icon.
+    pub linkedin: String,
+    pub facebook: String,
+    pub instagram: String,
 }
 
 /// Mail services whose domain is no one's website.
@@ -283,12 +291,39 @@ impl Details {
             email,
             address: get("office").unwrap_or_else(|| "Rua Exemplo, 123, Luanda".into()),
             website: domain.map_or_else(|| "www.empresa.com".into(), |d| format!("www.{}", d.trim_start_matches("www."))),
+            linkedin: "www.linkedin.com".into(),
+            facebook: "www.facebook.com".into(),
+            instagram: "www.instagram.com".into(),
         }
+    }
+
+    /// As [`Details::from_map`], but what isn't known is left out: the words that say what goes
+    /// there ("Cargo", a made-up number) were sent to customers.
+    pub fn known(d: &BTreeMap<String, String>) -> Details {
+        let get = |k: &str| d.get(k).map(|v| v.trim().to_string()).unwrap_or_default();
+        let page = |k: &str| get(k).trim_start_matches("https://").trim_start_matches("http://").trim_end_matches('/').to_string();
+        let mut out = Details::from_map(d);
+        if get("phone").is_empty() && get("mobile").is_empty() {
+            out.phone.clear();
+        }
+        for (key, slot) in [("name", &mut out.name), ("title", &mut out.title), ("company", &mut out.company), ("office", &mut out.address)] {
+            if get(key).is_empty() {
+                slot.clear();
+            }
+        }
+        if out.website == "www.empresa.com" {
+            out.website.clear();
+        }
+        if !page("website").is_empty() {
+            out.website = page("website");
+        }
+        (out.linkedin, out.facebook, out.instagram) = (page("linkedin"), page("facebook"), page("instagram"));
+        out
     }
 
     /// The title, and the department after it when there's one.
     fn role(&self) -> String {
-        if self.department.is_empty() { self.title.clone() } else { format!("{} · {}", self.title, self.department) }
+        [&self.title, &self.department].into_iter().filter(|p| !p.is_empty()).cloned().collect::<Vec<_>>().join(" · ")
     }
 }
 
@@ -318,17 +353,28 @@ const MUTED: &str = "#6B7280";
 const LINE: &str = "#D1D5DB";
 const LINK: &str = "color:#374151;text-decoration:none;";
 
-/// Whether `png` is a template's own logo or photo, kept for the person's.
-pub(crate) fn is_stand_in(png: &[u8]) -> bool {
-    png == LOGO || png == PHOTO
-}
-
 /// A picture's `<img>`, `side` points square.
 fn img(png: &[u8], alt: &str, side: u32) -> String {
     format!(
         "<img src=\"{}\" width=\"{side}\" height=\"{side}\" alt=\"{alt}\" style=\"display:block;border:0;width:{side}px;height:{side}px;\">",
         data_png(png)
     )
+}
+
+/// `text` in a `<div>` of this style; nothing where there's no text.
+fn line(style: &str, text: &str) -> String {
+    if text.is_empty() { String::new() } else { format!("<div style=\"{style}\">{}</div>", esc(text)) }
+}
+
+/// The role and the company (in `accent`, bold) in a line, a dot between when there are both.
+fn role_and_company(d: &Details, colour: &str, accent: Accent) -> String {
+    let company = if d.company.is_empty() {
+        String::new()
+    } else {
+        format!("<span style=\"color:{};font-weight:bold;\">{}</span>", accent.hex(), esc(&d.company))
+    };
+    let parts: Vec<String> = [esc(&d.role()), company].into_iter().filter(|p| !p.is_empty()).collect();
+    if parts.is_empty() { String::new() } else { format!("<div style=\"color:{colour};\">{}</div>", parts.join(" &nbsp;·&nbsp; ")) }
 }
 
 /// The ways of reaching the person, in order: (icon, its name, a letter, the text, its link).
@@ -339,6 +385,7 @@ fn ways(d: &Details) -> Vec<(&'static [u8], &'static str, &'static str, String, 
     }
     out.push((ICON_MAIL, "E-mail", "E", d.email.clone(), format!("mailto:{}", d.email)));
     out.push((ICON_GLOBE, "Site", "W", d.website.clone(), format!("https://{}", d.website)));
+    out.retain(|(.., text, _)| !text.is_empty());
     out
 }
 
@@ -355,7 +402,7 @@ fn icon_rows(d: &Details, accent: Accent, address: bool) -> String {
         .into_iter()
         .map(|(icon, alt, _, text, href)| row(icon, alt, format!("<a href=\"{}\" style=\"{LINK}\">{}</a>", esc(&href), esc(&text))))
         .collect();
-    if address {
+    if address && !d.address.is_empty() {
         rows.push_str(&row(ICON_PIN, "Morada", format!("<span style=\"color:{MUTED};\">{}</span>", esc(&d.address))));
     }
     format!("{TABLE}\">{rows}</table>")
@@ -398,12 +445,14 @@ fn letter_line(d: &Details, accent: Accent) -> String {
 fn socials(d: &Details, accent: Accent) -> String {
     let whatsapp = tel(d.mobile.as_deref().unwrap_or(&d.phone)).trim_start_matches('+').to_string();
     let cells: String = [
-        (SOCIAL_LINKEDIN, "LinkedIn", "https://www.linkedin.com/".to_string()),
-        (SOCIAL_FACEBOOK, "Facebook", "https://www.facebook.com/".to_string()),
-        (SOCIAL_INSTAGRAM, "Instagram", "https://www.instagram.com/".to_string()),
+        (SOCIAL_LINKEDIN, "LinkedIn", format!("https://{}", d.linkedin)),
+        (SOCIAL_FACEBOOK, "Facebook", format!("https://{}", d.facebook)),
+        (SOCIAL_INSTAGRAM, "Instagram", format!("https://{}", d.instagram)),
         (SOCIAL_WHATSAPP, "WhatsApp", format!("https://wa.me/{whatsapp}")),
     ]
     .iter()
+    // One with no page, or no number, isn't shown: it led nowhere.
+    .filter(|(.., href)| !href.ends_with('/'))
     .map(|(icon, alt, href)| format!("<td style=\"padding:0 6px 0 0;\"><a href=\"{}\">{}</a></td>", esc(href), img(&icon_in(icon, accent), alt, 24)))
     .collect();
     format!("{TABLE}\"><tr>{cells}</tr></table>")
@@ -469,14 +518,12 @@ fn minimal(d: &Details, a: Accent) -> String {
     format!(
         "{TABLE}{FONT}max-width:600px;\"><tr><td style=\"padding:0;\">\
          {name}\
-         <div style=\"color:{MUTED};\">{role} &nbsp;·&nbsp; <span style=\"color:{accent};font-weight:bold;\">{company}</span></div>\
+         {about}\
          </td></tr>\
          <tr><td style=\"padding:8px 0;\">{rule}</td></tr>\
          <tr><td style=\"padding:0;font-size:12px;\">{line}</td></tr></table>",
         name = name_line(d, 16, NAME),
-        role = esc(&d.role()),
-        company = esc(&d.company),
-        accent = a.hex(),
+        about = role_and_company(d, MUTED, a),
         rule = rule(&a.hex(), 40, 2),
         line = letter_line(d, a),
     )
@@ -489,13 +536,15 @@ fn bar(d: &Details, a: Accent) -> String {
          <td width=\"4\" bgcolor=\"{accent}\" style=\"width:4px;background-color:{accent};font-size:0;line-height:0;\">&nbsp;</td>\
          <td style=\"padding:2px 0 2px 16px;vertical-align:top;\">\
          {name}\
-         <div style=\"color:{TEXT};\">{role}</div>\
-         <div style=\"font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:{accent};padding:2px 0 8px;\">{company}</div>\
+         {role}{company}\
          {contacts}</td></tr></table>",
         accent = a.hex(),
         name = name_line(d, 18, NAME),
-        role = esc(&d.role()),
-        company = esc(&d.company),
+        role = line(&format!("color:{TEXT};"), &d.role()),
+        company = line(
+            &format!("font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:{};padding:2px 0 8px;", a.hex()),
+            &d.company
+        ),
         contacts = icon_rows(d, a, false),
     )
 }
@@ -505,20 +554,18 @@ fn bar(d: &Details, a: Accent) -> String {
 fn card(d: &Details, a: Accent) -> String {
     format!(
         "{TABLE}{FONT}max-width:600px;\"><tr>\
-         <td style=\"padding:0 20px 0 0;vertical-align:top;\">{photo}</td>\
+         <td width=\"116\" style=\"width:116px;padding:0 20px 0 0;vertical-align:top;\">{photo}</td>\
          <td style=\"padding:0;vertical-align:top;\">\
          {name}\
-         <div style=\"font-weight:bold;color:{accent};\">{role}</div>\
-         <div style=\"color:{MUTED};\">{company}</div>\
+         {role}{company}\
          <div style=\"padding:8px 0;\">{rule}</div>\
          {contacts}\
          <div style=\"padding-top:8px;\">{socials}</div>\
          </td></tr></table>",
         photo = photo_tag(&data_png(PHOTO)),
         name = name_line(d, 18, NAME),
-        accent = a.hex(),
-        role = esc(&d.role()),
-        company = esc(&d.company),
+        role = line(&format!("font-weight:bold;color:{};", a.hex()), &d.role()),
+        company = line(&format!("color:{MUTED};"), &d.company),
         rule = rule(&a.hex(), 32, 2),
         contacts = icon_rows(d, a, false),
         socials = socials(d, a),
@@ -534,13 +581,12 @@ fn logo_divider(d: &Details, a: Accent) -> String {
          <td width=\"1\" bgcolor=\"{LINE}\" style=\"width:1px;background-color:{LINE};font-size:0;line-height:0;\">&nbsp;</td>\
          <td style=\"padding:0 0 0 20px;vertical-align:middle;\">\
          {name}\
-         <div style=\"color:{TEXT};\">{role}</div>\
-         <div style=\"font-weight:bold;color:{NAME};padding-bottom:6px;\">{company}</div>\
+         {role}{company}\
          {contacts}</td></tr></table>",
         logo = logo(LOGO_BOX),
         name = name_line(d, 17, &a.hex()),
-        role = esc(&d.role()),
-        company = esc(&d.company),
+        role = line(&format!("color:{TEXT};"), &d.role()),
+        company = line(&format!("font-weight:bold;color:{NAME};padding-bottom:6px;"), &d.company),
         contacts = letter_rows(d, a),
     )
 }
@@ -548,26 +594,34 @@ fn logo_divider(d: &Details, a: Accent) -> String {
 /// 5. One discreet line: the name, role, company, phone and email, apart by thin bars.
 fn compact(d: &Details, a: Accent) -> String {
     let bar = format!("<span style=\"color:{};\">&nbsp;&nbsp;|&nbsp;&nbsp;</span>", a.tint(0.35));
-    format!(
-        "{TABLE}{FONT}font-size:12px;max-width:600px;\"><tr><td style=\"padding:0;color:{MUTED};\">\
-         <span style=\"font-weight:bold;color:{NAME};\">{name}</span>{bar}{role}{bar}<span style=\"color:{accent};font-weight:bold;\">{company}</span>{bar}\
-         <a href=\"tel:{tel}\" style=\"color:{MUTED};text-decoration:none;\">{phone}</a>{bar}\
-         <a href=\"mailto:{email}\" style=\"color:{MUTED};text-decoration:none;\">{email}</a>\
-         </td></tr></table>",
-        name = esc(&d.name),
-        role = esc(&d.role()),
-        accent = a.hex(),
-        company = esc(&d.company),
-        tel = esc(&tel(&d.phone)),
-        phone = esc(&d.phone),
-        email = esc(&d.email),
-    )
+    let span = |style: &str, text: &str| if text.is_empty() { String::new() } else { format!("<span style=\"{style}\">{}</span>", esc(text)) };
+    let link = |href: String, text: &str| {
+        if text.is_empty() {
+            String::new()
+        } else {
+            format!("<a href=\"{}\" style=\"color:{MUTED};text-decoration:none;\">{}</a>", esc(&href), esc(text))
+        }
+    };
+    let parts: Vec<String> = [
+        span(&format!("font-weight:bold;color:{NAME};"), &d.name),
+        esc(&d.role()),
+        span(&format!("color:{};font-weight:bold;", a.hex()), &d.company),
+        link(format!("tel:{}", tel(&d.phone)), &d.phone),
+        link(format!("mailto:{}", d.email), &d.email),
+    ]
+    .into_iter()
+    .filter(|p| !p.is_empty())
+    .collect();
+    format!("{TABLE}{FONT}font-size:12px;max-width:600px;\"><tr><td style=\"padding:0;color:{MUTED};\">{}</td></tr></table>", parts.join(&bar))
 }
 
 /// 6. The name large, the logo at the right, contacts with icons in a line, and a button in
 ///    colour to the website.
 fn banner(d: &Details, a: Accent) -> String {
     let item = |icon: &[u8], alt: &str, text: &str, href: &str| {
+        if text.is_empty() {
+            return String::new();
+        }
         format!(
             "<td style=\"padding:0 6px 0 0;vertical-align:middle;\">{}</td>\
              <td style=\"padding:0 16px 0 0;vertical-align:middle;white-space:nowrap;\"><a href=\"{}\" style=\"{LINK}\">{}</a></td>",
@@ -581,23 +635,29 @@ fn banner(d: &Details, a: Accent) -> String {
         item(ICON_MAIL, "E-mail", &d.email, &format!("mailto:{}", d.email)),
     ]
     .concat();
+    let button = if d.website.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "<tr><td colspan=\"2\" style=\"padding:2px 0 0;\">{TABLE}\"><tr>\
+             <td bgcolor=\"{accent}\" style=\"background-color:{accent};border-radius:4px;padding:8px 18px;\">\
+             <a href=\"https://{site}\" style=\"color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:13px;\">Visite o nosso site</a></td>\
+             </tr></table></td></tr>",
+            accent = a.hex(),
+            site = esc(&d.website),
+        )
+    };
     format!(
         "{TABLE}{FONT}width:520px;max-width:600px;\" width=\"520\">\
          <tr><td style=\"padding:0 0 10px;vertical-align:bottom;\">\
          {name}\
-         <div style=\"color:{TEXT};\">{role} &nbsp;·&nbsp; <span style=\"font-weight:bold;color:{accent};\">{company}</span></div></td>\
+         {about}</td>\
          <td align=\"right\" style=\"padding:0 0 10px 16px;vertical-align:bottom;\">{logo}</td></tr>\
          <tr><td colspan=\"2\" style=\"padding:10px 0;border-top:1px solid {LINE};\">{TABLE}\"><tr>{line}</tr></table></td></tr>\
-         <tr><td colspan=\"2\" style=\"padding:2px 0 0;\">{TABLE}\"><tr>\
-         <td bgcolor=\"{accent}\" style=\"background-color:{accent};border-radius:4px;padding:8px 18px;\">\
-         <a href=\"https://{site}\" style=\"color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:13px;\">Visite o nosso site &rarr;</a></td>\
-         </tr></table></td></tr></table>",
+         {button}</table>",
         name = name_line(d, 20, NAME),
-        role = esc(&d.role()),
-        accent = a.hex(),
-        company = esc(&d.company),
+        about = role_and_company(d, TEXT, a),
         logo = logo((150, 50)),
-        site = esc(&d.website),
     )
 }
 
@@ -608,15 +668,16 @@ fn two_columns(d: &Details, a: Accent) -> String {
         "{TABLE}{FONT}max-width:600px;\"><tr>\
          <td style=\"padding:0 22px 0 0;vertical-align:top;\">\
          {name}\
-         <div style=\"color:{TEXT};\">{role}</div>\
-         <div style=\"font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:{accent};padding:2px 0 12px;\">{company}</div>\
+         {role}{company}\
          {socials}</td>\
          <td style=\"padding:0 0 0 22px;vertical-align:top;border-left:2px solid {tint};\">{contacts}</td>\
          </tr></table>",
         name = name_line(d, 18, NAME),
-        role = esc(&d.role()),
-        accent = a.hex(),
-        company = esc(&d.company),
+        role = line(&format!("color:{TEXT};"), &d.role()),
+        company = line(
+            &format!("font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:{};padding:2px 0 12px;", a.hex()),
+            &d.company
+        ),
         socials = socials(d, a),
         tint = a.tint(0.6),
         contacts = icon_rows(d, a, true),
@@ -629,8 +690,12 @@ fn corporate(d: &Details, a: Accent) -> String {
     let label = |what: &str| {
         format!("<div style=\"font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:{};\">{what}</div>", a.hex())
     };
-    let cell = |what: &str, inner: String| format!("<td style=\"padding:0 28px 8px 0;vertical-align:top;\">{}{inner}</td>", label(what));
-    let link = |text: &str, href: &str| format!("<a href=\"{}\" style=\"{LINK}\">{}</a>", esc(href), esc(text));
+    let cell = |what: &str, inner: String| {
+        if inner.is_empty() { String::new() } else { format!("<td style=\"padding:0 28px 8px 0;vertical-align:top;\">{}{inner}</td>", label(what)) }
+    };
+    let link = |text: &str, href: &str| {
+        if text.is_empty() { String::new() } else { format!("<a href=\"{}\" style=\"{LINK}\">{}</a>", esc(href), esc(text)) }
+    };
     let phones = match &d.mobile {
         Some(m) => format!("{}<br>{}", link(&d.phone, &format!("tel:{}", tel(&d.phone))), link(m, &format!("tel:{}", tel(m)))),
         None => link(&d.phone, &format!("tel:{}", tel(&d.phone))),
@@ -638,20 +703,18 @@ fn corporate(d: &Details, a: Accent) -> String {
     format!(
         "{TABLE}{FONT}max-width:600px;\">\
          <tr><td style=\"padding:0 0 12px;\">{logo}</td></tr>\
-         <tr><td style=\"padding:0 0 10px;\">{name}<div style=\"color:{TEXT};\">{role}</div>\
-         <div style=\"font-weight:bold;color:{accent};\">{company}</div></td></tr>\
+         <tr><td style=\"padding:0 0 10px;\">{name}{role}{company}</td></tr>\
          <tr><td style=\"padding:0;\">{TABLE}\"><tr>{c1}{c2}</tr><tr>{c3}{c4}</tr></table></td></tr>\
          <tr><td style=\"padding:6px 0 0;border-top:1px solid {LINE};font-size:10px;line-height:1.4;color:#9CA3AF;\">{disclaimer}</td></tr>\
          </table>",
         logo = logo(LOGO_BOX),
         name = name_line(d, 16, NAME),
-        role = esc(&d.role()),
-        accent = a.hex(),
-        company = esc(&d.company),
+        role = line(&format!("color:{TEXT};"), &d.role()),
+        company = line(&format!("font-weight:bold;color:{};", a.hex()), &d.company),
         c1 = cell("Telefone", phones),
         c2 = cell("E-mail", link(&d.email, &format!("mailto:{}", d.email))),
         c3 = cell("Site", link(&d.website, &format!("https://{}", d.website))),
-        c4 = cell("Morada", format!("<span style=\"color:{TEXT};\">{}</span>", esc(&d.address))),
+        c4 = cell("Morada", if d.address.is_empty() { String::new() } else { format!("<span style=\"color:{TEXT};\">{}</span>", esc(&d.address)) }),
         disclaimer = esc(DISCLAIMER),
     )
 }

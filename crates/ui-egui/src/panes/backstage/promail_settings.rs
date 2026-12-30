@@ -252,15 +252,16 @@ pub(super) fn performance(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec
 /// Each account's signature, a button away (the editor has the templates).
 fn signatures(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
-    let sending: Vec<&AccountState> = s.accounts.iter().filter(|a| !a.is_data_file() && !a.config.is_calendar_only()).collect();
+    // A company's together, each saying the one it uses.
+    let sending = crate::dialogs::sending_accounts(s);
     if sending.is_empty() {
         return;
     }
     card(ui, &t, tl!("Signatures"), Some(tl!("Each account has its own, added to the messages it sends")), |ui| {
-        for (i, a) in sending.iter().enumerate() {
-            options::setting(ui, &t, i == 0, &a.config.email, Some(tl!("Signature")), |ui| {
+        for (i, (id, email, uses)) in sending.iter().enumerate() {
+            options::setting(ui, &t, i == 0, email, Some(&format!("Em uso: {uses}")), |ui| {
                 if ui.button(tl!("Signature…")).clicked() {
-                    acts.push(Action::EditSignature { account: a.config.id.clone(), insert: false });
+                    acts.push(Action::EditSignature { account: id.clone(), insert: false });
                 }
             });
         }

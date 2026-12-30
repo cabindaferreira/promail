@@ -159,6 +159,32 @@ impl MailApp {
         }
     }
 
+    /// Promail: a picture in a message opened in the computer's viewer. Named for what it is, by
+    /// its bytes, never as the message names it: nothing else is ever opened this way.
+    pub(super) fn open_picture(&mut self, key: &MessageKey, src: &str) {
+        let kind = self.session.picture_bytes(key, src).and_then(|b| image::guess_format(&b).ok());
+        let ext = match kind {
+            Some(image::ImageFormat::Png) => "png",
+            Some(image::ImageFormat::Jpeg) => "jpg",
+            Some(image::ImageFormat::Gif) => "gif",
+            Some(image::ImageFormat::WebP) => "webp",
+            Some(image::ImageFormat::Bmp) => "bmp",
+            _ => return self.session.notice("Esta imagem não pode ser aberta.", true),
+        };
+        if self.services.downloads() || !self.ui.has_files {
+            return self.save_picture(key, src);
+        }
+        let own = self.session.picture_name(key, src);
+        let stem = own.rsplit_once('.').map_or(own.as_str(), |(s, _)| s);
+        let name = promail_engine::mime::sanitize_filename(&format!("{stem}.{ext}"));
+        let from = format!("{}#{src}", key.to_id());
+        if let Some(path) = self.write_for_app(&name, "picture.save", json!({"key": key.to_id(), "src": src}), Some(from), None)
+            && let Err(e) = self.services.open_path(&path)
+        {
+            self.session.notice(tf!("{name} could not be opened: {error}", name = name, error = e), true);
+        }
+    }
+
     pub(super) fn open_attachment(&mut self, i: usize) {
         if self.services.downloads() {
             self.download_attachment(i);

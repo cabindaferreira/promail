@@ -159,6 +159,8 @@ impl Session {
     /// go (their domains pick the profiles of several institutions).
     pub fn refresh_organisation(&mut self) {
         self.refresh_effective();
+        // Promail: the signatures' pictures on the web, brought into them.
+        self.ask_signature_pictures();
         // Promail: the profile it may set.
         self.performance_changed();
         // Its templates (issue #327), listed with the person's.

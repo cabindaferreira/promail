@@ -79,10 +79,12 @@ pub use security::{
 };
 pub use send_receive::{SendReceive, TransferRow};
 pub use updates::{UpdateCheck, newer_release};
+pub(crate) use writing::as_sent;
 pub use writing::{
     AutoSave, Compose, Drafted, Quote, Reactions, SAVE_DRAFTS_MAX, SendBlock, SendCheck, TEMPLATE_TITLE_MAX, Template, UNDO_SEND_MAX, UndoHold,
     signature_parts,
 };
+pub use writing::{STAND_IN_LOGO, STAND_IN_PHOTO, is_stand_in};
 #[cfg(test)]
 pub(crate) use writing::{TEMPLATE_TEXT_MAX, TEMPLATES_MAX};
 // The message list's arrangement and rows, named here as before.

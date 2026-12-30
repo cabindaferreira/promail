@@ -14,6 +14,8 @@ const SETTINGS_MAX: usize = 512;
 /// The longest text kept: a signature's HTML, a disclaimer; and the longest name or address.
 const TEXT_MAX: usize = 64 * 1024;
 const NAME_MAX: usize = 2048;
+/// Promail: the longest HTML of a signature, and its logo: their pictures are written in.
+const SIGNATURE_MAX: usize = 512 * 1024;
 /// The most of what couldn't be read that's said.
 const IGNORED_MAX: usize = 100;
 
@@ -455,11 +457,29 @@ fn signature(v: &Value, at: &str, ignored: &mut Vec<String>) -> Option<Signature
         return None;
     };
     let text = text(o.get("text"), &format!("{at}.text"), TEXT_MAX, ignored).unwrap_or_default();
-    let html = text_html(o.get("html"), &format!("{at}.html"), ignored);
+    let html = self::text(o.get("html"), &format!("{at}.html"), SIGNATURE_MAX, ignored).unwrap_or_default();
     if text.is_empty() && html.is_empty() {
         note(ignored, format!("{at}: no text"));
         return None;
     }
+    let mut details = std::collections::BTreeMap::new();
+    if let Some(d) = o.get("details").and_then(Value::as_object) {
+        for (k, v) in d {
+            let here = format!("{at}.details.{k}");
+            if !["company", "office", "website", "phone"].contains(&k.as_str()) {
+                note(ignored, format!("{here}: not a company's detail"));
+            } else if let Some(v) = self::text(Some(v), &here, 200, ignored) {
+                details.insert(k.clone(), v);
+            }
+        }
+    }
+    let logo = self::text(o.get("logo"), &format!("{at}.logo"), SIGNATURE_MAX, ignored).unwrap_or_default();
+    let logo = if logo.is_empty() || logo.starts_with("data:image/") {
+        logo
+    } else {
+        note(ignored, format!("{at}.logo: a picture written in (data:image/…)"));
+        String::new()
+    };
     let name = text_or(o.get("name"), &format!("{at}.name"), ignored).unwrap_or_else(|| "Organisation".into());
     Some(SignatureRule {
         name,
@@ -468,6 +488,8 @@ fn signature(v: &Value, at: &str, ignored: &mut Vec<String>) -> Option<Signature
         locked: flag(o.get("locked"), &format!("{at}.locked"), ignored).unwrap_or(false),
         new_messages: flag(o.get("newMessages"), &format!("{at}.newMessages"), ignored).unwrap_or(true),
         replies: flag(o.get("replies"), &format!("{at}.replies"), ignored).unwrap_or(true),
+        details,
+        logo,
     })
 }
 

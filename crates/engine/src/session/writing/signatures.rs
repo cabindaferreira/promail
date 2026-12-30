@@ -158,7 +158,7 @@ impl Session {
 
     /// The signature an account puts into new messages, or (`reply`) into replies and forwards.
     pub fn default_signature(&self, account: &str, reply: bool) -> Option<Signature> {
-        self.account(account).and_then(|a| a.config.default_signature(reply)).cloned()
+        self.account(account).and_then(|a| a.config.default_signature(reply)).cloned().map(as_sent)
     }
 
     /// [`Session::default_signature`] for a message from `from`, one of the account's addresses
@@ -166,7 +166,16 @@ impl Session {
     pub fn signature_for(&self, account: &str, from: &str, reply: bool) -> Option<Signature> {
         let config = &self.account(account)?.config;
         let own = config.identity(from).and_then(|i| i.signature.as_deref()).and_then(|n| config.signature_named(n));
-        own.or_else(|| config.default_signature(reply)).cloned()
+        if own.is_none()
+            && crate::policy::domain_of(from) != crate::policy::domain_of(&config.email)
+            && config.default_signature(reply).is_some()
+            && let Some(rule) = self.organisation.brand_for(from)
+        {
+            // Promail: from another company of the group: its signature, not the account's.
+            let as_from = promail_model::AccountConfig { email: from.trim().to_string(), ..config.clone() };
+            return Self::brand_filled(rule, &as_from);
+        }
+        own.or_else(|| config.default_signature(reply)).cloned().map(as_sent)
     }
 
     /// The addresses `account`'s server says its mail is sent from (issue #81): those it
@@ -287,6 +296,26 @@ impl Session {
         c.inline.retain(|p| mime::signature_cid_tag(&p.cid) != Some(tag.as_str()) || shown.contains(&p.cid) || quoted.contains(&p.cid));
         self.style_signature(sig);
         Ok(start..start + text.chars().count())
+    }
+
+    /// Promail: another company's signature in what's written above the quote of message `c`
+    /// (one changed by hand, that a new From didn't take out; one pasted): that company, as its
+    /// signature names it. Told by a line of its own that no other company's has.
+    pub(super) fn other_brand_in(&self, c: &Compose) -> Option<String> {
+        let from = self.account(&c.account).map(|a| a.config.sender(&c.from).email)?;
+        let end = quote_line(c).and_then(|i| c.body.char_indices().nth(i).map(|(b, _)| b)).unwrap_or(c.body.len());
+        let written: Vec<String> = c.body.get(..end)?.lines().map(|l| l.trim().to_lowercase()).collect();
+        let own = self.organisation.signature_for(&from).map(|r| r.text.to_lowercase()).unwrap_or_default();
+        self.organisation
+            .other_brands(&from)
+            .find(|r| {
+                let text = r.text.to_lowercase();
+                text.lines()
+                    .map(str::trim)
+                    .filter(|l| l.chars().count() > 5 && !l.contains('{') && !own.lines().any(|o| o.trim() == *l))
+                    .any(|l| written.iter().any(|w| w == l))
+            })
+            .map(|r| r.details.get("company").cloned().unwrap_or_else(|| r.name.clone()))
     }
 
     /// From changed to another account, or another of its addresses (`was` the account it was

@@ -51,6 +51,7 @@ pub(crate) use person::{PersonTab, lookup_id as person_lookup_id, search_id as p
 pub use writing::SignatureForm;
 #[cfg(test)]
 pub(crate) use writing::domain_accounts;
+pub(crate) use writing::sending_accounts;
 pub use writing::*;
 
 #[derive(Clone, Debug)]

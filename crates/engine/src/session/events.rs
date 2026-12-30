@@ -235,7 +235,9 @@ impl Session {
                     (Some(d), _) => Picture::Ready(Arc::new(d)),
                     (None, e) => Picture::Failed(e.unwrap_or_default()),
                 };
-                self.pictures.insert(url, p);
+                self.pictures.insert(url.clone(), p);
+                // Promail: one of a signature's own is kept in it from now on.
+                self.keep_signature_picture(&url);
             }
             Event::DraftSaved { account, message_id, error } => self.draft_saved(&account, &message_id, error),
             Event::Notice { account, message } => {

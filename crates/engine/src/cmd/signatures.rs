@@ -77,6 +77,8 @@ pub(super) fn set_signature(s: &mut Session, v: &Value) -> CmdResult {
     let name = sig.name.trim().to_string();
     config.keep_signature(was, sig).map_err(CmdError::Params)?;
     s.update_account(config, None)?;
+    // Promail: its pictures on the web are brought into it.
+    s.ask_signature_pictures();
     Ok(json!({"saved": name}))
 }
 
@@ -145,6 +147,7 @@ pub(super) fn insert_signature(s: &mut Session, v: &Value) -> CmdResult {
             .or_else(|| s.account(&account).and_then(|a| a.config.signatures.first().cloned())),
     };
     let sig = sig
+        .map(crate::session::as_sent)
         .filter(|g| !crate::Session::signature_text(Some(g), true).is_empty())
         .ok_or_else(|| CmdError::Params("this account has no signature yet: make one with Signatures…".into()))?;
     // No place given: where a signature goes (above a reply's quote, not under it).

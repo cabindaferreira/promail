@@ -187,6 +187,10 @@ fn pictures_let_go_are_never_the_ones_on_screen() {
 
     let code = format!("<table><tr><td><img src=\"{sig}\" width=\"40\"></td><td><b>Riley Moreno</b><br>Producer</td></tr></table>");
     s.run("account.setSignature", &json!({"account": "sample", "signature": "", "code": code})).unwrap();
+    // Promail: asked for as it's saved, to be kept in it; here it never came.
+    assert!(s.take_jobs().iter().any(|j| matches!(j, Job::FetchUrl { url } if *url == sig)));
+    s.pictures.remove(&sig);
+    fill(&mut s);
     s.run("mail.new", &json!({})).unwrap();
     s.take_jobs();
     assert_eq!(s.run("compose.signaturePictures", &json!({})).unwrap()["pictures"], 1);

@@ -183,7 +183,7 @@ impl MailApp {
         let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         let bytes = read_capped(&path, READ_MAX + 1).ok().filter(|b| b.len() as u64 <= READ_MAX);
         let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
-        if !bytes.is_some_and(|b| f.put_template_picture(photo, &b)) {
+        if !bytes.is_some_and(|b| f.choose_template_picture(photo, &b)) {
             self.session.notice(format!("{name} não pode ser usada: escolha uma imagem PNG, JPEG, GIF ou WebP (até 25 MB)"), true);
         }
     }

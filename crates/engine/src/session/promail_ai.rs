@@ -212,7 +212,7 @@ impl Session {
         c.encrypt = false;
         c.encrypt_auto = false;
         let mut d = self.draft_of(&c, false)?;
-        if let Some(email) = self.account(&account).map(|a| a.config.email.clone()) {
+        if let Some(email) = self.account(&account).map(|a| a.config.sender(&c.from).email) {
             self.add_disclaimer(&email, &mut d);
         }
         let (raw, from) = self.compose_bytes(&c, &d)?;

@@ -16,6 +16,20 @@ fn web_pictures_of(p: &Parsed) -> impl Iterator<Item = &String> {
     p.images.iter().filter(|u| on_web(u) && !p.trackers.pictures.contains(u)).take(MAX_PICTURES)
 }
 
+/// The addresses of the pictures HTML code takes from the web, each once.
+pub(in crate::session) fn web_pictures_in(html: &str) -> Vec<String> {
+    let blocks = mime::layout::signature_layout(html);
+    let mut urls: Vec<String> = Vec::new();
+    for (lines, _) in mime::layout::text_blocks(&blocks) {
+        for src in lines.iter().flatten().filter_map(|span| span.image.as_deref()) {
+            if on_web(src) && !urls.iter().any(|u| u == src) && urls.len() < MAX_PICTURES {
+                urls.push(src.to_string());
+            }
+        }
+    }
+    urls
+}
+
 impl Session {
     /// Web pictures of the open message (none for plain-text mail).
     pub fn remote_pictures(&self) -> Vec<String> {
@@ -77,7 +91,7 @@ impl Session {
     /// [`PICTURES_KEPT`], those loaded are let go first, except the ones on screen: of the open
     /// message, a message's own window and the signature of the message being written, and
     /// those just asked for. Nothing but `urls` is fetched.
-    fn request_urls(&mut self, urls: &[String]) {
+    pub(in crate::session) fn request_urls(&mut self, urls: &[String]) {
         if self.pictures.len() > PICTURES_KEPT {
             let mut shown: HashSet<String> = urls.iter().cloned().collect();
             for r in self.reading.iter().chain(&self.windows) {
@@ -102,16 +116,7 @@ impl Session {
         let c = self.compose.as_ref()?;
         c.signature_card()?;
         let (html, _) = c.signature_card_parts();
-        let blocks = mime::layout::html_layout(&html);
-        let mut urls: Vec<String> = Vec::new();
-        for (lines, _) in mime::layout::text_blocks(&blocks) {
-            for src in lines.iter().flatten().filter_map(|span| span.image.as_deref()) {
-                if on_web(src) && !urls.iter().any(|u| u == src) && urls.len() < MAX_PICTURES {
-                    urls.push(src.to_string());
-                }
-            }
-        }
-        Some(urls)
+        Some(web_pictures_in(&html))
     }
 
     /// Show the open message's pictures (`always`: and everything from its sender from now on).

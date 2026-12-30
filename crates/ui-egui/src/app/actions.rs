@@ -52,6 +52,11 @@ pub enum Action {
     Notice(String),
     /// Promail: Settings, at the chat's address.
     ChatSettings,
+    /// Promail: a picture in an open message, opened in the computer's own viewer.
+    OpenPicture {
+        key: MessageKey,
+        src: String,
+    },
     /// A picture in an open message (`src` as it names it) saved as a file (issue #110).
     SavePicture {
         key: MessageKey,
@@ -469,6 +474,7 @@ impl MailApp {
             Action::SaveMessage => self.save_message(false),
             Action::SaveAttachment(i) => self.save_attachment(i),
             Action::Notice(text) => self.session.notice(text, true),
+            Action::OpenPicture { key, src } => self.open_picture(&key, &src),
             Action::SavePicture { key, src } => self.save_picture(&key, &src),
             Action::OpenAttachment(i) => self.open_attachment(i),
             Action::SaveAll => self.save_attachments(None),

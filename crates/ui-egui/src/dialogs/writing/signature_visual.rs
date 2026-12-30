@@ -340,7 +340,7 @@ impl Visual {
 
     fn lay_out(&mut self, code: &str, pics: &[String]) {
         self.stamp = stamp_of(code, pics);
-        self.blocks = mime::layout::html_layout(&mime::code_with_pictures(code, pics));
+        self.blocks = mime::layout::signature_layout(&mime::code_with_pictures(code, pics));
         self.web = !elsewhere(code).0.is_empty();
     }
 
@@ -416,13 +416,14 @@ impl Visual {
     }
 
     /// The signature's room, drawn in after; then its boxes. The code and the details changed.
-    pub(crate) fn show(&mut self, ui: &mut Ui, t: &Tokens, pics: &[String]) -> Option<(String, Vec<(&'static str, String)>)> {
+    /// `boxes`: with its words in boxes under it.
+    pub(crate) fn show(&mut self, ui: &mut Ui, t: &Tokens, pics: &[String], boxes: bool) -> Option<(String, Vec<(&'static str, String)>)> {
         egui::Frame::new().fill(t.surface).stroke(egui::Stroke::new(1.0, t.border)).corner_radius(8.0).inner_margin(12.0).show(ui, |ui| {
             let height = if self.height > 0.0 { self.height } else { 120.0 };
             let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), height.clamp(40.0, MAX_H)), egui::Sense::hover());
             self.place = Some(Place { layer: ui.layer_id(), rect, clip: rect.intersect(ui.clip_rect()) });
         });
-        if self.words.is_empty() {
+        if self.words.is_empty() || !boxes {
             return None;
         }
         ui.add_space(6.0);

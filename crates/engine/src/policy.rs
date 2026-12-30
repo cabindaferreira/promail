@@ -104,6 +104,11 @@ pub struct SignatureRule {
     /// Put into new messages, and into replies and forwards.
     pub new_messages: bool,
     pub replies: bool,
+    /// Promail: what the ready-made signatures take of the company where the person gave none:
+    /// `company`, `office` (its address), `website`, `phone`.
+    pub details: BTreeMap<String, String>,
+    /// Promail: the company's logo for them, a picture written in (`data:image/…;base64,…`).
+    pub logo: String,
 }
 
 /// A template the organisation gives everyone (issue #327): its title, its text, and its look as
@@ -256,6 +261,23 @@ impl Organisation {
     /// The signature for `email`'s account: its profile's, else the top's.
     pub fn signature_for(&self, email: &str) -> Option<&SignatureRule> {
         self.profile_for(email).signature.as_ref().or(self.top.signature.as_ref())
+    }
+
+    /// Promail: the signature of the profile made for `email`'s domain, by name of the domain
+    /// alone: none where only the top's would do.
+    pub fn brand_for(&self, email: &str) -> Option<&SignatureRule> {
+        let domain = domain_of(email);
+        self.profiles.iter().find(|p| p.domains.contains(&domain)).and_then(|p| p.signature.as_ref())
+    }
+
+    /// Promail: the signatures the organisation gives that aren't for `email`'s mail: another
+    /// company's of the same group.
+    pub fn other_brands<'a>(&'a self, email: &str) -> impl Iterator<Item = &'a SignatureRule> {
+        let own = self.signature_for(email).map(|r| r.name.to_lowercase());
+        std::iter::once(&self.top)
+            .chain(&self.profiles)
+            .filter_map(|p| p.signature.as_ref())
+            .filter(move |r| own.as_deref() != Some(r.name.to_lowercase().as_str()))
     }
 
     /// The disclaimer under `email`'s mail: its profile's, else the top's.

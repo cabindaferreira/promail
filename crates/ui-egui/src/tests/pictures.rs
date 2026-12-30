@@ -682,3 +682,31 @@ fn a_photo_stored_on_its_side_shows_upright() {
     let (image, _) = crate::reading::decode_pixels(&sideways_jpeg(), 512, 4096).unwrap();
     assert_eq!(image.size, [2, 4]);
 }
+
+/// Promail: a picture in a message opens in the computer's viewer, named for what it is; what
+/// only calls itself a picture is never opened.
+#[test]
+fn a_picture_in_a_message_opens_and_nothing_else_does() {
+    struct Opens(crate::tests::Shared<Vec<std::path::PathBuf>>);
+    impl crate::Services for Opens {
+        stub_services!(clock, pick_files, save_path);
+        fn open_path(&mut self, p: &std::path::Path) -> Result<(), String> {
+            self.0.borrow_mut().push(p.to_path_buf());
+            Ok(())
+        }
+    }
+    let opened: crate::tests::Shared<Vec<std::path::PathBuf>> = Default::default();
+    let (mut a, _) = app("picture-opens");
+    a.services = Box::new(Opens(opened.clone()));
+    a.ui.has_files = true;
+    let key = a.session.list.first().unwrap().key.clone();
+    let mut put = |a: &mut MailApp, url: &str, bytes: Vec<u8>| {
+        a.session.pictures.insert(url.into(), promail_engine::Picture::Ready(std::sync::Arc::new(bytes)));
+        a.act(crate::Action::OpenPicture { key: key.clone(), src: url.into() });
+    };
+    put(&mut a, "https://a.example/fatura.png", b"MZ not a picture".to_vec());
+    assert!(opened.borrow().is_empty(), "a program under a picture's name");
+    put(&mut a, "https://a.example/foto.exe", promail_engine::STAND_IN_LOGO.to_vec());
+    let paths = opened.borrow().clone();
+    assert!(matches!(paths.as_slice(), [p] if p.file_name().is_some_and(|n| n == "foto.png")), "{paths:?}");
+}

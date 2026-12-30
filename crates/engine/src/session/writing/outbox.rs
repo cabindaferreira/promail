@@ -213,7 +213,7 @@ impl Session {
         // As it went in: formatted, its pictures in place, a reply's original as it was.
         let mut c = self.compose_from_saved(&account, key, &raw)?;
         // The organisation's disclaimer went under it as it went in: off, as it goes again.
-        if let Some(email) = self.account(&account).map(|a| a.config.email.clone()) {
+        if let Some(email) = self.account(&account).map(|a| a.config.sender(&c.from).email) {
             self.strip_disclaimer(&email, &mut c);
         }
         // Bcc isn't written into a message: it's the envelope recipients not in To or Cc.

@@ -252,6 +252,7 @@ mod promail_ai;
 mod promail_assistant;
 mod promail_chat;
 mod promail_desempenho;
+mod promail_marcas;
 mod safety;
 mod smime;
 mod view;

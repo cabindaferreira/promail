@@ -336,6 +336,9 @@ fn the_drawn_signature_is_one_thing_in_the_text() {
         }
         drawn_text(&ctx, a, size)
     };
+    // (Promail asks as it's saved, to keep it in the signature; here it never came.)
+    a.session.take_jobs();
+    a.session.pictures.clear();
     assert!(pieces(&mut a).iter().any(|d| d.text == "Show pictures"));
     assert!(!a.session.take_jobs().iter().any(|j| matches!(j, promail_engine::model::Job::FetchUrl { .. })));
     a.run("compose.signaturePictures", json!({}));
@@ -872,7 +875,8 @@ fn a_template_with_a_photo_is_filled_used_and_alternated() {
     let code = form(&a).code.clone().unwrap();
     assert!(code.contains("João Ferreira") && !code.contains("Riley Moreno"), "{code}");
     // A number's link goes where it says.
-    let code = form_mut(&mut a).visual.say("Telefone", "+244 923 111 222").unwrap();
+    acts_on(&mut a, |f, s, _| f.tell(s, "phone", "+244 923 111 222"));
+    let code = form(&a).code.clone().unwrap();
     assert!(code.contains("tel:+244923111222") && code.contains("wa.me/244923111222") && !code.contains("900000000"), "{code}");
     // Another template: the same person, the same photo.
     acts_on(&mut a, |f, s, acts| assert!(f.use_template(s, nth("Cartão com fotografia"), acts)));
@@ -880,9 +884,7 @@ fn a_template_with_a_photo_is_filled_used_and_alternated() {
     assert!(f.code.as_deref().unwrap().contains("João Ferreira"));
     let full = promail_engine::mime::code_with_pictures(f.code.as_deref().unwrap(), &f.pictures);
     let photo = crate::dialogs::signature_templates::PHOTO_ALT;
-    assert!(
-        full.contains(photo) && !full.contains(&promail_engine::model::base64::encode(include_bytes!("../../look/signature/placeholder-photo.png")))
-    );
+    assert!(full.contains(photo) && !full.contains(&promail_engine::model::base64::encode(promail_engine::STAND_IN_PHOTO)));
     acts_on(&mut a, |f, s, acts| assert!(f.use_template(s, nth("Compacta para respostas"), acts)));
     for _ in 0..3 {
         frame(&ctx, &mut a, vec![]);
@@ -968,4 +970,148 @@ fn a_copied_signature_is_pasted_with_its_photo() {
     a.services = Box::new(Nothing);
     a.act(crate::Action::SignaturePaste);
     assert_eq!(form(&a).name, "Assinatura colada 2", "as it was");
+}
+
+/// Promail: two companies' accounts. The company's signature is one click away and drawn as it
+/// goes, the person's telephone typed in a box; another account picked has its own company's.
+#[test]
+fn each_accounts_company_signature_is_set_with_a_click() {
+    let (mut a, _) = app("signature-companies");
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let v: serde_json::Value = serde_json::from_str(include_str!("../../../../../promail/procenter/policies.json")).unwrap();
+    a.session.set_organisation(promail_engine::policy::Organisation::from_sources(vec![("t".into(), v, true)]));
+    let mut ids = Vec::new();
+    for d in ["procenter.co.ao", "tercasa.ao"] {
+        let host = format!("mail.{d}");
+        a.run("account.add", json!({"email": format!("ana@{d}"), "password": "pw", "name": "Ana Costa", "imapHost": host, "smtpHost": host}));
+        ids.push(a.session.accounts.last().unwrap().config.id.clone());
+    }
+    let size = super::super::windows::layout::SIZE.with(std::cell::Cell::get);
+    for id in &ids {
+        // Put aside by the person before.
+        a.run("account.signatureDefaults", json!({"account": id, "new": null, "reply": null}));
+    }
+    a.act(crate::Action::EditSignature { account: ids[1].clone(), insert: false });
+    for _ in 0..4 {
+        frame(&ctx, &mut a, vec![]);
+    }
+    let texts = drawn_strings(&ctx, &mut a, size);
+    assert!(has(&texts, "Caixa de correio") && has(&texts, "ana@tercasa.ao") && has(&texts, "Assinatura da TERCASA"), "{texts:?}");
+    assert!(form(&a).visual.height > 60.0, "drawn, not an empty box: {}", form(&a).visual.height);
+    click_named(&ctx, &mut a, "Assinatura da TERCASA");
+    acts_on(&mut a, |f, s, _| {
+        f.tell(s, "title", "Gestora");
+        f.tell(s, "phone", "+244 923 111 222");
+    });
+    for _ in 0..3 {
+        frame(&ctx, &mut a, vec![]);
+    }
+    let texts = drawn_strings(&ctx, &mut a, size);
+    assert!(texts.iter().any(|t| t.contains("+244 923 111 222")) && has(&texts, "Em uso nos e-mails novos e nas respostas."), "{texts:?}");
+    click_named(&ctx, &mut a, "Save");
+    assert!(a.ui.dialog.is_none(), "saved and closed");
+    let c = a.session.account(&ids[1]).unwrap().config.clone();
+    assert_eq!((c.signature_new.as_deref(), c.signature_reply.as_deref()), (Some("Tercasa"), Some("Tercasa")));
+    let g = c.signature_named("Tercasa").unwrap();
+    assert!(g.text.contains("Gestora") && g.text.contains("Telefone: +244 923 111 222") && g.code.contains("data:image/jpeg"), "{}", g.text);
+    assert_eq!(c.details.get("phone").map(String::as_str), Some("+244 923 111 222"));
+    assert!(a.session.account(&ids[0]).unwrap().config.signature_new.is_none(), "the other's left alone");
+    // Opened again, still made from the company's: its boxes are there.
+    a.act(crate::Action::EditSignature { account: ids[1].clone(), insert: false });
+    frame(&ctx, &mut a, vec![]);
+    assert!(has(&drawn_strings(&ctx, &mut a, size), "Departamento"));
+    // A template: no made-up words, the company's own address and logo.
+    acts_on(&mut a, |f, s, acts| assert!(f.use_template(s, 7, acts)));
+    let code = form(&a).code.clone().unwrap();
+    assert!(code.contains("Cassequel") && code.contains("www.tercasa.ao") && code.contains("TERCASA") && !code.contains("Rua Exemplo"), "{code}");
+    assert!(!form(&a).pictures.iter().any(|p| promail_engine::mime::data_picture(p).is_some_and(|b| promail_engine::is_stand_in(&b))), "its logo");
+}
+
+/// Promail: a template's stand-in photo stays in the editor, to be replaced, and never goes in a
+/// message.
+#[test]
+fn a_stand_in_photo_is_never_sent() {
+    use crate::dialogs::signature_templates::TEMPLATES;
+    let (mut a, _) = app("signature-stand-in");
+    let i = TEMPLATES.iter().position(|t| t.name == "Cartão com fotografia").unwrap();
+    a.ui.dialog = Dialog::signature(&a.session);
+    acts_on(&mut a, |f, s, acts| {
+        assert!(f.use_template(s, i, acts));
+        acts.push(crate::Action::Run("account.setSignature", f.params()));
+        acts.push(crate::Action::Run("account.signatureDefaults", json!({"account": "sample", "new": f.name, "reply": f.name})));
+    });
+    let photo = promail_engine::model::base64::encode(promail_engine::STAND_IN_PHOTO);
+    assert!(a.session.account("sample").unwrap().config.signature_named("Cartão com fotografia").unwrap().code.contains(&photo));
+    a.run("mail.new", json!({}));
+    let c = a.session.compose.as_ref().unwrap();
+    assert!(c.signature_code.contains("Riley Moreno") && !c.signature_code.contains(&photo) && !c.signature_code.contains("900 000 000"));
+    assert!(!c.inline.iter().any(|p| p.data == promail_engine::STAND_IN_PHOTO));
+}
+
+/// The signature editor drawn to a picture, to be looked at: `PROMAIL_VER=folder`, run alone.
+#[test]
+#[ignore = "draws pictures to look at"]
+fn see_the_signature_editor() {
+    use promail_desenho_cpu::{BufferMutRef, ColorFieldOrder, EguiSoftwareRender};
+    let Ok(dir) = std::env::var("PROMAIL_VER") else { return };
+    let (mut a, _) = app("signature-see");
+    a.session.prefs.classic_layout = false;
+    a.session.prefs.new_mail_window = false;
+    let v: serde_json::Value = serde_json::from_str(include_str!("../../../../../promail/procenter/policies.json")).unwrap();
+    a.session.set_organisation(promail_engine::policy::Organisation::from_sources(vec![("t".into(), v, true)]));
+    for d in ["procenter.co.ao", "braleza.com", "angoprocurement.com", "tercasa.ao"] {
+        let host = format!("mail.{d}");
+        a.run(
+            "account.add",
+            json!({"email": format!("exemplo@{d}"), "password": "pw", "name": "Nome de Exemplo", "imapHost": host, "smtpHost": host}),
+        );
+    }
+    let ids: Vec<String> = a.session.accounts.iter().filter(|x| x.config.email.starts_with("exemplo@")).map(|x| x.config.id.clone()).collect();
+    crate::i18n::set_current(crate::i18n::Lang::from_code("pt-pt").unwrap());
+    let ctx = egui::Context::default();
+    let (w, h) = (1280usize, 860usize);
+    let mut sw = EguiSoftwareRender::new(ColorFieldOrder::Bgra);
+    let mut t = 1.0;
+    let mut shot = |a: &mut MailApp, name: &str| {
+        let mut buf = vec![[0u8; 4]; w * h];
+        for _ in 0..6 {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w as f32, h as f32))),
+                time: Some(t),
+                focused: true,
+                ..Default::default()
+            };
+            t += 0.3;
+            let mut out = ctx.run_ui(input, |ui| a.ui(ui));
+            let jobs = ctx.tessellate(out.shapes, out.pixels_per_point);
+            let mut target = BufferMutRef::new(&mut buf, w, h);
+            sw.render(&mut target, &jobs, &out.textures_delta, out.pixels_per_point);
+            out.textures_delta.clear();
+        }
+        let img = image::RgbaImage::from_fn(w as u32, h as u32, |x, y| {
+            let [b, g, r, _] = buf[y as usize * w + x as usize];
+            image::Rgba([r, g, b, 255])
+        });
+        img.save(std::path::Path::new(&dir).join(format!("{name}.png"))).unwrap();
+    };
+    for (id, name) in ids.iter().zip(["procenter", "braleza", "ango", "tercasa"]) {
+        a.act(crate::Action::EditSignature { account: id.clone(), insert: false });
+        shot(&mut a, name);
+        if name == "ango" {
+            acts_on(&mut a, |f, s, _| {
+                f.tell(s, "title", "Gestora de Compras");
+                f.tell(s, "phone", "+244 900 111 222");
+            });
+            shot(&mut a, "ango-preenchida");
+            for i in 0..8 {
+                acts_on(&mut a, |f, s, acts| assert!(f.use_template(s, i, acts)));
+                shot(&mut a, &format!("modelo-{i}"));
+            }
+        }
+        a.ui.dialog = None;
+    }
+    a.run("mail.new", json!({}));
+    a.run("compose.update", json!({"account": ids[0], "to": "cliente@exemplo.com", "subject": "Proposta"}));
+    shot(&mut a, "escrever");
 }

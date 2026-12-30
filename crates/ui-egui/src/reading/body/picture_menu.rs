@@ -18,7 +18,16 @@ pub(crate) fn attach(resp: &egui::Response, s: &Session, key: &MessageKey, src: 
             acts.push(Action::OpenUrl(link.to_string()));
         }
     }
+    // Promail: one in no link opens larger, in the computer's viewer (not an icon or a line).
+    let opens = link.is_none() && resp.rect.width() >= 48.0 && resp.rect.height() >= 24.0;
+    if opens && resp.clone().on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+        acts.push(Action::OpenPicture { key: key.clone(), src: src.to_string() });
+    }
     resp.context_menu(|ui| {
+        if ui.button("Abrir imagem").clicked() {
+            acts.push(Action::OpenPicture { key: key.clone(), src: src.to_string() });
+            ui.close();
+        }
         if let (Some(link), Some(shown)) = (link, &shown) {
             if ui.button(tl!("Open link")).clicked() {
                 acts.push(Action::OpenUrl(link.to_string()));

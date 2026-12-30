@@ -69,6 +69,7 @@ pub use session::{
     CHAT_SERVICES, COMPANY_SERVICE, ChatSaid, ChatService, Chats, chat_address, chat_opens_inside, chat_origin, chat_service, parse_chat_said,
     same_origin,
 };
+pub use session::{STAND_IN_LOGO, STAND_IN_PHOTO, is_stand_in};
 
 /// What `--version` prints for the program `name` (`promail`, `promail-cli`): its version,
 /// plus the commit and date of release builds (packaging/common.sh).

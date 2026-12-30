@@ -14,6 +14,7 @@ pub use signatures::SignatureForm;
 pub(crate) use signatures::domain_accounts;
 #[cfg(test)]
 pub(crate) use signatures::has_web_pictures;
+pub(crate) use signatures::sending_accounts;
 pub use templates::TemplatesForm;
 
 pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &mut Vec<Action>) -> bool {
@@ -95,6 +96,11 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
             let lines = found.iter().map(|f| match f {
                 SendCheck::Lookalike { address, like } => {
                     tf!("{address} looks like an address at {like}, but isn't one. Is it the right one?", address = address, like = like)
+                }
+                SendCheck::OtherBrand { company, from } => {
+                    format!(
+                        "A assinatura desta mensagem é da {company}, mas vai ser enviada de {from}. Cancele e escolha a certa no botão Assinatura."
+                    )
                 }
                 SendCheck::Exposed { count } => {
                     exposed = true;
