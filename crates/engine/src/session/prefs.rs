@@ -246,6 +246,9 @@ pub struct Prefs {
     /// "Play a sound" does: on Windows its New Mail Notification sound, which Windows' sound
     /// settings can change to any file. On unless turned off.
     pub notify_sound: bool,
+    /// Promail: when new mail is announced (quiet hours, a pause, mailboxes left out), and
+    /// whether with its first words.
+    pub notify_when: NotifyWhen,
     /// Check spelling as you type (issue #174): misspelled words underlined in the message
     /// editor, as Outlook does (on unless turned off).
     pub spelling: bool,
@@ -579,6 +582,7 @@ impl Default for Prefs {
             notify: true,
             notify_other: false,
             notify_sound: true,
+            notify_when: NotifyWhen::default(),
             spelling: true,
             dictionary: BTreeSet::new(),
             compose_font: None,

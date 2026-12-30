@@ -72,6 +72,9 @@ pub(crate) struct Desktop {
     /// The data folder this Promail runs on, which a launch hands what it opens to: a
     /// notification's link reaches this one when it starts on it (issue #273).
     pub(crate) root: Option<PathBuf>,
+    /// Promail: the voice that reads a message out.
+    #[cfg(windows)]
+    pub(crate) voice: crate::platform::voice::Voice,
 }
 
 impl Desktop {
@@ -339,6 +342,18 @@ impl Services for Desktop {
     fn video_frame(&mut self, path: &Path) -> VideoFrame {
         self.frames.frame(path)
     }
+    #[cfg(windows)]
+    fn speak(&mut self, text: &str, lang: &str, rate: f32) -> Result<(), String> {
+        self.voice.speak(text, lang, rate)
+    }
+    #[cfg(windows)]
+    fn speech(&mut self) -> promail_ui_egui::Speech {
+        self.voice.state()
+    }
+    #[cfg(windows)]
+    fn stop_speaking(&mut self) {
+        self.voice.stop();
+    }
     fn background(&mut self, lane: promail_ui_egui::Lane, work: promail_ui_egui::Work) -> Result<(), promail_ui_egui::Work> {
         self.lanes.submit(lane, work)
     }
@@ -460,6 +475,14 @@ impl Services for Desktop {
         off_thread(std::thread::Builder::new().name("notify".into()), "notification", move || {
             let chime = if sound { notified::Chime::NewMail } else { notified::Chime::Silent };
             notified::send(&title, &body, opens, &clicks, &sending, chime);
+        });
+    }
+    fn notify_mail(&mut self, note: &promail_ui_egui::promail_notify::MailNote) {
+        let note = note.clone();
+        let clicks = self.clicks.clone();
+        let sending = notified::Sending { portable: self.portable, root: self.root.clone() };
+        off_thread(std::thread::Builder::new().name("notify".into()), "notification", move || {
+            notified::send_mail(&note, &clicks, &sending);
         });
     }
     fn notify_reminder(&mut self, title: &str, body: &str) {

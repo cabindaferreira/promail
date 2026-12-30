@@ -265,16 +265,28 @@ fn round_button(ui: &mut Ui, t: &Tokens, icon: Icon, tip: &str, size: f32) -> eg
 }
 
 /// The toolbar's button showing or closing the pane.
-pub fn toolbar_toggle(ui: &mut Ui, t: &Tokens) {
-    let shut = closed(ui.ctx());
+pub fn toolbar_toggle(ui: &mut Ui, t: &Tokens, away: bool) {
+    // Under a page of Promail's there's no pane to show or put away.
+    let shut = closed(ui.ctx()) || away;
     let tip = if shut { "Mostrar o painel do contacto" } else { "Fechar o painel do contacto" };
     let (r, resp) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::click());
-    crate::widgets::named(ui, &resp, tip, true, Some(!shut));
-    if resp.hovered() || !shut {
-        ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), if resp.hovered() { t.hover } else { t.accent_soft });
+    crate::widgets::named(ui, &resp, tip, !away, Some(!shut));
+    if resp.hovered() && !away || !shut {
+        ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), if shut { t.hover } else { t.accent });
     }
-    icons::paint(ui.painter(), icons::centered(r, 18.0), Icon::Person, if shut { t.dim } else { t.accent });
-    if resp.on_hover_text(tip).clicked() {
+    icons::paint(
+        ui.painter(),
+        icons::centered(r, 18.0),
+        Icon::Person,
+        if away {
+            t.faint
+        } else if shut {
+            t.dim
+        } else {
+            t.on_accent
+        },
+    );
+    if resp.on_hover_text(tip).clicked() && !away {
         set_closed(ui.ctx(), !shut);
     }
 }

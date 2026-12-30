@@ -279,6 +279,12 @@ fn ask(bus: &mut super::Bus, c: &Compose) {
     }
 }
 
+/// The message `id`, a reply just opened, is written in Portuguese and sent in `language`: its
+/// strip waits for the words to translate.
+pub(crate) fn translate_later(ctx: &egui::Context, id: u64, language: &str) {
+    lock(&bus(ctx)).composes.insert(id, ComposeAi { open: true, kind: Kind::Translate, language: language.to_string(), ..Default::default() });
+}
+
 /// The strip under the ribbon while the AI works for message `c`: what it was asked, what it
 /// wrote, and the buttons to put it in or leave. What to put in, and where (characters of the
 /// text, the cursor's when the text changed since), when the user puts it in.
@@ -304,7 +310,7 @@ pub(crate) fn compose_strip(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<us
                     let title = if a.kind == Kind::Translate { format!("Traduzir para {}", a.language) } else { a.kind.title().to_string() };
                     ui.label(RichText::new(title).strong().color(t.accent));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.small_button("✕").on_hover_text("Fechar").clicked() {
+                        if crate::widgets::tiny_icon_button(ui, crate::icons::Icon::Close, "Close", t).clicked() {
                             close = true;
                         }
                     });
@@ -322,6 +328,16 @@ pub(crate) fn compose_strip(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<us
                             asked = true;
                         }
                         super::note(ui, t, "Ctrl+Enter para gerar");
+                    });
+                }
+                // A reply to a message that was translated: written first, then put in its language.
+                if a.kind == Kind::Translate && !a.busy && a.said.is_none() {
+                    ui.horizontal_wrapped(|ui| {
+                        super::note(ui, t, "Escreva a resposta em português. Quando acabar:");
+                        if super::button(ui, t, &format!("Traduzir para {}", a.language), true, own_end(c) > 0).clicked() {
+                            a.range = 0..own_end(c);
+                            asked = true;
+                        }
                     });
                 }
                 if a.busy {

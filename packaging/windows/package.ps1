@@ -98,7 +98,7 @@ Remove-Item -LiteralPath $Stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 Copy-Item (Join-Path $Bin 'promail.exe'), (Join-Path $Bin 'promail-cli.exe') $Stage
 Copy-Item (Join-Path $Root 'LICENSE-MIT'), (Join-Path $Root 'LICENSE-APACHE') $Stage
-Copy-Item (Join-Path $Root 'promail\icons\LICENSE-LUCIDE.txt') (Join-Path $Stage 'LICENSE-LUCIDE')
+Copy-Item (Join-Path $Root 'promail\icons\LICENSE-PHOSPHOR.txt') (Join-Path $Stage 'LICENSE-PHOSPHOR')
 
 & (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'promail.exe') (Join-Path $Stage 'promail-cli.exe')
 

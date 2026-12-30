@@ -44,6 +44,11 @@ pub enum Event {
         id: u64,
         answer: Result<String, String>,
     },
+    /// Promail: a mailing list asked to leave it ([`crate::job::Job::LeaveList`]) did, or why not.
+    ListLeft {
+        list: String,
+        error: Option<String>,
+    },
     /// Promail: the model's turn for [`crate::job::Job::AiChat`] `id` (its words and the tools it
     /// calls), or why there is none.
     AiReply {

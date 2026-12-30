@@ -130,6 +130,9 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         toggle!("view.notifications", "Desktop notifications", "File › Options › Mail", notify),
         toggle!("view.notifyOther", "Notify of mail in Other too", "File › Options › Mail", notify_other),
         toggle!("view.notifySound", "Play a sound with new mail notifications", "File › Options › Mail", notify_sound),
+        CommandSpec::new("notify.when", "When new mail is announced", "Settings › Notifications", |s, v| s.set_notify_when(v))
+            .setting("notify_when")
+            .params(r#"{"preview"?: bool (with the message's first words), "account"?: string and "on"?: bool (whether that account's new mail is announced), "quiet"?: bool (quiet hours), "from"?: number and "to"?: number (theirs, minutes past midnight), "pause"?: number (minutes with nothing announced; 0 ends it) | "tomorrow" (until 7:00)}"#),
         toggle!("options.spelling", "Check spelling as you type", "File › Options › Mail", spelling),
         CommandSpec::new("options.composeFont", "Font for new messages", "File › Options › Mail", |s, v| {
             s.prefs.compose_font = match v.get("font") {

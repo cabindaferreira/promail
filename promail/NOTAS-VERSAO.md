@@ -1,5 +1,20 @@
 ## Novidades da 1.11.0
 
+- **Oito funções novas na barra por baixo da pesquisa:**
+  - **Resumir**: o essencial da conversa e o que lhe pedem, com botões para criar uma tarefa ou marcar no calendário.
+  - **Traduzir**: o e-mail passa para português no próprio sítio, com **Ver original**; pode responder em português e enviar na língua de quem escreveu.
+  - **Ouvir**: o Windows lê o e-mail em voz alta, com pausa, velocidade e a frase que está a ser lida marcada no texto.
+  - **Por responder**: quem está à espera da sua resposta e quem ainda não lhe respondeu, há quantos dias.
+  - **Anexos**: todos os ficheiros recebidos e enviados num só sítio, com pesquisa; guarda vários de uma vez.
+  - **Pagamentos**: faturas, valores, IBAN e prazos encontrados nos e-mails e nos PDF, o total por pagar e a exportação para Excel. Avisa quando o IBAN de um fornecedor muda. Uma fatura digitalizada (fotografia) pode não aparecer: confirme sempre os valores no documento.
+  - **Importantes**: as pessoas que escolher ficam com uma estrela na lista, podem ser vistas sozinhas e avisam sempre, mesmo em pausa.
+  - **Newsletters**: as listas que recebe, com que frequência e se as abre; cancela a inscrição e apaga todas de uma vez.
+- **Resumir e Traduzir usam a inteligência artificial**: só funcionam com ela ligada, e só ao carregar no botão o texto desse e-mail é enviado ao serviço de IA escolhido. As outras seis trabalham no seu computador.
+- **Aspeto renovado**: a barra de cima numa só linha, ícones novos em todo o programa e botões e menus mais nítidos, em modo claro e escuro.
+- **Gmail, Yahoo e iCloud**: ao adicionar uma conta escolhe-se primeiro de quem é o e-mail, e o Promail preenche os servidores sozinho, também para empresas com domínio próprio na Google. Explica passo a passo como criar a palavra-passe de aplicação e leva à página certa (a da Google pode ser colada com os espaços).
+- **Notificações melhores**: cada e-mail novo tem a sua, com quem escreveu, o assunto, o início da mensagem e a caixa onde chegou, e no Windows os botões **Responder** e **Marcar como lida**. Quando chegam mais de três ao mesmo tempo, vêm resumidas numa só.
+- **Não incomodar**: no sino, 30 minutos, 1 hora ou até amanhã. Em Definições › Notificações: horário de silêncio, que caixas avisam, mostrar ou não o início da mensagem, e um botão para testar. Os lembretes da agenda continuam sempre.
+- **O sino** mostra as últimas mensagens por ler de todas as caixas; um clique abre a mensagem.
 - **Cada marca com a sua assinatura.** Cada caixa de correio usa só a assinatura da sua empresa. Ao mudar o remetente (campo **De**), a assinatura e o aviso legal mudam com ele, também quando a conta tem um endereço de outra empresa do grupo. As contas de fora do grupo deixam de receber a assinatura da empresa principal. Se uma mensagem ainda levar a assinatura de outra marca (alterada à mão ou colada), o Promail avisa antes de enviar.
 - **Imagens dentro do e-mail.** O logótipo da assinatura segue dentro da mensagem, em vez de ficar num site: quem recebe vê-o logo. As assinaturas que já existem, com imagens da Internet, são corrigidas sozinhas.
 - **Configurar é simples**: em Definições › Escrita e assinaturas vê-se cada caixa e a assinatura que usa. Na janela **Assinaturas** escolhe-se a **caixa de correio**, carrega-se em **Assinatura da** empresa e preenche-se nome, cargo e telefone. O que ficar vazio não aparece (antes saía "Telefone:" sem número).

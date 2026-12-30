@@ -127,6 +127,17 @@ pub enum Lane {
     Pictures,
     /// Getting a message ready to read.
     Reading,
+    /// Promail: looking through the mail's sources (files, bills, newsletters).
+    Looking,
+}
+
+/// Promail: where the voice reading a sentence is ([`Services::speak`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Speech {
+    Speaking,
+    Ended,
+    /// Why it can't be read, in the user's words.
+    Failed(String),
 }
 
 /// Work handed to a lane.
@@ -249,6 +260,11 @@ pub trait Services: Sendable {
     fn notify_about(&mut self, title: &str, body: &str, opens: Option<promail_engine::model::MessageKey>, sound: bool) {
         let _ = (opens, sound);
         self.notify(title, body);
+    }
+    /// Promail: a new mail notification with all it says ([`crate::promail_notify::MailNote`]), and buttons
+    /// where the system has them. The default: a title and a text.
+    fn notify_mail(&mut self, note: &crate::promail_notify::MailNote) {
+        self.notify_about(&note.title, &note.body(), note.opens.clone(), note.sound);
     }
     /// A calendar reminder on the desktop: a notification that sounds each time, as Outlook's
     /// reminders do (issue #239: the second of two came silent). The default: as [`Services::notify`].
@@ -381,6 +397,17 @@ pub trait Services: Sendable {
     fn background(&mut self, _lane: Lane, work: Work) -> Result<(), Work> {
         Err(work)
     }
+    /// Promail: read `text` out in the system's voice for `lang` (`pt`, `en`…), `rate` times as
+    /// fast as usual, in place of what's being read. The default: there's no voice here.
+    fn speak(&mut self, _text: &str, _lang: &str, _rate: f32) -> Result<(), String> {
+        Err("Este sistema não tem uma voz para ler as mensagens.".into())
+    }
+    /// How the sentence given to [`Services::speak`] is going.
+    fn speech(&mut self) -> Speech {
+        Speech::Ended
+    }
+    /// Stop reading out.
+    fn stop_speaking(&mut self) {}
     /// Whether [`Services::background`] takes work (only asked: see [`Services::tend_background`]).
     fn has_background(&self) -> bool {
         false

@@ -151,6 +151,12 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         })
         .leaves_body()
         .params(r#"{"key": "account:validity:uid:folder"} (its folder opened, the Focused or Other tab that has it, a filter hiding it lifted)"#),
+        CommandSpec::new("message.markRead", "Mark the message as read", "A notification", |s, v| {
+            let k = parse_key(v).ok_or_else(|| CmdError::Params("`key` is required (account:validity:uid:folder)".into()))?;
+            s.mark_read_at(&k)
+        })
+        .leaves_body()
+        .params(r#"{"key": "account:validity:uid:folder"} (wherever it is; what's open and selected stay)"#),
         CommandSpec::new("list.select", "Select", "Message list", select).leaves_body().params(r#"{"key": string, "add"?: bool}"#),
         CommandSpec::new("list.selectAll", "Select all", "Message list", select_all).leaves_body().key("Mod+A"),
         // Issue #358: the checkboxes' header, every message ticked, ticks them all out.
@@ -513,8 +519,10 @@ pub(super) fn message_source(s: &mut Session, v: &Value) -> CmdResult {
 
 pub(super) fn filter(s: &mut Session, v: &Value) -> CmdResult {
     let value = p::req_str(v, "value")?;
+    // (The important people's is the Home tab's Importantes, not among the Filter menu's.)
     s.filter = ListFilter::EVERY
         .into_iter()
+        .chain([ListFilter::Vip])
         .find(|f| f.code().eq_ignore_ascii_case(value))
         .ok_or_else(|| CmdError::Params(format!("unknown filter `{value}`")))?;
     // A new filter starts afresh: the message being read isn't kept past it (`refresh_list`).

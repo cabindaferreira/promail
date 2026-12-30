@@ -229,8 +229,8 @@
       <Component Id="PromailLicenceApache">
         <File Id="LicenceApache" Source="$(var.BinDir)\LICENSE-APACHE" Name="LICENSE-APACHE.txt" KeyPath="yes" />
       </Component>
-      <Component Id="PromailLicenceLucide">
-        <File Id="LicenceLucide" Source="$(var.BinDir)\LICENSE-LUCIDE" Name="LICENSE-LUCIDE.txt" KeyPath="yes" />
+      <Component Id="PromailLicencePhosphor">
+        <File Id="LicencePhosphor" Source="$(var.BinDir)\LICENSE-PHOSPHOR" Name="LICENSE-PHOSPHOR.txt" KeyPath="yes" />
       </Component>
     </ComponentGroup>
   </Fragment>

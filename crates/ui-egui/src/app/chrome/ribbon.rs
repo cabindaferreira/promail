@@ -20,13 +20,7 @@ impl MailApp {
     /// on the top bar beside the search box (issue #22), one row where there were two, the
     /// bar's and the tabs'.
     pub(crate) fn ribbon_tabs(&mut self, ui: &mut Ui, acts: &mut Vec<Action>) {
-        // Promail's modern layout has them on the row under the bar, over the buttons: drawn
-        // there as on a plain bar (the accent for the tab shown, grey for the others).
-        let mut t = self.ui.tokens;
-        if !self.session.prefs.classic_layout {
-            t.bar = t.chrome;
-            t.on_bar = t.text;
-        }
+        let t = self.ui.tokens;
         let s = &self.session;
         // The Search tab goes when the search does (and the box isn't being typed in, nor the
         // pointer on its way from the box to the tab's buttons).
@@ -59,15 +53,6 @@ impl MailApp {
             if let Some(letters) = crate::keytips::table::tab_letters(tab).filter(|_| tips) {
                 crate::keytips::badge(ui.ctx(), r.rect, letters, true, &t);
             }
-            if on {
-                // The underline glides from the tab left to the one chosen.
-                let rect = r.rect;
-                let ctx = ui.ctx().clone();
-                let left = motion::glide(&ctx, egui::Id::unique("ribbon-tab-left"), rect.left() + 8.0, motion::NORMAL);
-                let right = motion::glide(&ctx, egui::Id::unique("ribbon-tab-right"), rect.right() - 8.0, motion::NORMAL);
-                let y = rect.bottom() - 2.0;
-                ui.painter().line_segment([egui::pos2(left, y), egui::pos2(right, y)], egui::Stroke::new(2.0, tab_colors(&t).0));
-            }
             if r.clicked() {
                 self.ui.tab = tab;
                 self.ui.ribbon_peek = hidden && !on;
@@ -78,7 +63,7 @@ impl MailApp {
         }
         // The Search tab's room kept while it isn't shown (in Mail, where it comes and goes): the
         // search box after the tabs moved under the pointer as it came.
-        if !searching && s.module == Module::Mail && s.prefs.classic_layout {
+        if !searching && s.module == Module::Mail {
             ui.scope_builder(egui::UiBuilder::new().invisible(), |ui| tab_button(ui, &t, tl!("Search"), Some(false)));
         }
     }
@@ -158,10 +143,17 @@ impl MailApp {
     }
 }
 
-/// A tab's colours on the top bar, the one shown and the others: white on the coloured bar
-/// (the one shown told by its weight and underline), the accent and grey on a plain one.
-pub(crate) fn tab_colors(t: &Tokens) -> (egui::Color32, egui::Color32) {
-    if t.bar == t.chrome { (t.accent, t.dim) } else { (t.on_bar, t.on_bar) }
+/// The top bar's tabs: the ink of the others, the fill behind the one shown and the ink over it
+/// (the app's colour on a plain bar, white on a coloured one).
+pub(crate) fn tab_colors(t: &Tokens) -> (egui::Color32, egui::Color32, egui::Color32) {
+    if t.bar == t.chrome { (t.dim, t.accent, t.on_accent) } else { (t.on_bar, t.on_bar, t.bar) }
+}
+
+/// How wide Promail's tabs are on the bar, the Search tab's room among them.
+pub(crate) fn tabs_width(ui: &Ui) -> f32 {
+    let wide =
+        |label: &str| ui.painter().layout_no_wrap(label.to_string(), theme::semibold(crate::sizes::BODY), egui::Color32::BLACK).size().x + 18.0;
+    [tl!("Settings"), tl!("Home"), tl!("Send / Receive"), tl!("View"), tl!("Search")].into_iter().map(wide).sum()
 }
 
 /// A ribbon tab on the top bar (`on`: whether it's the one shown; `None` for File, which opens
@@ -169,23 +161,20 @@ pub(crate) fn tab_colors(t: &Tokens) -> (egui::Color32, egui::Color32) {
 /// coloured bar as on a plain one.
 fn tab_button(ui: &mut Ui, t: &Tokens, label: &str, on: Option<bool>) -> egui::Response {
     let shown = on == Some(true);
-    let (on_color, off_color) = tab_colors(t);
-    let color = if shown { on_color } else { off_color };
+    let (off, fill, over) = tab_colors(t);
+    let color = if shown { over } else { off };
     let font = if shown { theme::semibold(crate::sizes::BODY) } else { theme::regular(crate::sizes::BODY) };
     let galley = ui.painter().layout_no_wrap(label.to_string(), font, color);
     let height = ui.available_height().clamp(22.0, 30.0);
     let (rect, resp) = ui.allocate_exact_size(vec2(galley.size().x + 18.0, height), Sense::click());
     widgets::named(ui, &resp, label, true, on);
-    if resp.hovered() {
-        ui.painter().rect_filled(rect.shrink2(vec2(1.0, 1.0)), f32::from(crate::sizes::CONTROL_RADIUS), widgets::bar_wash(t));
+    if shown {
+        ui.painter().rect_filled(rect.shrink(1.0), crate::promail_style::RADIUS, fill);
+    } else if resp.hovered() {
+        ui.painter().rect_filled(rect.shrink(1.0), crate::promail_style::RADIUS, widgets::bar_wash(t));
     }
     if resp.has_focus() {
-        ui.painter().rect_stroke(
-            rect.shrink(1.0),
-            f32::from(crate::sizes::CONTROL_RADIUS),
-            egui::Stroke::new(1.5, on_color),
-            egui::StrokeKind::Inside,
-        );
+        ui.painter().rect_stroke(rect.shrink(1.0), f32::from(crate::sizes::CONTROL_RADIUS), egui::Stroke::new(1.5, color), egui::StrokeKind::Inside);
     }
     ui.painter().galley(rect.center() - galley.size() / 2.0, galley, color);
     resp
@@ -213,8 +202,6 @@ pub(crate) fn card_under_ribbon(ui: &Ui, t: &Tokens, room: egui::Rect) {
 
 /// The ribbon's height (its row of buttons), the same whichever tab is shown.
 pub(crate) const RIBBON_H: f32 = 30.0;
-/// Promail's row of tabs over the buttons (the modern layout).
-pub(crate) const TABS_ROW_H: f32 = 28.0;
 /// The classic ribbon's: its tabs, then big buttons with the groups' names under them.
 pub(crate) const RIBBON_H_CLASSIC: f32 = widgets::CLASSIC_BUTTON_H + widgets::CLASSIC_CAPTION_H;
 
@@ -270,9 +257,9 @@ fn module_button(
     let on = m == module;
     widgets::named(ui, &resp, tl!(label), true, Some(on));
     if on || resp.hovered() {
-        ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), if on { t.accent_soft } else { t.hover });
+        ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), if on { t.accent } else { t.hover });
     }
-    icons::paint(ui.painter(), icons::centered(r, 19.0), icon, if on { t.accent } else { t.dim });
+    icons::paint(ui.painter(), icons::centered(r, 19.0), icon, if on { t.on_accent } else { t.dim });
     // Promail: Chat's unread messages on its button.
     if m == Module::Chat && unread > 0 {
         let text = if unread > 99 { "99+".to_string() } else { unread.to_string() };

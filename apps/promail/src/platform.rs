@@ -15,6 +15,8 @@ pub(super) mod sign_in;
 pub(super) mod text_size;
 #[cfg(windows)]
 pub(super) mod toast;
+#[cfg(windows)]
+pub(super) mod voice;
 
 /// The sound a notification makes: none, the system's new mail sound (issue #308), or its
 /// reminder sound (each reminder sounds, as Outlook's do: issue #239). Here, where the systems'

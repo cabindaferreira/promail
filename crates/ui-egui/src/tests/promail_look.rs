@@ -53,24 +53,34 @@ fn the_modules_are_at_the_bottom_and_home_is_short() {
     assert!(find(&nodes, "Quick steps").is_some(), "the full ribbon");
 }
 
-/// Home's buttons together at the far end, in the order a message is dealt with, nothing at the
-/// row's start, and no "New mail" (the bar has it).
+/// Home's buttons for a message together at the far end, in the order it's dealt with, Promail's
+/// own functions at the row's start, and no "New mail" (the bar has it).
 #[test]
-fn home_is_one_group_at_the_far_end() {
+fn home_is_two_groups() {
     let mut a = modern("promail-home-end");
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
     let nodes = names(&ctx, &mut a);
-    let rect = |n: &str| find(&nodes, n).and_then(|x| x.rect).unwrap_or_else(|| panic!("{n} on the toolbar"));
+    // (Archive is a folder's name too, under the row.)
+    let rect = |n: &str| {
+        nodes
+            .iter()
+            .filter(|x| x.name() == Some(n))
+            .filter_map(|x| x.rect)
+            .find(|r| r.bottom() < 84.0)
+            .unwrap_or_else(|| panic!("{n} on the toolbar"))
+    };
     let person = find(&nodes, "Mostrar o painel do contacto").or_else(|| find(&nodes, "Fechar o painel do contacto")).and_then(|x| x.rect).unwrap();
     let mut row: Vec<egui::Rect> = ["Reply", "Reply all", "Forward", "Archive", "Move to", "Delete"].map(rect).to_vec();
     row.extend([rect("Flag"), rect("More actions"), rect("Filter"), person]);
-    for w in row.windows(2) {
+    let own = crate::promail_funcoes::NAMES.map(rect);
+    for w in row.windows(2).chain(own.windows(2)) {
         assert!(w[0].right() <= w[1].left(), "in order: {w:?}");
         assert!(w[1].left() - w[0].right() < 50.0, "together: {w:?}");
+        assert!((w[0].center().y - w[1].center().y).abs() < 1.5, "one line: {w:?}");
     }
     assert!(person.right() > SIZE.x - 20.0 && person.right() <= SIZE.x, "to the far end: {person:?}");
-    assert!(row[0].left() > SIZE.x * 0.4, "the start is empty: {:?}", row[0]);
+    assert!(own[0].left() < 20.0 && own[7].right() + 15.0 < row[0].left(), "Promail's own at the start, apart: {own:?}");
     assert!(find(&nodes, "New mail").is_none(), "New mail is the bar's");
 }
 
@@ -283,10 +293,14 @@ fn notes_are_on_the_top_bar_beside_the_theme() {
             find(&mut a, "");
         }
         let tip = if a.ui.tokens.dark { "Mudar para o tema claro" } else { "Mudar para o tema escuro" };
-        let theme = find(&mut a, tip)[0];
+        // Its button gives its room to the search box where the one line is tight.
+        let theme = find(&mut a, tip).first().copied();
+        assert!(theme.is_some() || size.x == 1280.0, "{size:?}");
         let notes = find(&mut a, "Notes");
         assert_eq!(notes.len(), 1, "only there: {notes:?}");
-        assert!((notes[0].center().y - theme.center().y).abs() < 1.0 && (theme.left() - notes[0].right()).abs() < 4.0, "{notes:?} {theme:?}");
+        if let Some(theme) = theme {
+            assert!((notes[0].center().y - theme.center().y).abs() < 1.0 && (theme.left() - notes[0].right()).abs() < 4.0, "{notes:?} {theme:?}");
+        }
         let new = find(&mut a, "Novo e-mail (Ctrl+N)")[0];
         assert!(notes[0].left() >= new.right(), "{size:?}: clear of the bar's start: {notes:?} {new:?}");
         press(&mut a, notes[0].center());
@@ -295,4 +309,70 @@ fn notes_are_on_the_top_bar_beside_the_theme() {
         press(&mut a, back.center());
         assert_eq!(a.session.module, promail_engine::Module::Mail, "{size:?}");
     }
+}
+
+/// The tabs, the search box and the controls share one line, centred on it, in the widths people
+/// have (a laptop's 1366 or 1280 less the window's own buttons, and wider), over nothing else;
+/// the box stays where it is as the Search tab comes.
+#[test]
+fn the_top_is_one_line() {
+    crate::i18n::set_current(crate::i18n::Lang::from_code("pt-pt").unwrap());
+    for width in [1142.0, 1228.0, 1366.0, 1920.0] {
+        let mut a = modern("promail-one-line");
+        a.ui.language = "pt-pt".into();
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let size = egui::vec2(width, 800.0);
+        let mut nodes = Vec::new();
+        for _ in 0..5 {
+            nodes = named(&ctx, &mut a, size);
+        }
+        assert!(!a.ui.bar_two_rows, "one row at {width}");
+        let bar = a.ui.top_bar_rect.unwrap();
+        assert!((bar.height() - crate::app::frame::TOP_BAR_H).abs() < 0.5, "{bar:?}");
+        let input = |ctx: &egui::Context| ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::unique("promail-top-search-input-rect"))).unwrap();
+        let at = |what: &str| nodes.iter().find(|n| n.name() == Some(what)).and_then(|n| n.rect).unwrap_or_else(|| panic!("{what} at {width}"));
+        let row = [
+            at("Menu"),
+            at("Novo e-mail (Ctrl+N)"),
+            at("Definições"),
+            at("Início"),
+            at("Enviar / Receber"),
+            at("Ver"),
+            input(&ctx),
+            at("Definições rápidas"),
+        ];
+        for w in row.windows(2) {
+            assert!(w[0].right() <= w[1].left() + 0.5, "in order at {width}: {w:?}");
+        }
+        for r in row {
+            assert!((r.center().y - bar.center().y).abs() <= 1.0, "centred at {width}: {r:?} in {bar:?}");
+        }
+        let was = input(&ctx);
+        a.ui.tab = crate::RibbonTab::Search;
+        a.run("search.run", json!({"query": "storyboard"}));
+        for _ in 0..4 {
+            named(&ctx, &mut a, size);
+        }
+        assert!((input(&ctx).left() - was.left()).abs() < 1.0, "the box stays at {width}: {was:?} {:?}", input(&ctx));
+    }
+    // Too narrow for that: the tabs and the box on the row under it, nothing past the edge.
+    for width in [760.0, 900.0, 1000.0] {
+        let mut a = modern("promail-two-lines");
+        a.ui.language = "pt-pt".into();
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let size = egui::vec2(width, 700.0);
+        let mut nodes = Vec::new();
+        for _ in 0..5 {
+            nodes = named(&ctx, &mut a, size);
+        }
+        assert!(a.ui.bar_two_rows, "two rows at {width}");
+        let at = |what: &str| nodes.iter().find(|n| n.name() == Some(what)).and_then(|n| n.rect).unwrap_or_else(|| panic!("{what} at {width}"));
+        let input: egui::Rect = ctx.data(|d| d.get_temp(egui::Id::unique("promail-top-search-input-rect"))).unwrap();
+        assert!(at("Ver").right() <= input.left() && input.right() <= width, "{:?} {input:?}", at("Ver"));
+        assert!((at("Ver").center().y - input.center().y).abs() <= 1.0 && at("Ver").top() >= at("Menu").bottom() - 1.0, "at {width}");
+        assert!(at("Mudar para o tema escuro").left() >= at("Novo e-mail (Ctrl+N)").right(), "at {width}");
+    }
+    crate::i18n::set_current(crate::i18n::Lang::from_code("en").unwrap());
 }

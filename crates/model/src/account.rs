@@ -404,6 +404,24 @@ pub const MICROSOFT_NO_PASSWORDS: &str = "Microsoft doesn't accept passwords fro
 /// helps (signing in again, or Microsoft Graph).
 pub const MICROSOFT_IMAP_CLOSED: &str = "Microsoft signed you in, but its mail server won't open this mailbox over IMAP";
 
+/// Promail: Yahoo's own addresses, in every country (`yahoo.com.br`, `yahoo.fr`), and its older
+/// names.
+fn yahoo_mail(domain: &str) -> bool {
+    matches!(domain, "ymail.com" | "rocketmail.com")
+        || domain
+            .strip_prefix("yahoo.")
+            .is_some_and(|rest| matches!(rest.split('.').count(), 1 | 2) && rest.split('.').all(|p| (2..=3).contains(&p.len())))
+}
+
+/// Promail: a password as typed, for the mail server at `imap_host`. Google shows an app password as four
+/// groups of four letters: pasted with the spaces between them, it's taken without (Google's own
+/// passwords can hold spaces, so only one of that very shape).
+pub fn password_as_meant(imap_host: &str, typed: &str) -> String {
+    let groups: Vec<&str> = typed.split_whitespace().collect();
+    let app = groups.len() == 4 && groups.iter().all(|g| g.len() == 4 && g.bytes().all(|b| b.is_ascii_lowercase()));
+    if app && oauth_provider_for(imap_host) == Some("google") { groups.concat() } else { typed.to_string() }
+}
+
 /// Where Google's mail servers' app passwords are made.
 pub const GOOGLE_APP_PASSWORDS: &str = "https://myaccount.google.com/apppasswords";
 
@@ -443,8 +461,8 @@ impl AccountConfig {
         let (imap_host, smtp_host) = match domain.as_str() {
             "gmail.com" | "googlemail.com" => ("imap.gmail.com".to_string(), "smtp.gmail.com".to_string()),
             _ if microsoft_consumer(email) => ("outlook.office365.com".to_string(), "smtp.office365.com".to_string()),
-            "yahoo.com" => ("imap.mail.yahoo.com".to_string(), "smtp.mail.yahoo.com".to_string()),
-            "icloud.com" | "me.com" => ("imap.mail.me.com".to_string(), "smtp.mail.me.com".to_string()),
+            _ if yahoo_mail(&domain) => ("imap.mail.yahoo.com".to_string(), "smtp.mail.yahoo.com".to_string()),
+            "icloud.com" | "me.com" | "mac.com" => ("imap.mail.me.com".to_string(), "smtp.mail.me.com".to_string()),
             "fastmail.com" => ("imap.fastmail.com".to_string(), "smtp.fastmail.com".to_string()),
             "" => (String::new(), String::new()),
             d => (format!("mail.{d}"), format!("mail.{d}")),
@@ -572,6 +590,13 @@ mod tests {
         assert_eq!(a.imap.port, 993);
         assert_eq!(a.smtp.port, 465);
         assert_eq!(a.username, "zoe@example.org");
+        for yahoo in ["x@yahoo.com", "x@yahoo.com.br", "x@yahoo.fr", "x@ymail.com"] {
+            assert_eq!(AccountConfig::guess(yahoo).imap.host, "imap.mail.yahoo.com", "{yahoo}");
+        }
+        assert_eq!(AccountConfig::guess("x@yahoo.studio.example").imap.host, "mail.yahoo.studio.example", "someone's own");
+        assert_eq!(password_as_meant("imap.gmail.com", " abcd efgh\u{a0}ijkl mnop\n"), "abcdefghijklmnop");
+        assert_eq!(password_as_meant("imap.gmail.com", "my own pass word"), "my own pass word");
+        assert_eq!(password_as_meant("mail.studio.example", "abcd efgh ijkl mnop"), "abcd efgh ijkl mnop");
         let g = AccountConfig::guess("x@gmail.com");
         assert_eq!(g.imap.host, "imap.gmail.com");
         // A domain written with a dot at its end, or capitals beyond ASCII, is the same domain.

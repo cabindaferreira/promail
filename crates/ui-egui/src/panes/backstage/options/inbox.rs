@@ -21,6 +21,70 @@ pub(in crate::panes::backstage) fn notifications(s: &Session, t: &Tokens, ui: &m
             let (label, about) = (tl!("Notify of mail in Other too"), Some(tl!("Off, only mail that goes to Focused is announced")));
             switch_row(s, ui, t, false, Switch { label, about, on: s.prefs.notify_other, cmd: "view.notifyOther" }, acts);
         }
+        if s.prefs.notify {
+            when_announced(s, t, ui, acts);
+        }
+    });
+}
+
+/// Promail: with the message's first words or not, the mailboxes announced, quiet hours, and a
+/// notification to try. Promail's own words, in Portuguese.
+fn when_announced(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
+    const CMD: &str = "notify.when";
+    let when = &s.prefs.notify_when;
+    let label = "Mostrar o início da mensagem";
+    setting_by(s, CMD, ui, t, false, label, Some("Desligado, a notificação mostra só quem escreveu e o assunto"), |ui| {
+        let mut on = when.preview;
+        if widgets::switch(ui, t, &mut on, label).changed() {
+            acts.push(Action::Run(CMD, json!({ "preview": on })));
+        }
+    });
+    // One mailbox: the switch at the top is its own.
+    let with_mail: Vec<_> = s.accounts.iter().filter(|a| a.folder(FolderRole::Inbox).is_some()).collect();
+    if with_mail.len() > 1 {
+        for a in with_mail {
+            let label = format!("Avisar do correio de {}", a.config.email);
+            setting_by(s, CMD, ui, t, false, &label, None, |ui| {
+                let mut on = !when.muted.contains(&a.config.id);
+                if widgets::switch(ui, t, &mut on, &label).changed() {
+                    acts.push(Action::Run(CMD, json!({"account": a.config.id, "on": on})));
+                }
+            });
+        }
+    }
+    let label = "Horário de silêncio";
+    setting_by(s, CMD, ui, t, false, label, Some("Nestas horas o correio chega sem aviso; os lembretes da agenda continuam"), |ui| {
+        let mut on = when.quiet;
+        if widgets::switch(ui, t, &mut on, label).changed() {
+            acts.push(Action::Run(CMD, json!({ "quiet": on })));
+        }
+    });
+    if when.quiet {
+        let label = "Silêncio entre";
+        setting_by(s, CMD, ui, t, false, label, None, |ui| {
+            ui.horizontal(|ui| {
+                // The card lays its controls out from the end.
+                let mut one = |ui: &mut Ui, id: &str, name: &str, now: u16, key: &str| {
+                    if let Some(m) = super::calendar::time_choice(s, ui, id, name, now, 0..=1410) {
+                        acts.push(Action::Run(CMD, json!({ key: m })));
+                    }
+                };
+                if ui.layout().prefer_right_to_left() {
+                    one(ui, "quiet-to", "Fim do silêncio", when.to, "to");
+                    ui.label("e");
+                    one(ui, "quiet-from", "Início do silêncio", when.from, "from");
+                } else {
+                    one(ui, "quiet-from", "Início do silêncio", when.from, "from");
+                    ui.label("e");
+                    one(ui, "quiet-to", "Fim do silêncio", when.to, "to");
+                }
+            });
+        });
+    }
+    setting(ui, t, false, "Experimentar", Some("Mostra uma notificação agora, para confirmar que aparecem neste computador"), |ui| {
+        if ui.button("Enviar notificação de teste").clicked() {
+            acts.push(Action::TryNotification);
+        }
     });
 }
 

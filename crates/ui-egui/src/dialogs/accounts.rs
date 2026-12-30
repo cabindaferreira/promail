@@ -9,6 +9,7 @@ pub(super) mod addresses;
 pub(super) mod dav;
 mod editing;
 mod forms;
+mod promail_providers;
 pub(super) mod trust;
 
 use adding::add_account;

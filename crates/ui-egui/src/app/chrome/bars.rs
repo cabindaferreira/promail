@@ -16,7 +16,12 @@ const MAX_SEARCH_BOX: f32 = 656.0;
 const MODERN_SEARCH_BOX: f32 = 900.0;
 /// Promail's search box at its narrowest beside the bar's controls (its icon, "Current
 /// mailbox", the words typed and its buttons); narrower, it has a row of its own.
-const MIN_MODERN_SEARCH_BOX: f32 = 300.0;
+const MIN_MODERN_SEARCH_BOX: f32 = 240.0;
+/// The width Promail's search box should have before the bar gives anything else up for it.
+const EASY_MODERN_SEARCH_BOX: f32 = 340.0;
+/// The room the theme's and the density's buttons take, given up first in a narrower window
+/// (both are under View too).
+const FOLDED_BUTTONS: f32 = 2.0 * 34.0;
 /// The room Promail's controls at the bar's end take (Notes, the theme, the density, help, Send /
 /// Receive, the Assistant and the account, with the gaps between their groups).
 const MODERN_END: f32 = 4.0 * 34.0 + 34.0 + 34.0 + 38.0 + 3.0 * 12.0 + 3.0 * 34.0;
@@ -55,10 +60,10 @@ impl MailApp {
                 let t = self.ui.tokens;
                 super::caption::mark(ui, &t);
             }
-            // Promail's modern layout: ☰ first, the search box starting where the message list
-            // does (under it, the list's own title), and after it the controls modern mail apps
-            // keep on the bar: the theme, the density, help, Send / Receive, the Assistant and
-            // the account. The ribbon's tabs are on the row under the bar (`frame.rs`).
+            // Promail's modern layout, all on one line: ☰, the logo, New, the ribbon's tabs, the
+            // search box, and the controls modern mail apps keep on the bar (Notes, the theme,
+            // the density, help, settings, Send / Receive, the day, the bell, the Assistant and
+            // the account).
             if !self.session.prefs.classic_layout {
                 let t = self.ui.tokens;
                 crate::promail_menu::hamburger(ui, &self.session, &t, acts);
@@ -67,36 +72,39 @@ impl MailApp {
                     super::caption::mark(ui, &t);
                 }
                 ui.add_space(6.0);
-                crate::promail_topbar::new_button(ui, &self.session, &t, acts);
-                controls.push(ui.min_rect());
-                ui.spacing_mut().item_spacing.x = 2.0;
-                let used = ui.min_rect().right() - full.left();
                 let activity = if self.activity_shown_now(ui) { 34.0 } else { 0.0 };
                 let undo = if self.session.undo.is_empty() { 0.0 } else { 32.0 };
                 let end = MODERN_END + activity + undo;
-                // Where the list starts: the folder pane's edge, as last laid out.
-                let list = self
-                    .ui
-                    .panes
-                    .iter()
-                    .find(|(p, _)| *p == Pane::Folders)
-                    .map(|(_, r)| if i18n::current().rtl() { full.right() - r.left() } else { r.right() - full.left() })
-                    .unwrap_or(236.0);
-                let start = (list + 6.0).max(used + 8.0);
-                let room = full.width() - start - end - 16.0;
-                // Narrower than its least (its icon, where it looks, the words and its buttons),
-                // the box ran under the theme and density buttons: it has a row of its own.
-                let fits = room >= MIN_MODERN_SEARCH_BOX;
+                // What the box has with everything drawn whole; short of an easy width, New says
+                // only "Novo" and the theme's and density's buttons go. Narrower than its least
+                // even so (its icon, where it looks, the words and its buttons), the tabs and the
+                // box have a row of their own, and nothing goes.
+                let start = ui.min_rect().width() + super::ribbon::tabs_width(ui) + end + 42.0;
+                let bar = &self.session;
+                let whole = full.width() - start - crate::promail_topbar::new_button_width(ui, bar, false);
+                let folded = full.width() - start - crate::promail_topbar::new_button_width(ui, bar, true) + FOLDED_BUTTONS;
+                let fits = folded >= MIN_MODERN_SEARCH_BOX;
+                let fold = fits && whole < EASY_MODERN_SEARCH_BOX;
+                let end = if fold { end - FOLDED_BUTTONS } else { end };
+                crate::promail_topbar::new_button(ui, &self.session, &t, fold, acts);
+                if fits {
+                    ui.add_space(6.0);
+                    self.ribbon_tabs(ui, acts);
+                }
+                controls.push(ui.min_rect());
+                ui.spacing_mut().item_spacing.x = 2.0;
                 if self.ui.bar_two_rows == fits {
                     self.ui.bar_two_rows = !fits;
                     ui.ctx().request_repaint();
                 }
                 if fits {
-                    boxed = room.min(MODERN_SEARCH_BOX);
-                    ui.add_space(start - used);
+                    let used = ui.min_rect().width();
+                    let room = full.width() - used - end - 26.0;
+                    boxed = room.clamp(MIN_MODERN_SEARCH_BOX - 20.0, MODERN_SEARCH_BOX);
+                    ui.add_space(10.0);
                     controls.push(self.top_search(ui, boxed - 16.0, acts));
                 }
-                controls.push(self.modern_bar_end(ui, acts));
+                controls.push(self.modern_bar_end(ui, fold, acts));
                 return;
             }
             self.ribbon_tabs(ui, acts);
@@ -122,7 +130,15 @@ impl MailApp {
             }
             controls.push(self.bar_end(ui, acts));
         });
-        if boxed == 0.0 {
+        if boxed == 0.0 && !self.session.prefs.classic_layout {
+            ui.allocate_ui_with_layout(row, bidi::row_from_start(Align::Center), |ui| {
+                self.ribbon_tabs(ui, acts);
+                controls.push(ui.min_rect());
+                ui.add_space(6.0);
+                let boxed = (full.width() - ui.min_rect().width() - 16.0).max(80.0);
+                controls.push(self.top_search(ui, boxed - 16.0, acts));
+            });
+        } else if boxed == 0.0 {
             ui.allocate_ui_with_layout(row, Layout::top_down(Align::Center), |ui| {
                 let boxed = (full.width() - 16.0).clamp(80.0, MAX_SEARCH_BOX);
                 controls.push(self.top_search(ui, boxed - 16.0, acts));
@@ -143,6 +159,9 @@ impl MailApp {
             .inner_margin(Margin::symmetric(8, 3));
         frame
             .show(ui, |ui| {
+                // The words typed on the line of the menu before them: the field as tall as the
+                // box is inside (taller, it was centred lower than the rest).
+                ui.spacing_mut().interact_size.y = BAR_ROW_H - 8.0;
                 // Keep the search icon and field on the language's reading edge.
                 ui.with_layout(bidi::row_from_start(Align::Center), |ui| {
                     let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
@@ -233,7 +252,7 @@ impl MailApp {
 
     /// Promail's controls at the bar's end, from the end: the account, the Assistant, Send /
     /// Receive (with Activity and Undo while they show), then help, the density, the theme and Notes.
-    fn modern_bar_end(&mut self, ui: &mut Ui, acts: &mut Vec<Action>) -> egui::Rect {
+    fn modern_bar_end(&mut self, ui: &mut Ui, fold: bool, acts: &mut Vec<Action>) -> egui::Rect {
         let t = self.ui.tokens;
         let can_sync = self.session.registry().get("mail.sync").is_some_and(|c| (c.enabled)(&self.session).is_none());
         let can_undo = !self.session.undo.is_empty();
@@ -262,8 +281,10 @@ impl MailApp {
             bar_divider(ui, &t);
             crate::promail_topbar::quick_settings_button(ui, &self.session, &t, acts);
             crate::promail_topbar::help_button(ui, &t, acts);
-            crate::promail_topbar::density_button(ui, &self.session, &t, acts);
-            crate::promail_topbar::theme_button(ui, chosen, &t, acts);
+            if !fold {
+                crate::promail_topbar::density_button(ui, &self.session, &t, acts);
+                crate::promail_topbar::theme_button(ui, chosen, &t, acts);
+            }
             crate::promail_topbar::notes_button(ui, &self.session, &t, acts);
         })
         .response

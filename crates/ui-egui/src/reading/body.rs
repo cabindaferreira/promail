@@ -3,7 +3,7 @@
 use super::*;
 
 mod marked;
-pub(crate) use marked::{Marked, marked, marked_job, subject_marks, text_marks};
+pub(crate) use marked::{Marked, mark_words, marked, marked_job, subject_marks, text_marks};
 mod picture_menu;
 mod picture_source;
 #[cfg(test)]

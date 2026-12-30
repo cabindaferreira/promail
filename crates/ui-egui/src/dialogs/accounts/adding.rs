@@ -25,6 +25,9 @@ pub(super) fn add_account(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &Tok
         );
     }
     ui.add_space(10.0);
+    if !s.jmap_only {
+        super::promail_providers::picker(ui, f, s);
+    }
     basics(ui, f, s, acts);
     // What looking the servers up found: only IMAP and POP have servers to look up.
     if f.kind.imap_or_pop() {
@@ -33,12 +36,18 @@ pub(super) fn add_account(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &Tok
     // Outlook.com, Hotmail and Live take no passwords from mail apps any more.
     let consumer = !matches!(f.kind, AccountKind::Jmap | AccountKind::Ews) && promail_engine::model::microsoft_consumer(&f.email);
     let provider = browser_sign_in(f, s);
-    if let Some(p) = browser_note(ui, f, t, consumer, provider) {
+    let google_browser = super::promail_providers::google_in_browser(f, s);
+    if google_browser {
+        // The main button does it.
+    } else if let Some(p) = browser_note(ui, f, t, consumer, provider) {
         submit_signed_in(f, p, acts);
     }
     // A Google address signing in with a password: an app password, before it's refused.
-    if f.kind.imap_or_pop() && promail_engine::model::google_mail(&f.email, &f.imap_host) {
+    if !google_browser && f.kind.imap_or_pop() && promail_engine::model::google_mail(&f.email, &f.imap_host) {
         super::google_app_password(ui, t, acts, false);
+    }
+    if !s.jmap_only {
+        super::promail_providers::how_to_sign_in(ui, f, s, t, acts);
     }
     ui.add_space(8.0);
     if !s.jmap_only {
@@ -67,11 +76,16 @@ pub(super) fn add_account(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &Tok
     }
     // The main button: signing in through the browser where that's the only way (Microsoft 365,
     // or Outlook.com where this copy can), else connecting with the password.
-    let browser_only = f.kind == AccountKind::Graph || (consumer && provider.is_some());
+    let browser_only = f.kind == AccountKind::Graph || (consumer && provider.is_some()) || google_browser;
     if browser_only {
-        let label = tf!("Sign in with {provider}", provider = "Microsoft");
+        let label = tf!("Sign in with {provider}", provider = if google_browser { "Google" } else { "Microsoft" });
         let (ok, cancel) = buttons(ui, t, &label, provider.is_some() && !f.email.trim().is_empty());
         if ok && let Some(p) = provider {
+            // Promail: Outlook.com and Hotmail through Microsoft Graph, unless their servers were
+            // set by hand: a new account there has IMAP off, and this brings its calendar too.
+            if consumer && f.kind == AccountKind::Imap && !f.servers_edited && !f.advanced {
+                f.kind = AccountKind::Graph;
+            }
             submit_signed_in(f, p, acts);
         }
         return !cancel;
@@ -147,6 +161,7 @@ fn basics(ui: &mut Ui, f: &mut AccountForm, s: &Session, acts: &mut Vec<Action>)
         // Exchange signs in with Microsoft in the browser; so do Outlook.com, Hotmail and
         // Live, which take no passwords from mail apps (when this copy can sign in there).
         let browser_only = f.kind == AccountKind::Graph
+            || super::promail_providers::google_in_browser(f, s)
             || (f.kind.imap_or_pop() && promail_engine::model::microsoft_consumer(&f.email) && s.oauth_available.iter().any(|p| p == "microsoft"));
         if !browser_only {
             ui.add_space(6.0);

@@ -275,7 +275,7 @@ impl Session {
             Some(ChatSaid::Unread(n)) => self.chat.unread = n,
             Some(ChatSaid::Campfire) => self.chat.campfire = true,
             Some(ChatSaid::Message { room, from, text }) => {
-                if seen || !self.prefs.notify {
+                if seen || !self.prefs.notify || self.notifications_quiet() {
                     return;
                 }
                 let title = match (from.is_empty(), room.is_empty()) {

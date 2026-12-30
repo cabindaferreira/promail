@@ -199,7 +199,10 @@ impl App {
             app.graphics_lost(ctx);
         }
         if let Some(handed) = self.instance.as_ref().and_then(single_instance::Server::take) {
-            single_instance::show(ctx, self.native_wayland);
+            // Promail: "Mark as read" clicked on a notification leaves the window as it is.
+            if !handed.quiet() {
+                single_instance::show(ctx, self.native_wayland);
+            }
             handed.give(app);
         }
         #[cfg(target_os = "macos")]

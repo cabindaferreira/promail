@@ -40,6 +40,7 @@ impl Pool {
             Job::Index { account, folders } => self.indexer.ask(&self.store, &self.sink, account, folders),
             Job::StopIndex { account } => self.indexer.stop(&account),
             Job::CheckUpdates => self.check_updates(),
+            Job::LeaveList { list, url } => self.leave_list(list, url),
             Job::Ai { id, ask } => self.ask_ai(id, *ask),
             Job::AiChat { id, ask } => self.chat_ai(id, *ask),
             Job::AiKey { key } if key.0.trim().is_empty() => self.creds.delete_secret(&ai_account(), AI_SECRET),

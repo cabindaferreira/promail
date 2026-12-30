@@ -95,6 +95,8 @@ impl Session {
             moved_in: changing::MovedIn::default(),
             sent_here: changing::MovedIn::default(),
             reply_watches: Vec::new(),
+            choices: Default::default(),
+            looked: Default::default(),
             draft_follow_ups: Vec::new(),
             moved_at: 0,
             transfers: Vec::new(),
@@ -212,6 +214,7 @@ impl Session {
                 }
             }
         }
+        s.load_choices();
         s.load_accounts();
         for id in s.accounts.iter().map(|a| a.config.id.clone()).collect::<Vec<_>>() {
             s.mark_role(&id, FolderRole::Junk);

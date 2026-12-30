@@ -52,7 +52,7 @@ fn help_send_diagnostics_opens_a_message_to_support() {
     }
     click_named(&ctx, &mut a, "Ajuda e atalhos de teclado");
     frame(&ctx, &mut a, vec![]);
-    click_named(&ctx, &mut a, &format!("📋  {}", tl!("Send diagnostics…")));
+    click_named(&ctx, &mut a, tl!("Send diagnostics…"));
     frame(&ctx, &mut a, vec![]);
     let c = a.session.compose.clone().expect("a message opened");
     assert!(c.to.contains("i.t@procenter.co.ao"), "{}", c.to);

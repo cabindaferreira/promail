@@ -26,6 +26,10 @@ pub enum Action {
     /// Look for a newer version now, downloaded inside the app (Promail's File › About); a
     /// build that doesn't update itself asks for the release's page.
     CheckUpdatesNow,
+    /// Promail: Settings opened at Notifications.
+    NotificationSettings,
+    /// Promail: a notification to see that they show on this computer (Settings › Notifications).
+    TryNotification,
     /// Closing, with the update asked about: installed as Promail closes (true), or kept for
     /// later (false).
     UpdateOnClose(bool),
@@ -256,40 +260,14 @@ impl MailApp {
             self.ui.dialog = Some(Dialog::AutoArchiveDue);
         }
         let news = self.session.take_new_mail();
-        if !news.is_empty() {
-            // Issue #4: the system keeps its notifications (Windows, in its history): one for an
-            // account kept online only names neither sender nor subject.
-            let private = news.iter().any(|m| self.session.account(&m.key.account).is_some_and(|a| a.config.keeps_online()));
-            let (title, body) = match news.as_slice() {
-                _ if private => (
-                    if news.len() == 1 { tl!("New message").to_string() } else { tf!("{n} new messages", n = news.len()) },
-                    tl!("Open Promail to read it.").to_string(),
-                ),
-                [m] => (m.from.display().to_string(), if m.subject.is_empty() { tl!("(no subject)").to_string() } else { m.subject.clone() }),
-                many => {
-                    let mut who: Vec<&str> = Vec::new();
-                    for m in many.iter().rev() {
-                        let n = m.from.display();
-                        if !who.contains(&n) {
-                            who.push(n);
-                        }
-                    }
-                    let names = match who.as_slice() {
-                        [a] => (*a).to_string(),
-                        [a, b] => tf!("{a} and {b}", a = a, b = b),
-                        [a, b, ..] => tf!("{a}, {b} and others", a = a, b = b),
-                        [] => String::new(),
-                    };
-                    (tf!("{n} new messages", n = many.len()), tf!("From {names}", names = names))
-                }
-            };
-            // Only the system notification and the title's unread count announce mail. No
-            // RequestUserAttention: Windows keeps that highlight on the taskbar until focus returns.
-            // Clicked, it shows the newest of them (issue #273). With the system's new mail sound
-            // unless that's turned off (issue #308).
-            let newest = news.iter().max_by_key(|m| m.date).map(|m| m.key.clone());
-            self.services.notify_about(&title, &body, newest, self.session.prefs.notify_sound);
+        // Only the system notification and the title's unread count announce mail. No
+        // RequestUserAttention: Windows keeps that highlight on the taskbar until focus returns.
+        // Clicked, it shows its message (issue #273). With the system's new mail sound unless
+        // that's turned off (issue #308).
+        for note in crate::promail_notify::notes(&self.session, &news) {
+            self.services.notify_mail(&note);
         }
+        self.reply_from_notification();
         // Promail: chat messages come while Chat isn't looked at, announced as mail is (the page
         // says them: `promail_chat`).
         let chats = self.session.take_chat_news();
@@ -360,6 +338,17 @@ impl MailApp {
             Action::CloseAnyway => self.close_anyway(),
             Action::SendDiagnostics => self.send_diagnostics(),
             Action::RestartToUpdate => self.restart_to_update(),
+            Action::TryNotification => {
+                let note = crate::promail_notify::MailNote {
+                    title: "Promail".into(),
+                    subject: "As notificações estão a funcionar".into(),
+                    preview: "É assim que será avisado quando chegar um e-mail.".into(),
+                    sound: self.session.prefs.notify_sound,
+                    ..Default::default()
+                };
+                self.services.notify_mail(&note);
+                self.session.notice("Notificação de teste enviada. Se não apareceu, veja no Windows: Definições › Sistema › Notificações.", false);
+            }
             Action::CheckUpdatesNow => {
                 if self.services.check_update_now() {
                     self.ui.update_said = crate::UpdateCheckSaid::Checking;
@@ -506,6 +495,7 @@ impl MailApp {
             Action::AccountPhoto { account, remove } => self.account_photo(&account, remove),
             Action::PasteFiles => self.paste_files(),
             Action::AttachFiles => self.attach_files(),
+            Action::NotificationSettings => self.ui.backstage = Some(backstage::Backstage::at(backstage::Category::Notifications)),
             Action::ChatSettings => self.ui.backstage = Some(backstage::Backstage::at(backstage::Category::Chat)),
         }
     }

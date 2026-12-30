@@ -49,7 +49,7 @@ fn settings_open_from_the_menu_the_gear_the_keys_and_the_tab() {
     // ☰ › Definições.
     click_named(&ctx, &mut a, "Menu");
     sized_frame(&ctx, &mut a, SIZE, vec![]);
-    click_named(&ctx, &mut a, "⚙  Definições (Ctrl+,)");
+    click_named(&ctx, &mut a, "Definições");
     settings_shown(&ctx, &mut a);
     assert_eq!(a.ui.backstage.as_ref().map(|b| b.category), Some(Category::General));
     click_named(&ctx, &mut a, "Close settings");
@@ -58,7 +58,7 @@ fn settings_open_from_the_menu_the_gear_the_keys_and_the_tab() {
     sized_frame(&ctx, &mut a, SIZE, vec![]);
     click_named(&ctx, &mut a, "Definições rápidas");
     sized_frame(&ctx, &mut a, SIZE, vec![]);
-    click_named(&ctx, &mut a, "⚙  Todas as definições…");
+    click_named(&ctx, &mut a, "Todas as definições…");
     settings_shown(&ctx, &mut a);
     // Esc puts it away, as it did the File page.
     sized_frame(&ctx, &mut a, SIZE, vec![key(Key::Escape, Modifiers::NONE)]);

@@ -5,7 +5,9 @@ use egui::{Sense, Ui, vec2};
 use promail_engine::Session;
 use serde_json::json;
 
+use crate::Icon;
 use crate::backstage::Page;
+use crate::promail_style::item;
 use crate::theme::Tokens;
 use crate::{Action, Dialog};
 
@@ -44,56 +46,56 @@ fn icon_button(
 pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let ink = t.on_bar;
     let r = icon_button(ui, "Menu", ink, crate::widgets::bar_wash(t), |p, r, ink| {
-        crate::icons::paint(p, crate::icons::centered(r, 18.0), crate::Icon::Menu, ink);
+        crate::icons::paint(p, crate::icons::centered(r, 18.0), Icon::Menu, ink);
     });
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(240.0);
-        if ui.button("✉  Novo e-mail").clicked() {
+        if item(ui, t, Icon::NewMail, "Novo e-mail", "Ctrl+N").clicked() {
             acts.push(Action::Run("mail.new", json!({})));
             ui.close();
         }
-        if ui.button("📅  Novo evento").clicked() {
+        if item(ui, t, Icon::Calendar, "Novo evento", "").clicked() {
             acts.push(Action::Dialog(Dialog::new_event(s, None)));
             ui.close();
         }
-        if ui.button("👤  Novo contacto").clicked() {
+        if item(ui, t, Icon::PersonAdd, "Novo contacto", "").clicked() {
             acts.push(Action::Dialog(Dialog::new_contact()));
             ui.close();
         }
         ui.separator();
-        if ui.button("Contas").clicked() {
+        if item(ui, t, Icon::Account, "Contas", "").clicked() {
             acts.push(Action::Backstage(Page::Info));
             ui.close();
         }
-        if ui.button("Adicionar conta…").clicked() {
+        if item(ui, t, Icon::Plus, "Adicionar conta…", "").clicked() {
             acts.push(Action::Dialog(Dialog::add_account()));
             ui.close();
         }
-        if ui.button("Importar e exportar (.pst)").clicked() {
+        if item(ui, t, Icon::Database, "Importar e exportar (.pst)", "").clicked() {
             acts.push(Action::Backstage(Page::Open));
             ui.close();
         }
-        if ui.button("Enviar e receber tudo (F9)").clicked() {
+        if item(ui, t, Icon::Sync, "Enviar e receber tudo", "F9").clicked() {
             acts.push(Action::Run("mail.sync", json!({})));
             ui.close();
         }
         ui.separator();
-        ui.menu_button("✨  Inteligência artificial", |ui| ai_items(ui, s, acts));
-        if ui.button("⚙  Definições (Ctrl+,)").clicked() {
+        ui.menu_button("Inteligência artificial", |ui| ai_items(ui, s, t, acts));
+        if item(ui, t, Icon::Gear, "Definições", "Ctrl+,").clicked() {
             acts.push(Action::Backstage(Page::Options));
             ui.close();
         }
         let classic = s.prefs.classic_layout;
-        if ui.button(if classic { "Aspeto moderno" } else { "Aspeto clássico" }).clicked() {
+        if item(ui, t, Icon::Layout, if classic { "Aspeto moderno" } else { "Aspeto clássico" }, "").clicked() {
             acts.push(Action::Run("view.classicLayout", json!({"on": !classic})));
             ui.close();
         }
         ui.separator();
-        if ui.button("Acerca do Promail e atualizações").clicked() {
+        if item(ui, t, Icon::Update, "Acerca do Promail e atualizações", "").clicked() {
             acts.push(Action::Backstage(Page::About));
             ui.close();
         }
-        if ui.button("Sair").clicked() {
+        if item(ui, t, Icon::Close, "Sair", "").clicked() {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
             ui.close();
         }
@@ -105,7 +107,7 @@ pub fn assistant_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Act
     let on = s.prefs.ai.enabled && s.prefs.ai_key;
     let tip = if on { "Assistente Promail (Ctrl+Shift+I)" } else { "Assistente Promail: configurar a IA" };
     let r = icon_button(ui, tip, t.on_bar, crate::widgets::bar_wash(t), |p, r, ink| {
-        crate::icons::paint(p, crate::icons::centered(r, 18.0), crate::Icon::Sparkles, ink);
+        crate::icons::paint(p, crate::icons::centered(r, 18.0), Icon::Sparkles, ink);
     });
     if r.clicked() {
         if on {
@@ -118,9 +120,9 @@ pub fn assistant_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Act
 
 /// The AI's items: asking, the mail merge and its settings (the first two set up first, when
 /// the AI is off).
-fn ai_items(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
+fn ai_items(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let on = s.prefs.ai.enabled;
-    if ui.button("Assistente (Ctrl+Shift+I)").clicked() {
+    if item(ui, t, Icon::Sparkles, "Assistente", "Ctrl+Shift+I").clicked() {
         if on {
             crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Assistant);
         } else {
@@ -128,7 +130,7 @@ fn ai_items(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
         }
         ui.close();
     }
-    if ui.button("Perguntar à IA").clicked() {
+    if item(ui, t, Icon::Help, "Perguntar à IA", "").clicked() {
         if on {
             crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Ask);
         } else {
@@ -136,7 +138,7 @@ fn ai_items(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
         }
         ui.close();
     }
-    if ui.button("Envio em massa…").clicked() {
+    if item(ui, t, Icon::Send, "Envio em massa…", "").clicked() {
         if on {
             crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Merge);
         } else {
@@ -145,7 +147,7 @@ fn ai_items(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
         ui.close();
     }
     ui.separator();
-    if ui.button(if on { "Definições da IA" } else { "Ativar a IA (colar a chave)…" }).clicked() {
+    if item(ui, t, Icon::Gear, if on { "Definições da IA" } else { "Ativar a IA (colar a chave)…" }, "").clicked() {
         open_ai_settings(ui.ctx(), acts);
         ui.close();
     }

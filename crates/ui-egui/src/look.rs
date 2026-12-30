@@ -8,9 +8,12 @@ pub(crate) mod drop_down;
 pub mod faces;
 pub(crate) mod fields;
 pub mod icons;
-mod icons_lucide;
+// Points of drawings, some near π by chance.
+#[allow(clippy::approx_constant)]
+mod icons_phosphor;
 pub mod mail_fonts;
 pub mod motion;
+pub(crate) mod pdf_text;
 pub(crate) mod people_box;
 pub(crate) mod photos;
 pub(crate) mod progress;

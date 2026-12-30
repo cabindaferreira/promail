@@ -730,7 +730,7 @@ fn about_information(s: &Session, t: &Tokens, logo: Option<&egui::TextureHandle>
 const LICENCES: [(&str, &str); 3] = [
     ("Promail · MIT (LICENSE-MIT)", include_str!("../../../../LICENSE-MIT")),
     ("Promail · Apache-2.0 (LICENSE-APACHE)", include_str!("../../../../LICENSE-APACHE")),
-    ("Lucide · ISC (LICENSE-LUCIDE)", include_str!("../../../../promail/icons/LICENSE-LUCIDE.txt")),
+    ("Phosphor · MIT (LICENSE-PHOSPHOR)", include_str!("../../../../promail/icons/LICENSE-PHOSPHOR.txt")),
 ];
 
 /// The licences of Promail's code, its icons, and the fonts and dictionaries built in.

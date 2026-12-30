@@ -700,7 +700,7 @@ fn a_picture_in_a_message_opens_and_nothing_else_does() {
     a.services = Box::new(Opens(opened.clone()));
     a.ui.has_files = true;
     let key = a.session.list.first().unwrap().key.clone();
-    let mut put = |a: &mut MailApp, url: &str, bytes: Vec<u8>| {
+    let put = |a: &mut MailApp, url: &str, bytes: Vec<u8>| {
         a.session.pictures.insert(url.into(), promail_engine::Picture::Ready(std::sync::Arc::new(bytes)));
         a.act(crate::Action::OpenPicture { key: key.clone(), src: url.into() });
     };

@@ -12,7 +12,7 @@
 mod link;
 mod shown;
 mod sound;
-pub use shown::{POWERSHELL, show};
+pub use shown::{POWERSHELL, Toast, show};
 pub use sound::for_toast;
 
 /// Promail's id: also the Linux app id and the macOS bundle id.

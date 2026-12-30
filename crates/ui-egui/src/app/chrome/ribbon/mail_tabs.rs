@@ -361,52 +361,87 @@ pub(super) fn ribbon_view(ui: &mut Ui, s: &Session, t: Tokens, dark: Option<bool
 pub(super) const HOME_ROOM: &str = "promail-home-room";
 
 /// Home, simplified (the ribbon as a toolbar, the classic ribbon off). Promail: no "New mail"
-/// here, the bar above has it; one group of buttons against the row's far end, its start empty,
-/// in the order a message is dealt with (answer it, put it away, mark it, then how the list and
-/// the pane are shown). A narrow window takes the names off, from the last button back.
+/// here, the bar above has it. At the row's start its own functions (`promail_funcoes`); at its
+/// far end one group of buttons in the order a message is dealt with (answer it, put it away,
+/// mark it, then how the list and the pane are shown). A narrow window takes the names off, those
+/// less used first; where not even the icons fit, Promail's functions go in one menu.
 pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut Vec<Action>) {
+    use crate::promail_funcoes::{self as own, NAMES};
+    use crate::promail_style::{button_width, row_button};
     // Placed by widths worked out here, before anything is drawn: by the last frame's, the row
     // moved a frame late and, with the ribbon's own fit answering it, never came to rest.
     let room = ui.ctx().data(|d| d.get_temp::<f32>(egui::Id::unique(HOME_ROOM))).unwrap_or(0.0);
     let space = ui.spacing().item_spacing.x;
     let font = theme::regular(crate::sizes::BODY);
-    let names: Vec<f32> = ["Reply", "Reply all", "Forward", "Archive", "Move to", "Delete", "Filter"]
-        .iter()
-        .map(|n| ui.painter().layout_no_wrap(tl!(n).to_string(), font.clone(), t.text).size().x + 4.0 + if *n == "Filter" { 11.0 } else { 0.0 })
-        .collect();
-    // Eleven buttons 32 wide without their names, three lines 9 wide, a gap after each.
-    let bare = 11.0 * 32.0 + 3.0 * 9.0 + 14.0 * space;
-    let mut named = names.len();
-    let width = |named: usize| bare + names.iter().take(named).sum::<f32>();
-    while named > 0 && width(named) > room {
-        named -= 1;
-    }
-    // The widgets' own fit draws what's decided here, and has nothing left to decide after.
-    let fit = widgets::ribbon_fit_id();
-    ui.ctx().data_mut(|d| d.get_temp_mut_or_default::<widgets::RibbonFit>(fit).icons_from = named);
-    ui.add_space((room - width(named)).max(0.0).floor());
-
-    // Answer it.
-    for (id, icon, label, tip) in [
+    // The far end's named buttons, in the order they stand, after Promail's own eight.
+    const END: [(&str, Icon, &str, &str); 7] = [
         ("mail.reply", Icon::Reply, "Reply", "Reply (Ctrl+R)"),
         ("mail.replyAll", Icon::ReplyAll, "Reply all", "Reply all (Ctrl+Shift+R)"),
         ("mail.forward", Icon::Forward, "Forward", "Forward (Ctrl+F)"),
-    ] {
-        if widgets::tool_button(ui, icon, label, &t, enabled(s, id)).on_hover_text(tl!(tip)).clicked() {
-            acts.push(Action::Run(id, json!({})));
+        ("mail.archive", Icon::Archive, "Archive", "Archive (Backspace)"),
+        ("mail.move", Icon::Move, "Move to", "Move to a folder (Ctrl+Shift+V)"),
+        ("mail.delete", Icon::Delete, "Delete", "Delete (Del)"),
+        ("", Icon::Funnel, "Filter", ""),
+    ];
+    let first_end = NAMES.len();
+    let has_menu = |i: usize| i == 6 || i == first_end + 6;
+    let labels: Vec<&str> = NAMES.into_iter().chain(END.iter().map(|b| tl!(b.2))).collect();
+    let names: Vec<f32> = labels.iter().map(|n| ui.painter().layout_no_wrap((*n).to_string(), font.clone(), t.text).size().x).collect();
+    let extra = |i: usize| names.get(i).map_or(0.0, |w| button_width(Some(*w), false) - button_width(None, false));
+    // The names that are kept longest first.
+    const KEPT: [usize; 15] = [8, 10, 11, 13, 0, 1, 9, 12, 3, 5, 4, 2, 6, 7, 14];
+    // Buttons without a name (read, flag, more, the contact), the lines 9 wide, a gap after each.
+    let bare = |i: usize| button_width(None, has_menu(i)) + space;
+    let line = 9.0 + space;
+    let end_bare: f32 = (first_end..first_end + END.len()).map(bare).sum::<f32>() + 4.0 * (32.0 + space) + 3.0 * line;
+    let own_bare: f32 = (0..first_end).map(bare).sum::<f32>() + line;
+    // Between the two groups, so they read as two.
+    const BETWEEN: f32 = 18.0;
+    let folded = own_bare + end_bare + BETWEEN > room;
+    let own_least = if folded { button_width(None, true) + space } else { own_bare };
+    let mut left = room - own_least - end_bare - BETWEEN;
+    let mut named = [false; 15];
+    for i in KEPT.into_iter().filter(|i| !folded || *i >= first_end) {
+        if extra(i) > left {
+            break;
+        }
+        left -= extra(i);
+        if let Some(n) = named.get_mut(i) {
+            *n = true;
         }
     }
-    widgets::group_sep(ui, &t);
+    let is_named = |i: usize| named.get(i).copied().unwrap_or(false);
 
-    // Put it away: kept, moved, then thrown out (the one not undone by a look, last).
-    if widgets::tool_button(ui, Icon::Archive, "Archive", &t, enabled(s, "mail.archive")).on_hover_text(tl!("Archive (Backspace)")).clicked() {
-        acts.push(Action::Run("mail.archive", json!({})));
+    // Promail's own.
+    if folded {
+        own::menu(ui, s, &t, acts);
+    } else {
+        for i in 0..first_end {
+            if i == 3 {
+                widgets::group_sep(ui, &t);
+            }
+            own::button(ui, s, &t, i, is_named(i), acts);
+        }
     }
-    if widgets::tool_button(ui, Icon::Move, "Move to", &t, enabled(s, "mail.move")).on_hover_text(tl!("Move to a folder (Ctrl+Shift+V)")).clicked() {
-        acts.push(Action::Dialog(Dialog::move_to()));
-    }
-    if widgets::tool_button(ui, Icon::Delete, "Delete", &t, enabled(s, "mail.delete")).on_hover_text(tl!("Delete (Del)")).clicked() {
-        acts.push(Action::Run("mail.delete", json!({})));
+    ui.add_space((BETWEEN + left).max(0.0).floor());
+
+    // Under a page of Promail's the message selected is out of sight: nothing's done to it.
+    let away = own::page_open(ui.ctx());
+    for (n, (id, icon, label, tip)) in END.into_iter().enumerate() {
+        let i = first_end + n;
+        if n == 6 {
+            break;
+        }
+        // Answer it; put it away: kept, moved, then thrown out (not undone by a look, last).
+        if n == 3 {
+            widgets::group_sep(ui, &t);
+        }
+        let on = enabled(s, id) && !away;
+        let mut r = row_button(ui, &t, icon, tl!(label), is_named(i), false, on, false);
+        crate::keytips::apply(ui, label, &mut r, on, &t);
+        if r.on_hover_text(tl!(tip)).clicked() {
+            acts.push(if id == "mail.move" { Action::Dialog(Dialog::move_to()) } else { Action::Run(id, json!({})) });
+        }
     }
     widgets::group_sep(ui, &t);
 
@@ -416,18 +451,19 @@ pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut
     let (ricon, rtip) = if first_unread { (Icon::Read, "Mark read") } else { (Icon::Unread, "Mark unread") };
     // Icons alone: "Mark read" and "Mark unread" aren't as wide as each other, and the row moved
     // with every message selected.
-    if widgets::icon_action(ui, ricon, rtip, &t).clicked() && enabled(s, "mail.toggleRead") {
+    if ui.add_enabled_ui(!away, |ui| widgets::icon_action(ui, ricon, rtip, &t).clicked()).inner && enabled(s, "mail.toggleRead") {
         acts.push(Action::Run("mail.toggleRead", json!({})));
     }
-    if widgets::icon_action(ui, Icon::Flag, "Flag", &t).clicked() && enabled(s, "mail.flag") {
+    if ui.add_enabled_ui(!away, |ui| widgets::icon_action(ui, Icon::Flag, "Flag", &t).clicked()).inner && enabled(s, "mail.flag") {
         acts.push(Action::Run("mail.flag", json!({})));
     }
     let r = widgets::icon_more(ui, "More actions", &t);
-    egui::Popup::menu(&r).show(|ui| home_more_menu(ui, s, &t, acts));
+    egui::Popup::menu(&r).show(|ui| ui.add_enabled_ui(!away, |ui| home_more_menu(ui, s, &t, acts)));
     widgets::group_sep(ui, &t);
 
     // How it's shown: the list filtered, the person beside the message.
-    let r = widgets::menu_tool_button(ui, Icon::Funnel, "Filter", &t, true);
+    let mut r = row_button(ui, &t, Icon::Funnel, tl!("Filter"), is_named(first_end + 6), true, !away, false);
+    crate::keytips::apply(ui, "Filter", &mut r, !away, &t);
     egui::Popup::menu(&r).show(|ui| {
         for f in promail_engine::ListFilter::EVERY {
             if ui.selectable_label(s.filter == f, tl!(f.label())).clicked() {
@@ -436,9 +472,9 @@ pub(super) fn ribbon_home_simple(ui: &mut Ui, s: &Session, t: Tokens, acts: &mut
             }
         }
     });
-    crate::promail_contact::toolbar_toggle(ui, &t);
+    crate::promail_contact::toolbar_toggle(ui, &t, away);
     ui.ctx().data_mut(|d| {
-        let f = d.get_temp_mut_or_default::<widgets::RibbonFit>(fit);
+        let f = d.get_temp_mut_or_default::<widgets::RibbonFit>(widgets::ribbon_fit_id());
         f.labels.clear();
         f.count = 0;
     });

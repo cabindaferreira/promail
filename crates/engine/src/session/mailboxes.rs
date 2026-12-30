@@ -33,6 +33,8 @@ pub enum ListFilter {
     Important,
     /// Sent to the account's address, or copied to it.
     ToMe,
+    /// Promail: from the important people ([`Session::vips`]).
+    Vip,
 }
 
 impl ListFilter {
@@ -58,6 +60,7 @@ impl ListFilter {
             ListFilter::Categorized => "Categorized",
             ListFilter::Important => "Important",
             ListFilter::ToMe => "To or Cc me",
+            ListFilter::Vip => "Pessoas importantes",
         }
     }
 
@@ -70,6 +73,7 @@ impl ListFilter {
             ListFilter::Categorized => "categorized",
             ListFilter::Important => "important",
             ListFilter::ToMe => "toMe",
+            ListFilter::Vip => "vip",
         }
     }
 }
@@ -357,10 +361,13 @@ impl Session {
         let cutoff = self.clock.now.saturating_sub(86_400);
         // With the Focused Inbox on, Other's mail comes in quietly unless asked for (issue #199):
         // the newsletters it holds are what Focused is for.
-        let announced = |m: &Summary| !self.prefs.focused_inbox || self.prefs.notify_other || self.is_focused(m);
+        let announced = |m: &Summary| !self.prefs.focused_inbox || self.prefs.notify_other || self.is_focused(m) || self.is_vip(&m.from.email);
         let fresh: Vec<Summary> =
             arrived.into_iter().filter(|m| !m.flags.seen && m.when() >= cutoff && !quiet.contains(&m.key) && announced(m)).collect();
-        if self.prefs.notify {
+        // Promail: the important people's in a pause and in the quiet hours too.
+        let usual = self.announces(account);
+        let fresh: Vec<Summary> = fresh.into_iter().filter(|m| self.announced_now(m, usual)).collect();
+        if !fresh.is_empty() {
             self.new_mail.extend(fresh.into_iter().rev());
             // A burst (a first sync, a long time offline) is summed up by the UI; keep it bounded.
             let excess = self.new_mail.len().saturating_sub(50);
@@ -710,6 +717,7 @@ impl Session {
             ListFilter::Important => m.importance > 0,
             // To any of the account's addresses (issue #81).
             ListFilter::ToMe => self.account(&m.key.account).is_some_and(|a| m.to.iter().chain(&m.cc).any(|r| a.config.has_address(&r.email))),
+            ListFilter::Vip => self.is_vip(&m.from.email),
         }
     }
 

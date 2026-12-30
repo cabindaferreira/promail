@@ -62,7 +62,7 @@ impl Session {
     }
 
     /// A message's bytes as kept: an opened file's, an Outbox message's, or the cache's.
-    pub(crate) fn body_raw(&self, key: &MessageKey) -> Option<Vec<u8>> {
+    pub fn body_raw(&self, key: &MessageKey) -> Option<Vec<u8>> {
         if key.account == OPENED_FILE {
             self.opened_files.iter().find(|f| &f.key == key).map(|f| f.raw.to_vec())
         } else if key.folder == OUTBOX {

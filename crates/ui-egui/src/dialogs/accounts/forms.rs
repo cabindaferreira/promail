@@ -43,6 +43,8 @@ pub struct AccountForm {
     /// Keep none of its mail on this computer (issue #4; not for POP). Until it's chosen, as
     /// Promail runs: on when portable.
     pub online_only: Option<bool>,
+    /// Promail: Gmail's, with an app password though this copy can sign in in the browser.
+    pub with_password: bool,
     pub error: Option<String>,
     /// The address whose looked-up settings are filled in, and where they came from.
     pub found_for: Option<String>,

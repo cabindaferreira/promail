@@ -61,7 +61,8 @@ fn dialogs_fit_what_they_show() {
         }
         a.ui.dialog.clone().unwrap()
     };
-    let mut d = Dialog::add_account_with("zoe@gmail.com", true);
+    // Not Gmail's: its steps for an app password fill the window by themselves.
+    let mut d = Dialog::add_account_with("zoe@example.org", true);
     let open = height(&ctx, &shown(&mut a, d.clone()));
     if let Dialog::AddAccount(f) = &mut d {
         f.advanced = false;
@@ -185,11 +186,11 @@ fn new_mail_is_announced_and_counted_in_the_title() {
     };
     a.session.new_mail = vec![m(90, "Zoe Park", "Lunch?")];
     frame(&ctx, &mut a, vec![]);
-    a.session.new_mail = vec![m(91, "Ann", "a"), m(92, "Bo", "b"), m(93, "Ann", "c")];
+    a.session.new_mail = vec![m(91, "Ann", "a"), m(92, "Bo", "b"), m(93, "Ann", "c"), m(95, "Bo", "d")];
     frame(&ctx, &mut a, vec![]);
     let got = shown.lock().unwrap().clone();
     assert_eq!(got[0], ("Zoe Park".to_string(), "Lunch?".to_string()));
-    assert_eq!(got[1], ("3 new messages".to_string(), "From Ann and Bo".to_string()));
+    assert_eq!(got[1], ("4 new messages".to_string(), "From Bo and Ann".to_string()));
     // Minimized, the window draws no frame and only `logic` runs: mail that comes then is
     // announced then, not when the window is opened again (issue #68).
     a.session.new_mail = vec![m(94, "Cy", "While away")];

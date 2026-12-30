@@ -51,6 +51,11 @@ impl MailApp {
             if self.intercepted(ctx, id, &combo) {
                 continue;
             }
+            // Promail: under a page of the Home row the message selected is out of sight: no key
+            // deletes, moves or marks it there.
+            if id.starts_with("mail.") && id != "mail.new" && crate::promail_funcoes::page_open(ctx) {
+                continue;
+            }
             // Page Up and Page Down go as many rows as the list shows.
             let params = if let Some(given) = given {
                 given

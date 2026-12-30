@@ -565,9 +565,8 @@ fn every_kind_of_account_draws_its_rows_and_gives_its_params() {
         submitted("outlook.com"),
         (
             "account.add".into(),
-            json!({"email": "ana@outlook.com", "name": "Zoe Park", "username": "ana@outlook.com",
-                "imapHost": "outlook.office365.com", "imapPort": 993, "imapSecurity": "tls",
-                "smtpHost": "smtp.office365.com", "smtpPort": 587, "smtpSecurity": "starttls", "smtpUsername": null, "oauth": "microsoft"})
+            // Promail: through Microsoft Graph, as a new account there has IMAP off.
+            json!({"email": "ana@outlook.com", "name": "Zoe Park", "graph": true, "oauth": "microsoft"})
         )
     );
     assert_eq!(get("in the browser").params["jmap"], json!(""));
@@ -761,4 +760,32 @@ fn a_wrapped_checkbox_sits_on_its_first_line() {
         .expect("the box");
     assert!(text.height() > 30.0, "two lines in German: {text:?}");
     assert!((boxed.center().y - (text.top() + 10.0)).abs() < 8.0, "beside the first line: box {boxed:?}, words {text:?}");
+}
+
+/// Promail: whose email it is is picked first: its servers are filled in, whatever the address,
+/// and it's signed in to as that provider wants.
+#[test]
+fn a_provider_picked_fills_in_its_servers_and_sign_in() {
+    let mut s = session();
+    // A company's own domain, kept at Google.
+    let mut d = add("zoe@studio.example", false, |_| {});
+    let l = look(&s, &mut d, Some("Gmail"));
+    assert_eq!((&l.params["imapHost"], &l.params["smtpHost"]), (&json!("imap.gmail.com"), &json!("smtp.gmail.com")), "{}", l.dump());
+    assert!(l.has("2. Crie uma palavra-passe de aplicação com o nome Promail.") && l.has("Password"), "{}", l.dump());
+    let l = look(&s, &mut d, Some("Yahoo"));
+    assert_eq!(l.params["imapHost"], json!("imap.mail.yahoo.com"));
+    let l = look(&s, &mut d, Some("Abrir a página da conta"));
+    assert!(l.acts.iter().any(|a| a.starts_with("open https://login.yahoo.com/")), "{}", l.dump());
+    assert!(!l.has("Outlook / Microsoft 365"), "not offered by a copy that can't sign in with Microsoft");
+    s.oauth_available = vec!["microsoft".into()];
+    let l = look(&s, &mut d, Some("Outlook / Microsoft 365"));
+    assert!(l.params["graph"] == json!(true) && l.params["password"].is_null() && !l.has("Password"), "{}", l.dump());
+    let l = look(&s, &mut d, Some("Empresa ou outro"));
+    assert_eq!(l.params["imapHost"], json!("mail.studio.example"));
+    // A copy that can sign in with Google: no password asked for, unless one's wanted.
+    s.oauth_available = vec!["google".into()];
+    let l = look(&s, &mut d, Some("Gmail"));
+    assert!(l.has("Sign in with Google") && !l.has("Password") && !l.has("Connect"), "{}", l.dump());
+    let l = look(&s, &mut d, Some("Prefiro usar uma palavra-passe de aplicação"));
+    assert!(l.has("Password") && l.has("Connect"), "{}", l.dump());
 }

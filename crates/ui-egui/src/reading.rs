@@ -49,7 +49,7 @@ pub(crate) use body::on_the_web;
 #[cfg(test)]
 pub(crate) use body::picture_menu_for_tests;
 use body::*;
-pub(crate) use body::{Marked, marked_job, subject_marks, text_marks};
+pub(crate) use body::{Marked, mark_words, marked_job, subject_marks, text_marks};
 pub(crate) use compose::TableCards;
 pub use compose::compose_window;
 #[cfg(test)]
@@ -348,6 +348,11 @@ fn message_text(s: &Session, st: &mut UiState, ui: &mut Ui, o: &Open<'_>, format
         ui.painter().line_segment([sep.left_top(), sep.right_top()], egui::Stroke::new(1.0, t.border));
         ui.add_space(12.0);
     }
+    // Promail: its summary, its translation or its reading out, over the text; the last two change
+    // what's drawn for it.
+    let shown = r.parsed.as_ref().and_then(|p| crate::promail_funcoes::strips(ui, &t, s, r, p, formatted, acts));
+    let (p, formatted) = shown.as_ref().map_or((p, formatted), |x| (&*x.parsed, x.formatted));
+    let o = &Open { p, ..*o };
     if han_missing(ui, &p.text) {
         st.han_missing = true;
     }

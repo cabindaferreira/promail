@@ -104,6 +104,7 @@ mod data_files;
 mod files;
 pub(crate) use files::message_preview;
 pub use files::{is_mail_file, is_message_file};
+mod funcoes;
 mod home;
 mod meetings;
 mod navigation;
@@ -138,6 +139,7 @@ pub fn registry() -> Registry {
     all.extend(templates::commands());
     all.extend(ai::commands());
     all.extend(chat::commands());
+    all.extend(funcoes::commands());
     Registry::new(all)
 }
 

@@ -197,6 +197,7 @@ impl Worker {
             | Job::Pgp { .. }
             | Job::CheckUpdates
             | Job::Ai { .. }
+            | Job::LeaveList { .. }
             | Job::AiKey { .. }
             | Job::AiChat { .. }
             | Job::StopSearch => {}

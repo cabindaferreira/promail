@@ -366,6 +366,7 @@ pub(super) fn add_account(s: &mut Session, v: &Value) -> CmdResult {
         Some(path) => Some(crate::session::data_file_path(path)?.to_string()),
         None => None,
     };
+    let password = password.map(|pw| promail_model::password_as_meant(&config.imap.host, &pw));
     let id = s.add_account(config, password)?;
     if let Some(pw) = smtp_password {
         s.keep_smtp_password(&id, pw);
@@ -446,7 +447,7 @@ pub(super) fn set_password(s: &mut Session, v: &Value) -> CmdResult {
     }
     let config = s.config_of(id)?;
     let before = s.jobs.len();
-    let done = s.update_account(config.clone(), Some(pw.to_string()))?;
+    let done = s.update_account(config.clone(), Some(promail_model::password_as_meant(&config.imap.host, pw)))?;
     // A portable copy keeps passwords in memory unless asked to keep one on this computer
     // (issue #260); an installed copy keeps every one in the keychain, with nothing to choose.
     if let Some(on) = p::bool(v, "remember")

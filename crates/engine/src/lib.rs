@@ -34,6 +34,7 @@ pub use promail_print::whole_words;
 pub use promail_smime as smime;
 pub use promail_store as store;
 pub use session::ACCOUNT_PHOTO_SIDE;
+pub use session::NotifyWhen;
 pub use session::camel as setting_key;
 pub use session::{
     ACCENTS, ARRANGE_HEADINGS, AccountState, AgeUnit, ArchiveRule, Arrange, AutoArchive, BY_ORGANISATION, BodyWork, COLUMN_WIDTH, CardSearch,
@@ -65,6 +66,7 @@ pub use session::{
     ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, AiFound, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry, assistant_denied,
     merge_fields, merge_people,
 };
+pub use session::{Bill, BodyFacts, FileFact, FoundFile, LookBody, LookState, Newsletter, Payment, PaymentKind, Waiting, body_facts, plain};
 pub use session::{
     CHAT_SERVICES, COMPANY_SERVICE, ChatSaid, ChatService, Chats, chat_address, chat_opens_inside, chat_origin, chat_service, parse_chat_said,
     same_origin,

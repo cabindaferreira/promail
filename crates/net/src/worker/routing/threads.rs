@@ -292,6 +292,25 @@ impl Pool {
         }
     }
 
+    /// Promail: leave a mailing list at the address it gives (RFC 8058): one form, sent without
+    /// anything that says who's asking but the address itself, and only to a public server.
+    pub(super) fn leave_list(&self, list: String, url: String) {
+        let sink = self.sink.clone();
+        let asked = list.clone();
+        let spawned = spawn("mail-list", move || {
+            let req = crate::http::Request::post(&url, "application/x-www-form-urlencoded", b"List-Unsubscribe=One-Click".to_vec(), 1 << 20);
+            let error = match crate::http::send_public(&req) {
+                Ok(r) if r.ok() => None,
+                Ok(r) => Some(format!("HTTP {}", r.status)),
+                Err(e) => Some(e.to_string()),
+            };
+            sink.emit(Event::ListLeft { list, error });
+        });
+        if let Err(e) = spawned {
+            self.sink.emit(Event::ListLeft { list: asked, error: Some(e.to_string()) });
+        }
+    }
+
     /// Promail's assistant: the model's turn for `ask`, on a thread of its own.
     pub(super) fn chat_ai(&self, id: u64, ask: promail_model::ai::AiAsk) {
         let (sink, creds) = (self.sink.clone(), self.creds.clone());

@@ -2,7 +2,7 @@
 
 use crate::*;
 
-use super::ribbon::{RIBBON_H, RIBBON_H_CLASSIC, TABS_ROW_H, module_switch, module_switch_vertical};
+use super::ribbon::{RIBBON_H, RIBBON_H_CLASSIC, module_switch, module_switch_vertical};
 
 mod guard;
 mod reminding;
@@ -295,6 +295,7 @@ impl MailApp {
             let t = self.ui.tokens;
             // The assistant's round button would be under the Chat module's page: not there.
             ctx.data_mut(|d| d.insert_temp(crate::promail_ia::launcher_hidden_id(), self.ui.chat.area.is_some()));
+            crate::promail_funcoes::frame(&mut self.session, &mut *self.services, &self.ui.fonts, &mut self.ui.attachment_view, &ctx, &mut acts);
             crate::promail_ia::frame(&mut self.session, &t, &ctx, &mut acts);
             crate::promail_topbar::shortcuts_window(&ctx, &t);
         }
@@ -446,10 +447,7 @@ impl MailApp {
             if !self.session.prefs.ribbon_hidden {
                 self.ui.ribbon_peek = false;
             }
-            // Promail's modern layout: the tabs on a row of their own here, over the buttons, so
-            // the row is there with the buttons hidden too.
-            let modern = !self.session.prefs.classic_layout;
-            if self.ribbon_shown() || modern {
+            if self.ribbon_shown() {
                 egui::Panel::top("ribbon")
                     .show_separator_line(self.session.prefs.classic_layout)
                     .frame(
@@ -462,18 +460,8 @@ impl MailApp {
                         // takes (worked out from this frame for the next).
                         // One height on every tab: switching tabs doesn't nudge the window below.
                         let classic = self.session.prefs.classic_ribbon;
-                        if modern {
-                            ui.allocate_ui_with_layout(vec2(ui.available_width(), TABS_ROW_H), crate::bidi::row_from_start(Align::Center), |ui| {
-                                self.ribbon_tabs(ui, acts);
-                            });
-                            if !self.ribbon_shown() {
-                                self.ui.ribbon_rect = Some(ui.min_rect());
-                                return;
-                            }
-                            ui.add_space(2.0);
-                        }
-                        // egui's min height counts from where the next widget goes (below the
-                        // tabs' row): the buttons' height alone.
+                        // egui's min height counts from where the next widget goes (below
+                        // what's drawn): the buttons' height alone.
                         ui.set_min_height(if classic { RIBBON_H_CLASSIC } else { RIBBON_H });
                         let id = widgets::ribbon_fit_id();
                         let start = widgets::RibbonFit {
@@ -669,7 +657,7 @@ impl MailApp {
                 let least = if pane == ReadingPane::Right { LIST_LEAST + READING_LEAST } else { LIST_LEAST };
                 todo_bar::panel(&mut self.session, &mut self.ui, ui, least, acts);
                 // Promail: who the open message is with, beside it (as eM Client's sidebar).
-                if pane == ReadingPane::Right {
+                if pane == ReadingPane::Right && !crate::promail_funcoes::page_open(ui.ctx()) {
                     let busy = self.ui.dialog.is_some() || self.ui.backstage.is_some() || self.session.compose.is_some();
                     crate::promail_contact::panel(&self.session, &t, ui, least, busy, acts);
                 }
@@ -688,6 +676,14 @@ impl MailApp {
                 Module::Chat => Some(crate::promail_chat::show),
                 Module::Mail => None,
             };
+            // Promail: a page of the Home row in place of the list and the message.
+            if module == Module::Mail && crate::promail_funcoes::page_open(ui.ctx()) {
+                let main = egui::CentralPanel::default().frame(whole_card).show(ui, |ui| {
+                    crate::promail_funcoes::show(&self.session, &t, ui);
+                });
+                self.ui.panes.push((Pane::Reading, main.response.rect));
+                return;
+            }
             match (other, pane) {
                 (Some(show), _) => {
                     let main = egui::CentralPanel::default().frame(whole_card).show(ui, |ui| {

@@ -78,8 +78,9 @@ promail-keys = { workspace = true }
 windows-registry = "0.100"
 # Windows' toasts, made here (`platform/toast.rs`): one carries a `promail:` link, so a click in
 # the notification centre comes back to Promail (issue #273), which notify-rust's can't. The
-# version and the features notify-rust's toasts used, so nothing more is built.
-windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "System", "UI_Notifications"] }
+# version and the features notify-rust's toasts used. The Media ones: Windows' own voice, which
+# reads a message out (`platform/voice.rs`).
+windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "Media_Core", "Media_Playback", "Media_SpeechSynthesis", "Storage_Streams", "System", "UI_Notifications"] }
 # One Promail per data folder (`startup/single_instance.rs`): Unix sockets on Windows, which std lacks.
 # The version zbus brings, so it's built once.
 uds_windows = "1.2"

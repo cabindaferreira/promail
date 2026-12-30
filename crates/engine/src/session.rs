@@ -39,6 +39,8 @@ mod promail_assistant;
 pub(crate) use promail_assistant::tidy as promail_assistant_tidy;
 mod promail_chat;
 mod promail_desempenho;
+mod promail_inbox;
+mod promail_notify;
 pub use promail_ai::{AiFound, merge_fields, merge_people};
 pub use promail_assistant::{
     ASSISTANT_DENIED, ASSISTANT_MANY, ASSISTANT_STEPS, Approval, Assistant, AssistantOutcome, AssistantStep, ChatEntry, assistant_denied,
@@ -47,6 +49,11 @@ pub use promail_chat::{
     COMPANY_SERVICE, ChatSaid, ChatService, Chats, SERVICES as CHAT_SERVICES, chat_address, chat_opens_inside, chat_origin, chat_service,
     parse_chat_said, same_origin,
 };
+#[cfg(test)]
+pub(crate) use promail_inbox::facts::valid_iban;
+pub use promail_inbox::facts::{FileFact, plain};
+pub use promail_inbox::{Bill, BodyFacts, FoundFile, LookBody, LookState, Newsletter, Payment, PaymentKind, Waiting, body_facts};
+pub use promail_notify::NotifyWhen;
 mod searching;
 mod security;
 mod send_receive;
@@ -471,6 +478,10 @@ pub struct Session {
     pub(crate) sent_here: changing::MovedIn,
     /// Mail sent with a follow-up flag, waiting for its copy in Sent, then a reply (issue #297).
     pub(crate) reply_watches: Vec<changing::ReplyWatch>,
+    /// Promail: what the user decided in the Home tab's own functions, and the mail they looked
+    /// through (`promail_inbox.rs`).
+    pub(crate) choices: promail_inbox::Choices,
+    pub(crate) looked: promail_inbox::Looked,
     /// The follow-ups chosen for messages kept as drafts, by the draft's Message-ID (issue #297).
     pub(crate) draft_follow_ups: Vec<changing::DraftFollowUp>,
     /// The person's templates, as kept (issue #327): shared with the window, which lists them in

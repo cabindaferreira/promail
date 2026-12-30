@@ -19,7 +19,7 @@ program from taking over the sign-in.
 
 - Promail reads these variables when it starts. If they are set when you build it, the build
   keeps them.
-- `release.yml` passes the repository secrets with these names to the build.
+- `promail-windows.yml` passes the repository secrets with these names to the build.
 - `release-artcraft.yml` (the ArtCraft suite's shared release, unused) would need a step added
   to pass them through.
 - Without them, only passwords work, so an Outlook.com account can't be added.
@@ -74,8 +74,8 @@ permissions for everyone, no one is asked to approve it:
 
 ## Gmail and Google Workspace
 
-The Promail released from this repository has no **Sign in with Google**: its builds carry no
-Google client, so they never open Google's sign-in page. A Gmail or Google Workspace account is
+A Promail built without `PROMAIL_GOOGLE_CLIENT_ID` has no **Sign in with Google**: it carries no
+Google client, so it never opens Google's sign-in page. A Gmail or Google Workspace account is
 added with an app password.
 
 ### Add the account with an app password
@@ -93,7 +93,7 @@ If Google shows no App passwords page, 2-Step Verification is off, the account i
 Protection, or (Google Workspace) your administrator hasn't allowed app passwords. A Workspace
 administrator can also have IMAP turned off for the organisation.
 
-### Why the released builds have no Google sign-in
+### What Google asks of an app that signs in
 
 Promail asks Google for full access to Gmail (`https://mail.google.com/`), which IMAP and SMTP
 need, and for Google Calendar (`https://www.googleapis.com/auth/calendar`) and Google Contacts
@@ -124,6 +124,9 @@ Accounts signed in with Google sync their calendars and contacts over CalDAV and
 OAuth token, which goes to Google's servers alone. An account signed in before Promail asked for
 these permissions, or that granted only some of them, is told so, and signing in again grants
 them; its calendars and contacts are then looked for at once.
+
+Leave an **External** client in **Testing** only while trying it: the sign-ins it gives then end
+after seven days. **Publish app** (In production) stops that; sign in again once after.
 
 A client that is **External** and not verified works too, with Google's warning (choose
 **Advanced**, then **Go to Promail**) and its limit of 100 users.

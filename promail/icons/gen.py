@@ -1,68 +1,74 @@
-import json, math, sys
-sys.path.insert(0, 'pylib')
-from svgelements import Path, Circle, Ellipse, Rect, Line, Polyline, Move, Close, Line as L
-exec(open('map.py').read())
-nodes = json.load(open('package/icon-nodes.json'))
-S = 16.0 / 24.0
+# Promail's icons from Phosphor's raw strokes (https://github.com/phosphor-icons/core, raw/regular).
+#   python3 gen.py <folder of .svg> <icons_phosphor.rs>      (needs svgelements)
+import math, os, sys
+import xml.etree.ElementTree as ET
+from svgelements import Path, Circle, Ellipse, Rect, Move, Close, Matrix, Line as L
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.py')).read())
+S = 16.0 / 256.0
 
 def shape_path(tag, a):
-    if tag == 'path': return Path(a['d'])
-    if tag == 'circle': return Path(Circle(float(a['cx']), float(a['cy']), float(a['r'])))
-    if tag == 'ellipse': return Path(Ellipse(float(a['cx']), float(a['cy']), float(a['rx']), float(a['ry'])))
-    if tag == 'rect':
-        rx = float(a.get('rx', 0)); ry = float(a.get('ry', rx))
-        return Path(Rect(float(a.get('x', 0)), float(a.get('y', 0)), float(a['width']), float(a['height']), rx, ry))
-    if tag == 'line': return Path('M%s %s L%s %s' % (a['x1'], a['y1'], a['x2'], a['y2']))
-    if tag == 'polyline': return Path('M' + a['points'])
-    raise Exception(tag)
+    g = lambda k, d=0: float(a.get(k, d))
+    if tag == 'path': p = Path(a['d'])
+    elif tag == 'circle': p = Path(Circle(g('cx'), g('cy'), g('r')))
+    elif tag == 'ellipse': p = Path(Ellipse(g('cx'), g('cy'), g('rx'), g('ry')))
+    elif tag == 'rect':
+        rx = g('rx'); p = Path(Rect(g('x'), g('y'), g('width'), g('height'), rx, g('ry', rx)))
+    elif tag == 'line': p = Path('M%s %s L%s %s' % (a['x1'], a['y1'], a['x2'], a['y2']))
+    elif tag == 'polyline': p = Path('M' + a['points'])
+    elif tag == 'polygon': p = Path('M' + a['points'] + 'Z')
+    else: raise Exception(tag)
+    if 'transform' in a: p = Path(p * Matrix(a['transform']))
+    p.reify()
+    return p
 
 def flatten(path):
     out = []
     for sub in path.as_subpaths():
         pts = []; corners = []; closed = False
-        for seg in sub:
+        for seg in Path(sub):
             if isinstance(seg, Move):
                 pts = [seg.end]; corners = [seg.end]; continue
             if isinstance(seg, Close):
                 closed = True
-                if pts and abs(pts[-1] - pts[0]) < 1e-6: pts.pop()
+                if pts and abs(pts[-1] - pts[0]) < 1e-3: pts.pop()
                 continue
             if isinstance(seg, L):
                 pts.append(seg.end)
             else:
-                ln = seg.length(error=1e-3)
-                n = max(2, min(24, int(math.ceil(ln / 0.9))))
-                for i in range(1, n + 1):
-                    pts.append(seg.point(i / n))
+                n = max(2, min(24, int(math.ceil(seg.length(error=1e-2) * S / 0.6))))
+                pts += [seg.point(i / n) for i in range(1, n + 1)]
             corners.append(seg.end)
-        if len(pts) >= 2 or (len(pts) == 1):
-            if len(pts) == 1: pts.append(pts[0])
-            out.append(([(p.x * S, p.y * S) for p in pts], closed, [(c.x * S, c.y * S) for c in corners]))
+        if len(pts) == 1: pts.append(pts[0])
+        # An outline that ends where it began is closed, whatever it says.
+        if not closed and len(pts) > 3 and abs(pts[-1] - pts[0]) < 0.05: closed = True; pts.pop()
+        out.append(([(p.x * S, p.y * S) for p in pts], closed, [(c.x * S, c.y * S) for c in corners]))
     return out
 
-f = lambda v: ('%.2f' % v).rstrip('0').rstrip('.') if '.' in '%.2f' % v else '%.2f' % v
 def fl(v):
-    s = '%.2f' % v
-    s = s.rstrip('0')
+    s = ('%.2f' % v).rstrip('0')
     return s + '0' if s.endswith('.') else s
+pts_rs = lambda v: ', '.join('(%s, %s)' % (fl(x), fl(y)) for x, y in v)
 
-lines = ['//! Promail\'s icons: Lucide (https://lucide.dev, ISC licence, see LICENSE-LUCIDE.txt), flattened',
-         '//! to lines on the 16-unit grid by promail/icons/gen.py. Generated: don\'t edit by hand.', '',
-         'use super::icons::Icon;', '',
+src, dst = sys.argv[1:3]
+lines = ['//! Promail\'s icons: Phosphor, regular (https://phosphoricons.com, MIT licence, see',
+         '//! LICENSE-PHOSPHOR.txt), flattened to lines on the 16-unit grid by promail/icons/gen.py.',
+         '//! Generated: don\'t edit by hand.', '', 'use super::icons::Icon;', '',
          '/// A stroke: its points, whether it closes, and the points where it turns (drawn round).',
-         'pub(super) type Stroke = (&\'static [(f32, f32)], bool, &\'static [(f32, f32)]);', '',
-         '/// Lucide\'s name for each icon, as the generator drew it.',
-         'pub(super) fn strokes(icon: Icon) -> &\'static [Stroke] {', '    match icon {']
+         'pub(super) type Stroke = (&\'static [(f32, f32)], bool, &\'static [(f32, f32)]);',
+         '/// A filled dot: its centre and radius.', 'pub(super) type Dot = (f32, f32, f32);', '',
+         '/// An icon\'s strokes and dots (Phosphor\'s name for it above each).',
+         'pub(super) fn drawing(icon: Icon) -> (&\'static [Stroke], &\'static [Dot]) {', '    match icon {']
 for icon, name in MAP.items():
-    strokes = []
-    for tag, a in nodes[name]:
-        strokes += flatten(shape_path(tag, a))
-    body = []
-    for pts, closed, corners in strokes:
-        body.append('(&[%s], %s, &[%s])' % (', '.join('(%s, %s)' % (fl(x), fl(y)) for x, y in pts), 'true' if closed else 'false',
-                                            ', '.join('(%s, %s)' % (fl(x), fl(y)) for x, y in corners)))
-    lines.append('        // %s' % name)
-    lines.append('        Icon::%s => &[%s],' % (icon, ', '.join(body)))
+    strokes = []; dots = []
+    for e in ET.parse(os.path.join(src, name + '.svg')).getroot():
+        tag = e.tag.split('}')[1]; a = e.attrib
+        if tag == 'rect' and a.get('width') == '256': continue
+        if a.get('fill') == 'none' or 'stroke' in a: strokes += flatten(shape_path(tag, a))
+        elif tag == 'circle': dots.append(tuple(float(a[k]) * S for k in ('cx', 'cy', 'r')))
+        else: raise Exception(name + ': filled ' + tag)
+    body = ', '.join('(&[%s], %s, &[%s])' % (pts_rs(p), 'true' if c else 'false', pts_rs(k)) for p, c, k in strokes)
+    dot = ', '.join('(%s, %s, %s)' % tuple(map(fl, d)) for d in dots)
+    lines += ['        // %s' % name, '        Icon::%s => (&[%s], &[%s]),' % (icon, body, dot)]
 lines += ['    }', '}', '']
-open(sys.argv[1], 'w').write('\n'.join(lines))
+open(dst, 'w').write('\n'.join(lines))
 print('ok', len(MAP))

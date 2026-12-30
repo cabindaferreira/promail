@@ -43,6 +43,12 @@ impl Handed {
         self.open.is_empty() && self.attach.is_empty()
     }
 
+    /// Promail: only messages marked read from their notifications: nothing to come forward for.
+    pub fn quiet(&self) -> bool {
+        use promail_engine::model::app_link::{Button, parse_button};
+        self.attach.is_empty() && !self.open.is_empty() && self.open.iter().all(|o| matches!(parse_button(o), Some((Button::Read, _))))
+    }
+
     /// Files the Finder sent (opened with Promail, or dropped on its Dock icon): message,
     /// calendar and contact files are opened as ever, any others attached to one new message.
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]

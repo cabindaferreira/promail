@@ -347,9 +347,13 @@ impl MessageRow<'_> {
         let marker = |ic: Icon, color: Color32, w: &mut f32| {
             *w += 18.0;
             let ir = mr.rect(Rect::from_min_size(egui::pos2(right - *w + 3.0, line2 + 1.0), vec2(14.0, 14.0)));
-            icons::paint(p, ir, ic, color);
+            if ic == Icon::Star { icons::paint_star(p, ir.shrink(0.5), color) } else { icons::paint(p, ir, ic, color) }
         };
         if !self.hovered {
+            // Promail: from one of the important people.
+            if self.s.is_vip(&m.from.email) {
+                marker(Icon::Star, t.accent, &mut icons_w);
+            }
             if m.flags.pinned() {
                 marker(Icon::Pin, t.accent, &mut icons_w);
             }

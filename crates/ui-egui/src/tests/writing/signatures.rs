@@ -1070,6 +1070,7 @@ fn see_the_signature_editor() {
     let ids: Vec<String> = a.session.accounts.iter().filter(|x| x.config.email.starts_with("exemplo@")).map(|x| x.config.id.clone()).collect();
     crate::i18n::set_current(crate::i18n::Lang::from_code("pt-pt").unwrap());
     let ctx = egui::Context::default();
+    ctx.enable_accesskit();
     let (w, h) = (1280usize, 860usize);
     let mut sw = EguiSoftwareRender::new(ColorFieldOrder::Bgra);
     let mut t = 1.0;
@@ -1114,4 +1115,25 @@ fn see_the_signature_editor() {
     a.run("mail.new", json!({}));
     a.run("compose.update", json!({"account": ids[0], "to": "cliente@exemplo.com", "subject": "Proposta"}));
     shot(&mut a, "escrever");
+    a.session.compose = None;
+    // A provider picked, and the settings of notifications.
+    a.session.oauth_available = vec!["microsoft".into()];
+    for (n, email) in [("empresa", "exemplo@procenter.co.ao"), ("gmail", "exemplo@gmail.com"), ("outlook", "exemplo@hotmail.com")] {
+        let f = crate::dialogs::AccountForm { email: email.into(), ..Default::default() };
+        a.ui.dialog = Some(crate::Dialog::AddAccount(Box::new(f)));
+        if let Some(crate::Dialog::AddAccount(f)) = &mut a.ui.dialog {
+            f.guess();
+        }
+        shot(&mut a, &format!("conta-{n}"));
+    }
+    a.ui.dialog = None;
+    a.run("notify.when", json!({"quiet": true}));
+    a.act(crate::Action::NotificationSettings);
+    shot(&mut a, "notificacoes");
+    a.ui.backstage = None;
+    a.run("notify.when", json!({"quiet": false}));
+    let bell =
+        named(&ctx, &mut a, egui::vec2(w as f32, h as f32)).into_iter().find_map(|n| n.label.filter(|l| l.starts_with("Notificações:"))).unwrap();
+    click_named(&ctx, &mut a, &bell);
+    shot(&mut a, "sino");
 }

@@ -92,6 +92,7 @@ impl Session {
         if !op.is_folder_op() && op.whole_folder().is_none() && op.keys().is_empty() {
             return Ok(());
         }
+        self.looked.stale = true;
         let local = self.account(account).is_none_or(AccountState::is_local);
         if !local {
             self.note_moved_in(account, &op);

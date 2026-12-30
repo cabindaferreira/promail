@@ -59,6 +59,12 @@ pub(crate) fn mark(p: &mime::Parsed, sought: &[Vec<String>], formatted: bool) ->
     found.then(|| mime::Parsed { rich, layout, ..p.clone() })
 }
 
+/// Promail: `p` with the words `text` marked where they stand together (the sentence being read
+/// out); `None` when they aren't found so.
+pub(crate) fn mark_words(p: &mime::Parsed, text: &str, formatted: bool) -> Option<mime::Parsed> {
+    mark(p, &Query::parse(&format!("\"{}\"", text.replace('"', " "))).sought(&Field::Body), formatted)
+}
+
 /// A block marked, the tables in it as deep as they're drawn.
 fn block(b: &mime::layout::Block, sought: &[Vec<String>], found: &mut bool, depth: usize) -> mime::layout::Block {
     use mime::layout::Block;

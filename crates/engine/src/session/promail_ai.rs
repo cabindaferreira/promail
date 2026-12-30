@@ -180,6 +180,15 @@ impl Session {
     /// organisation's disclaimer, as any message written here. Nothing on screen changes: the
     /// message being written stays as it is.
     pub fn send_merged(&mut self, account: Option<&str>, to: &EmailAddress, subject: &str, body: &str) -> CmdResult {
+        self.send_one(account, to, subject, body, true)
+    }
+
+    /// A short message of plain text to a machine (a mailing list left): no signature.
+    pub(crate) fn send_plain(&mut self, account: &str, to: &EmailAddress, subject: &str, body: &str) -> CmdResult {
+        self.send_one(Some(account), to, subject, body, false)
+    }
+
+    fn send_one(&mut self, account: Option<&str>, to: &EmailAddress, subject: &str, body: &str, signed: bool) -> CmdResult {
         if !addr::is_valid_email(&to.email) {
             return Err(CmdError::Params(format!("`{}` não é um endereço", to.email)));
         }
@@ -193,7 +202,7 @@ impl Session {
         .ok_or_else(|| CmdError::Disabled("add an account first".into()))?;
         self.can_send(&account)?;
         let from = self.account(&account).map(|a| a.config.new_mail_from().to_string()).unwrap_or_default();
-        let sig = self.signature_for(&account, &from, false);
+        let sig = if signed { self.signature_for(&account, &from, false) } else { None };
         let id = self.fresh_id();
         let (font, size, html) = (self.prefs.compose_font.clone(), self.prefs.compose_size, self.prefs.compose_html);
         let mut c = Compose { id, account: account.clone(), from, font, size, html, ..Default::default() };
@@ -203,16 +212,16 @@ impl Session {
         // The signature, put in as a new message gets it: the message being written is set
         // aside meanwhile, and back as it was after.
         let writing = self.compose.replace(c);
-        let signed = self.put_signature(sig.as_ref(), None);
+        let put = if signed { self.put_signature(sig.as_ref(), None).map(|_| ()) } else { Ok(()) };
         let made = std::mem::replace(&mut self.compose, writing);
-        signed?;
+        put?;
         let mut c = made.ok_or_else(|| CmdError::Failed("compose".into()))?;
         self.smime_defaults(&mut c);
         // Never encrypted on its own (a merge goes to people whose keys aren't asked for).
         c.encrypt = false;
         c.encrypt_auto = false;
         let mut d = self.draft_of(&c, false)?;
-        if let Some(email) = self.account(&account).map(|a| a.config.sender(&c.from).email) {
+        if signed && let Some(email) = self.account(&account).map(|a| a.config.sender(&c.from).email) {
             self.add_disclaimer(&email, &mut d);
         }
         let (raw, from) = self.compose_bytes(&c, &d)?;

@@ -129,13 +129,12 @@ fn list_head(s: &Session, t: &theme::Tokens, ui: &mut Ui, acts: &mut Vec<Action>
         ui.allocate_ui_with_layout(vec2(left_w, 22.0), crate::bidi::row_from_start(egui::Align::Center), |ui| {
             for f in kept {
                 let on = s.filter == f;
-                let text = RichText::new(tl!(f.label())).color(if on { t.accent } else { t.dim }).font(font(on));
+                // The one on is filled (its fill set once its place is known).
+                let fill = ui.painter().add(egui::Shape::Noop);
+                let text = RichText::new(tl!(f.label())).color(if on { t.on_accent } else { t.dim }).font(font(on));
                 let r = ui.add(egui::Button::new(text).frame_when_inactive(false));
                 if on {
-                    ui.painter().line_segment(
-                        [pos2(r.rect.left() + 4.0, r.rect.bottom()), pos2(r.rect.right() - 4.0, r.rect.bottom())],
-                        egui::Stroke::new(2.0, t.accent),
-                    );
+                    ui.painter().set(fill, egui::epaint::RectShape::filled(r.rect.expand2(vec2(0.0, 1.0)), crate::promail_style::RADIUS, t.accent));
                 }
                 if r.clicked() {
                     acts.push(Action::Run("list.filter", json!({"value": f.code()})));

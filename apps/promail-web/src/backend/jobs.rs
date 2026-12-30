@@ -151,6 +151,7 @@ pub(super) async fn job(sh: &Rcs, id: &str, j: Job) {
             emit(sh, Event::AiReply { id: asked, reply: Err("A inteligência artificial só está disponível no Promail para computador.".into()) })
         }
         Job::AiKey { .. } => {}
+        Job::LeaveList { list, .. } => emit(sh, Event::ListLeft { list, error: Some("only in Promail for the computer".into()) }),
         Job::FindHeldKeys { .. } => emit(sh, Event::HeldKeys { keys: Vec::new(), error: Some(BROWSER_SMIME.into()) }),
         Job::UseHeldKey { .. } => emit(
             sh,

@@ -273,6 +273,25 @@ impl MailApp {
         self.ui.toast_undo = Some((self.session.notices.len(), self.session.undo_given, self.session.undo.len()));
     }
 
+    /// Promail: the answer asked for from a notification, opened once its message is read (it may
+    /// still be downloading); given up when another message is opened, or after half a minute.
+    pub(crate) fn reply_from_notification(&mut self) {
+        let Some((key, since)) = &self.ui.reply_to else { return };
+        // Not shown yet: the link is followed in the next pass.
+        if self.ui.link_shows.is_some() {
+            return;
+        }
+        let there = self.session.reading.as_ref().filter(|r| r.key == *key);
+        match there {
+            Some(r) if r.parsed.is_some() => {
+                self.ui.reply_to = None;
+                self.run("mail.reply", json!({}));
+            }
+            Some(_) if self.session.clock.now - since < 30 => {}
+            _ => self.ui.reply_to = None,
+        }
+    }
+
     /// A `mailto:` link or a mail file the system handed Promail (as its mail app, or through
     /// Open with): a new message to write, the message shown, or the events or people added and
     /// shown; or a notification's `promail:` link, the message it names shown. Nothing is sent
@@ -283,6 +302,22 @@ impl MailApp {
         // A notification's own link (issue #273): Promail shown, at its message. Another
         // `promail:` link asks for nothing Promail does.
         if app_link::is_app_link(what) {
+            // Promail: one of its buttons.
+            match app_link::parse_button(what) {
+                Some((app_link::Button::Read, key)) => {
+                    if self.session.unread_at(&key) {
+                        self.run("message.markRead", json!({"key": key.to_id()}));
+                    }
+                    return;
+                }
+                Some((app_link::Button::Reply, key)) => {
+                    self.ui.backstage = None;
+                    self.ui.reply_to = Some((key.clone(), self.session.clock.now));
+                    self.ui.link_shows = Some(Some(key));
+                    return;
+                }
+                None => {}
+            }
             if let Some(shows) = app_link::parse(what) {
                 self.ui.backstage = None;
                 self.ui.link_shows = Some(shows);

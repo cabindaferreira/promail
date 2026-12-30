@@ -1,5 +1,5 @@
-//! Icons, on a 16-unit grid: Lucide's (https://lucide.dev, ISC licence), rounded strokes, one
-//! colour. Their lines are in `icons_lucide.rs`, made by promail/icons/gen.py.
+//! Icons, on a 16-unit grid: Phosphor's (https://phosphoricons.com, MIT licence), rounded strokes,
+//! in the app's colour. Their lines are in `icons_phosphor.rs`, made by promail/icons/gen.py.
 
 use egui::{Color32, Painter, Pos2, Rect, Stroke, Vec2, pos2};
 
@@ -148,6 +148,22 @@ pub enum Icon {
     Chat,
     /// A chat message read (two ticks).
     CheckCheck,
+    /// Promail's own functions in the Home tab: a conversation summed up, a message translated,
+    /// read aloud, those waiting for an answer, every file received, payments, the important
+    /// people, newsletters.
+    Summary,
+    Translate,
+    Listen,
+    Awaiting,
+    Files,
+    Payments,
+    Vip,
+    Newsletters,
+    /// What's read aloud, stopped for a while and going again.
+    Pause,
+    Play,
+    /// A bank account (a payment's IBAN).
+    Bank,
 }
 
 struct Pen {
@@ -168,13 +184,46 @@ fn along_the_text(icon: Icon) -> bool {
     matches!(icon, Icon::Back | Icon::Reply | Icon::ReplyAll | Icon::Forward)
 }
 
-/// `icon` in `rect`, in `color`: its strokes with round ends and corners.
+/// Signs of the window itself (close, a menu's arrow, a tick): in the text's colour, as drawn.
+fn plain(icon: Icon) -> bool {
+    matches!(
+        icon,
+        Icon::Close
+            | Icon::Plus
+            | Icon::Menu
+            | Icon::ChevronDown
+            | Icon::ChevronUp
+            | Icon::ChevronLeft
+            | Icon::ChevronRight
+            | Icon::Done
+            | Icon::CheckCheck
+            | Icon::Sort
+    )
+}
+
+/// The colour an icon asked for in `color` is drawn in: one in the text's own colours takes the
+/// app's (Promail's icons are red); one in any other (white on a filled button, faint where
+/// there's nothing to do, a category's) keeps it.
+fn ink(p: &Painter, icon: Icon, color: Color32) -> Color32 {
+    if plain(icon) {
+        return color;
+    }
+    match crate::theme::Tokens::drawn(p.ctx()) {
+        Some(t) if color == t.text || color == t.dim => t.accent,
+        _ => color,
+    }
+}
+
+/// `icon` in `rect`, in `color` ([`ink`]): its strokes with round ends and corners.
 pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
-    // Lucide's two units in 24, a touch heavier: Promail's friendlier, rounder icons.
-    let w = (rect.width() / 16.0 * 1.55).clamp(1.2, 3.0);
+    let color = ink(p, icon, color);
+    // Phosphor leaves a margin round its drawings: drawn a little larger, they fill the room.
+    let rect = Rect::from_center_size(rect.center(), rect.size() * 1.15);
+    let w = (rect.width() / 16.0).clamp(1.2, 3.0);
     let flip = along_the_text(icon) && crate::i18n::current().rtl();
     let pen = Pen { r: rect, s: Stroke::new(w, color), flip };
-    for &(pts, closed, corners) in super::icons_lucide::strokes(icon) {
+    let (strokes, dots) = super::icons_phosphor::drawing(icon);
+    for &(pts, closed, corners) in strokes {
         let v: Vec<Pos2> = pts.iter().map(|&(x, y)| pen.pt(x, y)).collect();
         for &(x, y) in corners {
             p.circle_filled(pen.pt(x, y), w / 2.0, color);
@@ -185,6 +234,26 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             p.add(egui::Shape::line(v, pen.s));
         }
     }
+    for &(x, y, r) in dots {
+        p.circle_filled(pen.pt(x, y), (r / 16.0 * rect.width()).max(0.9), color);
+    }
+}
+
+/// The star filled in: an important person's, in the list and their menu.
+pub fn paint_star(p: &Painter, rect: Rect, color: Color32) {
+    let (strokes, _) = super::icons_phosphor::drawing(Icon::Star);
+    let mut mesh = egui::Mesh::default();
+    // Every point of a star is seen from its middle: a fan from there fills it.
+    mesh.colored_vertex(rect.center(), color);
+    for (x, y) in strokes.iter().flat_map(|s| s.0) {
+        mesh.colored_vertex(rect.min + Vec2::new(x / 16.0 * rect.width(), y / 16.0 * rect.height()), color);
+    }
+    let n = u32::try_from(mesh.vertices.len()).unwrap_or(1);
+    for i in 1..n {
+        mesh.add_triangle(0, i, if i + 1 == n { 1 } else { i + 1 });
+    }
+    p.add(egui::Shape::mesh(mesh));
+    paint(p, rect, Icon::Star, color);
 }
 
 /// An icon-sized rect centred in `rect`.

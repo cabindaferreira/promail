@@ -34,10 +34,13 @@ pub mod promail_avatar;
 pub mod promail_chat;
 pub mod promail_contact;
 pub mod promail_diagnostico;
+mod promail_funcoes;
 pub mod promail_ia;
 pub mod promail_import;
 pub mod promail_logo;
 pub mod promail_menu;
+pub mod promail_notify;
+pub mod promail_style;
 pub mod promail_topbar;
 mod reading;
 mod rich_edit;
@@ -99,7 +102,8 @@ pub(crate) fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 }
 use icons::Icon;
 pub use services::{
-    Backend, InstallAsks, KeptOnClose, Lane, NullBackend, NullServices, Picked, Printed, Services, UpdateCheckSaid, UpdateOutcome, UpdateState, Work,
+    Backend, InstallAsks, KeptOnClose, Lane, NullBackend, NullServices, Picked, Printed, Services, Speech, UpdateCheckSaid, UpdateOutcome,
+    UpdateState, Work,
 };
 use theme::Tokens;
 

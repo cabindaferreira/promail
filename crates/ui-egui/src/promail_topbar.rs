@@ -7,7 +7,9 @@ use egui::{Align2, Color32, FontId, Painter, Pos2, Rect, RichText, Sense, Stroke
 use promail_engine::Session;
 use serde_json::json;
 
+use crate::Icon;
 use crate::backstage::Page;
+use crate::promail_style::item;
 use crate::theme::Tokens;
 use crate::{Action, Dialog};
 
@@ -39,7 +41,7 @@ fn choice(ui: &mut Ui, on: bool, label: &str) -> bool {
 pub fn theme_button(ui: &mut Ui, chosen: Option<bool>, t: &Tokens, acts: &mut Vec<Action>) {
     let dark = t.dark;
     let tip = if dark { "Mudar para o tema claro" } else { "Mudar para o tema escuro" };
-    let icon = if dark { crate::Icon::Sun } else { crate::Icon::Moon };
+    let icon = if dark { Icon::Sun } else { Icon::Moon };
     let r = round_button(ui, tip, t, |p, r, ink| crate::icons::paint(p, crate::icons::centered(r, 17.0), icon, ink));
     if r.clicked() {
         acts.push(Action::SetDark(Some(!dark)));
@@ -65,7 +67,7 @@ pub fn notes_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>
         if on {
             p.circle_filled(r.center(), 14.0, crate::widgets::bar_wash(t));
         }
-        crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Note, ink);
+        crate::icons::paint(p, crate::icons::centered(r, 17.0), Icon::Note, ink);
     });
     if r.clicked() {
         acts.push(Action::Run("view.module", json!({"name": if on { "mail" } else { "notes" }})));
@@ -75,7 +77,7 @@ pub fn notes_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>
 /// How tightly the message list and the folders sit.
 pub fn density_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let r = round_button(ui, "Densidade: lista compacta ou confortável", t, |p, r, ink| {
-        crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Density, ink);
+        crate::icons::paint(p, crate::icons::centered(r, 17.0), Icon::Density, ink);
     });
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(230.0);
@@ -105,28 +107,28 @@ fn shortcuts_id() -> egui::Id {
 /// "?": the keyboard shortcuts, the guide, what's new, telling of a problem.
 pub fn help_button(ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
     let r = round_button(ui, "Ajuda e atalhos de teclado", t, |p, r, ink| {
-        crate::icons::paint(p, crate::icons::centered(r, 18.0), crate::Icon::Help, ink);
+        crate::icons::paint(p, crate::icons::centered(r, 18.0), Icon::Help, ink);
     });
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(230.0);
-        if ui.button("⌨  Atalhos de teclado").clicked() {
+        if item(ui, t, Icon::Compact, "Atalhos de teclado", "").clicked() {
             ui.ctx().data_mut(|d| d.insert_temp(shortcuts_id(), true));
             ui.close();
         }
-        if ui.button("📖  Guia do Promail").clicked() {
+        if item(ui, t, Icon::Help, "Guia do Promail", "").clicked() {
             ui.ctx().open_url(egui::OpenUrl::new_tab("https://github.com/cabindaferreira/promail#readme"));
             ui.close();
         }
-        if ui.button("🆕  Novidades e atualizações").clicked() {
+        if item(ui, t, Icon::Update, "Novidades e atualizações", "").clicked() {
             acts.push(Action::Backstage(Page::About));
             ui.close();
         }
         ui.separator();
-        if ui.button(format!("📋  {}", tl!("Send diagnostics…"))).clicked() {
+        if item(ui, t, Icon::Activity, tl!("Send diagnostics…"), "").clicked() {
             acts.push(Action::SendDiagnostics);
             ui.close();
         }
-        if ui.button("💬  Comunicar um problema").clicked() {
+        if item(ui, t, Icon::Chat, "Comunicar um problema", "").clicked() {
             ui.ctx().open_url(egui::OpenUrl::new_tab("https://github.com/cabindaferreira/promail/issues/new"));
             ui.close();
         }
@@ -315,15 +317,15 @@ pub fn account_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Actio
             acts.push(Action::Run("mail.workOffline", json!({"on": !offline})));
             ui.close();
         }
-        if ui.button("➕  Adicionar conta…").clicked() {
+        if item(ui, t, Icon::Plus, "Adicionar conta…", "").clicked() {
             acts.push(Action::Dialog(Dialog::add_account()));
             ui.close();
         }
-        if ui.button("👤  Contas").clicked() {
+        if item(ui, t, Icon::Account, "Contas", "").clicked() {
             acts.push(Action::Backstage(Page::Info));
             ui.close();
         }
-        if ui.button("⚙  Definições").clicked() {
+        if item(ui, t, Icon::Gear, "Definições", "Ctrl+,").clicked() {
             acts.push(Action::Backstage(Page::Options));
             ui.close();
         }
@@ -359,10 +361,25 @@ fn badge(p: &Painter, r: Rect, n: usize, t: &Tokens) {
     p.text(at.center() + vec2(0.0, 0.5), Align2::CENTER_CENTER, text, font, ink);
 }
 
+/// What New says: in a narrow window "Novo" alone.
+fn new_label(s: &Session, short: bool) -> &'static str {
+    match (short, matches!(s.module, promail_engine::Module::Calendar)) {
+        (true, _) => "Novo",
+        (false, true) => "Novo evento",
+        (false, false) => "Novo e-mail",
+    }
+}
+
+/// How wide [`new_button`] is.
+pub fn new_button_width(ui: &Ui, s: &Session, short: bool) -> f32 {
+    ui.painter().layout_no_wrap(new_label(s, short).to_string(), FontId::proportional(13.0), Color32::BLACK).size().x + 16.0 + 26.0
+}
+
 /// "+ Novo" after the logo: a new message from anywhere (an event in the Calendar).
-pub fn new_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
+pub fn new_button(ui: &mut Ui, s: &Session, t: &Tokens, short: bool, acts: &mut Vec<Action>) {
     let calendar = matches!(s.module, promail_engine::Module::Calendar);
-    let (label, tip) = if calendar { ("Novo evento", "Novo evento (Ctrl+N)") } else { ("Novo e-mail", "Novo e-mail (Ctrl+N)") };
+    let label = new_label(s, short);
+    let tip = if calendar { "Novo evento (Ctrl+N)" } else { "Novo e-mail (Ctrl+N)" };
     let on_red = t.on_bar == Color32::WHITE;
     let (fill, ink) = if on_red { (Color32::WHITE, t.accent) } else { (t.accent, t.on_accent) };
     let font = FontId::proportional(13.0);
@@ -372,9 +389,9 @@ pub fn new_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) 
     crate::widgets::named(ui, &resp, tip, true, None);
     let fill = if resp.hovered() { fill.gamma_multiply(0.9) } else { fill };
     let p = ui.painter();
-    p.rect_filled(r, 14.0, fill);
+    p.rect_filled(r, crate::promail_style::RADIUS, fill);
     let icon = Rect::from_center_size(pos2(r.min.x + 17.0, r.center().y), vec2(15.0, 15.0));
-    crate::icons::paint(p, icon, if calendar { crate::Icon::Calendar } else { crate::Icon::NewMail }, ink);
+    crate::icons::paint(p, icon, if calendar { Icon::Calendar } else { Icon::NewMail }, ink);
     p.galley(pos2(r.min.x + 30.0, r.center().y - galley.size().y / 2.0), galley, ink);
     if resp.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
@@ -395,11 +412,16 @@ pub fn notifications_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec
     let chats = s.chat_unread() as usize;
     let tip = format!("Notificações: {} lembrete(s), {} por ler", due.len(), unread + chats);
     let r = round_button(ui, &tip, t, |p, r, ink| {
-        crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Bell, ink);
+        crate::icons::paint(p, crate::icons::centered(r, 17.0), Icon::Bell, ink);
+        if s.notifications_quiet() {
+            // "Não incomodar" or quiet hours: a line through the bell.
+            let c = r.center();
+            p.line_segment([pos2(c.x - 8.0, c.y - 8.0), pos2(c.x + 8.0, c.y + 8.0)], egui::Stroke::new(1.6, ink));
+        }
         badge(p, r, due.len() + unread.min(99) + chats.min(99), t);
     });
     egui::Popup::menu(&r).show(|ui| {
-        ui.set_min_width(280.0);
+        ui.set_width(320.0);
         menu_title(ui, "NOTIFICAÇÕES");
         let inbox = s.accounts.iter().find_map(|a| a.folder(promail_engine::model::FolderRole::Inbox).map(|f| (a.config.id.clone(), f.path.clone())));
         let mail = if unread == 0 {
@@ -409,13 +431,14 @@ pub fn notifications_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec
         } else {
             format!("{unread} mensagens por ler")
         };
-        if ui.add(egui::Button::new(format!("✉  {mail}")).frame(false).min_size(vec2(ui.available_width(), 24.0))).clicked() {
+        if item(ui, t, Icon::Unread, &mail, "").clicked() {
             if let Some((account, folder)) = inbox {
                 acts.push(Action::Run("view.module", json!({"value": "mail"})));
                 acts.push(Action::Run("folder.open", json!({"account": account, "folder": folder})));
             }
             ui.close();
         }
+        crate::promail_notify::bell_mail(ui, s, t, acts);
         crate::promail_chat::bell_line(ui, s, acts);
         ui.separator();
         menu_title(ui, "LEMBRETES");
@@ -425,13 +448,18 @@ pub fn notifications_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec
         for d in due.iter().take(8) {
             let when = if d.all_day { "Todo o dia".to_string() } else { crate::panes::calendar::hm(d.start, s) };
             let what = if d.summary.trim().is_empty() { "(sem título)" } else { d.summary.trim() };
-            let text = format!("{}  {when} · {what}", if d.task { "☑" } else { "⏰" });
-            if ui.add(egui::Button::new(text).frame(false).min_size(vec2(ui.available_width(), 24.0))).clicked() {
+            if item(ui, t, if d.task { Icon::Task } else { Icon::Bell }, &format!("{when} · {what}"), "").clicked() {
                 if let Some(dlg) = crate::Dialog::open_item(s, &d.uid, d.occurrence) {
                     acts.push(Action::Dialog(dlg));
                 }
                 ui.close();
             }
+        }
+        ui.separator();
+        crate::promail_notify::pause_menu(ui, s, t, acts);
+        if item(ui, t, Icon::Gear, "Definições de notificações", "").clicked() {
+            acts.push(Action::NotificationSettings);
+            ui.close();
         }
     });
 }
@@ -448,7 +476,7 @@ pub fn agenda_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action
     let left = items.iter().filter(|it| it.end > now).count();
     let tip = if left == 0 { "Agenda de hoje: nada mais hoje".to_string() } else { format!("Agenda de hoje: {left} evento(s)") };
     let r = round_button(ui, &tip, t, |p, r, ink| {
-        crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Calendar, ink);
+        crate::icons::paint(p, crate::icons::centered(r, 17.0), Icon::Calendar, ink);
         badge(p, r, left, t);
     });
     egui::Popup::menu(&r).show(|ui| {
@@ -473,11 +501,11 @@ pub fn agenda_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action
             }
         }
         ui.separator();
-        if ui.button("📅  Abrir o calendário").clicked() {
+        if item(ui, t, Icon::Calendar, "Abrir o calendário", "").clicked() {
             acts.push(Action::Run("view.module", json!({"value": "calendar"})));
             ui.close();
         }
-        if ui.button("➕  Novo evento").clicked() {
+        if item(ui, t, Icon::Plus, "Novo evento", "").clicked() {
             acts.push(Action::Dialog(crate::Dialog::new_event(s, None)));
             ui.close();
         }
@@ -487,7 +515,7 @@ pub fn agenda_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action
 /// The gear: the settings changed most (the reading pane, the language, the signature), and
 /// all of Settings.
 pub fn quick_settings_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
-    let r = round_button(ui, "Definições rápidas", t, |p, r, ink| crate::icons::paint(p, crate::icons::centered(r, 17.0), crate::Icon::Gear, ink));
+    let r = round_button(ui, "Definições rápidas", t, |p, r, ink| crate::icons::paint(p, crate::icons::centered(r, 17.0), Icon::Gear, ink));
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(250.0);
         menu_title(ui, "ASPETO");
@@ -523,12 +551,12 @@ pub fn quick_settings_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Ve
         });
         ui.separator();
         if let Some(a) = s.accounts.first()
-            && ui.button("✍  Assinatura de e-mail…").clicked()
+            && item(ui, t, Icon::Signature, "Assinatura de e-mail…", "").clicked()
         {
             acts.push(Action::EditSignature { account: a.config.id.clone(), insert: false });
             ui.close();
         }
-        if ui.button("⚙  Todas as definições…").clicked() {
+        if item(ui, t, Icon::Gear, "Todas as definições…", "Ctrl+,").clicked() {
             acts.push(Action::Backstage(Page::Options));
             ui.close();
         }
@@ -539,7 +567,7 @@ pub fn quick_settings_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Ve
 pub fn layout_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let classic = s.prefs.classic_layout;
     let tip = if classic { tl!("Use the modern look") } else { tl!("Use the classic look") };
-    if crate::widgets::bar_icon_button(ui, crate::Icon::Layout, tip, t).clicked() {
+    if crate::widgets::bar_icon_button(ui, Icon::Layout, tip, t).clicked() {
         acts.push(Action::Run("view.classicLayout", json!({"on": !classic})));
     }
 }

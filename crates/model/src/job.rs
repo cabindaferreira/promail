@@ -207,6 +207,9 @@ pub enum Job {
     /// Promail: ask the AI provider the user set up (`ask.settings`), with the key the keychain
     /// keeps for it; answered by [`Event::AiAnswer`] under `id`.
     Ai { id: u64, ask: Box<crate::ai::AiAsk> },
+    /// Promail: leave the mailing list `list` at the address it gives for it (RFC 8058, one
+    /// click); answered by [`Event::ListLeft`].
+    LeaveList { list: String, url: String },
     /// Promail: keep the AI provider's key in the keychain (an empty one: forget it).
     AiKey { key: Secret },
     /// Promail's assistant: a turn of its conversation, tools and all; answered by
@@ -435,6 +438,7 @@ impl Job {
             | Job::SetSync { .. }
             | Job::CheckUpdates
             | Job::Ai { .. }
+            | Job::LeaveList { .. }
             | Job::AiKey { .. }
             | Job::AiChat { .. }
             | Job::StopSearch

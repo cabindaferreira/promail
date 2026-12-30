@@ -104,6 +104,9 @@ pub struct UiState {
     /// A notification's `promail:` link handed over (issue #273): shown, as a click on it is,
     /// in the next pass.
     pub(crate) link_shows: Option<Option<promail_engine::model::MessageKey>>,
+    /// Promail: "Responder" clicked on a notification: the message to answer once it's read, and
+    /// since when it's waited for.
+    pub(crate) reply_to: Option<(promail_engine::model::MessageKey, i64)>,
     /// Promail minimized the window itself (closed to the Dock or the taskbar, or started put
     /// away), and whether it has lost the focus since (issue #169, [`MailApp::logic`]).
     pub(crate) minimized_away: Option<bool>,

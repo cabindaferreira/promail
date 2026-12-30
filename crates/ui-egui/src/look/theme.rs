@@ -55,6 +55,11 @@ impl Tokens {
         kept.unwrap_or_else(|| if ui.visuals().dark_mode { Tokens::dark() } else { Tokens::light() })
     }
 
+    /// [`Tokens::of`] for what has only the context in hand: `None` before anything was drawn.
+    pub fn drawn(ctx: &egui::Context) -> Option<Tokens> {
+        ctx.data(|d| d.get_temp(tokens_id()))
+    }
+
     pub fn light() -> Tokens {
         Tokens {
             dark: false,

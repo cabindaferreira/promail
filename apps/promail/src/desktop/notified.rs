@@ -26,25 +26,53 @@ pub(crate) struct Sending {
 
 pub(crate) use crate::platform::Chime;
 
-/// Show the notification for new mail, `opens` the message a click shows, or a reminder, with
-/// `chime`'s sound; on the calling thread (the notification service can be slow), which waits for
-/// the click where that's how it comes.
+/// Show a notification, `opens` the message a click shows, with `chime`'s sound; on the calling
+/// thread (the notification service can be slow), which waits for the click where that's how it
+/// comes.
 #[cfg(windows)]
 pub(crate) fn send(title: &str, body: &str, opens: Option<MessageKey>, clicks: &Clicks, sending: &Sending, chime: Chime) {
+    send_toast(&[title, body], "", false, opens, clicks, sending, chime);
+}
+
+/// Promail: new mail's, with its first words, the mailbox it came to and, about one message,
+/// buttons to answer it and mark it read.
+#[cfg(windows)]
+pub(crate) fn send_mail(note: &promail_ui_egui::promail_notify::MailNote, clicks: &Clicks, sending: &Sending) {
+    let lines = [note.title.as_str(), note.subject.as_str(), note.preview.as_str()];
+    let chime = if note.sound { Chime::NewMail } else { Chime::Silent };
+    send_toast(&lines, &note.mailbox, note.one, note.opens.clone(), clicks, sending, chime);
+}
+
+#[cfg(not(windows))]
+pub(crate) fn send_mail(note: &promail_ui_egui::promail_notify::MailNote, clicks: &Clicks, sending: &Sending) {
+    let chime = if note.sound { Chime::NewMail } else { Chime::Silent };
+    send(&note.title, &note.body(), note.opens.clone(), clicks, sending, chime);
+}
+
+#[cfg(windows)]
+fn send_toast(lines: &[&str], mailbox: &str, buttons: bool, opens: Option<MessageKey>, clicks: &Clicks, sending: &Sending, chime: Chime) {
     use crate::platform::toast;
+    use promail_engine::model::app_link::{Button, button_link, show_link};
+    use promail_ui_egui::i18n::t;
     // Windows names a toast after its app id, and shows one only for an id it knows. A portable
     // copy writes nothing to the registry: it uses an installed Promail's, else PowerShell's.
     let ours = if sending.portable { toast::installed() } else { toast::registered() };
     let app_id = if ours { toast::APP_ID } else { toast::POWERSHELL };
     let reaches = !sending.portable && sending.root.as_deref().is_some_and(toast::link_ready);
-    let link = reaches.then(|| promail_engine::model::app_link::show_link(opens.as_ref()));
     log::info!(
         "notification shown as {}, {}",
         if ours { "Promail" } else { "PowerShell" },
         if reaches { "a click starting its link" } else { "its click waited for" }
     );
-    let sound = toast::for_toast(chime);
-    match toast::show(app_id, title, body, link.as_deref(), &sound) {
+    // A button is a link: none where links don't reach this Promail.
+    let buttons = match &opens {
+        Some(key) if reaches && buttons => {
+            vec![(t("Reply").to_string(), button_link(Button::Reply, key)), (t("Mark as read").to_string(), button_link(Button::Read, key))]
+        }
+        _ => Vec::new(),
+    };
+    let toast = toast::Toast { lines, under: mailbox, link: reaches.then(|| show_link(opens.as_ref())), buttons, sound: toast::for_toast(chime) };
+    match toast::show(app_id, &toast) {
         Ok(true) => {
             log::info!("notification clicked");
             clicks.clicked(opens);

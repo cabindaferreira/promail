@@ -3,7 +3,7 @@
 <h1 align="center">Promail</h1>
 
 <p align="center"><b>Cliente de email para Windows, em português: email, calendário, contactos e tarefas num só programa.</b><br>
-Gratuito e de código aberto. Funciona com qualquer conta: Gmail, Outlook.com, ou o email da sua empresa (IMAP/SMTP).</p>
+Gratuito e de código aberto. Funciona com o Gmail, o Yahoo, o iCloud e o email da sua empresa (IMAP/SMTP).</p>
 
 <p align="center"><a href="https://github.com/cabindaferreira/promail/releases"><b>⬇ Descarregar o Promail</b></a></p>
 
@@ -33,6 +33,9 @@ Gratuito e de código aberto. Funciona com qualquer conta: Gmail, Outlook.com, o
 - **Importa o Outlook:** encontra os ficheiros `.pst` do computador e traz todo o histórico com um clique.
 - **Calendário, contactos e tarefas** (CalDAV/CardDAV), pesquisa instantânea em todas as caixas,
   leitura sem internet, rascunhos guardados sozinhos e modelos de mensagem.
+- **Mais do que ler e-mails:** o que está por responder, todos os anexos num só sítio, faturas e prazos de
+  pagamento, pessoas importantes, newsletters para cancelar, e o e-mail lido em voz alta. Com a IA ligada
+  (opcional), resume conversas e traduz.
 - **Regras no servidor** (filtros, resposta automática de férias) quando o servidor as suporta.
 - **Chat à sua escolha:** WhatsApp, Telegram, Microsoft Teams, Slack, Discord, Messenger ou o chat
   interno da sua empresa, dentro da janela e com a sua conta.

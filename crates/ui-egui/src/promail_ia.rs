@@ -32,7 +32,7 @@ mod compose;
 mod markdown;
 mod merge;
 
-pub(crate) use compose::{ComposeAi, compose_button, compose_strip};
+pub(crate) use compose::{ComposeAi, clean as clean_text, compose_button, compose_strip, translate_later};
 
 /// The windows of their own the AI has in the main window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,6 +79,9 @@ pub(crate) struct Bus {
     compose_asks: Vec<(u64, String, String)>,
     /// Questions gone, by the session's number: whose message they're for.
     compose_ids: HashMap<u64, u64>,
+    /// Questions of Promail's other functions (`promail_funcoes`), and their answers by number.
+    pub(crate) others: std::collections::HashSet<u64>,
+    pub(crate) said: HashMap<u64, Result<String, String>>,
     ask: ask::AskState,
     assistant: assistant::AssistState,
     merge: merge::MergeState,
@@ -131,7 +134,7 @@ pub(crate) fn frame(s: &mut Session, t: &Tokens, ctx: &egui::Context, acts: &mut
             }
         }
     }
-    let mut waiting = b.test_id.is_some() || !b.compose_ids.is_empty();
+    let mut waiting = b.test_id.is_some() || !b.compose_ids.is_empty() || !b.others.is_empty();
     for (id, answer) in s.take_ai_answers() {
         if b.test_id == Some(id) {
             b.test_id = None;
@@ -140,6 +143,8 @@ pub(crate) fn frame(s: &mut Session, t: &Tokens, ctx: &egui::Context, acts: &mut
             if let Some(c) = b.composes.get_mut(&compose) {
                 c.answered(answer);
             }
+        } else if b.others.remove(&id) {
+            b.said.insert(id, answer);
         } else if !b.ask.answered(s, id, &answer) {
             b.merge.answered(id, answer);
         }
