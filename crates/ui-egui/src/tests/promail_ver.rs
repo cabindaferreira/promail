@@ -209,7 +209,10 @@ fn fill(a: &mut MailApp) {
 fn see_the_functions() {
     let Ok(dir) = std::env::var("PROMAIL_VER") else { return };
     let face = |n: &str| std::fs::read(format!("{}/{n}", std::env::var("SELAWIK").unwrap())).ok();
-    crate::i18n::set_current(crate::i18n::Lang::from_code("pt-pt").unwrap());
+    // `LINGUA=en`: in English, what's clicked named in it.
+    let tongue = std::env::var("LINGUA").unwrap_or_else(|_| "pt-pt".into());
+    crate::i18n::set_current(crate::i18n::Lang::from_code(&tongue).unwrap());
+    promail_engine::model::words::set_portuguese_here(Some(tongue.starts_with("pt")));
     let only = std::env::var("SO").unwrap_or_default();
     // (name, wide, dark, what's clicked)
     let shots: [(&str, usize, bool, &str); 20] = [
@@ -235,6 +238,7 @@ fn see_the_functions() {
         ("traduzir-resposta", 1340, false, "Traduzir"),
     ];
     for (name, wide, dark, click) in shots {
+        let click = crate::say(click);
         if !only.is_empty() && !only.split(',').any(|o| o == name) {
             continue;
         }
@@ -247,7 +251,7 @@ fn see_the_functions() {
             a.session.prefs.accent = c;
         }
         a.ui.dark = Some(dark);
-        a.ui.language = "pt-pt".into();
+        a.ui.language.clone_from(&tongue);
         a.session.prefs.ai.enabled = true;
         a.session.prefs.ai_key = true;
         if name == "ouvir" {
@@ -319,7 +323,7 @@ fn see_the_functions() {
             if i == 16 {
                 let ids: Vec<u64> = crate::promail_ia::lock(&crate::promail_ia::bus(&ctx)).others.iter().copied().collect();
                 for id in ids {
-                    let said = if click == "Resumir" {
+                    let said = if name == "resumir" {
                         "Reunião de planeamento na quinta-feira. O Carlos já confirmou e reservou a sala pequena.\nPEDEM-LHE: levar os valores atualizados das quatro filiais"
                     } else {
                         "LINGUA: inglês\n\nBom dia, Marta,\n\nObrigado pela encomenda. As peças saem do nosso armazém na sexta-feira e chegam a Luanda em cerca de doze dias.\n\nPode confirmar a morada de entrega e indicar quem recebe a carga?\n\nCom os melhores cumprimentos,\nDaniel Weber"

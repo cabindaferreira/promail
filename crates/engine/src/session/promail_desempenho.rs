@@ -35,9 +35,9 @@ impl Session {
     /// memória, 2 núcleos; automático)".
     pub fn performance_said(&self) -> Option<String> {
         let t = self.performance_tier();
-        let how = if load::Tier::parse(&self.prefs.performance).is_some() { "escolhido" } else { "automático" };
-        let found = self.machine.as_ref().map_or_else(|| "capacidade do PC desconhecida".to_string(), Machine::said);
-        Some(format!("modo {} ({found}; {how})", t.name()))
+        let how = if load::Tier::parse(&self.prefs.performance).is_some() { crate::say("escolhido") } else { crate::say("automático") };
+        let found = self.machine.as_ref().map_or_else(|| crate::say("capacidade do PC desconhecida").to_string(), Machine::said);
+        Some(crate::sayf!("modo {} ({found}; {how})" => "{} mode ({found}; {how})", t.name()))
     }
 
     /// The setting, the organisation or the computer changed: the profile applied again. Normal

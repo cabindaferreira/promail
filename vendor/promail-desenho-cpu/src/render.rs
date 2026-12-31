@@ -22,8 +22,7 @@ pub fn draw_egui_mesh<const SUBPIX_BITS: i32>(
     vert_offset: Vec2,
     allow_raster_opt: bool,
     convert_tris_to_rects: bool,
-    #[cfg(all(feature = "raster_stats", not(feature = "rayon")))]
-    stats: &mut crate::stats::RasterStats,
+    #[cfg(all(feature = "raster_stats", not(feature = "rayon")))] stats: &mut crate::stats::RasterStats,
 ) {
     crate::dispatch_simd_impl!(simd_impl, |simd_impl| draw_egui_mesh_impl::<SUBPIX_BITS>(
         simd_impl,
@@ -49,8 +48,7 @@ fn draw_egui_mesh_impl<const SUBPIX_BITS: i32>(
     vert_offset: Vec2,
     allow_raster_opt: bool,
     convert_tris_to_rects: bool,
-    #[cfg(all(feature = "raster_stats", not(feature = "rayon")))]
-    stats: &mut crate::stats::RasterStats,
+    #[cfg(all(feature = "raster_stats", not(feature = "rayon")))] stats: &mut crate::stats::RasterStats,
 ) {
     if mesh.vertices.is_empty() || mesh.indices.is_empty() {
         return;
@@ -64,14 +62,8 @@ fn draw_egui_mesh_impl<const SUBPIX_BITS: i32>(
     let vertices = &mesh.vertices;
 
     let clip_bounds = [
-        i64vec2(
-            (clip_rect.min.x as i64).clamp(0, buffer.width as i64),
-            (clip_rect.min.y as i64).clamp(0, buffer.height as i64),
-        ),
-        i64vec2(
-            (clip_rect.max.x.ceil() as i64).clamp(0, buffer.width as i64),
-            (clip_rect.max.y.ceil() as i64).clamp(0, buffer.height as i64),
-        ),
+        i64vec2((clip_rect.min.x as i64).clamp(0, buffer.width as i64), (clip_rect.min.y as i64).clamp(0, buffer.height as i64)),
+        i64vec2((clip_rect.max.x.ceil() as i64).clamp(0, buffer.width as i64), (clip_rect.max.y.ceil() as i64).clamp(0, buffer.height as i64)),
     ];
 
     if clip_bounds[1].x - clip_bounds[0].x <= 0 || clip_bounds[1].y - clip_bounds[0].y <= 0 {
@@ -81,23 +73,13 @@ fn draw_egui_mesh_impl<const SUBPIX_BITS: i32>(
     let mut i = 0;
     // Get texture
     while i < indices.len() {
-        let mut tri = [
-            vertices[indices[i] as usize],
-            vertices[indices[i + 1] as usize],
-            vertices[indices[i + 2] as usize],
-        ];
+        let mut tri = [vertices[indices[i] as usize], vertices[indices[i + 1] as usize], vertices[indices[i + 2] as usize]];
         tri[0].pos += vert_offset;
         tri[1].pos += vert_offset;
         tri[2].pos += vert_offset;
 
-        let tri_min = vec2(
-            tri[0].pos.x.min(tri[1].pos.x).min(tri[2].pos.x),
-            tri[0].pos.y.min(tri[1].pos.y).min(tri[2].pos.y),
-        );
-        let tri_max = vec2(
-            tri[0].pos.x.max(tri[1].pos.x).max(tri[2].pos.x),
-            tri[0].pos.y.max(tri[1].pos.y).max(tri[2].pos.y),
-        );
+        let tri_min = vec2(tri[0].pos.x.min(tri[1].pos.x).min(tri[2].pos.x), tri[0].pos.y.min(tri[1].pos.y).min(tri[2].pos.y));
+        let tri_max = vec2(tri[0].pos.x.max(tri[1].pos.x).max(tri[2].pos.x), tri[0].pos.y.max(tri[1].pos.y).max(tri[2].pos.y));
 
         let fsize = tri_max - tri_min;
         if fsize.x <= 0.0 || fsize.y <= 0.0 {
@@ -111,21 +93,9 @@ fn draw_egui_mesh_impl<const SUBPIX_BITS: i32>(
 
         let mut draw = DrawInfo::new(
             clip_bounds,
-            [
-                u8x4_to_vec4(&color0_u8x4),
-                u8x4_to_vec4(&color1_u8x4),
-                u8x4_to_vec4(&color2_u8x4),
-            ],
-            [
-                tri[0].pos.to_vec2(),
-                tri[1].pos.to_vec2(),
-                tri[2].pos.to_vec2(),
-            ],
-            [
-                vec2(tri[0].uv.x, tri[0].uv.y),
-                vec2(tri[1].uv.x, tri[1].uv.y),
-                vec2(tri[2].uv.x, tri[2].uv.y),
-            ],
+            [u8x4_to_vec4(&color0_u8x4), u8x4_to_vec4(&color1_u8x4), u8x4_to_vec4(&color2_u8x4)],
+            [tri[0].pos.to_vec2(), tri[1].pos.to_vec2(), tri[2].pos.to_vec2()],
+            [vec2(tri[0].uv.x, tri[0].uv.y), vec2(tri[1].uv.x, tri[1].uv.y), vec2(tri[2].uv.x, tri[2].uv.y)],
             tri_min,
             tri_max,
         );
@@ -172,11 +142,7 @@ fn draw_egui_mesh_impl<const SUBPIX_BITS: i32>(
         let mut found_rect = false;
 
         if find_rects {
-            let mut tri2 = [
-                vertices[indices[i + 3] as usize],
-                vertices[indices[i + 4] as usize],
-                vertices[indices[i + 5] as usize],
-            ];
+            let mut tri2 = [vertices[indices[i + 3] as usize], vertices[indices[i + 4] as usize], vertices[indices[i + 5] as usize]];
             tri2[0].pos += vert_offset;
             tri2[1].pos += vert_offset;
             tri2[2].pos += vert_offset;
@@ -195,16 +161,12 @@ fn draw_egui_mesh_impl<const SUBPIX_BITS: i32>(
                     }
 
                     if !vert_uvs_vary {
-                        let tri2_uvs_match = tri[0].uv == tri2[0].uv
-                            && tri[0].uv == tri2[1].uv
-                            && tri[0].uv == tri2[2].uv;
+                        let tri2_uvs_match = tri[0].uv == tri2[0].uv && tri[0].uv == tri2[1].uv && tri[0].uv == tri2[2].uv;
                         vert_uvs_vary = vert_uvs_vary && tri2_uvs_match;
                     }
 
                     if !vert_col_vary {
-                        let tri2_colors_match = tri[0].color == tri2[0].color
-                            && tri[0].color == tri2[1].color
-                            && tri[0].color == tri2[2].color;
+                        let tri2_colors_match = tri[0].color == tri2[0].color && tri[0].color == tri2[1].color && tri[0].color == tri2[2].color;
                         vert_col_vary = vert_col_vary && tri2_colors_match;
                     }
                 } else {
@@ -218,29 +180,13 @@ fn draw_egui_mesh_impl<const SUBPIX_BITS: i32>(
         #[cfg(all(feature = "raster_stats", not(feature = "rayon")))]
         stats.start_raster();
         if rect {
-            draw_rect(
-                simd_impl,
-                buffer,
-                texture,
-                &draw,
-                vert_col_vary,
-                vert_uvs_vary,
-                alpha_blend,
-            );
+            draw_rect(simd_impl, buffer, texture, &draw, vert_col_vary, vert_uvs_vary, alpha_blend);
 
             #[cfg(all(feature = "raster_stats", not(feature = "rayon")))]
             stats.finish_rect(fsize, vert_uvs_vary, vert_col_vary, alpha_blend);
             i += 6;
         } else {
-            draw_tri::<SUBPIX_BITS>(
-                simd_impl,
-                buffer,
-                texture,
-                &draw,
-                vert_col_vary,
-                vert_uvs_vary,
-                alpha_blend,
-            );
+            draw_tri::<SUBPIX_BITS>(simd_impl, buffer, texture, &draw, vert_col_vary, vert_uvs_vary, alpha_blend);
 
             #[cfg(all(feature = "raster_stats", not(feature = "rayon")))]
             stats.finish_tri(fsize, vert_uvs_vary, vert_col_vary, alpha_blend);
@@ -264,14 +210,7 @@ pub struct DrawInfo {
 }
 
 impl DrawInfo {
-    fn new(
-        clip_bounds: [I64Vec2; 2],
-        colors: [Vec4; 3],
-        ss_tri: [Vec2; 3],
-        uv: [Vec2; 3],
-        tri_min: Vec2,
-        tri_max: Vec2,
-    ) -> Self {
+    fn new(clip_bounds: [I64Vec2; 2], colors: [Vec4; 3], ss_tri: [Vec2; 3], uv: [Vec2; 3], tri_min: Vec2, tri_max: Vec2) -> Self {
         Self {
             clip_bounds,
             colors,
@@ -294,12 +233,7 @@ pub fn egui_orient2df(a: &Pos2, b: &Pos2, c: &Pos2) -> f32 {
     (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
 }
 
-fn tri_verts_match_corners(
-    tri_min: Vec2,
-    tri_max: Vec2,
-    tri: [Vertex; 3],
-    tri2: [Vertex; 3],
-) -> bool {
+fn tri_verts_match_corners(tri_min: Vec2, tri_max: Vec2, tri: [Vertex; 3], tri2: [Vertex; 3]) -> bool {
     #[inline(always)]
     fn close(a: f32, b: f32) -> bool {
         //(a - b).abs() <= 0.1

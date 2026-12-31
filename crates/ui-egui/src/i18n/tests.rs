@@ -1,7 +1,8 @@
 use super::*;
 
 mod strings;
-use strings::{interface_strings, ui_sources};
+use strings::interface_strings;
+pub(crate) use strings::ui_sources;
 
 /// The macOS app names the interface's languages to AppKit (`CFBundleLocalizations`), so its own
 /// open and save panels speak them: the list is exactly the languages there are catalogs for.

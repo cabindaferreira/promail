@@ -139,7 +139,7 @@ pub(crate) fn window(
     );
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title(if sample { "Promail – Caixa de exemplo" } else { "Promail" })
+            .with_title(if sample { promail_engine::model::say("Promail – Caixa de exemplo") } else { "Promail" })
             // Matches the desktop entry (StartupWMClass) and icon name in packaging/linux.
             .with_app_id(promail_ui_egui::APP_ID)
             .with_inner_size([1320.0, 820.0])

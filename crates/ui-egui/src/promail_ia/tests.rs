@@ -103,7 +103,7 @@ fn what_the_ai_wrote_takes_the_texts_place() {
         let mut b = lock(&b);
         b.composes
             .insert(c.id, ComposeAi { open: true, kind: Kind::Improve, range: 0..own, body_then: c.body.clone(), busy: true, ..Default::default() });
-        b.compose_asks.push((c.id, WRITER.into(), "Melhora: ola ana tudo bem".into()));
+        b.compose_asks.push((c.id, super::writer(), "Melhora: ola ana tudo bem".into()));
     }
     a.session.take_jobs();
     let t = a.ui.tokens;
@@ -114,7 +114,7 @@ fn what_the_ai_wrote_takes_the_texts_place() {
         _ => None,
     });
     let (id, ask) = asked.expect("the question went to the network layer");
-    assert_eq!(ask.system, WRITER);
+    assert_eq!(ask.system, super::writer());
     a.session.apply(Event::AiAnswer { id, answer: Ok("**Olá Ana**, tudo bem?".into()) });
     frame(&ctx, &mut a, vec![]);
     frame(&ctx, &mut a, vec![]);

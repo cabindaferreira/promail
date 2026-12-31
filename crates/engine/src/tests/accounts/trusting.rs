@@ -115,13 +115,7 @@ fn certificates_from_a_file_are_trusted_and_forgotten() {
     assert!(jobs.iter().any(|j| matches!(j, Job::Start { account, .. } if account.id == id && account.trusted_authorities.len() == 2)), "{jobs:?}");
     let shown = s.trusted_certificates(&id);
     let names: Vec<_> = shown.iter().map(|c| c.name.clone()).collect();
-    assert_eq!(
-        names,
-        [
-            Some((authority.clone(), authority)),
-            Some(("home.lan".to_string(), "home.lan".to_string()))
-        ]
-    );
+    assert_eq!(names, [Some((authority.clone(), authority)), Some(("home.lan".to_string(), "home.lan".to_string()))]);
     let saved: Vec<promail_model::AccountConfig> = s.store.as_ref().unwrap().load_accounts().unwrap();
     assert_eq!(saved.iter().find(|c| c.id == id).map(|c| c.trusted_authorities.len()), Some(2), "kept for next time");
 

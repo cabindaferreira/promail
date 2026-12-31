@@ -20,7 +20,7 @@ impl MailProvider {
 
     fn name(self) -> &'static str {
         match self {
-            MailProvider::Company => "Empresa ou outro",
+            MailProvider::Company => crate::say("Empresa ou outro"),
             MailProvider::Google => "Gmail",
             MailProvider::Microsoft => "Outlook / Microsoft 365",
             MailProvider::Yahoo => "Yahoo",
@@ -78,7 +78,7 @@ impl MailProvider {
 /// copy can sign in with it: it takes no passwords, so it couldn't be added.
 pub(super) fn picker(ui: &mut Ui, f: &mut AccountForm, s: &Session) {
     let microsoft = s.oauth_available.iter().any(|p| p == "microsoft");
-    ui.label(RichText::new("Que e-mail quer ligar?").small());
+    ui.label(RichText::new(crate::say("Que e-mail quer ligar?")).small());
     let now = MailProvider::of(f);
     ui.horizontal_wrapped(|ui| {
         for p in MailProvider::ALL.into_iter().filter(|p| *p != MailProvider::Microsoft || microsoft) {
@@ -101,8 +101,8 @@ pub(super) fn how_to_sign_in(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &
     let small = |text: &str| RichText::new(text).small().color(t.dim);
     if google_in_browser(f, s) {
         ui.add_space(6.0);
-        ui.label(small("A página da Google abre no navegador. O Promail não vê nem guarda a sua palavra-passe."));
-        if ui.link(RichText::new("Prefiro usar uma palavra-passe de aplicação").small().color(t.accent)).clicked() {
+        ui.label(small(crate::say("A página da Google abre no navegador. O Promail não vê nem guarda a sua palavra-passe.")));
+        if ui.link(RichText::new(crate::say("Prefiro usar uma palavra-passe de aplicação")).small().color(t.accent)).clicked() {
             f.with_password = true;
         }
         return;
@@ -110,26 +110,26 @@ pub(super) fn how_to_sign_in(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &
     let (steps, page): ([&str; 3], &str) = match MailProvider::of(f) {
         MailProvider::Google => (
             [
-                "1. Na sua conta Google, ligue a verificação em dois passos.",
-                "2. Crie uma palavra-passe de aplicação com o nome Promail.",
-                "3. Copie as 16 letras e cole-as em Palavra-passe, aqui em cima.",
+                crate::say("1. Na sua conta Google, ligue a verificação em dois passos."),
+                crate::say("2. Crie uma palavra-passe de aplicação com o nome Promail."),
+                crate::say("3. Copie as 16 letras e cole-as em Palavra-passe, aqui em cima."),
             ],
             // Its own link is beside Google's hint already.
             "",
         ),
         MailProvider::Yahoo => (
             [
-                "1. O Yahoo não aceita a palavra-passe normal: abra a segurança da sua conta Yahoo.",
-                "2. Escolha criar uma palavra-passe de aplicação, com o nome Promail.",
-                "3. Copie-a e cole-a em Palavra-passe, aqui em cima.",
+                crate::say("1. O Yahoo não aceita a palavra-passe normal: abra a segurança da sua conta Yahoo."),
+                crate::say("2. Escolha criar uma palavra-passe de aplicação, com o nome Promail."),
+                crate::say("3. Copie-a e cole-a em Palavra-passe, aqui em cima."),
             ],
             "https://login.yahoo.com/account/security",
         ),
         MailProvider::ICloud => (
             [
-                "1. O iCloud não aceita a palavra-passe normal: abra a sua conta Apple.",
-                "2. Em Início de sessão e segurança, crie uma palavra-passe específica para apps.",
-                "3. Copie-a e cole-a em Palavra-passe, aqui em cima.",
+                crate::say("1. O iCloud não aceita a palavra-passe normal: abra a sua conta Apple."),
+                crate::say("2. Em Início de sessão e segurança, crie uma palavra-passe específica para apps."),
+                crate::say("3. Copie-a e cole-a em Palavra-passe, aqui em cima."),
             ],
             "https://account.apple.com/account/manage",
         ),
@@ -139,7 +139,7 @@ pub(super) fn how_to_sign_in(ui: &mut Ui, f: &mut AccountForm, s: &Session, t: &
     for step in steps {
         ui.add(egui::Label::new(small(step)).wrap());
     }
-    if !page.is_empty() && ui.link(RichText::new("Abrir a página da conta").small().color(t.accent)).clicked() {
+    if !page.is_empty() && ui.link(RichText::new(crate::say("Abrir a página da conta")).small().color(t.accent)).clicked() {
         acts.push(Action::OpenUrl(page.into()));
     }
 }

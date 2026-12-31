@@ -1,3 +1,8 @@
+## Novidades da 1.11.2
+
+- **Uma só língua no ecrã**: com o Windows em inglês (ou noutra língua que não o português), os botões, páginas, definições, avisos e modelos de assinatura próprios do Promail apareciam em português no meio do inglês. Agora aparecem em inglês, e a inteligência artificial responde, resume e traduz para a língua em que o Promail está. Em português fica tudo como estava.
+- **A cor que escolheu fica**: no pacote da Procenter, a atualização para a 1.11.1 punha o amarelo por cima da cor de cada pessoa. Uma atualização já não muda o que alguém escolheu. O Promail da Procenter passa a abrir sem cor, e só fica amarelo (ou de outra cor) para quem o escolher em Definições › Aspeto. Quem perdeu a sua cor na 1.11.1 tem de a escolher uma vez mais.
+
 ## Novidades da 1.11.1
 
 - **Logótipo novo**: um P em forma de balão, com a aba de uma carta, em amarelo-claro e grafite. Muda no programa, no ícone do Windows, no instalador e nas notificações.

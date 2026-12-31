@@ -33,12 +33,12 @@ pub fn places() -> Vec<PathBuf> {
     let mut out = Vec::new();
     for root in [var("USERPROFILE"), var("HOME")].into_iter().flatten() {
         out.push(root.join("Documents").join("Outlook Files"));
-        out.push(root.join("Documentos").join("Outlook Files"));
-        out.push(root.join("Documents").join("Ficheiros do Outlook"));
+        out.push(root.join(crate::say("Documentos")).join("Outlook Files"));
+        out.push(root.join("Documents").join(crate::say("Ficheiros do Outlook")));
     }
     for one in [var("OneDrive"), var("OneDriveCommercial"), var("OneDriveConsumer")].into_iter().flatten() {
         out.push(one.join("Documents").join("Outlook Files"));
-        out.push(one.join("Documentos").join("Outlook Files"));
+        out.push(one.join(crate::say("Documentos")).join("Outlook Files"));
     }
     if let Some(local) = var("LOCALAPPDATA") {
         out.push(local.join("Microsoft").join("Outlook"));
@@ -130,9 +130,9 @@ pub fn outlook_list(ui: &mut Ui, t: &Tokens, open: &[String], acts: &mut Vec<Act
     }
     ui.add_space(14.0);
     let lead = if files.len() == 1 {
-        "Encontrámos um ficheiro do Outlook neste computador. Importe-o para trazer todo o histórico:"
+        crate::say("Encontrámos um ficheiro do Outlook neste computador. Importe-o para trazer todo o histórico:")
     } else {
-        "Encontrámos ficheiros do Outlook neste computador. Importe-os para trazer todo o histórico:"
+        crate::say("Encontrámos ficheiros do Outlook neste computador. Importe-os para trazer todo o histórico:")
     };
     ui.label(RichText::new(lead).color(t.dim));
     ui.add_space(6.0);
@@ -144,8 +144,8 @@ pub fn outlook_list(ui: &mut Ui, t: &Tokens, open: &[String], acts: &mut Vec<Act
                 let stem = f.name.rsplit_once('.').map_or(f.name.as_str(), |(s, _)| s);
                 let done = open.iter().any(|p| p.eq_ignore_ascii_case(&f.path) || p.eq_ignore_ascii_case(&f.name) || p.eq_ignore_ascii_case(stem));
                 if done {
-                    ui.label(RichText::new("Já importado").color(t.ok));
-                } else if ui.button("Importar").on_hover_text(&f.path).clicked() {
+                    ui.label(RichText::new(crate::say("Já importado")).color(t.ok));
+                } else if ui.button(crate::say("Importar")).on_hover_text(&f.path).clicked() {
                     acts.push(Action::OpenDataFileAt(f.path.clone()));
                 }
             });
@@ -153,7 +153,7 @@ pub fn outlook_list(ui: &mut Ui, t: &Tokens, open: &[String], acts: &mut Vec<Act
     }
     ui.add_space(4.0);
     ui.label(
-        RichText::new("O Outlook pode continuar aberto. A importação corre em segundo plano e pode demorar nos ficheiros grandes.")
+        RichText::new(crate::say("O Outlook pode continuar aberto. A importação corre em segundo plano e pode demorar nos ficheiros grandes."))
             .color(t.faint)
             .size(crate::sizes::CAPTION),
     );

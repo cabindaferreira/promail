@@ -26,24 +26,14 @@ pub const fn vec4(x: f32, y: f32, z: f32, w: f32) -> Vec4 {
 impl From<[f32; 4]> for Vec4 {
     #[inline(always)]
     fn from(v: [f32; 4]) -> Self {
-        Self {
-            x: v[0],
-            y: v[1],
-            z: v[2],
-            w: v[3],
-        }
+        Self { x: v[0], y: v[1], z: v[2], w: v[3] }
     }
 }
 
 impl From<&[f32; 4]> for Vec4 {
     #[inline(always)]
     fn from(v: &[f32; 4]) -> Self {
-        Self {
-            x: v[0],
-            y: v[1],
-            z: v[2],
-            w: v[3],
-        }
+        Self { x: v[0], y: v[1], z: v[2], w: v[3] }
     }
 }
 
@@ -67,24 +57,14 @@ impl From<&Vec4> for [f32; 4] {
 impl From<(f32, f32, f32, f32)> for Vec4 {
     #[inline(always)]
     fn from(v: (f32, f32, f32, f32)) -> Self {
-        Self {
-            x: v.0,
-            y: v.1,
-            z: v.2,
-            w: v.3,
-        }
+        Self { x: v.0, y: v.1, z: v.2, w: v.3 }
     }
 }
 
 impl From<&(f32, f32, f32, f32)> for Vec4 {
     #[inline(always)]
     fn from(v: &(f32, f32, f32, f32)) -> Self {
-        Self {
-            x: v.0,
-            y: v.1,
-            z: v.2,
-            w: v.3,
-        }
+        Self { x: v.0, y: v.1, z: v.2, w: v.3 }
     }
 }
 
@@ -105,18 +85,8 @@ impl From<&Vec4> for (f32, f32, f32, f32) {
 // ----------------------------------------------------------------------------
 
 impl Vec4 {
-    pub const ZERO: Self = Self {
-        x: 0.0,
-        y: 0.0,
-        z: 0.0,
-        w: 0.0,
-    };
-    pub const ONE: Self = Self {
-        x: 1.0,
-        y: 1.0,
-        z: 1.0,
-        w: 1.0,
-    };
+    pub const ZERO: Self = Self { x: 0.0, y: 0.0, z: 0.0, w: 0.0 };
+    pub const ONE: Self = Self { x: 1.0, y: 1.0, z: 1.0, w: 1.0 };
     pub const INFINITY: Self = Self::splat(f32::INFINITY);
     pub const NAN: Self = Self::splat(f32::NAN);
 
@@ -128,12 +98,7 @@ impl Vec4 {
     /// Set `x`, `y`, `z`, `w` to the same value.
     #[inline(always)]
     pub const fn splat(v: f32) -> Self {
-        Self {
-            x: v,
-            y: v,
-            z: v,
-            w: v,
-        }
+        Self { x: v, y: v, z: v, w: v }
     }
 
     /// Safe normalize: returns zero if input is zero.
@@ -163,23 +128,13 @@ impl Vec4 {
     #[must_use]
     #[inline(always)]
     pub fn floor(self) -> Self {
-        vec4(
-            self.x.floor(),
-            self.y.floor(),
-            self.z.floor(),
-            self.w.floor(),
-        )
+        vec4(self.x.floor(), self.y.floor(), self.z.floor(), self.w.floor())
     }
 
     #[must_use]
     #[inline(always)]
     pub fn round(self) -> Self {
-        vec4(
-            self.x.round(),
-            self.y.round(),
-            self.z.round(),
-            self.w.round(),
-        )
+        vec4(self.x.round(), self.y.round(), self.z.round(), self.w.round())
     }
 
     #[must_use]
@@ -209,23 +164,13 @@ impl Vec4 {
     #[must_use]
     #[inline]
     pub fn min(self, other: Self) -> Self {
-        vec4(
-            self.x.min(other.x),
-            self.y.min(other.y),
-            self.z.min(other.z),
-            self.w.min(other.w),
-        )
+        vec4(self.x.min(other.x), self.y.min(other.y), self.z.min(other.z), self.w.min(other.w))
     }
 
     #[must_use]
     #[inline]
     pub fn max(self, other: Self) -> Self {
-        vec4(
-            self.x.max(other.x),
-            self.y.max(other.y),
-            self.z.max(other.z),
-            self.w.max(other.w),
-        )
+        vec4(self.x.max(other.x), self.y.max(other.y), self.z.max(other.z), self.w.max(other.w))
     }
 
     /// The dot-product of two vectors.
@@ -251,12 +196,7 @@ impl Vec4 {
     #[must_use]
     #[inline]
     pub fn clamp(self, min: Self, max: Self) -> Self {
-        Self {
-            x: self.x.clamp(min.x, max.x),
-            y: self.y.clamp(min.y, max.y),
-            z: self.z.clamp(min.z, max.z),
-            w: self.w.clamp(min.w, max.w),
-        }
+        Self { x: self.x.clamp(min.x, max.x), y: self.y.clamp(min.y, max.y), z: self.z.clamp(min.z, max.z), w: self.w.clamp(min.w, max.w) }
     }
 }
 
@@ -302,24 +242,14 @@ impl Neg for Vec4 {
 impl AddAssign for Vec4 {
     #[inline(always)]
     fn add_assign(&mut self, rhs: Self) {
-        *self = Self {
-            x: self.x + rhs.x,
-            y: self.y + rhs.y,
-            z: self.z + rhs.z,
-            w: self.w + rhs.w,
-        };
+        *self = Self { x: self.x + rhs.x, y: self.y + rhs.y, z: self.z + rhs.z, w: self.w + rhs.w };
     }
 }
 
 impl SubAssign for Vec4 {
     #[inline(always)]
     fn sub_assign(&mut self, rhs: Self) {
-        *self = Self {
-            x: self.x - rhs.x,
-            y: self.y - rhs.y,
-            z: self.z - rhs.z,
-            w: self.w - rhs.w,
-        };
+        *self = Self { x: self.x - rhs.x, y: self.y - rhs.y, z: self.z - rhs.z, w: self.w - rhs.w };
     }
 }
 
@@ -328,12 +258,7 @@ impl Add for Vec4 {
 
     #[inline(always)]
     fn add(self, rhs: Self) -> Self {
-        Self {
-            x: self.x + rhs.x,
-            y: self.y + rhs.y,
-            z: self.z + rhs.z,
-            w: self.w + rhs.w,
-        }
+        Self { x: self.x + rhs.x, y: self.y + rhs.y, z: self.z + rhs.z, w: self.w + rhs.w }
     }
 }
 
@@ -342,12 +267,7 @@ impl Add<Vec4> for &Vec4 {
 
     #[inline(always)]
     fn add(self, rhs: Vec4) -> Vec4 {
-        Vec4 {
-            x: self.x + rhs.x,
-            y: self.y + rhs.y,
-            z: self.z + rhs.z,
-            w: self.w + rhs.w,
-        }
+        Vec4 { x: self.x + rhs.x, y: self.y + rhs.y, z: self.z + rhs.z, w: self.w + rhs.w }
     }
 }
 
@@ -356,12 +276,7 @@ impl Add<&Vec4> for Vec4 {
 
     #[inline(always)]
     fn add(self, rhs: &Vec4) -> Vec4 {
-        Vec4 {
-            x: self.x + rhs.x,
-            y: self.y + rhs.y,
-            z: self.z + rhs.z,
-            w: self.w + rhs.w,
-        }
+        Vec4 { x: self.x + rhs.x, y: self.y + rhs.y, z: self.z + rhs.z, w: self.w + rhs.w }
     }
 }
 
@@ -370,12 +285,7 @@ impl Sub for Vec4 {
 
     #[inline(always)]
     fn sub(self, rhs: Self) -> Self {
-        Self {
-            x: self.x - rhs.x,
-            y: self.y - rhs.y,
-            z: self.z - rhs.z,
-            w: self.w - rhs.w,
-        }
+        Self { x: self.x - rhs.x, y: self.y - rhs.y, z: self.z - rhs.z, w: self.w - rhs.w }
     }
 }
 
@@ -385,12 +295,7 @@ impl Mul<Self> for Vec4 {
 
     #[inline(always)]
     fn mul(self, vec: Self) -> Self {
-        Self {
-            x: self.x * vec.x,
-            y: self.y * vec.y,
-            z: self.z * vec.z,
-            w: self.w * vec.w,
-        }
+        Self { x: self.x * vec.x, y: self.y * vec.y, z: self.z * vec.z, w: self.w * vec.w }
     }
 }
 
@@ -400,12 +305,7 @@ impl Div<Self> for Vec4 {
 
     #[inline(always)]
     fn div(self, rhs: Self) -> Self {
-        Self {
-            x: self.x / rhs.x,
-            y: self.y / rhs.y,
-            z: self.z / rhs.z,
-            w: self.w / rhs.w,
-        }
+        Self { x: self.x / rhs.x, y: self.y / rhs.y, z: self.z / rhs.z, w: self.w / rhs.w }
     }
 }
 
@@ -434,12 +334,7 @@ impl Mul<f32> for Vec4 {
 
     #[inline(always)]
     fn mul(self, factor: f32) -> Self {
-        Self {
-            x: self.x * factor,
-            y: self.y * factor,
-            z: self.z * factor,
-            w: self.w * factor,
-        }
+        Self { x: self.x * factor, y: self.y * factor, z: self.z * factor, w: self.w * factor }
     }
 }
 
@@ -448,12 +343,7 @@ impl Mul<f32> for &Vec4 {
 
     #[inline(always)]
     fn mul(self, factor: f32) -> Vec4 {
-        Vec4 {
-            x: self.x * factor,
-            y: self.y * factor,
-            z: self.z * factor,
-            w: self.w * factor,
-        }
+        Vec4 { x: self.x * factor, y: self.y * factor, z: self.z * factor, w: self.w * factor }
     }
 }
 
@@ -462,12 +352,7 @@ impl Add<f32> for Vec4 {
 
     #[inline(always)]
     fn add(self, factor: f32) -> Self {
-        Self {
-            x: self.x + factor,
-            y: self.y + factor,
-            z: self.z + factor,
-            w: self.w + factor,
-        }
+        Self { x: self.x + factor, y: self.y + factor, z: self.z + factor, w: self.w + factor }
     }
 }
 
@@ -476,12 +361,7 @@ impl Add<f32> for &Vec4 {
 
     #[inline(always)]
     fn add(self, factor: f32) -> Vec4 {
-        Vec4 {
-            x: self.x + factor,
-            y: self.y + factor,
-            z: self.z + factor,
-            w: self.w + factor,
-        }
+        Vec4 { x: self.x + factor, y: self.y + factor, z: self.z + factor, w: self.w + factor }
     }
 }
 
@@ -490,12 +370,7 @@ impl Mul<Vec4> for f32 {
 
     #[inline(always)]
     fn mul(self, vec: Vec4) -> Vec4 {
-        Vec4 {
-            x: self * vec.x,
-            y: self * vec.y,
-            z: self * vec.z,
-            w: self * vec.w,
-        }
+        Vec4 { x: self * vec.x, y: self * vec.y, z: self * vec.z, w: self * vec.w }
     }
 }
 
@@ -504,29 +379,16 @@ impl Div<f32> for Vec4 {
 
     #[inline(always)]
     fn div(self, factor: f32) -> Self {
-        Self {
-            x: self.x / factor,
-            y: self.y / factor,
-            z: self.z / factor,
-            w: self.w / factor,
-        }
+        Self { x: self.x / factor, y: self.y / factor, z: self.z / factor, w: self.w / factor }
     }
 }
 
 impl fmt::Debug for Vec4 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if let Some(precision) = f.precision() {
-            write!(
-                f,
-                "[{1:.0$} {2:.0$} {3:.0$} {4:.0$}]",
-                precision, self.x, self.y, self.z, self.w
-            )
+            write!(f, "[{1:.0$} {2:.0$} {3:.0$} {4:.0$}]", precision, self.x, self.y, self.z, self.w)
         } else {
-            write!(
-                f,
-                "[{:.1} {:.1} {:.1} {:.1}]",
-                self.x, self.y, self.z, self.w
-            )
+            write!(f, "[{:.1} {:.1} {:.1} {:.1}]", self.x, self.y, self.z, self.w)
         }
     }
 }

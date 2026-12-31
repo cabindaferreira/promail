@@ -18,9 +18,7 @@ pub fn raster_tri<const SUBPIX_BITS: i32>(
     // ss_x, ss_y
     mut raster: impl FnMut(i64, i64),
 ) {
-    let Some((ss_min, ss_max, _sp_inv_area, mut stepper)) =
-        SingleStepper::from_ss_tri_backface_cull::<SUBPIX_BITS>(ss_bounds, ss_tri)
-    else {
+    let Some((ss_min, ss_max, _sp_inv_area, mut stepper)) = SingleStepper::from_ss_tri_backface_cull::<SUBPIX_BITS>(ss_bounds, ss_tri) else {
         return;
     };
 
@@ -77,12 +75,8 @@ impl SingleStepper {
         let sp_min = sp0.min(sp1).min(sp2);
         let sp_max = sp0.max(sp1).max(sp2);
 
-        let ss_min = ((sp_min - subpix_half) >> subpix_bits)
-            .max(ss_bounds[0])
-            .min(ss_bounds[1]);
-        let ss_max = ((sp_max + subpix_half) >> subpix_bits)
-            .max(ss_bounds[0])
-            .min(ss_bounds[1]);
+        let ss_min = ((sp_min - subpix_half) >> subpix_bits).max(ss_bounds[0]).min(ss_bounds[1]);
+        let ss_max = ((sp_max + subpix_half) >> subpix_bits).max(ss_bounds[0]).min(ss_bounds[1]);
 
         let sp_min_p = ss_min * subpix + subpix_half;
         let ss_size = ss_max - ss_min;
@@ -98,13 +92,7 @@ impl SingleStepper {
         Some((ss_min, ss_max, sp_inv_area, stepper))
     }
 
-    pub fn new(
-        sp0: &I64Vec2,
-        sp1: &I64Vec2,
-        sp2: &I64Vec2,
-        sp_min_p: &I64Vec2,
-        subpix: i64,
-    ) -> Self {
+    pub fn new(sp0: &I64Vec2, sp1: &I64Vec2, sp2: &I64Vec2, sp_min_p: &I64Vec2, subpix: i64) -> Self {
         SingleStepper {
             step: [
                 SingleStep::new(sp1, sp2, sp_min_p, subpix),
@@ -124,8 +112,7 @@ impl SingleStepper {
     /// Check if the current step of the stepper is inside the triangle.
     pub fn inside_tri_pos_area(&self) -> bool {
         // None w are negative
-        let m =
-            (self.sp_weight[0] as u64) | (self.sp_weight[1] as u64) | (self.sp_weight[2] as u64);
+        let m = (self.sp_weight[0] as u64) | (self.sp_weight[1] as u64) | (self.sp_weight[2] as u64);
         (m & 0x8000_0000_0000_0000) == 0
     }
 
@@ -184,12 +171,7 @@ impl SingleStepper {
 
         let row = attr_tl;
 
-        AttributeStepper {
-            step_x,
-            step_y,
-            row,
-            attr: attr_tl,
-        }
+        AttributeStepper { step_x, step_y, row, attr: attr_tl }
     }
 }
 
@@ -205,10 +187,7 @@ impl SingleStep {
         let b = sp1.x - sp0.x;
         let c = (sp0.x) * (sp1.y) - (sp0.y) * (sp1.x);
 
-        Self {
-            step: i64vec2(a * subpix, b * subpix),
-            row: a * sp_min_p.x + b * sp_min_p.y + c,
-        }
+        Self { step: i64vec2(a * subpix, b * subpix), row: a * sp_min_p.x + b * sp_min_p.y + c }
     }
 }
 

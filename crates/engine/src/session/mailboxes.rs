@@ -60,7 +60,7 @@ impl ListFilter {
             ListFilter::Categorized => "Categorized",
             ListFilter::Important => "Important",
             ListFilter::ToMe => "To or Cc me",
-            ListFilter::Vip => "Pessoas importantes",
+            ListFilter::Vip => crate::say("Pessoas importantes"),
         }
     }
 

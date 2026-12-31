@@ -50,52 +50,52 @@ pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     });
     egui::Popup::menu(&r).show(|ui| {
         ui.set_min_width(240.0);
-        if item(ui, t, Icon::NewMail, "Novo e-mail", "Ctrl+N").clicked() {
+        if item(ui, t, Icon::NewMail, crate::say("Novo e-mail"), "Ctrl+N").clicked() {
             acts.push(Action::Run("mail.new", json!({})));
             ui.close();
         }
-        if item(ui, t, Icon::Calendar, "Novo evento", "").clicked() {
+        if item(ui, t, Icon::Calendar, crate::say("Novo evento"), "").clicked() {
             acts.push(Action::Dialog(Dialog::new_event(s, None)));
             ui.close();
         }
-        if item(ui, t, Icon::PersonAdd, "Novo contacto", "").clicked() {
+        if item(ui, t, Icon::PersonAdd, crate::say("Novo contacto"), "").clicked() {
             acts.push(Action::Dialog(Dialog::new_contact()));
             ui.close();
         }
         ui.separator();
-        if item(ui, t, Icon::Account, "Contas", "").clicked() {
+        if item(ui, t, Icon::Account, crate::say("Contas"), "").clicked() {
             acts.push(Action::Backstage(Page::Info));
             ui.close();
         }
-        if item(ui, t, Icon::Plus, "Adicionar conta…", "").clicked() {
+        if item(ui, t, Icon::Plus, crate::say("Adicionar conta…"), "").clicked() {
             acts.push(Action::Dialog(Dialog::add_account()));
             ui.close();
         }
-        if item(ui, t, Icon::Database, "Importar e exportar (.pst)", "").clicked() {
+        if item(ui, t, Icon::Database, crate::say("Importar e exportar (.pst)"), "").clicked() {
             acts.push(Action::Backstage(Page::Open));
             ui.close();
         }
-        if item(ui, t, Icon::Sync, "Enviar e receber tudo", "F9").clicked() {
+        if item(ui, t, Icon::Sync, crate::say("Enviar e receber tudo"), "F9").clicked() {
             acts.push(Action::Run("mail.sync", json!({})));
             ui.close();
         }
         ui.separator();
-        ui.menu_button("Inteligência artificial", |ui| ai_items(ui, s, t, acts));
-        if item(ui, t, Icon::Gear, "Definições", "Ctrl+,").clicked() {
+        ui.menu_button(crate::say("Inteligência artificial"), |ui| ai_items(ui, s, t, acts));
+        if item(ui, t, Icon::Gear, crate::say("Definições"), "Ctrl+,").clicked() {
             acts.push(Action::Backstage(Page::Options));
             ui.close();
         }
         let classic = s.prefs.classic_layout;
-        if item(ui, t, Icon::Layout, if classic { "Aspeto moderno" } else { "Aspeto clássico" }, "").clicked() {
+        if item(ui, t, Icon::Layout, if classic { crate::say("Aspeto moderno") } else { crate::say("Aspeto clássico") }, "").clicked() {
             acts.push(Action::Run("view.classicLayout", json!({"on": !classic})));
             ui.close();
         }
         ui.separator();
-        if item(ui, t, Icon::Update, "Acerca do Promail e atualizações", "").clicked() {
+        if item(ui, t, Icon::Update, crate::say("Acerca do Promail e atualizações"), "").clicked() {
             acts.push(Action::Backstage(Page::About));
             ui.close();
         }
-        if item(ui, t, Icon::Close, "Sair", "").clicked() {
+        if item(ui, t, Icon::Close, crate::say("Sair"), "").clicked() {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
             ui.close();
         }
@@ -105,7 +105,7 @@ pub fn hamburger(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
 /// ✨ at the top bar's end: the Promail Assistant (the AI's settings, while it isn't set up).
 pub fn assistant_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let on = s.prefs.ai.enabled && s.prefs.ai_key;
-    let tip = if on { "Assistente Promail (Ctrl+Shift+I)" } else { "Assistente Promail: configurar a IA" };
+    let tip = if on { crate::say("Assistente Promail (Ctrl+Shift+I)") } else { crate::say("Assistente Promail: configurar a IA") };
     let r = icon_button(ui, tip, t.on_bar, crate::widgets::bar_wash(t), |p, r, ink| {
         crate::icons::paint(p, crate::icons::centered(r, 18.0), Icon::Sparkles, ink);
     });
@@ -122,7 +122,7 @@ pub fn assistant_button(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Act
 /// the AI is off).
 fn ai_items(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     let on = s.prefs.ai.enabled;
-    if item(ui, t, Icon::Sparkles, "Assistente", "Ctrl+Shift+I").clicked() {
+    if item(ui, t, Icon::Sparkles, crate::say("Assistente"), "Ctrl+Shift+I").clicked() {
         if on {
             crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Assistant);
         } else {
@@ -130,7 +130,7 @@ fn ai_items(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
         }
         ui.close();
     }
-    if item(ui, t, Icon::Help, "Perguntar à IA", "").clicked() {
+    if item(ui, t, Icon::Help, crate::say("Perguntar à IA"), "").clicked() {
         if on {
             crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Ask);
         } else {
@@ -138,7 +138,7 @@ fn ai_items(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
         }
         ui.close();
     }
-    if item(ui, t, Icon::Send, "Envio em massa…", "").clicked() {
+    if item(ui, t, Icon::Send, crate::say("Envio em massa…"), "").clicked() {
         if on {
             crate::promail_ia::open(ui.ctx(), crate::promail_ia::Window::Merge);
         } else {
@@ -147,11 +147,11 @@ fn ai_items(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
         ui.close();
     }
     ui.separator();
-    if item(ui, t, Icon::Gear, if on { "Definições da IA" } else { "Ativar a IA (colar a chave)…" }, "").clicked() {
+    if item(ui, t, Icon::Gear, if on { crate::say("Definições da IA") } else { crate::say("Ativar a IA (colar a chave)…") }, "").clicked() {
         open_ai_settings(ui.ctx(), acts);
         ui.close();
     }
     if !on {
-        ui.label(egui::RichText::new("Ligue a IA nas definições para a usar.").weak());
+        ui.label(egui::RichText::new(crate::say("Ligue a IA nas definições para a usar.")).weak());
     }
 }

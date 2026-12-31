@@ -283,7 +283,7 @@ impl MailApp {
             let (title, body) = if chats.len() == 1 {
                 (from.clone(), text.clone())
             } else {
-                (format!("Chat: {} mensagens novas", chats.len()), format!("{from}: {text}"))
+                (crate::sayf!("Chat: {} mensagens novas" => "Chat: {} new messages", chats.len()), format!("{from}: {text}"))
             };
             self.services.notify(&title, &body);
         }
@@ -351,8 +351,8 @@ impl MailApp {
                 let main = self.session.accounts.first().map(|a| (a.config.id.clone(), a.config.email.clone())).unwrap_or_default();
                 let note = crate::promail_notify::MailNote {
                     title: "Promail".into(),
-                    subject: "As notificações estão a funcionar".into(),
-                    preview: "É assim que será avisado quando chegar um e-mail.".into(),
+                    subject: crate::say("As notificações estão a funcionar").into(),
+                    preview: crate::say("É assim que será avisado quando chegar um e-mail.").into(),
                     sound: self.session.prefs.notify_sound,
                     tone: self.session.prefs.notify_tone.clone(),
                     photo: crate::promail_notify::mailbox_photo(&self.session, &main.0),
@@ -360,7 +360,10 @@ impl MailApp {
                     ..Default::default()
                 };
                 self.services.notify_mail(&note);
-                self.session.notice("Notificação de teste enviada. Se não apareceu, veja no Windows: Definições › Sistema › Notificações.", false);
+                self.session.notice(
+                    crate::say("Notificação de teste enviada. Se não apareceu, veja no Windows: Definições › Sistema › Notificações."),
+                    false,
+                );
             }
             Action::CheckUpdatesNow => {
                 if self.services.check_update_now() {

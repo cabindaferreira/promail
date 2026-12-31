@@ -19,9 +19,7 @@ impl Avx2Impl {
     /// `std::arch::is_x86_feature_detected!("avx2")` MUST be true
     /// `std::arch::is_x86_feature_detected!("sse4.1")` MUST be true
     pub(crate) const unsafe fn new() -> Self {
-        Self {
-            sse41: unsafe { Sse41Impl::new() },
-        }
+        Self { sse41: unsafe { Sse41Impl::new() } }
     }
 }
 
@@ -72,12 +70,7 @@ impl Avx2Impl {
     /// dst[i] = blend(src[i], dst[i]) // As unorm
     /// blend fn is (ONE, ONE_MINUS_SRC_ALPHA)
     #[target_feature(enable = "avx2")]
-    fn egui_blend_u8_slice_one_src_tinted_fn_avx2(
-        self,
-        src: [u8; 4],
-        mut tint_fn: impl FnMut() -> [u8; 4],
-        dst: &mut [[u8; 4]],
-    ) {
+    fn egui_blend_u8_slice_one_src_tinted_fn_avx2(self, src: [u8; 4], mut tint_fn: impl FnMut() -> [u8; 4], dst: &mut [[u8; 4]]) {
         let n = dst.len();
         if n == 0 {
             return;
@@ -224,12 +217,7 @@ impl SelectedImpl for Avx2Impl {
     }
 
     #[inline]
-    fn egui_blend_u8_slice_one_src_tinted_fn(
-        self,
-        src: [u8; 4],
-        tint_fn: impl FnMut() -> [u8; 4],
-        dst: &mut [[u8; 4]],
-    ) {
+    fn egui_blend_u8_slice_one_src_tinted_fn(self, src: [u8; 4], tint_fn: impl FnMut() -> [u8; 4], dst: &mut [[u8; 4]]) {
         unsafe { self.egui_blend_u8_slice_one_src_tinted_fn_avx2(src, tint_fn, dst) }
     }
 

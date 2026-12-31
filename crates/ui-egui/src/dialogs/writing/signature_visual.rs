@@ -441,7 +441,7 @@ impl Visual {
                     let room = if whole { ui.available_width() } else { width };
                     ui.allocate_ui_with_layout(vec2(room, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
                         ui.set_width(room);
-                        ui.label(RichText::new(w.label).color(t.dim).small());
+                        ui.label(RichText::new(crate::say(w.label)).color(t.dim).small());
                         let r = if whole {
                             ui.add(crate::widgets::text_area(&mut w.now).desired_rows(2).desired_width(f32::INFINITY))
                         } else {
@@ -460,7 +460,7 @@ impl Visual {
                                 }
                             }
                         }
-                        r.accessible_name(w.label);
+                        r.accessible_name(crate::say(w.label));
                     });
                 }
             });

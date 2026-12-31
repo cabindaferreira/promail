@@ -246,9 +246,26 @@ impl Session {
         (!setting.is_empty() && self.setting_locked(setting)).then_some(BY_ORGANISATION)
     }
 
-    /// The organisation's defaults not yet put in, put in: each value once, so one the person
-    /// changed stays until the organisation gives another.
+    /// The organisation's defaults not yet put in, put in: each value once, and never over what
+    /// the person chose (Promail: a new default, come with an update, takes the place of the
+    /// organisation's last one or of Promail's own, not of theirs). One it no longer gives, and
+    /// the person never changed, goes back to Promail's own.
     fn apply_org_defaults(&mut self) {
+        let now = serde_json::to_value(&self.prefs).unwrap_or(Value::Null);
+        let own = serde_json::to_value(Prefs::default()).unwrap_or(Value::Null);
+        // (A setting at its default may be left out of what's written.)
+        let is = |k: &str, v: Option<&Value>| now.get(k) == v || (now.get(k).is_none() && v == own.get(k));
+        let profiles = || std::iter::once(&self.organisation.top).chain(&self.organisation.profiles);
+        let gone: Vec<String> = self
+            .prefs
+            .org_applied
+            .keys()
+            .filter(|k| ORG_SETTINGS.contains(&k.as_str()) && !["updates", "performance"].contains(&k.as_str()))
+            .filter(|k| !profiles().any(|p| p.settings.contains_key(*k)))
+            .cloned()
+            .collect();
+        let back: Vec<(String, Value)> =
+            gone.iter().filter(|k| is(k, self.prefs.org_applied.get(*k))).filter_map(|k| own.get(k).map(|v| (k.clone(), v.clone()))).collect();
         let due: Vec<(String, Value)> = self
             .org
             .settings
@@ -256,10 +273,14 @@ impl Session {
             .filter(|(k, g)| !g.locked && self.prefs.org_applied.get(*k) != Some(&g.value))
             .map(|(k, g)| (k.clone(), g.value.clone()))
             .collect();
-        if due.is_empty() {
-            return;
+        let put: Vec<(String, Value)> =
+            due.iter().filter(|(k, _)| is(k, self.prefs.org_applied.get(k).or_else(|| own.get(k)))).chain(&back).cloned().collect();
+        if !put.is_empty() {
+            self.set_settings(&put);
         }
-        self.set_settings(&due);
+        for k in gone {
+            self.prefs.org_applied.remove(&k);
+        }
         for (k, v) in due {
             self.prefs.org_applied.insert(k, v);
         }

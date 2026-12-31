@@ -98,8 +98,7 @@ pub(super) fn draw(ui: &mut Ui, d: &mut Dialog, s: &Session, t: &Tokens, acts: &
                     tf!("{address} looks like an address at {like}, but isn't one. Is it the right one?", address = address, like = like)
                 }
                 SendCheck::OtherBrand { company, from } => {
-                    format!(
-                        "A assinatura desta mensagem é da {company}, mas vai ser enviada de {from}. Cancele e escolha a certa no botão Assinatura."
+                    crate::sayf!("A assinatura desta mensagem é da {company}, mas vai ser enviada de {from}. Cancele e escolha a certa no botão Assinatura." => "This message has {company}'s signature, but it will be sent from {from}. Cancel and choose the right one with the Signature button."
                     )
                 }
                 SendCheck::Exposed { count } => {

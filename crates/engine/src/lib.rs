@@ -26,6 +26,7 @@ pub use promail_mime as mime;
 /// How a "Not sent: " notice ends when the message was kept in the Outbox to try again.
 pub const KEPT_IN_OUTBOX: &str = ". It's kept in the Outbox, to try again, edit or delete";
 pub use promail_model as model;
+pub(crate) use promail_model::{say, sayf};
 pub use promail_pgp as pgp;
 /// The paper PDFs are laid out on ([`Session::print_paper`]).
 pub use promail_print::Paper;

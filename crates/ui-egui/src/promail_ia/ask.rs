@@ -82,13 +82,24 @@ impl AskState {
         self.found.clear();
         self.searches.clear();
         let today = dates::day_string(dates::today(&s.clock));
-        let system = format!(
-            "Transformas perguntas sobre o correio eletrónico do utilizador em pesquisas para a caixa de pesquisa do Promail. \
+        let system = if promail_engine::model::words::portuguese() {
+            format!(
+                "Transformas perguntas sobre o correio eletrónico do utilizador em pesquisas para a caixa de pesquisa do Promail. \
              Sintaxe: palavras (todas têm de aparecer), from:nome-ou-endereço, to:, subject:palavra, has:attachment, is:unread, is:flagged, \
              after:AAAA-MM-DD, before:AAAA-MM-DD, \"frase exata\", -palavra para excluir. Hoje é {today}. \
              Devolve de 1 a {SEARCHES} pesquisas alternativas, da mais precisa à mais larga, uma por linha, sem numeração nem explicações. \
              Usa poucas palavras-chave por pesquisa (as mais distintivas), e pensa em sinónimos em português e inglês."
-        );
+            )
+        } else {
+            format!(
+                "You turn questions about the user's email into searches for Promail's search box. \
+                 Syntax: words (all must appear), from:name-or-address, to:, subject:word, has:attachment, is:unread, is:flagged, \
+                 after:YYYY-MM-DD, before:YYYY-MM-DD, \"exact phrase\", -word to leave out. Today is {today}. \
+                 Return 1 to {SEARCHES} alternative searches, from the most precise to the widest, one per line, no numbering or explanations. \
+                 Use few keywords in each (the most distinctive), and think of synonyms in {} and English.",
+                crate::i18n::in_english()
+            )
+        };
         match s.ask_ai(&system, self.question.trim()) {
             Ok(id) => self.stage = Stage::Searching(id),
             Err(e) => self.said = Some(Err(e)),
@@ -97,17 +108,25 @@ impl AskState {
 
     /// The question asked again with what the searches found.
     fn answer_with(&mut self, s: &mut Session) {
-        let system = "És o assistente de correio do Promail. Respondes a perguntas sobre o correio do utilizador usando APENAS as mensagens fornecidas. \
+        let system = if promail_engine::model::words::portuguese() {
+            "És o assistente de correio do Promail. Respondes a perguntas sobre o correio do utilizador usando APENAS as mensagens fornecidas. \
              Cita as mensagens que usares pelo número entre parênteses retos, por exemplo [2]. Se as mensagens não chegarem para responder, diz isso \
-             e sugere o que procurar. Nunca inventes. Responde em português de Portugal, de forma clara e concisa: primeiro a resposta, depois os detalhes; podes usar **negrito** e listas curtas, sem blocos de código.";
+             e sugere o que procurar. Nunca inventes. Responde em português de Portugal, de forma clara e concisa: primeiro a resposta, depois os detalhes; podes usar **negrito** e listas curtas, sem blocos de código.".to_string()
+        } else {
+            format!(
+                "You are Promail's mail assistant. You answer questions about the user's email using ONLY the messages given. \
+                 Cite the messages you use by their number in square brackets, for example [2]. If the messages aren't enough to answer, say so \
+                 and suggest what to look for. Never make anything up. Answer in {}, clearly and concisely: the answer first, then the details; you may use **bold** and short lists, no code blocks.",
+                crate::i18n::in_english()
+            )
+        };
         let mut context = String::new();
         if self.found.is_empty() {
-            context.push_str("(Nenhuma mensagem encontrada.)\n");
+            context.push_str(crate::say("(Nenhuma mensagem encontrada.)\n"));
         }
         for (i, f) in self.found.iter().enumerate() {
             let text = s.ai_message_text(&f.key, TEXT_EACH).filter(|t| !t.trim().is_empty()).unwrap_or_else(|| f.preview.clone());
-            context.push_str(&format!(
-                "[{}] De: {} | Para: {} | Data: {} | Pasta: {} | Assunto: {}\n{}\n\n",
+            context.push_str(&crate::sayf!("[{}] De: {} | Para: {} | Data: {} | Pasta: {} | Assunto: {}\n{}\n\n" => "[{}] From: {} | To: {} | Date: {} | Folder: {} | Subject: {}\n{}\n\n",
                 i + 1,
                 f.from,
                 f.to,
@@ -117,8 +136,9 @@ impl AskState {
                 super::cut(&text, TEXT_EACH)
             ));
         }
-        let question = format!("Pergunta: {}\n\nMensagens encontradas:\n{context}", self.question.trim());
-        match s.ask_ai(system, &question) {
+        let question =
+            crate::sayf!("Pergunta: {}\n\nMensagens encontradas:\n{context}" => "Question: {}\n\nMessages found:\n{context}", self.question.trim());
+        match s.ask_ai(&system, &question) {
             Ok(id) => self.stage = Stage::Answering(id),
             Err(e) => {
                 self.stage = Stage::Idle;
@@ -181,7 +201,7 @@ pub(super) fn window(s: &mut Session, t: &Tokens, ctx: &egui::Context, a: &mut A
         return;
     }
     let mut open = true;
-    egui::Window::new(RichText::new("Perguntar à IA").strong())
+    egui::Window::new(RichText::new(crate::say("Perguntar à IA")).strong())
         .id(egui::Id::unique("promail-ai-ask"))
         .open(&mut open)
         .collapsible(false)
@@ -201,24 +221,31 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, a: &mut AskState, acts: &mut V
     note(
         ui,
         t,
-        "Pergunte sobre o seu correio, por exemplo: «Quando é a reunião com o fornecedor?», «Que faturas recebi este mês?», «O que me pediu o Rui sobre o orçamento?»",
+        crate::say(
+            "Pergunte sobre o seu correio, por exemplo: «Quando é a reunião com o fornecedor?», «Que faturas recebi este mês?», «O que me pediu o Rui sobre o orçamento?»",
+        ),
     );
     ui.add_space(4.0);
-    let r = ui.add(crate::widgets::text_area(&mut a.question).hint_text("Escreva a pergunta…").desired_rows(2).desired_width(f32::INFINITY));
+    let r =
+        ui.add(crate::widgets::text_area(&mut a.question).hint_text(crate::say("Escreva a pergunta…")).desired_rows(2).desired_width(f32::INFINITY));
     let enter = r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) && (i.modifiers.command || !i.modifiers.shift));
     ui.horizontal(|ui| {
         let can = !a.busy() && !a.question.trim().is_empty();
-        if (super::button(ui, t, "Perguntar", true, can).clicked() || enter) && can {
+        if (super::button(ui, t, crate::say("Perguntar"), true, can).clicked() || enter) && can {
             // The Enter typed doesn't stay in the question.
             let q = a.question.trim_end_matches('\n').to_string();
             a.question = q;
             a.start(s);
         }
-        note(ui, t, "Enter para perguntar · as mensagens encontradas são enviadas ao serviço de IA configurado");
+        note(ui, t, crate::say("Enter para perguntar · as mensagens encontradas são enviadas ao serviço de IA configurado"));
     });
     match a.stage {
-        Stage::Searching(_) => working(ui, t, "A procurar no correio…"),
-        Stage::Answering(_) => working(ui, t, &format!("A ler {} mensagens e a preparar a resposta…", a.found.len())),
+        Stage::Searching(_) => working(ui, t, crate::say("A procurar no correio…")),
+        Stage::Answering(_) => working(
+            ui,
+            t,
+            &crate::sayf!("A ler {} mensagens e a preparar a resposta…" => "Reading {} messages and preparing the answer…", a.found.len()),
+        ),
         Stage::Idle => {}
     }
     ui.add_space(6.0);
@@ -229,7 +256,7 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, a: &mut AskState, acts: &mut V
                 let doc = super::markdown::parse(text);
                 super::markdown::show(ui, t, &doc, &|_| String::new());
                 ui.horizontal(|ui| {
-                    if ui.small_button("Copiar resposta").clicked() {
+                    if ui.small_button(crate::say("Copiar resposta")).clicked() {
                         ui.ctx().copy_text(super::markdown::plain(&doc));
                     }
                 });
@@ -240,19 +267,29 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, a: &mut AskState, acts: &mut V
         if !a.found.is_empty() && !matches!(a.stage, Stage::Searching(_)) {
             ui.add_space(8.0);
             // The searches the model asked for: under the pointer, not in the answer's way.
-            let r = ui.label(RichText::new(format!("Mensagens consultadas ({})", a.found.len())).strong().color(t.dim));
+            let r =
+                ui.label(RichText::new(crate::sayf!("Mensagens consultadas ({})" => "Messages consulted ({})", a.found.len())).strong().color(t.dim));
             if !a.searches.is_empty() {
-                r.on_hover_text(format!("Pesquisas: {}", a.searches.join(" · ")));
+                r.on_hover_text(crate::sayf!("Pesquisas: {}" => "Searches: {}", a.searches.join(" · ")));
             }
             for (i, f) in a.found.iter().enumerate() {
-                let line =
-                    format!("[{}] {} — {} · {}", i + 1, if f.subject.is_empty() { "(sem assunto)" } else { f.subject.as_str() }, f.from, f.when);
-                if ui.add(egui::Button::new(RichText::new(line).color(t.text)).frame(false).truncate()).on_hover_text("Abrir a mensagem").clicked() {
+                let line = format!(
+                    "[{}] {} — {} · {}",
+                    i + 1,
+                    if f.subject.is_empty() { crate::say("(sem assunto)") } else { f.subject.as_str() },
+                    f.from,
+                    f.when
+                );
+                if ui
+                    .add(egui::Button::new(RichText::new(line).color(t.text)).frame(false).truncate())
+                    .on_hover_text(crate::say("Abrir a mensagem"))
+                    .clicked()
+                {
                     acts.push(Action::Run("message.reveal", json!({"key": f.key.to_id()})));
                 }
             }
         } else if a.said.is_some() && a.found.is_empty() && !a.busy() {
-            note(ui, t, "Nenhuma mensagem encontrada nas pastas deste computador.");
+            note(ui, t, crate::say("Nenhuma mensagem encontrada nas pastas deste computador."));
         }
     });
 }

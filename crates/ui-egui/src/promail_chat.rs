@@ -149,7 +149,13 @@ pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) 
     let room = ui.available_rect_before_wrap();
     ui.allocate_rect(room, Sense::hover());
     // Under the page: seen while it opens, or while something of the window's is over it.
-    ui.painter().text(room.center(), egui::Align2::CENTER_CENTER, "A abrir o chat…", egui::FontId::proportional(crate::sizes::BODY), t.dim);
+    ui.painter().text(
+        room.center(),
+        egui::Align2::CENTER_CENTER,
+        crate::say("A abrir o chat…"),
+        egui::FontId::proportional(crate::sizes::BODY),
+        t.dim,
+    );
     st.chat.area = Some(room);
 }
 
@@ -157,20 +163,22 @@ pub fn show(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>) 
 fn not_set_up(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
     centered_card(ui, t, |ui| {
         big_icon(ui, t, Icon::Chat);
-        headline(ui, t, "Ligar um serviço de mensagens");
+        headline(ui, t, crate::say("Ligar um serviço de mensagens"));
         if s.setting_locked("chat_url") {
-            line(ui, t, "A sua empresa não usa o chat do Promail.");
+            line(ui, t, crate::say("A sua empresa não usa o chat do Promail."));
             return;
         }
         line(
             ui,
             t,
-            "Escolha o serviço que já usa, ou o chat interno da sua empresa: abre aqui, dentro do Promail, com a sua conta. A palavra-passe é dada ao próprio serviço; o Promail não a vê nem a guarda.",
+            crate::say(
+                "Escolha o serviço que já usa, ou o chat interno da sua empresa: abre aqui, dentro do Promail, com a sua conta. A palavra-passe é dada ao próprio serviço; o Promail não a vê nem a guarda.",
+            ),
         );
         ui.add_space(10.0);
         services(s, ui, t, acts);
         ui.add_space(8.0);
-        if ui.button("O chat da minha empresa…").clicked() {
+        if ui.button(crate::say("O chat da minha empresa…")).clicked() {
             acts.push(Action::ChatSettings);
         }
     });
@@ -181,10 +189,11 @@ fn not_set_up(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
 pub(crate) fn services(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Action>) {
     let now = s.chat_url();
     let shown = s.chat_service_shown().map(|c| c.id);
-    let company = s.has_company_chat().then_some((COMPANY_SERVICE, "Chat da empresa", "Com o e-mail e a palavra-passe da empresa"));
+    let company =
+        s.has_company_chat().then_some((COMPANY_SERVICE, crate::say("Chat da empresa"), crate::say("Com o e-mail e a palavra-passe da empresa")));
     // The address given, by the organisation or the person: there to come back to.
-    let given = (!s.prefs.chat_url.is_empty()).then_some(("", "O chat da sua empresa", s.prefs.chat_url.as_str()));
-    for (id, name, about) in given.into_iter().chain(company).chain(CHAT_SERVICES.iter().map(|c| (c.id, c.name, c.about))) {
+    let given = (!s.prefs.chat_url.is_empty()).then_some(("", crate::say("O chat da sua empresa"), s.prefs.chat_url.as_str()));
+    for (id, name, about) in given.into_iter().chain(company).chain(CHAT_SERVICES.iter().map(|c| (c.id, c.name, crate::say(c.about)))) {
         let on = if id == COMPANY_SERVICE {
             now.is_some() && shown.is_none() && (s.prefs.chat_url.is_empty() || s.prefs.chat_service == COMPANY_SERVICE)
         } else if id.is_empty() {
@@ -195,7 +204,7 @@ pub(crate) fn services(s: &Session, ui: &mut Ui, t: &Tokens, acts: &mut Vec<Acti
         let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 44.0), Sense::hover());
         let mut row =
             ui.new_child(egui::UiBuilder::new().id_salt(("chat-service", id)).max_rect(r).layout(crate::bidi::row_from_end(egui::Align::Center)));
-        let label = if on { "Em uso" } else { "Ligar" };
+        let label = if on { crate::say("Em uso") } else { crate::say("Ligar") };
         let b = row.add_enabled(!on, egui::Button::new(label).min_size(vec2(72.0, 28.0)));
         widgets::named(&row, &b, &format!("{label}: {name}"), !on, None);
         if b.clicked() {
@@ -221,17 +230,19 @@ fn in_browser(ui: &mut Ui, t: &Tokens, url: &str, failed: Option<&str>, acts: &m
                 line(
                     ui,
                     t,
-                    "Não foi possível mostrar o chat dentro do Promail. No Windows, o chat precisa do Microsoft Edge WebView2 Runtime (vem com o Windows 11 e com o Edge atualizado).",
+                    crate::say(
+                        "Não foi possível mostrar o chat dentro do Promail. No Windows, o chat precisa do Microsoft Edge WebView2 Runtime (vem com o Windows 11 e com o Edge atualizado).",
+                    ),
                 );
                 ui.add_space(4.0);
                 ui.label(RichText::new(why).color(t.faint).size(crate::sizes::CAPTION));
             }
-            None => line(ui, t, "Neste computador o chat abre no navegador."),
+            None => line(ui, t, crate::say("Neste computador o chat abre no navegador.")),
         }
         ui.add_space(4.0);
         ui.label(RichText::new(url).color(t.faint).size(crate::sizes::CAPTION));
         ui.add_space(12.0);
-        if accent(ui, t, "Abrir no navegador").clicked() {
+        if accent(ui, t, crate::say("Abrir no navegador")).clicked() {
             acts.push(Action::OpenUrl(url.to_string()));
         }
     });
@@ -291,7 +302,7 @@ pub fn ribbon(s: &Session, st: &mut UiState, ui: &mut Ui, acts: &mut Vec<Action>
     if !s.setting_locked("chat_url") {
         widgets::group_sep(ui, &t);
         // Promail's own words, in Portuguese whatever the language.
-        let other = "Trocar de serviço";
+        let other = crate::say("Trocar de serviço");
         if widgets::tool_button(ui, Icon::Gear, widgets::Label::shown("Settings", other), &t, true).clicked() {
             acts.push(Action::ChatSettings);
         }
@@ -315,9 +326,9 @@ pub fn bell_line(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
         return;
     }
     let text = match s.chat_unread() {
-        0 => "Chat: nada por ler".to_string(),
-        1 => "Chat: 1 conversa por ler".to_string(),
-        n => format!("Chat: {n} conversas por ler"),
+        0 => crate::say("Chat: nada por ler").to_string(),
+        1 => crate::say("Chat: 1 conversa por ler").to_string(),
+        n => crate::sayf!("Chat: {n} conversas por ler" => "Chat: {n} unread conversations"),
     };
     if ui.add(egui::Button::new(text).frame(false).min_size(vec2(ui.available_width(), 24.0))).clicked() {
         acts.push(Action::Run("view.chat", json!({})));

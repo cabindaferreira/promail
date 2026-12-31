@@ -99,8 +99,6 @@ pub(crate) mod render;
 #[cfg(feature = "raster_stats")]
 pub mod stats;
 
-
-
 #[inline(always)]
 #[allow(dead_code)]
 pub(crate) fn sse41() -> bool {
@@ -222,13 +220,7 @@ impl EguiSoftwareRender {
         pixels_per_point: f32,
     ) {
         if self.cacheing_enabled {
-            self.render_to_canvas(
-                buffer_ref.width,
-                buffer_ref.height,
-                paint_jobs,
-                textures_delta,
-                pixels_per_point,
-            );
+            self.render_to_canvas(buffer_ref.width, buffer_ref.height, paint_jobs, textures_delta, pixels_per_point);
             self.blit_canvas_to_buffer(buffer_ref);
         } else {
             self.render_direct(buffer_ref, paint_jobs, textures_delta, pixels_per_point);
@@ -309,9 +301,7 @@ impl EguiSoftwareRender {
 
         if self.canvas.data.is_empty() {
             #[cfg(feature = "log")]
-            log::error!(
-                "Canvas not initialized, call EguiSoftwareRender::blit_canvas_to_buffer() only after EguiSoftwareRender::render_to_canvas()"
-            );
+            log::error!("Canvas not initialized, call EguiSoftwareRender::blit_canvas_to_buffer() only after EguiSoftwareRender::render_to_canvas()");
             return;
         }
 
@@ -333,44 +323,40 @@ impl EguiSoftwareRender {
             let width = buffer.width;
             let px_per_row_of_tiles = width * TILE_SIZE;
 
-            buffer
-                .data
-                .par_chunks_mut(px_per_row_of_tiles)
-                .enumerate()
-                .for_each(|(tile_row, tile_height_row)| {
-                    let height = tile_height_row.len() / width; // Might be less than TILE_SIZE
-                    let buffer_tile_row = &mut BufferMutRef::new(tile_height_row, width, height);
+            buffer.data.par_chunks_mut(px_per_row_of_tiles).enumerate().for_each(|(tile_row, tile_height_row)| {
+                let height = tile_height_row.len() / width; // Might be less than TILE_SIZE
+                let buffer_tile_row = &mut BufferMutRef::new(tile_height_row, width, height);
 
-                    for (tile_idx, &mask) in self.dirty_tiles.iter().enumerate() {
-                        if mask & Self::OCCUPIED_TILE_MASK == 0 {
-                            continue;
-                        }
-
-                        let tile_y = tile_idx / tiles_x;
-                        if tile_y != tile_row {
-                            continue;
-                        }
-
-                        let tile_x = tile_idx % tiles_x;
-
-                        let x_start = tile_x * TILE_SIZE;
-                        let y_start = 0;
-                        let x_end = (x_start + TILE_SIZE).min(width);
-                        let y_end = TILE_SIZE.min(height);
-
-                        let canvas_row_offset = tile_row * TILE_SIZE;
-
-                        dispatch_simd_impl!(self.simd_impl, |simd_impl| self.blit_tile(
-                            simd_impl,
-                            buffer_tile_row,
-                            x_start,
-                            y_start,
-                            x_end,
-                            y_end,
-                            canvas_row_offset,
-                        ));
+                for (tile_idx, &mask) in self.dirty_tiles.iter().enumerate() {
+                    if mask & Self::OCCUPIED_TILE_MASK == 0 {
+                        continue;
                     }
-                });
+
+                    let tile_y = tile_idx / tiles_x;
+                    if tile_y != tile_row {
+                        continue;
+                    }
+
+                    let tile_x = tile_idx % tiles_x;
+
+                    let x_start = tile_x * TILE_SIZE;
+                    let y_start = 0;
+                    let x_end = (x_start + TILE_SIZE).min(width);
+                    let y_end = TILE_SIZE.min(height);
+
+                    let canvas_row_offset = tile_row * TILE_SIZE;
+
+                    dispatch_simd_impl!(self.simd_impl, |simd_impl| self.blit_tile(
+                        simd_impl,
+                        buffer_tile_row,
+                        x_start,
+                        y_start,
+                        x_end,
+                        y_end,
+                        canvas_row_offset,
+                    ));
+                }
+            });
         }
         #[cfg(not(feature = "rayon"))]
         {
@@ -387,8 +373,7 @@ impl EguiSoftwareRender {
                 let x_end = (x_start + TILE_SIZE).min(width);
                 let y_end = (y_start + TILE_SIZE).min(height);
 
-                dispatch_simd_impl!(self.simd_impl, |simd_impl| self
-                    .blit_tile(simd_impl, buffer, x_start, y_start, x_end, y_end, 0));
+                dispatch_simd_impl!(self.simd_impl, |simd_impl| self.blit_tile(simd_impl, buffer, x_start, y_start, x_end, y_end, 0));
             }
         }
 
@@ -432,19 +417,12 @@ impl EguiSoftwareRender {
 
         self.set_textures(textures_delta);
 
-        self.target_size = vec2(
-            direct_draw_buffer.width as f32,
-            direct_draw_buffer.height as f32,
-        );
+        self.target_size = vec2(direct_draw_buffer.width as f32, direct_draw_buffer.height as f32);
 
         #[cfg(feature = "raster_stats")]
         let start = std::time::Instant::now();
 
-        for egui::ClippedPrimitive {
-            clip_rect,
-            primitive,
-        } in paint_jobs.iter()
-        {
+        for egui::ClippedPrimitive { clip_rect, primitive } in paint_jobs.iter() {
             let input_mesh = match primitive {
                 egui::epaint::Primitive::Mesh(input_mesh) => input_mesh,
                 egui::epaint::Primitive::Callback(_) => {
@@ -458,16 +436,12 @@ impl EguiSoftwareRender {
                 continue;
             }
 
-            let clip_rect = egui::Rect {
-                min: clip_rect.min * pixels_per_point,
-                max: clip_rect.max * pixels_per_point,
-            };
+            let clip_rect = egui::Rect { min: clip_rect.min * pixels_per_point, max: clip_rect.max * pixels_per_point };
 
             let mut mesh_min = egui::Vec2::splat(f32::MAX);
             let mut mesh_max = egui::Vec2::splat(-f32::MAX);
 
-            let px_mesh =
-                self.prepare_px_mesh(pixels_per_point, input_mesh, &mut mesh_min, &mut mesh_max);
+            let px_mesh = self.prepare_px_mesh(pixels_per_point, input_mesh, &mut mesh_min, &mut mesh_max);
 
             let mesh_size = mesh_max - mesh_min;
             if mesh_size.x > 8192.0 || mesh_size.y > 8192.0 {
@@ -512,13 +486,7 @@ impl EguiSoftwareRender {
         self.free_textures(textures_delta);
     }
 
-    fn prepare_px_mesh(
-        &self,
-        pixels_per_point: f32,
-        mesh: &egui::Mesh,
-        mesh_min: &mut Vec2,
-        mesh_max: &mut Vec2,
-    ) -> Mesh {
+    fn prepare_px_mesh(&self, pixels_per_point: f32, mesh: &egui::Mesh, mesh_min: &mut Vec2, mesh_max: &mut Vec2) -> Mesh {
         let mut px_mesh = mesh.clone();
 
         for v in px_mesh.vertices.iter_mut() {
@@ -553,11 +521,7 @@ impl EguiSoftwareRender {
         px_mesh
     }
 
-    fn render_prims_to_cache(
-        &mut self,
-        paint_jobs: &[egui::ClippedPrimitive],
-        pixels_per_point: f32,
-    ) {
+    fn render_prims_to_cache(&mut self, paint_jobs: &[egui::ClippedPrimitive], pixels_per_point: f32) {
         // Promail: the textures are shared by the windows' renderers (`new_sharing`).
         let textures_arc = std::sync::Arc::clone(&self.textures);
         let textures_now = textures_arc.read().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -589,151 +553,124 @@ impl EguiSoftwareRender {
         let iter = paint_jobs.iter().enumerate();
 
         let updates: Vec<CacheUpdate> = iter
-            .map(
-                |(
-                    prim_idx,
-                    egui::ClippedPrimitive {
-                        clip_rect,
-                        primitive,
-                    },
-                )| {
-                    let input_mesh = match primitive {
-                        egui::epaint::Primitive::Mesh(input_mesh) => input_mesh,
-                        egui::epaint::Primitive::Callback(_) => {
-                            #[cfg(feature = "log")]
-                            log::error!(
-                                "egui::epaint::Primitive::Callback(PaintCallback) not supported"
-                            );
-                            return CacheUpdate::None;
-                        }
-                    };
+            .map(|(prim_idx, egui::ClippedPrimitive { clip_rect, primitive })| {
+                let input_mesh = match primitive {
+                    egui::epaint::Primitive::Mesh(input_mesh) => input_mesh,
+                    egui::epaint::Primitive::Callback(_) => {
+                        #[cfg(feature = "log")]
+                        log::error!("egui::epaint::Primitive::Callback(PaintCallback) not supported");
+                        return CacheUpdate::None;
+                    }
+                };
 
-                    if input_mesh.vertices.is_empty() || input_mesh.indices.is_empty() {
+                if input_mesh.vertices.is_empty() || input_mesh.indices.is_empty() {
+                    return CacheUpdate::None;
+                }
+
+                let clip_rect = egui::Rect { min: clip_rect.min * pixels_per_point, max: clip_rect.max * pixels_per_point };
+
+                let mut mesh_min = egui::Vec2::splat(f32::MAX);
+                let mut mesh_max = egui::Vec2::splat(-f32::MAX);
+
+                let px_mesh = self.prepare_px_mesh(pixels_per_point, input_mesh, &mut mesh_min, &mut mesh_max);
+
+                let cropped_min = mesh_min.max(clip_rect.min.to_vec2());
+                let cropped_max = mesh_max.min(clip_rect.max.to_vec2());
+                let clip_rect = egui::Rect { min: Pos2::ZERO, max: (cropped_max - cropped_min).to_pos2() + egui::Vec2::splat(0.5) };
+
+                let hash = {
+                    let mut hasher = Hash32::new_fnv();
+
+                    hasher.hash_wrap(clip_rect.min.x.to_bits());
+                    hasher.hash_wrap(clip_rect.min.y.to_bits());
+                    hasher.hash_wrap(clip_rect.max.x.to_bits());
+                    hasher.hash_wrap(clip_rect.max.y.to_bits());
+                    hasher.hash_wrap(match px_mesh.texture_id {
+                        egui::TextureId::Managed(id) => id as u32,
+                        egui::TextureId::User(id) => id as u32 + 9358476,
+                    });
+                    for ind in &px_mesh.indices {
+                        let v = px_mesh.vertices[*ind as usize];
+
+                        // Tried to do this to avoid full redraws when moving a window but it was resulting in some
+                        // meshes to be matches incorrectly in the ui gradient portion of the egui color test:
+                        //let pos = v.pos - cropped_min;
+
+                        // It's much faster to not wrap for every field. General ordering should be sufficiently preserved.
+                        hasher.hash(v.pos.x.to_bits());
+                        hasher.hash(v.pos.y.to_bits());
+                        hasher.hash(v.uv.x.to_bits());
+                        hasher.hash(v.uv.y.to_bits());
+                        hasher.hash(u32::from_le_bytes(v.color.to_array()));
+                        hasher.fnv_wrap();
+                    }
+                    hasher.hash_wrap(px_mesh.indices.len() as u32);
+                    hasher.finalize()
+                };
+
+                if self.cached_primitives.contains_key(&hash) {
+                    CacheUpdate::CacheReuse(CacheReuse {
+                        hash,
+                        seen_this_frame: true,
+                        z_order: prim_idx,
+                        min_x: cropped_min.x as usize,
+                        min_y: cropped_min.y as usize,
+                        rendered_this_frame: false,
+                    })
+                } else {
+                    let min_x = cropped_min.x as usize;
+                    let min_y = cropped_min.y as usize;
+                    let width = (cropped_max.x.ceil() as usize) - min_x;
+                    let height = (cropped_max.y.ceil() as usize) - min_y;
+
+                    if width > 8192 || height > 8192 {
+                        // TODO it occasionally tries to make giant buffers in the first couple frames initially for some reason.
                         return CacheUpdate::None;
                     }
 
-                    let clip_rect = egui::Rect {
-                        min: clip_rect.min * pixels_per_point,
-                        max: clip_rect.max * pixels_per_point,
-                    };
-
-                    let mut mesh_min = egui::Vec2::splat(f32::MAX);
-                    let mut mesh_max = egui::Vec2::splat(-f32::MAX);
-
-                    let px_mesh = self.prepare_px_mesh(
-                        pixels_per_point,
-                        input_mesh,
-                        &mut mesh_min,
-                        &mut mesh_max,
-                    );
-
-                    let cropped_min = mesh_min.max(clip_rect.min.to_vec2());
-                    let cropped_max = mesh_max.min(clip_rect.max.to_vec2());
-                    let clip_rect = egui::Rect {
-                        min: Pos2::ZERO,
-                        max: (cropped_max - cropped_min).to_pos2() + egui::Vec2::splat(0.5),
-                    };
-
-                    let hash = {
-                        let mut hasher = Hash32::new_fnv();
-
-                        hasher.hash_wrap(clip_rect.min.x.to_bits());
-                        hasher.hash_wrap(clip_rect.min.y.to_bits());
-                        hasher.hash_wrap(clip_rect.max.x.to_bits());
-                        hasher.hash_wrap(clip_rect.max.y.to_bits());
-                        hasher.hash_wrap(match px_mesh.texture_id {
-                            egui::TextureId::Managed(id) => id as u32,
-                            egui::TextureId::User(id) => id as u32 + 9358476,
-                        });
-                        for ind in &px_mesh.indices {
-                            let v = px_mesh.vertices[*ind as usize];
-
-                            // Tried to do this to avoid full redraws when moving a window but it was resulting in some
-                            // meshes to be matches incorrectly in the ui gradient portion of the egui color test:
-                            //let pos = v.pos - cropped_min;
-
-                            // It's much faster to not wrap for every field. General ordering should be sufficiently preserved.
-                            hasher.hash(v.pos.x.to_bits());
-                            hasher.hash(v.pos.y.to_bits());
-                            hasher.hash(v.uv.x.to_bits());
-                            hasher.hash(v.uv.y.to_bits());
-                            hasher.hash(u32::from_le_bytes(v.color.to_array()));
-                            hasher.fnv_wrap();
-                        }
-                        hasher.hash_wrap(px_mesh.indices.len() as u32);
-                        hasher.finalize()
-                    };
-
-                    if self.cached_primitives.contains_key(&hash) {
-                        CacheUpdate::CacheReuse(CacheReuse {
-                            hash,
-                            seen_this_frame: true,
-                            z_order: prim_idx,
-                            min_x: cropped_min.x as usize,
-                            min_y: cropped_min.y as usize,
-                            rendered_this_frame: false,
-                        })
-                    } else {
-                        let min_x = cropped_min.x as usize;
-                        let min_y = cropped_min.y as usize;
-                        let width = (cropped_max.x.ceil() as usize) - min_x;
-                        let height = (cropped_max.y.ceil() as usize) - min_y;
-
-                        if width > 8192 || height > 8192 {
-                            // TODO it occasionally tries to make giant buffers in the first couple frames initially for some reason.
-                            return CacheUpdate::None;
-                        }
-
-                        if width == 0 || height == 0 {
-                            return CacheUpdate::None;
-                        }
-
-                        let render_in_low_precision = width > 4096 || height > 4096;
-
-                        let mut prim = CachedPrimitive::new(min_x, min_y, width, height, prim_idx);
-                        let mut buffer_ref = BufferMutRef {
-                            data: &mut prim.buffer,
-                            width,
-                            height,
-                            width_extent: width - 1,
-                            height_extent: height - 1,
-                        };
-
-                        let offset = -vec2(cropped_min.x.floor(), cropped_min.y.floor());
-
-                        if render_in_low_precision {
-                            // Seems to not be an issue in direct draw? Seems like a bug.
-                            draw_egui_mesh::<2>(
-                                self.simd_impl,
-                                &textures_now,
-                                &mut buffer_ref,
-                                &clip_rect,
-                                &px_mesh,
-                                offset,
-                                self.allow_raster_opt,
-                                self.convert_tris_to_rects,
-                                #[cfg(all(feature = "raster_stats", not(feature = "rayon")))]
-                                &mut self.stats,
-                            );
-                        } else {
-                            draw_egui_mesh::<8>(
-                                self.simd_impl,
-                                &textures_now,
-                                &mut buffer_ref,
-                                &clip_rect,
-                                &px_mesh,
-                                offset,
-                                self.allow_raster_opt,
-                                self.convert_tris_to_rects,
-                                #[cfg(all(feature = "raster_stats", not(feature = "rayon")))]
-                                &mut self.stats,
-                            );
-                        }
-                        prim.update_occupied_tiles(self.tiles_dim[0], self.tiles_dim[1]);
-                        CacheUpdate::New(hash, prim)
+                    if width == 0 || height == 0 {
+                        return CacheUpdate::None;
                     }
-                },
-            )
+
+                    let render_in_low_precision = width > 4096 || height > 4096;
+
+                    let mut prim = CachedPrimitive::new(min_x, min_y, width, height, prim_idx);
+                    let mut buffer_ref = BufferMutRef { data: &mut prim.buffer, width, height, width_extent: width - 1, height_extent: height - 1 };
+
+                    let offset = -vec2(cropped_min.x.floor(), cropped_min.y.floor());
+
+                    if render_in_low_precision {
+                        // Seems to not be an issue in direct draw? Seems like a bug.
+                        draw_egui_mesh::<2>(
+                            self.simd_impl,
+                            &textures_now,
+                            &mut buffer_ref,
+                            &clip_rect,
+                            &px_mesh,
+                            offset,
+                            self.allow_raster_opt,
+                            self.convert_tris_to_rects,
+                            #[cfg(all(feature = "raster_stats", not(feature = "rayon")))]
+                            &mut self.stats,
+                        );
+                    } else {
+                        draw_egui_mesh::<8>(
+                            self.simd_impl,
+                            &textures_now,
+                            &mut buffer_ref,
+                            &clip_rect,
+                            &px_mesh,
+                            offset,
+                            self.allow_raster_opt,
+                            self.convert_tris_to_rects,
+                            #[cfg(all(feature = "raster_stats", not(feature = "rayon")))]
+                            &mut self.stats,
+                        );
+                    }
+                    prim.update_occupied_tiles(self.tiles_dim[0], self.tiles_dim[1]);
+                    CacheUpdate::New(hash, prim)
+                }
+            })
             .collect::<Vec<_>>();
 
         updates.into_iter().for_each(|update| match update {
@@ -768,8 +705,7 @@ impl EguiSoftwareRender {
         sorted_prim_cache.sort_unstable_by_key(|prim| prim.z_order);
 
         #[allow(unused_mut)]
-        let mut canvas =
-            BufferMutRef::new(&mut self.canvas.data, self.canvas.width, self.canvas.height);
+        let mut canvas = BufferMutRef::new(&mut self.canvas.data, self.canvas.width, self.canvas.height);
 
         #[cfg(feature = "rayon")]
         {
@@ -784,68 +720,42 @@ impl EguiSoftwareRender {
             let width = canvas.width;
             let px_per_row_of_tiles = width * TILE_SIZE;
 
-            canvas
-                .data
-                .par_chunks_mut(px_per_row_of_tiles)
-                .enumerate()
-                .for_each(|(tile_row, tile_height_row)| {
-                    let height = tile_height_row.len() / width; // Might be less than TILE_SIZE
-                    let canvas_tile_row = &mut BufferMutRef::new(tile_height_row, width, height);
+            canvas.data.par_chunks_mut(px_per_row_of_tiles).enumerate().for_each(|(tile_row, tile_height_row)| {
+                let height = tile_height_row.len() / width; // Might be less than TILE_SIZE
+                let canvas_tile_row = &mut BufferMutRef::new(tile_height_row, width, height);
 
-                    let dirty_tile_row_start = tile_row * self.tiles_dim[0];
-                    let dirty_tile_row_end = dirty_tile_row_start + self.tiles_dim[0];
+                let dirty_tile_row_start = tile_row * self.tiles_dim[0];
+                let dirty_tile_row_end = dirty_tile_row_start + self.tiles_dim[0];
 
-                    self.dirty_tiles
-                        .iter()
-                        .enumerate()
-                        .skip(dirty_tile_row_start)
-                        .take(dirty_tile_row_end)
-                        .filter(|(_, mask)| **mask & Self::DIRTY_TILE_MASK != 0)
-                        .map(|(idx, _)| idx)
-                        .for_each(|tile_idx| {
-                            let tile_y = tile_idx / self.tiles_dim[0];
+                self.dirty_tiles
+                    .iter()
+                    .enumerate()
+                    .skip(dirty_tile_row_start)
+                    .take(dirty_tile_row_end)
+                    .filter(|(_, mask)| **mask & Self::DIRTY_TILE_MASK != 0)
+                    .map(|(idx, _)| idx)
+                    .for_each(|tile_idx| {
+                        let tile_y = tile_idx / self.tiles_dim[0];
 
-                            if tile_y != tile_row {
-                                return;
-                            }
-                            let canvas_row_offset = tile_row * TILE_SIZE;
+                        if tile_y != tile_row {
+                            return;
+                        }
+                        let canvas_row_offset = tile_row * TILE_SIZE;
 
-                            let tile_x = tile_idx % self.tiles_dim[0];
+                        let tile_x = tile_idx % self.tiles_dim[0];
 
-                            update_canvas_tile(
-                                simd_impl,
-                                &sorted_prim_cache,
-                                canvas_tile_row,
-                                tile_x,
-                                tile_y,
-                                full_height,
-                                canvas_row_offset,
-                            );
-                        });
-                });
+                        update_canvas_tile(simd_impl, &sorted_prim_cache, canvas_tile_row, tile_x, tile_y, full_height, canvas_row_offset);
+                    });
+            });
         }
 
         #[cfg(not(feature = "rayon"))]
         {
-            for tile_idx in self
-                .dirty_tiles
-                .iter()
-                .enumerate()
-                .filter(|(_, mask)| **mask & Self::DIRTY_TILE_MASK != 0)
-                .map(|(idx, _)| idx)
-            {
+            for tile_idx in self.dirty_tiles.iter().enumerate().filter(|(_, mask)| **mask & Self::DIRTY_TILE_MASK != 0).map(|(idx, _)| idx) {
                 let tile_x = tile_idx % self.tiles_dim[0];
                 let tile_y = tile_idx / self.tiles_dim[0];
                 let full_height = canvas.height;
-                update_canvas_tile(
-                    simd_impl,
-                    &sorted_prim_cache,
-                    &mut canvas,
-                    tile_x,
-                    tile_y,
-                    full_height,
-                    0,
-                );
+                update_canvas_tile(simd_impl, &sorted_prim_cache, &mut canvas, tile_x, tile_y, full_height, 0);
             }
         }
         #[cfg(feature = "raster_stats")]
@@ -855,8 +765,7 @@ impl EguiSoftwareRender {
     }
 
     fn clear_unused_cached_prims(&mut self) {
-        self.cached_primitives
-            .retain(|_hash, prim| prim.seen_this_frame);
+        self.cached_primitives.retain(|_hash, prim| prim.seen_this_frame);
     }
 
     const DIRTY_TILE_MASK: u8 = 0b00000001;
@@ -864,13 +773,11 @@ impl EguiSoftwareRender {
     fn update_dirty_tiles(&mut self) {
         #[cfg(feature = "raster_stats")]
         let start = std::time::Instant::now();
-        self.dirty_tiles
-            .resize(self.tiles_dim[0] * self.tiles_dim[1], 0);
+        self.dirty_tiles.resize(self.tiles_dim[0] * self.tiles_dim[1], 0);
         self.dirty_tiles.fill(0);
         for prim in self.cached_primitives.values() {
             for tile in &prim.occupied_tiles {
-                let mask =
-                    &mut self.dirty_tiles[tile[0] as usize + tile[1] as usize * self.tiles_dim[0]];
+                let mask = &mut self.dirty_tiles[tile[0] as usize + tile[1] as usize * self.tiles_dim[0]];
                 if !prim.seen_this_frame || prim.rendered_this_frame {
                     *mask |= Self::DIRTY_TILE_MASK;
                 }
@@ -896,43 +803,38 @@ impl EguiSoftwareRender {
         let textures_arc = std::sync::Arc::clone(&self.textures);
         let mut textures = textures_arc.write().unwrap_or_else(std::sync::PoisonError::into_inner);
         for (id, deltas) in &textures_delta.set {
-          for delta in deltas.iter() {
-            if delta.options.magnification != delta.options.minification {
-                // Would need helper lanes to impl?
-                #[cfg(feature = "log")]
-                log::warn!(
-                    "TextureOptions magnification and minification not matching is unsupported."
-                );
-            }
-            let pixels = match &delta.image {
-                egui::ImageData::Color(image) => {
-                    assert_eq!(image.width() * image.height(), image.pixels.len());
-                    Cow::Borrowed(&image.pixels)
+            for delta in deltas.iter() {
+                if delta.options.magnification != delta.options.minification {
+                    // Would need helper lanes to impl?
+                    #[cfg(feature = "log")]
+                    log::warn!("TextureOptions magnification and minification not matching is unsupported.");
                 }
-            };
-            let size = delta.image.size();
-            if let Some(pos) = delta.pos {
-                if let Some(texture) = textures.get_mut(id) {
-                    for y in 0..size[1] {
-                        for x in 0..size[0] {
-                            let src_pos = x + y * size[0];
-                            let dest_pos = (x + pos[0]) + (y + pos[1]) * texture.width;
-                            texture.data[dest_pos] = match self.output_field_order {
-                                ColorFieldOrder::Rgba => pixels[src_pos].to_array(),
-                                ColorFieldOrder::Bgra => {
-                                    swizzle_rgba_bgra(pixels[src_pos].to_array())
-                                }
-                            };
+                let pixels = match &delta.image {
+                    egui::ImageData::Color(image) => {
+                        assert_eq!(image.width() * image.height(), image.pixels.len());
+                        Cow::Borrowed(&image.pixels)
+                    }
+                };
+                let size = delta.image.size();
+                if let Some(pos) = delta.pos {
+                    if let Some(texture) = textures.get_mut(id) {
+                        for y in 0..size[1] {
+                            for x in 0..size[0] {
+                                let src_pos = x + y * size[0];
+                                let dest_pos = (x + pos[0]) + (y + pos[1]) * texture.width;
+                                texture.data[dest_pos] = match self.output_field_order {
+                                    ColorFieldOrder::Rgba => pixels[src_pos].to_array(),
+                                    ColorFieldOrder::Bgra => swizzle_rgba_bgra(pixels[src_pos].to_array()),
+                                };
+                            }
                         }
                     }
-                }
-            } else {
-                let new_texture =
-                    EguiTexture::new(self.output_field_order, delta.options, size, &pixels);
+                } else {
+                    let new_texture = EguiTexture::new(self.output_field_order, delta.options, size, &pixels);
 
-                textures.insert(*id, new_texture);
+                    textures.insert(*id, new_texture);
+                }
             }
-          }
         }
         #[cfg(feature = "raster_stats")]
         {
@@ -983,9 +885,7 @@ fn update_canvas_tile(
         let mut max_y = min_y + prim.height;
 
         min_x = min_x.max(tile_x_start).min(canvas.width);
-        min_y = min_y
-            .max(tile_y_start)
-            .min(canvas.height + canvas_row_offset);
+        min_y = min_y.max(tile_y_start).min(canvas.height + canvas_row_offset);
         max_x = max_x.min(tile_x_end).min(canvas.width);
         max_y = max_y.min(tile_y_end).min(canvas.height + canvas_row_offset);
 
@@ -1079,13 +979,7 @@ pub struct CachedPrimitive {
 
 impl CachedPrimitive {
     fn get_buffer_ref(&self) -> BufferRef<'_> {
-        BufferRef {
-            data: &self.buffer,
-            width: self.width,
-            height: self.height,
-            width_extent: self.width - 1,
-            height_extent: self.height - 1,
-        }
+        BufferRef { data: &self.buffer, width: self.width, height: self.height, width_extent: self.width - 1, height_extent: self.height - 1 }
     }
 
     fn new(min_x: usize, min_y: usize, width: usize, height: usize, z_order: usize) -> Self {
@@ -1152,13 +1046,7 @@ impl<'a> BufferMutRef<'a> {
     pub fn new(data: &'a mut [[u8; 4]], width: usize, height: usize) -> Self {
         assert!(width > 0);
         assert!(height > 0);
-        BufferMutRef {
-            data,
-            width,
-            height,
-            width_extent: width - 1,
-            height_extent: height - 1,
-        }
+        BufferMutRef { data, width, height, width_extent: width - 1, height_extent: height - 1 }
     }
 
     #[inline(always)]

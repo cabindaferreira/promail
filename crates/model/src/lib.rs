@@ -18,6 +18,9 @@ pub mod messages;
 pub mod outlook;
 pub mod pim;
 pub mod search;
+pub mod words;
+
+pub use words::say;
 
 mod account;
 mod folder;

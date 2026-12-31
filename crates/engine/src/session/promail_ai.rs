@@ -82,9 +82,9 @@ impl Session {
     /// Why no AI can be asked now (`None`: it can).
     pub fn ai_unavailable(&self) -> Option<&'static str> {
         if !self.prefs.ai.enabled {
-            Some("A inteligência artificial está desligada (Ficheiro › Opções › Inteligência artificial).")
+            Some(crate::say("A inteligência artificial está desligada (Ficheiro › Opções › Inteligência artificial)."))
         } else if !self.prefs.ai_key {
-            Some("Indique primeiro a chave da API em Ficheiro › Opções › Inteligência artificial.")
+            Some(crate::say("Indique primeiro a chave da API em Ficheiro › Opções › Inteligência artificial."))
         } else {
             None
         }
@@ -110,10 +110,10 @@ impl Session {
     /// Test the settings `settings` with a short question, whatever is saved (the key must be).
     pub fn test_ai(&mut self, settings: AiSettings) -> Result<u64, String> {
         if !self.prefs.ai_key {
-            return Err("Guarde primeiro a chave da API.".into());
+            return Err(crate::say("Guarde primeiro a chave da API.").into());
         }
         let id = self.fresh_id();
-        let mut ask = AiAsk::new(settings, "Responde apenas com a palavra OK.", "Teste de ligação.");
+        let mut ask = AiAsk::new(settings, "Responde apenas com a palavra OK.", crate::say("Teste de ligação."));
         ask.max_tokens = 16;
         self.jobs.push(Job::Ai { id, ask: Box::new(ask) });
         Ok(id)
@@ -190,10 +190,10 @@ impl Session {
 
     fn send_one(&mut self, account: Option<&str>, to: &EmailAddress, subject: &str, body: &str, signed: bool) -> CmdResult {
         if !addr::is_valid_email(&to.email) {
-            return Err(CmdError::Params(format!("`{}` não é um endereço", to.email)));
+            return Err(CmdError::Params(crate::sayf!("`{}` não é um endereço" => "`{}` isn't an address", to.email)));
         }
         if subject.trim().is_empty() || body.trim().is_empty() {
-            return Err(CmdError::Params("a mensagem precisa de assunto e de texto".into()));
+            return Err(CmdError::Params(crate::say("a mensagem precisa de assunto e de texto").into()));
         }
         let account = match account {
             Some(a) => self.account(a).map(|a| a.config.id.clone()),
@@ -228,7 +228,7 @@ impl Session {
         let raw = self.with_autocrypt(&account, raw);
         let recipients = d.recipients();
         if recipients.len() != 1 {
-            return Err(CmdError::Params("uma mensagem de envio em massa vai para uma só pessoa".into()));
+            return Err(CmdError::Params(crate::say("uma mensagem de envio em massa vai para uma só pessoa").into()));
         }
         let local = self.account(&account).is_some_and(AccountState::is_local);
         let sent_folder = self.account(&account).and_then(|a| a.folder(FolderRole::Sent)).map(|f| f.path.clone());

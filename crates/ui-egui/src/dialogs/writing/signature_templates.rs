@@ -274,7 +274,7 @@ impl Details {
             (None, Some(m)) => (m, None),
             (None, None) => ("+244 900 000 000".to_string(), None),
         };
-        let email = get("email").unwrap_or_else(|| "nome@empresa.com".into());
+        let email = get("email").unwrap_or_else(|| crate::say("nome@empresa.com").into());
         let domain = email.rsplit_once('@').map(|(_, d)| d.trim().to_lowercase()).filter(|d| {
             d.contains('.')
                 && !FREE_MAIL.contains(&d.as_str())
@@ -282,14 +282,14 @@ impl Details {
                 && d.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-'))
         });
         Details {
-            name: get("name").unwrap_or_else(|| "O seu nome".into()),
-            title: get("title").unwrap_or_else(|| "Cargo".into()),
+            name: get("name").unwrap_or_else(|| crate::say("O seu nome").into()),
+            title: get("title").unwrap_or_else(|| crate::say("Cargo").into()),
             department: get("department").unwrap_or_default(),
-            company: get("company").unwrap_or_else(|| "Nome da empresa".into()),
+            company: get("company").unwrap_or_else(|| crate::say("Nome da empresa").into()),
             phone,
             mobile,
             email,
-            address: get("office").unwrap_or_else(|| "Rua Exemplo, 123, Luanda".into()),
+            address: get("office").unwrap_or_else(|| crate::say("Rua Exemplo, 123, Luanda").into()),
             website: domain.map_or_else(|| "www.empresa.com".into(), |d| format!("www.{}", d.trim_start_matches("www."))),
             linkedin: "www.linkedin.com".into(),
             facebook: "www.facebook.com".into(),
@@ -379,12 +379,12 @@ fn role_and_company(d: &Details, colour: &str, accent: Accent) -> String {
 
 /// The ways of reaching the person, in order: (icon, its name, a letter, the text, its link).
 fn ways(d: &Details) -> Vec<(&'static [u8], &'static str, &'static str, String, String)> {
-    let mut out = vec![(ICON_PHONE, "Telefone", "T", d.phone.clone(), format!("tel:{}", tel(&d.phone)))];
+    let mut out = vec![(ICON_PHONE, crate::say("Telefone"), "T", d.phone.clone(), format!("tel:{}", tel(&d.phone)))];
     if let Some(m) = &d.mobile {
-        out.push((ICON_PHONE, "Telemóvel", "M", m.clone(), format!("tel:{}", tel(m))));
+        out.push((ICON_PHONE, crate::say("Telemóvel"), "M", m.clone(), format!("tel:{}", tel(m))));
     }
-    out.push((ICON_MAIL, "E-mail", "E", d.email.clone(), format!("mailto:{}", d.email)));
-    out.push((ICON_GLOBE, "Site", "W", d.website.clone(), format!("https://{}", d.website)));
+    out.push((ICON_MAIL, crate::say("E-mail"), "E", d.email.clone(), format!("mailto:{}", d.email)));
+    out.push((ICON_GLOBE, crate::say("Site"), "W", d.website.clone(), format!("https://{}", d.website)));
     out.retain(|(.., text, _)| !text.is_empty());
     out
 }
@@ -403,7 +403,7 @@ fn icon_rows(d: &Details, accent: Accent, address: bool) -> String {
         .map(|(icon, alt, _, text, href)| row(icon, alt, format!("<a href=\"{}\" style=\"{LINK}\">{}</a>", esc(&href), esc(&text))))
         .collect();
     if address && !d.address.is_empty() {
-        rows.push_str(&row(ICON_PIN, "Morada", format!("<span style=\"color:{MUTED};\">{}</span>", esc(&d.address))));
+        rows.push_str(&row(ICON_PIN, crate::say("Morada"), format!("<span style=\"color:{MUTED};\">{}</span>", esc(&d.address))));
     }
     format!("{TABLE}\">{rows}</table>")
 }
@@ -631,8 +631,8 @@ fn banner(d: &Details, a: Accent) -> String {
         )
     };
     let line = [
-        item(ICON_PHONE, "Telefone", &d.phone, &format!("tel:{}", tel(&d.phone))),
-        item(ICON_MAIL, "E-mail", &d.email, &format!("mailto:{}", d.email)),
+        item(ICON_PHONE, crate::say("Telefone"), &d.phone, &format!("tel:{}", tel(&d.phone))),
+        item(ICON_MAIL, crate::say("E-mail"), &d.email, &format!("mailto:{}", d.email)),
     ]
     .concat();
     let button = if d.website.is_empty() {
@@ -711,11 +711,14 @@ fn corporate(d: &Details, a: Accent) -> String {
         name = name_line(d, 16, NAME),
         role = line(&format!("color:{TEXT};"), &d.role()),
         company = line(&format!("font-weight:bold;color:{};", a.hex()), &d.company),
-        c1 = cell("Telefone", phones),
-        c2 = cell("E-mail", link(&d.email, &format!("mailto:{}", d.email))),
-        c3 = cell("Site", link(&d.website, &format!("https://{}", d.website))),
-        c4 = cell("Morada", if d.address.is_empty() { String::new() } else { format!("<span style=\"color:{TEXT};\">{}</span>", esc(&d.address)) }),
-        disclaimer = esc(DISCLAIMER),
+        c1 = cell(crate::say("Telefone"), phones),
+        c2 = cell(crate::say("E-mail"), link(&d.email, &format!("mailto:{}", d.email))),
+        c3 = cell(crate::say("Site"), link(&d.website, &format!("https://{}", d.website))),
+        c4 = cell(
+            crate::say("Morada"),
+            if d.address.is_empty() { String::new() } else { format!("<span style=\"color:{TEXT};\">{}</span>", esc(&d.address)) }
+        ),
+        disclaimer = esc(crate::say(DISCLAIMER)),
     )
 }
 
@@ -785,9 +788,10 @@ pub(crate) enum Picked {
 fn swatches(ui: &mut Ui, t: &crate::theme::Tokens, chosen: &mut usize) -> bool {
     let mut changed = false;
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Cor").color(t.dim));
+        ui.label(RichText::new(crate::say("Cor")).color(t.dim));
         ui.add_space(4.0);
         for (i, (name, [r, g, b])) in ACCENTS.iter().enumerate() {
+            let name = crate::say(name);
             let (rect, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
             crate::widgets::named(ui, &resp, name, true, Some(*chosen == i));
             let c = rect.center();
@@ -797,7 +801,7 @@ fn swatches(ui: &mut Ui, t: &crate::theme::Tokens, chosen: &mut usize) -> bool {
                 ui.painter().circle_stroke(c, 11.0, egui::Stroke::new(1.0, t.border));
             }
             ui.painter().circle_filled(c, 8.0, Color32::from_rgb(*r, *g, *b));
-            if resp.on_hover_text(*name).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() && *chosen != i {
+            if resp.on_hover_text(name).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() && *chosen != i {
                 *chosen = i;
                 changed = true;
             }
@@ -812,15 +816,15 @@ fn swatches(ui: &mut Ui, t: &crate::theme::Tokens, chosen: &mut usize) -> bool {
 pub(crate) fn gallery(ui: &mut Ui, t: &crate::theme::Tokens, enabled: bool, accent: &mut usize) -> Option<Picked> {
     let mut picked = None;
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Modelos de assinatura").font(crate::theme::semibold(crate::sizes::SUBTITLE)).color(t.text));
+        ui.label(RichText::new(crate::say("Modelos de assinatura")).font(crate::theme::semibold(crate::sizes::SUBTITLE)).color(t.text));
         ui.with_layout(crate::bidi::row_from_end(egui::Align::Center), |ui| {
-            if ui.button("Fechar").on_hover_text("Voltar à assinatura sem usar um modelo").clicked() {
+            if ui.button(crate::say("Fechar")).on_hover_text(crate::say("Voltar à assinatura sem usar um modelo")).clicked() {
                 picked = Some(Picked::Close);
             }
         });
     });
     ui.label(
-        RichText::new("Escolha a cor e um modelo: é preenchido com os seus dados e fica numa assinatura nova, já em uso. A seguir escolhe a fotografia e corrige o que quiser.")
+        RichText::new(crate::say("Escolha a cor e um modelo: é preenchido com os seus dados e fica numa assinatura nova, já em uso. A seguir escolhe a fotografia e corrige o que quiser."))
             .color(t.dim)
             .small(),
     );
@@ -857,10 +861,10 @@ pub(crate) fn gallery(ui: &mut Ui, t: &crate::theme::Tokens, enabled: bool, acce
                             ui.painter().image(tex.id(), at, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
                         }
                         ui.add_space(6.0);
-                        ui.label(RichText::new(tpl.name).font(crate::theme::semibold(crate::sizes::BODY)).color(t.text));
-                        ui.add(egui::Label::new(RichText::new(tpl.about).color(t.dim).small()).wrap());
+                        ui.label(RichText::new(crate::say(tpl.name)).font(crate::theme::semibold(crate::sizes::BODY)).color(t.text));
+                        ui.add(egui::Label::new(RichText::new(crate::say(tpl.about)).color(t.dim).small()).wrap());
                         ui.add_space(4.0);
-                        if ui.add_enabled(enabled, egui::Button::new("Usar este modelo")).clicked() {
+                        if ui.add_enabled(enabled, egui::Button::new(crate::say("Usar este modelo"))).clicked() {
                             picked = Some(Picked::Template(i));
                         }
                     });

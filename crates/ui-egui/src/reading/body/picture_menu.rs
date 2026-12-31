@@ -24,7 +24,7 @@ pub(crate) fn attach(resp: &egui::Response, s: &Session, key: &MessageKey, src: 
         acts.push(Action::OpenPicture { key: key.clone(), src: src.to_string() });
     }
     resp.context_menu(|ui| {
-        if ui.button("Abrir imagem").clicked() {
+        if ui.button(crate::say("Abrir imagem")).clicked() {
             acts.push(Action::OpenPicture { key: key.clone(), src: src.to_string() });
             ui.close();
         }

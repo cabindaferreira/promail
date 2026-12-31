@@ -47,7 +47,7 @@ impl Voice {
                 }
             }
         }
-        Err("Não foi possível ligar a voz do Windows.".into())
+        Err(promail_engine::model::say("Não foi possível ligar a voz do Windows.").into())
     }
 
     pub fn state(&self) -> Speech {
@@ -82,7 +82,7 @@ impl Voice {
                 match read_out(&s, &ended) {
                     Ok(p) => {
                         if s.n == wanted.load(Ordering::SeqCst) && p.Play().is_err() {
-                            end(&ended, s.n, Some("Não foi possível usar o som deste computador.".into()));
+                            end(&ended, s.n, Some(promail_engine::model::say("Não foi possível usar o som deste computador.").into()));
                         }
                         playing = Some(p);
                     }
@@ -121,16 +121,16 @@ fn voice(lang: &str) -> windows::core::Result<Option<VoiceInformation>> {
 fn read_out(s: &Sentence, ended: &Arc<Mutex<(u64, Option<String>)>>) -> Result<MediaPlayer, String> {
     let none = || {
         let name = match s.lang.as_str() {
-            "en" => "inglês",
-            "fr" => "francês",
-            "es" => "espanhol",
-            _ => "português",
+            "en" => promail_engine::model::say("inglês"),
+            "fr" => promail_engine::model::say("francês"),
+            "es" => promail_engine::model::say("espanhol"),
+            _ => promail_engine::model::say("português"),
         };
-        format!(
-            "O Windows deste computador não tem uma voz em {name}. Para a instalar: Definições do Windows › Hora e idioma › Voz › Adicionar vozes, e escolha {name}."
+        promail_engine::model::sayf!("O Windows deste computador não tem uma voz em {name}. Para a instalar: Definições do Windows › Hora e idioma › Voz › Adicionar vozes, e escolha {name}." => "This computer's Windows has no {name} voice. To install one: Windows Settings › Time & language › Speech › Add voices, and choose {name}."
         )
     };
-    let failed = |e: windows::core::Error| format!("A voz do Windows não funcionou: {}", e.message());
+    let failed =
+        |e: windows::core::Error| promail_engine::model::sayf!("A voz do Windows não funcionou: {}" => "Windows' voice didn't work: {}", e.message());
     let v = voice(&s.lang).map_err(failed)?.ok_or_else(none)?;
     let made = || -> windows::core::Result<MediaPlayer> {
         let synth = SpeechSynthesizer::new()?;
@@ -148,7 +148,7 @@ fn read_out(s: &Sentence, ended: &Arc<Mutex<(u64, Option<String>)>>) -> Result<M
         }))?;
         let over = ended.clone();
         player.MediaFailed(&TypedEventHandler::new(move |_, _| {
-            end(&over, n, Some("Não foi possível usar o som deste computador.".into()));
+            end(&over, n, Some(promail_engine::model::say("Não foi possível usar o som deste computador.").into()));
             Ok(())
         }))?;
         player.SetSource(&MediaSource::CreateFromStream(&stream, &kind)?)?;

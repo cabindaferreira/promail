@@ -383,7 +383,7 @@ impl SignatureForm {
         let line = given.split_whitespace().collect::<Vec<_>>().join(" ");
         // Room for the number.
         let short: String = line.chars().take(MAX_SIGNATURE_NAME - 4).collect();
-        self.free_name_from(signature_name(&short).unwrap_or_else(|| "Assinatura importada".into()))
+        self.free_name_from(signature_name(&short).unwrap_or_else(|| crate::say("Assinatura importada").into()))
     }
 
     /// Promail: those just imported (`added`) are the account's already: Cancel leaves them, and
@@ -420,7 +420,11 @@ impl SignatureForm {
                 list.push(json!({"name": g.name, "signature": g.text, "html": g.html, "code": g.code}));
             }
         }
-        let called = if all { format!("Assinaturas {email}") } else { format!("Assinatura {}", self.name.trim()) };
+        let called = if all {
+            crate::sayf!("Assinaturas {email}" => "Signatures {email}")
+        } else {
+            crate::sayf!("Assinatura {}" => "Signature {}", self.name.trim())
+        };
         let safe: String = called.chars().map(|c| if c.is_control() || "\\/:*?\"<>|".contains(c) { '-' } else { c }).collect();
         (format!("{}.json", safe.trim()), list)
     }
@@ -545,7 +549,7 @@ impl SignatureForm {
             self.save(acts);
         }
         self.load(s, None);
-        self.name = self.free_name_from("Assinatura colada".into());
+        self.name = self.free_name_from(crate::say("Assinatura colada").into());
         self.take_code(html);
         self.gallery = false;
         self.show_code = false;
@@ -578,7 +582,7 @@ impl SignatureForm {
         }
         if failed {
             acts.push(Action::Notice(
-                "Uma imagem da assinatura não pôde ser descarregada. Use «Trocar imagem…» para a escolher do computador.".into(),
+                crate::say("Uma imagem da assinatura não pôde ser descarregada. Use «Trocar imagem…» para a escolher do computador.").into(),
             ));
         }
     }
@@ -682,10 +686,10 @@ pub(crate) fn sending_accounts(s: &Session) -> Vec<(String, String, String)> {
         .map(|a| {
             let c = &a.config;
             let uses = match (c.default_signature(false), c.default_signature(true)) {
-                (None, None) => "sem assinatura".to_string(),
-                (Some(n), Some(r)) if n.name != r.name => format!("{}, respostas: {}", n.name, r.name),
+                (None, None) => crate::say("sem assinatura").to_string(),
+                (Some(n), Some(r)) if n.name != r.name => crate::sayf!("{}, respostas: {}" => "{}, replies: {}", n.name, r.name),
                 (Some(g), _) => g.name.clone(),
-                (None, Some(g)) => format!("só respostas: {}", g.name),
+                (None, Some(g)) => crate::sayf!("só respostas: {}" => "replies only: {}", g.name),
             };
             (c.id.clone(), c.email.clone(), uses)
         })
@@ -701,7 +705,7 @@ fn account_picker(ui: &mut Ui, f: &SignatureForm, s: &Session, t: &Tokens) -> Op
         return None;
     }
     let mut chosen = None;
-    ui.label(RichText::new("Caixa de correio").color(t.dim).small());
+    ui.label(RichText::new(crate::say("Caixa de correio")).color(t.dim).small());
     let shown = all.iter().find(|(id, ..)| *id == f.account).map(|(_, email, _)| email.clone()).unwrap_or_default();
     egui::ComboBox::from_id_salt("signature-account")
         .width(ui.available_width().min(460.0))
@@ -720,7 +724,7 @@ fn account_picker(ui: &mut Ui, f: &SignatureForm, s: &Session, t: &Tokens) -> Op
             }
         })
         .response
-        .accessible_name("Caixa de correio");
+        .accessible_name(crate::say("Caixa de correio"));
     ui.add_space(6.0);
     chosen
 }
@@ -741,7 +745,7 @@ fn details_boxes(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens) {
             for (key, label) in row {
                 ui.allocate_ui_with_layout(vec2(width, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
                     ui.set_width(width);
-                    ui.label(RichText::new(*label).color(t.dim).small());
+                    ui.label(RichText::new(crate::say(label)).color(t.dim).small());
                     let mut now = known.get(*key).cloned().unwrap_or_default();
                     let r =
                         ui.push_id(("signature-detail", *key), |ui| ui.add(crate::widgets::line_edit(&mut now).desired_width(f32::INFINITY))).inner;
@@ -758,8 +762,8 @@ fn details_boxes(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens) {
         f.tell(s, key, &now);
     }
     ui.horizontal(|ui| {
-        ui.label(RichText::new("O que ficar vazio não aparece na assinatura.").color(t.dim).small());
-        if ui.link(RichText::new("Mudar o resto do texto").small()).clicked() {
+        ui.label(RichText::new(crate::say("O que ficar vazio não aparece na assinatura.")).color(t.dim).small());
+        if ui.link(RichText::new(crate::say("Mudar o resto do texto")).small()).clicked() {
             f.source = None;
         }
     });
@@ -859,10 +863,10 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         let company = s.account(&f.account).and_then(|a| s.organisation.signature_for(&a.config.email));
         if let Some(rule) = company.filter(|r| !r.locked) {
             let on = matches!(f.live(), Some(Source::Company)) && f.in_use();
-            let label = format!("Assinatura da {}", rule.details.get("company").unwrap_or(&rule.name));
+            let label = crate::sayf!("Assinatura da {}" => "{} signature", rule.details.get("company").unwrap_or(&rule.name));
             if ui
                 .add(egui::Button::new(label).selected(on))
-                .on_hover_text("A assinatura da empresa, com os seus dados e o logótipo, já em uso nesta caixa")
+                .on_hover_text(crate::say("A assinatura da empresa, com os seus dados e o logótipo, já em uso nesta caixa"))
                 .clicked()
                 && !on
             {
@@ -871,35 +875,37 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         }
         // Promail: a ready-made one to start from.
         if ui
-            .add(egui::Button::new("Modelos…").selected(f.gallery))
-            .on_hover_text("Assinaturas prontas, com logótipo, fotografia ou ícones")
+            .add(egui::Button::new(crate::say("Modelos…")).selected(f.gallery))
+            .on_hover_text(crate::say("Assinaturas prontas, com logótipo, fotografia ou ícones"))
             .clicked()
         {
             f.gallery = !f.gallery;
         }
         // Promail: one copied from another program, photo and all.
         if ui
-            .button("Colar assinatura")
-            .on_hover_text("Copie a assinatura no Outlook, no Gmail ou noutro programa, com as imagens, e carregue aqui")
+            .button(crate::say("Colar assinatura"))
+            .on_hover_text(crate::say("Copie a assinatura no Outlook, no Gmail ou noutro programa, com as imagens, e carregue aqui"))
             .clicked()
         {
             acts.push(Action::SignaturePaste);
         }
         if ui
-            .button("Importar…")
-            .on_hover_text("Assinaturas exportadas pelo Promail, ou uma assinatura .htm do Outlook. As que já tem não são alteradas.")
+            .button(crate::say("Importar…"))
+            .on_hover_text(crate::say("Assinaturas exportadas pelo Promail, ou uma assinatura .htm do Outlook. As que já tem não são alteradas."))
             .clicked()
         {
             acts.push(Action::ImportSignatures);
         }
         let some = !f.is_empty() || !f.names.is_empty();
-        let export = ui.add_enabled(some, egui::Button::new("Exportar")).on_hover_text("Guardar num ficheiro, para outro computador ou outra pessoa");
+        let export = ui
+            .add_enabled(some, egui::Button::new(crate::say("Exportar")))
+            .on_hover_text(crate::say("Guardar num ficheiro, para outro computador ou outra pessoa"));
         egui::Popup::menu(&export).show(|ui| {
-            if ui.add_enabled(!f.is_empty(), egui::Button::new("Só esta assinatura…")).clicked() {
+            if ui.add_enabled(!f.is_empty(), egui::Button::new(crate::say("Só esta assinatura…"))).clicked() {
                 acts.push(Action::ExportSignatures { all: false });
                 ui.close();
             }
-            if ui.button("Todas as desta caixa de correio…").clicked() {
+            if ui.button(crate::say("Todas as desta caixa de correio…")).clicked() {
                 acts.push(Action::ExportSignatures { all: true });
                 ui.close();
             }
@@ -949,14 +955,14 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         let w = (ui.available_width() - 160.0).max(120.0);
         ui.add(crate::widgets::line_edit(&mut f.name).desired_width(w).char_limit(promail_engine::model::signature::MAX_SIGNATURE_NAME));
         keep = ui
-            .add_enabled(f.problem().is_none() && !f.is_empty(), egui::Button::new("Guardar e continuar"))
-            .on_hover_text("Guarda esta assinatura e deixa a janela aberta")
+            .add_enabled(f.problem().is_none() && !f.is_empty(), egui::Button::new(crate::say("Guardar e continuar")))
+            .on_hover_text(crate::say("Guarda esta assinatura e deixa a janela aberta"))
             .clicked();
     });
     if keep {
         f.save(acts);
         push_defaults(f, acts);
-        acts.push(Action::Notice(format!("Assinatura «{}» guardada.", f.name.trim())));
+        acts.push(Action::Notice(crate::sayf!("Assinatura «{}» guardada." => "Signature “{}” saved.", f.name.trim())));
         f.settled = true;
     }
     // A new one chosen by its name, named anew: still the one chosen.
@@ -975,8 +981,9 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
         ui.allocate_ui_with_layout(vec2(ui.available_width(), crate::sizes::CONTROL_H), crate::bidi::row_from_start(egui::Align::Center), |ui| {
             ui.set_min_height(crate::sizes::CONTROL_H);
             if f.in_use() {
-                ui.label(RichText::new("Em uso nos e-mails novos e nas respostas.").color(t.accent));
-            } else if ui.add_enabled(!f.is_empty(), egui::Button::new("Usar esta assinatura nos e-mails novos e nas respostas")).clicked() {
+                ui.label(RichText::new(crate::say("Em uso nos e-mails novos e nas respostas.")).color(t.accent));
+            } else if ui.add_enabled(!f.is_empty(), egui::Button::new(crate::say("Usar esta assinatura nos e-mails novos e nas respostas"))).clicked()
+            {
                 let name = f.editing.clone().unwrap_or_else(|| f.name.trim().to_string());
                 f.for_new = Some(name.clone());
                 f.for_reply = Some(name);
@@ -1032,8 +1039,7 @@ pub(crate) fn draw(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens, 
     }
     if let Some(org) = &f.org_locked {
         ui.label(
-            RichText::new(format!(
-                "A empresa definiu a assinatura «{org}» para as mensagens novas e as respostas. As suas assinaturas ficam guardadas e podem ser inseridas numa mensagem pelo botão Assinatura."
+            RichText::new(crate::sayf!("A empresa definiu a assinatura «{org}» para as mensagens novas e as respostas. As suas assinaturas ficam guardadas e podem ser inseridas numa mensagem pelo botão Assinatura." => "Your company set the signature “{org}” for new messages and replies. Your own signatures are kept and can be put in a message with the Signature button."
             ))
             .color(t.dim)
             .small(),
@@ -1159,13 +1165,18 @@ fn picture_bar(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens) {
     let style = (sel.end == sel.start + 1).then(|| f.compose.styles.style(sel.start));
     let Some((cid, width)) = style.and_then(|st| st.picture.clone().map(|c| (c, st.picture_width))) else {
         if !f.compose.inline.is_empty() {
-            ui.label(RichText::new("Clique numa imagem para mudar o tamanho ou a remover.").color(t.dim).small());
+            ui.label(RichText::new(crate::say("Clique numa imagem para mudar o tamanho ou a remover.")).color(t.dim).small());
         }
         return;
     };
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Imagem:").color(t.dim));
-        for (label, w) in [("Pequena", Some(90u16)), ("Média", Some(160)), ("Grande", Some(260)), ("Tamanho original", None)] {
+        ui.label(RichText::new(crate::say("Imagem:")).color(t.dim));
+        for (label, w) in [
+            (crate::say("Pequena"), Some(90u16)),
+            (crate::say("Média"), Some(160)),
+            (crate::say("Grande"), Some(260)),
+            (crate::say("Tamanho original"), None),
+        ] {
             if ui.selectable_label(width == w, label).clicked() {
                 let mut styles = std::mem::take(&mut f.compose.styles);
                 styles.restyle(&f.compose.body, sel.clone(), |s| Style { picture_width: w, ..s.clone() });
@@ -1173,7 +1184,7 @@ fn picture_bar(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens) {
             }
         }
         ui.add_space(8.0);
-        if ui.button("Remover imagem").clicked() {
+        if ui.button(crate::say("Remover imagem")).clicked() {
             splice(&mut f.compose.body, &mut f.compose.styles, sel.clone(), "", &Styles::default());
             f.editor.0.sel = sel.start..sel.start;
             let body = f.compose.body.clone();
@@ -1202,7 +1213,7 @@ fn signature_visual(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens,
     if code.trim().is_empty() {
         ui.add_space(12.0);
         ui.label(
-            RichText::new("Carregue na assinatura da empresa, escolha um modelo em «Modelos…», ou copie uma assinatura de outro programa e carregue em «Colar assinatura».")
+            RichText::new(crate::say("Carregue na assinatura da empresa, escolha um modelo em «Modelos…», ou copie uma assinatura de outro programa e carregue em «Colar assinatura»."))
                 .color(t.dim),
         );
         ui.add_space(12.0);
@@ -1210,29 +1221,38 @@ fn signature_visual(ui: &mut Ui, f: &mut SignatureForm, s: &Session, t: &Tokens,
     }
     ui.horizontal_wrapped(|ui| {
         if f.has_template_picture(true)
-            && ui.button("Escolher fotografia…").on_hover_text("A sua fotografia no lugar da do modelo (fica redonda)").clicked()
+            && ui
+                .button(crate::say("Escolher fotografia…"))
+                .on_hover_text(crate::say("A sua fotografia no lugar da do modelo (fica redonda)"))
+                .clicked()
         {
             acts.push(Action::SignatureTemplatePicture { photo: true });
         }
-        if f.has_template_picture(false) && ui.button("Escolher logótipo…").on_hover_text("O seu logótipo no lugar do do modelo").clicked() {
+        if f.has_template_picture(false)
+            && ui.button(crate::say("Escolher logótipo…")).on_hover_text(crate::say("O seu logótipo no lugar do do modelo")).clicked()
+        {
             acts.push(Action::SignatureTemplatePicture { photo: false });
         }
         let others = visual::changeable(&code);
         for (i, n) in others.iter().take(6).enumerate() {
-            let label = if others.len() == 1 { "Trocar imagem…".to_string() } else { format!("Trocar imagem {}…", i + 1) };
+            let label = if others.len() == 1 {
+                crate::say("Trocar imagem…").to_string()
+            } else {
+                crate::sayf!("Trocar imagem {}…" => "Change picture {}…", i + 1)
+            };
             if ui.button(label).clicked() {
                 acts.push(Action::SignatureCodePicture(*n));
             }
         }
         if !f.web.is_empty() {
             ui.spinner();
-            ui.label(RichText::new("A trazer as imagens…").color(t.dim).small());
-        } else if f.visual.web && ui.link("Mostrar as imagens da Internet").clicked() {
+            ui.label(RichText::new(crate::say("A trazer as imagens…")).color(t.dim).small());
+        } else if f.visual.web && ui.link(crate::say("Mostrar as imagens da Internet")).clicked() {
             acts.push(Action::SignatureWebPictures);
         }
     });
     if f.has_stand_in() {
-        ui.label(RichText::new("A imagem de exemplo do modelo não é enviada: escolha a sua.").color(t.dim).small());
+        ui.label(RichText::new(crate::say("A imagem de exemplo do modelo não é enviada: escolha a sua.")).color(t.dim).small());
     }
     ui.add_space(4.0);
     let details = f.details(s);
@@ -1257,12 +1277,16 @@ fn signature_code(ui: &mut Ui, f: &mut SignatureForm, t: &Tokens, acts: &mut Vec
             acts.push(Action::SignatureFile);
         }
         // Promail: a template's logo and photo, replaced by the person's own.
-        if f.has_template_picture(false) && ui.button("Escolher logótipo…").on_hover_text("Trocar o logótipo do modelo por uma imagem sua").clicked()
+        if f.has_template_picture(false)
+            && ui.button(crate::say("Escolher logótipo…")).on_hover_text(crate::say("Trocar o logótipo do modelo por uma imagem sua")).clicked()
         {
             acts.push(Action::SignatureTemplatePicture { photo: false });
         }
         if f.has_template_picture(true)
-            && ui.button("Escolher fotografia…").on_hover_text("Trocar a fotografia do modelo por uma sua (fica redonda)").clicked()
+            && ui
+                .button(crate::say("Escolher fotografia…"))
+                .on_hover_text(crate::say("Trocar a fotografia do modelo por uma sua (fica redonda)"))
+                .clicked()
         {
             acts.push(Action::SignatureTemplatePicture { photo: true });
         }

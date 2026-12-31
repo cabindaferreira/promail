@@ -46,7 +46,7 @@ impl Pool {
             Job::AiKey { key } if key.0.trim().is_empty() => self.creds.delete_secret(&ai_account(), AI_SECRET),
             Job::AiKey { key } => {
                 if let Err(e) = self.creds.set_secret(&ai_account(), AI_SECRET, key.0.trim()) {
-                    self.sink.not_kept("", "a chave da IA", &e);
+                    self.sink.not_kept("", crate::say("a chave da IA"), &e);
                 }
             }
             Job::SignIn { account } => self.sign_in(account),

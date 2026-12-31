@@ -81,7 +81,7 @@ impl Category {
             Category::Privacy => tl!("Pictures from the web, links, blocked and safe senders"),
             Category::Ai => tl!("The built-in assistant and the AI apps that can use your mail"),
             // Promail's own words (Portuguese, as the Chat module's).
-            Category::Chat => "O serviço de mensagens do módulo Chat",
+            Category::Chat => crate::say("O serviço de mensagens do módulo Chat"),
             Category::Data => tl!("Backups, importing and exporting, data files and where they are kept"),
             Category::Updates => tl!("New versions of Promail, found and installed for you"),
             Category::About => "",
@@ -165,21 +165,21 @@ fn cards(c: Category) -> &'static [Card] {
 pub(super) fn chat(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
     let locked = s.setting_locked("chat_url");
-    let about = "O endereço da página dele: Mattermost, Rocket.Chat, Zulip, Nextcloud Talk, Campfire ou outro que se use no navegador.";
+    let about = crate::say("O endereço da página dele: Mattermost, Rocket.Chat, Zulip, Nextcloud Talk, Campfire ou outro que se use no navegador.");
     let said = if locked { format!("{about} · {}", tl!("Set by your organisation")) } else { about.to_string() };
     if !locked {
         card(
             ui,
             &t,
-            "Serviço de mensagens",
-            Some("Abre no módulo Chat, com a sua conta. O Promail não vê as conversas nem a palavra-passe"),
+            crate::say("Serviço de mensagens"),
+            Some(crate::say("Abre no módulo Chat, com a sua conta. O Promail não vê as conversas nem a palavra-passe")),
             |ui| {
                 crate::promail_chat::services(s, ui, &t, acts);
             },
         );
     }
-    card(ui, &t, "O chat da sua empresa", Some("Cada empresa usa o chat interno que preferir"), |ui| {
-        options::setting(ui, &t, true, "Endereço do chat", Some(&said), |ui| {
+    card(ui, &t, crate::say("O chat da sua empresa"), Some(crate::say("Cada empresa usa o chat interno que preferir")), |ui| {
+        options::setting(ui, &t, true, crate::say("Endereço do chat"), Some(&said), |ui| {
             let id = egui::Id::unique("promail-chat-url-edit");
             let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| s.prefs.chat_url.clone());
             let r = ui.add_enabled(!locked, crate::widgets::line_edit(&mut text).desired_width(280.0).hint_text("https://…"));
@@ -203,18 +203,23 @@ pub(super) fn performance(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec
     let locked = s.setting_locked("performance");
     let now = promail_engine::model::load::Tier::parse(&s.prefs.performance).map_or("auto", |t| t.code());
     let found = match s.machine() {
-        Some(m) => format!("{}: modo {}", m.said(), m.tier().name()),
-        None => "Capacidade do PC ainda não detetada".to_string(),
+        Some(m) => crate::sayf!("{}: modo {}" => "{}: {} mode", m.said(), m.tier().name()),
+        None => crate::say("Capacidade do PC ainda não detetada").to_string(),
     };
     let about = if locked { format!("{found} · {}", tl!("Set by your organisation")) } else { found };
     card(
         ui,
         &t,
-        "Desempenho",
-        Some("Quanto do PC o Promail usa: em PCs modestos gasta menos memória e processador, para não atrasar os outros programas"),
+        crate::say("Desempenho"),
+        Some(crate::say("Quanto do PC o Promail usa: em PCs modestos gasta menos memória e processador, para não atrasar os outros programas")),
         |ui| {
-            options::setting(ui, &t, true, "Desempenho", Some(&about), |ui| {
-                let choices = [("auto", "Automático (recomendado)"), ("low", "Leve"), ("normal", "Normal"), ("high", "Máximo")];
+            options::setting(ui, &t, true, crate::say("Desempenho"), Some(&about), |ui| {
+                let choices = [
+                    ("auto", crate::say("Automático (recomendado)")),
+                    ("low", crate::say("Leve")),
+                    ("normal", "Normal"),
+                    ("high", crate::say("Máximo")),
+                ];
                 let shown = choices.iter().find(|(c, _)| *c == now).map_or(choices[0].1, |(_, l)| *l);
                 ui.add_enabled_ui(!locked, |ui| {
                     egui::ComboBox::from_id_salt("promail-performance").selected_text(shown).show_ui(ui, |ui| {
@@ -228,23 +233,30 @@ pub(super) fn performance(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec
             });
             // What draws the window: from the next start.
             let drawn = if s.prefs.renderer.is_empty() { "auto" } else { s.prefs.renderer.as_str() };
-            options::setting(ui, &t, false, "Desenho da janela", Some("Aplica-se quando o Promail for aberto de novo"), |ui| {
-                let choices = [
-                    ("auto", "Automático (recomendado)"),
-                    ("dx12", "Placa gráfica (DirectX 12)"),
-                    ("cpu", "Processador (sem placa, rápido)"),
-                    ("gl", "Placa gráfica antiga (OpenGL)"),
-                    ("warp", "Processador pelo Windows (WARP, lento)"),
-                ];
-                let shown = choices.iter().find(|(c, _)| *c == drawn).map_or(choices[0].1, |(_, l)| *l);
-                egui::ComboBox::from_id_salt("promail-renderer").selected_text(shown).show_ui(ui, |ui| {
-                    for (code, label) in choices {
-                        if ui.selectable_label(code == drawn, label).clicked() && code != drawn {
-                            acts.push(Action::Run("view.renderer", json!({"value": code})));
+            options::setting(
+                ui,
+                &t,
+                false,
+                crate::say("Desenho da janela"),
+                Some(crate::say("Aplica-se quando o Promail for aberto de novo")),
+                |ui| {
+                    let choices = [
+                        ("auto", crate::say("Automático (recomendado)")),
+                        ("dx12", crate::say("Placa gráfica (DirectX 12)")),
+                        ("cpu", crate::say("Processador (sem placa, rápido)")),
+                        ("gl", crate::say("Placa gráfica antiga (OpenGL)")),
+                        ("warp", crate::say("Processador pelo Windows (WARP, lento)")),
+                    ];
+                    let shown = choices.iter().find(|(c, _)| *c == drawn).map_or(choices[0].1, |(_, l)| *l);
+                    egui::ComboBox::from_id_salt("promail-renderer").selected_text(shown).show_ui(ui, |ui| {
+                        for (code, label) in choices {
+                            if ui.selectable_label(code == drawn, label).clicked() && code != drawn {
+                                acts.push(Action::Run("view.renderer", json!({"value": code})));
+                            }
                         }
-                    }
-                });
-            });
+                    });
+                },
+            );
         },
     );
 }
@@ -259,7 +271,7 @@ fn signatures(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     }
     card(ui, &t, tl!("Signatures"), Some(tl!("Each account has its own, added to the messages it sends")), |ui| {
         for (i, (id, email, uses)) in sending.iter().enumerate() {
-            options::setting(ui, &t, i == 0, email, Some(&format!("Em uso: {uses}")), |ui| {
+            options::setting(ui, &t, i == 0, email, Some(&crate::sayf!("Em uso: {uses}" => "In use: {uses}")), |ui| {
                 if ui.button(tl!("Signature…")).clicked() {
                     acts.push(Action::EditSignature { account: id.clone(), insert: false });
                 }

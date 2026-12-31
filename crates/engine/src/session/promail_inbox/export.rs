@@ -14,15 +14,28 @@ enum Cell {
 }
 
 pub(super) fn workbook(bills: &[Bill], clock: &Clock) -> Vec<u8> {
-    let mut rows =
-        vec![["Fornecedor", "Endereço", "Assunto", "Recebido em", "Valor", "Moeda", "Vencimento", "IBAN", "Estado"].map(Cell::Heading).to_vec_()];
+    let mut rows = vec![
+        [
+            crate::say("Fornecedor"),
+            crate::say("Endereço"),
+            crate::say("Assunto"),
+            crate::say("Recebido em"),
+            crate::say("Valor"),
+            crate::say("Moeda"),
+            crate::say("Vencimento"),
+            "IBAN",
+            crate::say("Estado"),
+        ]
+        .map(Cell::Heading)
+        .to_vec_(),
+    ];
     // Excel counts days from 30/12/1899.
     let excel = |day: i64| Cell::Number((day - days_from_civil(1899, 12, 30)) as f64, 3);
     for b in bills {
         let state = match b.state {
-            PaymentKind::ToPay => "Por pagar",
-            PaymentKind::Paid => "Pago",
-            PaymentKind::Received => "Recebido",
+            PaymentKind::ToPay => crate::say("Por pagar"),
+            PaymentKind::Paid => crate::say("Pago"),
+            PaymentKind::Received => crate::say("Recebido"),
         };
         rows.push(vec![
             Cell::Text(b.message.from.display().to_string()),

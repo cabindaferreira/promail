@@ -16,7 +16,9 @@ const ANSWER_MAX: usize = 4 << 20;
 fn base(ask: &AiAsk) -> Result<String, String> {
     let given = ask.settings.base_url.trim().trim_end_matches('/');
     let url = match (ask.settings.provider, given.is_empty()) {
-        (AiProvider::Compatible, true) => return Err("Indique o endereço do serviço compatível (ex.: https://openrouter.ai/api/v1).".into()),
+        (AiProvider::Compatible, true) => {
+            return Err(crate::say("Indique o endereço do serviço compatível (ex.: https://openrouter.ai/api/v1).").into());
+        }
         (_, false) => given.to_string(),
         (AiProvider::OpenAi, true) => "https://api.openai.com/v1".into(),
         (AiProvider::Anthropic, true) => "https://api.anthropic.com/v1".into(),
@@ -24,7 +26,7 @@ fn base(ask: &AiAsk) -> Result<String, String> {
         (AiProvider::DeepSeek, true) => "https://api.deepseek.com".into(),
     };
     if !(url.starts_with("https://") || url.starts_with("http://")) || url.contains(['\r', '\n', ' ']) {
-        return Err(format!("O endereço `{url}` não é válido."));
+        return Err(crate::sayf!("O endereço `{url}` não é válido." => "The address `{url}` isn't valid."));
     }
     Ok(url)
 }
@@ -33,16 +35,16 @@ fn base(ask: &AiAsk) -> Result<String, String> {
 pub fn request(ask: &AiAsk, key: &str) -> Result<Request, String> {
     let key = key.trim();
     if key.is_empty() || key.contains(['\r', '\n']) {
-        return Err("Falta a chave da API: indique-a em Ficheiro › Opções › Inteligência artificial.".into());
+        return Err(crate::say("Falta a chave da API: indique-a em Ficheiro › Opções › Inteligência artificial.").into());
     }
     let model = model_name(ask.settings.provider, ask.settings.model());
     let model = model.as_str();
     if model.is_empty() {
-        return Err("Indique o modelo a usar.".into());
+        return Err(crate::say("Indique o modelo a usar.").into());
     }
     // Gemini's goes in the address.
     if ask.settings.provider == AiProvider::Gemini && model.contains(['/', '?', '#', ' ', '%', ':']) {
-        return Err(format!("O modelo `{model}` não é válido."));
+        return Err(crate::sayf!("O modelo `{model}` não é válido." => "The model `{model}` isn't valid."));
     }
     let base = base(ask)?;
     let req = match ask.settings.provider {
@@ -257,7 +259,7 @@ fn gemini_schema(v: &Value, depth: usize) -> Value {
 /// The answer's text, or why there is none (the provider's own words when it says).
 pub fn answer(provider: AiProvider, resp: &Response) -> Result<String, String> {
     let r = reply(provider, resp)?;
-    if r.text.is_empty() { Err(NO_TEXT.into()) } else { Ok(r.text) }
+    if r.text.is_empty() { Err(crate::say(NO_TEXT).into()) } else { Ok(r.text) }
 }
 
 const NO_TEXT: &str = "O serviço não devolveu texto (a resposta pode ter sido bloqueada pelos filtros dele).";
@@ -274,12 +276,12 @@ pub fn reply(provider: AiProvider, resp: &Response) -> Result<AiReply, String> {
             .and_then(Value::as_str)
             .map(|m| m.chars().take(400).collect::<String>());
         let what = match resp.status {
-            401 | 403 => "a chave da API foi recusada",
-            402 => "sem saldo na conta do serviço",
-            404 => "o modelo ou o endereço não existe",
-            429 => "limite de pedidos ou de crédito atingido",
-            500..=599 => "o serviço está com problemas",
-            _ => "o pedido foi recusado",
+            401 | 403 => crate::say("a chave da API foi recusada"),
+            402 => crate::say("sem saldo na conta do serviço"),
+            404 => crate::say("o modelo ou o endereço não existe"),
+            429 => crate::say("limite de pedidos ou de crédito atingido"),
+            500..=599 => crate::say("o serviço está com problemas"),
+            _ => crate::say("o pedido foi recusado"),
         };
         return Err(match said {
             Some(m) => format!("{} ({}): {m}", capital(what), resp.status),
@@ -316,7 +318,7 @@ pub fn reply(provider: AiProvider, resp: &Response) -> Result<AiReply, String> {
         }
         AiProvider::Gemini => {
             if v.pointer("/candidates/0/finishReason").and_then(Value::as_str) == Some("MALFORMED_FUNCTION_CALL") {
-                return Err("O modelo pediu uma ação mal formada; tente de novo ou reformule o pedido.".into());
+                return Err(crate::say("O modelo pediu uma ação mal formada; tente de novo ou reformule o pedido.").into());
             }
             for (i, p) in v.pointer("/candidates/0/content/parts").and_then(Value::as_array).into_iter().flatten().enumerate() {
                 if p.get("thought").and_then(Value::as_bool) == Some(true) {
@@ -339,7 +341,7 @@ pub fn reply(provider: AiProvider, resp: &Response) -> Result<AiReply, String> {
     r.text = r.text.trim().to_string();
     r.calls.retain(|c| !c.name.is_empty());
     if r.text.is_empty() && r.calls.is_empty() {
-        return Err(NO_TEXT.into());
+        return Err(crate::say(NO_TEXT).into());
     }
     Ok(r)
 }
@@ -430,7 +432,7 @@ fn gemini_models(ask: &AiAsk, key: &str) -> Option<String> {
 /// Sends `ask`; a model the provider has retired is asked again once, as the model it names; a
 /// Gemini model Google refuses, as the best one Google lists for this key.
 fn send_ask(ask: &AiAsk, key: &str) -> Result<Response, String> {
-    let contact = |e| format!("Não foi possível contactar o serviço de IA: {e}");
+    let contact = |e| crate::sayf!("Não foi possível contactar o serviço de IA: {e}" => "The AI service couldn't be reached: {e}");
     let resp = send(&request(ask, key)?).map_err(contact)?;
     let asked = model_name(ask.settings.provider, ask.settings.model());
     let other = suggested_model(&resp, &asked).or_else(|| {

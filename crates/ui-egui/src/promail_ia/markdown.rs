@@ -386,7 +386,7 @@ fn spans_row(
                 }
                 Span::Message(n) => {
                     let b = egui::Button::new(RichText::new(format!("[{n}]")).color(t.accent).strong()).frame(false).small();
-                    if ui.add(b).on_hover_text(format!("Abrir: {}", subjects(*n))).clicked() {
+                    if ui.add(b).on_hover_text(crate::sayf!("Abrir: {}" => "Open: {}", subjects(*n))).clicked() {
                         *opened = Some(*n);
                     }
                 }

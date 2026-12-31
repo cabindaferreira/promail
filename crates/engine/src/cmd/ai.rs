@@ -7,7 +7,7 @@ use super::*;
 
 pub(super) fn commands() -> Vec<CommandSpec> {
     vec![
-        CommandSpec::new("ai.settings", "Inteligência artificial", "File › Options › Inteligência artificial", ai_settings)
+        CommandSpec::new("ai.settings", crate::say("Inteligência artificial"), "File › Options › Inteligência artificial", ai_settings)
             .params(r#"{"enabled"?: bool, "provider"?: "openAi" | "anthropic" | "gemini" | "deepSeek" | "compatible", "model"?: string, "baseUrl"?: string}"#)
             .setting("ai"),
     ]

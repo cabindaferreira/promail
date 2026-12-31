@@ -120,7 +120,10 @@ fn list_head(s: &Session, t: &theme::Tokens, ui: &mut Ui, acts: &mut Vec<Action>
         let unread = if s.prefs.classic_layout { 0 } else { unread_shown(s) };
         if unread > 0 {
             ui.add(
-                egui::Label::new(RichText::new(format!("{unread} por ler")).font(theme::semibold(crate::sizes::CAPTION)).color(t.accent)).truncate(),
+                egui::Label::new(
+                    RichText::new(crate::sayf!("{unread} por ler" => "{unread} unread")).font(theme::semibold(crate::sizes::CAPTION)).color(t.accent),
+                )
+                .truncate(),
             );
         }
     });
@@ -149,7 +152,7 @@ fn list_head(s: &Session, t: &theme::Tokens, ui: &mut Ui, acts: &mut Vec<Action>
         let font = |on: bool| if on { theme::semibold(crate::sizes::CAPTION) } else { theme::regular(crate::sizes::CAPTION) };
         let pad = ui.spacing().button_padding.x * 2.0;
         let gap = ui.spacing().item_spacing.x;
-        let width = |f: ListFilter| ui.painter().layout_no_wrap(tl!(f.label()).to_string(), font(s.filter == f), t.dim).size().x + pad;
+        let width = |f: ListFilter| ui.painter().layout_no_wrap(filter_name(f).to_string(), font(s.filter == f), t.dim).size().x + pad;
         // (Where a search looks is the search box's: here too, it was said twice.)
         let (kept, hidden) = fit_tabs(&shown, s.filter, width, left_w, gap);
         ui.allocate_ui_with_layout(vec2(left_w, 22.0), crate::bidi::row_from_start(egui::Align::Center), |ui| {
@@ -157,7 +160,7 @@ fn list_head(s: &Session, t: &theme::Tokens, ui: &mut Ui, acts: &mut Vec<Action>
                 let on = s.filter == f;
                 // The one on is filled (its fill set once its place is known).
                 let fill = ui.painter().add(egui::Shape::Noop);
-                let text = RichText::new(tl!(f.label())).color(if on { t.on_accent } else { t.dim }).font(font(on));
+                let text = RichText::new(filter_name(f)).color(if on { t.on_accent } else { t.dim }).font(font(on));
                 let r = ui.add(egui::Button::new(text).frame_when_inactive(false));
                 if on {
                     ui.painter().set(fill, egui::epaint::RectShape::filled(r.rect.expand2(vec2(0.0, 1.0)), crate::promail_style::RADIUS, t.accent));
@@ -170,7 +173,7 @@ fn list_head(s: &Session, t: &theme::Tokens, ui: &mut Ui, acts: &mut Vec<Action>
                 let r = more_tabs(ui, t);
                 egui::Popup::menu(&r).show(|ui| {
                     for f in &hidden {
-                        if ui.selectable_label(false, tl!(f.label())).clicked() {
+                        if ui.selectable_label(false, filter_name(*f)).clicked() {
                             acts.push(Action::Run("list.filter", json!({"value": f.code()})));
                             ui.close();
                         }
@@ -231,7 +234,7 @@ fn list_head_line(s: &Session, t: &theme::Tokens, ui: &mut Ui, acts: &mut Vec<Ac
             crate::widgets::named(ui, &r, tl!("Filter"), true, None);
             egui::Popup::menu(&r).show(|ui| {
                 for f in ListFilter::ALL.into_iter().chain((!ListFilter::ALL.contains(&s.filter)).then_some(s.filter)) {
-                    if ui.selectable_label(s.filter == f, tl!(f.label())).clicked() {
+                    if ui.selectable_label(s.filter == f, filter_name(f)).clicked() {
                         acts.push(Action::Run("list.filter", json!({"value": f.code()})));
                         ui.close();
                     }
@@ -679,6 +682,12 @@ pub(crate) fn arrange_menu(ui: &mut Ui, s: &Session, acts: &mut Vec<Action>) {
             ui.close();
         }
     }
+}
+
+/// A filter's name as its tab shows it: one of Promail's own words, or the catalogs'.
+fn filter_name(f: ListFilter) -> &'static str {
+    let own = crate::say(f.label());
+    if own == f.label() { tl!(f.label()) } else { own }
 }
 
 #[cfg(test)]

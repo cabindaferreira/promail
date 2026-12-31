@@ -183,8 +183,8 @@ fn switch_row(s: &Session, ui: &mut Ui, t: &Tokens, first: bool, w: Switch<'_>, 
 /// The accent colours as swatches (no colour first), then any colour with a picker.
 fn accent_choice(ui: &mut Ui, t: &Tokens, current: &str, acts: &mut Vec<Action>) {
     let names = [
-        ("teal", "Sem cor"),
-        ("yellow", "Amarelo Promail"),
+        ("teal", crate::say("Sem cor")),
+        ("yellow", crate::say("Amarelo Promail")),
         ("blue", tl!("Blue")),
         ("indigo", tl!("Indigo")),
         ("violet", tl!("Violet")),

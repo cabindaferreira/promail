@@ -42,8 +42,8 @@ pub(in crate::panes::backstage) fn appearance(s: &Session, st: &UiState, ui: &mu
         switch_row(s, ui, &t, false, plain, acts);
         // Promail's own words (Portuguese, see `promail.rs`).
         let classic = Switch {
-            label: "Aspeto clássico",
-            about: Some("Módulos por baixo das pastas, a fita completa e linhas entre os painéis, em vez do aspeto moderno"),
+            label: crate::say("Aspeto clássico"),
+            about: Some(crate::say("Módulos por baixo das pastas, a fita completa e linhas entre os painéis, em vez do aspeto moderno")),
             on: s.prefs.classic_layout,
             cmd: "view.classicLayout",
         };
@@ -271,17 +271,19 @@ pub(in crate::panes::backstage) fn photos(s: &Session, st: &UiState, ui: &mut Ui
     card(ui, &t, tl!("Contact photos"), None, |ui| {
         // Promail's own words (Portuguese, see `promail.rs`).
         let web = Switch {
-            label: "Fotos dos remetentes da Internet",
-            about: Some(
+            label: crate::say("Fotos dos remetentes da Internet"),
+            about: Some(crate::say(
                 "Quem não tem foto nos contactos aparece com a do Gravatar ou do Libravatar (só vai um código do endereço, nunca o endereço), ou com o logótipo do site da empresa",
-            ),
+            )),
             on: s.prefs.web_photos,
             cmd: "view.webPhotos",
         };
         switch_row(s, ui, &t, true, web, acts);
         let service = Switch {
-            label: "Logótipo do serviço de e-mail",
-            about: Some("Quem escreve de um serviço gratuito (Gmail, Yahoo…) e não tem foto aparece com o logótipo dele; desligado, com as iniciais"),
+            label: crate::say("Logótipo do serviço de e-mail"),
+            about: Some(crate::say(
+                "Quem escreve de um serviço gratuito (Gmail, Yahoo…) e não tem foto aparece com o logótipo dele; desligado, com as iniciais",
+            )),
             on: s.prefs.service_logos,
             cmd: "view.serviceLogos",
         };
@@ -292,10 +294,10 @@ pub(in crate::panes::backstage) fn photos(s: &Session, st: &UiState, ui: &mut Ui
             &t,
             false,
             "view.photoShape",
-            "Forma das imagens",
+            crate::say("Forma das imagens"),
             None,
             &s.prefs.photo_shape,
-            &[("circle", "Círculo"), ("rounded", "Quadrado")],
+            &[("circle", crate::say("Círculo")), ("rounded", crate::say("Quadrado"))],
             acts,
         );
     });
@@ -328,23 +330,23 @@ fn choice(
 pub(in crate::panes::backstage) fn transitions(s: &Session, st: &UiState, ui: &mut Ui, acts: &mut Vec<Action>) {
     let t = st.tokens;
     let about = if s.performance_knobs().animations {
-        "Curtas e discretas: nenhuma passa de um quarto de segundo"
+        crate::say("Curtas e discretas: nenhuma passa de um quarto de segundo")
     } else {
-        "Este PC está no modo Leve: as transições ficam paradas para não o atrasar"
+        crate::say("Este PC está no modo Leve: as transições ficam paradas para não o atrasar")
     };
-    card(ui, &t, "Transições", Some(about), |ui| {
+    card(ui, &t, crate::say("Transições"), Some(about), |ui| {
         let play = Switch {
-            label: "Usar transições",
-            about: Some("As mensagens, as páginas e os botões mudam com suavidade; desligado, tudo muda de uma vez"),
+            label: crate::say("Usar transições"),
+            about: Some(crate::say("As mensagens, as páginas e os botões mudam com suavidade; desligado, tudo muda de uma vez")),
             on: s.prefs.animations,
             cmd: "view.animations",
         };
         switch_row(s, ui, &t, true, play, acts);
         if s.prefs.animations {
-            let styles = [("fade", "Esbater"), ("slide", "Deslizar")];
-            choice(s, ui, &t, false, "view.motionStyle", "Ao abrir", None, &s.prefs.motion_style, &styles, acts);
-            let speeds = [("fast", "Rápida"), ("normal", "Normal"), ("smooth", "Suave")];
-            choice(s, ui, &t, false, "view.motionSpeed", "Velocidade", None, &s.prefs.motion_speed, &speeds, acts);
+            let styles = [("fade", crate::say("Esbater")), ("slide", crate::say("Deslizar"))];
+            choice(s, ui, &t, false, "view.motionStyle", crate::say("Ao abrir"), None, &s.prefs.motion_style, &styles, acts);
+            let speeds = [("fast", crate::say("Rápida")), ("normal", "Normal"), ("smooth", crate::say("Suave"))];
+            choice(s, ui, &t, false, "view.motionSpeed", crate::say("Velocidade"), None, &s.prefs.motion_speed, &speeds, acts);
         }
     });
 }

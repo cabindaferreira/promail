@@ -109,9 +109,12 @@ fn known(s: &Session, person: &EmailAddress) -> Vec<String> {
 
 /// What can be done with them, as `(name, icon)`: writing, finding all of it, adding them.
 fn deeds(s: &Session, person: &EmailAddress) -> Vec<(&'static str, Icon)> {
-    let mut all = vec![("Escrever-lhe", Icon::NewMail), ("Tudo com esta pessoa: mensagens, ficheiros e reuniões, em todas as caixas", Icon::Search)];
+    let mut all = vec![
+        (crate::say("Escrever-lhe"), Icon::NewMail),
+        (crate::say("Tudo com esta pessoa: mensagens, ficheiros e reuniões, em todas as caixas"), Icon::Search),
+    ];
     if s.contact_by_address(&person.email).is_none() {
-        all.push(("Adicionar aos contactos", Icon::PersonAdd));
+        all.push((crate::say("Adicionar aos contactos"), Icon::PersonAdd));
     }
     all
 }
@@ -128,7 +131,7 @@ fn does(icon: Icon, person: &EmailAddress, acts: &mut Vec<Action>) {
 fn strip(s: &Session, t: &Tokens, ui: &mut Ui, person: &EmailAddress, others: &[&Summary], acts: &mut Vec<Action>) {
     ui.spacing_mut().item_spacing.y = 4.0;
     let (r, resp) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::click());
-    crate::widgets::named(ui, &resp, "Abrir o cartão do contacto", true, None);
+    crate::widgets::named(ui, &resp, crate::say("Abrir o cartão do contacto"), true, None);
     if resp.hovered() || resp.has_focus() {
         ui.painter().circle_filled(r.center(), 18.0, t.hover);
     }
@@ -148,7 +151,7 @@ fn strip(s: &Session, t: &Tokens, ui: &mut Ui, person: &EmailAddress, others: &[
         return;
     }
     line(ui, t);
-    for (tip, icon, items) in [("Mensagens recentes", Icon::Inbox, others), ("Com anexos", Icon::Attach, &attached[..])] {
+    for (tip, icon, items) in [(crate::say("Mensagens recentes"), Icon::Inbox, others), (crate::say("Com anexos"), Icon::Attach, &attached[..])] {
         if items.is_empty() {
             continue;
         }
@@ -207,7 +210,7 @@ fn body(s: &Session, t: &Tokens, ui: &mut Ui, person: &EmailAddress, others: &[&
             ui.painter().galley(r.left_top() + vec2(0.0, 19.0), g, t.dim);
             resp.on_hover_text(format!("{name}\n{}", person.email));
             let fold = if crate::i18n::current().rtl() { Icon::ChevronLeft } else { Icon::ChevronRight };
-            if small_button(ui, t, fold, "Recolher o cartão do contacto", 22.0).clicked() {
+            if small_button(ui, t, fold, crate::say("Recolher o cartão do contacto"), 22.0).clicked() {
                 set_closed(ui.ctx(), true);
             }
         });
@@ -235,7 +238,9 @@ fn body(s: &Session, t: &Tokens, ui: &mut Ui, person: &EmailAddress, others: &[&
         let mut only = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false) && !attached.is_empty();
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
-            for (tip, icon, n, on) in [("Mensagens recentes", Icon::Inbox, others.len(), false), ("Com anexos", Icon::Attach, attached.len(), true)] {
+            for (tip, icon, n, on) in
+                [(crate::say("Mensagens recentes"), Icon::Inbox, others.len(), false), (crate::say("Com anexos"), Icon::Attach, attached.len(), true)]
+            {
                 if n > 0 && tab(ui, t, icon, tip, n, only == on).clicked() {
                     only = on;
                     ui.data_mut(|d| d.insert_temp(id, on));
@@ -275,7 +280,7 @@ fn row(ui: &mut Ui, t: &Tokens, m: &Summary, s: &Session, acts: &mut Vec<Action>
         theme::regular(crate::sizes::CAPTION),
         t.dim,
     );
-    let subject = if m.subject.trim().is_empty() { "(sem assunto)" } else { m.subject.trim() };
+    let subject = if m.subject.trim().is_empty() { crate::say("(sem assunto)") } else { m.subject.trim() };
     let ink = if m.flags.seen { t.text } else { t.accent };
     let font = if m.flags.seen { theme::regular(crate::sizes::BODY - 1.0) } else { theme::semibold(crate::sizes::BODY - 1.0) };
     crate::widgets::named(ui, &resp, subject, true, None);
@@ -302,7 +307,7 @@ fn small_button(ui: &mut Ui, t: &Tokens, icon: Icon, tip: &str, size: f32) -> eg
 pub fn toolbar_toggle(ui: &mut Ui, t: &Tokens, away: bool) {
     // Under a page of Promail's there's no card to open or fold.
     let shut = closed(ui.ctx()) || away;
-    let tip = if shut { "Mostrar o painel do contacto" } else { "Fechar o painel do contacto" };
+    let tip = if shut { crate::say("Mostrar o painel do contacto") } else { crate::say("Fechar o painel do contacto") };
     let (r, resp) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::click());
     crate::widgets::named(ui, &resp, tip, !away, Some(!shut));
     if resp.hovered() && !away || !shut {

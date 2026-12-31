@@ -486,8 +486,8 @@ fn open_cards(s: &Session, t: &Tokens, ui: &mut Ui, b: &mut Backstage, acts: &mu
             card(
                 ui,
                 t,
-                "Importar do Outlook deste computador",
-                Some("O histórico de email do Outlook, guardado em ficheiros .pst neste PC."),
+                crate::say("Importar do Outlook deste computador"),
+                Some(crate::say("O histórico de email do Outlook, guardado em ficheiros .pst neste PC.")),
                 |ui| {
                     crate::promail::outlook_list(ui, t, &open_files, acts);
                 },
@@ -647,7 +647,7 @@ fn about(
     let side = 300.0_f32.min(wide * 0.42);
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(vec2(wide - side - 16.0, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
-            ui.label(RichText::new("Acerca do Promail").font(theme::semibold(crate::sizes::TITLE)).color(t.text));
+            ui.label(RichText::new(crate::say("Acerca do Promail")).font(theme::semibold(crate::sizes::TITLE)).color(t.text));
             ui.add_space(12.0);
             ui.horizontal(|ui| {
                 let (r, _) = ui.allocate_exact_size(vec2(56.0, 56.0), Sense::hover());
@@ -657,7 +657,7 @@ fn about(
                     ui.label(
                         RichText::new(format!("Promail {}", env!("CARGO_PKG_VERSION"))).font(theme::semibold(crate::sizes::SUBTITLE)).color(t.text),
                     );
-                    ui.label(RichText::new("Gratuito e de código aberto · MIT OR Apache-2.0").color(t.dim));
+                    ui.label(RichText::new(crate::say("Gratuito e de código aberto · MIT OR Apache-2.0")).color(t.dim));
                     crate::promail_about::developer(t, ui, acts);
                 });
             });
@@ -672,13 +672,13 @@ fn about(
     let high = (ui.clip_rect().bottom() - ui.cursor().top() - 56.0).max(240.0);
     ui.columns(2, |c| {
         crate::promail_about::frame(t, &mut c[0], |ui| {
-            crate::promail_about::title(t, ui, "Informações");
+            crate::promail_about::title(t, ui, crate::say("Informações"));
             egui::ScrollArea::vertical().id_salt("promail-about-info").max_height(high).auto_shrink([false, true]).show(ui, |ui| {
                 about_information(s, t, logo, ui, acts);
             });
         });
         crate::promail_about::frame(t, &mut c[1], |ui| {
-            crate::promail_about::title(t, ui, "Histórico de versões");
+            crate::promail_about::title(t, ui, crate::say("Histórico de versões"));
             egui::ScrollArea::vertical().id_salt("promail-about-history").max_height(high).auto_shrink([false, true]).show(ui, |ui| {
                 crate::promail_about::history(t, ui);
             });
@@ -696,7 +696,7 @@ fn about_information(s: &Session, t: &Tokens, logo: Option<&egui::TextureHandle>
                 ui.add_space(8.0);
             }
             ui.vertical(|ui| {
-                ui.label(RichText::new(format!("Configurado para {name}")).color(t.text).strong());
+                ui.label(RichText::new(crate::sayf!("Configurado para {name}" => "Set up for {name}")).color(t.text).strong());
                 if let Some(c) = &s.org.contact {
                     ui.add(egui::Label::new(RichText::new(c.as_str()).color(t.dim)).wrap());
                 }
@@ -705,9 +705,15 @@ fn about_information(s: &Session, t: &Tokens, logo: Option<&egui::TextureHandle>
         ui.add_space(8.0);
     }
     for line in [
-        "O correio fica guardado neste computador, para o procurar depressa mesmo sem internet. As palavras-passe ficam no cofre de credenciais do Windows.",
-        "O Promail liga-se aos seus servidores de correio, sempre por ligações cifradas. Fora disso só contacta o GitHub para procurar atualizações, o fornecedor de IA que escolher e, com a opção «Fotos dos remetentes da Internet» ligada, o Gravatar, o Libravatar e o site da empresa do remetente.",
-        "O Chat abre a página do serviço que escolher, que trata as conversas segundo as suas próprias regras; o Promail não as lê nem guarda a palavra-passe. As imagens da internet nas mensagens só abrem quando pede.",
+        crate::say(
+            "O correio fica guardado neste computador, para o procurar depressa mesmo sem internet. As palavras-passe ficam no cofre de credenciais do Windows.",
+        ),
+        crate::say(
+            "O Promail liga-se aos seus servidores de correio, sempre por ligações cifradas. Fora disso só contacta o GitHub para procurar atualizações, o fornecedor de IA que escolher e, com a opção «Fotos dos remetentes da Internet» ligada, o Gravatar, o Libravatar e o site da empresa do remetente.",
+        ),
+        crate::say(
+            "O Chat abre a página do serviço que escolher, que trata as conversas segundo as suas próprias regras; o Promail não as lê nem guarda a palavra-passe. As imagens da internet nas mensagens só abrem quando pede.",
+        ),
     ] {
         ui.horizontal_top(|ui| {
             ui.label(RichText::new("•").color(t.dim));
@@ -716,11 +722,11 @@ fn about_information(s: &Session, t: &Tokens, logo: Option<&egui::TextureHandle>
         ui.add_space(4.0);
     }
     ui.add_space(6.0);
-    if ui.button("Código no GitHub").on_hover_text("https://github.com/cabindaferreira/promail").clicked() {
+    if ui.button(crate::say("Código no GitHub")).on_hover_text("https://github.com/cabindaferreira/promail").clicked() {
         acts.push(Action::OpenUrl("https://github.com/cabindaferreira/promail".into()));
     }
     ui.add_space(6.0);
-    egui::CollapsingHeader::new(RichText::new("Componentes de código aberto").color(t.dim)).id_salt("promail-licences").show(ui, |ui| {
+    egui::CollapsingHeader::new(RichText::new(crate::say("Componentes de código aberto")).color(t.dim)).id_salt("promail-licences").show(ui, |ui| {
         about_licences(t, ui);
     });
 }

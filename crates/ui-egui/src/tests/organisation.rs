@@ -128,3 +128,55 @@ fn without_a_profile_nothing_says_one() {
     let texts = page(&ctx, &mut a, crate::backstage::Page::Options);
     assert!(!texts.iter().any(|t| t.contains("Set by your organisation")));
 }
+
+/// Promail: with Procenter's own package the window has no colour until the person picks one;
+/// picked, the bar takes it, and the package read again (a start, an update) leaves it.
+#[test]
+fn the_colour_is_the_persons_to_pick() {
+    let kit = || org(serde_json::from_str(include_str!("../../../../promail/procenter/policies.json")).unwrap());
+    let tall = egui::vec2(1280.0, 8000.0);
+    let _tall = super::windows::layout::Dressed::new(tall, "");
+    let (mut a, _) = app("org-colour");
+    a.session.prefs.classic_layout = false;
+    a.session.prefs.plain_top_bar = true;
+    // As 1.11.1 left it: yellow by the update, by nobody's choice.
+    a.set_organisation(org(json!({"settings": {"accent": "#ffd440", "plainTopBar": false}})), None);
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    frame(&ctx, &mut a, vec![]);
+    frame(&ctx, &mut a, vec![]);
+    assert_eq!(a.ui.tokens.bar, egui::Color32::from_rgb(0xff, 0xd4, 0x40));
+    a.set_organisation(kit(), None);
+    frame(&ctx, &mut a, vec![]);
+    frame(&ctx, &mut a, vec![]);
+    let neutral = crate::theme::Tokens::themed(false, None, false);
+    assert_eq!(a.ui.tokens.bar, neutral.bar, "no colour of its own");
+    for (swatch, code) in [("Azul", "blue"), ("Amarelo Promail", "yellow")] {
+        a.act(Action::Backstage(crate::backstage::Page::Options));
+        frame(&ctx, &mut a, vec![]);
+        frame(&ctx, &mut a, vec![]);
+        click_named(&ctx, &mut a, crate::backstage::Category::Appearance.label());
+        for _ in 0..3 {
+            frame(&ctx, &mut a, vec![]);
+        }
+        click_named(&ctx, &mut a, swatch);
+        assert_eq!(a.session.prefs.accent, code);
+        a.set_organisation(kit(), None);
+        for _ in 0..2 {
+            frame(&ctx, &mut a, vec![]);
+        }
+        assert_eq!(a.session.prefs.accent, code, "kept");
+        let want = crate::theme::Tokens::themed(false, promail_engine::accent_rgb(code), false);
+        assert!(a.ui.tokens.bar == want.bar && want.bar != neutral.bar, "the bar in it");
+    }
+}
+
+/// Promail: nor is a new default theme put over the one the person chose.
+#[test]
+fn a_new_default_theme_leaves_the_persons() {
+    let (mut a, _) = app("org-theme-kept");
+    a.set_organisation(org(json!({"theme": "light"})), None);
+    a.ui.dark = Some(true);
+    a.set_organisation(org(json!({"theme": "system"})), None);
+    assert_eq!(a.ui.dark, Some(true));
+}

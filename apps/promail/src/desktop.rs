@@ -402,8 +402,8 @@ impl Services for Desktop {
     }
     fn pick_signatures_file(&mut self) -> Option<PathBuf> {
         let file = Self::modal(|| {
-            self.dialog("Importar assinaturas")
-                .add_filter("Assinaturas (Promail e páginas Web)", &["json", "htm", "html"])
+            self.dialog(promail_engine::model::say("Importar assinaturas"))
+                .add_filter(promail_engine::model::say("Assinaturas (Promail e páginas Web)"), &["json", "htm", "html"])
                 .add_filter(words("All files"), &["*"])
                 .pick_file()
         });

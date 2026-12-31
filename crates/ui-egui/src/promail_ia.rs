@@ -100,7 +100,15 @@ pub(crate) fn lock(b: &Arc<Mutex<Bus>>) -> MutexGuard<'_, Bus> {
 }
 
 /// What the model is told it is when it writes mail.
-pub(crate) const WRITER: &str = "És um assistente de escrita de e-mails integrado no Promail. Escreve em português de Portugal, salvo se o texto ou o pedido estiver noutra língua. Tom profissional e cordial. Devolve APENAS o texto pedido: sem comentários, sem explicações, sem linha de assunto, sem formatação markdown (nada de **, # ou listas com *), e sem assinatura no fim (o Promail acrescenta-a).";
+pub(crate) fn writer() -> String {
+    if promail_engine::model::words::portuguese() {
+        return "És um assistente de escrita de e-mails integrado no Promail. Escreve em português de Portugal, salvo se o texto ou o pedido estiver noutra língua. Tom profissional e cordial. Devolve APENAS o texto pedido: sem comentários, sem explicações, sem linha de assunto, sem formatação markdown (nada de **, # ou listas com *), e sem assinatura no fim (o Promail acrescenta-a).".into();
+    }
+    format!(
+        "You are an email writing assistant built into Promail. Write in {}, unless the text or the request is in another language. Professional, friendly tone. Return ONLY the text asked for: no comments, no explanations, no subject line, no markdown (no **, # or lists with *), and no signature at the end (Promail adds it).",
+        crate::i18n::in_english()
+    )
+}
 
 /// Every frame of the main window: what the window's parts asked taken to the session, the
 /// answers come back handed to them, and the AI's windows drawn. Ctrl+Shift+I opens the
@@ -192,8 +200,12 @@ fn launcher(ctx: &egui::Context, t: &Tokens, open: bool, busy: bool) -> bool {
         .order(egui::Order::Foreground)
         .show(ctx, |ui| {
             let (r, resp) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::click());
-            let tip = if open { "Fechar o Assistente Promail" } else { "Assistente Promail: peça à IA o que quiser fazer no seu correio" };
-            crate::widgets::named(ui, &resp, "Assistente Promail", true, Some(open));
+            let tip = if open {
+                crate::say("Fechar o Assistente Promail")
+            } else {
+                crate::say("Assistente Promail: peça à IA o que quiser fazer no seu correio")
+            };
+            crate::widgets::named(ui, &resp, crate::say("Assistente Promail"), true, Some(open));
             let p = ui.painter();
             p.circle_filled(r.center() + egui::vec2(0.0, 2.0), size / 2.0, egui::Color32::from_black_alpha(40));
             let fill = if resp.hovered() { t.accent.gamma_multiply(0.88) } else { t.accent };

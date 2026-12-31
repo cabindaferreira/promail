@@ -32,7 +32,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         CommandSpec::new("mail.notWaiting", "Not waiting for an answer", "Home › Por responder", |s, v| s.dismiss_waiting(&key(v)?))
             .params(r#"{"key": "account:validity:uid:folder"} (the conversation's last message)"#),
         CommandSpec::new("mail.remind", "Remind who hasn't answered", "Home › Por responder", |s, v| {
-            s.remind(&key(v)?, p::str(v, "text").unwrap_or(REMINDER))
+            s.remind(&key(v)?, p::str(v, "text").unwrap_or(crate::say(REMINDER)))
         })
         .params(r#"{"key": "account:validity:uid:folder" (a message sent), "text"?: string} (written, not sent)"#),
         CommandSpec::new("files.save", "Save files", "Home › Anexos", save_files)

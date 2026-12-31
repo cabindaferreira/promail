@@ -19,7 +19,7 @@ use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
-use promail_engine::model::dates;
+use promail_engine::model::{dates, words};
 
 /// The language setting that follows the system.
 pub const AUTO: &str = "auto";
@@ -334,6 +334,10 @@ thread_local! {
 /// Set the language the interface is drawn in (each frame, from the setting).
 pub fn set_current(lang: Lang) {
     CURRENT.set(lang);
+    // (The tests, many at once in one process, look for Promail's own words as they're written.)
+    if !cfg!(test) {
+        words::set_portuguese(lang.code().starts_with("pt"));
+    }
 }
 
 /// A category's name as shown: one of the five Promail starts with, while it's still called
@@ -376,6 +380,38 @@ pub fn current() -> Lang {
 /// `s` in the current language (as written: egui orders right-to-left text when it draws it).
 pub fn t(s: &str) -> &str {
     tr(current(), s)
+}
+
+/// Promail's own words, written in Portuguese in the code: as they are in Portuguese; elsewhere
+/// their English ([`words`]), in the current language where the catalogs have it.
+pub fn say(s: &str) -> &str {
+    if words::portuguese() { s } else { words::in_english(s).map_or(s, t) }
+}
+
+/// The current language's name in English, as the AI is told which to write in.
+pub fn in_english() -> &'static str {
+    match current().code() {
+        "es" => "Spanish",
+        "fr" => "French",
+        "de" => "German",
+        "hu" => "Hungarian",
+        "nl" => "Dutch",
+        "pt-br" => "Brazilian Portuguese",
+        "pt-pt" => "European Portuguese",
+        "it" => "Italian",
+        "tr" => "Turkish",
+        "sk" => "Slovak",
+        "pl" => "Polish",
+        "ro" => "Romanian",
+        "ru" => "Russian",
+        "ja" => "Japanese",
+        "ko" => "Korean",
+        "zh-hans" => "Simplified Chinese",
+        "zh-hant" => "Traditional Chinese",
+        "ar" => "Arabic",
+        "he" => "Hebrew",
+        _ => "English",
+    }
 }
 
 /// A template in the current language with its `{name}` values filled in, ready to draw (see
@@ -630,4 +666,4 @@ pub(crate) mod pseudo {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

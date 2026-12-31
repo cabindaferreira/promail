@@ -25,6 +25,8 @@ mod a11y;
 mod app;
 mod dialogs;
 pub mod i18n;
+pub(crate) use i18n::say;
+pub(crate) use promail_engine::model::sayf;
 mod keytips;
 mod look;
 mod panes;

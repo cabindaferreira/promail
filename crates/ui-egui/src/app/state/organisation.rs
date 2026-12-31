@@ -38,7 +38,14 @@ impl MailApp {
                 Some("dark") => Some(true),
                 _ => None,
             };
-            if self.ui.dark != dark {
+            // Promail: a new default isn't put over the theme the person chose.
+            let was = self.session.prefs.org_applied.get("theme").map(|v| match v.as_str() {
+                Some("light") => Some(false),
+                Some("dark") => Some(true),
+                _ => None,
+            });
+            let locked = self.session.org.theme.as_ref().is_some_and(|g| g.locked);
+            if self.ui.dark != dark && (locked || was.is_none_or(|w| w == self.ui.dark)) {
                 self.ui.dark = dark;
             }
             if self.session.prefs.org_applied.get("theme") != Some(&value) {
@@ -46,7 +53,9 @@ impl MailApp {
             }
         }
         if let Some((code, value)) = language {
-            if self.ui.language != code {
+            let was = self.session.prefs.org_applied.get("language").and_then(|v| v.as_str());
+            let locked = self.session.org.language.as_ref().is_some_and(|g| g.locked);
+            if self.ui.language != code && (locked || was.is_none_or(|w| w == self.ui.language)) {
                 self.ui.language = code;
             }
             if self.session.prefs.org_applied.get("language") != Some(&value) {

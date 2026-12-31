@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 /// The UI crate's own Rust files, read from disk.
-pub(super) fn ui_sources() -> Vec<String> {
+pub(crate) fn ui_sources() -> Vec<String> {
     fn walk(dir: &std::path::Path, out: &mut Vec<String>) {
         let Ok(entries) = std::fs::read_dir(dir) else { return };
         let mut paths: Vec<std::path::PathBuf> = entries.filter_map(|e| e.ok().map(|e| e.path())).collect();

@@ -9,7 +9,7 @@ use egui::{RichText, Sense, Ui, vec2};
 use promail_engine::Compose;
 use promail_engine::mime::rich::PICTURE;
 
-use super::{WRITER, bus, lock};
+use super::{bus, lock, writer};
 use crate::icons::{self, Icon};
 use crate::theme::Tokens;
 
@@ -29,13 +29,13 @@ pub(crate) enum Kind {
 impl Kind {
     fn title(self) -> &'static str {
         match self {
-            Kind::Write => "Escrever com IA",
-            Kind::Reply => "Sugerir resposta",
-            Kind::Improve => "Melhorar o texto",
-            Kind::Formal => "Tornar mais formal",
-            Kind::Shorter => "Tornar mais curto",
-            Kind::Spelling => "Corrigir ortografia",
-            Kind::Translate => "Traduzir",
+            Kind::Write => crate::say("Escrever com IA"),
+            Kind::Reply => crate::say("Sugerir resposta"),
+            Kind::Improve => crate::say("Melhorar o texto"),
+            Kind::Formal => crate::say("Tornar mais formal"),
+            Kind::Shorter => crate::say("Tornar mais curto"),
+            Kind::Spelling => crate::say("Corrigir ortografia"),
+            Kind::Translate => crate::say("Traduzir"),
         }
     }
 
@@ -136,37 +136,58 @@ fn original(c: &Compose) -> String {
 
 /// The question for `kind`, from what the strip holds; `None` with nothing to work on.
 fn question(c: &Compose, a: &ComposeAi, text: &str) -> Option<String> {
-    let subject = if c.subject.trim().is_empty() { String::new() } else { format!("Assunto do e-mail: {}\n\n", c.subject.trim()) };
+    let subject = if c.subject.trim().is_empty() {
+        String::new()
+    } else {
+        crate::sayf!("Assunto do e-mail: {}\n\n" => "Email subject: {}\n\n", c.subject.trim())
+    };
     let q = match a.kind {
         Kind::Write => {
             let wish = a.prompt.trim();
             if wish.is_empty() {
                 return None;
             }
-            let context = if text.trim().is_empty() { String::new() } else { format!("\n\nTexto já escrito na mensagem (para contexto):\n{text}") };
-            let answered = if c.mode.is_some() { format!("\n\nMensagem a que se responde:\n{}", original(c)) } else { String::new() };
-            format!("{subject}Escreve o corpo de um e-mail conforme este pedido: {wish}{context}{answered}")
+            let context = if text.trim().is_empty() {
+                String::new()
+            } else {
+                crate::sayf!("\n\nTexto já escrito na mensagem (para contexto):\n{text}" => "\n\nText already in the message (for context):\n{text}")
+            };
+            let answered = if c.mode.is_some() {
+                crate::sayf!("\n\nMensagem a que se responde:\n{}" => "\n\nMessage being replied to:\n{}", original(c))
+            } else {
+                String::new()
+            };
+            crate::sayf!("{subject}Escreve o corpo de um e-mail conforme este pedido: {wish}{context}{answered}" => "{subject}Write the body of an email following this request: {wish}{context}{answered}")
         }
         Kind::Reply => {
             let orig = original(c);
             if orig.trim().is_empty() {
                 return None;
             }
-            let wish = if a.prompt.trim().is_empty() { String::new() } else { format!("Indicações para a resposta: {}\n\n", a.prompt.trim()) };
-            format!("{subject}{wish}Escreve uma resposta adequada ao e-mail seguinte (só o corpo da resposta):\n\n{orig}")
+            let wish = if a.prompt.trim().is_empty() {
+                String::new()
+            } else {
+                crate::sayf!("Indicações para a resposta: {}\n\n" => "Instructions for the reply: {}\n\n", a.prompt.trim())
+            };
+            crate::sayf!("{subject}{wish}Escreve uma resposta adequada ao e-mail seguinte (só o corpo da resposta):\n\n{orig}" => "{subject}{wish}Write a suitable reply to the following email, in the language it's written in (only the body of the reply):\n\n{orig}")
         }
         _ if text.trim().is_empty() => return None,
         Kind::Improve => {
-            format!("Melhora o texto seguinte (clareza, fluidez, gramática), mantendo o sentido, a língua e a estrutura de parágrafos:\n\n{text}")
+            crate::sayf!("Melhora o texto seguinte (clareza, fluidez, gramática), mantendo o sentido, a língua e a estrutura de parágrafos:\n\n{text}" => "Improve the following text (clarity, flow, grammar), keeping its meaning, language and paragraphs:\n\n{text}")
         }
-        Kind::Formal => format!("Reescreve o texto seguinte num registo mais formal e profissional, mantendo o sentido e a língua:\n\n{text}"),
-        Kind::Shorter => format!("Reescreve o texto seguinte de forma mais curta e direta, mantendo o essencial e a língua:\n\n{text}"),
-        Kind::Spelling => format!(
-            "Corrige apenas os erros de ortografia, gramática e pontuação do texto seguinte, sem mudar mais nada (nem o estilo nem a língua):\n\n{text}"
-        ),
+        Kind::Formal => {
+            crate::sayf!("Reescreve o texto seguinte num registo mais formal e profissional, mantendo o sentido e a língua:\n\n{text}" => "Rewrite the following text in a more formal, professional register, keeping its meaning and language:\n\n{text}")
+        }
+        Kind::Shorter => {
+            crate::sayf!("Reescreve o texto seguinte de forma mais curta e direta, mantendo o essencial e a língua:\n\n{text}" => "Rewrite the following text shorter and more directly, keeping the essentials and the language:\n\n{text}")
+        }
+        Kind::Spelling => {
+            crate::sayf!("Corrige apenas os erros de ortografia, gramática e pontuação do texto seguinte, sem mudar mais nada (nem o estilo nem a língua):\n\n{text}" => "Correct only the spelling, grammar and punctuation mistakes in the following text, changing nothing else (neither style nor language):\n\n{text}"
+            )
+        }
         Kind::Translate => {
-            let to = if a.language.is_empty() { "inglês" } else { a.language.as_str() };
-            format!("Traduz o texto seguinte para {to}, mantendo o tom e os parágrafos:\n\n{text}")
+            let to = if a.language.is_empty() { crate::say("inglês") } else { a.language.as_str() };
+            crate::sayf!("Traduz o texto seguinte para {to}, mantendo o tom e os parágrafos:\n\n{text}" => "Translate the following text into {to}, keeping the tone and the paragraphs:\n\n{text}")
         }
     };
     Some(q)
@@ -179,12 +200,12 @@ pub(crate) fn compose_button(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<u
     // An id of its own: an id made from its place in the row was another button's (More's) when
     // the row changed, and that one's menu opened as this one's.
     // In a narrow pane only "IA" (its full name stays its accessible name and tip).
-    let label = if compact { "IA" } else { "Escrever com IA" };
+    let label = if compact { crate::say("IA") } else { crate::say("Escrever com IA") };
     let (rect, _) = ui.allocate_exact_size(vec2(if compact { 54.0 } else { 118.0 }, 30.0), Sense::hover());
     let enabled = ui.is_enabled() && !c.sending;
     let resp = ui.interact(rect, ui.make_persistent_id(("promail-ai-button", c.id)), if enabled { Sense::click() } else { Sense::hover() });
-    let resp = resp.on_hover_text("Inteligência artificial: escrever o e-mail, sugerir a resposta, melhorar, traduzir");
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, "Escrever com IA"));
+    let resp = resp.on_hover_text(crate::say("Inteligência artificial: escrever o e-mail, sugerir a resposta, melhorar, traduzir"));
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, crate::say("Escrever com IA")));
     let inner = rect.shrink2(vec2(0.0, 1.0));
     ui.painter().rect_filled(inner, 6.0, if enabled && resp.hovered() { t.hover } else { t.accent.gamma_multiply(0.10) });
     icons::paint(
@@ -210,13 +231,15 @@ pub(crate) fn compose_button(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<u
 fn compose_menu(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<usize>, acts: &mut Vec<crate::Action>) {
     let b = bus(ui.ctx());
     if !lock(&b).enabled {
-        ui.label(RichText::new("A IA ainda não está ligada.").strong());
+        ui.label(RichText::new(crate::say("A IA ainda não está ligada.")).strong());
         ui.label(
-            RichText::new("Cole a chave de um fornecedor (Gemini, OpenAI, Claude, DeepSeek…)\nnas definições para escrever e responder com IA.")
-                .small()
-                .color(t.dim),
+            RichText::new(crate::say(
+                "Cole a chave de um fornecedor (Gemini, OpenAI, Claude, DeepSeek…)\nnas definições para escrever e responder com IA.",
+            ))
+            .small()
+            .color(t.dim),
         );
-        if ui.button("Ligar a IA…").clicked() {
+        if ui.button(crate::say("Ligar a IA…")).clicked() {
             crate::promail_menu::open_ai_settings(ui.ctx(), acts);
             ui.close();
         }
@@ -231,15 +254,15 @@ fn compose_menu(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<usize>, acts: 
         chosen = Some((Kind::Write, String::new()));
     }
     ui.separator();
-    let what = if sel.is_empty() { "(todo o texto)" } else { "(a seleção)" };
+    let what = if sel.is_empty() { crate::say("(todo o texto)") } else { crate::say("(a seleção)") };
     ui.label(RichText::new(what).small().color(t.dim));
     for k in [Kind::Improve, Kind::Formal, Kind::Shorter, Kind::Spelling] {
         if ui.button(k.title()).clicked() {
             chosen = Some((k, String::new()));
         }
     }
-    ui.menu_button("Traduzir para", |ui| {
-        for l in LANGUAGES {
+    ui.menu_button(crate::say("Traduzir para"), |ui| {
+        for l in LANGUAGES.map(crate::say) {
             if ui.button(l).clicked() {
                 chosen = Some((Kind::Translate, l.to_string()));
             }
@@ -267,13 +290,13 @@ fn ask(bus: &mut super::Bus, c: &Compose) {
             a.busy = true;
             a.said = None;
             a.body_then = c.body.clone();
-            bus.compose_asks.push((c.id, WRITER.to_string(), q));
+            bus.compose_asks.push((c.id, writer(), q));
         }
         None => {
             a.said = Some(Err(if a.kind.needs_words() {
-                "Escreva primeiro o que quer que a IA escreva.".into()
+                crate::say("Escreva primeiro o que quer que a IA escreva.").into()
             } else {
-                "Não há texto para trabalhar: escreva ou selecione algum.".into()
+                crate::say("Não há texto para trabalhar: escreva ou selecione algum.").into()
             }))
         }
     }
@@ -307,7 +330,11 @@ pub(crate) fn compose_strip(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<us
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
-                    let title = if a.kind == Kind::Translate { format!("Traduzir para {}", a.language) } else { a.kind.title().to_string() };
+                    let title = if a.kind == Kind::Translate {
+                        crate::sayf!("Traduzir para {}" => "Translate into {}", a.language)
+                    } else {
+                        a.kind.title().to_string()
+                    };
                     ui.label(RichText::new(title).strong().color(t.accent));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if crate::widgets::tiny_icon_button(ui, crate::icons::Icon::Close, "Close", t).clicked() {
@@ -317,31 +344,32 @@ pub(crate) fn compose_strip(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<us
                 });
                 if matches!(a.kind, Kind::Write | Kind::Reply) {
                     let hint = if a.kind == Kind::Write {
-                        "O que quer escrever? Ex.: pedir uma reunião na sexta para rever o orçamento"
+                        crate::say("O que quer escrever? Ex.: pedir uma reunião na sexta para rever o orçamento")
                     } else {
-                        "Opcional: o que deve dizer a resposta (aceitar, recusar, pedir mais dados…)"
+                        crate::say("Opcional: o que deve dizer a resposta (aceitar, recusar, pedir mais dados…)")
                     };
                     let r = ui.add(crate::widgets::text_area(&mut a.prompt).hint_text(hint).desired_rows(2).desired_width(f32::INFINITY));
                     let enter = r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) && i.modifiers.command);
                     ui.horizontal(|ui| {
-                        if (super::button(ui, t, "Gerar", true, !a.busy).clicked() || enter) && !a.busy {
+                        if (super::button(ui, t, crate::say("Gerar"), true, !a.busy).clicked() || enter) && !a.busy {
                             asked = true;
                         }
-                        super::note(ui, t, "Ctrl+Enter para gerar");
+                        super::note(ui, t, crate::say("Ctrl+Enter para gerar"));
                     });
                 }
                 // A reply to a message that was translated: written first, then put in its language.
                 if a.kind == Kind::Translate && !a.busy && a.said.is_none() {
                     ui.horizontal_wrapped(|ui| {
-                        super::note(ui, t, "Escreva a resposta em português. Quando acabar:");
-                        if super::button(ui, t, &format!("Traduzir para {}", a.language), true, own_end(c) > 0).clicked() {
+                        super::note(ui, t, crate::say("Escreva a resposta em português. Quando acabar:"));
+                        if super::button(ui, t, &crate::sayf!("Traduzir para {}" => "Translate into {}", a.language), true, own_end(c) > 0).clicked()
+                        {
                             a.range = 0..own_end(c);
                             asked = true;
                         }
                     });
                 }
                 if a.busy {
-                    super::working(ui, t, "A IA está a escrever…");
+                    super::working(ui, t, crate::say("A IA está a escrever…"));
                 }
                 match &a.said {
                     Some(Ok(text)) => {
@@ -352,20 +380,20 @@ pub(crate) fn compose_strip(ui: &mut Ui, t: &Tokens, c: &Compose, sel: &Range<us
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
                             let replaces = a.kind.rewrites() || !a.range.is_empty();
-                            let label = if replaces { "Substituir o texto" } else { "Inserir na mensagem" };
+                            let label = if replaces { crate::say("Substituir o texto") } else { crate::say("Inserir na mensagem") };
                             if super::button(ui, t, label, true, true).clicked() {
                                 let n = c.body.chars().count();
                                 let range = if c.body == a.body_then && a.range.end <= n { a.range.clone() } else { sel.clone() };
                                 put = Some((range, text.clone()));
                             }
-                            if super::button(ui, t, "Gerar de novo", false, !a.busy).clicked() {
+                            if super::button(ui, t, crate::say("Gerar de novo"), false, !a.busy).clicked() {
                                 asked = true;
                             }
-                            if super::button(ui, t, "Copiar", false, true).clicked() {
+                            if super::button(ui, t, crate::say("Copiar"), false, true).clicked() {
                                 ui.ctx().copy_text(text.clone());
                             }
                         });
-                        super::note(ui, t, "Reveja sempre o texto antes de enviar.");
+                        super::note(ui, t, crate::say("Reveja sempre o texto antes de enviar."));
                     }
                     Some(Err(e)) => super::error(ui, t, e),
                     None => {}

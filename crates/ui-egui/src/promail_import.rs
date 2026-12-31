@@ -73,24 +73,28 @@ fn header(ui: &mut Ui, t: &Tokens, title: &str, sub: &str) {
 }
 
 fn first_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::Found], outlook_here: bool, st: &mut State, acts: &mut Vec<Action>) {
-    header(ui, t, "Bem-vindo ao Promail", "Vamos pôr o seu correio a funcionar. Como quer começar?");
+    header(ui, t, crate::say("Bem-vindo ao Promail"), crate::say("Vamos pôr o seu correio a funcionar. Como quer começar?"));
     if outlook_here {
         let n = found.accounts.len();
         let mut what = Vec::new();
         if n > 0 {
             let names: Vec<&str> = found.accounts.iter().take(3).map(|a| a.email.as_str()).collect();
-            let more = if n > 3 { format!(" e mais {}", n - 3) } else { String::new() };
-            what.push(format!("{} {} ({}{more})", n, if n == 1 { "conta" } else { "contas" }, names.join(", ")));
+            let more = if n > 3 { crate::sayf!(" e mais {}" => " and {} more", n - 3) } else { String::new() };
+            what.push(format!("{} {} ({}{more})", n, if n == 1 { crate::say("conta") } else { crate::say("contas") }, names.join(", ")));
         }
         if !files.is_empty() {
-            what.push(format!("{} {}", files.len(), if files.len() == 1 { "ficheiro de dados" } else { "ficheiros de dados" }));
+            what.push(format!(
+                "{} {}",
+                files.len(),
+                if files.len() == 1 { crate::say("ficheiro de dados") } else { crate::say("ficheiros de dados") }
+            ));
         }
         let text = if what.is_empty() {
-            "O Microsoft Outlook está instalado neste computador. Traga as suas contas e o seu correio com um clique.".to_string()
+            crate::say("O Microsoft Outlook está instalado neste computador. Traga as suas contas e o seu correio com um clique.").to_string()
         } else {
-            format!("Encontrámos o Microsoft Outlook neste computador: {}. Traga tudo com um clique.", what.join(" e "))
+            crate::sayf!("Encontrámos o Microsoft Outlook neste computador: {}. Traga tudo com um clique." => "We found Microsoft Outlook on this computer: {}. Bring everything over in one click.", what.join(crate::say(" e ")))
         };
-        if choice(ui, t, Icon::Inbox, "Importar do Microsoft Outlook", &text, true).clicked() {
+        if choice(ui, t, Icon::Inbox, crate::say("Importar do Microsoft Outlook"), &text, true).clicked() {
             st.importing = true;
             st.ticked.clear();
         }
@@ -100,8 +104,8 @@ fn first_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::F
         ui,
         t,
         Icon::Plus,
-        "Adicionar uma conta",
-        "Gmail, Outlook.com, Yahoo ou o e-mail da sua empresa (IMAP, POP ou Microsoft 365).",
+        crate::say("Adicionar uma conta"),
+        crate::say("Gmail, Outlook.com, Yahoo ou o e-mail da sua empresa (IMAP, POP ou Microsoft 365)."),
         !outlook_here,
     )
     .clicked()
@@ -109,7 +113,7 @@ fn first_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::F
         acts.push(Action::Dialog(Dialog::add_account()));
     }
     ui.add_space(14.0);
-    if ui.link(RichText::new("Abrir um ficheiro de dados do Outlook (.pst)…").color(t.dim)).clicked() {
+    if ui.link(RichText::new(crate::say("Abrir um ficheiro de dados do Outlook (.pst)…")).color(t.dim)).clicked() {
         acts.push(Action::OpenDataFile);
     }
 }
@@ -157,11 +161,16 @@ fn ticked<'a>(st: &'a mut State, key: &str, default: bool) -> &'a mut bool {
 
 fn import_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::Found], st: &mut State, acts: &mut Vec<Action>) {
     ui.horizontal(|ui| {
-        if ui.button("‹ Voltar").clicked() {
+        if ui.button(crate::say("‹ Voltar")).clicked() {
             st.importing = false;
         }
     });
-    header(ui, t, "Importar do Microsoft Outlook", "Escolha o que trazer. O Outlook não é alterado e pode continuar a usá-lo.");
+    header(
+        ui,
+        t,
+        crate::say("Importar do Microsoft Outlook"),
+        crate::say("Escolha o que trazer. O Outlook não é alterado e pode continuar a usá-lo."),
+    );
     // POP keeps the mail on this computer: its data files are the history, ticked for it.
     let pop = found.accounts.iter().any(|a| a.kind == Kind::Pop);
     let files_default = pop || found.accounts.is_empty();
@@ -180,7 +189,7 @@ fn import_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::
         ui.add_space(12.0);
     };
     if !found.accounts.is_empty() {
-        card(ui, "Contas", &mut |ui| {
+        card(ui, crate::say("Contas"), &mut |ui| {
             for a in &found.accounts {
                 let on = ticked(st, &a.email, true);
                 account_row(ui, t, a, on);
@@ -188,7 +197,7 @@ fn import_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::
         });
     }
     if !files.is_empty() {
-        card(ui, "Ficheiros de dados do Outlook (.pst)", &mut |ui| {
+        card(ui, crate::say("Ficheiros de dados do Outlook (.pst)"), &mut |ui| {
             for f in files.iter().take(8) {
                 let on = ticked(st, &f.path, files_default);
                 ui.horizontal(|ui| {
@@ -199,15 +208,17 @@ fn import_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::
             }
             ui.add_space(4.0);
             let note = if found.accounts.is_empty() {
-                "O correio guardado nestes ficheiros é copiado para o Promail."
+                crate::say("O correio guardado nestes ficheiros é copiado para o Promail.")
             } else {
-                "As contas IMAP e Microsoft 365 trazem o correio do servidor. Importe os ficheiros só para o correio antigo guardado neste computador."
+                crate::say(
+                    "As contas IMAP e Microsoft 365 trazem o correio do servidor. Importe os ficheiros só para o correio antigo guardado neste computador.",
+                )
             };
             ui.add(egui::Label::new(RichText::new(note).color(t.faint).size(crate::sizes::CAPTION)).wrap());
         });
     }
     if found.accounts.is_empty() && files.is_empty() {
-        ui.label(RichText::new("Não encontrámos contas nem ficheiros do Outlook para importar. Adicione a conta à mão.").color(t.dim));
+        ui.label(RichText::new(crate::say("Não encontrámos contas nem ficheiros do Outlook para importar. Adicione a conta à mão.")).color(t.dim));
         ui.add_space(12.0);
     }
     let accounts: Vec<&Account> = found.accounts.iter().filter(|a| st.ticked.get(&a.email).copied().unwrap_or(true)).collect();
@@ -215,7 +226,7 @@ fn import_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::
         files.iter().take(8).filter(|f| st.ticked.get(&f.path).copied().unwrap_or(files_default)).collect();
     let n = accounts.len() + picked_files.len();
     ui.horizontal(|ui| {
-        let label = if n == 0 { "Importar".to_string() } else { format!("Importar ({n})") };
+        let label = if n == 0 { crate::say("Importar").to_string() } else { crate::sayf!("Importar ({n})" => "Import ({n})") };
         let button = egui::Button::new(RichText::new(label).color(t.on_accent).strong()).fill(t.accent).min_size(vec2(160.0, 36.0));
         if ui.add_enabled(n > 0, button).clicked() {
             for a in &accounts {
@@ -227,7 +238,7 @@ fn import_step(ui: &mut Ui, t: &Tokens, found: &Found, files: &[crate::promail::
             st.importing = false;
         }
         ui.add_space(8.0);
-        if ui.button("Adicionar outra conta").clicked() {
+        if ui.button(crate::say("Adicionar outra conta")).clicked() {
             acts.push(Action::Dialog(Dialog::add_account()));
         }
     });
@@ -243,9 +254,9 @@ fn account_row(ui: &mut Ui, t: &Tokens, a: &Account, on: &mut bool) {
             ui.label(RichText::new(&a.email).color(t.text).strong());
             let how = a.how();
             let pass = match (a.kind, a.password.is_some()) {
-                (Kind::Microsoft, _) => "entra com a conta Microsoft",
-                (_, true) => "palavra-passe incluída",
-                (_, false) => "pede a palavra-passe ao ligar",
+                (Kind::Microsoft, _) => crate::say("entra com a conta Microsoft"),
+                (_, true) => crate::say("palavra-passe incluída"),
+                (_, false) => crate::say("pede a palavra-passe ao ligar"),
             };
             ui.label(RichText::new(format!("{how} · {pass}")).color(if a.password.is_some() { t.ok } else { t.faint }).size(crate::sizes::CAPTION));
         });

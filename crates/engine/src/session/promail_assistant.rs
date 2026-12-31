@@ -128,14 +128,14 @@ const READ_TOOLS: &[&str] = &[
 /// What the chat says it's doing while tool `name` and what follows it run.
 fn doing(name: &str) -> &'static str {
     match name {
-        "search_mail" | "list_messages" | "everything_with" => "A procurar nas mensagens…",
-        "read_message" => "A ler as mensagens…",
-        "list_events" | "create_event" | "update_event" | "delete_event" | "respond_to_event" => "A tratar da agenda…",
-        "list_tasks" | "create_task" | "update_task" | "complete_task" | "delete_task" => "A tratar das tarefas…",
-        "find_people" | "list_contacts" | "create_contact" | "update_contact" | "delete_contact" => "A procurar nos contactos…",
-        "write_message" | "send_mail" | "reply" | "forward" | "send_mass_mail" => "A preparar a mensagem…",
-        "act_on_messages" => "A organizar as mensagens…",
-        _ => "A tratar do pedido…",
+        "search_mail" | "list_messages" | "everything_with" => crate::say("A procurar nas mensagens…"),
+        "read_message" => crate::say("A ler as mensagens…"),
+        "list_events" | "create_event" | "update_event" | "delete_event" | "respond_to_event" => crate::say("A tratar da agenda…"),
+        "list_tasks" | "create_task" | "update_task" | "complete_task" | "delete_task" => crate::say("A tratar das tarefas…"),
+        "find_people" | "list_contacts" | "create_contact" | "update_contact" | "delete_contact" => crate::say("A procurar nos contactos…"),
+        "write_message" | "send_mail" | "reply" | "forward" | "send_mass_mail" => crate::say("A preparar a mensagem…"),
+        "act_on_messages" => crate::say("A organizar as mensagens…"),
+        _ => crate::say("A tratar do pedido…"),
     }
 }
 
@@ -228,7 +228,7 @@ impl Assistant {
     /// What it's doing, while the model is asked: a short line for the user
     /// ("A procurar nas mensagens…").
     pub fn status(&self) -> Option<&'static str> {
-        self.waiting.is_some().then_some(if self.doing.is_empty() { "A pensar…" } else { self.doing })
+        self.waiting.is_some().then_some(if self.doing.is_empty() { crate::say("A pensar…") } else { self.doing })
     }
 
     /// The user says `text`: the model is asked.
@@ -266,13 +266,13 @@ impl Assistant {
         self.waiting = None;
         if let Some(c) = self.pending.take() {
             self.settle(Approval::Refused);
-            self.results.push(refused(&c, "O utilizador parou o assistente."));
+            self.results.push(refused(&c, crate::say("O utilizador parou o assistente.")));
         }
         for c in std::mem::take(&mut self.queue) {
-            self.results.push(refused(&c, "O utilizador parou o assistente."));
+            self.results.push(refused(&c, crate::say("O utilizador parou o assistente.")));
         }
         self.close_results();
-        self.entries.push(ChatEntry::Note("Parado.".into()));
+        self.entries.push(ChatEntry::Note(crate::say("Parado.").into()));
     }
 
     fn ask(&mut self, s: &mut Session) {
@@ -306,7 +306,9 @@ impl Assistant {
         let r = match reply {
             Ok(r) => r,
             Err(e) => {
-                self.entries.push(ChatEntry::Note(format!("Não consegui obter resposta do serviço de IA. {e}")));
+                self.entries.push(ChatEntry::Note(
+                    crate::sayf!("Não consegui obter resposta do serviço de IA. {e}" => "I couldn't get an answer from the AI service. {e}"),
+                ));
                 return;
             }
         };
@@ -323,7 +325,7 @@ impl Assistant {
         if calls.is_empty() {
             let said = tidy::link_keys(&said, self.subjects.keys());
             self.entries.push(if said.is_empty() {
-                ChatEntry::Note("O assistente não deu resposta. Tente reformular o pedido.".into())
+                ChatEntry::Note(crate::say("O assistente não deu resposta. Tente reformular o pedido.").into())
             } else {
                 ChatEntry::Reply(said)
             });
@@ -350,10 +352,10 @@ impl Assistant {
     /// Anular on step `entry`: the app's Undo, while that's still the last change.
     pub fn undo(&mut self, s: &mut Session, entry: usize) -> Result<(), String> {
         let busy = self.busy();
-        let Some(ChatEntry::Step { step, undone }) = self.entries.get_mut(entry) else { return Err("nada a anular".into()) };
-        let given = step.undo.filter(|_| !*undone).ok_or("nada a anular")?;
+        let Some(ChatEntry::Step { step, undone }) = self.entries.get_mut(entry) else { return Err(crate::say("nada a anular").into()) };
+        let given = step.undo.filter(|_| !*undone).ok_or(crate::say("nada a anular"))?;
         if s.undo_given != given || s.undo.is_empty() {
-            return Err("Já houve outra alteração depois desta; use Anular do programa.".into());
+            return Err(crate::say("Já houve outra alteração depois desta; use Anular do programa.").into());
         }
         s.undo_last().map_err(|e| e.to_string())?;
         *undone = true;
@@ -380,7 +382,7 @@ impl Assistant {
     fn run_queue(&mut self, s: &mut Session) {
         while let Some(call) = self.queue.pop_front() {
             if self.steps >= ASSISTANT_STEPS {
-                self.results.push(refused(&call, "Limite de ações deste pedido atingido."));
+                self.results.push(refused(&call, crate::say("Limite de ações deste pedido atingido.")));
                 continue;
             }
             self.steps += 1;
@@ -399,7 +401,7 @@ impl Assistant {
         }
         self.close_results();
         if self.steps >= ASSISTANT_STEPS {
-            self.entries.push(ChatEntry::Note(format!("Parei ao fim de {ASSISTANT_STEPS} ações. Diga «continua» para seguir.")));
+            self.entries.push(ChatEntry::Note(crate::sayf!("Parei ao fim de {ASSISTANT_STEPS} ações. Diga «continua» para seguir." => "I stopped after {ASSISTANT_STEPS} actions. Say “continue” to go on.")));
         } else {
             self.ask(s);
         }
@@ -512,7 +514,7 @@ fn portable(mut v: Value, depth: usize) -> Value {
 
 /// "1 mensagem", "3 mensagens".
 fn messages(n: usize) -> String {
-    if n == 1 { "1 mensagem".into() } else { format!("{n} mensagens") }
+    if n == 1 { crate::say("1 mensagem").into() } else { crate::sayf!("{n} mensagens" => "{n} messages") }
 }
 
 /// The verbs of [`Session::assistant_call`]'s `act_on_messages`: the command, and what the chat
@@ -685,6 +687,11 @@ impl Session {
             })
             .collect();
         // The chat (Campfire, in the Chat module) has no tools yet: the assistant says so.
+        let tongue = if promail_model::words::portuguese() {
+            "Em português de Portugal (ou na língua em que o utilizador te escrever)."
+        } else {
+            "Always in the language the user writes to you in, never in Portuguese unless they do."
+        };
         let chat = "O chat do Promail (módulo Chat) ainda não está disponível para o assistente: não consegues ler nem enviar mensagens de chat. Se o utilizador pedir algo do chat, diz-lhe que isso ainda não é possível e que pode abrir o módulo Chat.";
         format!(
             "És o Assistente Promail: o assistente pessoal do utilizador dentro do Promail, o programa onde ele tem o correio eletrónico, o calendário, as tarefas, os contactos, as notas e o chat. Trabalhas como um bom secretário: percebes o que ele quer, fazes o trabalho com as ferramentas e respondes de forma curta, clara e útil.\n\n\
@@ -706,7 +713,7 @@ impl Session {
              6. A IA, as palavras-passe e a segurança do programa só o utilizador muda (em Definições).\n\
              7. No máximo {ASSISTANT_STEPS} ações por pedido.\n\n\
              Como respondes:\n\
-             - Em português de Portugal (ou na língua em que o utilizador te escrever). Primeiro a resposta, depois só os detalhes que interessam.\n\
+             - {tongue} Primeiro a resposta, depois só os detalhes que interessam.\n\
              - Resume: não copies mensagens inteiras nem listas enormes. No máximo 10 itens numa lista; diz quantos há ao todo.\n\
              - Ao falar de um e-mail, diz quem o enviou, o assunto e a data, e põe a chave dele entre parênteses retos duplos, assim: **Assunto** — Remetente, 3 dez. [[chave]]. O Promail faz de [[chave]] uma ligação que abre a mensagem.\n\
              - Podes usar Markdown simples: **negrito**, listas com «- » ou «1. », títulos curtos com «### » e tabelas pequenas. Blocos de código só se o utilizador pedir CSV ou código.\n\
@@ -772,15 +779,15 @@ impl Session {
             return match self.agent_read(name, &args) {
                 Ok(v) => {
                     let what = match name {
-                        "list_accounts" => "📂 Consultei as contas e pastas",
-                        "list_events" => "📅 Consultei a agenda",
-                        "list_tasks" => "☑ Consultei as tarefas",
-                        "find_people" | "list_contacts" => "👤 Procurei nos contactos",
-                        "everything_with" => "👤 Juntei tudo com essa pessoa",
-                        "list_notes" => "🗒 Consultei as notas",
-                        "list_rules" => "📋 Consultei as regras",
-                        "list_categories" => "🏷 Consultei as categorias",
-                        _ => "⚙ Consultei as definições",
+                        "list_accounts" => crate::say("📂 Consultei as contas e pastas"),
+                        "list_events" => crate::say("📅 Consultei a agenda"),
+                        "list_tasks" => crate::say("☑ Consultei as tarefas"),
+                        "find_people" | "list_contacts" => crate::say("👤 Procurei nos contactos"),
+                        "everything_with" => crate::say("👤 Juntei tudo com essa pessoa"),
+                        "list_notes" => crate::say("🗒 Consultei as notas"),
+                        "list_rules" => crate::say("📋 Consultei as regras"),
+                        "list_categories" => crate::say("🏷 Consultei as categorias"),
+                        _ => crate::say("⚙ Consultei as definições"),
                     };
                     AssistantOutcome::Done { result: v, step: Some(AssistantStep::new(what)) }
                 }
@@ -794,7 +801,10 @@ impl Session {
             "list_messages" => match self.agent_read("list_messages", &args) {
                 Ok(v) => {
                     let folder = v["folder"].as_str().unwrap_or_default().to_string();
-                    AssistantOutcome::Done { result: v, step: Some(AssistantStep::new(format!("📂 Vi as mensagens de {folder}"))) }
+                    AssistantOutcome::Done {
+                        result: v,
+                        step: Some(AssistantStep::new(crate::sayf!("📂 Vi as mensagens de {folder}" => "📂 Looked at the messages in {folder}"))),
+                    }
                 }
                 Err(e) => AssistantOutcome::Failed(e),
             },
@@ -803,7 +813,7 @@ impl Session {
                 Ok(v) => {
                     let step = MessageKey::from_id(arg(&args, "key").unwrap_or_default()).map(|k| {
                         let subject = v["subject"].as_str().unwrap_or_default().to_string();
-                        AssistantStep { text: "📖 Li".into(), refs: vec![(subject, k)], undo: None }
+                        AssistantStep { text: crate::say("📖 Li").into(), refs: vec![(subject, k)], undo: None }
                     });
                     AssistantOutcome::Done { result: v, step }
                 }
@@ -859,7 +869,7 @@ impl Session {
         if !approved && (action.destructive || self.assistant_asks(id, &params, n)) {
             let mut detail = self.detail_of(&params);
             if let Some(m) = arg(&params, "key").and_then(MessageKey::from_id).and_then(|k| self.agent_find(&k)) {
-                detail.insert(0, format!("Mensagem: «{}» — {}", m.subject, m.from));
+                detail.insert(0, crate::sayf!("Mensagem: «{}» — {}" => "Message: “{}” — {}", m.subject, m.from));
             }
             return AssistantOutcome::Ask { what: action_said(name, id, label, &params, true), detail };
         }
@@ -884,7 +894,7 @@ impl Session {
         for (k, v) in o.iter().take(16) {
             let shown = match v {
                 Value::String(x) => x.clone(),
-                Value::Null => "nenhuma".into(),
+                Value::Null => crate::say("nenhuma").into(),
                 Value::Array(a) if k == "keys" => {
                     out.push(messages(a.len()));
                     continue;
@@ -892,19 +902,19 @@ impl Session {
                 other => tidy::cut(&other.to_string(), 160),
             };
             let label = match k.as_str() {
-                "to" => "Para",
+                "to" => crate::say("Para"),
                 "cc" => "Cc",
                 "bcc" => "Bcc",
-                "subject" => "Assunto",
-                "summary" | "title" => "Título",
-                "start" => "Início",
-                "end" => "Fim",
-                "location" => "Local",
-                "attendees" => "Convidados",
-                "name" => "Nome",
-                "account" => "Conta",
-                "folder" => "Pasta",
-                "answer" => "Resposta",
+                "subject" => crate::say("Assunto"),
+                "summary" | "title" => crate::say("Título"),
+                "start" => crate::say("Início"),
+                "end" => crate::say("Fim"),
+                "location" => crate::say("Local"),
+                "attendees" => crate::say("Convidados"),
+                "name" => crate::say("Nome"),
+                "account" => crate::say("Conta"),
+                "folder" => crate::say("Pasta"),
+                "answer" => crate::say("Resposta"),
                 "uid" | "key" | "mode" | "checked" | "occurrence" => continue,
                 "body" | "text" | "signature" | "message" | "description" | "notes" | "html" => {
                     body = Some(shown);
@@ -933,9 +943,10 @@ impl Session {
             Ok(v) => {
                 let found = v["found"].as_u64().unwrap_or(0);
                 let query = arg(&args, "query").unwrap_or_default();
-                let caixas = if boxes == 1 { "1 caixa".to_string() } else { format!("{boxes} caixas") };
-                let mut step =
-                    AssistantStep::new(format!("🔎 Pesquisei «{query}» em {caixas} — {found} resultado{}", if found == 1 { "" } else { "s" }));
+                let caixas = if boxes == 1 { crate::say("1 caixa").to_string() } else { crate::sayf!("{boxes} caixas" => "{boxes} mailboxes") };
+                let mut step = AssistantStep::new(
+                    crate::sayf!("🔎 Pesquisei «{query}» em {caixas} — {found} resultado{}" => "🔎 Searched “{query}” in {caixas} — {found} result{}", if found == 1 { "" } else { "s" }),
+                );
                 step.refs = v["messages"]
                     .as_array()
                     .into_iter()
@@ -961,7 +972,7 @@ impl Session {
                 Err(e) => return AssistantOutcome::Failed(e.to_string()),
             }
         }
-        AssistantOutcome::Done { result: Value::Array(out), step: Some(AssistantStep::new("✍ Consultei as assinaturas")) }
+        AssistantOutcome::Done { result: Value::Array(out), step: Some(AssistantStep::new(crate::say("✍ Consultei as assinaturas"))) }
     }
 
     /// The messages `keys` name, as the folders have them (one not there: why).
@@ -1032,6 +1043,7 @@ impl Session {
         let Some(&(_, command, said)) = ACTIONS.iter().find(|a| a.0 == action) else {
             return AssistantOutcome::Failed(format!("Ação desconhecida `{action}`."));
         };
+        let said = crate::say(said);
         let msgs = match self.assistant_messages(&args["keys"]) {
             Ok(m) => m,
             Err(e) => return AssistantOutcome::Failed(e),
@@ -1040,9 +1052,9 @@ impl Session {
         let permanent = action == "delete" && args["permanent"].as_bool() == Some(true);
         if !approved && (action == "delete" || n > ASSISTANT_MANY) {
             let what = if permanent {
-                format!("Apagar para sempre {} (não se pode anular)", messages(n))
+                crate::sayf!("Apagar para sempre {} (não se pode anular)" => "Delete {} forever (can't be undone)", messages(n))
             } else if action == "delete" {
-                format!("Apagar {} (vão para Itens Eliminados)", messages(n))
+                crate::sayf!("Apagar {} (vão para Itens Eliminados)" => "Delete {} (they go to Deleted Items)", messages(n))
             } else {
                 said.replace("{n}", &messages(n))
                     .replace("{folder}", arg(args, "folder").unwrap_or("?"))
@@ -1051,7 +1063,7 @@ impl Session {
             };
             let mut detail: Vec<String> = msgs.iter().take(8).map(|m| format!("{} — {}", m.subject, m.from)).collect();
             if n > 8 {
-                detail.push(format!("… e mais {}", n - 8));
+                detail.push(crate::sayf!("… e mais {}" => "… and {} more", n - 8));
             }
             return AssistantOutcome::Ask { what, detail };
         }
@@ -1191,9 +1203,15 @@ impl Session {
         let Some(c) = self.compose.as_ref() else { return AssistantOutcome::Failed("A mensagem não abriu.".into()) };
         let shown = if c.subject.is_empty() { subject } else { c.subject.clone() };
         let text = match mode {
-            "reply" | "replyAll" => format!("✉ Preparei uma resposta «{shown}» — está aberta para rever e enviar"),
-            "forward" => format!("✉ Preparei o reencaminhamento «{shown}» — está aberto para rever e enviar"),
-            _ => format!("✉ Preparei a mensagem «{shown}» para {} — está aberta para rever e enviar", if c.to.is_empty() { "…" } else { &c.to }),
+            "reply" | "replyAll" => {
+                crate::sayf!("✉ Preparei uma resposta «{shown}» — está aberta para rever e enviar" => "✉ Prepared a reply “{shown}” — it's open for you to review and send")
+            }
+            "forward" => {
+                crate::sayf!("✉ Preparei o reencaminhamento «{shown}» — está aberto para rever e enviar" => "✉ Prepared the forward “{shown}” — it's open for you to review and send")
+            }
+            _ => {
+                crate::sayf!("✉ Preparei a mensagem «{shown}» para {} — está aberta para rever e enviar" => "✉ Prepared the message “{shown}” to {} — it's open for you to review and send", if c.to.is_empty() { "…" } else { &c.to })
+            }
         };
         AssistantOutcome::Done {
             result: json!({"compose": c.id, "to": c.to, "subject": c.subject, "open": true, "sent": false, "note": "Aberta para o utilizador rever; só ele a envia."}),
@@ -1217,16 +1235,19 @@ impl Session {
         }
         let account = arg(args, "account").map(str::to_string);
         if !approved {
-            let mut detail = vec![format!("Assunto: {subject}")];
+            let mut detail = vec![crate::sayf!("Assunto: {subject}" => "Subject: {subject}")];
             detail.extend(body.lines().take(6).map(|l| format!("│ {l}")));
             detail.extend(people.iter().take(10).map(ToString::to_string));
             if people.len() > 10 {
-                detail.push(format!("… e mais {}", people.len() - 10));
+                detail.push(crate::sayf!("… e mais {}" => "… and {} more", people.len() - 10));
             }
             if skipped > 0 {
-                detail.push(format!("({skipped} linhas sem email ficam de fora)"));
+                detail.push(crate::sayf!("({skipped} linhas sem email ficam de fora)" => "({skipped} lines without an email are left out)"));
             }
-            return AssistantOutcome::Ask { what: format!("Enviar «{subject}» a {} pessoas, uma mensagem a cada", people.len()), detail };
+            return AssistantOutcome::Ask {
+                what: crate::sayf!("Enviar «{subject}» a {} pessoas, uma mensagem a cada" => "Send “{subject}” to {} people, one message each", people.len()),
+                detail,
+            };
         }
         let (mut sent, mut failed) = (0, Vec::new());
         for p in &people {
@@ -1238,11 +1259,12 @@ impl Session {
         }
         AssistantOutcome::Done {
             result: json!({"sent": sent, "failed": failed}),
-            step: Some(AssistantStep::new(format!(
-                "📨 Enviei «{subject}» a {sent} pessoa{}{}",
-                if sent == 1 { "" } else { "s" },
-                if failed.is_empty() { String::new() } else { format!(" ({} falharam)", failed.len()) }
-            ))),
+            step: Some(AssistantStep::new(
+                crate::sayf!("📨 Enviei «{subject}» a {sent} pessoa{}{}" => "📨 Sent “{subject}” to {sent} recipient{}{}",
+                    if sent == 1 { "" } else { "s" },
+                    if failed.is_empty() { String::new() } else { crate::sayf!(" ({} falharam)" => " ({} failed)", failed.len()) }
+                ),
+            )),
         }
     }
 
@@ -1299,18 +1321,26 @@ impl Session {
 /// (`asking`: what it will do).
 fn action_said(tool: &str, id: &str, label: &str, params: &Value, asking: bool) -> String {
     let subject = arg(params, "subject").map(|x| format!(" «{x}»")).unwrap_or_default();
-    let to = arg(params, "to").map(|x| format!(" a {}", tidy::cut(x, 80))).unwrap_or_default();
+    let to = arg(params, "to").map(|x| crate::sayf!(" a {}" => " to {}", tidy::cut(x, 80))).unwrap_or_default();
     let (done, will) = match tool {
-        "send_mail" => (format!("📨 Enviei a mensagem{subject}{to}"), format!("Enviar a mensagem{subject}{to}")),
+        "send_mail" => (
+            crate::sayf!("📨 Enviei a mensagem{subject}{to}" => "📨 Sent the message{subject}{to}"),
+            crate::sayf!("Enviar a mensagem{subject}{to}" => "Send the message{subject}{to}"),
+        ),
         "reply" if params.get("mode").and_then(Value::as_str) == Some("replyAll") => {
-            ("📨 Enviei a resposta a todos".to_string(), "Enviar a resposta a todos".to_string())
+            (crate::say("📨 Enviei a resposta a todos").to_string(), crate::say("Enviar a resposta a todos").to_string())
         }
-        "reply" => ("📨 Enviei a resposta".to_string(), "Enviar a resposta".to_string()),
-        "forward" => (format!("📨 Reencaminhei a mensagem{to}"), format!("Reencaminhar a mensagem{to}")),
-        "create_note" => ("🗒 Criei a nota".to_string(), "Criar a nota".to_string()),
-        "update_note" => ("🗒 Alterei a nota".to_string(), "Alterar a nota".to_string()),
-        "delete_note" => ("🗒 Apaguei a nota".to_string(), "Apagar a nota (não se pode anular)".to_string()),
-        "set_default_signature" => ("✍ Escolhi as assinaturas predefinidas".to_string(), "Mudar as assinaturas predefinidas".to_string()),
+        "reply" => (crate::say("📨 Enviei a resposta").to_string(), crate::say("Enviar a resposta").to_string()),
+        "forward" => (
+            crate::sayf!("📨 Reencaminhei a mensagem{to}" => "📨 Forwarded the message{to}"),
+            crate::sayf!("Reencaminhar a mensagem{to}" => "Forward the message{to}"),
+        ),
+        "create_note" => (crate::say("🗒 Criei a nota").to_string(), crate::say("Criar a nota").to_string()),
+        "update_note" => (crate::say("🗒 Alterei a nota").to_string(), crate::say("Alterar a nota").to_string()),
+        "delete_note" => (crate::say("🗒 Apaguei a nota").to_string(), crate::say("Apagar a nota (não se pode anular)").to_string()),
+        "set_default_signature" => {
+            (crate::say("✍ Escolhi as assinaturas predefinidas").to_string(), crate::say("Mudar as assinaturas predefinidas").to_string())
+        }
         _ => return command_said(id, label, false, params, asking),
     };
     if asking { will } else { done }
@@ -1323,29 +1353,34 @@ fn command_said(id: &str, label: &str, setting: bool, params: &Value, asking: bo
     let q = |s: &str| if name.is_empty() { s.to_string() } else { format!("{s} «{name}»") };
     let (done, will) = match id {
         "event.create" if params.get("attendees").and_then(Value::as_str).is_some_and(|a| !a.trim().is_empty()) => {
-            (q("📅 Criei a reunião e enviei os convites"), q("Criar a reunião e enviar os convites"))
+            (q(crate::say("📅 Criei a reunião e enviei os convites")), q(crate::say("Criar a reunião e enviar os convites")))
         }
-        "event.create" => (q("📅 Criei o evento"), q("Criar o evento")),
-        "event.update" | "event.move" => (q("📅 Alterei o evento"), q("Alterar o evento e avisar os participantes")),
-        "event.delete" => (q("📅 Cancelei o evento"), q("Cancelar/apagar o evento")),
+        "event.create" => (q(crate::say("📅 Criei o evento")), q(crate::say("Criar o evento"))),
+        "event.update" | "event.move" => (q(crate::say("📅 Alterei o evento")), q(crate::say("Alterar o evento e avisar os participantes"))),
+        "event.delete" => (q(crate::say("📅 Cancelei o evento")), q(crate::say("Cancelar/apagar o evento"))),
         "event.respond" | "invite.respond" => {
-            ("📅 Respondi ao convite".to_string(), "Responder ao convite (vai uma mensagem ao organizador)".to_string())
+            (crate::say("📅 Respondi ao convite").to_string(), crate::say("Responder ao convite (vai uma mensagem ao organizador)").to_string())
         }
-        "contact.create" | "contact.fromMessage" => (q("👤 Adicionei o contacto"), q("Adicionar o contacto")),
-        "contact.update" => (q("👤 Atualizei o contacto"), q("Atualizar o contacto")),
-        "contact.delete" => (q("👤 Apaguei o contacto"), q("Apagar o contacto (não se pode anular)")),
-        "task.create" => (q("☑ Criei a tarefa"), q("Criar a tarefa")),
-        "task.update" | "task.complete" => (q("☑ Atualizei a tarefa"), q("Atualizar a tarefa")),
-        "task.delete" => (q("☑ Apaguei a tarefa"), q("Apagar a tarefa (não se pode anular)")),
-        "rules.add" => (q("📋 Criei a regra"), q("Criar a regra de correio")),
-        "rules.run" => ("📋 Apliquei as regras".to_string(), "Aplicar as regras ao correio que já está nas pastas".to_string()),
-        "folder.create" => (q("📁 Criei a pasta"), q("Criar a pasta")),
-        "category.create" => (q("🏷 Criei a categoria"), q("Criar a categoria")),
-        "account.setSignature" => (q("✍ Guardei a assinatura"), q("Guardar a assinatura")),
-        "compose.insertSignature" => (q("✍ Pus a assinatura na mensagem"), q("Pôr a assinatura")),
-        "mail.markAllRead" => ("✉ Marquei a pasta toda como lida".to_string(), "Marcar a pasta toda como lida".to_string()),
-        _ if setting => (format!("⚙ Mudei a definição «{label}»"), format!("Mudar a definição «{label}»")),
-        _ => (format!("⚙ {label}"), format!("Executar «{label}»")),
+        "contact.create" | "contact.fromMessage" => (q(crate::say("👤 Adicionei o contacto")), q(crate::say("Adicionar o contacto"))),
+        "contact.update" => (q(crate::say("👤 Atualizei o contacto")), q(crate::say("Atualizar o contacto"))),
+        "contact.delete" => (q(crate::say("👤 Apaguei o contacto")), q(crate::say("Apagar o contacto (não se pode anular)"))),
+        "task.create" => (q(crate::say("☑ Criei a tarefa")), q(crate::say("Criar a tarefa"))),
+        "task.update" | "task.complete" => (q(crate::say("☑ Atualizei a tarefa")), q(crate::say("Atualizar a tarefa"))),
+        "task.delete" => (q(crate::say("☑ Apaguei a tarefa")), q(crate::say("Apagar a tarefa (não se pode anular)"))),
+        "rules.add" => (q(crate::say("📋 Criei a regra")), q(crate::say("Criar a regra de correio"))),
+        "rules.run" => {
+            (crate::say("📋 Apliquei as regras").to_string(), crate::say("Aplicar as regras ao correio que já está nas pastas").to_string())
+        }
+        "folder.create" => (q(crate::say("📁 Criei a pasta")), q(crate::say("Criar a pasta"))),
+        "category.create" => (q(crate::say("🏷 Criei a categoria")), q(crate::say("Criar a categoria"))),
+        "account.setSignature" => (q(crate::say("✍ Guardei a assinatura")), q(crate::say("Guardar a assinatura"))),
+        "compose.insertSignature" => (q(crate::say("✍ Pus a assinatura na mensagem")), q(crate::say("Pôr a assinatura"))),
+        "mail.markAllRead" => (crate::say("✉ Marquei a pasta toda como lida").to_string(), crate::say("Marcar a pasta toda como lida").to_string()),
+        _ if setting => (
+            crate::sayf!("⚙ Mudei a definição «{label}»" => "⚙ Changed the setting “{label}”"),
+            crate::sayf!("Mudar a definição «{label}»" => "Change the setting “{label}”"),
+        ),
+        _ => (format!("⚙ {label}"), crate::sayf!("Executar «{label}»" => "Run “{label}”")),
     };
     if asking { will } else { done }
 }

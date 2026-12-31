@@ -34,11 +34,7 @@ pub(crate) fn available_instrs() -> &'static [AvailableImpl] {
         const SSE41: sse41::Sse41Impl = unsafe { sse41::Sse41Impl::new() };
         if std::arch::is_x86_feature_detected!("avx2") {
             const AVX2: avx2::Avx2Impl = unsafe { avx2::Avx2Impl::new() };
-            return &[
-                AvailableImpl::Avx2(AVX2),
-                AvailableImpl::Sse41(SSE41),
-                AvailableImpl::Generic(GENERIC),
-            ];
+            return &[AvailableImpl::Avx2(AVX2), AvailableImpl::Sse41(SSE41), AvailableImpl::Generic(GENERIC)];
         } else {
             return &[AvailableImpl::Sse41(SSE41), AvailableImpl::Generic(GENERIC)];
         }
@@ -88,21 +84,13 @@ macro_rules! dispatch_simd_impl {
     };
     ($available_impl:expr, |$simd_impl:ident| $body:expr) => {
         match $available_impl {
-            $crate::color::AvailableImpl::Generic(i) => {
-                i.dispatch(|$simd_impl: $crate::color::GenericImpl| $body)
-            }
+            $crate::color::AvailableImpl::Generic(i) => i.dispatch(|$simd_impl: $crate::color::GenericImpl| $body),
             #[cfg(all(target_arch = "x86_64", feature = "std"))]
-            $crate::color::AvailableImpl::Sse41(i) => {
-                i.dispatch(|$simd_impl: $crate::color::sse41::Sse41Impl| $body)
-            }
+            $crate::color::AvailableImpl::Sse41(i) => i.dispatch(|$simd_impl: $crate::color::sse41::Sse41Impl| $body),
             #[cfg(all(target_arch = "x86_64", feature = "std"))]
-            $crate::color::AvailableImpl::Avx2(i) => {
-                i.dispatch(|$simd_impl: $crate::color::avx2::Avx2Impl| $body)
-            }
+            $crate::color::AvailableImpl::Avx2(i) => i.dispatch(|$simd_impl: $crate::color::avx2::Avx2Impl| $body),
             #[cfg(all(target_arch = "aarch64", feature = "std"))]
-            $crate::color::AvailableImpl::Neon(i) => {
-                i.dispatch(|$simd_impl: $crate::color::neon::NeonImpl| $body)
-            }
+            $crate::color::AvailableImpl::Neon(i) => i.dispatch(|$simd_impl: $crate::color::neon::NeonImpl| $body),
         }
     };
 }
@@ -125,12 +113,7 @@ pub(crate) trait SelectedImpl: Copy + Sync + Send + 'static {
     }
     /// dst[i] = blend(src * tint_fn(), dst[i]) // As unorm
     /// blend fn is (ONE, ONE_MINUS_SRC_ALPHA)
-    fn egui_blend_u8_slice_one_src_tinted_fn(
-        self,
-        src: [u8; 4],
-        mut tint_fn: impl FnMut() -> [u8; 4],
-        dst: &mut [[u8; 4]],
-    ) {
+    fn egui_blend_u8_slice_one_src_tinted_fn(self, src: [u8; 4], mut tint_fn: impl FnMut() -> [u8; 4], dst: &mut [[u8; 4]]) {
         for pixel in dst.iter_mut() {
             *pixel = self.egui_blend_u8(self.unorm_mult4x4(tint_fn(), src), *pixel);
         }
@@ -175,12 +158,7 @@ pub(crate) trait SelectedImpl: Copy + Sync + Send + 'static {
             dst = u32::to_le_bytes((res & 0x00000000FFFFFFFF) as u32);
         }
 
-        [
-            dst[0].saturating_add(src[0]),
-            dst[1].saturating_add(src[1]),
-            dst[2].saturating_add(src[2]),
-            dst[3].saturating_add(src[3]),
-        ]
+        [dst[0].saturating_add(src[0]), dst[1].saturating_add(src[1]), dst[2].saturating_add(src[2]), dst[3].saturating_add(src[3])]
     }
 
     #[inline(always)]
@@ -206,12 +184,7 @@ pub fn vec4_to_u8x4(v: &Vec4) -> [u8; 4] {
 
 #[inline(always)]
 pub fn u8x4_to_vec4(v: &[u8; 4]) -> Vec4 {
-    vec4(
-        v[0] as f32 / 255.0,
-        v[1] as f32 / 255.0,
-        v[2] as f32 / 255.0,
-        v[3] as f32 / 255.0,
-    )
+    vec4(v[0] as f32 / 255.0, v[1] as f32 / 255.0, v[2] as f32 / 255.0, v[3] as f32 / 255.0)
 }
 
 /// transforms 4 bytes RGBA into 8 bytes 0R0G0B0A

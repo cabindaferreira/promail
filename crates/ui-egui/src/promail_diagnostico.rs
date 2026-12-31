@@ -67,7 +67,7 @@ pub struct Facts<'a> {
 
 /// The message's subject.
 pub fn subject(version: &str) -> String {
-    format!("Diagnóstico do Promail {version}")
+    crate::sayf!("Diagnóstico do Promail {version}" => "Promail diagnostics {version}")
 }
 
 /// The message's text: counts and timings only.
@@ -77,49 +77,52 @@ pub fn body(s: &Session, f: &Facts) -> String {
         out.push_str(&l);
         out.push('\n');
     };
-    line("Diagnóstico do Promail".into());
-    line("(Sem conteúdo de mensagens, assuntos, endereços nem palavras-passe.)".into());
+    line(crate::say("Diagnóstico do Promail").into());
+    line(crate::say("(Sem conteúdo de mensagens, assuntos, endereços nem palavras-passe.)").into());
     line(String::new());
-    line(format!("Versão: {}", f.version));
-    line(format!("Sistema: {} ({})", std::env::consts::OS, std::env::consts::ARCH));
+    line(crate::sayf!("Versão: {}" => "Version: {}", f.version));
+    line(crate::sayf!("Sistema: {} ({})" => "System: {} ({})", std::env::consts::OS, std::env::consts::ARCH));
     let folders: usize = s.accounts.iter().map(|a| a.folders.len()).sum();
     let messages: u64 = s.accounts.iter().flat_map(|a| &a.folders).map(|f| u64::from(f.total)).sum();
-    line(format!("Contas: {}", s.accounts.len()));
-    line(format!("Pastas: {folders}"));
-    line(format!("Mensagens guardadas no PC: {messages}"));
-    line(format!("Pastas em memória: {} ({} resumos)", s.cached_folders().0, s.cached_folders().1));
+    line(crate::sayf!("Contas: {}" => "Accounts: {}", s.accounts.len()));
+    line(crate::sayf!("Pastas: {folders}" => "Folders: {folders}"));
+    line(crate::sayf!("Mensagens guardadas no PC: {messages}" => "Messages kept on the PC: {messages}"));
+    line(crate::sayf!("Pastas em memória: {} ({} resumos)" => "Folders in memory: {} ({} summaries)", s.cached_folders().0, s.cached_folders().1));
     line(match f.data_size {
-        Some((bytes, guess)) => format!("Tamanho da pasta de dados: {}{}", size(bytes), if guess { " (pelo menos)" } else { "" }),
-        None => "Tamanho da pasta de dados: desconhecido".into(),
+        Some((bytes, guess)) => {
+            crate::sayf!("Tamanho da pasta de dados: {}{}" => "Size of the data folder: {}{}", size(bytes), if guess { crate::say(" (pelo menos)") } else { "" })
+        }
+        None => crate::say("Tamanho da pasta de dados: desconhecido").into(),
     });
     if let Some(p) = &f.performance {
-        line(format!("Desempenho: {p}"));
+        line(crate::sayf!("Desempenho: {p}" => "Performance: {p}"));
     }
     match f.frames.summary() {
-        Some((p50, p99, max)) => line(format!(
-            "Fotogramas ({} nesta sessão, {} lentos): mediana {} ms, p99 {} ms, máximo {} ms (últimos {})",
-            f.frames.count,
-            f.frames.slow,
-            p50.as_millis(),
-            p99.as_millis(),
-            max.as_millis(),
-            f.frames.last.len()
-        )),
-        None => line("Fotogramas: ainda sem medições".into()),
+        Some((p50, p99, max)) => line(
+            crate::sayf!("Fotogramas ({} nesta sessão, {} lentos): mediana {} ms, p99 {} ms, máximo {} ms (últimos {})" => "Frames ({} this session, {} slow): median {} ms, p99 {} ms, maximum {} ms (last {})",
+                f.frames.count,
+                f.frames.slow,
+                p50.as_millis(),
+                p99.as_millis(),
+                max.as_millis(),
+                f.frames.last.len()
+            ),
+        ),
+        None => line(crate::say("Fotogramas: ainda sem medições").into()),
     }
     line(String::new());
     match f.log {
         Some(log) => {
             let slow = slow_lines(log);
-            line(format!("Últimas linhas «slow:» do registo ({}):", slow.len()));
+            line(crate::sayf!("Últimas linhas «slow:» do registo ({}):" => "Last “slow:” lines of the log ({}):", slow.len()));
             if slow.is_empty() {
-                line("(nenhuma)".into());
+                line(crate::say("(nenhuma)").into());
             }
             for l in slow {
                 line(l);
             }
         }
-        None => line("Registo: não foi possível lê-lo.".into()),
+        None => line(crate::say("Registo: não foi possível lê-lo.").into()),
     }
     out
 }
@@ -133,7 +136,7 @@ pub fn slow_lines(log: &str) -> Vec<String> {
 
 /// A log line with anything that looks like an address (a word with `@` in it) replaced.
 fn scrubbed(l: &str) -> String {
-    let words: Vec<&str> = l.split(' ').map(|w| if w.contains('@') { "[endereço]" } else { w }).collect();
+    let words: Vec<&str> = l.split(' ').map(|w| if w.contains('@') { crate::say("[endereço]") } else { w }).collect();
     words.join(" ").chars().filter(|c| !c.is_control()).take(LINE_MAX).collect()
 }
 

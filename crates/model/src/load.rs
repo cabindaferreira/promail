@@ -39,9 +39,9 @@ impl Tier {
     /// Its name as the settings show it.
     pub fn name(self) -> &'static str {
         match self {
-            Tier::Low => "Leve",
+            Tier::Low => crate::say("Leve"),
             Tier::Normal => "Normal",
-            Tier::High => "Máximo",
+            Tier::High => crate::say("Máximo"),
         }
     }
 }
@@ -87,17 +87,17 @@ impl Machine {
     pub fn said(&self) -> String {
         let mut parts = Vec::new();
         if let Some(m) = self.memory_mb {
-            parts.push(format!("{} GB de memória", (m + 512) / 1024));
+            parts.push(crate::sayf!("{} GB de memória" => "{} GB of memory", (m + 512) / 1024));
         }
         if self.cpus > 0 {
-            parts.push(format!("{} núcleos", self.cpus));
+            parts.push(crate::sayf!("{} núcleos" => "{} cores", self.cpus));
         }
         if self.software_graphics {
-            parts.push("gráficos por software".to_string());
+            parts.push(crate::say("gráficos por software").to_string());
         } else if self.basic_graphics {
-            parts.push("placa gráfica antiga (OpenGL)".to_string());
+            parts.push(crate::say("placa gráfica antiga (OpenGL)").to_string());
         }
-        if parts.is_empty() { "capacidade do PC desconhecida".to_string() } else { parts.join(", ") }
+        if parts.is_empty() { crate::say("capacidade do PC desconhecida").to_string() } else { parts.join(", ") }
     }
 }
 

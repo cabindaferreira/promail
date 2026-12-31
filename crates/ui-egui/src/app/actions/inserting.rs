@@ -155,7 +155,7 @@ impl MailApp {
                 || !SIGNATURE_PICTURE_TYPES.contains(&mime)
             {
                 self.session
-                    .notice(format!("{name} não pode entrar na assinatura: use PNG, JPEG, GIF ou WebP (até 25 MB), no máximo 10 imagens"), true);
+                    .notice(crate::sayf!("{name} não pode entrar na assinatura: use PNG, JPEG, GIF ou WebP (até 25 MB), no máximo 10 imagens" => "{name} can't go in the signature: use PNG, JPEG, GIF or WebP (up to 25 MB), 10 pictures at most"), true);
                 continue;
             }
             let cid = (1..).map(promail_engine::mime::signature_cid).find(|c| !f.compose.inline.iter().any(|p| &p.cid == c)).unwrap_or_default();
@@ -184,7 +184,7 @@ impl MailApp {
         let bytes = read_capped(&path, READ_MAX + 1).ok().filter(|b| b.len() as u64 <= READ_MAX);
         let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
         if !bytes.is_some_and(|b| f.choose_template_picture(photo, &b)) {
-            self.session.notice(format!("{name} não pode ser usada: escolha uma imagem PNG, JPEG, GIF ou WebP (até 25 MB)"), true);
+            self.session.notice(crate::sayf!("{name} não pode ser usada: escolha uma imagem PNG, JPEG, GIF ou WebP (até 25 MB)" => "{name} can't be used: choose a PNG, JPEG, GIF or WebP picture (up to 25 MB)"), true);
         }
     }
 
@@ -198,7 +198,7 @@ impl MailApp {
         let bytes = read_capped(&path, (25 << 20) + 1).unwrap_or_default();
         let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
         if bytes.len() > 25 << 20 || !f.change_picture(n, &bytes) {
-            self.session.notice(format!("{name} não pode ser usada: escolha uma imagem PNG, JPEG, GIF ou WebP (até 25 MB)"), true);
+            self.session.notice(crate::sayf!("{name} não pode ser usada: escolha uma imagem PNG, JPEG, GIF ou WebP (até 25 MB)" => "{name} can't be used: choose a PNG, JPEG, GIF or WebP picture (up to 25 MB)"), true);
         }
     }
 
@@ -219,13 +219,13 @@ impl MailApp {
             None => self.services.clipboard_picture().and_then(|b| visual::picture_code(&b)),
         };
         let Some(code) = code else {
-            self.session.notice("Não há nenhuma assinatura copiada. Selecione a assinatura no Outlook, no Gmail ou noutro programa, copie-a (Ctrl+C) e volte a carregar em «Colar assinatura».", true);
+            self.session.notice(crate::say("Não há nenhuma assinatura copiada. Selecione a assinatura no Outlook, no Gmail ou noutro programa, copie-a (Ctrl+C) e volte a carregar em «Colar assinatura»."), true);
             return;
         };
         let mut acts = Vec::new();
         let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
         let Some((web, lost)) = f.use_pasted(&self.session, &code, &mut acts) else {
-            self.session.notice("Dê primeiro um nome válido à assinatura que está a editar.", true);
+            self.session.notice(crate::say("Dê primeiro um nome válido à assinatura que está a editar."), true);
             return;
         };
         for a in acts {
@@ -234,7 +234,9 @@ impl MailApp {
         self.session.fetch_pictures(&web);
         if lost > 0 {
             self.session.notice(
-                "Uma imagem não veio com a cópia, porque o outro programa não a entregou. Use «Trocar imagem…» para a escolher do computador.",
+                crate::say(
+                    "Uma imagem não veio com a cópia, porque o outro programa não a entregou. Use «Trocar imagem…» para a escolher do computador.",
+                ),
                 true,
             );
         }
@@ -299,7 +301,7 @@ impl MailApp {
         let Some(Dialog::Signature(f)) = &self.ui.dialog else { return };
         let (name, list) = f.to_export(&self.session, all);
         if list.is_empty() {
-            self.session.notice("Não há nenhuma assinatura para exportar.", true);
+            self.session.notice(crate::say("Não há nenhuma assinatura para exportar."), true);
             return;
         }
         let n = list.len();
@@ -310,13 +312,17 @@ impl MailApp {
         } else {
             let Some(path) = self.services.save_path(&name) else { return };
             if let Err(e) = std::fs::write(&path, &bytes) {
-                self.session.notice(format!("Não foi possível guardar o ficheiro: {e}"), true);
+                self.session.notice(crate::sayf!("Não foi possível guardar o ficheiro: {e}" => "The file couldn't be saved: {e}"), true);
                 return;
             }
             path.file_name().unwrap_or_default().to_string_lossy().to_string()
         };
-        let what = if n == 1 { "1 assinatura exportada".to_string() } else { format!("{n} assinaturas exportadas") };
-        self.session.notice(format!("{what} para {file}."), false);
+        let what = if n == 1 {
+            crate::say("1 assinatura exportada").to_string()
+        } else {
+            crate::sayf!("{n} assinaturas exportadas" => "{n} signatures exported")
+        };
+        self.session.notice(crate::sayf!("{what} para {file}." => "{what} to {file}."), false);
     }
 
     /// Promail: signatures from a file Promail exported, or one saved as a web page (Outlook's
@@ -333,7 +339,7 @@ impl MailApp {
         let bytes = match read_capped(&path, most + 1) {
             Ok(b) if b.len() as u64 <= most => b,
             _ => {
-                self.session.notice(format!("Não foi possível ler {file}."), true);
+                self.session.notice(crate::sayf!("Não foi possível ler {file}." => "{file} couldn't be read."), true);
                 return;
             }
         };
@@ -346,14 +352,14 @@ impl MailApp {
         };
         if found.is_empty() {
             self.session
-                .notice(format!("{file} não tem assinaturas. Escolha um ficheiro exportado pelo Promail ou uma assinatura .htm do Outlook."), true);
+                .notice(crate::sayf!("{file} não tem assinaturas. Escolha um ficheiro exportado pelo Promail ou uma assinatura .htm do Outlook." => "{file} has no signatures. Choose a file exported by Promail or an Outlook .htm signature."), true);
             return;
         }
         // The one being edited is kept first, as on picking another.
         let mut acts = Vec::new();
         let Some(Dialog::Signature(f)) = self.ui.dialog.as_mut() else { return };
         if !f.keep_first(&mut acts) {
-            self.session.notice("Dê primeiro um nome válido à assinatura que está a editar.", true);
+            self.session.notice(crate::say("Dê primeiro um nome válido à assinatura que está a editar."), true);
             return;
         }
         let account = f.account.clone();
@@ -371,7 +377,7 @@ impl MailApp {
                     f.names.push(name.clone());
                     added.push(name);
                 }
-                Ok(_) => why = Some("está vazia".to_string()),
+                Ok(_) => why = Some(crate::say("está vazia").to_string()),
                 Err(e) => why = Some(e.to_string()),
             }
         }
@@ -379,10 +385,10 @@ impl MailApp {
             f.imported(&self.session, &added);
         }
         let text = match (added.as_slice(), why) {
-            ([], why) => format!("Nenhuma assinatura foi importada: {}.", why.unwrap_or_default()),
-            ([one], None) => format!("Assinatura «{one}» importada."),
-            (many, None) => format!("{} assinaturas importadas.", many.len()),
-            (some, Some(why)) => format!("{} importadas; as outras não: {why}.", some.len()),
+            ([], why) => crate::sayf!("Nenhuma assinatura foi importada: {}." => "No signature was imported: {}.", why.unwrap_or_default()),
+            ([one], None) => crate::sayf!("Assinatura «{one}» importada." => "Signature “{one}” imported."),
+            (many, None) => crate::sayf!("{} assinaturas importadas." => "{} signatures imported.", many.len()),
+            (some, Some(why)) => crate::sayf!("{} importadas; as outras não: {why}." => "{} imported; the others weren't: {why}.", some.len()),
         };
         self.session.notice(text, added.is_empty());
     }

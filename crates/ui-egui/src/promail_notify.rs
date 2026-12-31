@@ -175,7 +175,7 @@ pub(crate) fn bell_mail(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Act
         p.text(egui::pos2(left, rect.top() + 14.0), egui::Align2::LEFT_CENTER, &who, egui::FontId::proportional(13.0), t.text);
         p.text(egui::pos2(left, rect.top() + 31.0), egui::Align2::LEFT_CENTER, &subject, small, t.dim);
         let mailbox = s.account(&m.key.account).map(|a| a.config.email.clone()).unwrap_or_default();
-        let r = if several { r.on_hover_text(format!("Recebida em {mailbox}")) } else { r };
+        let r = if several { r.on_hover_text(crate::sayf!("Recebida em {mailbox}" => "Received in {mailbox}")) } else { r };
         if r.clicked() {
             acts.push(Action::Run("view.module", json!({"value": "mail"})));
             acts.push(Action::Run("message.reveal", json!({"key": m.key.to_id()})));
@@ -187,7 +187,7 @@ pub(crate) fn bell_mail(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Act
 /// The pause ("Não incomodar"), under the bell's lists.
 pub(crate) fn pause_menu(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
     if !s.prefs.notify {
-        ui.label(RichText::new("As notificações estão desligadas nas definições").small().color(t.dim));
+        ui.label(RichText::new(crate::say("As notificações estão desligadas nas definições")).small().color(t.dim));
         return;
     }
     let mut pause = |ui: &mut Ui, label: &str, v: serde_json::Value| {
@@ -197,19 +197,21 @@ pub(crate) fn pause_menu(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Ac
         }
     };
     if let Some(until) = s.notifications_paused() {
-        let day = if s.clock.local_day(until) == s.clock.local_day(s.clock.now) { "" } else { "amanhã, " };
-        ui.label(RichText::new(format!("Não incomodar até {day}{}", crate::calendar::hm(until, s))).color(t.accent));
-        pause(ui, "Voltar a notificar", json!(0));
+        let day = if s.clock.local_day(until) == s.clock.local_day(s.clock.now) { "" } else { crate::say("amanhã, ") };
+        ui.label(
+            RichText::new(crate::sayf!("Não incomodar até {day}{}" => "Do not disturb until {day}{}", crate::calendar::hm(until, s))).color(t.accent),
+        );
+        pause(ui, crate::say("Voltar a notificar"), json!(0));
         return;
     }
     if s.notifications_quiet() {
-        ui.label(RichText::new("Horário de silêncio: o correio chega sem aviso").small().color(t.dim));
+        ui.label(RichText::new(crate::say("Horário de silêncio: o correio chega sem aviso")).small().color(t.dim));
     }
-    ui.label(RichText::new("Não incomodar").small().color(t.dim));
+    ui.label(RichText::new(crate::say("Não incomodar")).small().color(t.dim));
     ui.horizontal(|ui| {
         pause(ui, "30 min", json!(30));
-        pause(ui, "1 hora", json!(60));
-        pause(ui, "Até amanhã", json!("tomorrow"));
+        pause(ui, crate::say("1 hora"), json!(60));
+        pause(ui, crate::say("Até amanhã"), json!("tomorrow"));
     });
 }
 

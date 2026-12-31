@@ -45,6 +45,41 @@ fn defaults_go_in_once_and_locks_hold() {
     assert!(s.prefs.plain_top_bar, "held after the next command");
 }
 
+/// Promail: an update that brings another default leaves what the person chose; where they chose
+/// nothing it's put in; and a default no longer given goes back to Promail's own.
+#[test]
+fn a_new_default_leaves_the_persons_choice() {
+    let red = org(json!({"settings": {"accent": "#f91b28"}}));
+    let yellow = org(json!({"settings": {"accent": "#ffd440", "plainTopBar": false}}));
+    // The package as it is given now.
+    let kit = || org(serde_json::from_str(include_str!("../../../../promail/procenter/policies.json")).unwrap());
+    // Nothing chosen: the organisation's, each in its turn, then none.
+    let mut s = sample_session("org-colour-none");
+    s.set_organisation(red.clone());
+    assert_eq!(s.prefs.accent, "#f91b28");
+    s.set_organisation(yellow.clone());
+    assert!(s.prefs.accent == "#ffd440" && !s.prefs.plain_top_bar);
+    s.set_organisation(kit());
+    assert!(s.prefs.accent.is_empty(), "the yellow an update put in goes: {}", s.prefs.accent);
+    // Yellow by one's own hand, or any colour: kept, whatever comes after, and at each start.
+    for colour in ["yellow", "blue", "#123456"] {
+        for first in [red.clone(), kit()] {
+            let mut s = sample_session(&format!("org-colour-{}", colour.trim_start_matches('#')));
+            s.set_organisation(first);
+            s.run("view.accent", &json!({"color": colour})).unwrap();
+            for then in [yellow.clone(), kit(), kit(), red.clone(), kit()] {
+                s.set_organisation(then);
+                assert_eq!(s.prefs.accent, colour);
+            }
+        }
+    }
+    // Chosen before there was any profile: kept too.
+    let mut s = sample_session("org-colour-before");
+    s.run("view.accent", &json!({"color": "green"})).unwrap();
+    s.set_organisation(yellow);
+    assert_eq!(s.prefs.accent, "green");
+}
+
 #[test]
 fn no_profile_changes_nothing() {
     let mut s = sample_session("org-none");

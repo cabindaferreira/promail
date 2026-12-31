@@ -23,16 +23,18 @@ pub(super) fn count(n: usize, one: &str, many: &str) -> String {
 
 /// An amount in cents, as it's written in Angola: 1.250.000 Kz, 89,90 €.
 pub(super) fn money(cents: i64, currency: &str) -> String {
+    // 1.250.000,50 in Portuguese, 1,250,000.50 in English.
+    let (thousands, point) = if promail_engine::model::words::portuguese() { ('.', ',') } else { (',', '.') };
     let whole = (cents / 100).to_string();
     let mut out = String::new();
     for (i, c) in whole.chars().enumerate() {
         if i > 0 && (whole.len() - i).is_multiple_of(3) {
-            out.push('.');
+            out.push(thousands);
         }
         out.push(c);
     }
     if cents % 100 != 0 {
-        out.push_str(&format!(",{:02}", cents % 100));
+        out.push_str(&format!("{point}{:02}", cents % 100));
     }
     format!(
         "{out} {}",
@@ -48,22 +50,22 @@ pub(super) fn money(cents: i64, currency: &str) -> String {
 pub(super) fn day(day: i64, now: i64) -> String {
     const MONTHS: [&str; 12] = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
     match now - day {
-        0 => return "hoje".into(),
-        1 => return "ontem".into(),
+        0 => return crate::say("hoje").into(),
+        1 => return crate::say("ontem").into(),
         _ => {}
     }
     let (y, m, d) = civil_from_days(day);
-    let month = usize::try_from(m).ok().and_then(|m| MONTHS.get(m.wrapping_sub(1))).copied().unwrap_or_default();
+    let month = usize::try_from(m).ok().and_then(|m| MONTHS.get(m.wrapping_sub(1))).copied().map(crate::say).unwrap_or_default();
     if y == civil_from_days(now).0 { format!("{d} {month}") } else { format!("{d} {month} {y}") }
 }
 
 fn due(day: i64, now: i64) -> String {
     match day - now {
-        0 => "Vence hoje".into(),
-        1 => "Vence amanhã".into(),
-        n if n > 0 => format!("Vence em {n} dias"),
-        -1 => "Venceu ontem".into(),
-        n => format!("Venceu há {} dias", -n),
+        0 => crate::say("Vence hoje").into(),
+        1 => crate::say("Vence amanhã").into(),
+        n if n > 0 => crate::sayf!("Vence em {n} dias" => "Due in {n} days"),
+        -1 => crate::say("Venceu ontem").into(),
+        n => crate::sayf!("Venceu há {} dias" => "{} days overdue", -n),
     }
 }
 
@@ -71,10 +73,10 @@ pub(super) fn show(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, page: P
     let look = s.look_state();
     egui::Frame::new().inner_margin(egui::Margin { left: 20, right: 20, top: 14, bottom: 0 }).show(ui, |ui| {
         let (title, about) = match page {
-            Page::Waiting => ("Por responder", "O Promail encontra sozinho o que ficou sem resposta"),
-            Page::Files => ("Anexos", "Todos os ficheiros recebidos e enviados"),
-            Page::Payments => ("Pagamentos", "Faturas e prazos encontrados nos e-mails"),
-            Page::Newsletters => ("Newsletters", "Todas as listas e publicidade num só sítio"),
+            Page::Waiting => (crate::say("Por responder"), crate::say("O Promail encontra sozinho o que ficou sem resposta")),
+            Page::Files => (crate::say("Anexos"), crate::say("Todos os ficheiros recebidos e enviados")),
+            Page::Payments => (crate::say("Pagamentos"), crate::say("Faturas e prazos encontrados nos e-mails")),
+            Page::Newsletters => ("Newsletters", crate::say("Todas as listas e publicidade num só sítio")),
         };
         ui.horizontal(|ui| {
             ui.set_height(32.0);
@@ -99,7 +101,7 @@ pub(super) fn show(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, page: P
             st.confirm = ask_twice(ui, t, &mut st.asks, c);
         }
         if look.busy {
-            let left = if look.left > 0 { format!("A ler os e-mails: faltam {}…", look.left) } else { "A ler os e-mails…".into() };
+            let left = if look.left > 0 { crate::sayf!("A ler os e-mails: faltam {}…" => "Reading your emails: {} to go…", look.left) } else { crate::say("A ler os e-mails…").into() };
             ui.add_space(6.0);
             crate::promail_ia::working(ui, t, &left);
         }
@@ -114,9 +116,8 @@ pub(super) fn show(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, page: P
             if look.missing > 0 && page != Page::Waiting {
                 ui.add_space(12.0);
                 ui.label(
-                    RichText::new(format!(
-                        "{} ainda não está neste computador, só no servidor: o que tem dentro não aparece aqui até ser descarregado.",
-                        count(look.missing, "mensagem", "mensagens")
+                    RichText::new(crate::sayf!("{} ainda não está neste computador, só no servidor: o que tem dentro não aparece aqui até ser descarregado." => "{} not on this computer yet, only on the server: what's inside doesn't appear here until downloaded.",
+                        count(look.missing, crate::say("mensagem"), crate::say("mensagens"))
                     ))
                     .small()
                     .color(t.faint),
@@ -138,23 +139,27 @@ fn actions(ui: &mut Ui, t: &Tokens, st: &mut State, page: Page) {
         Page::Waiting => {}
         Page::Files => {
             let n = st.chosen.len();
-            let label = if n == 0 { "Guardar selecionados".to_string() } else { format!("Guardar selecionados ({n})") };
+            let label = if n == 0 {
+                crate::say("Guardar selecionados").to_string()
+            } else {
+                crate::sayf!("Guardar selecionados ({n})" => "Save selected ({n})")
+            };
             if crate::promail_ia::button(ui, t, &label, n > 0, n > 0).clicked() {
                 let mut files: Vec<_> = st.chosen.iter().cloned().collect();
                 files.sort_by_key(|f| (f.0.to_id(), f.1));
                 st.asks.push(Ask::SaveFiles(files));
             }
-            ui.add(widgets::line_edit(&mut st.search).hint_text("Procurar ficheiro ou pessoa").desired_width(200.0));
+            ui.add(widgets::line_edit(&mut st.search).hint_text(crate::say("Procurar ficheiro ou pessoa")).desired_width(200.0));
         }
         Page::Payments => {
             let shown: Vec<Bill> = st.data.bills.clone();
-            if crate::promail_ia::button(ui, t, "Exportar para Excel", false, !shown.is_empty()).clicked() {
+            if crate::promail_ia::button(ui, t, crate::say("Exportar para Excel"), false, !shown.is_empty()).clicked() {
                 st.asks.push(Ask::Export(shown));
             }
             let total = totals(&st.data.bills);
             if !total.is_empty() {
                 ui.label(RichText::new(total).font(theme::semibold(crate::sizes::BODY)).color(t.text));
-                ui.label(RichText::new("Total por pagar:").color(t.dim));
+                ui.label(RichText::new(crate::say("Total por pagar:")).color(t.dim));
             }
         }
         Page::Newsletters => {
@@ -162,12 +167,15 @@ fn actions(ui: &mut Ui, t: &Tokens, st: &mut State, page: Page) {
             let never: Vec<String> =
                 st.data.lists.iter().filter(|n| n.left.is_none() && n.opened == 0 && by_itself(n)).map(|n| n.id.clone()).collect();
             if !never.is_empty() {
-                let label =
-                    if never.len() == 1 { "Cancelar a que nunca abre".to_string() } else { format!("Cancelar as {} que nunca abre", never.len()) };
+                let label = if never.len() == 1 {
+                    crate::say("Cancelar a que nunca abre").to_string()
+                } else {
+                    crate::sayf!("Cancelar as {} que nunca abre" => "Cancel the {} you never open", never.len())
+                };
                 if crate::promail_ia::button(ui, t, &label, true, true).clicked() {
                     st.confirm = Some(Confirm {
-                        text: format!("Pedir para sair de {}? As mensagens que já recebeu ficam.", count(never.len(), "lista", "listas")),
-                        yes: "Sim, cancelar",
+                        text: crate::sayf!("Pedir para sair de {}? As mensagens que já recebeu ficam." => "Ask to leave {}? The messages you already have stay.", count(never.len(), crate::say("lista"), crate::say("listas"))),
+                        yes: crate::say("Sim, cancelar"),
                         then: Ask::Leave(never),
                     });
                 }
@@ -191,7 +199,7 @@ fn ask_twice(ui: &mut Ui, t: &Tokens, asks: &mut Vec<Ask>, c: Confirm) -> Option
             if crate::promail_ia::button(ui, t, c.yes, true, true).clicked() {
                 answer = Some(true);
             }
-            if crate::promail_ia::button(ui, t, "Não", false, true).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+            if crate::promail_ia::button(ui, t, crate::say("Não"), false, true).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
                 answer = Some(false);
             }
         });
@@ -209,16 +217,22 @@ fn tabs(ui: &mut Ui, t: &Tokens, st: &mut State, page: Page) {
     let bills = |k: PaymentKind| d.bills.iter().filter(|b| b.state == k).count();
     let left = d.lists.iter().filter(|n| n.left.is_some()).count();
     let names: Vec<(&str, Option<usize>)> = match page {
-        Page::Waiting => vec![("Esperam por mim", Some(d.on_me.len())), ("Espero resposta", Some(d.on_them.len()))],
-        Page::Files => vec![("Todos", None), ("PDF", None), ("Folhas de cálculo", None), ("Documentos", None), ("Imagens", None)],
+        Page::Waiting => vec![(crate::say("Esperam por mim"), Some(d.on_me.len())), (crate::say("Espero resposta"), Some(d.on_them.len()))],
+        Page::Files => vec![
+            (crate::say("Todos"), None),
+            ("PDF", None),
+            (crate::say("Folhas de cálculo"), None),
+            (crate::say("Documentos"), None),
+            (crate::say("Imagens"), None),
+        ],
         Page::Payments => {
             vec![
-                ("Por pagar", Some(bills(PaymentKind::ToPay))),
-                ("Pagos", Some(bills(PaymentKind::Paid))),
-                ("Recebidos", Some(bills(PaymentKind::Received))),
+                (crate::say("Por pagar"), Some(bills(PaymentKind::ToPay))),
+                (crate::say("Pagos"), Some(bills(PaymentKind::Paid))),
+                (crate::say("Recebidos"), Some(bills(PaymentKind::Received))),
             ]
         }
-        Page::Newsletters => vec![("Ativas", Some(d.lists.len() - left)), ("Canceladas", Some(left))],
+        Page::Newsletters => vec![(crate::say("Ativas"), Some(d.lists.len() - left)), (crate::say("Canceladas"), Some(left))],
     };
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
@@ -318,7 +332,7 @@ fn name(a: &EmailAddress) -> &str {
 }
 
 fn subject(m: &Summary) -> &str {
-    if m.subject.trim().is_empty() { "(sem assunto)" } else { &m.subject }
+    if m.subject.trim().is_empty() { crate::say("(sem assunto)") } else { &m.subject }
 }
 
 fn waiting(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, on_me: &[Waiting], on_them: &[Waiting], busy: bool) {
@@ -329,14 +343,18 @@ fn waiting(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, on_me: &[Waitin
             ui,
             t,
             busy,
-            if mine { "Ninguém está à espera de uma resposta sua." } else { "Não há nada enviado por si à espera de resposta." },
+            if mine {
+                crate::say("Ninguém está à espera de uma resposta sua.")
+            } else {
+                crate::say("Não há nada enviado por si à espera de resposta.")
+            },
         );
     }
     for w in list {
         let ago = match w.days {
-            0 => "hoje".to_string(),
-            1 => "há 1 dia".into(),
-            n => format!("há {n} dias"),
+            0 => crate::say("hoje").to_string(),
+            1 => crate::say("há 1 dia").into(),
+            n => crate::sayf!("há {n} dias" => "{n} days ago"),
         };
         let row_of = Row {
             who: name(&w.who),
@@ -350,13 +368,20 @@ fn waiting(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, on_me: &[Waitin
         let key = &w.message.key;
         let asks = &mut st.asks;
         if row(s, t, ui, &row_of, |ui| {
-            if crate::promail_ia::button(ui, t, "Dispensar", false, true).on_hover_text("Não precisa de resposta: sai desta lista").clicked() {
+            if crate::promail_ia::button(ui, t, crate::say("Dispensar"), false, true)
+                .on_hover_text(crate::say("Não precisa de resposta: sai desta lista"))
+                .clicked()
+            {
                 asks.push(Ask::Run("mail.notWaiting", json!({"key": key.to_id()})));
             }
-            if mine && crate::promail_ia::button(ui, t, "Responder", false, true).clicked() {
+            if mine && crate::promail_ia::button(ui, t, crate::say("Responder"), false, true).clicked() {
                 asks.push(Ask::Reply(key.clone()));
             }
-            if !mine && crate::promail_ia::button(ui, t, "Lembrar", false, true).on_hover_text("Prepara um lembrete, para rever e enviar").clicked() {
+            if !mine
+                && crate::promail_ia::button(ui, t, crate::say("Lembrar"), false, true)
+                    .on_hover_text(crate::say("Prepara um lembrete, para rever e enviar"))
+                    .clicked()
+            {
                 asks.push(Ask::Run("mail.remind", json!({"key": key.to_id()})));
             }
         }) {
@@ -398,7 +423,11 @@ fn files(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, all: &[FoundFile]
             ui,
             t,
             busy,
-            if sought.is_empty() { "Não há ficheiros deste tipo nos seus e-mails." } else { "Nenhum ficheiro com esse nome ou dessa pessoa." },
+            if sought.is_empty() {
+                crate::say("Não há ficheiros deste tipo nos seus e-mails.")
+            } else {
+                crate::say("Nenhum ficheiro com esse nome ou dessa pessoa.")
+            },
         );
     }
     ui.add_space(14.0);
@@ -424,7 +453,7 @@ fn files(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, all: &[FoundFile]
 fn card(t: &Tokens, ui: &mut Ui, st: &mut State, f: &FoundFile, r: Rect, now: i64) {
     let id = (f.message.key.clone(), f.file.index);
     let resp = ui.interact(r, ui.scope_id().with(("file", &id)), Sense::click());
-    let from = if f.mine { "Enviado por si" } else { name(&f.message.from) };
+    let from = if f.mine { crate::say("Enviado por si") } else { name(&f.message.from) };
     widgets::named(ui, &resp, &format!("{}, {from}", f.file.name), true, None);
     let chosen = st.chosen.contains(&id);
     let radius = crate::sizes::SURFACE_RADIUS;
@@ -449,7 +478,7 @@ fn card(t: &Tokens, ui: &mut Ui, st: &mut State, f: &FoundFile, r: Rect, now: i6
     // Its tick, over the card, which opens it.
     let tick = Rect::from_min_size(r.min + vec2(8.0, 8.0), vec2(20.0, 20.0));
     let ticked = ui.interact(tick, ui.scope_id().with(("tick", &id)), Sense::click());
-    widgets::named(ui, &ticked, &format!("Selecionar {}", f.file.name), true, Some(chosen));
+    widgets::named(ui, &ticked, &crate::sayf!("Selecionar {}" => "Select {}", f.file.name), true, Some(chosen));
     if chosen || resp.contains_pointer() || ticked.has_focus() {
         let p = ui.painter();
         p.rect(
@@ -481,9 +510,9 @@ fn payments(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, all: &[Bill], 
             t,
             busy,
             match state {
-                PaymentKind::ToPay => "Não encontrei nada por pagar nos seus e-mails.",
-                PaymentKind::Paid => "Ainda não há pagamentos marcados como pagos.",
-                PaymentKind::Received => "Não encontrei comprovativos de pagamentos recebidos.",
+                PaymentKind::ToPay => crate::say("Não encontrei nada por pagar nos seus e-mails."),
+                PaymentKind::Paid => crate::say("Ainda não há pagamentos marcados como pagos."),
+                PaymentKind::Received => crate::say("Não encontrei comprovativos de pagamentos recebidos."),
             },
         );
     }
@@ -500,10 +529,9 @@ fn payments(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, all: &[Bill], 
                     ui.horizontal_wrapped(|ui| {
                         let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
                         icons::paint(ui.painter(), r, Icon::Warning, t.accent);
-                        ui.label(RichText::new("Aviso:").font(theme::semibold(crate::sizes::BODY)).color(t.text));
+                        ui.label(RichText::new(crate::say("Aviso:")).font(theme::semibold(crate::sizes::BODY)).color(t.text));
                         ui.label(
-                            RichText::new(format!(
-                                "o IBAN de {} mudou desde a última fatura. Confirme por telefone antes de pagar.",
+                            RichText::new(crate::sayf!("o IBAN de {} mudou desde a última fatura. Confirme por telefone antes de pagar." => "{}'s IBAN has changed since the last invoice. Confirm by phone before paying.",
                                 name(&b.message.from)
                             ))
                             .color(t.text),
@@ -525,31 +553,31 @@ fn payments(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, all: &[Bill], 
             initials: String::new(),
             icon: Some(Icon::Payments),
             what: subject(&b.message),
-            middle: (b.payment.amount.map_or_else(|| "sem valor".into(), |(c, cur)| money(c, cur)), t.text),
+            middle: (b.payment.amount.map_or_else(|| crate::say("sem valor").into(), |(c, cur)| money(c, cur)), t.text),
             side,
         };
         let asks = &mut st.asks;
         if row(s, t, ui, &row_of, |ui| {
             let more = widgets::icon_more(ui, "More actions", t);
             egui::Popup::menu(&more).show(|ui| {
-                if ui.button("Não é um pagamento").on_hover_text("Tira-o desta página").clicked() {
+                if ui.button(crate::say("Não é um pagamento")).on_hover_text(crate::say("Tira-o desta página")).clicked() {
                     asks.push(Ask::Run("payment.mark", json!({"id": b.id, "notAPayment": true})));
                     ui.close();
                 }
             });
             match state {
                 PaymentKind::ToPay => {
-                    if crate::promail_ia::button(ui, t, "Marcar pago", false, true).clicked() {
+                    if crate::promail_ia::button(ui, t, crate::say("Marcar pago"), false, true).clicked() {
                         asks.push(Ask::Run("payment.mark", json!({"id": b.id, "paid": true})));
                     }
                     if let Some(iban) = b.payment.ibans.first()
-                        && crate::promail_ia::button(ui, t, "Copiar IBAN", false, true).on_hover_text(iban).clicked()
+                        && crate::promail_ia::button(ui, t, crate::say("Copiar IBAN"), false, true).on_hover_text(iban).clicked()
                     {
                         ui.ctx().copy_text(iban.clone());
                     }
                 }
                 PaymentKind::Paid => {
-                    if crate::promail_ia::button(ui, t, "Ainda por pagar", false, true).clicked() {
+                    if crate::promail_ia::button(ui, t, crate::say("Ainda por pagar"), false, true).clicked() {
                         asks.push(Ask::Run("payment.mark", json!({"id": b.id, "paid": false})));
                     }
                 }
@@ -560,25 +588,30 @@ fn payments(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, all: &[Bill], 
         }
     }
     ui.add_space(10.0);
-    ui.label(RichText::new("Encontrado no texto dos e-mails e dos PDF. Uma fatura digitalizada (fotografia) pode não aparecer: confirme sempre os valores no documento.").small().color(t.faint));
+    ui.label(RichText::new(crate::say("Encontrado no texto dos e-mails e dos PDF. Uma fatura digitalizada (fotografia) pode não aparecer: confirme sempre os valores no documento.")).small().color(t.faint));
 }
 
 fn newsletters(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, all: &[Newsletter], busy: bool) {
     let left = st.tab == 1;
     let shown: Vec<&Newsletter> = all.iter().filter(|n| n.left.is_some() == left).collect();
     if shown.is_empty() {
-        return nothing(ui, t, busy, if left { "Ainda não cancelou nenhuma lista." } else { "Não recebeu newsletters nos últimos três meses." });
+        return nothing(
+            ui,
+            t,
+            busy,
+            if left { crate::say("Ainda não cancelou nenhuma lista.") } else { crate::say("Não recebeu newsletters nos últimos três meses.") },
+        );
     }
     let now = today(&s.clock);
     for n in shown {
         let often = match n.per_month.round() as i64 {
-            0 | 1 => "1 por mês".to_string(),
-            m => format!("{m} por mês"),
+            0 | 1 => crate::say("1 por mês").to_string(),
+            m => crate::sayf!("{m} por mês" => "{m} a month"),
         };
         let opens = match (n.opened, n.count) {
-            (0, _) => "nunca abre".to_string(),
-            (o, c) if o * 4 >= c * 3 => "abre quase sempre".into(),
-            (o, c) => format!("abre 1 em cada {}", (c as f32 / o as f32).round().max(2.0)),
+            (0, _) => crate::say("nunca abre").to_string(),
+            (o, c) if o * 4 >= c * 3 => crate::say("abre quase sempre").into(),
+            (o, c) => crate::sayf!("abre 1 em cada {}" => "1 in {} opened", (c as f32 / o as f32).round().max(2.0)),
         };
         let row_of = Row {
             who: name(&n.from),
@@ -588,33 +621,33 @@ fn newsletters(s: &Session, t: &Tokens, ui: &mut Ui, st: &mut State, all: &[News
             what: subject(&n.newest),
             middle: (often, t.dim),
             side: match n.left {
-                Some(at) => (format!("cancelada {}", day(s.clock.local_day(at), now)), t.dim),
+                Some(at) => (crate::sayf!("cancelada {}" => "cancelled {}", day(s.clock.local_day(at), now)), t.dim),
                 None => (opens, t.dim),
             },
         };
         let (asks, confirm) = (&mut st.asks, &mut st.confirm);
         if row(s, t, ui, &row_of, |ui| {
-            if crate::promail_ia::button(ui, t, "Apagar todas", false, true).clicked() {
+            if crate::promail_ia::button(ui, t, crate::say("Apagar todas"), false, true).clicked() {
                 *confirm = Some(Confirm {
-                    text: format!("Apagar {} de {}? Vão para os Itens eliminados.", count(n.count, "mensagem", "mensagens"), name(&n.from)),
-                    yes: "Sim, apagar",
+                    text: crate::sayf!("Apagar {} de {}? Vão para os Itens eliminados." => "Delete {} from {}? They go to Deleted Items.", count(n.count, crate::say("mensagem"), crate::say("mensagens")), name(&n.from)),
+                    yes: crate::say("Sim, apagar"),
                     then: Ask::Run("newsletter.delete", json!({"id": n.id})),
                 });
             }
             if left {
-                if crate::promail_ia::button(ui, t, "Continua a chegar", false, true)
-                    .on_hover_text("Volta às ativas, para cancelar outra vez")
+                if crate::promail_ia::button(ui, t, crate::say("Continua a chegar"), false, true)
+                    .on_hover_text(crate::say("Volta às ativas, para cancelar outra vez"))
                     .clicked()
                 {
                     asks.push(Ask::Run("newsletter.undoCancel", json!({"id": n.id})));
                 }
             } else {
                 let tip = match &n.unsubscribe {
-                    None => "Esta lista não diz como sair dela",
-                    Some(_) if by_itself(n) => "Pede para sair desta lista",
-                    Some(_) => "Abre a página desta lista, para confirmar lá a saída",
+                    None => crate::say("Esta lista não diz como sair dela"),
+                    Some(_) if by_itself(n) => crate::say("Pede para sair desta lista"),
+                    Some(_) => crate::say("Abre a página desta lista, para confirmar lá a saída"),
                 };
-                if crate::promail_ia::button(ui, t, "Cancelar", false, n.unsubscribe.is_some())
+                if crate::promail_ia::button(ui, t, crate::say("Cancelar"), false, n.unsubscribe.is_some())
                     .on_hover_text(tip)
                     .on_disabled_hover_text(tip)
                     .clicked()

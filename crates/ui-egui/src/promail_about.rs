@@ -10,6 +10,8 @@ use crate::theme::{self, Tokens};
 use crate::{Action, UpdateCheckSaid, UpdateState};
 
 const NOTES: &str = include_str!("../../../promail/NOTAS-VERSAO.md");
+/// The latest versions' in English, where the interface isn't in Portuguese.
+const NOTES_EN: &str = include_str!("../../../promail/RELEASE-NOTES.en.md");
 const DEVELOPER: &str = "João C. Ferreira";
 const LINKEDIN: &str = "https://www.linkedin.com/in/cabindaferreira/";
 
@@ -27,7 +29,7 @@ pub fn versions(notes: &str) -> Vec<Version<'_>> {
     for line in notes.lines() {
         if let Some(h) = line.strip_prefix("## ") {
             inside = false;
-            if let Some(n) = h.trim().strip_prefix("Novidades da ") {
+            if let Some(n) = h.trim().strip_prefix("Novidades da ").or_else(|| h.trim().strip_prefix("What's new in ")) {
                 out.push(Version { number: n.trim(), points: Vec::new() });
                 inside = true;
             }
@@ -70,10 +72,10 @@ pub fn title(t: &Tokens, ui: &mut Ui, text: &str) {
 pub fn developer(t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        ui.label(RichText::new("Desenvolvido por").color(t.dim));
+        ui.label(RichText::new(crate::say("Desenvolvido por")).color(t.dim));
         let link = ui.link(RichText::new(DEVELOPER).color(t.accent).strong());
         crate::widgets::named(ui, &link, DEVELOPER, true, None);
-        if link.on_hover_text("Abrir o perfil no LinkedIn").clicked() {
+        if link.on_hover_text(crate::say("Abrir o perfil no LinkedIn")).clicked() {
             acts.push(Action::OpenUrl(LINKEDIN.into()));
         }
     });
@@ -91,24 +93,37 @@ pub fn updates(
 ) {
     use promail_engine::UpdateCheck;
     frame(t, ui, |ui| {
-        title(t, ui, "Atualizações");
+        title(t, ui, crate::say("Atualizações"));
         match update {
             UpdateState::Downloading { version, done, total } => {
-                ui.label(RichText::new(format!("A descarregar o Promail {version}…")).color(t.text));
+                ui.label(RichText::new(crate::sayf!("A descarregar o Promail {version}…" => "Downloading Promail {version}…")).color(t.text));
                 ui.add_space(4.0);
                 let part = if *total > 0 { (*done as f32 / *total as f32).clamp(0.0, 1.0) } else { 0.0 };
                 ui.add(egui::ProgressBar::new(part).desired_width(ui.available_width()).fill(t.accent).show_percentage());
-                ui.label(RichText::new("Pode continuar a usar o Promail.").color(t.dim).size(crate::sizes::CAPTION));
+                ui.label(RichText::new(crate::say("Pode continuar a usar o Promail.")).color(t.dim).size(crate::sizes::CAPTION));
             }
             UpdateState::Ready { version, asks } => {
-                ui.add(egui::Label::new(RichText::new(format!("O Promail {version} está pronto a instalar.")).color(t.text).strong()).wrap());
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(crate::sayf!("O Promail {version} está pronto a instalar." => "Promail {version} is ready to install."))
+                            .color(t.text)
+                            .strong(),
+                    )
+                    .wrap(),
+                );
                 ui.add_space(6.0);
-                if crate::widgets::accent_button(ui, Icon::Sync, crate::widgets::Label::shown("Restart now", "Reiniciar e atualizar"), t, true)
-                    .clicked()
+                if crate::widgets::accent_button(
+                    ui,
+                    Icon::Sync,
+                    crate::widgets::Label::shown("Restart now", crate::say("Reiniciar e atualizar")),
+                    t,
+                    true,
+                )
+                .clicked()
                 {
                     acts.push(Action::RestartToUpdate);
                 }
-                let mut note = "O Promail fecha, instala-se e volta a abrir. Se preferir, instala-se quando o fechar.".to_string();
+                let mut note = crate::say("O Promail fecha, instala-se e volta a abrir. Se preferir, instala-se quando o fechar.").to_string();
                 if let Some(a) = asks.say() {
                     note.push(' ');
                     note.push_str(a);
@@ -120,7 +135,7 @@ pub fn updates(
                 if crate::widgets::accent_button(
                     ui,
                     Icon::Sync,
-                    crate::widgets::Label::shown("Check for updates", "Procurar atualizações"),
+                    crate::widgets::Label::shown("Check for updates", crate::say("Procurar atualizações")),
                     t,
                     !checking,
                 )
@@ -133,24 +148,31 @@ pub fn updates(
                     (UpdateCheckSaid::Checking, _) | (_, UpdateCheck::Checking) => {
                         ui.horizontal(|ui| {
                             ui.spinner();
-                            ui.label(RichText::new("A procurar…").color(t.dim));
+                            ui.label(RichText::new(crate::say("A procurar…")).color(t.dim));
                         });
                     }
                     (UpdateCheckSaid::UpToDate, _) | (_, UpdateCheck::UpToDate(_)) => {
-                        ui.label(RichText::new("✔ Tem a versão mais recente.").color(t.dim));
+                        ui.label(RichText::new(crate::say("✔ Tem a versão mais recente.")).color(t.dim));
                     }
                     (UpdateCheckSaid::Failed(e), _) | (_, UpdateCheck::Failed(e)) => {
-                        ui.add(egui::Label::new(RichText::new(format!("Não foi possível procurar: {e}")).color(t.danger)).wrap());
+                        ui.add(
+                            egui::Label::new(RichText::new(crate::sayf!("Não foi possível procurar: {e}" => "Couldn't check: {e}")).color(t.danger))
+                                .wrap(),
+                        );
                     }
                     (_, UpdateCheck::Available(r)) => {
                         let name = r.tag.trim_start_matches("promail-").trim_start_matches('v').to_string();
-                        ui.label(RichText::new(format!("Há uma versão nova: {name}.")).color(t.text).strong());
-                        if ui.link("Abrir a página da versão").on_hover_text(&r.page).clicked() {
+                        ui.label(
+                            RichText::new(crate::sayf!("Há uma versão nova: {name}." => "There's a new version: {name}.")).color(t.text).strong(),
+                        );
+                        if ui.link(crate::say("Abrir a página da versão")).on_hover_text(&r.page).clicked() {
                             acts.push(Action::OpenUrl(r.page.clone()));
                         }
                     }
                     _ => {
-                        ui.label(RichText::new(format!("Versão instalada: {}", env!("CARGO_PKG_VERSION"))).color(t.dim));
+                        ui.label(
+                            RichText::new(crate::sayf!("Versão instalada: {}" => "Installed version: {}", env!("CARGO_PKG_VERSION"))).color(t.dim),
+                        );
                     }
                 }
             }
@@ -161,9 +183,13 @@ pub fn updates(
 /// The versions' history, this one open.
 pub fn history(t: &Tokens, ui: &mut Ui) {
     let current = env!("CARGO_PKG_VERSION");
-    for v in versions(NOTES) {
+    for v in versions(if promail_engine::model::words::portuguese() { NOTES } else { NOTES_EN }) {
         let this = v.number == current;
-        let title = if this { format!("Versão {} (esta)", v.number) } else { format!("Versão {}", v.number) };
+        let title = if this {
+            crate::sayf!("Versão {} (esta)" => "Version {} (this one)", v.number)
+        } else {
+            crate::sayf!("Versão {}" => "Version {}", v.number)
+        };
         egui::CollapsingHeader::new(RichText::new(title).color(t.text).strong()).id_salt(("promail-version", v.number)).default_open(this).show(
             ui,
             |ui| {

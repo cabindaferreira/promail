@@ -30,7 +30,7 @@ impl AiProvider {
             AiProvider::Anthropic => "Anthropic (Claude)",
             AiProvider::Gemini => "Google Gemini",
             AiProvider::DeepSeek => "DeepSeek",
-            AiProvider::Compatible => "Compatível com OpenAI",
+            AiProvider::Compatible => crate::say("Compatível com OpenAI"),
         }
     }
 

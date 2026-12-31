@@ -18,7 +18,8 @@ pub(in crate::panes::backstage) fn notifications(s: &Session, t: &Tokens, ui: &m
             if s.prefs.notify_sound {
                 tones(s, t, ui, acts);
             }
-            let (label, about) = ("Foto da caixa de correio", Some("A notificação mostra a foto da caixa onde o e-mail chegou"));
+            let (label, about) =
+                (crate::say("Foto da caixa de correio"), Some(crate::say("A notificação mostra a foto da caixa onde o e-mail chegou")));
             switch_row(s, ui, t, false, Switch { label, about, on: s.prefs.notify_photo, cmd: "view.notifyPhoto" }, acts);
         }
         // With both on, Other's mail is announced only when asked (issue #199).
@@ -37,19 +38,19 @@ fn tones(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     const CMD: &str = "view.notifyTone";
     let tones = crate::promail_notify::TONES;
     let now = tones.iter().find(|o| o.0 == s.prefs.notify_tone).copied().unwrap_or(tones[0]);
-    let label = "Som das notificações";
-    setting_by(s, CMD, ui, t, false, label, Some("Sons próprios do Promail, curtos e suaves; cada um toca quando o escolhe"), |ui| {
+    let label = crate::say("Som das notificações");
+    setting_by(s, CMD, ui, t, false, label, Some(crate::say("Sons próprios do Promail, curtos e suaves; cada um toca quando o escolhe")), |ui| {
         ui.horizontal(|ui| {
-            let r = egui::ComboBox::from_id_salt("notify-tone").selected_text(now.1).width(150.0).show_ui(ui, |ui| {
+            let r = egui::ComboBox::from_id_salt("notify-tone").selected_text(crate::say(now.1)).width(150.0).show_ui(ui, |ui| {
                 for (code, name) in tones {
-                    if ui.selectable_label(code == now.0, name).clicked() {
+                    if ui.selectable_label(code == now.0, crate::say(name)).clicked() {
                         acts.push(Action::Run(CMD, json!({ "value": code })));
                         acts.push(Action::PlayTone(code));
                     }
                 }
             });
             widgets::named(ui, &r.response, label, true, None);
-            if ui.button("Ouvir").clicked() {
+            if ui.button(crate::say("Ouvir")).clicked() {
                 acts.push(Action::PlayTone(now.0));
             }
         });
@@ -61,8 +62,8 @@ fn tones(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
 fn when_announced(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {
     const CMD: &str = "notify.when";
     let when = &s.prefs.notify_when;
-    let label = "Mostrar o início da mensagem";
-    setting_by(s, CMD, ui, t, false, label, Some("Desligado, a notificação mostra só quem escreveu e o assunto"), |ui| {
+    let label = crate::say("Mostrar o início da mensagem");
+    setting_by(s, CMD, ui, t, false, label, Some(crate::say("Desligado, a notificação mostra só quem escreveu e o assunto")), |ui| {
         let mut on = when.preview;
         if widgets::switch(ui, t, &mut on, label).changed() {
             acts.push(Action::Run(CMD, json!({ "preview": on })));
@@ -72,7 +73,7 @@ fn when_announced(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) 
     let with_mail: Vec<_> = s.accounts.iter().filter(|a| a.folder(FolderRole::Inbox).is_some()).collect();
     if with_mail.len() > 1 {
         for a in with_mail {
-            let label = format!("Avisar do correio de {}", a.config.email);
+            let label = crate::sayf!("Avisar do correio de {}" => "Notify about {}'s mail", a.config.email);
             setting_by(s, CMD, ui, t, false, &label, None, |ui| {
                 let mut on = !when.muted.contains(&a.config.id);
                 if widgets::switch(ui, t, &mut on, &label).changed() {
@@ -81,15 +82,15 @@ fn when_announced(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) 
             });
         }
     }
-    let label = "Horário de silêncio";
-    setting_by(s, CMD, ui, t, false, label, Some("Nestas horas o correio chega sem aviso; os lembretes da agenda continuam"), |ui| {
+    let label = crate::say("Horário de silêncio");
+    setting_by(s, CMD, ui, t, false, label, Some(crate::say("Nestas horas o correio chega sem aviso; os lembretes da agenda continuam")), |ui| {
         let mut on = when.quiet;
         if widgets::switch(ui, t, &mut on, label).changed() {
             acts.push(Action::Run(CMD, json!({ "quiet": on })));
         }
     });
     if when.quiet {
-        let label = "Silêncio entre";
+        let label = crate::say("Silêncio entre");
         setting_by(s, CMD, ui, t, false, label, None, |ui| {
             ui.horizontal(|ui| {
                 // The card lays its controls out from the end.
@@ -99,22 +100,29 @@ fn when_announced(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) 
                     }
                 };
                 if ui.layout().prefer_right_to_left() {
-                    one(ui, "quiet-to", "Fim do silêncio", when.to, "to");
+                    one(ui, "quiet-to", crate::say("Fim do silêncio"), when.to, "to");
                     ui.label("e");
-                    one(ui, "quiet-from", "Início do silêncio", when.from, "from");
+                    one(ui, "quiet-from", crate::say("Início do silêncio"), when.from, "from");
                 } else {
-                    one(ui, "quiet-from", "Início do silêncio", when.from, "from");
+                    one(ui, "quiet-from", crate::say("Início do silêncio"), when.from, "from");
                     ui.label("e");
-                    one(ui, "quiet-to", "Fim do silêncio", when.to, "to");
+                    one(ui, "quiet-to", crate::say("Fim do silêncio"), when.to, "to");
                 }
             });
         });
     }
-    setting(ui, t, false, "Experimentar", Some("Mostra uma notificação agora, para confirmar que aparecem neste computador"), |ui| {
-        if ui.button("Enviar notificação de teste").clicked() {
-            acts.push(Action::TryNotification);
-        }
-    });
+    setting(
+        ui,
+        t,
+        false,
+        crate::say("Experimentar"),
+        Some(crate::say("Mostra uma notificação agora, para confirmar que aparecem neste computador")),
+        |ui| {
+            if ui.button(crate::say("Enviar notificação de teste")).clicked() {
+                acts.push(Action::TryNotification);
+            }
+        },
+    );
 }
 
 pub(in crate::panes::backstage) fn inbox(s: &Session, t: &Tokens, ui: &mut Ui, acts: &mut Vec<Action>) {

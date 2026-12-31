@@ -171,6 +171,7 @@ pub(crate) fn frame(ctx: &egui::Context, app: &mut MailApp, events: Vec<Event>) 
     let input = RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), events, ..Default::default() };
     let mut out = ctx.run_ui(input, |ui| app.ui(ui));
     windows::layout::look(app, &out.shapes);
+    promail_english::keep(&out);
     // No renderer here: drop the texture uploads deliberately.
     out.textures_delta.clear();
 }
@@ -202,6 +203,7 @@ pub(crate) fn close(ctx: &egui::Context, a: &mut MailApp) -> egui::FullOutput {
 pub(crate) fn sized_frame(ctx: &egui::Context, a: &mut MailApp, size: egui::Vec2, events: Vec<Event>) -> egui::FullOutput {
     let input = RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), events, ..Default::default() };
     let mut out = ctx.run_ui(input, |ui| a.ui(ui));
+    promail_english::keep(&out);
     out.textures_delta.clear();
     out
 }
@@ -876,6 +878,7 @@ mod pictures;
 mod promail_avatar;
 mod promail_chat;
 mod promail_diagnostico;
+mod promail_english;
 mod promail_funcoes;
 mod promail_look;
 mod promail_settings;

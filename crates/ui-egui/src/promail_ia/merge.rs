@@ -10,7 +10,7 @@ use egui::{RichText, Ui};
 use promail_engine::model::EmailAddress;
 use promail_engine::{Session, merge_fields, merge_people};
 
-use super::{WRITER, error, note, working};
+use super::{error, note, working, writer};
 use crate::theme::Tokens;
 
 /// Seconds between two messages (servers take a burst of mail for spam).
@@ -90,12 +90,11 @@ impl MergeState {
 pub(crate) fn personalise_question(to: &EmailAddress, body: &str, instructions: &str) -> String {
     let who = if to.name.trim().is_empty() { to.email.clone() } else { format!("{} <{}>", to.name.trim(), to.email) };
     let how = if instructions.trim().is_empty() {
-        "Adapta ligeiramente a saudação e o texto a esta pessoa.".to_string()
+        crate::say("Adapta ligeiramente a saudação e o texto a esta pessoa.").to_string()
     } else {
         instructions.trim().to_string()
     };
-    format!(
-        "Personaliza o e-mail seguinte para o destinatário {who}. Instruções: {how}\nMantém o propósito e todas as informações (datas, valores, endereços, links). Devolve só o corpo do e-mail.\n\nE-mail base:\n{body}"
+    crate::sayf!("Personaliza o e-mail seguinte para o destinatário {who}. Instruções: {how}\nMantém o propósito e todas as informações (datas, valores, endereços, links). Devolve só o corpo do e-mail.\n\nE-mail base:\n{body}" => "Personalise the following email for the recipient {who}. Instructions: {how}\nKeep its purpose, its language and all the information (dates, amounts, addresses, links). Return only the body of the email.\n\nBase email:\n{body}"
     )
 }
 
@@ -111,7 +110,7 @@ fn step(s: &mut Session, r: &mut Run, now: f64) {
     if r.personalise {
         match r.written.take() {
             None => {
-                match s.ask_ai(WRITER, &personalise_question(&to, &body, &r.instructions)) {
+                match s.ask_ai(&writer(), &personalise_question(&to, &body, &r.instructions)) {
                     Ok(id) => r.waiting = Some(id),
                     Err(e) => {
                         r.failed.push(format!("{}: {e}", to.email));
@@ -122,7 +121,7 @@ fn step(s: &mut Session, r: &mut Run, now: f64) {
             }
             Some(Ok(text)) => body = text,
             Some(Err(e)) => {
-                r.failed.push(format!("{}: a IA não escreveu a mensagem ({e})", to.email));
+                r.failed.push(crate::sayf!("{}: a IA não escreveu a mensagem ({e})" => "{}: the AI didn't write the message ({e})", to.email));
                 r.next += 1;
                 return;
             }
@@ -149,7 +148,7 @@ pub(super) fn window(s: &mut Session, t: &Tokens, ctx: &egui::Context, m: &mut M
         return;
     }
     let mut open = true;
-    egui::Window::new(RichText::new("Envio em massa").strong())
+    egui::Window::new(RichText::new(crate::say("Envio em massa")).strong())
         .id(egui::Id::unique("promail-ai-merge"))
         .open(&mut open)
         .collapsible(false)
@@ -166,7 +165,7 @@ pub(super) fn window(s: &mut Session, t: &Tokens, ctx: &egui::Context, m: &mut M
 fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) {
     if let Some(r) = &mut m.run {
         progress(t, ui, r, now);
-        if r.done() && ui.button("Novo envio").clicked() {
+        if r.done() && ui.button(crate::say("Novo envio")).clicked() {
             m.run = None;
             m.confirming = false;
         }
@@ -176,7 +175,7 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
     let senders: Vec<(String, String)> =
         s.accounts.iter().filter(|a| s.send_block(&a.config.id).is_none()).map(|a| (a.config.id.clone(), a.config.email.clone())).collect();
     if senders.is_empty() {
-        error(ui, t, "Não há nenhuma conta que possa enviar correio.");
+        error(ui, t, crate::say("Não há nenhuma conta que possa enviar correio."));
         return;
     }
     if !senders.iter().any(|(id, _)| *id == m.account) {
@@ -184,7 +183,7 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
         m.account = senders.iter().find(|(id, _)| *id == current).unwrap_or(&senders[0]).0.clone();
     }
     ui.horizontal(|ui| {
-        ui.label("De:");
+        ui.label(crate::say("De:"));
         let shown = senders.iter().find(|(id, _)| *id == m.account).map(|(_, e)| e.clone()).unwrap_or_default();
         egui::ComboBox::from_id_salt("promail-merge-from").selected_text(shown).width(280.0).show_ui(ui, |ui| {
             for (id, email) in &senders {
@@ -193,45 +192,52 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
         });
     });
     ui.add_space(6.0);
-    ui.label(RichText::new("Destinatários").strong());
-    note(ui, t, "Um por linha: «Nome <email>», só o endereço, ou linhas de um CSV/Excel com nome e e-mail (copiar e colar as colunas).");
+    ui.label(RichText::new(crate::say("Destinatários")).strong());
+    note(ui, t, crate::say("Um por linha: «Nome <email>», só o endereço, ou linhas de um CSV/Excel com nome e e-mail (copiar e colar as colunas)."));
     ui.add(
         crate::widgets::text_area(&mut m.people_text)
-            .hint_text("Ana Lima, ana@exemplo.ao\nrui@exemplo.ao")
+            .hint_text(crate::say("Ana Lima, ana@exemplo.ao\nrui@exemplo.ao"))
             .desired_rows(5)
             .desired_width(f32::INFINITY),
     );
     let (people, skipped) = merge_people(&m.people_text);
     let too_many = people.len() > super::merge::MOST;
     ui.horizontal(|ui| {
-        ui.label(RichText::new(format!("{} destinatário(s)", people.len())).color(if people.is_empty() { t.dim } else { t.ok }));
+        ui.label(RichText::new(crate::sayf!("{} destinatário(s)" => "{} recipient(s)", people.len())).color(if people.is_empty() {
+            t.dim
+        } else {
+            t.ok
+        }));
         if skipped > 0 {
-            ui.label(RichText::new(format!("· {skipped} linha(s) sem endereço ignorada(s)")).color(t.warn));
+            ui.label(
+                RichText::new(crate::sayf!("· {skipped} linha(s) sem endereço ignorada(s)" => "· {skipped} line(s) without an address ignored"))
+                    .color(t.warn),
+            );
         }
     });
     if too_many {
-        error(ui, t, &format!("No máximo {MOST} destinatários por envio."));
+        error(ui, t, &crate::sayf!("No máximo {MOST} destinatários por envio." => "At most {MOST} recipients per mailing."));
     }
     ui.add_space(6.0);
-    ui.label(RichText::new("Assunto").strong());
-    ui.add(crate::widgets::line_edit(&mut m.subject).hint_text("Ex.: Convite para {primeiro_nome}").desired_width(f32::INFINITY));
+    ui.label(RichText::new(crate::say("Assunto")).strong());
+    ui.add(crate::widgets::line_edit(&mut m.subject).hint_text(crate::say("Ex.: Convite para {primeiro_nome}")).desired_width(f32::INFINITY));
     ui.add_space(4.0);
-    ui.label(RichText::new("Mensagem").strong());
-    note(ui, t, "Campos: {nome}, {primeiro_nome}, {email}. A assinatura da conta e o aviso da organização são acrescentados.");
-    ui.add(crate::widgets::text_area(&mut m.body).hint_text("Olá {primeiro_nome},\n\n…").desired_rows(7).desired_width(f32::INFINITY));
+    ui.label(RichText::new(crate::say("Mensagem")).strong());
+    note(ui, t, crate::say("Campos: {nome}, {primeiro_nome}, {email}. A assinatura da conta e o aviso da organização são acrescentados."));
+    ui.add(crate::widgets::text_area(&mut m.body).hint_text(crate::say("Olá {primeiro_nome},\n\n…")).desired_rows(7).desired_width(f32::INFINITY));
     ui.add_space(4.0);
     let ai_ok = s.ai_unavailable().is_none();
     ui.add_enabled_ui(ai_ok, |ui| {
-        ui.checkbox(&mut m.personalise, "Personalizar cada mensagem com IA");
+        ui.checkbox(&mut m.personalise, crate::say("Personalizar cada mensagem com IA"));
     });
     if !ai_ok {
-        note(ui, t, "Para personalizar com IA, indique a chave em Ficheiro › Opções › AI agents › Inteligência artificial.");
+        note(ui, t, crate::say("Para personalizar com IA, indique a chave em Ficheiro › Opções › AI agents › Inteligência artificial."));
         m.personalise = false;
     }
     if m.personalise {
         ui.add(
             crate::widgets::text_area(&mut m.instructions)
-                .hint_text("Instruções para a IA (opcional). Ex.: menciona a empresa de cada pessoa pelo domínio do e-mail; tom caloroso")
+                .hint_text(crate::say("Instruções para a IA (opcional). Ex.: menciona a empresa de cada pessoa pelo domínio do e-mail; tom caloroso"))
                 .desired_rows(2)
                 .desired_width(f32::INFINITY),
         );
@@ -241,7 +247,7 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
         ui.add_space(8.0);
         m.preview_at = m.preview_at.min(people.len() - 1);
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Pré-visualização").strong());
+            ui.label(RichText::new(crate::say("Pré-visualização")).strong());
             if ui.small_button("◀").clicked() {
                 m.preview_at = m.preview_at.saturating_sub(1);
             }
@@ -255,8 +261,8 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
         let filled = merge_fields(&m.body, &to.name, &to.email);
         egui::Frame::new().fill(t.chrome).corner_radius(crate::sizes::SURFACE_RADIUS).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new(format!("Para: {to}")).color(t.dim));
-            ui.label(RichText::new(format!("Assunto: {subject}")).color(t.dim));
+            ui.label(RichText::new(crate::sayf!("Para: {to}" => "To: {to}")).color(t.dim));
+            ui.label(RichText::new(crate::sayf!("Assunto: {subject}" => "Subject: {subject}")).color(t.dim));
             ui.separator();
             let shown = if m.personalise { m.previews.get(&to.email.to_lowercase()) } else { None };
             match shown {
@@ -272,8 +278,8 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
         if m.personalise {
             ui.horizontal(|ui| {
                 let busy = m.preview_asked.is_some();
-                if super::button(ui, t, "Ver versão da IA para esta pessoa", false, !busy && !filled.trim().is_empty()).clicked() {
-                    match s.ask_ai(WRITER, &personalise_question(to, &filled, &m.instructions)) {
+                if super::button(ui, t, crate::say("Ver versão da IA para esta pessoa"), false, !busy && !filled.trim().is_empty()).clicked() {
+                    match s.ask_ai(&writer(), &personalise_question(to, &filled, &m.instructions)) {
                         Ok(id) => m.preview_asked = Some((id, to.email.to_lowercase())),
                         Err(e) => {
                             m.previews.insert(to.email.to_lowercase(), Err(e));
@@ -289,12 +295,12 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
     ui.add_space(10.0);
     let ready = !people.is_empty() && !too_many && !m.subject.trim().is_empty() && !m.body.trim().is_empty();
     if !m.confirming {
-        let label = format!("Enviar {} mensagem(ns)…", people.len());
+        let label = crate::sayf!("Enviar {} mensagem(ns)…" => "Send {} message(s)…", people.len());
         if super::button(ui, t, &label, true, ready).clicked() {
             m.confirming = true;
         }
         if !ready {
-            note(ui, t, "Preencha os destinatários, o assunto e a mensagem.");
+            note(ui, t, crate::say("Preencha os destinatários, o assunto e a mensagem."));
         }
         return;
     }
@@ -303,16 +309,15 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
         ui,
         |ui| {
             ui.set_width(ui.available_width());
-            let ai = if m.personalise { ", cada uma escrita pela IA" } else { "" };
+            let ai = if m.personalise { crate::say(", cada uma escrita pela IA") } else { "" };
             ui.label(
-                RichText::new(format!(
-                    "Vão ser enviadas {} mensagens separadas a partir de {from}, uma para cada pessoa{ai}, uma a cada {GAP:.0} segundos. Confirma?",
+                RichText::new(crate::sayf!("Vão ser enviadas {} mensagens separadas a partir de {from}, uma para cada pessoa{ai}, uma a cada {GAP:.0} segundos. Confirma?" => "{} separate messages will be sent from {from}, one to each person{ai}, one every {GAP:.0} seconds. Go ahead?",
                     people.len()
                 ))
                 .strong(),
             );
             ui.horizontal(|ui| {
-                if super::button(ui, t, &format!("Sim, enviar {}", people.len()), true, ready).clicked() {
+                if super::button(ui, t, &crate::sayf!("Sim, enviar {}" => "Yes, send {}", people.len()), true, ready).clicked() {
                     m.run = Some(Run {
                         account: m.account.clone(),
                         people: people.clone(),
@@ -325,7 +330,7 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
                     });
                     m.confirming = false;
                 }
-                if super::button(ui, t, "Cancelar", false, true).clicked() {
+                if super::button(ui, t, crate::say("Cancelar"), false, true).clicked() {
                     m.confirming = false;
                 }
             });
@@ -337,27 +342,30 @@ fn body(s: &mut Session, t: &Tokens, ui: &mut Ui, m: &mut MergeState, now: f64) 
 fn progress(t: &Tokens, ui: &mut Ui, r: &mut Run, now: f64) {
     let total = r.people.len().max(1);
     let gone = r.next.min(total);
-    ui.label(RichText::new(format!("Enviadas {} de {}", r.sent, r.people.len())).strong());
+    ui.label(RichText::new(crate::sayf!("Enviadas {} de {}" => "{} of {} sent", r.sent, r.people.len())).strong());
     ui.add(egui::ProgressBar::new(gone as f32 / total as f32).show_percentage());
     if !r.done() {
         if r.waiting.is_some() {
             let who = r.people.get(r.next).map(|p| p.email.as_str()).unwrap_or("");
-            working(ui, t, &format!("A IA está a escrever a mensagem para {who}…"));
+            working(ui, t, &crate::sayf!("A IA está a escrever a mensagem para {who}…" => "The AI is writing the message to {who}…"));
         } else {
             let wait = (r.next_at - now).max(0.0);
-            working(ui, t, &format!("A enviar… próxima dentro de {wait:.0} s"));
+            working(ui, t, &crate::sayf!("A enviar… próxima dentro de {wait:.0} s" => "Sending… next in {wait:.0} s"));
         }
-        if super::button(ui, t, "Parar", false, true).clicked() {
+        if super::button(ui, t, crate::say("Parar"), false, true).clicked() {
             r.stopped = true;
         }
     } else if r.stopped {
-        ui.label(RichText::new(format!("Parado: {} não enviada(s).", r.people.len() - r.next.min(r.people.len()))).color(t.warn));
+        ui.label(
+            RichText::new(crate::sayf!("Parado: {} não enviada(s)." => "Stopped: {} not sent.", r.people.len() - r.next.min(r.people.len())))
+                .color(t.warn),
+        );
     } else {
-        ui.label(RichText::new("Concluído. As mensagens ficam em Itens enviados; as que falharem ficam na Caixa de saída.").color(t.ok));
+        ui.label(RichText::new(crate::say("Concluído. As mensagens ficam em Itens enviados; as que falharem ficam na Caixa de saída.")).color(t.ok));
     }
     if !r.failed.is_empty() {
         ui.add_space(4.0);
-        ui.label(RichText::new(format!("Falharam {}:", r.failed.len())).color(t.danger));
+        ui.label(RichText::new(crate::sayf!("Falharam {}:" => "{} failed:", r.failed.len())).color(t.danger));
         for f in &r.failed {
             error(ui, t, f);
         }

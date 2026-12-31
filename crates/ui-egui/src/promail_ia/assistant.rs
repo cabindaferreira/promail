@@ -53,7 +53,7 @@ pub(super) fn window(s: &mut Session, t: &Tokens, ctx: &egui::Context, a: &mut A
     let above = super::LAUNCHER_MARGIN * 2.0 + 54.0;
     let height = (screen.height() - above - 70.0).clamp(300.0, 620.0);
     let width = (screen.width() - 2.0 * super::LAUNCHER_MARGIN).clamp(300.0, 420.0);
-    egui::Window::new(RichText::new("Assistente Promail").strong())
+    egui::Window::new(RichText::new(crate::say("Assistente Promail")).strong())
         .id(egui::Id::unique("promail-ai-assistant"))
         .open(&mut open)
         .collapsible(false)
@@ -102,9 +102,9 @@ fn body(s: &Session, t: &Tokens, ui: &mut Ui, a: &mut AssistState, todo: &mut Ve
                 note(
                     ui,
                     t,
-                    "Peça o que quiser ao seu correio, por exemplo: «Arquiva as newsletters desta semana», «Responde ao Rui a confirmar a reunião», «Que faturas recebi em novembro? Dá-me uma tabela», «Adiciona o remetente desta mensagem aos contactos», «Marca uma reunião com a Ana na quinta às 10h».",
+                    crate::say("Peça o que quiser ao seu correio, por exemplo: «Arquiva as newsletters desta semana», «Responde ao Rui a confirmar a reunião», «Que faturas recebi em novembro? Dá-me uma tabela», «Adiciona o remetente desta mensagem aos contactos», «Marca uma reunião com a Ana na quinta às 10h»."),
                 );
-                note(ui, t, "O assistente pode fazer tudo no Promail: pesquisar, ler, resumir, organizar, escrever, marcar na agenda, mudar definições. Envios, eliminações, convites e mudanças de definições pedem sempre a sua aprovação.");
+                note(ui, t, crate::say("O assistente pode fazer tudo no Promail: pesquisar, ler, resumir, organizar, escrever, marcar na agenda, mudar definições. Envios, eliminações, convites e mudanças de definições pedem sempre a sua aprovação."));
             }
             let entries = &a.chat.entries;
             let mut i = 0;
@@ -144,7 +144,11 @@ fn entry(t: &Tokens, ui: &mut Ui, a: &AssistState, e: &ChatEntry, todo: &mut Vec
         ChatEntry::Reply(text) => {
             let doc = markdown::parse(text);
             let subject = |n: usize| -> String {
-                doc.messages.get(n.wrapping_sub(1)).and_then(|k| a.chat.subjects.get(&k.to_id())).cloned().unwrap_or_else(|| "mensagem".into())
+                doc.messages
+                    .get(n.wrapping_sub(1))
+                    .and_then(|k| a.chat.subjects.get(&k.to_id()))
+                    .cloned()
+                    .unwrap_or_else(|| crate::say("mensagem").into())
             };
             if let Some(n) = markdown::show(ui, t, &doc, &subject)
                 && let Some(k) = doc.messages.get(n - 1)
@@ -158,7 +162,7 @@ fn entry(t: &Tokens, ui: &mut Ui, a: &AssistState, e: &ChatEntry, todo: &mut Vec
                     link(ui, t, &format!("[{}] {}", n + 1, subject(n + 1)), k, todo);
                 }
             }
-            if ui.small_button("Copiar").on_hover_text("Copiar a resposta").clicked() {
+            if ui.small_button(crate::say("Copiar")).on_hover_text(crate::say("Copiar a resposta")).clicked() {
                 ui.ctx().copy_text(markdown::plain(&doc));
             }
         }
@@ -166,7 +170,7 @@ fn entry(t: &Tokens, ui: &mut Ui, a: &AssistState, e: &ChatEntry, todo: &mut Vec
         ChatEntry::Ask { what, detail, state } => {
             egui::Frame::new().stroke(egui::Stroke::new(1.5, t.accent)).corner_radius(8).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                ui.label(RichText::new("Precisa da sua aprovação").small().color(t.accent));
+                ui.label(RichText::new(crate::say("Precisa da sua aprovação")).small().color(t.accent));
                 ui.add(egui::Label::new(RichText::new(what.as_str()).strong().color(t.text)).wrap());
                 for d in detail {
                     ui.add(egui::Label::new(RichText::new(d.as_str()).small().color(t.dim)).wrap());
@@ -175,16 +179,16 @@ fn entry(t: &Tokens, ui: &mut Ui, a: &AssistState, e: &ChatEntry, todo: &mut Vec
                 match state {
                     Approval::Waiting => {
                         ui.horizontal(|ui| {
-                            if super::button(ui, t, "Aprovar", true, true).clicked() {
+                            if super::button(ui, t, crate::say("Aprovar"), true, true).clicked() {
                                 todo.push(Do::Approve(true));
                             }
-                            if super::button(ui, t, "Recusar", false, true).clicked() {
+                            if super::button(ui, t, crate::say("Recusar"), false, true).clicked() {
                                 todo.push(Do::Approve(false));
                             }
                         });
                     }
-                    Approval::Approved => note(ui, t, "Aprovado."),
-                    Approval::Refused => note(ui, t, "Recusado."),
+                    Approval::Approved => note(ui, t, crate::say("Aprovado.")),
+                    Approval::Refused => note(ui, t, crate::say("Recusado.")),
                 }
             });
         }
@@ -196,23 +200,23 @@ fn entry(t: &Tokens, ui: &mut Ui, a: &AssistState, e: &ChatEntry, todo: &mut Vec
 /// to show each with the messages it was about and its Anular.
 fn steps(s: &Session, t: &Tokens, ui: &mut Ui, a: &AssistState, range: std::ops::Range<usize>, todo: &mut Vec<Do>) {
     let n = range.len();
-    let title = if n == 1 { "Passos (1)".to_string() } else { format!("Passos ({n})") };
+    let title = if n == 1 { crate::say("Passos (1)").to_string() } else { crate::sayf!("Passos ({n})" => "Steps ({n})") };
     egui::CollapsingHeader::new(RichText::new(title).small().color(t.dim)).id_salt(("promail-ai-steps", range.start)).default_open(false).show(
         ui,
         |ui| {
             for i in range {
                 let Some(ChatEntry::Step { step, undone }) = a.chat.entries.get(i) else { continue };
                 ui.horizontal_wrapped(|ui| {
-                    let text = if *undone { format!("{} (anulado)", step.text) } else { step.text.clone() };
+                    let text = if *undone { crate::sayf!("{} (anulado)" => "{} (undone)", step.text) } else { step.text.clone() };
                     ui.label(RichText::new(text).small().color(t.dim));
-                    if a.chat.can_undo(s, i) && ui.small_button("Anular").clicked() {
+                    if a.chat.can_undo(s, i) && ui.small_button(crate::say("Anular")).clicked() {
                         todo.push(Do::Undo(i));
                     }
                 });
                 for (subject, k) in &step.refs {
                     ui.horizontal(|ui| {
                         ui.add_space(14.0);
-                        link(ui, t, if subject.is_empty() { "(sem assunto)" } else { subject }, k, todo);
+                        link(ui, t, if subject.is_empty() { crate::say("(sem assunto)") } else { subject }, k, todo);
                     });
                 }
             }
@@ -223,7 +227,7 @@ fn steps(s: &Session, t: &Tokens, ui: &mut Ui, a: &AssistState, range: std::ops:
 /// A message to open, by what's shown of it.
 fn link(ui: &mut Ui, t: &Tokens, label: &str, k: &MessageKey, todo: &mut Vec<Do>) {
     let r = ui.add(egui::Button::new(RichText::new(format!("↗ {label}")).color(t.accent).small()).frame(false).truncate());
-    if r.on_hover_text("Abrir a mensagem").clicked() {
+    if r.on_hover_text(crate::say("Abrir a mensagem")).clicked() {
         todo.push(Do::Open(k.clone()));
     }
 }
@@ -232,7 +236,11 @@ fn input(t: &Tokens, ui: &mut Ui, a: &mut AssistState, todo: &mut Vec<Do>) {
     let busy = a.chat.busy();
     let r = ui.add(
         crate::widgets::text_area(&mut a.input)
-            .hint_text(if a.chat.asking() { "Aprove ou recuse o pedido acima…" } else { "Escreva o que quer que o assistente faça…" })
+            .hint_text(if a.chat.asking() {
+                crate::say("Aprove ou recuse o pedido acima…")
+            } else {
+                crate::say("Escreva o que quer que o assistente faça…")
+            })
             .desired_rows(2)
             .desired_width(f32::INFINITY),
     );
@@ -244,15 +252,15 @@ fn input(t: &Tokens, ui: &mut Ui, a: &mut AssistState, todo: &mut Vec<Do>) {
     }
     ui.horizontal(|ui| {
         let can = !busy && !a.input.trim().is_empty();
-        if (super::button(ui, t, "Enviar", true, can).clicked() || enter) && can {
+        if (super::button(ui, t, crate::say("Enviar"), true, can).clicked() || enter) && can {
             todo.push(Do::Send);
         }
-        if busy && super::button(ui, t, "Parar", false, true).clicked() {
+        if busy && super::button(ui, t, crate::say("Parar"), false, true).clicked() {
             todo.push(Do::Stop);
         }
-        if !a.chat.entries.is_empty() && super::button(ui, t, "Nova conversa", false, !busy).clicked() {
+        if !a.chat.entries.is_empty() && super::button(ui, t, crate::say("Nova conversa"), false, !busy).clicked() {
             todo.push(Do::Clear);
         }
-        note(ui, t, "Enter para enviar · Shift+Enter muda de linha · só o serviço de IA configurado recebe o que for preciso");
+        note(ui, t, crate::say("Enter para enviar · Shift+Enter muda de linha · só o serviço de IA configurado recebe o que for preciso"));
     });
 }

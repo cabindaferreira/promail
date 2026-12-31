@@ -169,7 +169,7 @@ impl MailApp {
             Some(image::ImageFormat::Gif) => "gif",
             Some(image::ImageFormat::WebP) => "webp",
             Some(image::ImageFormat::Bmp) => "bmp",
-            _ => return self.session.notice("Esta imagem não pode ser aberta.", true),
+            _ => return self.session.notice(crate::say("Esta imagem não pode ser aberta."), true),
         };
         if self.services.downloads() || !self.ui.has_files {
             return self.save_picture(key, src);

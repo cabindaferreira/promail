@@ -139,7 +139,7 @@ const TIPS: [&str; 8] = [
 
 /// Button `i` of [`NAMES`] ([`crate::promail_style::row_button`]).
 pub(crate) fn button(ui: &mut Ui, s: &Session, t: &Tokens, i: usize, named: bool, acts: &mut Vec<Action>) {
-    let (Some(icon), Some(label)) = (ICONS.get(i).copied(), NAMES.get(i).copied()) else { return };
+    let (Some(icon), Some(label)) = (ICONS.get(i).copied(), NAMES.get(i).copied().map(crate::say)) else { return };
     let shared = state(ui.ctx());
     let mut st = lock(&shared);
     let page = match i {
@@ -156,7 +156,7 @@ pub(crate) fn button(ui: &mut Ui, s: &Session, t: &Tokens, i: usize, named: bool
         _ => (read.is_some(), read.as_ref().is_some_and(|k| st.reading.on(i, k))),
     };
     let r = crate::promail_style::row_button(ui, t, icon, label, named, i == 6, enabled, on);
-    let r = r.on_hover_text(TIPS.get(i).copied().unwrap_or_default());
+    let r = r.on_hover_text(TIPS.get(i).copied().map(crate::say).unwrap_or_default());
     if i == 6 {
         egui::Popup::menu(&r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| important_menu(ui, s, t, &mut st.person, acts));
     } else if r.clicked() {
@@ -173,8 +173,8 @@ pub(crate) fn button(ui: &mut Ui, s: &Session, t: &Tokens, i: usize, named: bool
 
 /// All eight in one menu, where not even their icons fit.
 pub(crate) fn menu(ui: &mut Ui, s: &Session, t: &Tokens, acts: &mut Vec<Action>) {
-    let r = crate::promail_style::row_button(ui, t, Icon::Sparkles, "Ferramentas do Promail", false, true, true, page_open(ui.ctx()));
-    let r = r.on_hover_text("Resumir, traduzir, ouvir, por responder, anexos, pagamentos, importantes, newsletters");
+    let r = crate::promail_style::row_button(ui, t, Icon::Sparkles, crate::say("Ferramentas do Promail"), false, true, true, page_open(ui.ctx()));
+    let r = r.on_hover_text(crate::say("Resumir, traduzir, ouvir, por responder, anexos, pagamentos, importantes, newsletters"));
     egui::Popup::menu(&r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         for i in 0..NAMES.len() {
             button(ui, s, t, i, true, acts);
@@ -186,16 +186,26 @@ fn important_menu(ui: &mut Ui, s: &Session, t: &Tokens, person: &mut String, act
     use crate::promail_style::item;
     ui.set_width(290.0);
     ui.add_space(4.0);
-    ui.label(RichText::new("Pessoas importantes").font(theme::semibold(crate::sizes::BODY)).color(t.text));
+    ui.label(RichText::new(crate::say("Pessoas importantes")).font(theme::semibold(crate::sizes::BODY)).color(t.text));
     ui.add_space(2.0);
     if s.vips().is_empty() {
-        ui.label(RichText::new("Ainda não escolheu ninguém. O correio destas pessoas fica marcado com uma estrela na lista.").color(t.dim).small());
+        ui.label(
+            RichText::new(crate::say("Ainda não escolheu ninguém. O correio destas pessoas fica marcado com uma estrela na lista."))
+                .color(t.dim)
+                .small(),
+        );
     }
     egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
         for v in s.vips() {
             let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 34.0), Sense::click());
             let name = if v.name.trim().is_empty() { v.email.as_str() } else { v.name.as_str() };
-            crate::widgets::named(ui, &resp, &format!("Tirar {name} das pessoas importantes"), true, None);
+            crate::widgets::named(
+                ui,
+                &resp,
+                &crate::sayf!("Tirar {name} das pessoas importantes" => "Remove {name} from the important people"),
+                true,
+                None,
+            );
             if resp.hovered() {
                 ui.painter().rect_filled(r, f32::from(crate::sizes::CONTROL_RADIUS), t.hover);
             }
@@ -203,22 +213,22 @@ fn important_menu(ui: &mut Ui, s: &Session, t: &Tokens, person: &mut String, act
             let g = crate::widgets::one_line(ui, name, theme::regular(crate::sizes::BODY), t.text, r.width() - 78.0);
             ui.painter().galley(pos2(r.left() + 38.0, r.center().y - g.size().y / 2.0), g, t.text);
             icons::paint_star(ui.painter(), egui::Rect::from_center_size(pos2(r.right() - 16.0, r.center().y), vec2(14.0, 14.0)), t.accent);
-            if resp.on_hover_text(format!("{} (clique para tirar)", v.email)).clicked() {
+            if resp.on_hover_text(crate::sayf!("{} (clique para tirar)" => "{} (click to remove)", v.email)).clicked() {
                 acts.push(Action::Run("people.important", json!({"email": v.email, "on": false})));
             }
         }
     });
     // Whoever the message selected is from, in one click.
     if let Some(m) = s.first_selected().filter(|m| !m.from.email.is_empty() && !s.is_vip(&m.from.email))
-        && item(ui, t, Icon::PersonAdd, &format!("Adicionar {}", m.from.display()), "").clicked()
+        && item(ui, t, Icon::PersonAdd, &crate::sayf!("Adicionar {}" => "Add {}", m.from.display()), "").clicked()
     {
         acts.push(Action::Run("people.important", json!({"email": m.from.email, "name": m.from.name, "on": true})));
     }
     ui.horizontal(|ui| {
-        let r = ui.add(crate::widgets::line_edit(person).hint_text("Adicionar pessoa: nome@empresa.com").desired_width(210.0));
+        let r = ui.add(crate::widgets::line_edit(person).hint_text(crate::say("Adicionar pessoa: nome@empresa.com")).desired_width(210.0));
         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         let good = promail_engine::model::addr::is_valid_email(person.trim());
-        if crate::promail_ia::button(ui, t, "Adicionar", false, good).clicked() || enter && good {
+        if crate::promail_ia::button(ui, t, crate::say("Adicionar"), false, good).clicked() || enter && good {
             acts.push(Action::Run("people.important", json!({"email": person.trim(), "on": true})));
             person.clear();
         }
@@ -226,13 +236,13 @@ fn important_menu(ui: &mut Ui, s: &Session, t: &Tokens, person: &mut String, act
     ui.separator();
     let only = s.filter == ListFilter::Vip;
     ui.add_enabled_ui(!s.vips().is_empty(), |ui| {
-        if item(ui, t, if only { Icon::Done } else { Icon::Funnel }, "Mostrar só estas pessoas", "").clicked() {
+        if item(ui, t, if only { Icon::Done } else { Icon::Funnel }, crate::say("Mostrar só estas pessoas"), "").clicked() {
             acts.push(Action::Run("list.filter", json!({"value": if only { "all" } else { "vip" }})));
             ui.close();
         }
     });
     let mut always = s.vips_always();
-    if ui.checkbox(&mut always, "Avisar sempre, mesmo em pausa").changed() {
+    if ui.checkbox(&mut always, crate::say("Avisar sempre, mesmo em pausa")).changed() {
         acts.push(Action::Run("people.important", json!({"always": always})));
     }
     ui.add_space(4.0);
@@ -375,16 +385,16 @@ fn done(s: &mut Session, services: &mut dyn Services, st: &mut State, viewed: &m
             match s.run("files.save", &json!({"dir": dir.to_string_lossy(), "files": files})) {
                 Ok(_) => {
                     st.chosen.clear();
-                    s.notice(format!("{} em {}", pages::count(files.len(), "ficheiro guardado", "ficheiros guardados"), dir.display()), false);
+                    s.notice(crate::sayf!("{} em {}" => "{} in {}", pages::count(files.len(), crate::say("ficheiro guardado"), crate::say("ficheiros guardados")), dir.display()), false);
                 }
                 Err(e) => s.notice(e.to_string(), true),
             }
         }
         Ask::Export(bills) => {
-            let Some(path) = services.save_path("pagamentos.xlsx") else { return };
+            let Some(path) = services.save_path(crate::say("pagamentos.xlsx")) else { return };
             match std::fs::write(&path, s.bills_workbook(&bills)) {
-                Ok(()) => s.notice(format!("Pagamentos guardados em {}", path.display()), false),
-                Err(e) => s.notice(format!("Não foi possível guardar {}: {e}", path.display()), true),
+                Ok(()) => s.notice(crate::sayf!("Pagamentos guardados em {}" => "Payments saved to {}", path.display()), false),
+                Err(e) => s.notice(crate::sayf!("Não foi possível guardar {}: {e}" => "{} couldn't be saved: {e}", path.display()), true),
             }
         }
         Ask::Leave(ids) => {
@@ -401,8 +411,11 @@ fn done(s: &mut Session, services: &mut dyn Services, st: &mut State, viewed: &m
                     Err(_) => failed += 1,
                 }
             }
-            let asked = pages::count(ids.len() - failed, "cancelamento pedido", "cancelamentos pedidos");
-            s.notice(if failed == 0 { asked } else { format!("{asked}; {failed} não foi possível") }, false);
+            let asked = pages::count(ids.len() - failed, crate::say("cancelamento pedido"), crate::say("cancelamentos pedidos"));
+            s.notice(
+                if failed == 0 { asked } else { crate::sayf!("{asked}; {failed} não foi possível" => "{asked}; {failed} couldn't be done") },
+                false,
+            );
         }
     }
 }

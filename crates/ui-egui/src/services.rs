@@ -407,7 +407,7 @@ pub trait Services: Sendable {
     /// Promail: read `text` out in the system's voice for `lang` (`pt`, `en`…), `rate` times as
     /// fast as usual, in place of what's being read. The default: there's no voice here.
     fn speak(&mut self, _text: &str, _lang: &str, _rate: f32) -> Result<(), String> {
-        Err("Este sistema não tem uma voz para ler as mensagens.".into())
+        Err(crate::say("Este sistema não tem uma voz para ler as mensagens.").into())
     }
     /// How the sentence given to [`Services::speak`] is going.
     fn speech(&mut self) -> Speech {

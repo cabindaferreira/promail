@@ -283,7 +283,7 @@ impl Pool {
         let spawned = spawn("mail-ai", move || {
             let answer = match creds.get_secret(&super::ai_account(), super::AI_SECRET) {
                 Some(key) => crate::ai::complete(&ask, &key),
-                None => Err("Falta a chave da API: indique-a em Ficheiro › Opções › Inteligência artificial.".into()),
+                None => Err(crate::say("Falta a chave da API: indique-a em Ficheiro › Opções › Inteligência artificial.").into()),
             };
             sink.emit(Event::AiAnswer { id, answer });
         });
@@ -317,7 +317,7 @@ impl Pool {
         let spawned = spawn("mail-ai", move || {
             let reply = match creds.get_secret(&super::ai_account(), super::AI_SECRET) {
                 Some(key) => crate::ai::converse(&ask, &key),
-                None => Err("Falta a chave da API: indique-a em Ficheiro › Opções › Inteligência artificial.".into()),
+                None => Err(crate::say("Falta a chave da API: indique-a em Ficheiro › Opções › Inteligência artificial.").into()),
             };
             sink.emit(Event::AiReply { id, reply });
         });
