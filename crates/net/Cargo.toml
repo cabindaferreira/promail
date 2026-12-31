@@ -41,12 +41,12 @@ socket2 = "0.6"
 serde = { workspace = true }
 serde_json = { workspace = true }
 # WebDAV answers (CalDAV, CardDAV).
-quick-xml = "0.42"
+quick-xml = "0.43"
 # Outlook data files (.pst), read for importing and written for exporting: Promail's own crate.
 promail-pst = { workspace = true }
 # Outlook message files (.msg) are compound files (MS-CFB), read with cfb (MIT), as WordCraft
 # reads .doc files.
-cfb = "0.16"
+cfb = "0.17"
 # The room left on a drive, before and while a data file is imported (MIT / Apache-2.0).
 fs4 = "1.1"
 # NTLM sign-in for on-premises Exchange (EWS): MD4, MD5 and HMAC (RustCrypto, MIT / Apache-2.0).
